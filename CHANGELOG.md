@@ -2,6 +2,19 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.548 (2026-12-30)
+
+An address is a page with two sides now, in the web app and on the puck.
+
+- **The area at the top is one part**, a rounded piece that lies on the page with its shadow round it: js/circle.js topArc and the new main/top_area.c, with its sizes in shared/styles.js top_area. It holds only the coins now, bigger.
+- **The front**: under the code the address stands on one row, just as wide as the code, with dots in its middle. The code, Copy and Share have the whole of it, as before. What is on it stands below with the coin's name, "0.1 Bitcoin", over "address 1". Send and the eye are big circles that stand still beside the code; a swipe that starts on one of them turns the page like any other.
+- **Send on every coin.** On the puck it is new, and opens Sign a transaction. For a coin that can only receive so far it is faint, and says so.
+- **The back**: the eye turns the page over like a coin, and the eye there or a swipe up turns it back. It has the path, the whole address in groups of four letters, and a blurred field, with the circle Show key beside the eye at the bottom. What is blurred there is made up: the key is worked out only once it may be shown.
+- **The private key** stands on a page of its own, so that nobody takes it for the address, for ten seconds that a ring round the glass counts down. The puck asks for the PIN each time; with no PIN, and in the web app, the question comes first. The key's code is wiped from the page's memory when it goes.
+- **Copying or sharing a private key**, in the web app only, warns first and says why, and then takes a circle held for five seconds. The warning goes by itself after ten. What was copied is taken out of the clipboard after a minute where the browser allows that, or at the next touch.
+- **Every button is a circle.** On the puck, Update now, Install and Not now were bars; they are circles that fall in at the bottom, as on every other page, and a swipe up may start on them. On the install page Copy is one too. The bar is gone from shared/styles.js, and so is the old list with wide rows, which no page used any more.
+- **The bulb has five rays**, evenly round it, in place of four. The one that points straight up was never drawn.
+
 ## v1.1.547 (2026-12-29)
 
 A bulb in place of the lights' drawer when the screen dims, and one line near the bottom that says how to wake the puck.

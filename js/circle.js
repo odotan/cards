@@ -248,8 +248,11 @@
     const pc = hx(fill), dark = (.2126 * pc[0] + .7152 * pc[1] + .0722 * pc[2]) / 255 < .25, g = x.createRadialGradient(ax - r * .3, ay - r * .35, r * .05, ax, ay, r);
     g.addColorStop(0, mix(pc, [255, 255, 255], (dark ? .1 : .35) * GLOSS)); g.addColorStop(1, mix(pc, [0, 0, 0], (dark ? 0 : .1) * GLOSS)); return g;
   }
-  function topArc(cx, cy, R, low, c) {   // the bottom arc turned over, down to low in radii from the middle, in the color c
-    const r = ARC.r * R, y = cy + low * R - r; x.save(); toRim(cx, cy, R); if (GLOSS && !busy()) { x.shadowColor = '#0a101e66'; x.shadowBlur = 14; x.shadowOffsetY = 2; } x.beginPath(); x.arc(cx, y, r, 0, Math.PI * 2); x.fillStyle = domeOf() ? c : arcFill(cx, y, r, c); x.fill(); x.shadowColor = 'transparent'; overArc(cx, y, r, c); x.restore();
+  /* The area at the top (shared/styles.js top_area): the lower end of a big circle that lies on the page, its lowest point low radii under the middle, in the color c; under: the page's own */
+  function topArc(cx, cy, R, low, c, under = c) {
+    const A = ST.top_area, r = ARC.r * R, y = cy + low * R - r, k = domeOf(), a0 = x.globalAlpha; x.save(); toRim(cx, cy, R);
+    if (k) { const [wide, dark, pow] = A.shadow, g = x.createRadialGradient(cx, y, r, cx, y, r + wide * R); for (let i = 0; i <= 6; i++) g.addColorStop(i / 6, '#0a101e' + hex2(255 * dark * (1 - i / 6) ** pow)); x.fillStyle = g; x.beginPath(); x.arc(cx, y, r + wide * R, 0, Math.PI * 2); x.arc(cx, y, r - 1, 0, Math.PI * 2, true); x.fill(); }
+    x.beginPath(); x.arc(cx, y, r, 0, Math.PI * 2); x.fillStyle = c; x.fill(); if (k) { x.globalAlpha = a0 * A.much; window.CIRCLE_DOME.edge(x, cx, y, r, blend(c, under, A.lean), k, 0, false, R, A.edge); } x.restore();
   }
   // v1.1.414: the arc shows where it leads, by the
   // page's name (shared/menu.js bottom_arc.pages), and the arc has that page's own colour. For Home it was the two eyes, then a bent bar: it says Home since, because a bent bar looked like a smile
@@ -488,12 +491,12 @@
     circle: () => ({ cx: W / 2, cy: H / 2, R: D / 2 }), screen: () => stack[stack.length - 1], up: () => visible(), pairNow: () => { const t = theme(); return t ? [t.paper, t.ink] : [NAVY, BACK_C]; },
     setTint: p => { tints[stack.length - 1] = p; }, redraw: all => { if (all) sync(); else redraw(); }, into: (n, l) => into(n, l), back: () => goBack(), scanFor: f => { scanPre(); scanTo = f; },
     home: news => { startAt(); if (news) tell(news, 'good'); }, says: (...a) => says(...a), hid: () => HW,
-    ground: (...a) => pageGround(...a), topArc: (cx, cy, R, low, c) => topArc(cx, cy, R, low, c),
+    ground: (...a) => pageGround(...a), topArc: (cx, cy, R, low, c, under) => topArc(cx, cy, R, low, c, under),
     coinOut: b => coinOut(b), meterHigh: () => HE.meterHigh(k()), headEnd: () => headOf().end, free: () => !film && !arr && !touches.size && !balls.some(b => b.away),
     dropUnder: n => { dropped = stack.splice(-1 - n, n); tints.splice(-1 - n, n); saved.splice(stack.length - 1, n); },   // the n screens under this one go, so Back passes them by
     repair: (coin, pair) => { const b = balls.find(q => q.coin === coin); if (b) b.pair = pair; },
     copyWords: l => copyWords(l), tick: (l, i) => tick(l, i), act: (...a) => act(...a), note: (l, t) => { const b = balls.find(q => q.label === l); if (b) b.note = t; }, player: o => SO.player(o),
-    said: t => say(t),
+    said: t => say(t), open: (n, pair) => goFrom(n, pair), lookIn: (...a) => lookIn(...a), here: () => !film, awake: () => { idle = 0; }, name: (l, t) => { const b = balls.find(q => q.label === l); if (b) { b.name = LANG(t); if (b.el) b.el.textContent = hitName(b); } },   // name: what a circle says now, its label staying what it is known by
   }) : null;
   const pageGround = (cx, cy, R, c) => { const g = circGrad; circGrad = pageFill(cx, cy, R, c); x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.fillStyle = circGrad; x.fill(); if (domeOf()) window.CIRCLE_DOME.lay(x, cx, cy, R, c, domeOf(), cur.codeBox); circGrad = g; };   // a page's own ground, in another colour
   function tick(label, icon) { const b = balls.find(q => q.label === label); if (!b) return; const was = b.icon0 || b.icon; b.icon0 = was; b.icon = icon; clearTimeout(b.tickT); b.tickT = setTimeout(() => { b.icon = was; }, 1200); }
@@ -1132,8 +1135,8 @@
     const mark = () => { for (const b of balls) { b.fx = b.x; b.fy = b.y; } };
     on(f.A, () => { mark(); const R = f.RA = Dto / 2, b = f.door = f.door && balls.includes(f.door) ? f.door : balls.find(q => !isBack(q) && f.ids.some(n => isDoor(q, n))); f.at = b ? { x: (b.x - W / 2) / R, y: (b.y - H / 2) / R, r: b.r / R } : doors[f.ids[f.ids.length - 1]] || { x: 0, y: 0, r: .2 }; });
     on(f.B, () => { mark(); f.RB = Dto / 2; });
-    const place = () => hvOwn() ? null : hvPlace(null); if (f.hvA === undefined || !f.A) f.hvA = f.A ? on(f.A, place) : hv.id === stack[stack.length - 1] && hv.at && !hvOwn() ? hv.at : on(null, place); f.hvB = on(f.B, place);
-    const n = f.ids[f.up ? 0 : f.ids.length - 1]; if (!f.stiff && !GROW.none.includes(n)) { const q = f.up ? spotOf(f.B, n) : f.at; if (q) { f.grow = { x: q.x, y: q.y, r: Math.max(q.r, .04) }; f.ball = q.b || f.door; if (f.ball && !f.ink) f.ink = shownColour(f.ball); } }
+    f.turns = !f.stiff && ST.turn.pages.includes(f.ids[f.up ? 0 : f.ids.length - 1]) && f.ids.length === 1; const place = () => hvOwn() ? null : hvPlace(null); if (f.hvA === undefined || !f.A) f.hvA = f.A ? on(f.A, place) : hv.id === stack[stack.length - 1] && hv.at && !hvOwn() ? hv.at : on(null, place); f.hvB = on(f.B, place);
+    const n = f.ids[f.up ? 0 : f.ids.length - 1]; if (!f.turns && !f.stiff && !GROW.none.includes(n)) { const q = f.up ? spotOf(f.B, n) : f.at; if (q) { f.grow = { x: q.x, y: q.y, r: Math.max(q.r, .04) }; f.ball = q.b || f.door; if (f.ball && !f.ink) f.ink = shownColour(f.ball); } }
     if (!f.up) doors[f.ids[f.ids.length - 1]] = { ...f.at };
   }
   function goIn(b) { const f = startFilm(0, { A: STATE(), ids: [b.go], door: b }), c = opens(b); film = f; go(b.go, c); aim(f); filmRun(1); }
@@ -1149,7 +1152,7 @@
     for (let i = 0; i < 4 && !r.there; i++) { const h = dt / 4; r.v += (r.down ? r.g : -r.g) * h; p += r.v * h; if (p >= 1) { p = 1; if (r.gives) { const T = SHEET.give_ms / 1000; r.gives = false; r.g = 8 * SHEET.give / (T * T); r.v = -4 * SHEET.give / T; } else if (r.v >= 0) r.there = true; } if (!r.down && p <= 0) { p = 0; r.there = true; } } return p;
   }
   function filmRun(to, v) {   // on from where it is; v: the finger's pace as it let go
-    v = v || film.v || 0; film.from = film.z; if (grows(film)) { film.run = { grow: true, from: film.z, t: 0, T: (film.up === (to === 1) ? GROW.back_ms : GROW.in_ms) / 1000 * Math.max(.35, Math.abs(to - film.z)), v: Math.abs(v), to, rate: 1 }; return; } film.run = { ...sheetRun(film.up ? to === 0 : to === 1, film.up ? -v : v, sheetAt(film)), to, rate: 1 };
+    v = v || film.v || 0; film.from = film.z; if (film.turns) { film.run = { grow: true, from: film.z, t: 0, T: ST.turn.s * Math.max(.35, Math.abs(to - film.z)), v: Math.abs(v), to, rate: 1 }; return; } if (grows(film)) { film.run = { grow: true, from: film.z, t: 0, T: (film.up === (to === 1) ? GROW.back_ms : GROW.in_ms) / 1000 * Math.max(.35, Math.abs(to - film.z)), v: Math.abs(v), to, rate: 1 }; return; } film.run = { ...sheetRun(film.up ? to === 0 : to === 1, film.up ? -v : v, sheetAt(film)), to, rate: 1 };
   }
   function filmStep(raw) {
     const f = film, r = f && f.run; if (!r) return; if (look.ptr) look.ptr.t += raw * 1000; if (early) r.rate += (1.8 - r.rate) * Math.min(1, raw * 8);   // another tap waits: it hurries softly
@@ -1196,9 +1199,15 @@
     } finally { onSheet = false; }
   }
   const pageArc = (cx, cy, G) => { const b = balls.find(q => q.back); if (!b) return; b.rise = 1; arcPlace(b, cx, cy, G); onSheet = true; try { drawArc(b, cx, cy, G); } finally { onSheet = false; } };
+  /* One page turned over like a coin, round its upright axis (shared/styles.js turn). z: how far, half way the other side is there; one, two: the page that was there and the other side */
+  function turning(cx, cy, G, z, one, two) {
+    const T = ST.turn, w = Math.max(.012, Math.abs(Math.cos(z * Math.PI))), dark = GLOSS ? T.dark * (1 - w) : 0; x.save(); x.beginPath(); x.arc(cx, cy, G, 0, Math.PI * 2); x.fillStyle = '#0a101e'; x.fill(); x.clip();
+    x.translate(cx, cy); x.scale(w, 1 - T.low * (1 - w)); x.translate(-cx, -cy); x.beginPath(); x.arc(cx, cy, G, 0, Math.PI * 2); x.clip(); (z < .5 ? one : two)(); if (dark) { x.fillStyle = '#0a101e' + hex2(255 * dark); x.fillRect(cx - G, cy - G, 2 * G, 2 * G); } x.restore();
+  }
   function drawFilm(cx, cy) {
     const f = film, G = f.RA; grown = f.grow ? f.ball : null; const shots = f.shots = f.shots || {}, page = (Q, eyes) => () => on(f[Q], () => { const drops = Q === 'B' && falling(f); if (!shots[Q] || shots[Q].bare !== drops) { shots[Q] = pageShot(drops); shots[Q].bare = drops; } onPage(cx, cy, G, shots[Q], eyes, drops ? f.fall || 0 : undefined); }), two = [page('A', f.hvA), page('B', f.hvB)], arcs = ['A', 'B']; if (f.up) { two.reverse(); arcs.reverse(); }
     if (play) { const was = play, under = two[0], over = two[1]; two[0] = () => { under(); on(f.A, () => showDraw(cx, cy, G)); }; two[1] = () => { play = null; try { over(); } finally { play = was; } }; }   // he goes back into the screen under it
+    if (f.turns) { const one = Q => () => { two[f.up ? 1 - Q : Q](); on(f[arcs[f.up ? 1 - Q : Q]], () => pageArc(cx, cy, G)); }; turning(cx, cy, G, f.z, one(0), one(1)); return; }
     if (grows(f)) { const b = f.ball, own = (f.ink || lastPress || pairOf(null)), own0 = Array.isArray(own) ? own[0] : pairOf(own)[0]; growing(cx, cy, G, sheetAt(f), f.grow, own0, b && ((r, seen) => { const k0 = r / b.r * 1.01, { x: X, y: Y, pop } = b; x.scale(k0, k0); x.translate(-X, -Y); b.pop = undefined; b.tells = 1 - MAP.soft(sheetAt(f) / GROW.word); on(f.up ? f.B : f.A, () => drawBalls(cx, cy, G, [b], seen)); b.pop = pop; b.tells = undefined; }), ...two, i => on(f[arcs[i]], () => pageArc(cx, cy, G))); return; }
     sheet(cx, cy, G, Math.max(0, Math.min(1, sheetAt(f))), ...two, i => on(f[arcs[i]], () => pageArc(cx, cy, G)), f.hang ? f.hang.side * G / 180 : 0);
   }

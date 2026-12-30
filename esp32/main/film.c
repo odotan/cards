@@ -98,13 +98,18 @@ static void FAST_CODE grow_row(const film_t *f, uint16_t *px, int l, int r, int 
     for (uint32_t on = f->balls_on[y]; on; on &= on - 1) { const film_ball *q = &f->ball[__builtin_ctz(on)]; ball_row(q, q->dy, px, s.l, s.r, y); }
     soft_edge(&s, was, px, g->x, g->y, g->r, y);
 }
+static void FAST_CODE turn_row(const film_turn *t, uint16_t *px, int l, int r, int y) {
+    const float R = FILM_W / 2.0f, w = LV_MAX(.012f, fabsf(cosf(t->z * (float)M_PI))), h = 1 - STY_TURN_LOW * (1 - w), Y = (y + .5f - R) / h, k = 1 / w, o2 = R * R - Y * Y; const uint16_t *const p = t->z < .5f ? t->one : t->two; for (int x = l; x <= r; x++) px[x] = NIGHT; if (o2 <= 0 || !p) return;
+    const float o = sqrtf(o2) * w; const int a = LV_MAX(l, (int)floorf(R - o)), b = LV_MIN(r, (int)ceilf(R + o) - 1); const uint32_t dark = (uint32_t)(t->dark * (1 - w) * 32 + .5f);
+    for (int x = a; x <= b; x++) { const float X = x + .5f - R, in = o + .5f - fabsf(X); if (in <= 0) continue; uint16_t c = between(p, R + X * k - .5f, R + Y - .5f); if (dark) c = blend(c, NIGHT, dark); px[x] = in >= 1 ? c : blend(NIGHT, c, (uint32_t)(in * 32)); }
+}
 void film_sheet_rows(const film_sheet *q, uint16_t *out, int stride, int x1, int y1, int x2, int y2) { for (int y = y1; y <= y2; y++, out += stride) sheet_row(q, NULL, NULL, out - x1, x1, x2, y); }
 void film_lifted_rows(const film_sheet *q, const film_sheet *under, uint16_t *out, int stride, int x1, int y1, int x2, int y2) {
     uint16_t line[FILM_W]; for (int y = y1; y <= y2; y++, out += stride) { memcpy(line + x1, out, 2 * (size_t)(x2 - x1 + 1)); sheet_row(under, NULL, NULL, out - x1, x1, x2, y); sheet_row(q, NULL, line, out - x1, x1, x2, y); }
 }
 void FAST_CODE film_rows(const film_t *f, uint16_t *out, int stride, int x1, int y1, int x2, int y2) {
     for (int y = y1; y <= y2; y++, out += stride) {
-        uint16_t *const px = out - x1;
+        uint16_t *const px = out - x1; if (f->turn.on) { turn_row(&f->turn, px, x1, x2, y); continue; }
         if (f->grow.on || f->top.dy) { if (f->under) memcpy(out, f->under + y * FILM_W + x1, 2 * (size_t)(x2 - x1 + 1)); else ground(px, f->tile, f->own, y, x1, x2); }
         if (f->grow.on) grow_row(f, px, x1, x2, y); else if (f->top.dy > -FILM_W) sheet_row(&f->top, f, NULL, px, x1, x2, y);
     }

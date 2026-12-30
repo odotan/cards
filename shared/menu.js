@@ -306,6 +306,7 @@ window.SHARED_MENU = {
    "words": "Your words",
    "mnem": "Mnemonic phrase",
    "address": "Address",
+   "address_back": "Whole address",
    "hidorder": "Your order",
    "hidstory": "The story",
    "hidkeep": "The order",
@@ -618,7 +619,7 @@ window.SHARED_MENU = {
   },
   "address": {
    "title": "",
-   "about": "One address straight on its coin's colour, up and down for more, with its marbles; the puck, offline, has only the eye",
+   "about": "One address straight on its coin's colour, up and down for more, with its marbles. The puck has no Copy and no Share",
    "items": [
     {
      "id": "send",
@@ -629,7 +630,8 @@ window.SHARED_MENU = {
      ],
      "r": 21,
      "on": [
-      "web"
+      "web",
+      "puck"
      ],
      "icon": "send"
     },
@@ -663,7 +665,7 @@ window.SHARED_MENU = {
     },
     {
      "id": "key",
-     "label": "Private key",
+     "label": "Other side",
      "look": [
       "Burgundy",
       false

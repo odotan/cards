@@ -17,8 +17,9 @@ uint32_t dome_lch(float L, float a, float b);                /* the colour at a 
 uint32_t dome_deep(uint32_t rgb);                             /* that colour's deep tone */
 uint32_t dome_ink(uint32_t rgb);                              /* the writing on that colour: a deep or a pale one of the same hue, whichever reads better, 7 to 1 where there is one */
 int dome_look(uint32_t rgb);                                 /* DOME_PALE or DOME_DARK */
-typedef struct { float cx, cy, in2, out2, rim2, per, one, wide, bow, k, deep, part; int look; bool plain; } dome_rim;   /* the rounded edge of one circle on the glass */
+typedef struct { float cx, cy, in2, out2, rim2, per, one, wide, bow, k, deep, part; int look; bool plain, owned; uint16_t own; } dome_rim;   /* the rounded edge of one circle on the glass */
 void dome_rim_set(dome_rim *q, float cx, float cy, float R, int look, int strength, float k);   /* k: how much of it, 0 to 1 */
+void dome_rim_wide(dome_rim *q, float most, float much, uint32_t rgb);   /* so many dots wide, much of its strength, in the two tones of that color whatever lies under it */
 void dome_rim_plain(dome_rim *q, float lit, float deep);     /* toward white and black, that far, and not to each colour's own tones: for what has another colour in every dot, as the globe */
 void dome_rim_row(const dome_rim *q, uint16_t *px, int x1, int x2, int y);   /* over the pixels x1 to x2 of row y; px: where the row's pixel 0 is or would be */
 bool dome_ball(uint8_t *out, int w, uint32_t rgb, int strength);   /* a marble or a coin, w across: w * w of RGB565, then w * w of cover, as LVGL's RGB565A8 */

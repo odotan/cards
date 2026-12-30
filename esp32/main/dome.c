@@ -164,7 +164,10 @@ void dome_rim_set(dome_rim *q, float cx, float cy, float R, int look, int streng
     ramp_all(); const float most = STY_EDGE_MOST * DOME_W / 2, own = 2 * STY_EDGE * R, wide = look != DOME_SCREEN && own > most ? most : own, in = R - wide;
     q->cx = cx; q->cy = cy; q->in2 = in * in; q->out2 = (R + 0.5f) * (R + 0.5f); q->rim2 = (R - 0.5f) * (R - 0.5f); q->per = 1 / (R * R - in * in); q->one = 1 / R; q->wide = wide / R; q->bow = wide / (2 * in); q->look = look;
     q->part = k > 1 ? 1 : k; q->k = !tones || strength < 1 || strength > 3 || k <= 0 ? 0 : strengths[strength] * 32 * (k > 1 ? 1 : k); q->plain = false;
-    q->deep = q->k;
+    q->deep = q->k; q->owned = false;
+}
+void dome_rim_wide(dome_rim *q, float most, float much, uint32_t rgb) {   /* another width, so many dots, much of its strength, and the two tones of that color in place of what lies under it */
+    const float R = 1 / q->one, in = R - most; q->in2 = in * in; q->per = 1 / (R * R - in * in); q->wide = most / R; q->bow = most / (2 * in); q->k *= much; q->deep *= much; q->own = (uint16_t)((rgb >> 8 & 0xF800) | (rgb >> 5 & 0x7E0) | (rgb >> 3 & 31)); q->owned = true;
 }
 void dome_rim_plain(dome_rim *q, float lit, float deep) { q->k *= lit; q->deep *= deep; q->plain = true; }
 static void FAST_CODE glass_row(uint16_t *px, int x1, int x2, int y, int k) {   /* the glass's own rim out of its picture, k 256ths of it; px: the row's pixel 0 */
@@ -193,7 +196,7 @@ void FAST_CODE dome_rim_row(const dome_rim *q, uint16_t *px, int x1, int x2, int
         const float far = (1 - s) * wide, face = (X * lit_x + lit_y) * one * (1 + far + far * far); int f = FACE(face); if (f < 0) f = 0; else if (f > FACES) f = FACES;
         const int at = (int)(s * RAMP + 0.5f); float v = hi[at] * to[f] - turn_[at] * off[f]; v *= v > 0 ? K : D; if (L2 > rim2) v *= (out2 - L2) * one * 0.5f;   /* softly out over its last pixel */
         const bool up = v > 0; int n = (int)((up ? v : -v) + (dot[x & 7] + 0.5f) * (1 / 64.0f)); if (!n) continue; if (n > 32) n = 32;
-        const uint32_t own = px[x], now = own << 1 | up; if (q->plain) t = up ? 0xFFFF : 0; else if (now != was) { was = now; t = tone_of((uint16_t)own, up ? lit : DEEP); }
+        const uint32_t own = px[x], now = own << 1 | up; if (q->plain) t = up ? 0xFFFF : 0; else if (now != was) { was = now; t = tone_of(q->owned ? q->own : (uint16_t)own, up ? lit : DEEP); }
         px[x] = under(own, t, n, step_dots(x, y));
     }
 }

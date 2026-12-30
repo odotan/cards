@@ -12,6 +12,7 @@ window.CODES = (() => {
     for (let y = 0; y < n; y++) for (let a = 0; a < n; a++) if (q.isDark(y, a)) { let b = a; while (b < n && q.isDark(y, b)) b++; runs.push([a, b, y]); a = b; }
     if (made.size > 60) made.delete(made.keys().next().value); const c = { n, runs }; made.set(key, c); return c;
   }
+  const forget = text => { for (const k of made.keys()) if (k.endsWith('|' + text)) made.delete(k); };   // for a code of something secret
   // cell can be a part of a pixel only while a zoom is under way: the edges still fall on whole pixels, with no gaps between them
   function squares(g, code, x0, y0, cell) { const X = i => Math.round(x0 + i * cell), Y = i => Math.round(y0 + i * cell); for (const [a, b, y] of code.runs) g.fillRect(X(a), Y(y), X(b) - X(a), Y(y + 1) - Y(y)); }
   const EDGE = 4;                                          // the empty squares round a code that the QR standard asks for
@@ -37,5 +38,5 @@ window.CODES = (() => {
   }
   const again = () => live.forEach(o => { if (o.cv.isConnected) o.place(); else if (o.key) live.delete(o); });   // after a change of the window or its zoom, and once a sheet has stopped moving
   window.addEventListener('resize', again); for (const e of ['transitionend', 'animationend', 'scrollend']) document.addEventListener(e, again, true);
-  return { make, squares, paint, box, ratio };
+  return { make, forget, squares, paint, box, ratio };
 })();

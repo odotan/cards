@@ -5,7 +5,7 @@
    The addresses' sizes are shared/styles.js addresses and coins, which the puck's screens are drawn from too. */
 window.CIRCLE_WALLET = function (api) {
   'use strict';
-  const ST = window.SHARED_STYLES, C = ST.addresses, CC = ST.coin_colours, PK = ST.picker, CO = ST.coins, AD = ST.address, AA = window.CIRCLE_ADDRESS;
+  const ST = window.SHARED_STYLES, C = ST.addresses, CC = ST.coin_colours, PK = ST.picker, CO = ST.coins, AD = ST.address, AA = window.CIRCLE_ADDRESS, TOP = ST.top_area;
   const A = () => window.APP_WALLET, UI = () => window.WALLET_UI || {}, { hx, mix, font, k } = api;
   const hex = c => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('').toUpperCase();
   const coins = () => (A() ? A().coins() : []), coinOf = id => coins().find(c => c.id === id) || coins()[0];
@@ -56,10 +56,10 @@ window.CIRCLE_WALLET = function (api) {
     L.forEach((l, i) => x.fillText(l, cx - wide / 2, y0 + h / 2 + (i - (L.length - 1) / 2) * lh));
   }
 
-  /* ---------- an open coin: its code and its address straight on its colour; over them a top arc with the coins on a carousel, the address's number and what is on it ----------
+  /* ---------- an open coin: its code straight on its colour with its address, short, under it; over them the area at the top with the coins on a carousel, at the foot what is on it and its number ----------
      A finger on the page moves it, up and down to another address, sideways to another coin. Each coin keeps the address it was left on. */
   const now = { coin: 'btc', get i() { return left[this.coin] || 0; }, set i(v) { left[this.coin] = v; } }, left = {};   // the address in front; left: where each coin was left
-  const car = { sheets: new Map(), fine: null, said: '', sums: new Map(), half: 0, side: false };   // sums: of each address's amount how much of it is there and how wide it is; half: half the row of the one in front, px; side: the page under a finger goes sideways
+  const car = { sheets: new Map(), fine: null, said: '', half: 0, side: false };   // half: half the row of the one in front, px; side: the page under a finger goes sideways
   const shown = () => {                                    // the coins under Addresses, in the coin list's order; a bit each, as on the puck
     const all = coins(); if (A() && A().kind() === 'watch') return all; const bits = api.getSet('coins') | 0; return all.filter((c, i) => bits >> i & 1);
   };
@@ -75,15 +75,15 @@ window.CIRCLE_WALLET = function (api) {
   const paperNow = () => { const q = between(); return q.t ? hexMix(pairFor(q.a)[0], pairFor(q.b)[0], Math.round(q.t * 8) / 8) : pairNow()[0]; };   // the arc is in the page's writing colour, and what stands on it in the page's own
   const tops = api.carousel.make({ runs: true, seam: true, get loop() { return goes(); }, n: () => line().length, at: () => Math.max(0, line().findIndex(c => c.id === now.coin)), item: i => ({ text: line()[i].id }), side: () => car.half,
     turned: i => { const c = line()[i].id; if (c === now.coin) return; now.coin = c; api.setTint(pairNow()); } });
-  const AR = C.arc, RW = C.row, atRow = (a, l) => a.length >= AD.long.from ? AD.long.y + l * AD.long.gap : AD.code_y + l * AD.code_gap, rowsIn = a => a.length >= AD.long.from ? AD.long : { rows: AD.rows_code, gap: AD.code_gap, px: AD.code_px };
-  // One address, drawn once at the size it is shown: its code and all of its letters; head: for a picture to share, the coin and the address's number too
+  const NM = C.name, SIGNS_ROOM = 2 * C.marbles.share[0] - .2, RW = C.row, atRow = (a, l) => a.length >= AD.long.from ? AD.long.y + l * AD.long.gap : AD.code_y + l * AD.code_gap, rowsIn = a => a.length >= AD.long.from ? AD.long : { rows: AD.rows_code, gap: AD.code_gap, px: AD.code_px };   // the whole address under the code, only in a picture to share
+  // One address, drawn once at the size it is shown: its code and its letters, only the ones at both ends; head: for a picture to share, all of them, and over the code the coin and the address's number
   function sheet(id, i, R, own, head) {
     const u = own || api.dpr(), ink = pairFor(id)[1], key = [A().id(), id, i, Math.round(R * u), ink, head].join(), had = car.sheets.get(key) || (car.fine && car.fine.key === key && car.fine); if (had) return had;
     if (car.sheets.size > 12) car.sheets.delete(car.sheets.keys().next().value);
-    const q = R * u, a = addr({ coin: id, i }), W = rowsIn(a), cv = document.createElement('canvas'), g = cv.getContext('2d'), m = Math.ceil((AD.code_room.web / 2 + .02) * q), y0 = Math.floor((head ? C.head_y - C.logo : C.code_top - .01) * q); cv.width = 2 * m; cv.height = Math.ceil((atRow(a, W.rows - 1) + W.gap) * q) - y0; g.translate(m, -y0); g.fillStyle = ink;
+    const q = R * u, a = addr({ coin: id, i }), W = rowsIn(a), cv = document.createElement('canvas'), g = cv.getContext('2d'), m = Math.ceil((AD.code_room.web / 2 + .02) * q), y0 = Math.floor((head ? C.head_y - C.logo : C.code_top - .01) * q); cv.width = 2 * m; cv.height = Math.ceil((head ? atRow(a, W.rows - 1) + W.gap : C.short.y + C.short.px) * q) - y0; g.translate(m, -y0); g.fillStyle = ink;
     if (head) { const t = '#' + (i + 1), y = C.head_y * q, z = C.logo * q; g.font = '600 ' + C.head_px * q + 'px Inter, system-ui, sans-serif'; const w = g.measureText(t).width + z * 1.3; drawIcon(g, A().icon(id), -w / 2 + z / 2, y, z, ink); g.fillStyle = ink; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(t, -w / 2 + z * 1.3, y); }
     const top = C.code_top * q, box = C.code_bottom * q - top, code = window.CODES.make(a, 'M'), c = Math.max(1, Math.floor(box / code.n + 1e-6)); window.CODES.squares(g, code, Math.round(-code.n * c / 2), Math.round(top + (box - code.n * c) / 2), c);
-    AA.draw(g, AA.fit(a, W.rows, W.px * q, AD.code_room.web * q), 0, atRow(a, 0) * q, W.gap * q, ink);
+    if (head) AA.draw(g, AA.fit(a, W.rows, W.px * q, AD.code_room.web * q), 0, atRow(a, 0) * q, W.gap * q, ink); else AA.drawShort(g, AA.short(a, C.short.px * q, code.n * c, C.short.least), 0, C.short.y * q, ink);
     const made = { cv, key, px: u, m, y0 }; if (own && own !== api.dpr()) car.fine = made; else car.sheets.set(key, made); return made;   // one drawn for a zoomed view is enough
   }
   // Moved by a finger or at rest, it stands on whole pixels; only in a zoom it is in between. right, down: how far it is from its place, in radii
@@ -92,36 +92,32 @@ window.CIRCLE_WALLET = function (api) {
     if (m.a !== u) { x.drawImage(s.cv, l, t, s.cv.width / u, s.cv.height / u); return; } x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(s.cv, Math.round(m.e + l * m.a), Math.round(m.f + t * m.a)); x.restore();
   }
   const two = (x, a, b, t, cx, cy, R, across) => { const far = across ? C.page : C.page_down, one = (s, v) => put(x, s, cx, cy, R, across ? v * far : 0, across ? 0 : v * far); one(a, -t); one(b, 1 - t); };   // from a to b, t of the way
-  /* The coins on the arc: the one in front with what is on it before its logo, the ones beside it faint. at: where the coins stand, i: where the addresses of the one in front do, between two as well.
+  /* The coins on the area at the top: the one in front, the ones beside it faint. at: where the coins stand.
      A coin on its way goes from its place beside to its place in the row, and its logo grows and gets its ink */
-  function row(x, cx, cy, R, at, i, ink, rest) {
-    const L = line(), N = L.length, on = goes(), nr = j => on ? (j % N + N) % N : j, i0 = on ? Math.round(at) : Math.max(0, Math.min(N - 1, Math.round(at))), n0 = Math.floor(i + .001), v = Math.max(0, i - n0), own = v || rest ? L.findIndex(c => c.id === now.coin) : -1, mix = (a, b, u) => a + (b - a) * u, rim = Math.sqrt(1 - RW.y * RW.y) - RW.rim, y = cy + RW.y * R;
-    const sum = (j, n) => { if (n < 0 || n >= many()) return null; const id = L[j].id, a = addr({ coin: id, i: n }), q = sumOn(id, n, rest), T = q && fitSum(x, q.text, R); let t = car.sums.get(a); if (!t) { if (car.sums.size > 200) car.sums.clear(); car.sums.set(a, t = { much: T ? 1 : 0, w: 0 }); }   // one that is known already is there at once; one that has just come gets its room
-      if (T) t.w = T.w; t.much += ((T ? 1 : 0) - t.much) * Math.min(1, api.dt() * RW.ease); if (T ? t.much > .99 : t.much < .01) t.much = T ? 1 : 0; return { q, T, much: t.much, w: t.much * (t.w + RW.gap) }; };
-    const sums = {}, sumAt = q => { const j = nr(q); return sums[j] || (sums[j] = j === own && v ? [sum(j, n0), sum(j, n0 + 1)] : [sum(j, j === own ? n0 : left[L[j].id] || 0)]); }, wide = j => { const [a, b] = sumAt(j); return RW.logo + (b === undefined ? a.w : mix(a ? a.w : 0, b ? b.w : 0, v)); };
-    const beside = (f, s) => s * (wide(f) / 2 + RW.apart + RW.side / 2); car.half = (wide(i0) + RW.apart) / 2 * R; x.save(); x.fillStyle = ink;
+  function row(x, cx, cy, R, at, ink) {
+    const L = line(), N = L.length, on = goes(), nr = j => on ? (j % N + N) % N : j, i0 = on ? Math.round(at) : Math.max(0, Math.min(N - 1, Math.round(at))), mix = (a, b, u) => a + (b - a) * u, rim = Math.sqrt(1 - RW.y * RW.y) - RW.rim, y = cy + RW.y * R;
+    const next = RW.logo / 2 + RW.apart + RW.side / 2; car.half = (RW.logo + RW.apart) / 2 * R; x.save(); x.fillStyle = ink;
     const ends = {}, over = (j, s) => on && nr(Math.max(j, j - s)) === 0 ? RW.seam : 0;   // over: the last and the first stand between the one at j and the one before it, seen from the front
     for (let j = on ? i0 - 2 : Math.max(0, i0 - 2); j <= (on ? i0 + 2 : Math.min(N - 1, i0 + 2)); j++) {
-      const id = L[nr(j)].id, s = Math.sign(j - at), d = j - at, far = Math.abs(d), u = Math.min(1, far), z = mix(RW.logo, RW.side, u), out = Math.max(0, far - 1); if (out >= 1) continue; const X = mix((wide(j) - RW.logo) / 2, on || L[j - s] ? beside(j - s, s) + s * over(j, s) : 0, u) + s * out * (RW.apart + RW.side + over(j - s, s)), a = mix(1, RW.faint, u) * (1 - out) * (u ? Math.max(0, Math.min(1, (rim - Math.abs(X) - z / 2) / RW.leave / u)) : 1); ends[j] = [X - z / 2 - (wide(j) - RW.logo) * Math.max(0, 1 - 2 * far), X + z / 2]; if (a <= .01) continue;
+      const id = L[nr(j)].id, s = Math.sign(j - at), d = j - at, far = Math.abs(d), u = Math.min(1, far), z = mix(RW.logo, RW.side, u), out = Math.max(0, far - 1); if (out >= 1) continue; const X = mix(0, on || L[j - s] ? s * (next + over(j, s)) : 0, u) + s * out * (RW.apart + RW.side + over(j - s, s)), a = mix(1, RW.faint, u) * (1 - out) * (u ? Math.max(0, Math.min(1, (rim - Math.abs(X) - z / 2) / RW.leave / u)) : 1); ends[j] = [X - z / 2, X + z / 2]; if (a <= .01) continue;
       x.save(); x.globalAlpha *= a; drawIcon(x, A().icon(id), cx + X * R, y, z * R, ink); x.restore();
-      if (far < .5) sumAt(j).forEach((p, k) => { const o = p && p.T ? (1 - 2 * far) * p.much * (p.q.live ? 1 : RW.old) * Math.max(0, 1 - 2 * Math.abs(k - v)) : 0; if (o <= .01) return; x.save(); x.globalAlpha *= o; x.font = sumFont(p.T.px * R); x.textAlign = 'right'; x.textBaseline = 'middle'; x.fillText(p.T.text, cx + (X - RW.logo / 2 - RW.gap) * R, y + .004 * R); x.restore(); });
     }
     const S = ST.carousel.seam; for (const j in ends) { const b = +j; if (!on || nr(b) || !ends[b - 1]) continue; const X = (ends[b - 1][1] + ends[b][0]) / 2, a = Math.min(1, Math.max(0, (rim - Math.abs(X)) / RW.leave)); if (a <= .01) continue; x.save(); x.globalAlpha *= S.ink * a; x.fillRect(cx + (X - S.w / 2) * R, y - S.h / 2 * R, S.w * R, S.h * R); x.restore(); }   // where they start again
     x.restore();
   }
   const sumFont = px => '600 ' + px + 'px Inter, system-ui, sans-serif';
-  function fitSum(x, text, R) {                            // an amount in the room it has: smaller letters first, then fewer digits after the point. Never rounded up, and the part before the point stays whole
-    const room = RW.room - RW.logo - RW.gap; x.save(); x.font = sumFont(RW.px * R); const w = t => x.measureText(t).width / R; let px = RW.px, t = text, W = w(t);
-    if (W > room) { px = Math.max(RW.px_least, px * room / W); while (W * px / RW.px > room + .001 && t.includes('.')) { t = t.slice(0, -1).replace(/\.$/, ''); W = w(t); } W *= px / RW.px; } x.restore(); return { text: t, px, w: W };
+  /* The area at the top with the coins. q: the two coins it is between */
+  function paintArc(x, cx, cy, R, q) {
+    const r = ST.bottom_arc.r, area = (id, much) => { if (much <= 0) return; x.save(); x.globalAlpha *= much; api.topArc(cx, cy, R, TOP.stop, pairFor(id)[1], pairFor(id)[0]); x.restore(); }; area(q.a, 1); area(q.b, q.t);
+    x.save(); x.beginPath(); x.arc(cx, cy + (TOP.stop - r) * R, r * R, 0, Math.PI * 2); x.clip(); row(x, cx, cy, R, tops.at(), paperNow()); x.restore();
   }
-  /* The top arc. q: the two coins it is between; at: where the addresses stand; rest: nothing is being turned */
-  function paintArc(x, cx, cy, R, q, at, rest) {
-    const r = ST.bottom_arc.r, arc = (id, much) => { if (much <= 0) return; x.save(); x.globalAlpha *= much; api.topArc(cx, cy, R, AR.low, pairFor(id)[1]); x.restore(); }; arc(q.a, 1); arc(q.b, q.t);
-    x.save(); x.beginPath(); x.arc(cx, cy + (AR.low - r) * R, r * R, 0, Math.PI * 2); x.clip();
-    const i0 = Math.floor(at + .001), v = Math.max(0, at - i0), s = q.t || v, near = s > .5, id = q.t && near ? q.b : q.a, n = q.t ? left[id] || 0 : i0 + (near ? 1 : 0), much = Math.abs(1 - 2 * s), said = flash.t > performance.now() ? flash.text : '', there = n >= 0 && n < many();   // on the way from one to the next, the one goes out and the other comes in
-    row(x, cx, cy, R, tops.at(), at, paperNow(), rest); const t = said || LANG(TEXT.wallet.address_n, { n: n + 1 });
-    if (there) { let px = AR.px * R; x.font = sumFont(px); const w = x.measureText(t).width / R; if (w > AR.wide) x.font = sumFont(px * AR.wide / w); x.globalAlpha *= much; x.fillStyle = pairFor(id)[0]; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, cx, cy + AR.line_y * R); }
-    x.restore();
+  /* At the foot: what is on the address with its coin's name, and its number. at: where the addresses stand; rest: nothing is being turned */
+  function paintName(x, cx, cy, R, q, at, rest) {
+    const i0 = Math.floor(at + .001), v = Math.max(0, at - i0), s = q.t || v, near = s > .5, id = q.t && near ? q.b : q.a, n = q.t ? left[id] || 0 : i0 + (near ? 1 : 0), much = Math.abs(1 - 2 * s), said = flash.t > performance.now() ? flash.text : ''; if (n < 0 || n >= many()) return;   // on the way from one to the next, the one goes out and the other comes in
+    const sum = sumOn(id, n, rest), name = coinOf(id).name, w = t => x.measureText(t).width / R, a0 = x.globalAlpha * much; x.save(); x.fillStyle = pairFor(id)[1]; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = sumFont(NM.px * R); let t = sum ? sum.text : '', L = [t ? t + ' ' + name : name];
+    if (w(L[0]) > NM.wide) { while (t.includes('.') && w(t) > NM.wide) t = t.slice(0, -1).replace(/\.$/, ''); L = [t, name]; }
+    const three = L.length > 1, gap = three ? NM.three[1] : NM.gap; if (three) x.font = sumFont(NM.three[0] * R); const y0 = NM.line_y - L.length * gap; L.forEach((l, k) => { x.globalAlpha = a0 * (t && !k && !sum.live ? NM.old : 1); x.fillText(l, cx, cy + (y0 + k * gap) * R); }); x.globalAlpha = a0;
+    const px = NM.line_px * R, l = said || LANG(TEXT.wallet.address_n, { n: n + 1 }), room = flash.wide && said ? NM.said : SIGNS_ROOM; x.font = '500 ' + px + 'px Inter, system-ui, sans-serif'; if (w(l) > room) x.font = '500 ' + px * room / w(l) + 'px Inter, system-ui, sans-serif'; x.fillText(l, cx, cy + NM.line_y * R); x.restore();
   }
   const tr = window.WORDS.say, why = e => window.WORDS.why(e), sayNow = () => LANG(TEXT.wallet.coin_address_n, { coin: coinOf(now.coin).name, n: now.i + 1 }) + ': ' + addr(now);
   const turnTo = s => { side.stop(); page.go(now.i, s); };   // 1: the next address, -1: the one before
@@ -136,13 +132,13 @@ window.CIRCLE_WALLET = function (api) {
       two(x, sheet(q.a, left[q.a] || 0, R), sheet(q.b, left[q.b] || 0, R), q.t, cx, cy, R, true);
     } else if (past) put(x, sheet(now.coin, now.i, R), cx, cy, R, -past * C.page, 0);   // before the first coin and after the last it gives a little
     else { const one = i => i < 0 || i >= many() ? null : sheet(now.coin, i, R, i === now.i && own); two(x, one(k0), t > .002 ? one(k0 + 1) : null, t, cx, cy, R, false); }
-    paintArc(x, cx, cy, R, q, at, rest); x.restore();
+    paintArc(x, cx, cy, R, q); paintName(x, cx, cy, R, q, at, rest); x.restore();
   }
   const turnsBoth = R => ({ x: (q => q && { ...q, to: (a, done) => { side.stop(); q.to(a, done); } })(tops.wheel(R)),   // the pad in the bottom arc: sideways the coins, up and down the addresses
     y: many() > 1 ? { at: (page.on ? page.at : now.i) * PAD, lo: 0, hi: (many() - 1) * PAD, each: PAD, to: (a, done) => { side.stop(); page.put(a / PAD, done); now.i = Math.max(0, Math.min(many() - 1, Math.round(a / PAD))); } } : null }), PAD = ST.carousel.finger / 195;
   // A finger on the top arc turns the coins on it; anywhere else, down to the bottom arc, the page goes with it: up and down to another address, sideways to another coin
   function grabAddress(wx, wy) {
-    const { cx, cy, R } = api.circle(), r = ST.bottom_arc.r, onArc = Math.hypot(wx - cx, wy - cy - (AR.low - r) * R) < r * R; if (Math.hypot(wx - cx, wy - cy) > R || wy > cy + ST.bottom_arc.top * R) return null;
+    const { cx, cy, R } = api.circle(), r = ST.bottom_arc.r, onArc = Math.hypot(wx - cx, wy - cy - (TOP.stop - r) * R) < r * R; if (Math.hypot(wx - cx, wy - cy) > R || wy > cy + ST.bottom_arc.top * R) return null;
     let g = null, told = page.on || side.on; const coin = () => line().findIndex(c => c.id === now.coin), settle = () => { if (page.on) page.stop(); if (side.on) { side.stop(); tops.roll(coin(), true); } };
     if (onArc) { settle(); g = tops.grab(wx - cx, wy - cy - RW.y * R); told = false; } else if (told) (car.side ? side : page).grab(car.side ? coin() : now.i);   // one that still moves stops under the finger, and goes on the way it went
     return {
@@ -158,8 +154,8 @@ window.CIRCLE_WALLET = function (api) {
   });
 
   /* ---------- what is on the address: looked up only for the one in front, once it has stood still a moment ---------- */
-  const flash = { text: '', t: 0 }, asked = {}; let still = '', since = 0;
-  const say = text => { flash.text = text; flash.t = performance.now() + 1400; api.said(text); };
+  const flash = { text: '', t: 0, wide: false }, asked = {}; let still = '', since = 0;
+  const say = (text, wide = false) => { Object.assign(flash, { text, wide, t: performance.now() + (wide ? 2000 : 1400) }); api.said(text); };   // wide: the signs beside it go for that time
   function sumOn(coin, i, rest) {                          // { text, live } or null: with nothing known its place stays empty. rest: nothing is being turned, so the one in front may be asked about
     const B = UI().balances; if (!B || !B.can(coin)) return null; const a = addr({ coin, i }); if (rest && coin === now.coin && i === now.i) ask(B, a); const v = B.seen(a); return v ? { text: B.sum(coin, v), live: v.live } : null;
   }
@@ -263,16 +259,62 @@ window.CIRCLE_WALLET = function (api) {
   }
 
   /* ---------- the private key and the watch key ---------- */
-  let secret = null, hideAt = 0;
-  function paintKey(x, cx, cy, R) {
-    const ink = api.theme().ink, soft = api.soft(); if (!secret) return; x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.font = font('600', 15); x.fillStyle = ink; x.fillText(LANG(TEXT.wallet.coin_n_private_key_kind, { coin: coinOf(now.coin).name, n: now.i + 1, kind: secret.kind }), cx, cy - .72 * R);
-    x.font = font('500', ST.texts.note_px[0]); x.fillStyle = soft; x.fillText(secret.path, cx, cy - .62 * R);
-    const box = .92 * R; qr(x, secret.text, cx - box / 2, cy - .56 * R, box, ink, 'L');
-    rows(x, secret.text, secret.text.length > 66 ? 4 : 3, cx, cy + .38 * R, .28 * R, R * 1.35, .085 * R, ink);
-    if (performance.now() > hideAt) { hideAt = Infinity; closeKey(); }
+  /* The back of the page: the whole address in groups, and a field where nothing but made-up marks is blurred, and under it the circle that shows the key. The key is worked out only once it may be shown, stands alone then, and goes by itself */
+  const B = C.back, K = C.key, V = B.veil, BACK = 'addressback', MARKS = (s => { const n = () => (s = s * 16807 % 2147483647) / 2147483647; return Array.from({ length: 3 }, () => Array.from({ length: 17 }, () => [n(), n()])); })(7);
+  let secret = null, hideAt = 0, veil = null, done = { a: '', b: '', t: -1e9 };   // done: what the back says for a moment in place of its two rows
+  const sans = (w, px) => w + ' ' + px + 'px Inter, system-ui, sans-serif', backPair = () => api.turned((CC[now.coin] || CC.btc).inverse), hasKey = () => kind() !== 'watch', pathNow = () => kind() === 'key' ? '' : A().path(coinOf(now.coin), now.i);
+  function twoRows(x, a, b, cx, cy, R, ya, pa, yb, pb, ink, rim = .98) {   // each in the room there is at its height, up to rim
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = ink;
+    [[a, '600', ya, pa], [b, '500', yb, pb]].forEach(([t, w, y, px]) => { x.font = sans(w, px * R); const wide = x.measureText(t).width, room = 2 * Math.sqrt(Math.max(0, rim * rim - (Math.abs(y) + .4 * px) ** 2)) * R; if (wide > room) x.font = sans(w, px * R * room / wide); x.fillText(t, cx, cy + y * R); });
   }
-  function closeKey() { api.dropUnder(1); api.back(); }   // back to the address, not to the question
+  function fieldAt() { const a = addr(now), Q = a.length >= B.long.from ? B.long : B, end = Q.y + (Math.ceil(a.length / B.per / B.row) - 1) * Q.line, top = end + V.after[Q === B ? 0 : 1]; return { Q, top, low: V.low }; }
+  function marks(w, h, R, ink) {                           // blurred once, and kept. The blur is drawn as a shadow, which every browser has
+    const key = [w, h, ink].join(); if (veil && veil.key === key) return veil.cv; const cv = document.createElement('canvas'), g = cv.getContext('2d'), u = R / 180; cv.width = w; cv.height = h; g.fillStyle = ink; g.globalAlpha = V.face; g.fillRect(0, 0, w, h); g.globalAlpha = V.ink;
+    g.shadowColor = ink; g.shadowBlur = 2 * V.blur * R; g.shadowOffsetX = 3 * w; MARKS.forEach((l, j) => l.forEach(([a, b], i) => g.fillRect(w / 2 + (-108 + i * 13) * u - 3 * w, h * (.2 + .3 * j) + (a * 3 - 7) * u, (6 + b * 5) * u, (13 - a * 4) * u))); veil = { key, cv }; return cv;
+  }
+  function paintBack(x, cx, cy, R) {
+    if (!kind()) return; const ink = api.pairNow()[1], a = addr(now), { Q, top, low } = fieldAt(), said = performance.now() - done.t < K.said_s * 1000;
+    twoRows(x, said ? done.a : LANG(TEXT.wallet.coin_address_n, { coin: coinOf(now.coin).name, n: now.i + 1 }), said ? done.b : pathNow(), cx, cy, R, B.name_y, B.name_px, B.path_y, B.path_px, ink); AA.groups(x, a, { ...B, ...Q }, cx, cy + Q.y * R, R, ink); if (!hasKey()) return;
+    const u = x.getTransform().a || 1, w = Math.max(1, Math.round(V.w * R * u)), h = Math.max(1, Math.round((low - top) * R * u)); x.save(); x.beginPath(); x.roundRect(cx - V.w / 2 * R, cy + top * R, V.w * R, (low - top) * R, V.round * R); x.clip(); x.drawImage(marks(w, h, R * u, ink), cx - V.w / 2 * R, cy + top * R, V.w * R, (low - top) * R); x.restore();
+  }
+  const eyePair = () => api.lookIn('address', 'key');   // the question and the warnings are in the eye's own colors
+  const ring = (x, cx, cy, R, much, ink) => { const G = K.ring, a = x.globalAlpha; x.save(); x.strokeStyle = ink; x.lineWidth = G.w * R; x.lineCap = 'round'; x.globalAlpha = a * G.track; x.beginPath(); x.arc(cx, cy, G.r * R, 0, 7); x.stroke(); if (much > 0) { x.globalAlpha = a; x.beginPath(); x.arc(cx, cy, G.r * R, -Math.PI / 2, (2 * Math.min(.9999, much) - .5) * Math.PI); x.stroke(); } x.restore(); };
+  const leftOf = s => Math.max(0, (hideAt - performance.now()) / 1000 / s);
+  function paintKey(x, cx, cy, R) {
+    if (performance.now() > hideAt && api.here()) { hideAt = Infinity; closeKey(1); return; } if (!secret) return; const ink = api.pairNow()[1], t = secret.text, Q = { ...K, ...(t.length >= K.long.from ? K.long : {}), ...(t.length >= K.longest.from ? K.longest : {}) }, code = window.CODES.make(t, 'L'), u = x.getTransform(), c = Math.max(1, Math.floor(Q.code * R * u.a / code.n)) / u.a, o = code.n * c / 2;
+    twoRows(x, LANG(TEXT.addresses.coin_n_private_key, { coin: coinOf(now.coin).name, n: now.i + 1 }), [secret.path, secret.kind].filter(Boolean).join(', '), cx, cy, R, K.name_y, K.px, K.path_y, K.px, ink, K.ring.r - .9 * K.ring.w);
+    x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = ink; window.CODES.squares(x, code, Math.round(u.e + (cx - o) * u.a), Math.round(u.f + (cy + Q.code_y * R - o) * u.a), c * u.a); x.restore();
+    x.fillStyle = ink; x.textAlign = 'center'; x.font = MONO(Q.text_px * R); t.match(new RegExp('.{1,' + Q.per + '}', 'g')).forEach((l, i) => x.fillText(l, cx, cy + (Q.text_y + i * Q.line) * R)); ring(x, cx, cy, R, leftOf(K.show_s), ink);
+  }
+  const wipe = () => { if (secret) window.CODES.forget(secret.text); secret = null; };
+  document.addEventListener('visibilitychange', () => { if (document.hidden && secret) { hideAt = 0; if (!give.busy) wipe(); } });   // another app or tab in front: the key is gone when this one comes back
+  function closeKey(under) { api.dropUnder(under); api.back(); }   // to the page's other side, not to the question
+  /* Copy and Share of the key: a page that says what that means, with a circle to hold (js/circle-hold.js). Browsers allow both only from a finger that lifts, so it is done as it lets go. With no finger on it the page goes by itself, and the time stands still while one is */
+  const give = { how: 'copy', part: 0, held: false, last: 0, says: '', goes: false, busy: false }, HL = ST.erase.hold, H = window.CIRCLE_HOLD, canShare = () => !!navigator.share;
+  const GIVES = { copy: { title: TEXT.wallet.copying_is_dangerous, why: TEXT.wallet.copying_why, hold: TEXT.wallet.hold_to_copy, let: TEXT.wallet.let_go_to_copy, act: t => UI().copyText(t), done: TEXT.common.copied }, share: { title: TEXT.wallet.sharing_is_dangerous, why: TEXT.wallet.sharing_why, hold: TEXT.wallet.hold_to_share, let: TEXT.wallet.let_go_to_share, act: t => navigator.share({ text: t }), done: TEXT.wallet.shared } };
+  function openGive(how, label) { if (!secret) return; Object.assign(give, { how, part: 0, held: false, last: performance.now(), says: '', goes: true }); hideAt = performance.now() + K.warn_s * 1000 + 600; api.into('keygive', label); }   // goes: the key stays in memory for that page
+  async function giveIt() {
+    const q = GIVES[give.how], t = secret && secret.text; if (!t) return; give.part = 0; give.held = false; give.busy = true; let ok = true;
+    try { await q.act(t); if (give.how === 'copy') clearLater(); } catch (e) { give.busy = false; if (e && e.name === 'AbortError') { hideAt = performance.now() + K.warn_s * 1000; return; } ok = false; }
+    give.busy = false; done = { a: LANG(ok ? q.done : TEXT.wallet.not_done), b: ok ? LANG(TEXT.wallet.delete_after_use) : '', t: performance.now() + 500 }; api.said(done.a + '. ' + done.b); hideAt = 0;
+  }
+  function paintGive(x, cx, cy, R) {
+    const n = performance.now(), dt = Math.min(.05, (n - give.last) / 1000), ink = api.pairNow()[1], q = GIVES[give.how]; give.last = n; if (secret) give.part = H.grown(give.part, give.held, dt); if (give.held || give.part > 0) { hideAt += dt * 1000; api.awake(); }
+    const says = give.part >= 1 ? q.let : give.held ? TEXT.common.keep_holding : q.hold; if (says !== give.says) { give.says = says; api.name(q.hold, says); if (give.held) api.said(LANG(says)); }
+    H.ring(x, cx, cy + HL.y * R, R, give.part, ink); ring(x, cx, cy, R, leftOf(K.warn_s), ink); if (n > hideAt && api.here()) { hideAt = Infinity; closeKey(2); }
+  }
+  const early = () => { give.held = false; if (give.part >= 1) give.part = .99; };
+  function holds() {                                       // a finger on its circle; slid off it, it is called off
+    give.held = true; const on = (a, b) => { const { cx, cy, R } = api.circle(); return H.on(a, b, cx, cy + HL.y * R, R); };
+    return { move(a, b) { if (!on(a, b)) early(); }, up(a, b, lost) { if (give.held && give.part >= 1 && !lost && on(a, b)) giveIt(); else early(); } };
+  }
+  const giveKey = () => { if (give.part >= 1) giveIt(); else give.held = !give.held; };   // from the keyboard one press starts it, and another, once it is full, does it
+  /* What was copied is taken out of the clipboard again after a minute, once, where the browser lets a page do that by itself; the others only at the next touch. Not after ten minutes: something else may be in it by then */
+  let clears = 0;
+  function clearLater() {
+    const mine = ++clears, t0 = performance.now(), old = () => mine !== clears || performance.now() - t0 > K.wipe_s[1] * 1000, empty = () => navigator.clipboard.writeText('');
+    setTimeout(() => { if (old() || !navigator.clipboard) return; empty().catch(() => { const at = () => { removeEventListener('pointerup', at, true); if (!old()) empty().catch(() => {}); }; addEventListener('pointerup', at, true); }); }, K.wipe_s[0] * 1000);
+  }
   function paintWatch(x, cx, cy, R) {
     const st = window.APP_STATE ? window.APP_STATE() : {}; if (!st.master || !window.WALLET) return; const ink = api.theme().ink, box = 1.2 * R;
     watch = watch || window.WALLET.makeViewKey(st.master); qr(x, watch, cx - box / 2, cy - .57 * R, box, ink);
@@ -300,13 +342,14 @@ window.CIRCLE_WALLET = function (api) {
       paint: (x, cx, cy, R) => { if (others().length) { read = 0; inside(x, cx, cy, R, [TEXT.common.tap_coin_add], CO.line_y, CO.line_px); return; }
         inside(x, cx, cy, R, TEXT.addresses.youve_added_all_coins.split('\n'), 0, CO.words_px); if (!read && api.free()) read = performance.now(); if (read && performance.now() - read > CO.read_ms && api.free()) { read = Infinity; api.back(); } },
       balls: others().map(c => coinBall(c, { here: true, act: b => { b.pair = coinPair(c.id, true); api.coinOut(b); } })) }),
-    address: () => { const sends = kind() !== 'key' && UI().pay && UI().pay.can(now.coin); return { zoom: 1.1, title: '', code: true, live: () => now.coin, codeBox: [(C.code_top - C.code_bottom) / 2, C.code_top, (C.code_bottom - C.code_top) / 2, C.code_bottom], wheelBox: [(AR.low[1] - 1) / 2, (AR.low[1] + 1) / 2], paint: paintAddress, turns: turnsBoth, grab: grabAddress, signs: () => Math.max(0, 1 - 4 * Math.min(between().t, 1 - between().t)),   // on the way to another coin the two bare signs make room for the letters
-      all_over: true,
-      balls: menu('address', { send: { go: 'send', pre: openSend }, copy: { act: copy }, share: { act: share }, key: { go: 'keyask' } })
-        .filter(b => (b.go !== 'send' || sends) && (b.go !== 'keyask' || kind() !== 'watch')).map(b => ({ ...b, icon: ICON({ Send: 'send', Copy: 'copy', Share: 'share' }[b.label] || 'eye'), bare: b.acts === 'sign', acts: undefined, rf: C.marbles.r, fix: C.marbles[b.id] })) }; },
+    address: () => { const sends = () => !!(UI().pay && UI().pay.can(now.coin)); return { zoom: 1.1, title: '', code: true, live: () => now.coin, codeBox: [(C.code_top + C.short.y) / 2 - .02, C.code_top, (C.short.y - C.code_top) / 2, C.code_bottom], wheelBox: [(TOP.stop - 1) / 2, (TOP.stop + 1) / 2], paint: paintAddress, turns: turnsBoth, grab: grabAddress, all_over: true, signs: () => flash.wide && flash.t > performance.now() ? 0 : Math.max(0, 1 - 4 * Math.min(between().t, 1 - between().t)),   // on the way to another coin the two bare signs make room for the letters
+      balls: menu('address', { send: { go: 'send', pre: openSend }, copy: { act: copy }, share: { act: share }, key: { go: BACK, into: backPair() } }).map(b => ({ ...b, icon: ICON({ send: 'send', copy: 'copy', share: 'share' }[b.id] || 'eye'), bare: b.acts === 'sign', acts: undefined, rf: b.acts === 'sign' ? C.marbles.r : C.marbles.big, fix: C.marbles[b.id], still: true,
+        ...(b.go === 'send' ? { dim: () => sends() ? 1 : C.marbles.off, ...(sends() ? {} : { go: undefined, act: () => say(LANG(TEXT.wallet.only_receiving), true) }) } : {}) })) }; },
+    [BACK]: () => ({ zoom: 1.1, title: '', code: true, paint: paintBack, no_eyes: true, balls: [...(hasKey() ? [{ label: TEXT.common.show_key, rf: B.both.show_r, fix: B.both.show, still: true, pair: api.pairNow().slice().reverse(), into: eyePair(), go: 'keyask' }] : []), { ...menu('address', { send: {}, copy: {}, share: {}, key: {} }).find(b => b.id === 'key'), icon: EYE, rf: B.eye_r, fix: hasKey() ? B.both.eye : B.eye, still: true, go: undefined, act: () => api.back() }] }),
     keyask: () => ({ zoom: 1.2, title: LANG(TEXT.common.show_private_key), mood: 'care', sub: LANG(TEXT.common.anyone_who_sees_key_can_take), balls: [
-      { label: TEXT.common.show_key, r: 64, c: 1, go: 'key', pre: () => { secret = A().secret(coinOf(now.coin), now.i); hideAt = performance.now() + 10600; } }] }),
-    key: () => ({ zoom: 1.15, title: '', code: true, paint: paintKey, backAct: closeKey, backOver: 1, leave: () => { secret = null; }, balls: [] }),
+      { label: TEXT.common.show_key, r: 64, c: 1, go: 'key', into: backPair(), pre: () => { secret = A().secret(coinOf(now.coin), now.i); give.goes = false; hideAt = performance.now() + K.show_s * 1000 + 600; } }] }),
+    key: () => ({ zoom: 1.15, title: '', code: true, no_eyes: true, paint: paintKey, backAct: () => closeKey(1), backOver: 1, leave: () => { if (!give.goes) wipe(); }, balls: ['copy', 'share'].filter(id => id === 'copy' || canShare()).map((id, i, all) => { const label = menu('address', { send: {}, copy: {}, share: {}, key: {} }).find(b => b.id === id).label; return { label, icon: ICON(id), bare: true, rf: C.marbles.r, fix: [all.length > 1 ? (i ? 1 : -1) * K.signs[0] : 0, K.signs[1]], pair: api.pairNow(), into: eyePair(), act: () => openGive(id, label) }; }) }),
+    keygive: () => { const q = GIVES[give.how]; return { zoom: 1.2, title: LANG(q.title), mood: 'care', sub: LANG(q.why), paint: paintGive, backAct: () => closeKey(2), backOver: 2, leave: () => { give.goes = give.held = false; wipe(); }, balls: [{ label: q.hold, rf: HL.r, fix: [0, HL.y], still: true, pair: api.pairNow().slice().reverse(), dial: { grab: holds }, act: giveKey }] }; },
     watchkey: () => ({ fills: true, zoom: 1.35, title: title('watch_key_web') || LANG(TEXT.common.watch_key), sub: LANG(TEXT.wallet.scan_online_device_can_never), code: true, paint: paintWatch, balls: [
       api.act(TEXT.common.copy, 'copy', ST.sign_at.under_code, async () => { if (watch) { await UI().copyText(watch); api.tick(TEXT.common.copy, SIGN('check')); } }, { bare: true })] }),
     mywords: () => { const w = A().words().split(/\s+/), t = api.txt(), same = t.toLowerCase().split(/\s+/).join(' ') === w.join(' '); return same ? S.bipwords() : { zoom: 1.6, title: LANG(TEXT.common.your_words), lines: t.split('\n'), count: (n => WORDS.many(n, TEXT.common.n_line, TEXT.common.n_lines))(t.split('\n').filter(l => l.trim()).length), foot: api.hid().also() ? LANG(TEXT.wallet.written_paper_exactly_like, { also: tr(api.hid().also()) }) : LANG(TEXT.wallet.written_paper_exactly_like_2), balls: [{ label: TEXT.wallet.bip39_words, r: 52, c: 2, go: 'bipwords' }] }; },

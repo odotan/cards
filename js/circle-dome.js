@@ -38,7 +38,7 @@
   // The screen's own rim is lit from the top left; every other circle has one curve, and a dark one a lighter highlight. The highlight keeps its place in the edge
   const shapes = new Map(), kind = c => lab(hex(c))[0] < D.dark_below ? 'dark' : 'pale';
   // A big one's edge is no wider than edge_most of the screen, in steps, so that a circle that grows doesn't need a new picture in every frame
-  const RIMS = [.127, .105, .087, .064, .045, .03, .02], rimOf = r => { const e = 2 * D.edge / 100, w = r > 0 ? D.edge_most / r : e; return w >= e ? e : RIMS.reduce((a, b) => Math.abs(b - w) < Math.abs(a - w) ? b : a, e); };
+  const RIMS = [.127, .105, .087, .064, .045, .03, .02], rimOf = (r, most = D.edge_most) => { const e = 2 * D.edge / 100, w = r > 0 ? most / r : e; return w >= e ? e : RIMS.reduce((a, b) => Math.abs(b - w) < Math.abs(a - w) ? b : a, e); };
   function shape(G, small, e = 2 * D.edge / 100) {   // e: how wide the edge is, in its own radii
     const key = G + (small ? ' small' : '') + ' ' + e; let s = shapes.get(key); if (s) return s; const o = D[G], q = e / (1 - o.from); s = { ...o, key, look: G, from: 1 - e, shine: 1 - (1 - o.shine) * q, width: o.width * q, spots: small ? 3 : 1 }; shapes.set(key, s); return s;
   }
@@ -78,7 +78,7 @@
       for (let i = 0; i < bands; i++) { g.save(); g.beginPath(); const far = j => D.code_clear + D.code_soft * j / bands; if (i === bands - 1) g.rect(X - 2 * R, Y - 2 * R, 4 * R, 4 * R); else box(far(i + 1)); box(far(i)); g.clip('evenodd'); g.globalAlpha = a0 * (i + 1) / bands; put(); g.restore(); }
       g.restore();
     },
-    // over a filled circle at x, y of radius r and color c, at strength k. screen: it is the round screen itself. px: how many of the screen's own pixels a small one is across; none: a big one, or one that grows. R: the screen's radius
-    edge(g, x, y, r, c, k, px, screen, R) { const W = px ? Math.min(SHEET, Math.max(64, Math.ceil(px / 64) * 64)) : SHEET; g.save(); g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.clip(); lie(g, picture(W, c, k, shape(screen ? 'screen' : kind(c), W < SHEET, screen ? undefined : rimOf(r / R))), x, y, r, c); g.restore(); },
+    // over a filled circle at x, y of radius r and color c, at strength k. screen: it is the round screen itself. px: how many of the screen's own pixels a small one is across; none: a big one, or one that grows. R: the screen's radius; most: how wide the edge may be, in place of dome edge_most
+    edge(g, x, y, r, c, k, px, screen, R, most) { const W = px ? Math.min(SHEET, Math.max(64, Math.ceil(px / 64) * 64)) : SHEET; g.save(); g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.clip(); lie(g, picture(W, c, k, shape(screen ? 'screen' : kind(c), W < SHEET, screen ? undefined : rimOf(r / R, most))), x, y, r, c); g.restore(); },
   };
 })();

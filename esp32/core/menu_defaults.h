@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: 9656e226e2aff37fdb83a9129f5d78a2adb86c7245f5661f4c0cf0e5243e8fdf */
+/* SHA-256 of shared/menu.js: 3849f05b54085ce2ecfb3a5ce483da996335b4b3419e9478c477348d9dc45501 */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -29,7 +29,7 @@ static const menu_look MENU_I_count[] = { { "twelve", "12 words", 5, 0 }, { "twe
 static const menu_look MENU_I_have[] = { { "type_text", "Type my text", 2, 0 }, { "type_words", "Type my words", 3, 0 }, { "watch", "Scan watch key", 1, 1, .away = true }, { "hidden", "Hidden wallet", 7, 0, .away = true }, { "sound", "Seed by sound", 5, 1 }, { "sd", "Load from SD", 4, 0 } };
 static const menu_look MENU_I_wallets[] = { { "delete_wallet", "Delete the open one", 1, 1 }, { "add_wallet", "Add another wallet", 0, 1 } };
 static const menu_look MENU_I_another[] = { { "create", "Create a wallet", 1, 0, .edge = 1.14f }, { "have", "I have a wallet", 1, 1, .edge = 1.14f } };
-static const menu_look MENU_I_address[] = { { "send", "Send", 0, 0, .away = true }, { "copy", "Copy", 5, 0, .away = true, .acts = true }, { "share", "Share", 4, 0, .away = true, .acts = true }, { "key", "Private key", 1, 0 } };
+static const menu_look MENU_I_address[] = { { "send", "Send", 0, 0 }, { "copy", "Copy", 5, 0, .away = true, .acts = true }, { "share", "Share", 4, 0, .away = true, .acts = true }, { "key", "Other side", 1, 0 } };
 static const menu_look MENU_I_home_kept[] = { { "sign", "Sign a transaction", 0, 0 }, { "watch_key", "Watch key", 4, 0 }, { "addresses", "Addresses", 5, 0 }, { "wipe", "Wipe the puck", 1, 0 }, { "settings", "Settings", 2, 0, .arc = true } };
 static const menu_look MENU_I_settings[] = { { "general", "General", 8, 0 }, { "security", "Security", 7, 1 }, { "face", "Face", 1, 0 }, { "screen", "Screen", 0, 1 }, { "extras", "Extras", 4, 1 } };
 static const menu_look MENU_I_general[] = { { "about", "About", 0, 0 }, { "update", "Software update", 2, 1 }, { "reset", "Reset", 1, 1 }, { "home_screen", "Add to Home Screen", 3, 0, .away = true } };
@@ -146,6 +146,7 @@ static const char *const MENU_SIM_NAMES[] = { "Gravity", "Bounce", "Glide", "Att
 #define PAGE_WORDS "Your words"
 #define PAGE_MNEM "Mnemonic phrase"
 #define PAGE_ADDRESS "Address"
+#define PAGE_ADDRESS_BACK "Whole address"
 #define PAGE_HIDORDER "Your order"
 #define PAGE_HIDSTORY "The story"
 #define PAGE_HIDKEEP "The order"

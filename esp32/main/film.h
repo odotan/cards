@@ -14,10 +14,11 @@ typedef struct { float x, y, r, lx, ly, lid; lv_color_t ink, own; } film_eyes;  
 typedef struct { const uint16_t *px; float x, y, r; int dx, dy; } film_ball;     /* a circle of a screen: where it is in that screen's picture px, and how far it has moved from there */
 typedef struct { const uint16_t *px, *tile; uint16_t own, arc; float ay; int dy; float shade; } film_sheet;   /* a sheet: its picture, or NULL for a bare one, tile being its ground, 4 across and to be repeated, or NULL for the one colour own, with the bottom arc in the colour arc, its middle at ay, 0 for none; dy: how far it is from its place, less than 0 as it hangs higher; shade: how much of the shadow under its edge, 0 to 1 */
 typedef struct { bool on; float x, y, r, much, word; const uint16_t *ball; float bx, by, br; uint16_t own; float shade; } film_grow;   /* the page top.px on a disc round x, y, all of it as large as the disc, r. much: how much of the page shows; the rest is the circle it comes out of, as it is in the picture ball round bx, by, br wide, or its colour own where there is none; word: how much of what stands on it is still there */
+typedef struct { bool on; const uint16_t *one, *two; float z, dark; } film_turn;   /* one page turned over like a coin, round its upright axis: z: how far, half way the picture two is there in place of one; dark: how much darker it gets on its edge */
 typedef struct {
     const uint16_t *under, *tile; uint16_t own;             /* the page that stays, all of it, or NULL: only its ground, as a film_sheet's */
     film_sheet top; film_ball arc;                          /* the sheet, without its bottom arc, and that arc, which stays in its place; px NULL: it has none */
-    film_grow grow;                                         /* on: it is no sheet, but grows out of a circle */
+    film_turn turn; film_grow grow;                                         /* on: it is no sheet, but grows out of a circle */
     film_ball ball[FILM_BALLS]; int balls; uint32_t balls_on[FILM_W];   /* circles that fall onto the sheet, the later ones on top; balls_on: which lie on a row, by film_ready */
 } film_t;
 /* How a sheet moves by itself: down it falls, quicker and quicker, and gives once as it lands; up it is pulled away. p: how far down it is, 0 to 1; v, g: its pace, and how that grows, ways a second; stop: up to where it goes; goes: down, not up; there: it has arrived */

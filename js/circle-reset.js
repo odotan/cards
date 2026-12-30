@@ -3,7 +3,7 @@
    js/circle.js calls window.CIRCLE_RESET(api) once; api.erase does the erasing. */
 window.CIRCLE_RESET = api => {
   'use strict';
-  const M = window.SHARED_MENU.screens.reset, E = window.SHARED_STYLES.erase, T = M.words, ROWS = M.rows.filter(q => q.on.includes('web')), tr = window.WORDS.say, cl = v => Math.max(0, Math.min(1, v));
+  const M = window.SHARED_MENU.screens.reset, E = window.SHARED_STYLES.erase, H = window.CIRCLE_HOLD, T = M.words, ROWS = M.rows.filter(q => q.on.includes('web')), tr = window.WORDS.say;
   const on = {}, seen = {}; let dim = 0;                      // on: which switches are; seen: how far each one has slid; dim: how much of the button is lit
   let st = null;                                             // the page with the button: part of its ring, held: a finger or a key is on it, left: seconds of the countdown, null before it
   const some = () => ROWS.some(q => on[q.id]), near = (a, b, pace) => api.calm() ? b : a + (b - a) * Math.min(1, api.dt() * pace);
@@ -21,7 +21,7 @@ window.CIRCLE_RESET = api => {
   const grab = (a, c) => { const { cx, cy, R } = api.circle(), at = (X, Y) => ROWS.findIndex((q, i) => Math.abs(Y - rowY(i, cy, R)) < E.rows.step * R / 2 && Math.abs(X - cx) < .85 * R), i = at(a, c); return i < 0 ? null : { move() {}, up(X, Y, lost) { if (!lost && at(X, Y) === i) flip(ROWS[i]); } }; };
 
   // ---------- held, and then the countdown ----------
-  const start = () => { st = { part: 0, held: false, left: null, pressed: false, over: false, shown: 0 }; }, onIt = (a, c) => { const { cx, cy, R } = api.circle(); return Math.hypot(a - cx, c - cy - E.hold.y * R) < (E.hold.r + E.ring.out) * R; };
+  const start = () => { st = { part: 0, held: false, left: null, pressed: false, over: false, shown: 0 }; }, onIt = (a, c) => { const { cx, cy, R } = api.circle(); return H.on(a, c, cx, cy + E.hold.y * R, R); };
   function hold() { return { move(a, c) { if (!onIt(a, c)) st.held = false; }, up(a, c, lost) { const over = st.left !== null && st.pressed && !lost && onIt(a, c); st.held = st.pressed = false; if (over) cancel(); } }; }
   function cancel() { api.said(LANG(T.cancel)); window.CLICK.play(); api.back(); }
   const button = { get grab() { return () => { st.pressed = st.left !== null; if (st.left === null) st.held = true; return hold(); }; } };   // a press that began before the countdown never calls it off
@@ -29,15 +29,14 @@ window.CIRCLE_RESET = api => {
   function step() {
     const dt = Math.min(.05, api.dt()); if (!st || st.over || !api.up()) return; api.awake();
     if (st.left === null) {
-      st.part = st.held ? cl(st.part + dt / E.hold_s) : cl(st.part - dt / E.empty_s); if (st.part < 1) return;
+      st.part = H.grown(st.part, st.held, dt); if (st.part < 1) return;
       st.left = E.count_s; st.held = false; api.rename(T.hold, T.cancel); return;
     }
     st.left = Math.max(0, st.left - dt); st.part = st.left / E.count_s; const n = Math.ceil(st.left); if (n && n !== st.shown) { st.shown = n; api.said(LANG(T.in) + ' ' + n); }
     if (!st.left) { st.over = true; api.erase(); }
   }
   function ask(x, cx, cy, R) {
-    step(); if (!st) return; const { ink } = api.theme(), y = cy + E.hold.y * R, r = (E.hold.r + E.ring.out) * R, a = x.globalAlpha; x.save(); x.lineWidth = E.ring.w * R; x.lineCap = 'round'; x.strokeStyle = ink;
-    x.globalAlpha = a * E.ring.track; x.beginPath(); x.arc(cx, y, r, 0, 7); x.stroke(); if (st.part > .004) { x.globalAlpha = a; x.beginPath(); x.arc(cx, y, r, -Math.PI / 2, (2 * st.part - .5) * Math.PI); x.stroke(); }
+    step(); if (!st) return; const { ink } = api.theme(), a = x.globalAlpha; H.ring(x, cx, cy + E.hold.y * R, R, st.part, ink); x.save();
     if (st.left !== null) { x.globalAlpha = a; x.fillStyle = ink; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = api.font('600', E.count.px); x.fillText(LANG(T.in) + ' ' + Math.max(1, Math.ceil(st.left)), cx, cy + E.count.y * R);
       const px = E.count.lose_px, lh = 1.3 * px * R / 188; x.font = api.font('600', px); window.CIRCLE_ROWS.of(x, LANG(T.lose), { y: E.count.lose_y * R, lh, R, high: .38 * px * R / 188, most: E.count.lose_w * R }).forEach((t, i) => x.fillText(t, cx, cy + E.count.lose_y * R + i * lh)); }
     x.restore();

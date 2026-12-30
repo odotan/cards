@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: ea1709f6fe29f82888fe5c19e085da70c9e9bc14506ba24a49c3216f2bf41e1d */
+/* SHA-256 of shared/styles.js: ae8a0ff84899522bf58d25eee9ac2896c6787ff50a61e484e4a566c08c0a584c */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -183,27 +183,88 @@
 #define STY_GLOBE_STILL 0.0220f
 #define STY_GLOBE_FASTEST 10.0000f
 #define STY_GLOBE_TURN_MS 550.0000f
-#define STY_ADR_CODE_TOP -73   /* -0.405 of the circle's radius */
-#define STY_ADR_CODE_BOTTOM 73   /* 0.405 of the circle's radius */
+#define STY_ADR_CODE_TOP -85   /* -0.47 of the circle's radius */
+#define STY_ADR_CODE_BOTTOM 61   /* 0.34 of the circle's radius */
 #define STY_ADR_PAGE 256   /* 1.42 of the circle's radius */
 #define STY_ADR_PAGE_DOWN 234   /* 1.3 of the circle's radius */
-#define STY_ADR_KEY_X 310
-#define STY_ADR_KEY_Y 238
-#define STY_ADR_MARBLE_R 19
-#define STY_ADR_LOW 86   /* how far down the top arc comes, and the middles of its two rows, in the glass's own rows */
-#define STY_ADR_LINE_Y 69
-#define STY_ADR_ROW_Y 42
-#define STY_ADR_ROW_LOGO 27.90f
-#define STY_ADR_ROW_GAP 8.10f
-#define STY_ADR_ROW_ROOM 190.80f
-#define STY_ADR_ROW_SIDE 18.00f
-#define STY_ADR_ROW_APART 16.20f
+#define STY_ADR_ROW_Y 39.24f
+#define STY_ADR_ROW_LOGO 48.60f
+#define STY_ADR_ROW_SIDE 21.60f
+#define STY_ADR_ROW_APART 18.00f
 #define STY_ADR_ROW_RIM 3.60f
 #define STY_ADR_ROW_SEAM 13.50f
 #define STY_ADR_ROW_LEAVE 12.60f
-#define STY_ADR_ROW_FAINT 0.42f
-#define STY_ADR_ROW_OLD 0.55f
-#define STY_ADR_ROW_EASE 12.00f
+#define STY_ADR_ROW_FAINT 0.4200f
+#define STY_ADR_NAME_Y 287.10f
+#define STY_ADR_LINE_Y 311.04f
+#define STY_ADR_NAME_GAP 23.94f
+#define STY_ADR_THREE_GAP 18.00f
+#define STY_ADR_NAME_WIDE 234.00f
+#define STY_ADR_OLD 0.5500f
+#define STY_ADR_SHORT_Y 255.60f
+#define STY_ADR_SHORT_LEAST 5
+#define STY_ADR_SEND_X 50.40f
+#define STY_ADR_SEND_Y 237.60f
+#define STY_ADR_EYE_X 309.60f
+#define STY_ADR_EYE_Y 237.60f
+#define STY_ADR_BIG 30.96f
+#define STY_ADR_OFF 0.4200f
+#define STY_ADB_NAME_Y 34.02f
+#define STY_ADB_PATH_Y 59.04f
+#define STY_ADB_PER 4
+#define STY_ADB_ROW 4
+#define STY_ADB_LONG 48   /* from so many letters on: the _L ones */
+#define STY_ADB_Y 95.94f
+#define STY_ADB_LINE 32.04f
+#define STY_ADB_ONE 71.55f
+#define STY_ADB_PX 25.02f
+#define STY_ADB_AFTER 27.00f
+#define STY_ADB_Y_L 88.92f
+#define STY_ADB_LINE_L 25.02f
+#define STY_ADB_ONE_L 65.88f
+#define STY_ADB_PX_L 21.96f
+#define STY_ADB_AFTER_L 19.98f
+#define STY_ADB_FREE 9.00f
+#define STY_VEIL_LOW 265.50f
+#define STY_VEIL_W 235.98f
+#define STY_VEIL_ROUND 19.98f
+#define STY_VEIL_BLUR 5.04f
+#define STY_VEIL_FACE 0.1300f
+#define STY_VEIL_INK 0.5000f
+#define STY_ADB_EYE_X 215.10f
+#define STY_ADB_EYE_Y 306.90f
+#define STY_ADB_EYE_R 25.02f
+#define STY_ADB_SHOW_X 151.20f
+#define STY_ADB_SHOW_Y 304.20f
+#define STY_ADB_SHOW_R 32.40f
+#define STY_KEY_NAME_Y 46.44f
+#define STY_KEY_PATH_Y 67.50f
+#define STY_KEY_CODE_Y 157.50f
+#define STY_KEY_TEXT_Y 244.80f
+#define STY_KEY_CODE 145.98f
+#define STY_KEY_LINE 20.70f
+#define STY_KEY_LINE_L 19.98f
+#define STY_KEY_CODE_Y_LL 140.40f
+#define STY_KEY_CODE_LL 111.96f
+#define STY_KEY_TEXT_Y_LL 222.30f
+#define STY_KEY_PER 18
+#define STY_KEY_PER_L 22
+#define STY_KEY_LONG 55
+#define STY_KEY_LONGEST 67
+#define STY_KEY_SHOW_S 10
+#define STY_KEY_RING_R 172.98f
+#define STY_KEY_RING_W 5.04f
+#define STY_KEY_RING_TRACK 0.2000f
+#define STY_TOP_STOP 75.60f
+#define STY_TOP_EDGE 31.50f
+#define STY_TOP_MUCH 0.8500f
+#define STY_TOP_LEAN 0.2800f
+#define STY_TOP_SHADOW_W 18.00f
+#define STY_TOP_SHADOW_DARK 0.5000f
+#define STY_TOP_SHADOW_POW 2.2000f
+#define STY_TURN_S 0.7000f
+#define STY_TURN_LOW 0.0400f
+#define STY_TURN_DARK 0.4500f
 #define STY_LEAF_START 5   /* the touch chip's own trembling is one more */
 #define STY_LEAF_FLICK 1.000f
 #define STY_LEAF_TURN_AT 0.330f
@@ -462,19 +523,19 @@
 #define STY_COINS_LOGO_Y -0.2600f
 #define STY_COINS_NAME_Y 0.3600f
 #define STY_ADDRESS_PX 24.0f
-#define STY_ADDRESS_CODE_PX 14.0f
+#define STY_ADDRESS_CODE_PX 19.1f
 #define STY_ADDRESS_ROWS 3
 #define STY_ADDRESS_ROWS_CODE 2
 #define STY_ADDRESS_ROOM 1.3333f
 #define STY_ADDRESS_LINE 0.9300f
-#define STY_ADDRESS_CODE_Y 0.4700f
-#define STY_ADDRESS_CODE_GAP 0.0840f
-#define STY_ADDRESS_CODE_ROOM 1.1000f
+#define STY_ADDRESS_CODE_Y 0.4000f
+#define STY_ADDRESS_CODE_GAP 0.1100f
+#define STY_ADDRESS_CODE_ROOM 1.3200f
 #define STY_ADDRESS_LONG 48   /* so many letters or more: a row more, in smaller ones */
 #define STY_ADDRESS_LONG_ROWS 3
-#define STY_ADDRESS_LONG_PX 12.2f
-#define STY_ADDRESS_LONG_Y 0.4560f
-#define STY_ADDRESS_LONG_GAP 0.0720f
+#define STY_ADDRESS_LONG_PX 18.0f
+#define STY_ADDRESS_LONG_Y 0.3740f
+#define STY_ADDRESS_LONG_GAP 0.1000f
 #define STY_ARC_NEARER 0.1400f   /* a coin held: the circle it can go into comes this much nearer, of the glass's radius */
 #define STY_COINS_READ_MS 1400
 #define STY_COINS_TURN_MS 220
@@ -894,8 +955,8 @@
 #define STY_SWAP_DIM 0.8
 #define STY_SWAP_DIM_SPEED 16
 #define STY_SWAP_WIDE_SPEED 12
-#define STY_BULB_Y -132.0000f
-#define STY_BULB_SIZE 40.0000f
+#define STY_BULB_Y -131.0000f
+#define STY_BULB_SIZE 45.0000f
 #define STY_BULB_CLEAR 1.6000f
 #define STY_BULB_WORDS_Y -96.0000f
 #define STY_BULB_TAP 44.0000f
@@ -906,11 +967,6 @@
 #define STY_BULB_ROOM0 -110.0000f
 #define STY_BULB_ROOM1 -84.0000f
 #define STY_BULB_FONT (&lv_font_montserrat_18)
-#define STY_BAR_ACT_H 42
-#define STY_BAR_ACT_RADIUS 13
-#define STY_BAR_ACT_LEAST 132
-#define STY_BAR_ACT_PAD 22
-#define STY_BAR_ACT_FONT (&lv_font_montserrat_20)
 /* the keyboard, main/keyboard.c, in px of the 360 glass from its middle: shared/styles.js typing says what each is */
 #define STY_TYPING_LAYERS { "qwertyuiopasdfghjklzxcvbnm", "1234567890-/:;()$&@\".,?!'+", "[]{}#%^*+=_\\|~<>`/-\".,?!'@" }
 #define STY_TYPING_MARKS { "abc", "123", "#+=" }
