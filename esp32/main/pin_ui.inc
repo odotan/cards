@@ -6,7 +6,7 @@
 
 /* ---- the pad: one component for every page that a PIN is typed on ----
    The numbers fall, in another order, from other places and in other sizes each time, by the fall that every page has (circles.c); or they stand in rows. A number counts when the finger lets go of it, and
-   its circle only gets a little smaller: a color would show it to whoever looks on. Six digits are checked with the sixth. For any other length there is an OK,
+   its circle only gets a little smaller: another color just then would show it to whoever looks on. Six digits are checked with the sixth. For any other length there is an OK,
    gray until enough is typed, and there is always one that takes the last digit back, gray while there is none. Those two don't fall: they stand low in the middle, always there. */
 static struct {
     lv_obj_t *s, *title, *dots, *low, *ring, *ball[PIN_KEYS]; lv_timer_t *t; uint32_t t0, last; int n, held, deals; pin_kind kind; bool grid, lies; lv_point_t p0;
@@ -15,9 +15,11 @@ static struct {
 static float pd_at(float y) { return LCD_R + y * LCD_F; }
 static int pd_gap(int n) { return LV_MIN((int)(STY_PIN_DOT_GAP * STY_GLASS), (int)(STY_PIN_DOTS * STY_GLASS) / LV_MAX(n, 1)); }   /* from one dot to the next, whole pixels, so that each is round */
 static void pd_low_at(void) { if (!pd.low) return; lv_obj_update_layout(pd.low); lv_obj_set_pos(pd.low, LCD_R - lv_obj_get_width(pd.low) / 2, (int)lrintf(pd_at(STY_PIN_LOW_Y) - lv_obj_get_height(pd.low) / 2.0f)); }   /* the words under the dots */
+static void pd_says(const char *t);
 static void pd_counts(void) {                               /* the dots, and for a new PIN how many digits there are */
     if (!pd.dots) return; lv_obj_invalidate(pd.dots); if (!pd.counts) return; char w[40];
     if (!pd.n) snprintf(w, sizeof w, MENU_PIN_LEAST, pd.least); else if (pd.n < pd.least) snprintf(w, sizeof w, MENU_PIN_SOME, pd.n, pd.least); else snprintf(w, sizeof w, pd.n == PIN_NEW_MOST ? MENU_PIN_MOST_THERE : MENU_PIN_HAVE, pd.n);
+    lv_obj_update_flag(pd.low, LV_OBJ_FLAG_HIDDEN, pd.grid); if (pd.grid) { pd_says(pd.n ? w : MENU_PIN_NEW); return; }   /* the grid stands there: they take the title's place */
     if (strcmp(lv_label_get_text(pd.low), w)) { lv_label_set_text(pd.low, w); pd_low_at(); }
 }
 static void pd_empty(void) { memzero(pd.text, sizeof pd.text); pd.n = 0; pd_counts(); }
@@ -49,9 +51,14 @@ static void pd_label(int i) { lv_obj_t *const l = lv_obj_get_child(pd.ball[i], 0
 static void pd_sign(lv_event_t *e) {                        /* the sign on the one that takes a digit back */
     const int i = (int)(intptr_t)lv_event_get_user_data(e); if (i >= pd.keys || pd.is[i] != PIN_ERASE) return; lv_area_t a; lv_obj_get_coords(pd.ball[i], &a); sign_draw(lv_event_get_layer(e), SIGN_ERASE, (a.x1 + a.x2 + 1) / 2.0f, (a.y1 + a.y2 + 1) / 2.0f, STY_PIN_ACT_PX / 24 * STY_GLASS * pd.seen[i], lv_obj_get_style_text_color(lv_obj_get_child(pd.ball[i], 0), 0), LV_OPA_COVER);
 }
+/* Each number has a shade of its own between the page's two colors, always the same one: 1 the darkest, and so on in the order of a phone's keys to 0, the lightest, whichever of the two is the page. The end that is the page's own is left free, so that no circle is lost in it */
+static lv_color_t pd_shade(int k) {
+    const bool low = lv_color_brightness(NAVY) < lv_color_brightness(LIGHT); const float at = (k + 9) % 10 / 9.0f, t = low ? STY_PIN_FREE + (1 - STY_PIN_FREE) * at : (1 - STY_PIN_FREE) * at; return lv_color_mix(low ? LIGHT : NAVY, low ? NAVY : LIGHT, (uint8_t)lrintf(255 * t));
+}
+static lv_color_t pd_ink(int k) { const int b = lv_color_brightness(pd_shade(k)); return LV_ABS(b - lv_color_brightness(LIGHT)) > LV_ABS(b - lv_color_brightness(NAVY)) ? LIGHT : NAVY; }
 static void pd_lights(int i) {                              /* its color: OK and the one that takes a digit back are gray while they do nothing */
     static const uint32_t act[2][2] = { STY_PIN_ERASE_LOOK, STY_PIN_OK_LOOK }; const int k = pd.is[i]; const uint8_t m = k < PIN_ERASE ? 0 : (uint8_t)(255 * pd.lit[k - PIN_ERASE]); const uint32_t *const w = act[k == PIN_OK];
-    const lv_color_t c = k < PIN_ERASE ? LIGHT : lv_color_mix(lv_color_hex(w[0]), round_light(0), m); lv_obj_set_style_bg_color(pd.ball[i], c, 0); lv_obj_set_style_bg_color(pd.ball[i], c, LV_STATE_PRESSED); lv_obj_set_style_text_color(lv_obj_get_child(pd.ball[i], 0), lv_color_mix(lv_color_hex(w[1]), NAVY, m), 0);
+    const lv_color_t c = k < PIN_ERASE ? pd_shade(k) : lv_color_mix(lv_color_hex(w[0]), round_light(0), m); lv_obj_set_style_bg_color(pd.ball[i], c, 0); lv_obj_set_style_bg_color(pd.ball[i], c, LV_STATE_PRESSED); lv_obj_set_style_text_color(lv_obj_get_child(pd.ball[i], 0), k < PIN_ERASE ? pd_ink(k) : lv_color_mix(lv_color_hex(w[1]), NAVY, m), 0);
 }
 static void pd_rows(void) {
     pd.keys = pd.kind == PIN_SIX ? PIN_KEYS - 1 : PIN_KEYS;
@@ -81,7 +88,7 @@ static void pd_tick(lv_timer_t *t) {
 }
 static void pd_again(const char *title) {                   /* the numbers anew, and nothing typed */
     pd_says(title); pd_empty(); pd_drops(); if (pd.does) lv_obj_delete(pd.does); pd.does = NULL; if (pd.low) lv_obj_remove_flag(pd.low, LV_OBJ_FLAG_HIDDEN); pd.lies = false; pd.held = -1; pd.deals = 0; pd.part = 0; lv_obj_add_flag(pd.ring, LV_OBJ_FLAG_HIDDEN); pd.lit[0] = pd.lit[1] = 0; pd.grid = setting_int("pin_grid", SET_DEF_PIN_GRID) != 0; for (int i = 0; i < PIN_KEYS; i++) lv_obj_add_flag(pd.ball[i], LV_OBJ_FLAG_HIDDEN);
-    if (pd.grid) { pd_rows(); pd_shows(); }
+    if (pd.grid) { pd_rows(); pd_shows(); pd_counts(); }
 }
 static void pd_works(float seconds, const char *what) {     /* the numbers go, and in their place stands what is being done with the PIN */
     pd.over = seconds / 2.3f; pd.part = 0; lv_arc_set_value(pd.ring, 0); lv_obj_remove_flag(pd.ring, LV_OBJ_FLAG_HIDDEN); lv_obj_move_foreground(pd.ring); if (pd.low) lv_obj_add_flag(pd.low, LV_OBJ_FLAG_HIDDEN);
@@ -92,7 +99,7 @@ static lv_obj_t *low_words(lv_obj_t *s, const char *t, const lv_font_t *f, lv_ev
     if (!cb) return l; lv_obj_add_flag(l, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_PRESS_LOCK); lv_obj_set_ext_click_area(l, 12); lv_obj_add_event_cb(l, cb, LV_EVENT_CLICKED, NULL); return l;
 }
 static lv_obj_t *pd_make(const char *title, pin_kind kind, int least, int places, void (*typed)(void), const char *low, lv_event_cb_t low_cb) {   /* the page, to be given its way back and shown. low: what stands under the dots, or NULL. It is always in the base pair, as Home is */
-    scr_bg = scr_ink = 0; lv_obj_t *s = new_screen(); sheet_none(s); lv_obj_add_flag(s, LV_OBJ_FLAG_PRESS_LOCK); hv_none = s; lv_obj_add_event_cb(s, hv_none_gone, LV_EVENT_DELETE, NULL); pd_shut(); pd.s = s; pd.kind = kind; pd.least = least; pd.most = PIN_MOST; pd.places = places; pd.typed = typed; pd.last = lv_tick_get(); pd.t = lv_timer_create(pd_tick, 16, NULL); lv_obj_add_event_cb(s, pd_gone, LV_EVENT_DELETE, NULL);
+    scr_bg = scr_ink = 0; lv_obj_t *s = new_screen(); sheet_none(s); lv_obj_add_flag(s, LV_OBJ_FLAG_PRESS_LOCK); pd_shut(); pd.s = s; pd.kind = kind; pd.least = least; pd.most = PIN_MOST; pd.places = places; pd.typed = typed; pd.last = lv_tick_get(); pd.t = lv_timer_create(pd_tick, 16, NULL); lv_obj_add_event_cb(s, pd_gone, LV_EVENT_DELETE, NULL);
     const bool two = strchr(title, '\n') != NULL; pd.title = text(s, title, two ? STY_PIN_TWO_FONT : STY_PIN_TITLE_FONT, 240); if (two) lv_obj_remove_flag(pd.title, EVEN_ROWS); lv_obj_align(pd.title, LV_ALIGN_CENTER, 0, (int)lrintf((two ? STY_PIN_TWO_Y : STY_PIN_TITLE_Y) * LCD_F)); pd.dots = lv_obj_create(s); lv_obj_remove_style_all(pd.dots); lv_obj_remove_flag(pd.dots, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE); lv_obj_set_size(pd.dots, 300, 24); lv_obj_set_pos(pd.dots, LCD_R - 150, (int)lrintf(pd_at(STY_PIN_DOTS_Y)) - 12); lv_obj_add_event_cb(pd.dots, pd_dots, LV_EVENT_DRAW_MAIN, NULL);
     if (low) { pd.low = low_words(s, low, STY_PIN_LOW_FONT, low_cb); lv_obj_set_style_text_color(pd.low, LIGHT, 0); pd_low_at(); }
     for (int i = 0; i < PIN_KEYS; i++) {

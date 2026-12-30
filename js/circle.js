@@ -32,7 +32,7 @@
   // v1.0.352: the settings and their defaults come from shared/settings.js, the same list the puck uses,
   // and they sit in Settings and Extras > Advanced with the puck's names. Saved under the puck's keys, so earlier choices start over.
   const SH = () => window.SHARED_SETTINGS, ours = k => !SH()[k].on || SH()[k].on.includes('web');   // ours: the web app has it
-  // v1.1.395: the menus, palette order and the rows of Backlight, from shared/menu.js (read by the puck's build too)
+  // v1.1.395: the menus, palette order and the rows of Brightness, from shared/menu.js (read by the puck's build too)
   const MENU = window.SHARED_MENU || { palette: { order: [] }, screens: {} };
   const lookIndex = name => Math.max(0, MENU.palette.order.indexOf(name));
   const SPLIT = window.WORDS, tr = SPLIT.say;   // js/words.js: names are translated only where they are drawn; b.label stays what finds a circle. b.raw: a name somebody gave, never translated; b.name: one with a number in it, said already
@@ -174,7 +174,7 @@
   const ST = window.SHARED_STYLES || {}, STM = ST.marble || {}, FASTER = ST.moves.faster, QUIET_INK = (ST.choice || {}).quiet_ink || .62, LID = Object.assign({ open_y: -1.25, side_y: .12, middle_y: .8, reach: 1.02, line: [.08, .19], line_end: .87, clear_from: .8, blink_down_ms: 160, blink_up_ms: 200, sleep_ms: 1500, wake_ms: 280 }, ST.eyelids || {}), PM = ST.story || { line_height: 1.3, gap: .85 };
   const MAX_R = STM.max_r || 82;
   const WE = ST.carousel;
-  // Settings > Screen > Backlight is the puck's too: a word and a number wheel to a row, swiped sideways (or a side number tapped) to change it.
+  // Settings > Screen > Brightness is the puck's too: a word and a number wheel to a row, swiped sideways (or a side number tapped) to change it.
   // The menu names them all, and a row whose setting the web app hasn't got is not there
   const TM = MENU.screens.timing, TM_ROWS = TM.rows.filter(r => ours(r.key));
   const SECS = SH().sleep_s.steps, from = k => SECS.filter(v => v >= SH()[k].from), fitting = (k, v) => v > 0 ? from(k).find(q => q >= v) || SECS[SECS.length - 1] : 0;   // the seconds of each row: one list, each from its own lowest one; a time that is none of them is the next longer one
@@ -466,7 +466,7 @@
     size: () => ({ zoom: 1.25, title: tr(MENU.screens.advanced.items.find(i => i.id === 'view_size').label), size: true, paint: paintSize, balls: [] }),
     face: (ltr = LANG.rtl ? -1 : 1) => ({ zoom: 1.25, title: menuTitle('face'), eyes: true, checks: MENU.screens.face.checks, grab: grabCheck, balls: menuBalls('face', { avatar: { go: 'avatar' } }).map((b, i) => i < 2 ? { ...b, fix: [ltr * CK.switch[i][0], CK.switch[i][1]], rf: SN.r } : { ...b, fix: [ltr * CK.circle[0], CK.circle[1]], rf: CK.circle[2], still: true }) }),
     // v1.1.401: how the marbles move under a finger has its own place, out of Display
-    // v1.1.394: Backlight is the puck's wheel screen, and the sleep sounds are gone
+    // v1.1.394: Brightness is the puck's wheel screen, and the sleep sounds are gone
     timing: () => ({ zoom: 1.3, title: menuTitle('timing'), head: WE.rows.big, wheels: TIMING, balls: [] }),
     about: () => AB.screens.about(() => menuBalls('about', { verify: { go: 'verify' }, offline: { go: 'offline' }, site: { act: () => { location.href = 'https://aftpeople.net/' + LANG.now + '/jonemo'; } } })),
     create: () => ({ map: true, title: menuTitle('ways'), sub: LANG(TEXT.pages.on_this_phone), balls: menuBalls('ways', { any: { note: TEXT.pages.story_or_own_words, go: 'any' }, mnem: { go: 'mnem' } }) }),
@@ -1612,7 +1612,14 @@
       if (b.tells !== undefined) x.globalAlpha = seen * b.tells; if (b.icon) face(b, r, ink); else { if (rim) { x.save(); toRim(cx, cy, R); } label(b, r, ink); if (rim) x.restore(); }
       if (b.eaten) x.restore(); if (popT) x.restore();
     }
+    if (list.some(b => b.back && !b.go)) barOver(cx, cy, R, list.filter(b => !b.back && !b.acts && !b.plain && !b.bare && !b.eaten && b.pop === undefined), seen);
     if (dropping) x.restore();
+  }
+  function barOver(cx, cy, R, list, seen) {   // where the home bar passes over a circle it is in whichever of the page's two colors stands out there
+    const back = balls.find(b => b.back), much = seen * (1 - (back && back.near || 0)) * hb.much * (1 + hb.lit * (1 / HB.ink - 1)), light = c => { const [r, g, b] = hx(c); return .299 * r + .587 * g + .114 * b; }, two = cur.live_color ? [theme().paper, theme().ink] : pairOf(tints[stack.length - 1]);
+    for (const b of list) if (b.y + b.r > cy + (HB.r * Math.cos(HB.half) - HB.line) * R && Math.abs(b.x - cx) < b.r + Math.sin(HB.half) * R) {
+      const on = light((b.pair || b.shown || pal()[(b.ci !== undefined ? b.ci : b.c || 0) % pal().length])[0]), [p, i] = two; x.save(); x.beginPath(); x.arc(b.x, b.y, b.r, 0, Math.PI * 2); x.clip(); toRim(cx, cy, R); homeBar(cx, cy, R, Math.abs(light(i) - on) >= Math.abs(light(p) - on) ? i : p, much); x.restore();
+    }
   }
   function drawLast(cx, cy, R, a) {
     const top = cy - R; if (upNow() || GD.busy) { const p = pairOf(tints[stack.length - 1]); if (gdHere()) { GD.drawWords(x, cx, cy, R / 180, p[1], n => '600 ' + n + SANS, gdCircles()); const h = GD.hand(); if (h) { x.save(); x.translate(cx, cy); x.scale(R / 180, R / 180); window.HIS_HAND.pointing(x, h, p[1], p[0]); x.restore(); } } }
@@ -1691,7 +1698,7 @@
     if (blank && !blank.pan && touches.size < 2 && (e.buttons || e.pointerType === 'touch')) { const q = cv.getBoundingClientRect(), [a, c] = toWorld(blank.x - q.left, blank.y - q.top); if (pullFrom(null, a, c, ...pt(e))) return; if (!big()) return; }   // all of it is in sight: there is nowhere to move it to
     if (blank && touches.size < 2 && (e.buttons || e.pointerType === 'touch')) { const dx = e.clientX - (blank.lx || blank.x), dy = e.clientY - (blank.ly || blank.y); if (blank.pan || Math.hypot(e.clientX - blank.x, e.clientY - blank.y) > (big() ? 10 : 1.5 * FG.start * D / 2)) { blank.pan = true; panX += dx; panY += dy; clampPan(); layoutEditor(); } blank.lx = e.clientX; blank.ly = e.clientY; return; }
     if (drag && drag.b.acts) { const [a, c] = pt(e); if (!drag.no) pullFrom(null, drag.sx, drag.sy, a, c); return; }   // a sign stays where it is; a swipe that starts on it is Back all the same
-    if (drag && cur.map && !drag.free) {   // a swipe up is Back, also when it starts on a circle; any other way moves the circle
+    if (drag && (cur.map || lowAt(drag.sy, true)) && !drag.free) {   // a swipe up is Back, also when it starts on a circle; any other way moves the circle
       const [a, c] = pt(e), dx = a - drag.sx, dy = c - drag.sy; if (Math.hypot(dx, dy) < FG.start * D / 2) return; if (!(drag.b.coin && cur.hole) && pullFrom(null, drag.sx, drag.sy, a, c)) return; drag.free = moved = true;
     }
     if (drag && cur.all_over && drag.b.fix) { const [a, c] = pt(e); if (Math.hypot(a - drag.sx, c - drag.sy) < 9) return; if (lowAt(drag.sy, true) && pullFrom(null, drag.sx, drag.sy, a, c)) return; const g = cur.grab(drag.sx, drag.sy); if (g) { drag = down = null; moved = true; custom = g; g.move(a, c); return; } }   // a swipe that starts on a small circle there is the page's too

@@ -2,6 +2,49 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.556 (2026-12-30)
+
+Spoken words come sooner, the circle under the keys can be pulled up to swipe through a text, a long text can be moved with a finger, Brightness is one page, every button lies at the very bottom, and Jonemo's eyes are on every page.
+
+**Spoken words come sooner**, on the puck
+
+- **Only what is new is worked out.** Until now everything since the last pause was read again from its start before new words could show, so the longer a sentence, the later they came. Now a frame of 80 ms is worked out until six more have come behind it, and then it stays (components/ears).
+- **Both cores share the work**: in each step whoever is free takes the next few frames.
+- **Speech without a pause slides on** in place of being cut and read once more, and a last word that was already read is not read again at a pause.
+- With twelve texts spoken by computer voices as many words are right as before, 507 of 534. In a simulation of one core at half the speed of speech the longest wait went from 7.6 to 2.8 seconds.
+
+**Swiping through a text**, on the puck, wherever something is typed
+
+- **The circle under the keys can be pulled up** by the line at its top. The keys make place for five larger rows of the text.
+- **A finger on it moves the caret in every direction**: a row up or down, a letter to either side, faster with a quick finger, and the text goes along. A tap on the text itself still puts the caret there.
+- **Slid down again, or with a tap on its line, the keys are back**, with the caret where it was left. While it is up, a swipe up is the text's and leads nowhere; from the home bar it is Back again as soon as the keys are there.
+- A page with nothing typed yet, or for one word of a mnemonic, has no line there.
+
+**Long texts**, on the puck
+
+- **Up and down with a finger** moves the text, both while it is spoken and over the keyboard. A flick makes it glide, it comes to rest on a whole row, and a thin line beside it shows where in the text you are (T_ROLL in main/keyboard.c).
+- **While you speak** the text stays where you moved it, also as more words come. Back at its end it follows again.
+- **Over the keyboard** a tap puts the caret on the letter under the finger, and so does a slide sideways. The next letter you type brings the caret back into sight.
+
+**Buttons**
+
+- Single round buttons rested on an unseen edge above the home bar. The bar fades after three seconds, and then they hung in the air. Now every circle falls to the foot of the glass, and the bar is drawn over it, in the one of the page's two colors that stands out there.
+- A tap where the bar crosses a button is the button's, and a swipe up from there still leads back: on the puck also from a coin or a person that lies there, in the web app also on pages that are no menu.
+
+**Settings > Screen > Brightness** is one page now: the slider, the times for Dim, Screen off and QR on, and the bulb that keeps the light on. Backlight is gone.
+
+**His eyes**
+
+- They look for the best place anywhere on the page where the middle has no room, smaller if need be, and keep clear of words and pictures a page draws itself (hv_find in main/ui.c, js/circle-hover.js). So they are there on Colors, on every page with a keyboard, the PIN's numbers, an address and its other side, Wi-Fi, the swap tray and the simulator too.
+- They stay away only from pages where he already is or that are one moving picture: the opening, the line stories, the game and the globe of colors.
+
+**PIN**
+
+- Each number has a shade of its own, the same every time, between the page's two colors: 1 is the darkest, then 2, and so on to 0, the lightest.
+- With the numbers in rows, how many digits there are stands in the title's place, no longer under the first row.
+
+**Languages**: the texts that came with 1.1.554 and 1.1.555 are written in all ten.
+
 ## v1.1.555 (2026-12-30)
 
 Text can be spoken in place of typed, one pull from the top opens all of Settings, every button rests at the bottom, and downloads no longer stand in their own way.

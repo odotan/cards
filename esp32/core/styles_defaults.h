@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: deb5b5edadde35a559d139cf524fb384df139f3f4dbfccdaecfeb19d47940478 */
+/* SHA-256 of shared/styles.js: 76004ee60ecf2f46a6088433fb5b006b368cb59622328225e3630e9d20966eb8 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -645,6 +645,8 @@
 /* where his eyes go on a screen without a face of its own: shared/styles.js hover */
 #define STY_HOVER_GLIDE_MS 340
 #define STY_HOVER_RIM 152
+#define STY_HOVER_TYPING -134
+#define STY_HOVER_ANY { 10, 5 }
 #define STY_HOVER_TRIES { { 14, 7, 0, -90 }, { 12, 9, 1, -30 } }
 /* what he wears: shared/styles.js clothes says what each number is. A layer is part, kind (0 fill, 1 line), tone (0 ink, 1 page, 2 ink at STY_CLOTHES_HALF), edge (-1 none), first point, points, and its line's or edge's width in radii of an eye; a point is across, down, and from where: 0 the middle of his eyes and 2 the rest of his hat, in radii of an eye, 1 his neck, in units of his bow tie */
 #define STY_CLOTHES_PARTS { "tie", "headphones", "hat", "hair", "ears" }
@@ -697,7 +699,7 @@
 #define STY_CHECK_HIM_E 17.000f
 #define STY_CHECK_HIM_WIDE 66.000f
 #define STY_CHECK_SWITCH { { -0.580f, -0.470f }, { 0.580f, -0.470f } }   /* the two switches beside him, and Create avatar with its radius, in parts of the glass */
-#define STY_CHECK_CIRCLE { 0.000f, 0.645f, 0.200f }
+#define STY_CHECK_CIRCLE { 0.000f, 0.779f, 0.200f }
 #define STY_CHECK_FONT (&lv_font_montserrat_16)
 #define STY_CHECK_MS 180
 /* the PIN: parts of the glass from its middle */
@@ -712,6 +714,7 @@
 #define STY_PIN_FAST 1.6000f
 #define STY_PIN_DEALS 16
 #define STY_PIN_HELD 0.8600f
+#define STY_PIN_FREE 0.1600f
 #define STY_PIN_TITLE_Y -0.6800f
 #define STY_PIN_TWO_Y -0.7150f
 #define STY_PIN_WAIT_SAYS_Y 214
@@ -772,12 +775,20 @@
 #define STY_LOW_OFF 0.2200f
 #define STY_LOW_FONT (&lv_font_montserrat_18)
 /* Settings > Screen > Brightness */
-#define STY_BRIGHT_MUCH_Y -0.3800f
-#define STY_BRIGHT_Y -0.1400f
-#define STY_BRIGHT_LEN 1.1500f
-#define STY_BRIGHT_SAYS_Y 0.1000f
-#define STY_BRIGHT_BULB_R 0.3700f
-#define STY_BRIGHT_SIGN 1.7000f
+#define STY_BRIGHT_TITLE_Y -0.7000f
+#define STY_BRIGHT_Y -0.5000f
+#define STY_BRIGHT_X -0.1700f
+#define STY_BRIGHT_LEN 0.8600f
+#define STY_BRIGHT_MUCH_X 0.4700f
+#define STY_BRIGHT_ROWS_Y -0.2700f
+#define STY_BRIGHT_STEP 0.2440f
+#define STY_BRIGHT_PX 30.0000f
+#define STY_BRIGHT_WHEEL_X 0.1000f
+#define STY_BRIGHT_WORDS_X -0.2000f
+#define STY_BRIGHT_UNIT_X 0.2600f
+#define STY_BRIGHT_SAYS_Y 0.4400f
+#define STY_BRIGHT_BULB_R 0.2400f
+#define STY_BRIGHT_SIGN 1.5000f
 /* the first steps after the first setup */
 #define STY_SWIPES_WORDS_Y -0.1400f
 #define STY_SWIPES_LOW_Y 0.1500f
@@ -836,10 +847,10 @@
 #define STY_ERASE_ROWS_STEP 0.2670f
 #define STY_ERASE_ROWS_SWITCH 1.0700f
 #define STY_ERASE_ROWS_OFF 0.4000f
-#define STY_ERASE_BUTTON_Y 0.5620f
+#define STY_ERASE_BUTTON_Y 0.7120f
 #define STY_ERASE_BUTTON_R 0.2670f
 #define STY_ERASE_BUTTON_OFF 0.5000f
-#define STY_ERASE_HOLD_Y 0.4940f
+#define STY_ERASE_HOLD_Y 0.6620f
 #define STY_ERASE_HOLD_R 0.2560f
 #define STY_ERASE_RING_OUT 0.0610f
 #define STY_ERASE_RING_W 0.0390f
@@ -881,8 +892,8 @@
 #define STY_BAR_HALF 0.2500f
 #define STY_BAR_LINE 0.0280f
 #define STY_BAR_INK 0.7500f
-#define STY_BAR_STAND_R 0.6000f
-#define STY_BAR_STAND_TOP 0.8450f
+#define STY_BAR_TOUCH_HALF 0.6000f
+#define STY_BAR_TOUCH_TOP 0.8450f
 #define STY_BAR_DROP_FROM 1.0200f
 #define STY_BAR_SHOW_S 3.0000f
 #define STY_BAR_FADE_S 0.4000f
@@ -1133,6 +1144,24 @@
 #define STY_TYPING_TWICE_MS 350
 #define STY_TYPING_READ_MS 1500
 #define STY_TYPING_AGAIN { 450, 90 }
+#define STY_TYPING_ROLL_FROM 7.00f
+#define STY_TYPING_ROLL_SLOWS 3.20f
+#define STY_TYPING_ROLL_RESTS 60.00f
+#define STY_TYPING_ROLL_BAR { 3.00f, 0.40f, 4.00f }
+#define STY_TYPING_PAD_Y -122.00f
+#define STY_TYPING_PAD_UP 86.00f
+#define STY_TYPING_PAD_R 232.00f
+#define STY_TYPING_PAD_FROM 6.00f
+#define STY_TYPING_PAD_NEAR 30.00f
+#define STY_TYPING_PAD_LETTER 9.00f
+#define STY_TYPING_PAD_ROW 21.00f
+#define STY_TYPING_PAD_FLICK 0.35f
+#define STY_TYPING_PAD_GRIP_INK 0.75f
+#define STY_TYPING_PAD_MS 220
+#define STY_TYPING_PAD_FAST { 120.00f, 700.00f, 1.90f }
+#define STY_TYPING_PAD_GRIP { 34.00f, 3.00f, 9.00f }
+#define STY_TYPING_PAD_SIGNS { 52.00f, 44.00f, 82.00f }
+#define STY_TYPING_PAD_SIGN { 6.00f, 2.20f, 0.75f }
 #define STY_TYPING_HEAR_TITLE_Y -118.00f
 #define STY_TYPING_HEAR_Y -84.00f
 #define STY_TYPING_HEAR_STEP 26.00f

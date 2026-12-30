@@ -25,12 +25,15 @@ FILES.md was written first, by itself. Whoever wrote the code had only that and 
 
 - **ears_math.c** has the only parts that know the chip: 16 sums at a time with its vector instructions, and the same in plain C for a computer, bit for bit alike.
 - **Weights stay in 4 bits**, what goes in is brought to 8 bits, each frame by itself.
-- **Asked again with more of the same sound**, it keeps what it worked out of the part it has had (the sound's bands and the first layers) and reads the rest anew with all of what came before and after. So the words that were last can still change, and those further back settle.
-- **It asks for no memory**: 1.31 MB of ordinary and 11 KB of quick memory are handed to it, and 3.4 KB of stack are enough.
+- **Only what is new is worked out.** A frame of 80 ms is worked out anew until six more have come behind it; then it stays, and each block keeps what later frames look at (kept in ears.c). So a look costs the same however long somebody has been speaking. When 6.4 seconds are full, the oldest 2.9 go (ears_slide), with the words that were in them.
+- **Two can share it.** Each block is done in steps, and in each step whoever is free takes the next few frames (ears_shared). hear.c has the first core help while the screen leaves it time.
+- **It asks for no memory**: 2.08 MB of ordinary and 11 KB of quick memory are handed to it, 11 KB more for a second one who helps, and 3.4 KB of stack are enough.
 - **Told that only the words of a list can have been said** (ears_words.c), it follows the likeliest rows of whole words from that list, without the language model. So a mnemonic is never anything but its own 2,048 words. That takes another 0.36 MB.
-- 12 seconds are the most for one piece. hear.c cuts speech at its pauses, and after 10 seconds without one where it is quietest.
+- hear.c ends a piece at a pause of half a second.
 
-Chip instructions for 6.2 seconds of speech: about 510 million, on one core.
+Chip instructions for one second of speech: about 82 million on one core, and once more for the half second that is worked out again with each look.
+
+Twelve texts of 10 to 14 seconds, without pauses, three computer voices: 27 of 534 words wrong, as many as when each piece was read from its start every time. If a second of speech takes the chip half a second, half of the words stand there within 1.4 seconds and all within 2.8; before, it was 2.7 and 7.6.
 
 ## Tests
 

@@ -28,5 +28,5 @@ window.CIRCLE_SIM = api => {
     return S.grab(a, c);
   }
   const reset = () => { ROWS.forEach(r => r.back && r.back()); api.awake(); };
-  return { reset, screens: { sim: () => ({ map: true, title: '', no_eyes: true, clear: wide() ? Z.clear_beside : Z.clear, inside: Z.inside[wide() ? 1 : 0], tick: raw => { S.tick(raw); api.tick(); }, leave: () => { S.leave(); drag = null; api.enter(); }, paint, besides, grab, balls: api.balls(T.demo, wide) }) }, probe: { get at() { return at; }, set at(v) { at = seen = v; } } };
+  return { reset, screens: { sim: () => ({ map: true, title: '', clear: wide() ? Z.clear_beside : Z.clear, inside: Z.inside[wide() ? 1 : 0], tick: raw => { S.tick(raw); api.tick(); }, leave: () => { S.leave(); drag = null; api.enter(); }, paint, besides, grab, balls: api.balls(T.demo, wide) }) }, probe: { get at() { return at; }, set at(v) { at = seen = v; } } };
 };

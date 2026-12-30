@@ -9,6 +9,7 @@ typedef struct {
     lv_color_t ink, paper;
     const char *word;                                        /* on the circle that goes on */
     void (*ready)(bool on);                                  /* that circle has something to do now, or not any more */
+    void (*pulls)(bool on);                                  /* there is a text to move about in, or not any more: that circle can be pulled up over the keys, or it can't. NULL: never */
     const char *tip; void (*slid)(void);                     /* tip: that a finger along the space bar moves the place, or NULL. slid: it did, for the first time; NULL: it had before, so the bar needs no arrows */
     char *text; size_t room;                                 /* the page's own place for what is typed, room with its end. It starts with what stands there, and it stays when the page goes: wiping it is the page's */
     int least;                                               /* letters before the circle does something; 0: none at all will do too */
@@ -24,6 +25,9 @@ typedef struct {
 lv_obj_t *keyboard_make(lv_obj_t *screen, const keyboard *k);
 void keyboard_go(lv_obj_t *o);                             /* the circle was tapped */
 void keyboard_again(lv_obj_t *o, const char *title, const char *before);   /* the page has changed the text */
+/* That circle pulled up: up, 0 to 1, how far. The keys make place for more and larger rows of the text, and a finger that swipes on it, in any direction, moves the place of the next letter: from here on, and then px of 360 at a time */
+void keyboard_pad(lv_obj_t *o, float up);
+void keyboard_swipe_from(lv_obj_t *o); void keyboard_swipe(lv_obj_t *o, float x, float y);
 /* Spoken in place of typed: the keys go away and what is heard stands there large, until it is turned off again. false: no memory for it */
 bool keyboard_hears(lv_obj_t *o, const char *title);          /* title: over it; another one while it goes on, or NULL: the keys come back. The words have to stay */
 #define KEYBOARD_TAIL 320

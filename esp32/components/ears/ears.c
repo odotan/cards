@@ -7,8 +7,9 @@
 #include "ears_words.h"
 
 enum { D = 176, HEADS = 4, PART = D / HEADS, PART16 = 48, INNER = 704, TAPS = 31, BLOCKS = 16, C = 64, PIECES = 1024, BLANK = PIECES, BANDS = 80, HOP = 160, WIN = 400, FFT = 512,
-    ROWS0 = EARS_MOST_S * EARS_HZ / HOP + 1, ROWS2 = (ROWS0 / 2 + 1) / 2 + 1, FRAMES = (ROWS2 + 1) / 2, FRAMES16 = (FRAMES + 15) & ~15,   /* the most of each: every 10, 40 and 80 ms */
-    EMB = 192, GRU = 384, BEAM = 4, TOP = 6, NODES = 1 + BEAM * FRAMES, QUICK = 11264 };   /* QUICK: 16 rows of the widest matrix, or 64 of the others */
+    ROWS0 = EARS_MOST / HOP + 1, ROWS2 = (ROWS0 / 2 + 1) / 2 + 1, FRAMES = (ROWS2 + 1) / 2, FRAMES16 = (FRAMES + 15) & ~15,   /* the most of each: every 10, 40 and 80 ms */
+    EMB = 192, GRU = 384, BEAM = 4, TOP = 6, NODES = 1 + BEAM * FRAMES, QUICK = 11264, SIDE = TAPS / 2,
+    AHEAD = 6, SLIDE = 36 };   /* AHEAD: a frame is worked out anew until so many have come behind it, then it stays; SLIDE, in threes: so many go at once when there is no more room */   /* QUICK: 16 rows of the widest matrix, or 64 of the others */
 #define SIGMA_AT 12
 #define SIGMA_BY 64
 #define SIGMA_N (2 * SIGMA_AT * SIGMA_BY + 2)
@@ -19,6 +20,7 @@ typedef struct { norm in_a, in_att, in_conv, in_b, out; mat a1, a2, qkv, merge, 
 typedef struct { int16_t piece; int16_t before; } node;      /* a row of pieces, as its last one and the row before that */
 typedef struct { int node, many; float blank, piece, lm; int state; } row;   /* log likelihoods: that end with a blank, or with their last piece; lm: what the language model says to all of its pieces; state: which of the memories is its */
 typedef struct { float a, b; } two;
+typedef struct { row live[BEAM]; int n; } search;
 typedef struct { int rows, have0, have1; float bands[3][BANDS], ahead[BANDS], c1[3][BANDS / 2][C], top[3][BANDS / 2]; } sound;   /* how far the sound has been gone through, and the last rows on the way */
 
 struct ears {
@@ -29,11 +31,16 @@ struct ears {
     int8_t where[(2 * FRAMES - 1) * D] __attribute__((aligned(16)));   /* the waves that say how far apart two frames are */
     float x[FRAMES * D]; float big[FRAMES * INNER] __attribute__((aligned(16))); float mid[(FRAMES > 128 ? FRAMES : 128) * D];
     int8_t xq[FRAMES * INNER] __attribute__((aligned(16)));
-    int8_t keys[HEADS][FRAMES][PART16] __attribute__((aligned(16))), dist[HEADS][2 * FRAMES][PART16] __attribute__((aligned(16))), vals[HEADS][PART][FRAMES16] __attribute__((aligned(16)));
-    float key_s[HEADS][FRAMES], val_s[HEADS][FRAMES], dist_s[HEADS][2 * FRAMES];
-    node nodes[NODES]; int nodes_n; float hidden[2 * BEAM][GRU], says[2 * BEAM][PIECES + 1];
+    /* what each block keeps of the frames that stay: what the later ones look at, and those beside the first that is worked out anew. dist: how far apart two frames are, as each block sees it, the same for every speech */
+    struct { int8_t keys[HEADS][FRAMES][PART16], dist[HEADS][2 * FRAMES][PART16], vals[HEADS][PART][FRAMES16] __attribute__((aligned(16))); float key_s[HEADS][FRAMES], val_s[HEADS][FRAMES], dist_s[HEADS][2 * FRAMES], side[SIDE][D]; } kept[BLOCKS] __attribute__((aligned(16)));
+    int held, did; bool far;                                 /* so many frames stay; so many were worked out the last time; dist is there */
+    node nodes[NODES]; int nodes_n; struct { float hidden[2 * BEAM][GRU], says[2 * BEAM][PIECES + 1]; } lm_now, lm_held; search held_rows; int held_nodes;   /* held: as the search stood behind the frames that stay */
     float patch_row[BANDS / 4][C], line[C * BANDS / 4], gain; int8_t *quick; float *fft;                               /* both the same quick memory, never at once */
+    ears_both both; int8_t *quick2;                          /* somebody who shares the work, and his quick memory */
 };
+/* A part of the frames that are worked out, m from lo on: whoever has it works in its own places of the big tables */
+typedef struct { ears *e; int lo, m; int8_t *quick, *xq; float *x, *big, *mid, *step; } part;
+static part part_of(ears *e, int lo, int m, int who) { return (part){ e, lo, m, who ? e->quick2 : e->quick, e->xq + lo * INNER, e->x + lo * D, e->big + lo * INNER, e->mid + lo * D, e->step + lo }; }
 size_t ears_room(void) { return sizeof(ears); }
 
 /* ---------- small sums ---------- */
@@ -53,8 +60,8 @@ static void normal(const norm *q, const float *x, int t, float *y) {
     }
 }
 /* y = a weights matrix times each of t frames that round8 has rounded. Frames and weights go through the quick memory in pieces that fit */
-static void times4(ears *e, const mat *m, const int8_t *x, const float *step, int t, float *y) {
-    const int some = QUICK / (16 * m->k); int8_t *w = e->quick;
+static void times4(int8_t *quick, const mat *m, const int8_t *x, const float *step, int t, float *y) {
+    const int some = QUICK / (16 * m->k); int8_t *w = quick;
     for (int g = 0; g < m->n / 16; g += some) {
         const int now = m->n / 16 - g < some ? m->n / 16 - g : some; ears_unpack((const uint8_t *)m->w + g * m->k * 8, now * m->k / 2, w);
         for (int i = 0; i < t; i++) for (int j = 0; j < now; j++) {
@@ -62,14 +69,14 @@ static void times4(ears *e, const mat *m, const int8_t *x, const float *step, in
         }
     }
 }
-static void times8(ears *e, const mat *m, const int8_t *x, const float *step, int t, float *y, int wide) {   /* wide: from one frame of y to the next */
-    const int some = QUICK / m->k; int8_t *q = e->quick;
+static void times8(int8_t *quick, const mat *m, const int8_t *x, const float *step, int t, float *y, int wide) {   /* wide: from one frame of y to the next */
+    const int some = QUICK / m->k; int8_t *q = quick;
     for (int i = 0; i < t; i += some) {
         const int now = t - i < some ? t - i : some; memcpy(q, x + i * m->k, now * m->k); const int8_t *w = m->w;
         for (int n = 0; n < m->n; n++, w += m->k) { const float sc = m->scale[n], b = m->bias[n]; for (int j = 0; j < now; j++) y[(i + j) * wide + n] = b + ears_dot(w, q + j * m->k, m->k) * (sc * step[i + j]); }
     }
 }
-static void step8(ears *e, const float *x, int t, int k) { for (int i = 0; i < t; i++) e->step[i] = round8(x + i * k, k, e->xq + i * k); }
+static void step8(const float *x, int t, int k, int8_t *xq, float *step) { for (int i = 0; i < t; i++) step[i] = round8(x + i * k, k, xq + i * k); }
 
 /* ---------- the files ---------- */
 typedef struct { const uint8_t *p; size_t at, n; bool bad; } reads;
@@ -134,60 +141,79 @@ static void rows_to(ears *e, sound *s, const int16_t *pcm, int n, int to2) {
         }
         for (int c = 0; c < C; c++) for (int f = 0; f < BANDS / 4; f++) line[BANDS / 4 * c + f] = row2[f][c]; e->step[t - from] = round8(line, wide, flat + (t - from) * wide);
     }
-    float *y = e->rows + from * D; times8(e, &e->front, flat, e->step, to2 - from, y, D); const float root = sqrtf(D); for (int i = 0; i < (to2 - from) * D; i++) y[i] *= root; s->rows = to2;
+    float *y = e->rows + from * D; times8(e->quick, &e->front, flat, e->step, to2 - from, y, D); const float root = sqrtf(D); for (int i = 0; i < (to2 - from) * D; i++) y[i] *= root; s->rows = to2;
 }
-/* A frame for every 80 ms into x; how many. What no later sound can change is kept for the next time */
+/* A frame for every 80 ms: into x from the first on that does not stay; answers how many there are in all. What no later sound can change is kept for the next time */
 static int listen(ears *e, const int16_t *pcm, int n) {
     const int t2 = ((n / HOP) / 2) / 2 + 1, sure = n < WIN ? 0 : (n - WIN / 2) / HOP; rows_to(e, &e->so_far, pcm, n, (sure + 1) / 4); e->end = e->so_far; rows_to(e, &e->end, pcm, n, t2);
-    if (t2 & 1) memset(e->rows + t2 * D, 0, sizeof(float) * D); const int frames = (t2 + 1) / 2; step8(e, e->rows, frames, 2 * D); times8(e, &e->pair, e->xq, e->step, frames, e->x, D); return frames;
+    if (t2 & 1) memset(e->rows + t2 * D, 0, sizeof(float) * D); const int frames = (t2 + 1) / 2, from = e->held; step8(e->rows + 2 * from * D, frames - from, 2 * D, e->xq, e->step); times8(e->quick, &e->pair, e->xq, e->step, frames - from, e->x, D); return frames;
 }
-void ears_new(ears *e, float gain) { memset(&e->so_far, 0, sizeof e->so_far); e->gain = gain / 32768; }
+void ears_gain(ears *e, float gain) { e->gain = gain / 32768; }
+void ears_new(ears *e, float gain) { memset(&e->so_far, 0, sizeof e->so_far); e->held = 0; ears_gain(e, gain); }
 
-/* ---------- a Conformer block ---------- */
-static void feed(ears *e, const norm *q, const mat *m1, const mat *m2, int t) {
-    normal(q, e->x, t, e->mid); step8(e, e->mid, t, D); times4(e, m1, e->xq, e->step, t, e->big); swish(e, e->big, t * INNER); step8(e, e->big, t, INNER); times4(e, m2, e->xq, e->step, t, e->mid); for (int i = 0; i < t * D; i++) e->x[i] += .5f * e->mid[i];
+/* ---------- a Conformer block, in steps, each of which can be shared: a step needs all of the one before ---------- */
+static void feed(const part *p, const norm *q, const mat *m1, const mat *m2) {
+    const ears *e = p->e; const int t = p->m; normal(q, p->x, t, p->mid); step8(p->mid, t, D, p->xq, p->step); times4(p->quick, m1, p->xq, p->step, t, p->big); swish(e, p->big, t * INNER); step8(p->big, t, INNER, p->xq, p->step); times4(p->quick, m2, p->xq, p->step, t, p->mid); for (int i = 0; i < t * D; i++) p->x[i] += .5f * p->mid[i];
 }
 static void pad(const float *x, const float *plus, int8_t *out, float *step) { float v[PART]; if (plus) { for (int i = 0; i < PART; i++) v[i] = x[i] + plus[i]; x = v; } *step = round8(x, PART, out); }   /* the four behind stay 0 */
-static void attend(ears *e, const block *b, int t) {
-    normal(&b->in_att, e->x, t, e->mid); step8(e, e->mid, t, D); times4(e, &b->qkv, e->xq, e->step, t, e->big); const int t16 = (t + 15) & ~15, far = 2 * t - 1; const float root = 1 / sqrtf(PART);
-    enum { SOME = 32 }; float one[SOME]; for (int i = 0; i < SOME; i++) one[i] = 1 / 127.0f;
-    for (int i = 0; i < far; i += SOME) { const int now = far - i < SOME ? far - i : SOME; times8(e, &b->pos, e->where + (FRAMES - t + i) * D, one, now, e->mid, D); for (int j = 0; j < now; j++) for (int h = 0; h < HEADS; h++) pad(e->mid + j * D + h * PART, NULL, e->dist[h][i + j], &e->dist_s[h][i + j]); }
-    for (int h = 0; h < HEADS; h++) for (int i = 0; i < t; i++) {
-        int8_t v[PART]; pad(e->big + i * 3 * D + D + h * PART, NULL, e->keys[h][i], &e->key_s[h][i]); e->val_s[h][i] = round8(e->big + i * 3 * D + 2 * D + h * PART, PART, v); for (int c = 0; c < PART; c++) e->vals[h][c][i] = v[c];
-    }
-    int8_t *const quick = e->quick, *const qu = quick, *const qv = quick + PART16, *const much = quick + 2 * PART16; float score[FRAMES]; int32_t near[FRAMES], far_[FRAMES];
-    for (int h = 0; h < HEADS; h++) {
-        for (int c = 0; c < PART; c++) for (int i = t; i < t16; i++) e->vals[h][c][i] = 0;
-        for (int i = 0; i < t; i++) {
-            const float *q = e->big + i * 3 * D + h * PART; float su, sv, top = -1e30f; memset(quick, 0, 2 * PART16); pad(q, b->u + h * PART, qu, &su); pad(q, b->v + h * PART, qv, &sv); su *= root; sv *= root;
-            const float *kb = e->key_s[h], *db = e->dist_s[h] + t - 1 - i; ears_rows48(qu, e->keys[h][0], t, near); ears_rows48(qv, e->dist[h][t - 1 - i], t, far_); for (int j = 0; j < t; j++) { const float s = near[j] * su * kb[j] + far_[j] * sv * db[j]; score[j] = s; if (s > top) top = s; }
-            float all = 0, most = 0; for (int j = 0; j < t; j++) { const float a = score[j] < top - 16 ? 0 : expo(score[j] - top); all += a; score[j] = a * e->val_s[h][j]; if (score[j] > most) most = score[j]; }
-            float *o = e->mid + i * D + h * PART; if (most <= 0) { memset(o, 0, sizeof(float) * PART); continue; } const float by = 127 / most; memset(much + t, 0, t16 - t); for (int j = 0; j < t; j++) much[j] = (int8_t)(int)(score[j] * by + .5f);
-            const float back = most / (127 * all); for (int c = 0; c < PART; c++) o[c] = ears_dot(much, e->vals[h][c], t16) * back;
-        }
-    }
-    step8(e, e->mid, t, D); times4(e, &b->merge, e->xq, e->step, t, e->mid); for (int i = 0; i < t * D; i++) e->x[i] += e->mid[i];
+static void far_apart(ears *e) {                            /* once */
+    enum { SOME = 32, ALL = 2 * FRAMES - 1 }; float one[SOME]; for (int i = 0; i < SOME; i++) one[i] = 1 / 127.0f;
+    for (int k = 0; k < BLOCKS; k++) for (int i = 0; i < ALL; i += SOME) { const int now = ALL - i < SOME ? ALL - i : SOME; times8(e->quick, &e->blocks[k].pos, e->where + i * D, one, now, e->mid, D); for (int j = 0; j < now; j++) for (int h = 0; h < HEADS; h++) pad(e->mid + j * D + h * PART, NULL, e->kept[k].dist[h][i + j], &e->kept[k].dist_s[h][i + j]); }
+    e->far = true;
 }
-static void blend(ears *e, const block *b, int t) {          /* what stands beside each other in time */
-    normal(&b->in_conv, e->x, t, e->mid); step8(e, e->mid, t, D); times4(e, &b->glu, e->xq, e->step, t, e->big); for (int i = 0; i < t; i++) { const float *g = e->big + i * 2 * D; float *o = e->mid + i * D; for (int c = 0; c < D; c++) o[c] = g[c] * sigma(e, g[D + c]); }
-    float *line = e->fft; memset(line, 0, sizeof(float) * TAPS / 2); memset(line + TAPS / 2 + t, 0, sizeof(float) * TAPS / 2);
-    for (int c = 0; c < D; c++) { for (int i = 0; i < t; i++) line[TAPS / 2 + i] = e->mid[i * D + c]; const float *w = b->tap + c * TAPS; for (int i = 0; i < t; i++) { float s = b->tap_bias[c]; for (int k = 0; k < TAPS; k++) s += w[k] * line[i + k]; e->mid[i * D + c] = s * sigma(e, s); } }
-    step8(e, e->mid, t, D); times4(e, &b->last, e->xq, e->step, t, e->mid); for (int i = 0; i < t * D; i++) e->x[i] += e->mid[i];
+static void ask(const part *p, int k) {                      /* what each frame looks for, and what the others find in it */
+    ears *const e = p->e; const block *const b = &e->blocks[k]; __typeof__(e->kept[0]) *const c_ = &e->kept[k]; const int m = p->m, from = e->held + p->lo; normal(&b->in_att, p->x, m, p->mid); step8(p->mid, m, D, p->xq, p->step); times4(p->quick, &b->qkv, p->xq, p->step, m, p->big);
+    for (int h = 0; h < HEADS; h++) for (int i = 0; i < m; i++) {
+        int8_t v[PART]; pad(p->big + i * 3 * D + D + h * PART, NULL, c_->keys[h][from + i], &c_->key_s[h][from + i]); c_->val_s[h][from + i] = round8(p->big + i * 3 * D + 2 * D + h * PART, PART, v); for (int c = 0; c < PART; c++) c_->vals[h][c][from + i] = v[c];
+    }
 }
+static void attend(const part *p, int k, int t) {            /* these frames look at all of them, t in all */
+    ears *const e = p->e; const block *const b = &e->blocks[k]; const __typeof__(e->kept[0]) *const c_ = &e->kept[k]; const int m = p->m, from = e->held + p->lo, t16 = (t + 15) & ~15; const float root = 1 / sqrtf(PART);
+    int8_t *const quick = p->quick, *const qu = quick, *const qv = quick + PART16, *const much = quick + 2 * PART16; float score[FRAMES]; int32_t near[FRAMES], far_[FRAMES];
+    for (int h = 0; h < HEADS; h++) for (int i = 0; i < m; i++) {
+        const int at = FRAMES - 1 - from - i; const float *q = p->big + i * 3 * D + h * PART; float su, sv, top = -1e30f; memset(quick, 0, 2 * PART16); pad(q, b->u + h * PART, qu, &su); pad(q, b->v + h * PART, qv, &sv); su *= root; sv *= root;
+        const float *kb = c_->key_s[h], *db = c_->dist_s[h] + at; ears_rows48(qu, c_->keys[h][0], t, near); ears_rows48(qv, c_->dist[h][at], t, far_); for (int j = 0; j < t; j++) { const float s = near[j] * su * kb[j] + far_[j] * sv * db[j]; score[j] = s; if (s > top) top = s; }
+        float all = 0, most = 0; for (int j = 0; j < t; j++) { const float a = score[j] < top - 16 ? 0 : expo(score[j] - top); all += a; score[j] = a * c_->val_s[h][j]; if (score[j] > most) most = score[j]; }
+        float *o = p->mid + i * D + h * PART; if (most <= 0) { memset(o, 0, sizeof(float) * PART); continue; } const float by = 127 / most; memset(much + t, 0, t16 - t); for (int j = 0; j < t; j++) much[j] = (int8_t)(int)(score[j] * by + .5f);
+        const float back = most / (127 * all); for (int c = 0; c < PART; c++) o[c] = ears_dot(much, c_->vals[h][c], t16) * back;
+    }
+    step8(p->mid, m, D, p->xq, p->step); times4(p->quick, &b->merge, p->xq, p->step, m, p->mid); for (int i = 0; i < m * D; i++) p->x[i] += p->mid[i];
+    normal(&b->in_conv, p->x, m, p->mid); step8(p->mid, m, D, p->xq, p->step); times4(p->quick, &b->glu, p->xq, p->step, m, p->big); for (int i = 0; i < m; i++) { const float *g = p->big + i * 2 * D; float *o = p->mid + i * D; for (int c = 0; c < D; c++) o[c] = g[c] * sigma(e, g[D + c]); }
+}
+static void blend(const part *p, int k, int t) {             /* what stands beside each other in time, out of t that are worked out; into big */
+    const ears *const e = p->e; const block *const b = &e->blocks[k]; const float (*const side)[D] = (const void *)e->kept[k].side; float *const line = (float *)p->quick;
+    for (int c = 0; c < D; c++) {
+        for (int i = p->lo - SIDE, n = 0; i < p->lo + p->m + SIDE; i++) line[n++] = i < 0 ? side[SIDE + i][c] : i < t ? e->mid[i * D + c] : 0;
+        const float *w = b->tap + c * TAPS; for (int i = 0; i < p->m; i++) { float s = b->tap_bias[c]; for (int j = 0; j < TAPS; j++) s += w[j] * line[i + j]; p->big[i * D + c] = s * sigma(e, s); }
+    }
+}
+static void rest(const part *p, int k) {
+    const block *const b = &p->e->blocks[k]; const int m = p->m; step8(p->big, m, D, p->xq, p->step); times4(p->quick, &b->last, p->xq, p->step, m, p->mid); for (int i = 0; i < m * D; i++) p->x[i] += p->mid[i];
+    feed(p, &b->in_b, &b->b1, &b->b2); normal(&b->out, p->x, m, p->x); if (k + 1 < BLOCKS) feed(p, &b[1].in_a, &b[1].a1, &b[1].a2);   /* and what the next one begins with */
+}
+/* One step for all of the frames, by one or by two: each takes the next few as long as there are any */
+typedef struct { ears *e; int step, k, t, all, some; int next; } job;
+static void work_on(void *arg, int who) {
+    job *const j = arg; int lo; while ((lo = __atomic_fetch_add(&j->next, j->some, __ATOMIC_ACQ_REL)) < j->t) {
+        const part p = part_of(j->e, lo, j->t - lo < j->some ? j->t - lo : j->some, who); const block *const b = &j->e->blocks[j->k];
+        if (j->step == 0) { feed(&p, &b->in_a, &b->a1, &b->a2); ask(&p, j->k); } else if (j->step == 1) ask(&p, j->k); else if (j->step == 2) attend(&p, j->k, j->all); else if (j->step == 3) blend(&p, j->k, j->t); else rest(&p, j->k);
+    }
+}
+static void step(ears *e, int what, int k, int t, int all) { job j = { e, what, k, t, all, e->both && t > 3 ? (t + 3) / 4 : t, 0 }; if (e->both && t > 3) e->both(work_on, &j); else work_on(&j, 0); }
+void ears_shared(ears *e, ears_both both, void *fast) { e->both = both; e->quick2 = fast; }
 
 /* ---------- the row of pieces ---------- */
 static void lm_steps(ears *e, const int *from, const int *to, const int *piece, int n) {   /* the memory "to" is what "from" becomes with that piece; from -1: at the very start. No more than BEAM at once */
-    float step[BEAM], *a = e->mid, *b = a + BEAM * 3 * GRU, *z = b + BEAM * 3 * GRU; for (int i = 0; i < n; i++) { memcpy(e->xq + i * EMB, (const int8_t *)e->emb.w + piece[i] * EMB, EMB); step[i] = e->emb.scale[piece[i]]; } times8(e, &e->gru_in, e->xq, step, n, a, 3 * GRU);
-    for (int i = 0; i < n; i++) { if (from[i] < 0) { memset(e->xq + i * GRU, 0, GRU); step[i] = 0; } else step[i] = round8(e->hidden[from[i]], GRU, e->xq + i * GRU); } times8(e, &e->gru_back, e->xq, step, n, b, 3 * GRU);
+    float step[BEAM], *a = e->mid, *b = a + BEAM * 3 * GRU, *z = b + BEAM * 3 * GRU; for (int i = 0; i < n; i++) { memcpy(e->xq + i * EMB, (const int8_t *)e->emb.w + piece[i] * EMB, EMB); step[i] = e->emb.scale[piece[i]]; } times8(e->quick, &e->gru_in, e->xq, step, n, a, 3 * GRU);
+    for (int i = 0; i < n; i++) { if (from[i] < 0) { memset(e->xq + i * GRU, 0, GRU); step[i] = 0; } else step[i] = round8(e->lm_now.hidden[from[i]], GRU, e->xq + i * GRU); } times8(e->quick, &e->gru_back, e->xq, step, n, b, 3 * GRU);
     for (int i = 0; i < n; i++) {
-        const float *p = a + i * 3 * GRU, *q = b + i * 3 * GRU; float *h = z + i * GRU; for (int j = 0; j < GRU; j++) { const float r = sigma(e, p[j] + q[j]), k = sigma(e, p[GRU + j] + q[GRU + j]), m = 2 * sigma(e, 2 * (p[2 * GRU + j] + r * q[2 * GRU + j])) - 1; h[j] = (1 - k) * m + (from[i] < 0 ? 0 : k * e->hidden[from[i]][j]); }
+        const float *p = a + i * 3 * GRU, *q = b + i * 3 * GRU; float *h = z + i * GRU; for (int j = 0; j < GRU; j++) { const float r = sigma(e, p[j] + q[j]), k = sigma(e, p[GRU + j] + q[GRU + j]), m = 2 * sigma(e, 2 * (p[2 * GRU + j] + r * q[2 * GRU + j])) - 1; h[j] = (1 - k) * m + (from[i] < 0 ? 0 : k * e->lm_now.hidden[from[i]][j]); }
     }
-    for (int i = 0; i < n; i++) { memcpy(e->hidden[to[i]], z + i * GRU, sizeof e->hidden[0]); step[i] = round8(z + i * GRU, GRU, e->xq + i * GRU); } times8(e, &e->gru_out, e->xq, step, n, a, PIECES + 1);
-    for (int i = 0; i < n; i++) { float *s = a + i * (PIECES + 1), top = s[0], all = 0; for (int j = 1; j <= PIECES; j++) if (s[j] > top) top = s[j]; for (int j = 0; j <= PIECES; j++) all += expo(s[j] - top); all = logf(all) + top; for (int j = 0; j <= PIECES; j++) e->says[to[i]][j] = s[j] - all; }
+    for (int i = 0; i < n; i++) { memcpy(e->lm_now.hidden[to[i]], z + i * GRU, sizeof e->lm_now.hidden[0]); step[i] = round8(z + i * GRU, GRU, e->xq + i * GRU); } times8(e->quick, &e->gru_out, e->xq, step, n, a, PIECES + 1);
+    for (int i = 0; i < n; i++) { float *s = a + i * (PIECES + 1), top = s[0], all = 0; for (int j = 1; j <= PIECES; j++) if (s[j] > top) top = s[j]; for (int j = 0; j <= PIECES; j++) all += expo(s[j] - top); all = logf(all) + top; for (int j = 0; j <= PIECES; j++) e->lm_now.says[to[i]][j] = s[j] - all; }
 }
 static float worth(const ears *e, const row *r) { return both(r->blank, r->piece) + e->alpha * r->lm + e->beta * r->many; }
 static int node_of(ears *e, int before, int piece) { for (int i = 1; i < e->nodes_n; i++) if (e->nodes[i].before == before && e->nodes[i].piece == piece) return i; e->nodes[e->nodes_n] = (node){ (int16_t)piece, (int16_t)before }; return e->nodes_n++; }
-typedef struct { row live[BEAM]; int n; } search;
 static void search_start(ears *e, search *s) { e->nodes[0] = (node){ -1, -1 }; e->nodes_n = 1; s->n = 1; s->live[0] = (row){ 0, 0, 0, -1e30f, 0, 0 }; if (e->lm) lm_steps(e, &(int){ -1 }, &(int){ 0 }, &(int){ PIECES }, 1); }
 static void search_frame(ears *e, search *s, const float *l) {   /* l: how each piece stands, not yet a likelihood */
     int top[TOP], n = 0; for (int i = 0; i < PIECES; i++) { if (n == TOP && l[i] <= l[top[TOP - 1]]) continue; int k = n < TOP ? n++ : TOP - 1; while (k && l[top[k - 1]] < l[i]) { top[k] = top[k - 1]; k--; } top[k] = i; }
@@ -200,7 +226,7 @@ static void search_frame(ears *e, search *s, const float *l) {   /* l: how each 
         for (int k = 0; k < TOP; k++) {
             const int c = top[k]; const float p = l[c] - all; float add = whole + p; if (c == last) { to[i].r.piece = both(to[i].r.piece, r->piece + p); add = r->blank + p; }
             int q = 0; while (q < s->n && !(e->nodes[s->live[q].node].before == r->node && e->nodes[s->live[q].node].piece == c)) q++; if (q < s->n) { to[q].r.piece = both(to[q].r.piece, add); continue; }
-            to[m++] = (next_row){ { r->node, r->many + 1, -1e30f, add, r->lm + (e->lm ? e->says[r->state][c] : 0), r->state }, i, c };
+            to[m++] = (next_row){ { r->node, r->many + 1, -1e30f, add, r->lm + (e->lm ? e->lm_now.says[r->state][c] : 0), r->state }, i, c };
         }
     }
     row keep[BEAM]; int kept = 0, from[BEAM], piece[BEAM], state[BEAM], who[BEAM], new = 0; float val[BEAM * (TOP + 1)]; for (int i = 0; i < m; i++) val[i] = worth(e, &to[i].r); int pick[BEAM];
@@ -215,24 +241,49 @@ static int search_text(const ears *e, const search *s, char *text, size_t cap) {
 }
 
 void ears_only(ears *e, const word_list *l, void *room) { e->only = l; e->only_room = room; }
+int ears_did(const ears *e) { return e->did; }
 int ears_hear(ears *e, const int16_t *pcm, int n, char *text, size_t cap, bool (*go)(float, void *), void *arg) {
-    if (cap) text[0] = 0; if (n < 2 * HOP || !cap) return 0; if (n / HOP + 1 > ROWS0) return -1; const int t = listen(e, pcm, n);
+    if (cap) text[0] = 0; if (n < 2 * HOP || !cap) return 0; if (n / HOP + 1 > ROWS0) return -1; if (!e->far) far_apart(e);
+    const int from = e->held, all = listen(e, pcm, n), t = all - from, stay = t > AHEAD ? t - AHEAD : 0; e->did = t; if (t <= 0) return -1;
 #ifdef EARS_LOOK
     EARS_LOOK("mid", e->rows, ((n / HOP) / 2 + 2) / 2 , D); EARS_LOOK("in", e->x, t, D);
 #endif
-    for (int i = 0; i < BLOCKS; i++) {
-        if (go && !go((1.5f + i) / (BLOCKS + 2), arg)) return -1; const block *b = &e->blocks[i]; feed(e, &b->in_a, &b->a1, &b->a2, t); attend(e, b, t); blend(e, b, t); feed(e, &b->in_b, &b->b1, &b->b2, t); normal(&b->out, e->x, t, e->x);
+    for (int i = 0; i < BLOCKS; i++) {                       /* stopped here, nothing of the piece is worth anything: ears_new */
+        if (go && !go((1.5f + i) / (BLOCKS + 2), arg)) return -1; step(e, i ? 1 : 0, i, t, all); __typeof__(e->kept[0]) *const c = &e->kept[i]; for (int h = 0; h < HEADS; h++) for (int k = 0; k < PART; k++) memset(c->vals[h][k] + all, 0, ((all + 15) & ~15) - all);
+        step(e, 2, i, t, all); if (!from) memset(c->side, 0, sizeof c->side); step(e, 3, i, t, all);
+        if (stay >= SIDE) memcpy(c->side, e->mid + (stay - SIDE) * D, sizeof c->side); else { memmove(c->side, c->side[stay], sizeof c->side[0] * (SIDE - stay)); memcpy(c->side[SIDE - stay], e->mid, sizeof c->side[0] * stay); }
+        step(e, 4, i, t, all);
 #ifdef EARS_LOOK
         EARS_LOOK("block", e->x, t, D);
 #endif
     }
-    if (go && !go((1.5f + BLOCKS) / (BLOCKS + 2), arg)) return -1; search s; if (e->only) words_start(e->only_room); else search_start(e, &s); enum { SOME = QUICK / D };
+    search s; if (!from) { if (e->only) words_start(e->only_room); else search_start(e, &s); } else if (e->only) words_back(e->only_room); else { s = e->held_rows; e->nodes_n = e->held_nodes; e->lm_now = e->lm_held; }
+    enum { SOME = QUICK / D }; if (!stay && !from) { if (e->only) words_keep(e->only_room); else { e->held_rows = s; e->held_nodes = e->nodes_n; e->lm_held = e->lm_now; } }
     for (int i = 0; i < t; i += SOME) {
-        const int now = t - i < SOME ? t - i : SOME; step8(e, e->x + i * D, now, D); times8(e, &e->head, e->xq, e->step, now, e->big, PIECES + 1);
+        const int now = t - i < SOME ? t - i : SOME; step8(e->x + i * D, now, D, e->xq, e->step); times8(e->quick, &e->head, e->xq, e->step, now, e->big, PIECES + 1);
 #ifdef EARS_LOOK
         EARS_LOOK("head", e->big, now, PIECES + 1);
 #endif
-        for (int j = 0; j < now; j++) { const float *const x = e->big + j * (PIECES + 1); if (e->only) words_frame(e->only_room, e->only, x, PIECES, e->words); else search_frame(e, &s, x); }
+        for (int j = 0; j < now; j++) {
+            const float *const x = e->big + j * (PIECES + 1); if (e->only) words_frame(e->only_room, e->only, x, PIECES, e->words); else search_frame(e, &s, x);
+            if (i + j + 1 == stay) { if (e->only) words_keep(e->only_room); else { e->held_rows = s; e->held_nodes = e->nodes_n; e->lm_held = e->lm_now; } }
+        }
     }
-    return e->only ? words_end(e->only_room, e->only, text, cap) : search_text(e, &s, text, cap);
+    e->held = from + stay; return e->only ? words_end(e->only_room, e->only, text, cap) : search_text(e, &s, text, cap);
+}
+/* Of the rows as they stood behind the frames that stay, the best is taken as it is: its whole words are done with, the last one goes on */
+static int search_done(ears *e, char *text, size_t cap) {
+    search *const s = &e->held_rows; int best = 0; for (int i = 1; i < s->n; i++) if (worth(e, &s->live[i]) > worth(e, &s->live[best])) best = i;
+    static int16_t all[NODES]; int n = 0; for (int k = s->live[best].node; k > 0 && n < NODES; k = e->nodes[k].before) all[n++] = e->nodes[k].piece; int last = n; for (int i = 0; i < n; i++) if (e->words[all[i]][0] && e->words[all[i]][1] == ' ') { last = i + 1; break; }
+    size_t at = 0; for (int i = n - 1; i >= last; i--) { const uint8_t *w = e->words[all[i]]; for (int k = 1; k <= w[0]; k++) if ((at || w[k] != ' ') && at + 1 < cap) text[at++] = (char)w[k]; } text[at] = 0;
+    e->nodes[0] = (node){ -1, -1 }; e->held_nodes = 1; int node_ = 0; for (int i = last - 1; i >= 0; i--) { e->nodes[e->held_nodes] = (node){ all[i], (int16_t)node_ }; node_ = e->held_nodes++; }
+    row r = s->live[best]; r.node = node_; s->live[0] = r; s->n = 1; return (int)at;
+}
+int ears_slide(ears *e, char *text, size_t cap) {
+    if (cap) text[0] = 0; if (!cap || e->held < SLIDE || e->so_far.rows < 2 * SLIDE) return 0; const int left = e->held - SLIDE;
+    for (int k = 0; k < BLOCKS; k++) for (int h = 0; h < HEADS; h++) {
+        __typeof__(e->kept[0]) *const c = &e->kept[k]; memmove(c->keys[h][0], c->keys[h][SLIDE], left * PART16); memmove(c->key_s[h], c->key_s[h] + SLIDE, sizeof(float) * left); memmove(c->val_s[h], c->val_s[h] + SLIDE, sizeof(float) * left); for (int i = 0; i < PART; i++) memmove(c->vals[h][i], c->vals[h][i] + SLIDE, left);
+    }
+    memmove(e->rows, e->rows + 2 * SLIDE * D, sizeof(float) * D * (e->so_far.rows - 2 * SLIDE)); e->so_far.rows -= 2 * SLIDE; e->so_far.have1 -= 4 * SLIDE; e->so_far.have0 -= 8 * SLIDE; e->held = left;   /* in threes, so that the rows that are kept in turn stay in their places */
+    if (e->only) words_done(e->only_room, e->only, text, cap); else search_done(e, text, cap); return SLIDE * 8 * HOP;
 }

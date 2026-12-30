@@ -1,5 +1,13 @@
 [
  {
+   "version": "1.1.556",
+   "board": "big",
+   "file": "jonemo-big-v1.1.556.bin",
+   "sha256": "04e56224d2bc2c867fa9ecd98cce436db6bf27a48ea728d4434f82bf01dc54ac",
+   "date": "2026-12-30",
+   "what": "Spoken words come sooner. The circle under the keys pulls up: swipe on it to move through your text in every direction. Long texts go up and down under a finger, Brightness is one page, every circle lies at the bottom, and Jonemo's eyes are on every page."
+ },
+ {
    "version": "1.1.555",
    "board": "big",
    "file": "jonemo-big-v1.1.555.bin",

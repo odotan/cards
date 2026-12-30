@@ -277,12 +277,13 @@ static lv_obj_t *circle_above(lv_obj_t *s, const char *word, lv_color_t bg, lv_c
 }
 static void swp_light(void (*go)(lv_event_t *)) { if (swp && (swp->mode != SW_SET || swp->how)) return; if (swp) swp_reset(); swp_page(false); go(NULL); }
 static void swap_leave(lv_event_t *e) { if (swp) swp_reset(); screen_swaps(NULL); }
+static void swp_drawn(lv_event_t *e) { static const float at[2] = STY_TRAY_HELP; hv_ring(0, 0, STY_TRAY_R * LCD_F); hv_ring(at[0] * LCD_F, at[1] * LCD_F, STY_TRAY_HELP_R * LCD_F); }
 static void screen_swap(lv_event_t *e) {
     swp_page(true); swap_wheel *const w = swp_now(); lv_obj_t *s = new_screen(); sheet_none(s); swp_shut(); swp = heap_caps_calloc(1, sizeof *swp, OUTSIDE_MEM); if (!swp) { screen_set_extras(NULL); return; }
     swp->scr = s; swp->w = w; swp->nf = w->n; swp->hover = swp->held = -1; swp_colours(); swp_sit(1); for (int i = 0; i < 40; i++) swp_fall(.016f); swp_look();
     lv_obj_t *o = swp->o = lv_obj_create(s); lv_obj_remove_style_all(o); lv_obj_set_size(o, 2 * LCD_R, 2 * LCD_R); lv_obj_remove_flag(o, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_GESTURE_BUBBLE); lv_obj_add_flag(o, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_PRESS_LOCK | LV_OBJ_FLAG_ADV_HITTEST);
-    lv_obj_add_event_cb(o, swp_draw, LV_EVENT_DRAW_MAIN, NULL); lv_obj_add_event_cb(o, swp_hit, LV_EVENT_HIT_TEST, NULL); static const lv_event_code_t when[4] = { LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }; for (int i = 0; i < 4; i++) lv_obj_add_event_cb(o, swp_finger, when[i], NULL);
-    lv_obj_add_event_cb(s, swp_gone, LV_EVENT_DELETE, NULL); hv_none = s; lv_obj_add_event_cb(s, hv_none_gone, LV_EVENT_DELETE, NULL);
+    lv_obj_add_event_cb(o, swp_draw, LV_EVENT_DRAW_MAIN, NULL); hv_drawn(o, swp_drawn); lv_obj_add_event_cb(o, swp_hit, LV_EVENT_HIT_TEST, NULL); static const lv_event_code_t when[4] = { LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }; for (int i = 0; i < 4; i++) lv_obj_add_event_cb(o, swp_finger, when[i], NULL);
+    lv_obj_add_event_cb(s, swp_gone, LV_EVENT_DELETE, NULL);
     swp->top = circle_above(s, MENU_SWAP_PEOPLE, LIGHT, NAVY, swp_people); swp->top_l = lv_obj_get_child(swp->top, 0); add_back(s, swap_leave);
     lv_obj_t *h = swp->over = lv_obj_create(s); lv_obj_remove_style_all(h); lv_obj_set_size(h, 2 * LCD_R, 2 * LCD_R); lv_obj_remove_flag(h, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE); lv_obj_add_flag(h, LV_OBJ_FLAG_IGNORE_LAYOUT); lv_obj_add_event_cb(h, swp_over, LV_EVENT_DRAW_MAIN, NULL);
     swp_scene(); if (!setting_int("tray_seen", 0)) { setting_save_int("tray_seen", 1); swp->demo = true; } swp->last = lv_tick_get(); swp->t = lv_timer_create(swp_tick, 16, NULL); show(s);

@@ -11,7 +11,7 @@
 #define NO -1e9f
 typedef struct { int32_t row; int16_t at; uint8_t in; int16_t last; float pb, pn, most, all; } beam;   /* row: the whole words so far; at: the first word of the list that begins with the letters since; in: how many letters; last: the newest piece */
 typedef struct { int32_t before; int16_t word; } node;
-typedef struct { beam now[BEAMS], next[ROWS]; int32_t slot[SLOTS]; node nodes[NODES]; int nn, grown, n; uint16_t order[1024], pick[BEAMS]; } room;
+typedef struct { beam now[BEAMS], next[ROWS]; int32_t slot[SLOTS]; node nodes[NODES]; int nn, grown, n; uint16_t order[1024], pick[BEAMS]; beam held[BEAMS]; int held_nn, held_n; } room;
 size_t words_room(void) { return sizeof(room); }
 
 static float add(float a, float b) { const float m = a > b ? a : b, d = fabsf(a - b); return d > 16 ? m : m + log1pf(expf(-d)); }
@@ -62,4 +62,12 @@ int words_end(void *q, const word_list *l, char *text, size_t cap) {
     const beam *b = &r->now[best < 0 ? 0 : best]; int32_t at = b->row; if (best >= 0 && b->in && (at = with(r, b->row, b->at)) < 0) at = b->row;
     size_t n = 0; for (int32_t i = at; i > 0; i = r->nodes[i].before) n += strlen(l->word[r->nodes[i].word]) + 1; if (!cap) return 0; text[0] = 0; if (!n || n > cap) return 0;
     size_t to = n - 1; text[to] = 0; for (int32_t i = at; i > 0; i = r->nodes[i].before) { const char *w = l->word[r->nodes[i].word]; const size_t k = strlen(w); to -= k; memcpy(text + to, w, k); if (to) text[--to] = ' '; } return (int)n - 1;
+}
+void words_keep(void *q) { room *r = q; memcpy(r->held, r->now, sizeof r->held); r->held_nn = r->nn; r->held_n = r->n; }
+void words_back(void *q) { room *r = q; memcpy(r->now, r->held, sizeof r->held); r->nn = r->held_nn; r->n = r->held_n; }
+int words_done(void *q, const word_list *l, char *text, size_t cap) {   /* the best row's whole words but the one it is in. Every other row that began with the same words goes on beside it: which word it is in is only known later */
+    room *r = q; words_back(r); const int32_t base = r->now[0].row; const beam first = r->now[0]; const int had = r->n; r->now[0].in = 0; r->n = 1; const int n = words_end(r, l, text, cap); r->now[0] = first;
+    int kept = 0; static struct { int16_t word[BEAMS][3]; uint8_t k[BEAMS]; } far;
+    for (int j = 0; j < had; j++) { int k = 0; int32_t i = r->now[j].row; int16_t w[3]; while (i != base && i > 0 && k < 3) { w[k++] = r->nodes[i].word; i = r->nodes[i].before; } if (i != base) continue; memcpy(far.word[kept], w, sizeof w); far.k[kept] = (uint8_t)k; r->now[kept++] = r->now[j]; }
+    r->nodes[0] = (node){ -1, -1 }; r->nn = 1; r->n = kept; for (int j = 0; j < kept; j++) { int32_t row = 0; for (int k = far.k[j]; k-- > 0;) row = with(r, row, far.word[j][k]); r->now[j].row = row; } memset(&far, 0, sizeof far); words_keep(r); return n;
 }

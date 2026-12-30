@@ -1,4 +1,4 @@
-/* carousel.js: the one carousel, the one of Settings > Screen > Backlight. Numbers, words or pictures lie on the round surface of a drum:
+/* carousel.js: the one carousel, the one of Settings > Screen > Brightness. Numbers, words or pictures lie on the round surface of a drum:
    each column of a number (or row of a word, turning up and down) is as big and as dark as shared/styles.js carousel says for its angle. No drum is
    drawn. The puck has the same in main/carousel.c. js/circle.js calls window.CAROUSEL(api) once; a screen makes one with make(spec). */
 window.CAROUSEL = function (api) {

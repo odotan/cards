@@ -776,15 +776,9 @@ window.SHARED_MENU = {
     {"id": "light", "label": "Invert colors", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "light", "names": ["Off", "On"]}, "about": "The two colors of every circle change places. Off to start with: 0 in shared/settings.js light, the dark first screen"},
     {"id": "hand", "label": "Mirror", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "hand", "names": ["Off", "On"]}, "about": "The circles stand the other way round, left and right"},
     {"id": "colors", "label": "Colors", "look": ["Citrus", false], "r": 62, "on": ["web", "puck"]},
-    {"id": "bright", "label": "Brightness", "look": ["Silver", true], "r": 58, "on": ["puck"]},
-    {"id": "timing", "label": "Backlight", "look": ["Glacier", false], "r": 60, "on": ["web", "puck"]},
+    {"id": "timing", "label": "Brightness", "look": ["Glacier", false], "r": 60, "on": ["web", "puck"]},
     {"id": "rotation", "label": "Rotation", "look": ["Lavender", true], "r": 56, "on": ["puck"]}
    ]
-  },
-  "bright": {
-   "title": "Brightness",
-   "about": "Only on Jonemo: how bright the screen is, and the bulb under it. The bulb's words are show dims, off and keeps",
-   "items": []
   },
   "about": {
    "title": "About",
@@ -867,7 +861,7 @@ window.SHARED_MENU = {
   },
   "clock": {
    "title": "Clock",
-   "about": "The puck's time of day, a page like Backlight: five rows, each a carousel. The puck has no battery, so after a time without power it starts from the later of the time it saved last and the hour its software was made (main/clock.c). At the first setup the same page stands with Next in place of Back",
+   "about": "The puck's time of day, a page like Brightness: five rows, each a carousel. The puck has no battery, so after a time without power it starts from the later of the time it saved last and the hour its software was made (main/clock.c). At the first setup the same page stands with Next in place of Back",
    "rows": [
     { "id": "year", "label": ["Year"] },
     { "id": "month", "label": ["Month"], "names": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] },
@@ -877,11 +871,11 @@ window.SHARED_MENU = {
    ]
   },
   "timing": {
-   "title": "Backlight",
-   "about": "Seconds after the last touch, a word or two to a row (label: on so many rows). sleep: the light goes down and he falls asleep, both at once; the web app has no light to go down, so there it is web_label. never: the last choice of those that have an on_key, after the longest time. Which setting each has: shared/settings.js",
+   "title": "Brightness",
+   "about": "All of the light on one page. On Jonemo first how bright it is, and at the foot the bulb, which keeps it on (its words are show dims, off and keeps). Between them seconds after the last touch, a word or two to a row (label: on so many rows). sleep: the light goes down and he falls asleep, both at once; the web app has no light to go down, so there it is web_label. never: the last choice of those that have an on_key, after the longest time. Which setting each has: shared/settings.js",
    "rows": [
     { "id": "sleep", "label": ["Dim"], "web_label": ["Sleep"], "key": "sleep_s", "on_key": "dim_on" },
-    { "id": "off", "label": ["Screen", "off"], "key": "off_s", "on_key": "off_on" },
+    { "id": "off", "label": ["Screen off"], "key": "off_s", "on_key": "off_on" },
     { "id": "qr", "label": ["QR on"], "key": "qr_s" }
    ],
    "unit": "seconds",

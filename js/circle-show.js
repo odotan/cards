@@ -387,7 +387,7 @@ window.SHOW = (FACE, may, got) => {
 
 /* ---- the light ---- */
 /* The screen's light while the screensaver plays. One set of rules for the
-   puck and the web app; it draws nothing. The web app has no dim_s and no off_s (shared/settings.js), so there it only gets dark for a film (js/film-studio.js). Every time counts from the last touch, as in Settings > Screen > Backlight. level: 0 lit, 1 dimmed, 2 off. */
+   puck and the web app; it draws nothing. The web app has no dim_s and no off_s (shared/settings.js), so there it only gets dark for a film (js/film-studio.js). Every time counts from the last touch, as in Settings > Screen > Brightness. level: 0 lit, 1 dimmed, 2 off. */
 window.LIGHT = T => {   // T: sleep_s, dim_s, off_s in seconds, 0 or none being never
   const L = { get dims() { return T.dim_s > 0 || T.off_s > 0; }, idle: 0, level: 0, kept: false, dark: 0, slept: 0, offer: false, mine: false, shows: 0,   // kept: the lights stay on; without that it dims and goes off at its own seconds, also in the middle of the show; mine: that is what the person set, and the first touch goes by it; a show that was asked for is kept to its end; dark: how long the screen has been off
     // offer: what a touch brings up is there (js/circle-wake.js); slept: how long it was dark before the last touch in the dark

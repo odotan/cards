@@ -16,7 +16,7 @@ static lv_obj_t *rec_say(lv_obj_t *s, const char *t, const lv_font_t *f, float y
     lv_obj_t *l = lv_label_create(s); lv_label_set_text(l, t); lv_obj_set_style_text_font(l, f, 0); lv_obj_set_style_text_color(l, LIGHT, 0); lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0); lv_obj_align(l, LV_ALIGN_CENTER, 0, RP(y) - LCD_R); return l;
 }
 static lv_obj_t *rec_round(lv_obj_t *s, float r, const char *t, const uint32_t c[2], lv_event_cb_t cb) {   /* the page's one round button, at its foot */
-    const int R = (int)lrintf(r * LCD_R); lv_obj_t *b = act_base(s, R, cb, LV_EVENT_CLICKED, false); const arc_to to = { t, lv_color_hex(c[0]), lv_color_hex(c[1]) }; dome_colours(b, &to); round_falls(b, 0, true, 60);
+    const int R = (int)lrintf(r * LCD_R); lv_obj_t *b = act_base(s, R, cb, LV_EVENT_CLICKED, false); const arc_to to = { t, lv_color_hex(c[0]), lv_color_hex(c[1]) }; dome_colours(b, &to); round_falls(b, 0, 60);
     lv_obj_t *l = lv_label_create(b); lv_label_set_text(l, t); lv_obj_set_style_text_font(l, r < .25f ? &lv_font_montserrat_16 : &lv_font_montserrat_20, 0); lv_obj_set_style_text_color(l, to.ink, 0); lv_obj_center(l); return b;
 }
 static lv_obj_t *rec_area(lv_obj_t *s, float x, float y1, float y2, lv_event_cb_t draw) { lv_obj_t *o = lv_obj_create(s); lv_obj_remove_style_all(o); lv_obj_set_style_text_color(o, LIGHT, 0); lv_obj_set_pos(o, RP(-x), RP(y1)); lv_obj_set_size(o, RP(x) - RP(-x), RP(y2) - RP(y1)); lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE); lv_obj_add_event_cb(o, draw, LV_EVENT_DRAW_MAIN, NULL); return o; }
