@@ -1,5 +1,13 @@
 [
  {
+   "version": "1.1.553",
+   "board": "big",
+   "file": "jonemo-big-v1.1.553.bin",
+   "sha256": "8392bbec1cddd649e0f3bea467635809332e43f75b3977fbe73a5cf672cc3983",
+   "date": "2026-12-30",
+   "what": "New keyboard, Wi-Fi list and PIN page; updates by themselves with one tap"
+ },
+ {
    "version": "1.1.552",
    "board": "big",
    "file": "jonemo-big-v1.1.552.bin",

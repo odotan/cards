@@ -126,8 +126,8 @@ window.SHARED_MENU = {
   "none": ["settings", "type", "letters", "paper", "ownword", "hidorder", "hidtype", "hidopen", "passphrase", "send", "scan", "sound_test", "puckseed", "recording", "sendcheck", "puckpay", "payqr", "watchkey", "key", "calm", "globe", "mycol", "lines", "circle", "soft", "swap", "swap_slot", "swap_people", "sim", "keyboard", "size", "practice", "carry", "reset_ask"]
  },
  "swipes": {
-  "about": "The page after the first setup of Jonemo: what comes from the top, and the way back. Each stands beside its edge, with its bar and an arrow that goes that way; OK or the swipe up goes on. The guide says both again where they are used first (shared/guide.js pull, back)",
-  "down": "Swipe down twice\nfor settings", "up": "Swipe up from the\nbottom to go back"
+  "about": "The first steps, after the first setup of Jonemo, a page each: circles, the way back, and what comes from the top. Only a tap on the circle goes on, or, on the last one, trying it; there away stands while the lights are down. The guide says both swipes again where they are used first (shared/guide.js pull, back)",
+  "circles": "Circles are actions", "tap": "Tap one to go on", "up": "Swipe up from the\nbottom to go back", "down": "Swipe down from the top\nfor light and settings", "try": "Try it", "away": "Swipe up to put it away"
  },
  "show": {
   "about": "The words that a touch brings up over his show (js/circle-wake.js; on the puck main/wake.c). wake: how he wakes up, with a finger, once a tap has brought that line; wake_again: the same once a first swipe has. Neither comes without a finger. sleeps, keeps: under the bulb that comes as the screen dims (main/bulb.c), until a tap on it keeps the light on. The web app has only wake and wake_again: the phone has its own light",
@@ -178,6 +178,13 @@ window.SHARED_MENU = {
      "puck"
     ],
     "why": "First start: the time of day, after the microphone; Next goes on. From Extras it has Back"
+   },
+   {
+    "id": "steps",
+    "on": [
+     "puck"
+    ],
+    "why": "First start: the first of the first steps. Nothing is behind it, and its circle goes on"
    },
    {
     "id": "net_offer",
@@ -800,7 +807,7 @@ window.SHARED_MENU = {
     "why": "It keeps out whoever picks the puck up. Someone with a computer can still get in.", "set": "Set a PIN",
     "none_kept": "Forget on restart is on, so no seed is kept here and there is nothing to lock.",
     "first": "Would you like to set up a PIN code?", "first_no": "Not now",
-    "yours": "Your PIN", "locked": "Locked", "new": "New PIN", "again": "Once more", "differ": "Not the same. New PIN", "forgot": "Forgot?", "ok": "OK", "least": "At least {n} digits", "more": "More digits, more secure", "hardens": "Hardening your PIN", "checks": "Checking your PIN",
+    "yours": "Your PIN", "locked": "Locked", "new": "New PIN", "again": "Once more", "differ": "Not the same. New PIN", "forgot": "Forgot?", "ok": "OK", "least": "Type at least {n} digits", "some": "{n} of at least {n}", "have": "{n} digits", "most_there": "{n} digits, the most", "hardens": "Hardening your PIN", "checks": "Checking your PIN",
     "easy": "Easy to guess", "easy_says": "This is one of the first that anyone tries.", "easy_no": "Pick another", "easy_yes": "Use it",
     "done": "Your PIN is on", "done_says": "If you forget it, the puck can only be reset, and only your written words bring the wallet back.", "changed": "New PIN set", "changed_says": "If you forget it, the puck can only be reset, and only your written words bring the wallet back.",
     "failed": "Not changed", "failed_says": "Jonemo could not write it down. Everything is as it was. Try again.",

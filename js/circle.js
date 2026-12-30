@@ -272,8 +272,9 @@
   const snug = (t, px, room, wt = '600') => { if (LANG.now !== 'en') { const w = x.measureText(t).width; if (w > room) x.font = font(wt, Math.max(9, px * room / w)); } };   // a translated word that is longer than its place is a little smaller
   const arcRoom = R => 2 * Math.sqrt(Math.max(0, R * R - (.8667 * R + 8 * k()) ** 2)) - 24 * k();
   /* The top of the first screen: a bar that says that something comes from there, and an arrow while he says so. shared/styles.js home_top */
-  const HT = ST.home_top, RB = ST.home_bar.rests, hb = { t: 0, much: 1 }, top1 = { at: 0, sign: 0, said: false, due: false };   // hb: seconds since the last touch or since the page came, and how much of the home bar shows; at: seconds since the arrow came, sign: how much of that shows; said: he has said it since the page was opened; due: the sheet is to show itself
-  function barRests(raw) { if (film || arr) hb.t = 0; hb.t += raw; hb.much = Math.max(0, Math.min(1, hb.much + (hb.t < RB.show_s || !RB.bottom && stack.length > 1 ? raw * 1000 / RB.back_ms : -raw * 1000 / RB.fade_ms))); }
+  const HT = ST.home_top, RB = ST.home_bar.rests, hb = { t: 0, much: 1, lit: 0 }, top1 = { at: 0, sign: 0, said: false, due: false };   // hb: seconds since the last touch or since the page came, and how much of the home bar shows, and how far it is lit, while he explains the swipe up; at: seconds since the arrow came, sign: how much of that shows; said: he has said it since the page was opened; due: the sheet is to show itself
+  const upTold = () => stack.length > 1 && gdHere() && GD.says === 'back' && !['off', 'idle', 'down'].includes(GD.phase);
+  function barRests(raw) { const told = upTold(); hb.lit = Math.max(0, Math.min(1, hb.lit + (told ? raw : -raw) * 1000 / RB.back_ms)); if (film || arr || told) hb.t = 0; hb.t += raw; hb.much = Math.max(0, Math.min(1, hb.much + (hb.t < RB.show_s || !RB.bottom && stack.length > 1 ? raw * 1000 / RB.back_ms : -raw * 1000 / RB.fade_ms))); }
   const pulledOnce = () => { try { return !!localStorage.getItem('phraseToSeed.pulled'); } catch (e) { return false; } };
   function topBar(cx, cy, R) {
     if (first || opening || top1.due) return; x.save(); toRim(cx, cy, R);
@@ -293,7 +294,7 @@
     if (much <= 0) return; const a0 = x.globalAlpha; x.globalAlpha = a0 * HB.ink * much; x.strokeStyle = ink; x.lineWidth = HB.line * R; x.lineCap = 'round'; x.beginPath(); x.arc(cx, cy, HB.r * R, Math.PI / 2 - HB.half, Math.PI / 2 + HB.half); x.stroke(); x.globalAlpha = a0;
   }
   function drawArc(b, cx, cy, R) {
-    if (b.go) { topBar(cx, cy, R); return; } const h = b.near || 0; x.save(); toRim(cx, cy, R); homeBar(cx, cy, R, cur.live_color ? theme().ink : pairOf(tints[stack.length - 1])[1], (1 - h) * hb.much);
+    if (b.go) { topBar(cx, cy, R); return; } const h = b.near || 0; x.save(); toRim(cx, cy, R); homeBar(cx, cy, R, cur.live_color ? theme().ink : pairOf(tints[stack.length - 1])[1], (1 - h) * hb.much * (1 + hb.lit * (1 / HB.ink - 1)));
     if (h > 0) {   // a coin is held that can be let go here
       const [fill, on] = arcPair(), r = ARC.r * R, y = cy + MAP.lerp(HB.drop_from, ARC.top - ARC.nearer, h) * R + r; same = true; if (GLOSS && !busy()) { x.shadowColor = '#0a101e66'; x.shadowBlur = 14; x.shadowOffsetY = -2; }
       x.beginPath(); x.arc(cx, y, r, 0, Math.PI * 2); x.fillStyle = arcFill(cx, y, r, fill); x.fill(); x.shadowColor = 'transparent'; overArc(cx, y, r, fill); inArc(cur.hole.word, cx, y - r + (1 - ARC.top) / 2 * R, on, h); same = false;
@@ -820,7 +821,7 @@
     const R = Dto / 2, cx = W / 2, cy = H / 2, th = theme();
     fields.forEach((o, i) => { const f = o.f = want[i], e = o.el, w = Math.min(W - 32, f.w * R), l = cx - w / 2, t = fieldTop(f), px = Math.max(16, TI.px * k() * (f.rows ? .85 : 1));
       e.disabled = !!f.off; if (document.activeElement !== e || f.off) e.value = f.get(); e.style.cssText = 'left:' + l + 'px;top:' + t + 'px;width:' + w + 'px;height:' + f.h * R + 'px;color:' + (th ? th.ink : BACK_C) + ';caret-color:' + (th ? th.ink : BACK_C) + ';--hint:' + TI.hint_ink + ';font:' + TI.weight + ' ' + px + 'px/1.35 ' + (f.rows && !f.plain ? 'ui-monospace, Menlo, monospace' : 'Inter, -apple-system, system-ui, sans-serif') + (f.cols ? ';padding-left:calc(' + w / 2 + 'px - ' + f.cols / 2 + 'ch)' : '') + ';transform-origin:' + (cx - l) + 'px ' + (cy - t) + 'px;' + (uz === 1 && !panX && !panY ? '' : 'transform:translate(' + panX + 'px,' + panY + 'px) scale(' + uz + ')');
-      e.hidden = !!film || zt < 1; });
+      e.hidden = !!film || zt < 1; e.classList.toggle('cz_dots', !!f.hides && f.hides()); });
   }
   /* While something is typed, the phone's keyboard covers the lower part of the window. The round screen moves up, and gets smaller where it must, so that the text and the circles under it
      stay in what is left; one tap on a circle then acts at once. shared/styles.js keyboard */

@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: d4f63dc1731a8e64a12d6281e5517fb5ae2db7d64ebeeec2e5f48b8bf2490228 */
+/* SHA-256 of shared/menu.js: c288619003b3703f4a74dea52591b9615d89de279aa2cfd3083b5510f0822d4a */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -55,6 +55,7 @@ static const menu_screen MENU_SCREENS[] = { { "home", "Jonemo", 3, MENU_I_home, 
 /*   screen_setup: First start: the puck needs to know which screen setting shows a picture before anything else can be seen */
 /*   mic_setup: First start: picking the microphone, with no screen before it. From Extras > Sound it has Back */
 /*   clock_setup: First start: the time of day, after the microphone; Next goes on. From Extras it has Back */
+/*   steps: First start: the first of the first steps. Nothing is behind it, and its circle goes on */
 /*   net_offer: First start: whether to use Wi-Fi, after the time of day. Not now and Yes both go on */
 /*   lock: The page that asks for the PIN at a start and after a pause: nothing is behind it before the right one */
 /*   pin_first: First start: whether to set a PIN, asked once. Not now goes on */
@@ -63,18 +64,21 @@ static const menu_screen MENU_SCREENS[] = { { "home", "Jonemo", 3, MENU_I_home, 
 /*   sing: The game needs the whole glass: a long press goes back to Extras, as its pop-up says */
 /*   ipod: The wheel needs the whole glass:  A long press goes back to Extras, as its pop-up says; MENU goes back too */
 /*   line: His line runs from rim to rim and the words of the poem stand under it: a long press goes back to Extras, as its pop-up says */
-#define MENU_NO_BACK_N 13
-static const char *const MENU_NO_BACK[MENU_NO_BACK_N] = { "home", "splash", "screen_setup", "mic_setup", "clock_setup", "net_offer", "lock", "pin_first", "restarting", "game", "sing", "ipod", "line" };
+#define MENU_NO_BACK_N 14
+static const char *const MENU_NO_BACK[MENU_NO_BACK_N] = { "home", "splash", "screen_setup", "mic_setup", "clock_setup", "steps", "net_offer", "lock", "pin_first", "restarting", "game", "sing", "ipod", "line" };
 #define MENU_GAME_POPUP "Long press to exit"
 #define MENU_KEYBOARD_SPACE "space"
-#define MENU_KEYBOARD_OK { 4, 0 }   /* the check's place in the palette, and which way round */
 enum { MENU_SIM_GRAVITY, MENU_SIM_BOUNCE, MENU_SIM_GLIDE, MENU_SIM_ATTRACT, MENU_SIM_REACH, MENU_SIM_GAP, MENU_SIM_SIZE, MENU_SIM_EDGE_SIZE, MENU_SIM_EDGE_DEEP, MENU_SIM_EDGE_GAP, MENU_SIM_N };
 static const char *const MENU_SIM_NAMES[] = { "Gravity", "Bounce", "Glide", "Attraction", "Pull reach", "Gap", "Size", "Edge size", "Edge depth", "Edge gap" };
 #define MENU_SIM_DEMO { "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight" }
 #define MENU_SIM_LEAST 0.120f
 #define MENU_SIM_RESET "Defaults"
-#define MENU_SWIPES_DOWN "Swipe down twice\nfor settings"
+#define MENU_SWIPES_CIRCLES "Circles are actions"
+#define MENU_SWIPES_TAP "Tap one to go on"
 #define MENU_SWIPES_UP "Swipe up from the\nbottom to go back"
+#define MENU_SWIPES_DOWN "Swipe down from the top\nfor light and settings"
+#define MENU_SWIPES_TRY "Try it"
+#define MENU_SWIPES_AWAY "Swipe up to put it away"
 #define MENU_TIMING_UNIT "seconds"
 #define MENU_TIMING_OFF "Off"
 #define MENU_SHOW_WAKE "Swipe up to unlock"
@@ -217,8 +221,10 @@ static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a wallet", "I ha
 #define MENU_PIN_DIFFER "Not the same. New PIN"
 #define MENU_PIN_FORGOT "Forgot?"
 #define MENU_PIN_OK "OK"
-#define MENU_PIN_LEAST "At least %d digits"
-#define MENU_PIN_MORE "More digits, more secure"
+#define MENU_PIN_LEAST "Type at least %d digits"
+#define MENU_PIN_SOME "%d of at least %d"
+#define MENU_PIN_HAVE "%d digits"
+#define MENU_PIN_MOST_THERE "%d digits, the most"
 #define MENU_PIN_HARDENS "Hardening your PIN"
 #define MENU_PIN_CHECKS "Checking your PIN"
 #define MENU_PIN_EASY "Easy to guess"
@@ -420,6 +426,7 @@ static const uint8_t MENU_REC_TINTS[8] = { 5, 3, 4, 0, 8, 7, 6, 1 };
 #define MENU_UPD_SKIP "Skip this version"
 #define MENU_UPD_INSTALL "Install"
 #define MENU_UPD_CLOSES "It closes your open wallet"
+#define MENU_UPD_ITSELF "Auto update"
 #define MENU_LINE_NEXT "Tap for another story"
 #define MENU_SING_HOW "Hum high to rise, low to sink"
 #define MENU_POD_MENU "MENU"

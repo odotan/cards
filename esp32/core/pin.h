@@ -11,6 +11,7 @@
 #define PIN_LEAST 6                                         /* of a new one */
 #define PIN_LEAST_OLD 4                                    /* up to 1.1.537 four were enough: such a PIN opens as before */
 #define PIN_MOST 64
+#define PIN_NEW_MOST 32
 typedef enum { PIN_SIX, PIN_DIGITS, PIN_LETTERS } pin_kind;   /* six digits, checked with the last one; digits, or letters and digits, of a length that isn't shown, checked with OK */
 bool pin_may(const char *pin, pin_kind kind);
 bool pin_plain(const char *pin);                            /* one that is tried first: all the same, or counting up or down */

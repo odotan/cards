@@ -62,9 +62,9 @@ for (const i of NB) o.push(`/*   ${i.id}: ${i.why.replace(/\*\//g, '')} */`);
 o.push(`#define MENU_NO_BACK_N ${NB.length}`);
 o.push(`static const char *const MENU_NO_BACK[MENU_NO_BACK_N] = { ${NB.map(i => q(i.id)).join(', ')} };`);
 o.push(`#define MENU_GAME_POPUP ${q(B.game_popup)}`);
-{ const K = M.screens.keyboard, [n, inv] = STYLES.typing.ok_look, i = order.indexOf(n); if (i < 0) throw new Error('typing.ok_look: ' + n); o.push(`#define MENU_KEYBOARD_SPACE ${q(K.words.space)}`, `#define MENU_KEYBOARD_OK { ${i}, ${inv ? 1 : 0} }   /* the check's place in the palette, and which way round */`); }
+o.push(`#define MENU_KEYBOARD_SPACE ${q(M.screens.keyboard.words.space)}`);
 { const W = M.screens.sim, want = 'gravity,bounce,glide,attract,reach,gap,size,edge_size,edge_deep,edge_gap'; if (W.rows.map(r => r.id).join() !== want) throw new Error('simulator: rows the device does not know'); o.push('enum { ' + W.rows.map(r => 'MENU_SIM_' + r.id.toUpperCase()).join(', ') + ', MENU_SIM_N };', `static const char *const MENU_SIM_NAMES[] = { ${W.rows.map(r => q(r.label)).join(', ')} };`, `#define MENU_SIM_DEMO { ${W.demo.map(q).join(', ')} }`, `#define MENU_SIM_LEAST ${W.least.toFixed(3)}f`, `#define MENU_SIM_RESET ${q(W.reset)}`); }
-o.push(`#define MENU_SWIPES_DOWN ${q(M.swipes.down)}\n#define MENU_SWIPES_UP ${q(M.swipes.up)}`);
+for (const [k, v] of Object.entries(M.swipes)) if (k !== 'about') o.push(`#define MENU_SWIPES_${k.toUpperCase()} ${q(v)}`);
 o.push(`#define MENU_TIMING_UNIT ${q(M.screens.timing.unit)}`, `#define MENU_TIMING_OFF ${q(M.screens.timing.off)}`, `#define MENU_SHOW_WAKE ${q(M.show.wake)}`, `#define MENU_SHOW_WAKE_AGAIN ${q(M.show.wake_again)}`, `#define MENU_SHOW_SLEEPS ${q(M.show.sleeps)}`, `#define MENU_SHOW_KEEPS ${q(M.show.keeps)}`);
 if (!B.pages) throw new Error('no bottom_arc.pages in menu.js');   // Back says which page it leads to
 o.push('/* what the bottom arc calls the page Back leads to */');
@@ -78,7 +78,7 @@ const AP = M.app; if (!/^[a-z0-9.-]+$/.test(AP.address) || !/^#[a-z]+$/.test(AP.
 o.push(`#define MENU_APP_ADDRESS ${q(AP.address)}`, `#define MENU_APP_CREATE ${q((AP.code || 'https://' + AP.address + '/') + AP.create)}`, ...Object.entries(AP.phone).map(([k, v]) => `#define MENU_PHONE_${k.toUpperCase()} ${q(v)}`));
 { const Q = M.screens.reset, C = v => q(v.replace('{rec}', '%s').replace('{name}', '%s').replace('{n}', '%d')), put = (n, r) => { for (const [k, v] of Object.entries(r)) if (typeof v === 'string' && k !== 'id') o.push(`#define MENU_RESET_${n}_${k.toUpperCase()} ${C(v)}`); }, here = Q.rows.filter(r => r.on.includes('puck'));
   if (here.map(r => r.id).join() !== 'memory,card') throw new Error('reset: rows the device does not know'); o.push('/* Settings > General > Reset, and a wallet\'s own Delete */'); for (const r of here) put(r.id.toUpperCase(), r); put('BOTH', Q.both); put('SEED', Q.seed); for (const [k, v] of Object.entries(Q.words)) o.push(`#define MENU_RESET_${k.toUpperCase()} ${C(v)}`); }
-{ const C = v => q(v.replace(/\{(t|name)\}/, '%s').replace('{n}', '%d')), W = M.screens.pin.waits, words = (n, w) => { for (const [k, v] of Object.entries(w)) o.push(`#define MENU_${n}_${k.toUpperCase()} ${C(v)}`); };   // the PIN's pages
+{ const C = v => q(v.replace(/\{(t|name)\}/, '%s').replaceAll('{n}', '%d')), W = M.screens.pin.waits, words = (n, w) => { for (const [k, v] of Object.entries(w)) o.push(`#define MENU_${n}_${k.toUpperCase()} ${C(v)}`); };   // the PIN's pages
   o.push('/* Settings > Security > PIN code, and the pages that ask for it */'); words('PIN', M.screens.pin.words); words('COPY', M.screens.pin_copy.words); if (W[0][0] !== 0) throw new Error('pin.waits');
   o.push(`#define MENU_PIN_WAITS_N ${W.length}`, `static const struct { uint16_t s; const char *name; } MENU_PIN_WAITS[] = { ${W.map(([s, n]) => `{ ${s}, ${q(n)} }`).join(', ')} };`); }
 for (const [k, v] of Object.entries(M.screens.about.words)) o.push(`#define MENU_ABOUT_${k.toUpperCase()} ${q(v)}`);
@@ -87,6 +87,7 @@ for (const [k, v] of Object.entries(M.screens.another.words)) o.push(`#define ME
 for (const [k, v] of Object.entries(M.screens.swap.words)) o.push(`#define MENU_SWAP_${k.toUpperCase()} ${q(v)}`);   // the swap wheel's own words
 { const V = M.screens.recorder; if (V.tints.length !== 8) throw new Error('recorder.tints'); o.push('/* the voice recorder: its words, and the colors of its recordings, by their place in the shared order */', `static const uint8_t MENU_REC_TINTS[8] = { ${V.tints.map(n => { const i = order.indexOf(n); if (i < 0) throw new Error('recorder.tints: ' + n); return i; }).join(', ')} };`, ...Object.entries(V.words).map(([k, v]) => `#define MENU_REC_${k.toUpperCase()} ${q(v)}`)); }
 for (const [k, v] of Object.entries(M.screens.update.words)) o.push(`#define MENU_UPD_${k.toUpperCase()} ${q(v)}`);   // both versions, wherever a new one is offered
+o.push(`#define MENU_UPD_ITSELF ${q(M.screens.update.items.find(i => i.id === 'upd_auto').label)}`);
 o.push(`#define MENU_LINE_NEXT ${q(M.screens.line.next)}`);   // Extras > Line stories: between two of them
 /* Extras > Sing and iPod: their words and lists, the same as the web app's (js/circle-extras.js). A list is an order of rows; its number is its place in here */
 { const S = M.screens.sing, I = M.screens.ipod, ids = Object.keys(I.lists), C = [];

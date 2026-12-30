@@ -9,16 +9,16 @@
    its circle only gets a little smaller: a color would show it to whoever looks on. Six digits are checked with the sixth. For any other length there is an OK,
    gray until enough is typed, and there is always one that takes the last digit back, gray while there is none. Those two don't fall: they stand low in the middle, always there. */
 static struct {
-    lv_obj_t *s, *title, *dots, *count, *low, *ring, *ball[PIN_KEYS]; lv_timer_t *t; uint32_t t0, last; int n, held, deals; pin_kind kind; bool grid, lies; lv_point_t p0;
-    float part, over, r[PIN_KEYS], x[PIN_KEYS], y[PIN_KEYS], seen[PIN_KEYS]; uint8_t is[PIN_KEYS]; int keys, least, places; float lit[2]; circle_fall fall; lv_obj_t *does; const char *more; void (*typed)(void); char text[PIN_MOST + 1];
-} pd;   /* held: the one under a finger, or -1; deals: how many bad piles there were; lies: all lie still, and may be typed; part, over: how much of the ring shows, and how long the work takes; seen: how big each is just now, of its size; least: with so many digits there is something for the OK to do; places: so many empty ones are shown; lit: how far those two are from gray; more: what the words under the dots change to once there is enough; does: what is being done with the PIN */
+    lv_obj_t *s, *title, *dots, *low, *ring, *ball[PIN_KEYS]; lv_timer_t *t; uint32_t t0, last; int n, held, deals; pin_kind kind; bool grid, lies; lv_point_t p0;
+    float part, over, r[PIN_KEYS], x[PIN_KEYS], y[PIN_KEYS], seen[PIN_KEYS]; uint8_t is[PIN_KEYS]; int keys, least, most, places; float lit[2]; circle_fall fall; lv_obj_t *does; bool counts; void (*typed)(void); uint32_t again; char text[PIN_MOST + 1];
+} pd;   /* again: when the one that takes a digit back, held, takes the next; held: the one under a finger, or -1; deals: how many bad piles there were; lies: all lie still, and may be typed; part, over: how much of the ring shows, and how long the work takes; seen: how big each is just now, of its size; least: with so many digits there is something for the OK to do; most: and no more than that; places: so many empty ones are shown; lit: how far those two are from gray; counts: the words under the dots say how many there are; does: what is being done with the PIN */
 static float pd_at(float y) { return LCD_R + y * LCD_F; }
-static float pd_gap(int n) { return n < 2 ? STY_PIN_DOT_GAP * LCD_F : LV_MIN(STY_PIN_DOT_GAP, 2 * STY_PIN_DOTS_W / (n - 1)) * LCD_F; }
+static int pd_gap(int n) { return LV_MIN((int)(STY_PIN_DOT_GAP * STY_GLASS), (int)(STY_PIN_DOTS * STY_GLASS) / LV_MAX(n, 1)); }   /* from one dot to the next, whole pixels, so that each is round */
 static void pd_low_at(void) { if (!pd.low) return; lv_obj_update_layout(pd.low); lv_obj_set_pos(pd.low, LCD_R - lv_obj_get_width(pd.low) / 2, (int)lrintf(pd_at(STY_PIN_LOW_Y) - lv_obj_get_height(pd.low) / 2.0f)); }   /* the words under the dots */
-static void pd_counts(void) {                               /* the dots, and beside them how many digits there are, where that is free */
-    if (!pd.dots) return; lv_obj_invalidate(pd.dots); const int n = LV_MAX(pd.places, pd.n); char b[8] = ""; if (pd.kind != PIN_SIX && pd.n) snprintf(b, sizeof b, "%d", pd.n); lv_label_set_text(pd.count, b);
-    if (pd.more) { char w[40]; snprintf(w, sizeof w, MENU_PIN_LEAST, pd.least); if (pd.n >= pd.least) snprintf(w, sizeof w, "%s", pd.more); if (strcmp(lv_label_get_text(pd.low), w)) { lv_label_set_text(pd.low, w); pd_low_at(); } }
-    lv_obj_set_pos(pd.count, (int)lrintf(LCD_R + (n - 1) / 2.0f * pd_gap(n) + 2.6f * STY_PIN_DOT_R * LCD_F), (int)lrintf(pd_at(STY_PIN_DOTS_Y)) - lv_font_get_line_height(STY_PIN_COUNT_FONT) / 2);
+static void pd_counts(void) {                               /* the dots, and for a new PIN how many digits there are */
+    if (!pd.dots) return; lv_obj_invalidate(pd.dots); if (!pd.counts) return; char w[40];
+    if (!pd.n) snprintf(w, sizeof w, MENU_PIN_LEAST, pd.least); else if (pd.n < pd.least) snprintf(w, sizeof w, MENU_PIN_SOME, pd.n, pd.least); else snprintf(w, sizeof w, pd.n == PIN_NEW_MOST ? MENU_PIN_MOST_THERE : MENU_PIN_HAVE, pd.n);
+    if (strcmp(lv_label_get_text(pd.low), w)) { lv_label_set_text(pd.low, w); pd_low_at(); }
 }
 static void pd_empty(void) { memzero(pd.text, sizeof pd.text); pd.n = 0; pd_counts(); }
 static void pd_shut(void) { if (pd.t) lv_timer_delete(pd.t); heap_caps_free(pd.fall.xy); memzero(&pd, sizeof pd); pd.held = -1; }
@@ -27,28 +27,32 @@ static void pd_put(int i) {
     const float r = pd.r[i] * LCD_F * pd.seen[i]; const int d = (int)lrintf(2 * r); lv_obj_set_size(pd.ball[i], d, d); lv_obj_set_pos(pd.ball[i], (int)lrintf(LCD_R + pd.x[i] * LCD_F - d / 2.0f), (int)lrintf(LCD_R + pd.y[i] * LCD_F - d / 2.0f)); lv_obj_update_flag(pd.ball[i], LV_OBJ_FLAG_HIDDEN, pd.seen[i] < .05f);
 }
 static void pd_says(const char *t) { lv_label_set_text(pd.title, t); }
-static void pd_dots(lv_event_t *e) {                        /* six places where there are six, or have to be, and all that is typed. Nothing says how long the right one is where it isn't six */
-    const int n = LV_MAX(pd.places, pd.n); lv_area_t a; lv_obj_get_coords(pd.dots, &a); const float y = (a.y1 + a.y2 + 1) / 2.0f, gap = pd_gap(n), r = LV_MIN(STY_PIN_DOT_R * LCD_F, gap * .38f);
+static void pd_dots(lv_event_t *e) {                        /* six places where there are six, or have to be, and all that is typed, on one line. Nothing says how long the right one is where it isn't six */
+    const int n = LV_MAX(pd.places, pd.n), gap = pd_gap(n), size = LV_MIN((int)(STY_PIN_DOT * STY_GLASS), (gap * 7 + 6) / 9); lv_area_t a; lv_obj_get_coords(pd.dots, &a);
     lv_draw_rect_dsc_t d; lv_draw_rect_dsc_init(&d); d.radius = LV_RADIUS_CIRCLE; d.border_color = d.bg_color = LIGHT; d.border_width = 1;
-    for (int i = 0; i < n; i++) { const float x = LCD_R + (i - (n - 1) / 2.0f) * gap; d.bg_opa = i < pd.n ? LV_OPA_COVER : LV_OPA_TRANSP; const lv_area_t o = { (int)lrintf(x - r), (int)lrintf(y - r), (int)lrintf(x + r) - 1, (int)lrintf(y + r) - 1 }; lv_draw_rect(lv_event_get_layer(e), &d, &o); }
+    for (int i = 0; i < n; i++) { const int x = LCD_R - ((n - 1) * gap + size) / 2 + i * gap, y = (a.y1 + a.y2 + 1 - size) / 2; d.bg_opa = i < pd.n ? LV_OPA_COVER : LV_OPA_TRANSP; const lv_area_t o = { x, y, x + size - 1, y + size - 1 }; lv_draw_rect(lv_event_get_layer(e), &d, &o); }
 }
 static bool pd_ok(void) { return pd.kind != PIN_SIX && pd.n >= pd.least && !pn.busy; }   /* there is something for the OK to do */
 static bool pd_can(int k) { return k < PIN_ERASE || (k == PIN_OK ? pd_ok() : pd.n > 0); }   /* it does something just now */
 static void pd_type(int k) {
     if (k == PIN_OK) { if (pd_ok()) { click_play(); pd.typed(); } return; } if (k == PIN_ERASE) { if (pd.n) { pd.text[--pd.n] = 0; pd_counts(); click_play(); } return; }
-    if (pd.n >= (pd.kind == PIN_SIX ? 6 : PIN_MOST)) return; pd.text[pd.n++] = (char)('0' + k); pd.text[pd.n] = 0; pd_counts(); click_play();
+    if (pd.n >= (pd.kind == PIN_SIX ? 6 : pd.most)) return; pd.text[pd.n++] = (char)('0' + k); pd.text[pd.n] = 0; pd_counts(); click_play();
     if (pd.kind == PIN_SIX && pd.n == 6) pd.typed();
 }
+static const uint16_t PD_AGAIN[2] = STY_TYPING_AGAIN;       /* as on the keyboard: at once, and on while it is held */
 static void pd_key(lv_event_t *e) {
     const int i = (int)(intptr_t)lv_event_get_user_data(e); const lv_event_code_t c = lv_event_get_code(e); if (lv_obj_get_screen(lv_event_get_target(e)) != pd.s) return; lv_point_t p; lv_indev_get_point(lv_indev_active(), &p);
-    if (c == LV_EVENT_PRESSED) { pd.held = pd.lies && !pn.busy && pd_can(pd.is[i]) ? i : -1; pd.p0 = p; return; }
-    const bool yes = c == LV_EVENT_RELEASED && pd.held == i && hypotf(p.x - pd.p0.x, p.y - pd.p0.y) < pd.r[i] * LCD_F; pd.held = -1; if (yes) pd_type(pd.is[i]);
+    if (c == LV_EVENT_PRESSED) { pd.held = pd.lies && !pn.busy && pd_can(pd.is[i]) ? i : -1; pd.p0 = p; if (pd.held == i && pd.is[i] == PIN_ERASE) { pd_type(PIN_ERASE); pd.again = lv_tick_get() + PD_AGAIN[0]; } return; }
+    const bool yes = c == LV_EVENT_RELEASED && pd.held == i && hypotf(p.x - pd.p0.x, p.y - pd.p0.y) < pd.r[i] * LCD_F; pd.held = -1; if (yes && pd.is[i] != PIN_ERASE) pd_type(pd.is[i]);
 }
-static void pd_label(int i) { lv_obj_t *const l = lv_obj_get_child(pd.ball[i], 0); if (pd.is[i] == PIN_OK) lv_label_set_text(l, MENU_PIN_OK); else if (pd.is[i] == PIN_ERASE) lv_label_set_text(l, ""); else lv_label_set_text_fmt(l, "%d", pd.is[i]); lv_obj_set_style_text_font(l, pd.is[i] == PIN_OK ? &lv_font_montserrat_20 : &lv_font_montserrat_28, 0); lv_obj_center(l); }
+static void pd_label(int i) { lv_obj_t *const l = lv_obj_get_child(pd.ball[i], 0); if (pd.is[i] == PIN_OK) lv_label_set_text(l, MENU_PIN_OK); else if (pd.is[i] == PIN_ERASE) lv_label_set_text(l, ""); else lv_label_set_text_fmt(l, "%d", pd.is[i]); lv_obj_center(l); }
 static void pd_sign(lv_event_t *e) {                        /* the sign on the one that takes a digit back */
-    const int i = (int)(intptr_t)lv_event_get_user_data(e); if (i >= pd.keys || pd.is[i] != PIN_ERASE) return; lv_area_t a; lv_obj_get_coords(pd.ball[i], &a); sign_draw(lv_event_get_layer(e), SIGN_ERASE, (a.x1 + a.x2 + 1) / 2.0f, (a.y1 + a.y2 + 1) / 2.0f, STY_PIN_ACT_PX / 24 * STY_GLASS * pd.seen[i], NAVY, LV_OPA_COVER);
+    const int i = (int)(intptr_t)lv_event_get_user_data(e); if (i >= pd.keys || pd.is[i] != PIN_ERASE) return; lv_area_t a; lv_obj_get_coords(pd.ball[i], &a); sign_draw(lv_event_get_layer(e), SIGN_ERASE, (a.x1 + a.x2 + 1) / 2.0f, (a.y1 + a.y2 + 1) / 2.0f, STY_PIN_ACT_PX / 24 * STY_GLASS * pd.seen[i], lv_obj_get_style_text_color(lv_obj_get_child(pd.ball[i], 0), 0), LV_OPA_COVER);
 }
-static void pd_lights(int i) { static const uint8_t look[2] = MENU_KEYBOARD_OK; const int k = pd.is[i]; const lv_color_t c = k < PIN_ERASE ? LIGHT : lv_color_mix(lv_color_hex(mm_place(look[0])[look[1]]), round_light(0), (uint8_t)(255 * pd.lit[k - PIN_ERASE])); lv_obj_set_style_bg_color(pd.ball[i], c, 0); lv_obj_set_style_bg_color(pd.ball[i], c, LV_STATE_PRESSED); }
+static void pd_lights(int i) {                              /* its color: OK and the one that takes a digit back are gray while they do nothing */
+    static const uint32_t act[2][2] = { STY_PIN_ERASE_LOOK, STY_PIN_OK_LOOK }; const int k = pd.is[i]; const uint8_t m = k < PIN_ERASE ? 0 : (uint8_t)(255 * pd.lit[k - PIN_ERASE]); const uint32_t *const w = act[k == PIN_OK];
+    const lv_color_t c = k < PIN_ERASE ? LIGHT : lv_color_mix(lv_color_hex(w[0]), round_light(0), m); lv_obj_set_style_bg_color(pd.ball[i], c, 0); lv_obj_set_style_bg_color(pd.ball[i], c, LV_STATE_PRESSED); lv_obj_set_style_text_color(lv_obj_get_child(pd.ball[i], 0), lv_color_mix(lv_color_hex(w[1]), NAVY, m), 0);
+}
 static void pd_rows(void) {
     pd.keys = pd.kind == PIN_SIX ? PIN_KEYS - 1 : PIN_KEYS;
     for (int i = 0; i < pd.keys; i++) { pd.is[i] = (uint8_t)i; pd.r[i] = STY_PIN_GRID_R; const int row = i == 0 || i >= PIN_ERASE ? 3 : (i - 1) / 3; pd.x[i] = i == PIN_OK ? -STY_PIN_GRID_X : i == PIN_ERASE ? STY_PIN_GRID_X : i ? ((i - 1) % 3 - 1) * STY_PIN_GRID_X : 0; pd.y[i] = STY_PIN_GRID_Y + row * STY_PIN_GRID_STEP; }
@@ -70,6 +74,7 @@ static void pd_tick(lv_timer_t *t) {
         for (int i = 0; i < PIN_ERASE; i++) { const float x = mixf(fall_at(&pd.fall, a, i, 0), fall_at(&pd.fall, b, i, 0), f), y = mixf(fall_at(&pd.fall, a, i, 1), fall_at(&pd.fall, b, i, 1), f); if (x != pd.x[i] || y != pd.y[i]) { pd.x[i] = x; pd.y[i] = y; pd_put(i); } }
         if (pd.lies) { heap_caps_free(pd.fall.xy); pd.fall.xy = NULL; } return;
     }
+    if (pd.held >= 0 && pd.is[pd.held] == PIN_ERASE && pd.n && (int32_t)(lv_tick_get() - pd.again) >= 0) { pd_type(PIN_ERASE); pd.again = lv_tick_get() + PD_AGAIN[1]; }
     for (int i = PIN_ERASE; i < pd.keys; i++) { float *const q = &pd.lit[pd.is[i] - PIN_ERASE]; const float v = nearer_to(*q, pd_can(pd.is[i]), dt * 12); if (v != *q) { *q = v; pd_lights(i); } }
     for (int i = 0; i < pd.keys; i++) { const float to = pn.busy ? 0 : i == pd.held ? STY_PIN_HELD : 1, v = fabsf(to - pd.seen[i]) < .01f ? to : mixf(pd.seen[i], to, LV_MIN(1.0f, dt * 28)); if (v != pd.seen[i]) { pd.seen[i] = v; pd_put(i); } }
     if (pn.busy) { pd.part += (1 - pd.part) * LV_MIN(1.0f, dt / pd.over); lv_arc_set_value(pd.ring, (int)(1000 * pd.part)); }   /* how long it takes isn't known to the second: it slows down towards the end, and never stands still */
@@ -87,11 +92,11 @@ static lv_obj_t *low_words(lv_obj_t *s, const char *t, const lv_font_t *f, lv_ev
     if (!cb) return l; lv_obj_add_flag(l, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_PRESS_LOCK); lv_obj_set_ext_click_area(l, 12); lv_obj_add_event_cb(l, cb, LV_EVENT_CLICKED, NULL); return l;
 }
 static lv_obj_t *pd_make(const char *title, pin_kind kind, int least, int places, void (*typed)(void), const char *low, lv_event_cb_t low_cb) {   /* the page, to be given its way back and shown. low: what stands under the dots, or NULL. It is always in the base pair, as Home is */
-    scr_bg = scr_ink = 0; lv_obj_t *s = new_screen(); sheet_none(s); lv_obj_add_flag(s, LV_OBJ_FLAG_PRESS_LOCK); hv_none = s; lv_obj_add_event_cb(s, hv_none_gone, LV_EVENT_DELETE, NULL); pd_shut(); pd.s = s; pd.kind = kind; pd.least = least; pd.places = places; pd.typed = typed; pd.last = lv_tick_get(); pd.t = lv_timer_create(pd_tick, 16, NULL); lv_obj_add_event_cb(s, pd_gone, LV_EVENT_DELETE, NULL);
-    pd.title = text(s, title, STY_PIN_TITLE_FONT, 196); lv_obj_align(pd.title, LV_ALIGN_CENTER, 0, (int)lrintf(STY_PIN_TITLE_Y * LCD_F)); pd.dots = lv_obj_create(s); lv_obj_remove_style_all(pd.dots); lv_obj_remove_flag(pd.dots, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE); lv_obj_set_size(pd.dots, 200, 20); lv_obj_set_pos(pd.dots, LCD_R - 100, (int)lrintf(pd_at(STY_PIN_DOTS_Y)) - 10); lv_obj_add_event_cb(pd.dots, pd_dots, LV_EVENT_DRAW_MAIN, NULL);
-    pd.count = lv_label_create(s); lv_obj_set_style_text_font(pd.count, STY_PIN_COUNT_FONT, 0); lv_obj_set_style_text_color(pd.count, SOFT, 0); if (low) { pd.low = low_words(s, low, STY_PIN_LOW_FONT, low_cb); pd_low_at(); }
+    scr_bg = scr_ink = 0; lv_obj_t *s = new_screen(); sheet_none(s); lv_obj_add_flag(s, LV_OBJ_FLAG_PRESS_LOCK); hv_none = s; lv_obj_add_event_cb(s, hv_none_gone, LV_EVENT_DELETE, NULL); pd_shut(); pd.s = s; pd.kind = kind; pd.least = least; pd.most = PIN_MOST; pd.places = places; pd.typed = typed; pd.last = lv_tick_get(); pd.t = lv_timer_create(pd_tick, 16, NULL); lv_obj_add_event_cb(s, pd_gone, LV_EVENT_DELETE, NULL);
+    pd.title = text(s, title, STY_PIN_TITLE_FONT, 240); lv_obj_set_width(pd.title, 240); lv_obj_align(pd.title, LV_ALIGN_CENTER, 0, (int)lrintf(STY_PIN_TITLE_Y * LCD_F)); pd.dots = lv_obj_create(s); lv_obj_remove_style_all(pd.dots); lv_obj_remove_flag(pd.dots, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE); lv_obj_set_size(pd.dots, 300, 24); lv_obj_set_pos(pd.dots, LCD_R - 150, (int)lrintf(pd_at(STY_PIN_DOTS_Y)) - 12); lv_obj_add_event_cb(pd.dots, pd_dots, LV_EVENT_DRAW_MAIN, NULL);
+    if (low) { pd.low = low_words(s, low, STY_PIN_LOW_FONT, low_cb); lv_obj_set_style_text_color(pd.low, LIGHT, 0); pd_low_at(); }
     for (int i = 0; i < PIN_KEYS; i++) {
-        lv_obj_t *b = pd.ball[i] = act_base(s, 30, NULL, LV_EVENT_CLICKED, false), *l = lv_label_create(b); lv_obj_set_style_bg_grad_dir(b, LV_GRAD_DIR_NONE, 0); lv_obj_add_event_cb(b, arc_shade, LV_EVENT_DRAW_MAIN, NULL); lv_obj_add_event_cb(b, pd_sign, LV_EVENT_DRAW_MAIN, (void *)(intptr_t)i); lv_obj_set_style_text_color(l, NAVY, 0);
+        lv_obj_t *b = pd.ball[i] = act_base(s, 30, NULL, LV_EVENT_CLICKED, false), *l = lv_label_create(b); lv_obj_set_style_bg_grad_dir(b, LV_GRAD_DIR_NONE, 0); lv_obj_add_event_cb(b, arc_shade, LV_EVENT_DRAW_MAIN, NULL); lv_obj_add_event_cb(b, pd_sign, LV_EVENT_DRAW_MAIN, (void *)(intptr_t)i); lv_obj_set_style_text_font(l, &lv_font_montserrat_28, 0); lv_obj_set_style_text_color(l, NAVY, 0);
         static const lv_event_code_t on[] = { LV_EVENT_PRESSED, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }; for (int k = 0; k < 3; k++) lv_obj_add_event_cb(b, pd_key, on[k], (void *)(intptr_t)i);
     }
     pd.ring = fill_ring(s, LCD_R, LCD_R, (1 - STY_PIN_RING_IN) * LCD_F, STY_PIN_RING_W * LCD_F, 270, 360, NAVY); lv_obj_set_style_arc_opa(pd.ring, LV_OPA_TRANSP, LV_PART_MAIN); pd_again(title); return s;
@@ -199,16 +204,15 @@ static void copy_card(lv_event_t *e) {
 }
 static void card_put(void) { copy_card(NULL); }
 /* Skip for now: without a copy, only by a hold, on a page that says what it costs */
-static struct { lv_obj_t *s, *ring; lv_timer_t *t; float part; bool held; uint32_t last; } sk;
+static struct { lv_obj_t *s; lv_timer_t *t; uint32_t last; hold_t hold; } sk;
 static void skip_gone(lv_event_t *e) { if (lv_event_get_target(e) != sk.s) return; lv_timer_delete(sk.t); memset(&sk, 0, sizeof sk); }
-static void skip_press(lv_event_t *e) { sk.held = lv_event_get_code(e) == LV_EVENT_PRESSED; }
 static void skip_tick(lv_timer_t *t) {
-    const float dt = LV_MIN(.05f, lv_tick_elaps(sk.last) / 1000.0f); sk.last = lv_tick_get(); if (fm.on || pull.on || lv_screen_active() != sk.s) { sk.held = false; return; } if (sk.held) lv_display_trigger_activity(NULL);
-    if (!hold_fills(&sk.part, sk.held, dt, sk.ring)) return; lv_timer_pause(t); click_play(); if (cp.all) { copy_lacks_set(cp.k, true); cp.k++; copy_next(); return; } void (*const then)(void) = cp.then; copy_end(); copy_skipped = true; then();
+    const float dt = LV_MIN(.05f, lv_tick_elaps(sk.last) / 1000.0f); sk.last = lv_tick_get(); if (fm.on || pull.on || lv_screen_active() != sk.s) { hold_stops(&sk.hold); return; } if (sk.hold.held) lv_display_trigger_activity(NULL);
+    if (!hold_runs(&sk.hold, dt)) return; lv_timer_pause(t); if (cp.all) { copy_lacks_set(cp.k, true); cp.k++; copy_next(); return; } void (*const then)(void) = cp.then; copy_end(); copy_skipped = true; then();
 }
 static void copy_skip(lv_event_t *e) {
     char says[140]; snprintf(says, sizeof says, MENU_COPY_SKIP_SAYS, wal_name(cp.all ? cp.k : LV_MAX(0, wal_place()))); lv_obj_t *s = new_screen(), *c = body_with(s, HOLD_BODY, MOOD_CARE); keep_awake = true; lv_obj_set_style_pad_row(c, 5, 0);
-    text(c, MENU_COPY_SKIP, &lv_font_montserrat_20, 270); text(c, says, &lv_font_montserrat_18, 250); lv_obj_t *const ring = hold_button(s, skip_press); if (sk.t) lv_timer_delete(sk.t); sk.s = s; sk.ring = ring; sk.part = 0; sk.held = false; sk.last = lv_tick_get(); sk.t = lv_timer_create(skip_tick, 16, NULL);
+    text(c, MENU_COPY_SKIP, &lv_font_montserrat_20, 270); text(c, says, &lv_font_montserrat_18, 250); if (sk.t) lv_timer_delete(sk.t); hold_button(s, &sk.hold, c); sk.s = s; sk.last = lv_tick_get(); sk.t = lv_timer_create(skip_tick, 16, NULL);
     lv_obj_add_event_cb(s, skip_gone, LV_EVENT_DELETE, NULL); add_back(s, copy_back); show(s);
 }
 static void copy_page(void) {
@@ -254,7 +258,7 @@ static void new_typed(void) {
     lv_obj_t *s = new_screen(), *c = body_with(s, PILL_Y - 40, MOOD_HUH); headline(c, MENU_PIN_EASY, &lv_font_montserrat_24, 240); text(c, MENU_PIN_EASY_SAYS, &lv_font_montserrat_18, 240); lv_obj_align(pill(s, MENU_PIN_EASY_YES, easy_yes, LV_EVENT_CLICKED), LV_ALIGN_TOP_MID, 0, PILL_Y - 52);
     round_main(s, MENU_PIN_EASY_NO, easy_no, LV_EVENT_CLICKED); add_back(s, new_leave); pin_holds(s); show(s);
 }
-static void new_pin(const char *title) { lv_obj_t *s = pd_make(title ? title : MENU_PIN_NEW, PIN_DIGITS, PIN_LEAST, PIN_LEAST, new_typed, " ", NULL); pd.more = MENU_PIN_MORE; pd_counts(); add_back(s, new_leave); pin_holds(s); show(s); }
+static void new_pin(const char *title) { lv_obj_t *s = pd_make(title ? title : MENU_PIN_NEW, PIN_DIGITS, PIN_LEAST, PIN_LEAST, new_typed, " ", NULL); pd.counts = true; pd.most = PIN_NEW_MOST; pd_counts(); add_back(s, new_leave); pin_holds(s); show(s); }
 static void new_starts(void) { np.change = false; new_pin(NULL); }
 static void change_starts(void) { np.change = true; np.first = false; new_pin(NULL); }
 static void pin_set(lv_event_t *e) { np.first = false; copy_all(new_starts, screen_pin); }

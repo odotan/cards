@@ -50,11 +50,12 @@ window.CIRCLE_HIDDEN = api => {
       { label: TEXT.hidden.open_the_wallet, r: 58, c: 0, act: openIt }] }),
     passphrase: () => { const had = P().get(); return { zoom: 1.6, title: LANG(TEXT.hidden.passphrase), sub: LANG(TEXT.hidden.extra_word_or_sentence_also), focus: true,
       paint: (x, cx, cy, R) => say(x, LANG(TEXT.hidden.write_paper_exactly_as_typed), cx, Math.max(cy + .02 * R, api.headEnd() + .18 * R + 21 * k()), R, api.soft()),
-      fields: [{ id: 'pass', y: -.24, h: .18, w: 1.3, hint: TEXT.hidden.passphrase, get: () => at.pass, set: v => { at.pass = v; }, enter: () => usePass() }],
-      balls: [{ label: had ? TEXT.hidden.use_this_passphrase : TEXT.hidden.add_passphrase, r: 64, c: 0, act: usePass }].concat(had ? [{ label: TEXT.hidden.remove_passphrase, r: 52, c: 1, act: () => { P().set(''); api.back(); } }] : []) }; },
+      fields: [{ id: 'pass', y: -.24, h: .18, w: 1.24, hint: TEXT.hidden.passphrase, hides: () => !at.seen, get: () => at.pass, set: v => { at.pass = v; }, enter: () => usePass() }],
+      balls: [api.act(at.seen ? TEXT.hidden.hide_letters : TEXT.hidden.show_letters, at.seen ? 'look' : 'hide', at0.eye, eye, { bare: true }), { label: had ? TEXT.hidden.use_this_passphrase : TEXT.hidden.add_passphrase, r: 64, c: 0, act: usePass }].concat(had ? [{ label: TEXT.hidden.remove_passphrase, r: 52, c: 1, act: () => { P().set(''); api.back(); } }] : []) }; },
   };
+  function eye() { at.seen = !at.seen; api.rename(at.seen ? TEXT.hidden.show_letters : TEXT.hidden.hide_letters, at.seen ? TEXT.hidden.hide_letters : TEXT.hidden.show_letters); api.face(at.seen ? TEXT.hidden.hide_letters : TEXT.hidden.show_letters, at.seen ? 'look' : 'hide'); api.redraw(); }   // what is typed there is dots until its eye is tapped
   function usePass() { P().set(at.pass); api.back(); }
-  return { screens: S, clear: () => { H().drop(); P().set(''); at.text = at.pass = at.phrase = ''; }, open, openOld, openPass: () => { at.pass = P().get(); }, at,
+  return { screens: S, clear: () => { H().drop(); P().set(''); at.text = at.pass = at.phrase = ''; }, open, openOld, openPass: () => { at.pass = P().get(); at.seen = false; }, at,
     // what the wallet that is open needs besides its words: said wherever the words are shown, so that nobody thinks they are enough
     also: () => { const order = H().on() && H().showing() === 'hidden'; return order && P().get() ? TEXT.hidden.word_order_passphrase : order ? TEXT.hidden.your_word_order : P().get() ? TEXT.hidden.your_passphrase : ''; },
     which: () => H().on() ? (H().showing() === 'hidden' ? TEXT.hidden.actual_wallet : TEXT.hidden.apparent_wallet) : '', flip: () => H().show(H().showing() === 'hidden' ? 'decoy' : 'hidden') };

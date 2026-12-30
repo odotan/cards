@@ -15,7 +15,7 @@ void pin_deal_new(pin_deal *d, bool ok) {
 /* Whole inside the glass, none on another, and none on the title, the dots or "Forgot?" */
 bool pin_pile_good(const float *x, const float *y, const float *r, int n) {
     for (int i = 0; i < n; i++) {
-        if (sqrtf(x[i] * x[i] + y[i] * y[i]) + r[i] > 1.0f) return false;
+        if (sqrtf(x[i] * x[i] + y[i] * y[i]) + r[i] > 1.0f) return false; if (y[i] - r[i] < STY_PIN_LEVEL) return false;
         const float dx = fmaxf(fabsf(x[i]) - STY_PIN_HEAD_X, 0), dy = fmaxf(y[i] - STY_PIN_HEAD_Y, 0); if (dx * dx + dy * dy < r[i] * r[i]) return false;
         for (int j = i + 1; j < n; j++) if (sqrtf((x[i] - x[j]) * (x[i] - x[j]) + (y[i] - y[j]) * (y[i] - y[j])) < r[i] + r[j] - 0.004f) return false;
     }

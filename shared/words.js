@@ -18,6 +18,7 @@ window.TEXT = {
     anyone_who_sees_key_can_take: "Whoever sees it can take all coins at this address. Be alone, no camera.",
     show_key: "Show key",
     keep_holding: "Keep holding",
+    let_go_now: "Let go now",
     other_coins: "Other coins",
     addresses: "Addresses",
     drop_to_remove: "Drop to remove",
@@ -214,6 +215,8 @@ window.TEXT = {
     type_passphrase: "Exactly as you wrote it",
     change_passphrase: "Change passphrase",
     practice_done: "Practice done",
+    at_most: "{n} at most",
+    slide_to_move: "Slide space to move",
     seed_typed: "Seed typed"
   },
   story: {
@@ -241,6 +244,8 @@ window.TEXT = {
     start_again: "Start again"
   },
   hidden: {
+    show_letters: "Show the letters",
+    hide_letters: "Hide the letters",
     tried_n_story: "Tried {n} story",
     tried_n_stories: "Tried {n} stories",
     open_the_wallet: "Open the wallet",
@@ -330,8 +335,6 @@ window.TEXT = {
     sharing_why: "Whoever gets your private key can take all the coins. Are you sure?",
     hold_to_copy: "Hold to copy",
     hold_to_share: "Hold to share",
-    let_go_to_copy: "Let go to copy",
-    let_go_to_share: "Let go to share",
     delete_after_use: "Delete it after use",
     shared: "Shared",
     not_done: "That didn't work",
@@ -642,6 +645,9 @@ window.TEXT = {
     ask: "Use Wi-Fi?",
     ask_what: "It brings new versions and amounts. Jonemo works without it too.",
     ask_yes: "Yes",
+    ask_no: "No",
+    connected: "Connected",
+    ask_itself: "Install new versions automatically?",
     only_new_versions_what: "Only for new versions and what is on your addresses.",
     forget: "Forget",
     change: "Change",
@@ -672,11 +678,12 @@ window.TEXT = {
     own_network: "Own network",
     radio: "Radio",
     looking_wi_fi: "Looking for Wi-Fi",
-    look_again: "Look again",
     another_one: "Another network",
     on_my_phone: "Set it on my phone",
     its_name: "Its name",
-    password: "Its password"
+    enter_password: "Enter the password",
+    connect_to: "Connect to Wi-Fi",
+    connect: "Connect"
   },
   update: {
     updated_to: "Updated to {version}",

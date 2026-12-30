@@ -2,6 +2,29 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.553 (2026-12-30)
+
+Connect to Wi-Fi, the keyboard and the PIN page are drawn anew, new versions can install by themselves with one tap, and every hold says how it goes.
+
+- **Connect to Wi-Fi**: the networks turn on a wheel, the one in the middle larger on a soft band, with looking again as a round sign at the bottom. The one picked goes straight to its password.
+- **The keyboard is only letters now**, bigger and further apart, with nothing drawn round them; the space bar is only its word between two arrows, and 123 stands left of z. The page is the two base blues only, with shift and delete mirrored at the two ends of the space bar. Connect stays faded until there are enough letters. The touched letter stands over the finger on a tile and is gone 0.2 seconds after it lifts. In a password the last letter can be read for 1.5 seconds, then it is a dot, and an eye shows them all. An X in a circle beside any text clears it. A full field says how many fit. While a mnemonic phrase is typed, one or two words that fit stand beside each other; with more, their number leads to all of them.
+- **The PIN page** says how many digits are there and how many it takes, 4 of at least 6, with its dots on one line. OK is green and the one that takes a digit back red; a new PIN has 32 digits at most.
+- **Connected**: once Wi-Fi is there for the first time, one question: Install new versions automatically? Yes switches both on, looking for them and installing them, and looks at once.
+- **Auto update on the page of a new version** switches the same setting, where that is the only reason it asks. Not now and calling it off never change it.
+- **The first steps** stand in place of the page of the two swipes, and none goes on by itself: circles are actions, a swipe up from the bottom goes back, a pull from the top opens the light and settings. The last one goes on once the lights were pulled down and put away.
+- **A finger that slides off a circle** and lifts beside it no longer counts as a tap on it.
+- **One round button** for all of these pages, with the shading of every other and no ring (low_circle in main/ui.c). The bulb and its words have a ground of their own over a page.
+- **The web app's passphrase** is dots until its eye is tapped.
+
+A finger that holds a button covers what stands on it, so every hold says in the upper half how it goes, and it starts when the finger lifts.
+
+- **Keep holding**, with the seconds that are left in big digits, takes the place of the page's text while a button is held: Reset, a wallet's Delete and Skip for now on the puck, Reset and Copy or Share of a private key in the web app. Once it was held long enough it clicks and says **Let go now**.
+- **What the hold is for starts with the lift**, not under the finger, so that lifting it can't press what comes next, like Press to cancel reset. A finger that slides off the button calls the hold off, at the end of it too.
+- **Hold to sign** says it in its bar at the top, with the payment still in sight, and signs when the finger lifts.
+- **Holding delete on a PIN** goes on taking digits back, with the keyboard's timing.
+- **The line at the bottom edge** stays and lights up while the swipe up is explained by the guide or the first steps. It had faded there after three seconds, beside its own arrow.
+- One part does all of this on the puck (hold_t in main/ui.c) and one in the web app (js/circle-hold.js), with one set of numbers (shared/styles.js erase.says).
+
 ## v1.1.552 (2026-12-30)
 
 With a PIN on, a new wallet no longer needs a copy first, one PIN page could not be left, and the wheel of Spin a seed gets fast.
