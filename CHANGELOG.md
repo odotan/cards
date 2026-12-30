@@ -2,6 +2,20 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.552 (2026-12-30)
+
+With a PIN on, a new wallet no longer needs a copy first, one PIN page could not be left, and the wheel of Spin a seed gets fast.
+
+- **Skip for now** stands beside My paper, SD card and Show my words. A page says what it costs, and a hold of five seconds goes on, to the PIN and then straight to the addresses. The wallet is marked: Security and Wallets say that it has no copy yet, and Copy it now makes up for it, until there is one.
+- **A wallet that was loaded from the SD card** is not asked where its copy is, since it lies on that card. The page only says to take the card out, and goes on when it is, or with Next.
+- **A PIN page that led to itself**: Reset or Delete, then Forgot?, then a swipe up showed the PIN page for ever. Each of them leads back to where it was opened from now (rs_back in main/ui.c).
+- **The lock says Locked** in place of Your PIN, so it can be told from a page that only asks for the PIN.
+- **Spin a seed**: the wheel took the finger's speed at most, and each further swipe added less than half of its own. It goes exactly with the finger now, and a flick throws it three times as fast, on top of what it had, so hits add up. Hits so short that the touch chip saw them once or twice count by their way. At speed the numbers and spokes give way to a smooth ring, before they flicker or seem to run backwards. A finger that rests stops it, one that only touches doesn't slow it (main/spin_wheel.h, shared/styles.js spin).
+- **Another** beside a new mnemonic phrase gives other words, as many, in one tap; the ones before are wiped. The web app had it.
+- **The pages of the first setup** have the round shade of every other page now; the settings were read only after them. Your Wi-Fi says Next beside the list of networks, since the password still follows.
+- **Reset and Skip for now** share the round button that is held and its ring.
+- **New tests**: the wheel with some 40,000 flicks as a touch chip gives them, and every PIN page left by a swipe up.
+
 ## v1.1.551 (2026-12-30)
 
 Every single tap wakes the puck once its screen has dimmed. Until now some did nothing.

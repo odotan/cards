@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 9ec1e10197da0290267d541190ae157d1df22c274b333423c8c066bd137bb7ea */
+/* SHA-256 of shared/styles.js: 91e3417ea84d19dd07eaae78793e61ab50d15f8338cdeb57002842196f7b03c2 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -739,6 +739,25 @@
 #define STY_SWIPES_ARROW_Y1 -0.6500f
 #define STY_SWIPES_OK_R 0.2000f
 #define STY_SWIPES_FONT (&lv_font_montserrat_20)
+/* Spin a seed: degrees, seconds */
+#define STY_SPIN_HUB 70.0000f
+#define STY_SPIN_LEAST 2.0000f
+#define STY_SPIN_FLICK 3.0000f
+#define STY_SPIN_FLICK_FROM 100.0000f
+#define STY_SPIN_FLICK_FULL 400.0000f
+#define STY_SPIN_WINDOW_S 0.1000f
+#define STY_SPIN_SHORT_S 0.0300f
+#define STY_SPIN_LATE_S 0.1200f
+#define STY_SPIN_AGAINST_S 0.1200f
+#define STY_SPIN_STILL_S 0.1500f
+#define STY_SPIN_HELD 0.0200f
+#define STY_SPIN_DRAG 0.3500f
+#define STY_SPIN_RUB 60.0000f
+#define STY_SPIN_REST 8.0000f
+#define STY_SPIN_MOST 21600.0000f
+#define STY_SPIN_BLUR0 250.0000f
+#define STY_SPIN_BLUR1 1000.0000f
+#define STY_SPIN_RING 0.4500f
 /* Settings > General > Reset: seconds, and parts of the glass from its middle */
 #define STY_ERASE_HOLD_S 5.0000f
 #define STY_ERASE_COUNT_S 20.0000f
@@ -903,6 +922,7 @@
 #define STY_SIM_PUSH 2.2000f
 #define STY_SIGN_AT_WORDS { { -0.4000f, 0.5000f }, { 0.0800f, 0.5000f } }
 #define STY_SIGN_AT_PAIR { { -0.4700f, 0.1300f }, { 0.4700f, 0.1300f } }
+#define STY_SIGN_AT_LIST { -0.6700f, 0.0300f }
 #define STY_SIGN_AT_PLAY { 0.0000f, 0.1400f }
 #define STY_SIGN_AT_LOW { 0.0000f, 0.4500f }
 #define STY_SIGN_AT_PAGE { 0.0000f, 0.4800f }

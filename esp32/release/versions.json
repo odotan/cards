@@ -1,5 +1,13 @@
 [
  {
+   "version": "1.1.552",
+   "board": "big",
+   "file": "jonemo-big-v1.1.552.bin",
+   "sha256": "af055a5d25dd00572fbc2a082260cd11dac312eeeb90c85bc935b44d27d1ab05",
+   "date": "2026-12-30",
+   "what": "Skip for now, a wheel that gets fast, other words with one tap"
+ },
+ {
    "version": "1.1.551",
    "board": "big",
    "file": "jonemo-big-v1.1.551.bin",

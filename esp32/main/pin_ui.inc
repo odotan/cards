@@ -113,7 +113,8 @@ static void job_ask(void *x) { job.a = pin_ask(job.pin, pn.key); memzero(job.pin
 static bool job_start(pin_job what, float seconds, const char *says) {   /* the page's ring fills meanwhile */
     if (pn.busy) return false; ap_wait(); job.from = pd.s; job.ok = false; pn.busy = true; pn.late = false; ui_spare(); if (!pin_work_start(what, NULL)) { pn.busy = false; return false; } pd_works(seconds, says); return true;
 }
-static void ask_typed(void) { snprintf(job.pin, sizeof job.pin, "%s", pd.text); job.does = asks.does; job.sets = false; if (!job_start(job_ask, 2.4f, MENU_PIN_CHECKS)) { memzero(job.pin, sizeof job.pin); pd_again(MENU_PIN_YOURS); } }
+static const char *ask_title(void) { return asks.back ? MENU_PIN_YOURS : MENU_PIN_LOCKED; }   /* the lock leads nowhere, so it says what it is */
+static void ask_typed(void) { snprintf(job.pin, sizeof job.pin, "%s", pd.text); job.does = asks.does; job.sets = false; if (!job_start(job_ask, 2.4f, MENU_PIN_CHECKS)) { memzero(job.pin, sizeof job.pin); pd_again(ask_title()); } }
 static void pin_act(bool (*does)(void), void (*then)(void), lv_event_cb_t back) {
     if (!pn.on || pn.unread) { then(); return; } asks.does = does; asks.then = then; asks.back = back; ask_page(NULL);
 }
@@ -121,10 +122,10 @@ static void asks_again(lv_event_t *e) { ask_page(NULL); }
 static void lock_page(void) { asks.does = lock_opens; asks.then = lock_then; asks.back = NULL; ask_page(NULL); }
 static void lock_go(lv_event_t *e) { lock_page(); }
 static void asks_way(lv_obj_t *s) { pn.page = NULL; if (asks.back) add_back(s, asks.back); else { no_back(s, "lock"); show_here(s, lock_go); sheet_none(s); pn.page = s; } }
-static void pin_forgot(lv_event_t *e) { if (pn.busy) return; rs.what = RS_MEMORY; rs.pin = true; rs_ask(); }   /* the very same page as General > Reset with Erase device memory on, but without the PIN */
+static void pin_forgot(lv_event_t *e) { if (pn.busy) return; rs.had = rs.what; rs.what = RS_MEMORY; rs.pin = true; rs_ask(); }   /* the very same page as General > Reset with Erase device memory on, but without the PIN */
 static void ask_page(const char *title) {
     if (pin_wait_s()) { wait_page(); return; } pin_kind kind = PIN_SIX; pin_is_on(&kind);   /* the OK stops being gray at the same digit whatever the PIN is, that of the shortest there may be, so it says nothing about its length */
-    lv_obj_t *s = pd_make(title ? title : MENU_PIN_YOURS, kind, PIN_LEAST_OLD, kind == PIN_SIX ? 6 : 0, ask_typed, MENU_PIN_FORGOT, pin_forgot); asks_way(s); show(s);
+    lv_obj_t *s = pd_make(title ? title : ask_title(), kind, PIN_LEAST_OLD, kind == PIN_SIX ? 6 : 0, ask_typed, MENU_PIN_FORGOT, pin_forgot); asks_way(s); show(s);
 }
 /* A wrong one: how long until the next try, and how many are left */
 static void wait_says(char *b, size_t n, uint32_t s) {
@@ -163,13 +164,13 @@ static void pin_came(void) {                                /* the work beside t
 
 /* ---- the copy, before a PIN goes on or another wallet behind it ----
    The tenth wrong PIN erases every wallet, so each has to be on paper or on a card first. On paper: some of its words are asked for, by their number, others each time */
-static EXT_RAM_BSS_ATTR struct { char words[300], pass[260], sub[160], title[40], one[STY_PIN_WORDS][24]; int k, asked, at[STY_PIN_ASKS], right; bool all, text; void (*then)(void); lv_event_cb_t back; } cp;   /* k: the wallet, all: each kept one in turn; text: the paper has a text of one's own, not the words; at: the words that are asked for; one: those to choose from, right being the right one */
+static EXT_RAM_BSS_ATTR struct { char words[300], pass[260], sub[160], title[40], one[STY_PIN_WORDS][24]; int k, asked, at[STY_PIN_ASKS], right; bool all, text, late; void (*then)(void); lv_event_cb_t back; } cp;   /* k: the wallet, all: each kept one in turn; late: one that was kept without a copy gets it now; text: the paper has a text of one's own, not the words; at: the words that are asked for; one: those to choose from, right being the right one */
 static void copy_page(void), copy_next(void);
 static void copy_end(void) { memzero(&cp, sizeof cp); words_back = words_on = NULL; words_pass = NULL; memzero(new_words, sizeof new_words); }
 static void copy_back(lv_event_t *e) { memzero(new_words, sizeof new_words); words_back = NULL; copy_page(); }
 static void copy_again(lv_event_t *e) { copy_back(e); }     /* from a page about a wrong word: a way of its own, or it would count as the page it came from */
 static void copy_leave(lv_event_t *e) { const lv_event_cb_t to = cp.back; copy_end(); to(NULL); }
-static void copy_good(void) { if (cp.all) { cp.k++; copy_next(); return; } void (*const then)(void) = cp.then; copy_end(); then(); }
+static void copy_good(void) { if (cp.all) { copy_lacks_set(cp.k, false); cp.k++; copy_next(); return; } void (*const then)(void) = cp.then; copy_end(); then(); }
 static int copy_word(int i, char *b, size_t n) {            /* word i of what is on the paper, small and without what stands round it; how many there are. Of a text only the first dozen are counted, as nobody counts further */
     const char *p = cp.text ? made_text : cp.words; int k = 0; size_t o = 0; if (b) b[0] = 0;
     for (;; k++) { p += strspn(p, " \n\t\r"); if (!*p || (cp.text && k == 12)) return k; const size_t m = strcspn(p, " \n\t\r"); if (b && k == i) { for (size_t j = 0; j < m && o + 1 < n; j++) if (isalnum((unsigned char)p[j]) || (p[j] & 0x80) || (o && p[j] == '\'')) b[o++] = (char)tolower((unsigned char)p[j]); b[o] = 0; } p += m; }
@@ -192,13 +193,26 @@ static bool copy_on_card(void) { static EXT_RAM_BSS_ATTR char w[300], p[260]; co
 static void card_put(void);
 static void card_other(void) { card_in_page(MENU_COPY_CARD_NONE_SAYS, card_put, copy_back); }
 static void copy_card(lv_event_t *e) {
-    if (!sd_check()) { card_other(); return; } bool ok = copy_on_card(); if (!ok && seed_file_exists()) { card_page(false, MOOD_CARE, MENU_COPY_CARD_OTHER, MENU_COPY_CARD_OTHER_SAYS, MENU_COPY_CARD_WAIT_OTHER, card_other, copy_back); return; }
+    if (!sd_check()) { card_other(); return; } bool ok = copy_on_card(); if (!ok && seed_file_exists()) { card_page(false, MOOD_CARE, MENU_COPY_CARD_OTHER, MENU_COPY_CARD_OTHER_SAYS, MENU_COPY_CARD_WAIT_OTHER, card_other, copy_back, NULL); return; }
     if (!ok) ok = seed_file_write(cp.words, cp.pass) && sd_check() && copy_on_card(); if (!ok) { note_ok(MOOD_CARE, MENU_COPY_CARD_FAILED, MENU_COPY_CARD_FAILED_SAYS, copy_back); return; }
-    card_page(false, MOOD_GOOD, MENU_COPY_CARD_OUT, MENU_COPY_CARD_OUT_SAYS, MENU_COPY_CARD_WAIT_OUT, copy_good, copy_back);
+    card_page(false, MOOD_GOOD, MENU_COPY_CARD_OUT, MENU_COPY_CARD_OUT_SAYS, MENU_COPY_CARD_WAIT_OUT, copy_good, copy_back, NULL);
 }
 static void card_put(void) { copy_card(NULL); }
+/* Skip for now: without a copy, only by a hold, on a page that says what it costs */
+static struct { lv_obj_t *s, *ring; lv_timer_t *t; float part; bool held; uint32_t last; } sk;
+static void skip_gone(lv_event_t *e) { if (lv_event_get_target(e) != sk.s) return; lv_timer_delete(sk.t); memset(&sk, 0, sizeof sk); }
+static void skip_press(lv_event_t *e) { sk.held = lv_event_get_code(e) == LV_EVENT_PRESSED; }
+static void skip_tick(lv_timer_t *t) {
+    const float dt = LV_MIN(.05f, lv_tick_elaps(sk.last) / 1000.0f); sk.last = lv_tick_get(); if (fm.on || pull.on || lv_screen_active() != sk.s) { sk.held = false; return; } if (sk.held) lv_display_trigger_activity(NULL);
+    if (!hold_fills(&sk.part, sk.held, dt, sk.ring)) return; lv_timer_pause(t); click_play(); if (cp.all) { copy_lacks_set(cp.k, true); cp.k++; copy_next(); return; } void (*const then)(void) = cp.then; copy_end(); copy_skipped = true; then();
+}
+static void copy_skip(lv_event_t *e) {
+    char says[140]; snprintf(says, sizeof says, MENU_COPY_SKIP_SAYS, wal_name(cp.all ? cp.k : LV_MAX(0, wal_place()))); lv_obj_t *s = new_screen(), *c = body_with(s, HOLD_BODY, MOOD_CARE); keep_awake = true; lv_obj_set_style_pad_row(c, 5, 0);
+    text(c, MENU_COPY_SKIP, &lv_font_montserrat_20, 270); text(c, says, &lv_font_montserrat_18, 250); lv_obj_t *const ring = hold_button(s, skip_press); if (sk.t) lv_timer_delete(sk.t); sk.s = s; sk.ring = ring; sk.part = 0; sk.held = false; sk.last = lv_tick_get(); sk.t = lv_timer_create(skip_tick, 16, NULL);
+    lv_obj_add_event_cb(s, skip_gone, LV_EVENT_DELETE, NULL); add_back(s, copy_back); show(s);
+}
 static void copy_page(void) {
-    static const menu_do does[] = { { "copy_paper", copy_paper, 0 }, { "copy_card", copy_card, 0 }, { "copy_show", copy_show, 0 } }; static EXT_RAM_BSS_ATTR menu_item it[4]; int n = menu_from("pin_copy", does, MENU_N(does), it, 3); it[n++] = menu_back(copy_leave);
+    const menu_do does[] = { { "copy_paper", copy_paper, 0 }, { "copy_card", copy_card, 0 }, { "copy_show", copy_show, 0 }, { "copy_skip", cp.late ? NULL : copy_skip, 0 } }; static EXT_RAM_BSS_ATTR menu_item it[5]; int n = menu_from("pin_copy", does, MENU_N(does), it, 4); it[n++] = menu_back(copy_leave);
     int o = snprintf(cp.sub, sizeof cp.sub, cp.all && wal_several() ? MENU_COPY_SUB_OF : MENU_COPY_SUB, wal_name(cp.k)); if (cp.pass[0] && o < (int)sizeof cp.sub) snprintf(cp.sub + o, sizeof cp.sub - (size_t)o, " %s", MENU_COPY_WITH_PASS);
     lv_obj_t *s = new_screen(); marble_menu(s, menu_title("pin_copy"), it, n, cp.sub); show(s);
 }
@@ -208,9 +222,15 @@ static void copy_next(void) {                               /* the next of the k
 }
 static void copy_all(void (*then)(void), lv_event_cb_t back) { copy_end(); cp.all = true; cp.then = then; cp.back = back; copy_next(); }
 static void copy_ask(void (*then)(void), lv_event_cb_t back) {   /* the wallet that waits in pending_text */
-    copy_end(); cp.then = then; cp.back = back; if (!pending_text) { back(NULL); return; } const char *const nl = strchr(pending_text, '\n'); snprintf(cp.words, sizeof cp.words, "%.*s", nl ? (int)(nl - pending_text) : (int)strlen(pending_text), pending_text); snprintf(cp.pass, sizeof cp.pass, "%s", nl ? nl + 1 : "");
+    copy_end(); copy_skipped = false; cp.then = then; cp.back = back; if (!pending_text) { back(NULL); return; } const char *const nl = strchr(pending_text, '\n'); snprintf(cp.words, sizeof cp.words, "%.*s", nl ? (int)(nl - pending_text) : (int)strlen(pending_text), pending_text); snprintf(cp.pass, sizeof cp.pass, "%s", nl ? nl + 1 : "");
     int words = 0; cp.text = made_text[0]; if (cp.text) for (int i = copy_word(-1, NULL, 0); i-- > 0;) { char b[24]; copy_word(i, b, sizeof b); words += b[0] != 0; } if (words < STY_PIN_ASKS) cp.text = false; copy_page();
 }
+
+/* the copy of a kept wallet that has none yet, from Wallets */
+static bool late_reads(void) { return kept_read(cp.k, cp.words, sizeof cp.words, cp.pass, sizeof cp.pass); }
+static void late_done(void) { char b[80]; snprintf(b, sizeof b, MENU_COPY_RIGHT_SAYS, wal_name(late_k)); copy_lacks_set(late_k, false); note_ok(MOOD_GOOD, MENU_COPY_RIGHT, b, screen_wallets); }
+static void late_starts(void) { if (!pn.on && !late_reads()) { copy_end(); note_ok(MOOD_CARE, W_SEED_NOT_OPENED, W_SEED_WALLET_COULD_NOT_READ_ONE, screen_wallets); return; } copy_page(); }
+static void copy_late(lv_event_t *e) { late_k = copy_lacking(); if (late_k < 0) return; copy_end(); cp.late = true; cp.k = late_k; cp.then = late_done; cp.back = screen_wallets; pin_act(late_reads, late_starts, screen_wallets); }
 
 /* ---- setting one, another one, and none ---- */
 static struct { bool change, first; pin_kind kind; char pin[PIN_MOST + 1]; } np;   /* change: the old one was typed just now, and its key is held; first: from the question of the very first start */

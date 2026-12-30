@@ -580,6 +580,7 @@ window.SHARED_MENU = {
    "title": "Wallets",
    "about": "Only with two or more; before the circle here comes one for each wallet (js/circle-many.js; the device has six at most)",
    "items": [
+    {"id": "copy_now", "label": "Copy it now", "look": ["Citrus", false], "r": 58, "on": ["puck"], "about": "Only while one of them has no copy: Skip for now of pin_copy"},
     {"id": "delete_wallet", "label": "Delete the open one", "look": ["Burgundy", true], "r": 48, "on": ["puck"], "about": "The same page as Reset, for this one seed"},
     {
      "id": "add_wallet",
@@ -799,7 +800,7 @@ window.SHARED_MENU = {
     "why": "It keeps out whoever picks the puck up. Someone with a computer can still get in.", "set": "Set a PIN",
     "none_kept": "Forget on restart is on, so no seed is kept here and there is nothing to lock.",
     "first": "Would you like to set up a PIN code?", "first_no": "Not now",
-    "yours": "Your PIN", "new": "New PIN", "again": "Once more", "differ": "Not the same. New PIN", "forgot": "Forgot?", "ok": "OK", "least": "At least {n} digits", "more": "More digits, more secure", "hardens": "Hardening your PIN", "checks": "Checking your PIN",
+    "yours": "Your PIN", "locked": "Locked", "new": "New PIN", "again": "Once more", "differ": "Not the same. New PIN", "forgot": "Forgot?", "ok": "OK", "least": "At least {n} digits", "more": "More digits, more secure", "hardens": "Hardening your PIN", "checks": "Checking your PIN",
     "easy": "Easy to guess", "easy_says": "This is one of the first that anyone tries.", "easy_no": "Pick another", "easy_yes": "Use it",
     "done": "Your PIN is on", "done_says": "If you forget it, the puck can only be reset, and only your written words bring the wallet back.", "changed": "New PIN set", "changed_says": "If you forget it, the puck can only be reset, and only your written words bring the wallet back.",
     "failed": "Not changed", "failed_says": "Jonemo could not write it down. Everything is as it was. Try again.",
@@ -814,15 +815,17 @@ window.SHARED_MENU = {
   },
   "pin_copy": {
    "title": "Your copy",
-   "about": "Before a PIN goes on, and before another wallet goes behind it: the tenth wrong PIN erases all of them, so each has to be on paper or on an SD card first",
+   "about": "Before a PIN goes on, and before another wallet goes behind it: the tenth wrong PIN erases all of them, so each should be on paper or on an SD card first. Skip for now goes on without one, by the hold of shared/styles.js erase; that wallet is named under Wallets, with Copy it now, until there is one. A wallet that came from the card in the puck is not asked about",
    "items": [
     {"id": "copy_paper", "label": "My paper", "look": ["Glacier", false], "r": 70, "on": ["puck"]},
     {"id": "copy_card", "label": "SD card", "look": ["Sage", false], "r": 58, "on": ["puck"]},
-    {"id": "copy_show", "label": "Show my words", "look": ["Burgundy", true], "r": 58, "on": ["puck"]}
+    {"id": "copy_show", "label": "Show my words", "look": ["Burgundy", true], "r": 58, "on": ["puck"]},
+    {"id": "copy_skip", "label": "Skip for now", "look": ["Indigo", true], "r": 58, "on": ["puck"]}
    ],
    "words": {
     "sub": "Ten wrong PINs erase the wallet. Where is your copy?", "sub_of": "Ten wrong PINs erase the wallets. Where is the copy of {name}?", "asks": "Word {n}?", "asks_text": "Word {n} of your text?", "with_pass": "Its passphrase has to be there too.",
-    "wrong": "Not that word", "wrong_says": "Look at your paper once more, or select Show my words and write them down.", "right": "Your copy is good",
+    "wrong": "Not that word", "wrong_says": "Look at your paper once more, or select Show my words and write them down.", "right": "Your copy is good", "right_says": "It brings {name} back if anything happens to the puck.",
+    "skip": "Go on without a copy?", "skip_says": "If the puck gets lost, breaks or is erased, the coins in {name} are gone for good.", "none": "{name} has no copy yet", "none_short": "No copy yet",
     "card_none": "No SD card", "card_none_says": "Put one in, and it goes on by itself.", "card_wait_in": "Waiting for an SD card", "card_wait_other": "Waiting for another card", "card_wait_out": "Waiting for the card to come out", "card_other": "Not this card", "card_other_says": "It holds the copy of another wallet. Use another one.",
     "card_failed": "Not written", "card_failed_says": "The copy on the SD card could not be read back. Try another card.", "card_out": "Now take the card out", "card_out_says": "The words on it can be read by anyone. Keep it as safe as paper."
    }
