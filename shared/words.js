@@ -57,6 +57,13 @@ window.TEXT = {
     gets_ready: "Getting ready to listen",
     not_whole: "The speech files did not arrive whole. Try again.",
     not_there: "The speech files are not there yet. Try again later.",
+    times: "Speech speed",
+    time_look: "Look {whole}.{tenth} s, most {whole}.{tenth} s",
+    time_behind: "Behind {whole}.{tenth} s, most {whole}.{tenth} s",
+    time_parts: "Parts {n}, {n}, {n}\n{n} ms for 80 ms",
+    time_helped: "Core {n}, fast {n}, left {n}",
+    time_near: "Quick {whole}.{tenth} MB, read {n}",
+    time_none: "Speak first, then look here.",
     version_waits: "A new version of Jonemo waits to be installed. Take that first.",
   },
   pages: {

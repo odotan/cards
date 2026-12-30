@@ -1,5 +1,13 @@
 [
  {
+   "version": "1.1.557",
+   "board": "big",
+   "file": "jonemo-big-v1.1.557.bin",
+   "sha256": "82c7d432e234f835f594819343476ee5913af6ba9ae6ae06aa79283f08b7f85b",
+   "date": "2026-12-30",
+   "what": "Spoken words come sooner, Advanced says how long the reading takes, there is always memory for looking at a PIN, and About gives the time of signing in UTC."
+ },
+ {
    "version": "1.1.556",
    "board": "big",
    "file": "jonemo-big-v1.1.556.bin",

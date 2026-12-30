@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: 313d914fcea6254efeb469e5e3200da470aec49bcbe8099c3bd0fc7090c23d26 */
+/* SHA-256 of shared/words.js: 98fc604d9d6b6ab9776b3cb972a72d5f33cb8ec382ee02ee615f0cb7418aca91 */
 #pragma once
 #define W_COMMON_BACK "Back"
 #define W_COMMON_NEXT "Next"
@@ -54,6 +54,13 @@
 #define W_SPEECH_GETS_READY "Getting ready to listen"
 #define W_SPEECH_NOT_WHOLE "The speech files did not arrive whole. Try again."
 #define W_SPEECH_NOT_THERE "The speech files are not there yet. Try again later."
+#define W_SPEECH_TIMES "Speech speed"
+#define W_SPEECH_TIME_LOOK "Look %d.%d s, most %d.%d s"
+#define W_SPEECH_TIME_BEHIND "Behind %d.%d s, most %d.%d s"
+#define W_SPEECH_TIME_PARTS "Parts %d, %d, %d\n%d ms for 80 ms"
+#define W_SPEECH_TIME_HELPED "Core %d, fast %d, left %d"
+#define W_SPEECH_TIME_NEAR "Quick %d.%d MB, read %d"
+#define W_SPEECH_TIME_NONE "Speak first, then look here."
 #define W_SPEECH_VERSION_WAITS "A new version of Jonemo waits to be installed. Take that first."
 #define W_PAGES_NEW_COLORS "New colors"
 #define W_PAGES_ROTATION "Rotation"

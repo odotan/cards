@@ -21,9 +21,16 @@ void ears_gain(ears *e, float gain);                       /* from here on, in t
 /* What was said, from the beginning of this piece to n: asked again with more of the same sound, it works out only what is new and the second before it, which can still change.
    In small letters with spaces between the words. go: asked now and then with how far it is, 0 to 1; false stops it, and then the piece has to begin anew. -1: stopped or too long; else the letters */
 int ears_hear(ears *e, const int16_t *pcm, int n, char *text, size_t cap, bool (*go)(float part, void *arg), void *arg);
+/* The last second of what ears_hear says is a quick guess, without the language model, since it is worked out again anyway. When nothing more comes: the same text with it, right after an ears_hear. -1: there is nothing to do, that text stays */
+int ears_settle(ears *e, char *text, size_t cap);
 /* Makes room when a piece gets too long: answers how many numbers at its start are done with and have to go from pcm, 0 if there are too few yet. text: the words that were in them; from now on ears_hear says only those behind them */
 int ears_slide(ears *e, char *text, size_t cap);
 int ears_did(const ears *e);                                /* how many frames of 80 ms the last ears_hear worked out */
-/* both: calls work(arg, 0) here and work(arg, 1) somewhere else at the same time, and comes back when both have. fast: EARS_FAST bytes for the other one. Without it one does all */
-typedef void (*ears_both)(void (*work)(void *arg, int who), void *arg);
-void ears_shared(ears *e, ears_both both, void *fast);
+/* The weights are read from where they are at each look. If that is the flash: as many as fit into room, on a multiple of 16, are copied there and read from there; answers how many bytes that were */
+size_t ears_near(ears *e, void *room, size_t n);
+void ears_ready(ears *e);                                   /* what has to be worked out once; without it the first ears_hear does */
+/* Somebody on another core can help while ears_hear is at work: ears_help does one small part of it, a millisecond or less, and answers false when there was none. He should not be held up in the middle of one, since ears_hear waits for him.
+   fast: EARS_FAST bytes for him; NULL: nobody helps any more */
+void ears_shared(ears *e, void *fast);
+bool ears_help(ears *e);
+float ears_helped(const ears *e);                           /* how much of the last ears_hear he did, 0 to 1 */

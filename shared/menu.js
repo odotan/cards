@@ -1048,7 +1048,8 @@ window.SHARED_MENU = {
     {"id": "view_size", "label": "Size on screen", "look": ["Glacier", true], "r": 54, "on": ["web"]},
     {"id": "simulator", "label": "Simulator", "look": ["Lavender", false], "r": 58, "on": ["web", "puck"], "about": "Every setting of how the circles move and lie, on one screen"},
     {"id": "load_times", "label": "Last download", "look": ["Citrus", false], "r": 58, "on": ["puck"], "about": "How long the last download, a new version or the speech files, took to fetch, to make room for and to write"},
-    {"id": "speech", "label": "Speech test", "look": ["Silver", true], "r": 62, "on": ["puck"], "about": "The keyboard with its microphone, to try speaking in place of typing (esp32/main/hear.c). Only the puck has it"}
+    {"id": "speech", "label": "Speech test", "look": ["Silver", true], "r": 62, "on": ["puck"], "about": "The keyboard with its microphone, to try speaking in place of typing (esp32/main/hear.c). Only the puck has it"},
+    {"id": "speech_times", "label": "Speech speed", "look": ["Citrus", true], "r": 58, "on": ["puck"], "about": "How long the reading of what was spoken took, the last time"}
    ]
   },
   "extras": {

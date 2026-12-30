@@ -13,4 +13,7 @@ hear_state hear_now(void);
 bool hear_take(char *sure, size_t sure_n, char *unsure, size_t unsure_n);
 void hear_close(void);                                      /* once it is OFF and its last words were taken: wipes and gives back its memory */
 int hear_string(int16_t *out);                              /* the newest sound as a string (string_wave.h); answers how many pieces there were so far */
+/* How long the reading took, the last time: looks at what was said, how long one took on average and at most, how old what is not shown yet gets, how many of a hundred parts went into the sound, the model and the words, and were done by the other core, how much of the model lay in the quicker memory, how fast the flash was read when it was brought there, what the model takes for 80 ms of sound, how many of the two quick memories lay in the chip's own, and how much of that was left */
+typedef struct { int looks, look_ms, most_ms, behind_ms, behind_most_ms, sound, model, words, helped, near_kb, flash_mb_s, frame_ms, fast, inside_kb; } hear_times;
+hear_times hear_measured(void);
 #define HEAR_QUIET_S 60                                     /* after so long without a word it is over by itself */

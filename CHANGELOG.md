@@ -2,6 +2,28 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.557 (2026-12-30)
+
+Spoken words come sooner again, a page says how long the reading takes, there is always memory for looking at a PIN, and About says in UTC when a version was signed.
+
+**Spoken words**, on the puck
+
+- **The model is read once in each look, not up to six times.** Its weights lie in the flash, which is slow. When two cores shared the work, each of the four parts of a step fetched the same weights again. Now a matrix is shared by its rows, so all of it is fetched once for all of the sound (components/ears).
+- **The language model is asked much less often.** What it said about the same words is kept, it is asked only where it can matter, and not at all about the last half second, which is read again anyway. When nothing more comes, that is made up for before the words stay.
+- **What is read most often is copied to the outside memory** first, as much as is free, since that is read several times as fast as the flash.
+- The second core finishes the small part it has begun before the screen gets it back, so the first never waits for the screen.
+- Counted on a computer, for the same twelve texts: 6.2 MB from the flash for each look, 42.9 before. 30 of 534 words wrong, 28 before.
+- **Settings > Extras > Advanced > Speech speed** has the times of the last speech, as measured on the puck.
+
+**PIN**
+
+- "Restart first" could come after somebody had spoken: looking at a PIN needs 2 MB in one piece, and the memory was there, but no longer in one piece. Now that piece is put aside when the power comes on. The speech works in it and gives it back.
+
+**Time**
+
+- **About** gives the time a version was signed in UTC, and says so, however the clock is set.
+- In the first setup, Next without touching the clock took the hour that stood there for one set by hand. Once the Wi-Fi knew the right one, a wrong time zone came of it, and every clock was off by that. Now only what was turned counts.
+
 ## v1.1.556 (2026-12-30)
 
 Spoken words come sooner, the circle under the keys can be pulled up to swipe through a text, a long text can be moved with a finger, Brightness is one page, every button lies at the very bottom, and Jonemo's eyes are on every page.

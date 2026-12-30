@@ -30,6 +30,7 @@
 #include "esp_ota_ops.h"
 #if CONFIG_PUCK_DEV_UPDATE || CONFIG_PUCK_AWAY
 #include "newer.h"
+#include "pinwork.h"
 #endif
 
 /* trezor-crypto asks the platform for random bytes (signing itself is deterministic, RFC 6979). */
@@ -71,6 +72,7 @@ void app_main(void) {
     settings_button_start();                              /* BOOT held 3 s: set up again */
     touch_start();
     payment_memory(signed_load, signed_save);
+    big_room_start();                                     /* before anything else can lie in the middle of it */
     sd_mount();
     if (!board_has(HAS_VERSIONS) || (setting_screen() && setting_mic())) ui_start();
     else ui_setup();                                      /* first start: pick the screen and microphone by sight */

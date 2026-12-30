@@ -2356,7 +2356,7 @@ static void say_tick(lv_timer_t *t) {
 static void say_starts(void) {
     keyboard k = sa.k; k.word = W_SPEECH_DONE; k.hides = false; lv_obj_t *o = NULL; if (newer_online()) newer_stop(); ui_spare(); if (!hear_start(setting_mic() ? setting_mic() : 1, sa.words ? BIP39_WORDLIST_ENGLISH : NULL, BIP39_WORD_COUNT)) sa.note = hear_now() == HEAR_NO_MIC ? W_LISTEN_NO_MICROPHONE : W_COMMON_NOT_ENOUGH_MEMORY;
     else if (!(o = type_page(k, say_back))) { say_drops(); return; } else { keyboard_at(o, sa.at); if (!keyboard_hears(o, sa.words ? tw_title() : W_SPEECH_LISTENING)) { say_drops(); sa.note = W_COMMON_NOT_ENOUGH_MEMORY; } } if (sa.note) { say_page(); return; }
-    sa.o = o; sa.t = lv_timer_create(say_tick, 50, NULL); lv_obj_add_event_cb(o, say_gone, LV_EVENT_DELETE, NULL); lv_obj_t *const s = lv_obj_get_screen(o); keep_awake = true; low_ready(true); live_wave(s, LIGHT, hear_string, STY_TYPING_HEAR_WAVE_W, STY_TYPING_HEAR_WAVE_Y, STY_TYPING_HEAR_WAVE_H); show(s);
+    sa.o = o; sa.t = lv_timer_create(say_tick, 50, NULL); lv_obj_add_event_cb(o, say_gone, LV_EVENT_DELETE, NULL); lv_obj_t *const s = lv_obj_get_screen(o); keep_awake = true; low_ready(true); live_wave(s, LIGHT, hear_string, STY_TYPING_HEAR_WAVE_W, STY_TYPING_HEAR_WAVE_Y, STY_TYPING_HEAR_WAVE_H); lv_timer_set_period(lw.t, 60); show(s);   /* half as often as elsewhere: reading the words needs the time */
 }
 /* The files it needs (speech_get.h): looked at once in every version, and got over the Wi-Fi at home the first time */
 static struct { lv_obj_t *s; bool came; } sg;
@@ -5470,13 +5470,13 @@ static uint64_t flash_unused(uint64_t *all) {               /* the part of the f
     uint32_t size = 0, end = 0; esp_flash_get_size(NULL, &size); esp_partition_iterator_t it = esp_partition_find(ESP_PARTITION_TYPE_ANY, ESP_PARTITION_SUBTYPE_ANY, NULL);
     for (; it; it = esp_partition_next(it)) { const esp_partition_t *p = esp_partition_get(it); end = LV_MAX(end, p->address + p->size); } *all = size; return size > end ? size - end : 0;
 }
-static int about_when(char *b, size_t n) {                  /* when this version was signed; nothing until that is known here */
+static int about_when(char *b, size_t n) {                  /* when this version was signed, in UTC as on GitHub, however the clock here is set; nothing until that is known here */
 #if CONFIG_PUCK_DEV_UPDATE
     const int64_t at = newer_signed();
 #else
     const int64_t at = 0;
 #endif
-    struct tm t; *b = 0; if (!at) return 0; clock_shows(at, &t); return snprintf(b, n, "%s %s %d, %d, %02d:%02d%s", MENU_ABOUT_SIGNED, MENU_MONTHS[t.tm_mon], t.tm_mday, t.tm_year + 1900, t.tm_hour, t.tm_min, clock_utc() ? " UTC" : "");
+    struct tm t; *b = 0; const time_t s = (time_t)at; if (!at) return 0; gmtime_r(&s, &t); return snprintf(b, n, "%s %s %d, %d, %02d:%02d UTC", MENU_ABOUT_SIGNED, MENU_MONTHS[t.tm_mon], t.tm_mday, t.tm_year + 1900, t.tm_hour, t.tm_min);
 }
 #include "about.inc"
 static void hand_put(lv_event_t *e, float x, float y, float turn, int side, float U, uint32_t ink, uint32_t page);
@@ -5719,7 +5719,7 @@ static void ck_turned(void *ctx, int i, bool done) {
 }
 static void ck_tick(lv_timer_t *q) { struct tm t; clock_now(&t); if (ck.utc) lv_obj_update_flag(ck.utc, LV_OBJ_FLAG_HIDDEN, !clock_utc()); for (int k = 0; k < CK_N; k++) if (carousel_turns(ck.wheel[k])) return; for (int k = 0; k < CK_N; k++) if (carousel_at(ck.wheel[k]) != ck_of(k, &t)) carousel_set(ck.wheel[k], ck_of(k, &t)); }   /* it goes on while the page is open */
 static void ck_gone(lv_event_t *e) { if (ck.t) lv_timer_delete(ck.t); memset(&ck, 0, sizeof ck); }
-static void ck_next(lv_event_t *e) { void (*f)(void) = ck.next; struct tm t; clock_now(&t); clock_set(&t); if (f) f(); }   /* going on says that it is right */
+static void ck_next(lv_event_t *e) { void (*f)(void) = ck.next; clock_taken(); if (f) f(); }   /* what was turned is set already; what wasn't stays UTC. To take the hour that stood there for one set by hand made a wrong time zone of it once the Wi-Fi knew the right one */
 static void clock_page(void (*next)(void), lv_event_cb_t back, const char *word, void (*top)(lv_obj_t *s)) {   /* next: the setup or a screen that asked goes on there, with word at the side; back: and it has a way back; top: what stands in the title's place */
     lv_obj_t *s = new_screen(); if (top) top(s); else menu_heading(s, menu_title("clock"), MENU_TITLE_Y); if (ck.t) lv_timer_delete(ck.t); struct tm t; clock_now(&t);
     const int n[CK_N] = { CLOCK_LAST - clock_first() + 1, 12, 31, 24, 60 }; for (int k = 0; k < CK_N; k++) ck.wheel[k] = wheel_at(s, LCD_R + STY_ROWS_FIVE_Y + STY_ROWS_FIVE_STEP * k, MENU_CLOCK_WORDS[k], NULL, &(carousel){ .n = n[k], .loop = k != CK_YEAR, .runs = k == CK_MINUTE, .item = ck_item, .turned = ck_turned, .ctx = (void *)(intptr_t)k, .ink = LIGHT }, ck_of(k, &t));
@@ -5791,6 +5791,11 @@ static void screen_face(lv_event_t *e) {
 static void screen_advanced(lv_event_t *e); static EXT_RAM_BSS_ATTR char try_text[400];
 static void try_leave(lv_event_t *e) { memzero(try_text, sizeof try_text); screen_advanced(NULL); }
 static void try_done(void) { try_leave(NULL); }
+/* How long the reading of what was spoken took, the last time (hear.c) */
+static void screen_speech_times(lv_event_t *e) {
+    const hear_times t = hear_measured(); char b[260]; int n = snprintf(b, sizeof b, W_SPEECH_TIME_LOOK "\n", t.look_ms / 1000, t.look_ms / 100 % 10, t.most_ms / 1000, t.most_ms / 100 % 10); n += snprintf(b + n, sizeof b - n, W_SPEECH_TIME_BEHIND "\n", t.behind_ms / 1000, t.behind_ms / 100 % 10, t.behind_most_ms / 1000, t.behind_most_ms / 100 % 10);
+    n += snprintf(b + n, sizeof b - n, W_SPEECH_TIME_PARTS "\n", t.sound, t.model, t.words, t.frame_ms); snprintf(b + n, sizeof b - n, W_SPEECH_TIME_HELPED "\n" W_SPEECH_TIME_NEAR, t.helped, t.fast, t.inside_kb, t.near_kb / 1024, t.near_kb * 10 / 1024 % 10, t.flash_mb_s); screen_note(MOOD_GOOD, W_SPEECH_TIMES, t.looks ? b : W_SPEECH_TIME_NONE, screen_advanced);
+}
 static void screen_speech(lv_event_t *e) { memzero(try_text, sizeof try_text); show(lv_obj_get_screen(type_page((keyboard){ .title = W_SPEECH_SPEECH, .hint = W_TYPING_TYPE_YOUR_TEXT, .text = try_text, .room = sizeof try_text, .plain = true, .word = W_SPEECH_DONE, .done = try_done }, try_leave))); }
 #endif
 #if CONFIG_PUCK_DEV_UPDATE
@@ -5809,7 +5814,7 @@ static void screen_advanced(lv_event_t *e) {
         { "load_times", screen_load_times, 0 },
 #endif
 #if SPEAKS
-        { "speech", screen_speech, 0 },
+        { "speech", screen_speech, 0 }, { "speech_times", screen_speech_times, 0 },
 #endif
     };
     static EXT_RAM_BSS_ATTR menu_item it[MM_MAX]; int n = menu_from("advanced", does, MENU_N(does), it, MM_MAX - 1);

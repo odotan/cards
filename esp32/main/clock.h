@@ -10,6 +10,7 @@ void clock_now(struct tm *t);                               /* as it shows: UTC,
 void clock_shows(int64_t utc, struct tm *t);                /* any other time, as this clock shows it */
 int64_t clock_built(void);                                  /* when this software was made, UTC */
 bool clock_utc(void);                                       /* nobody has set it: it shows UTC, and the page says so */
+void clock_taken(void);                                    /* somebody saw it and went on */
 void clock_set(const struct tm *t);                         /* by hand */
 int clock_first(void);                                      /* the year this software was made: no clock is earlier */
 #define CLOCK_LAST 2037                                     /* the last whole year that fits where the time is saved */

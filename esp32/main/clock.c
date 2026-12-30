@@ -41,6 +41,7 @@ bool clock_known(void) { return known; }
 int64_t clock_moved(void) { return moved; }
 void clock_keep(bool now) { const int64_t s = secs(); if (s - kept < (now ? 60 : KEEP_S)) return; kept = s; setting_save_int("clock", (int)s); }
 static void set_off(int64_t far) { const int q = 900; off = (int)((far + (far < 0 ? -q : q) / 2) / q * q); if (off > 14 * 3600 || off < -12 * 3600) off = OFF_NONE; setting_save_int("clock_off", off); }   /* zones stand on quarters of an hour */
+void clock_taken(void) { known = true; }
 void clock_set(const struct tm *want) {
     struct tm t = *want; t.tm_sec = 0; t.tm_isdst = -1; const int64_t s = (int64_t)mktime(&t);
     const int64_t was = secs() + shows(); if (sure) set_off(s - secs()); else { by_hand = true; is_now(s - shows()); } moved += secs() + shows() - was; known = true; kept = 0; clock_keep(true);

@@ -9,18 +9,22 @@
 #ifdef ESP_PLATFORM
 #include "esp_heap_caps.h"
 #include "esp_log.h"
+#include "esp_memory_utils.h"
+#include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/idf_additions.h"
 #include "freertos/task.h"
+#include "esp_freertos_hooks.h"
 #include "spi_flash_mmap.h"
 #include "audio_rx.h"
+#include "pinwork.h"
 #include "speech_files.h"
 #include "speech_place.h"
 #endif
 #define GET(v) __atomic_load_n(&(v), __ATOMIC_ACQUIRE)
 #define SET(v, x) __atomic_store_n(&(v), (x), __ATOMIC_RELEASE)
 #define RATE EARS_HZ
-#define RING (16 * RATE)                                    /* what comes in while the piece before is still being read */
+#define RING (10 * RATE)                                    /* what comes in while the piece before is still being read */
 #define PIECE EARS_MOST                                      /* nobody has paused for so long: its first words are done with, and it slides on */
 #define STEP (RATE / 50)                                    /* 20 ms: how loud it is */
 #define STEPS (PIECE / STEP + 1)
@@ -28,14 +32,25 @@
 #define HEARD 12                                            /* with so many quiet ones behind it the last word was read as well as it can be */
 #define FULL (STEPS * 13 / 16)                              /* from here on it makes room */
 #define BEFORE 20                                           /* so many stay before the first word, and behind the last */
-#define AGAIN (RATE / 4)                                    /* so much more has to be there before it is read again */
+#define AGAIN (RATE * 4 / 25)                                   /* so much more has to be there before it is read again */
 #define TEXT 1200
 #define TARGET 3000.0f                                      /* how loud the loudest 20 ms should be for the model */
 
 static struct {
-    int16_t *ring, *pcm; char *sure, *unsure; ears *e; void *room, *fast, *fast2, *finds; word_list only; volatile uint32_t in, out; volatile hear_state now; volatile bool enough, drop, closed; volatile uint32_t news;   /* ring: one task writes in, one reads out */
+    int16_t *ring, *pcm; char *sure, *unsure; ears *e; void *room, *fast, *fast2, *finds, *near, *big; word_list only; volatile uint32_t in, out; volatile hear_state now; volatile bool enough, drop, closed; volatile uint32_t news;   /* ring: one task writes in, one reads out */
     char text[TEXT]; bool begun; int n, many, first, last, read; float loud[STEPS], floor, gain, top; uint32_t quiet; int16_t string[STRING_POINTS]; volatile uint32_t strings; sound_way way;   /* the piece: n numbers, many steps; first, last: the steps where somebody spoke, first -1: nobody yet; read: so many numbers were in it when it was last read, and text: what that was; begun: it was read at all */
 } H;
+/* How long it takes, for whoever wants to know (hear_measured): of the last time that somebody spoke */
+static struct { hear_times t; int64_t look, sound, model, all, helped, behind, frames; uint32_t mark; bool marked; } M;
+#ifdef ESP_PLATFORM
+#define NOW_US() esp_timer_get_time()
+#else
+#include <time.h>
+static int64_t NOW_US(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec * 1000000LL + t.tv_nsec / 1000; }
+#endif
+hear_times hear_measured(void) {
+    hear_times t = M.t; if (!t.looks) return t; t.look_ms = (int)(M.all / 1000 / t.looks); t.behind_ms = (int)(M.behind / t.looks); t.helped = (int)(M.helped / t.looks); const int64_t all = M.all > 0 ? M.all : 1; t.sound = (int)(100 * M.sound / all); t.model = (int)(100 * M.model / all); t.words = 100 - t.sound - t.model; t.frame_ms = (int)(M.model / 1000 / (M.frames ? M.frames : 1)); return t;
+}
 
 /* ---------- between the tasks and the page: a text that grows and one that is replaced ---------- */
 #ifdef ESP_PLATFORM
@@ -73,19 +88,21 @@ static void more(void) {
     }
 }
 static void cut(int steps) {                                /* that much of the piece is done with */
-    const int n = steps * STEP; memmove(H.pcm, H.pcm + n, sizeof *H.pcm * (H.n - n)); H.n -= n; H.many -= steps; memmove(H.loud, H.loud + steps, sizeof *H.loud * H.many); H.read = 0; H.begun = false; memset(H.text, 0, sizeof H.text); H.first = -1; H.top = 0;
+    M.marked = false; const int n = steps * STEP; memmove(H.pcm, H.pcm + n, sizeof *H.pcm * (H.n - n)); H.n -= n; H.many -= steps; memmove(H.loud, H.loud + steps, sizeof *H.loud * H.many); H.read = 0; H.begun = false; memset(H.text, 0, sizeof H.text); H.first = -1; H.top = 0;
     for (int i = 0; i < H.many; i++) if (H.loud[i] > H.floor + 9 && H.loud[i] > 30) { if (H.first < 0) H.first = i; H.last = i; H.top = fmaxf(H.top, powf(10, H.loud[i] / 20)); }
 }
 static bool pause_now(void) { return H.first >= 0 && H.many - H.last > PAUSE; }
-static bool go_on(float part, void *arg) {
+static bool go_on(float part, void *arg) {                  /* first when the sound has been worked out, last when the model has */
+    const int64_t now = NOW_US(); if (part < .1f) { M.sound += now - M.look; M.look = now; } else if (part > .95f) { M.model += now - M.look; M.look = now; }
 #ifdef ESP_PLATFORM
-    if ((int)(part * 100) % 4 == 0) vTaskDelay(1);
+    if (part < .1f) vTaskDelay(1);                           /* everybody below gets a moment once in each look */
 #endif
     more(); return !H.drop;
 }
 static void read_(void) {                                   /* all of the piece that is there; what it says stands in text */
     if (!H.gain || H.top * H.gain > 1.7f * TARGET) { H.gain = fminf(40, TARGET / fmaxf(H.top, 1)); ears_gain(H.e, H.gain); } if (!H.begun) ears_new(H.e, H.gain); H.begun = true;
-    H.read = H.n; if (ears_hear(H.e, H.pcm, H.n, H.text, TEXT, go_on, NULL) < 0) H.text[0] = 0;
+    H.read = H.n; const uint32_t mark = H.out; const int64_t from = M.look = NOW_US(); if (ears_hear(H.e, H.pcm, H.n, H.text, TEXT, go_on, NULL) < 0) { H.text[0] = 0; return; }
+    const int ms = (int)((NOW_US() - from) / 1000), behind = (int)((GET(H.in) - (M.marked ? M.mark : mark)) * 1000 / RATE); M.all += NOW_US() - from; M.helped += (int)(100 * ears_helped(H.e)); M.behind += behind; M.frames += ears_did(H.e); M.t.looks++; if (ms > M.t.most_ms) M.t.most_ms = ms; if (behind > M.t.behind_most_ms) M.t.behind_most_ms = behind; M.mark = mark; M.marked = true;
 }
 static void slide(void) {                                   /* the words at its start stay as they are, and their sound goes */
     static char t[TEXT]; const int n = ears_slide(H.e, t, TEXT), steps = n / STEP; if (!n) return; const size_t k = strlen(t); const bool same = !strncmp(H.text, t, k); if (k) tell(t, true); memset(t, 0, sizeof t);
@@ -99,29 +116,30 @@ static bool round_(void) {
     if (pause_now() || over) {
         const int to = H.many < H.last + BEFORE ? H.many : H.last + BEFORE; if (H.last - H.first < 5 && !H.begun) { cut(to); return true; }
         if (!H.begun || (H.read < (H.last + HEARD) * STEP && H.read < H.n)) read_(); if (H.last + BEFORE > to && !over) return true;   /* somebody went on speaking meanwhile */
-        tell(H.text, true); cut(to); return true;
+        if (H.text[0]) ears_settle(H.e, H.text, TEXT); tell(H.text, true); cut(to); return true;
     }
     if (H.n - H.read < AGAIN && H.many < STEPS - 1) return false; read_(); tell(H.text, false); if (H.many >= FULL) slide(); return true;
 }
 
 /* ---------- its memory and its tasks ---------- */
 static void wipe(void *p, size_t n) { volatile uint8_t *q = p; while (n--) *q++ = 0; }
-static void begin_(void) { H.begun = false; memset(H.text, 0, sizeof H.text); H.in = H.out = 0; H.n = H.many = H.read = 0; H.first = -1; H.floor = 45; H.top = H.gain = 0; H.quiet = 0; H.enough = H.drop = H.closed = false; memset(&H.way, 0, sizeof H.way); memset(H.string, 0, sizeof H.string); }
+static void begin_(void) { memset(&M, 0, sizeof M); H.begun = false; memset(H.text, 0, sizeof H.text); H.in = H.out = 0; H.n = H.many = H.read = 0; H.first = -1; H.floor = 45; H.top = H.gain = 0; H.quiet = 0; H.enough = H.drop = H.closed = false; memset(&H.way, 0, sizeof H.way); memset(H.string, 0, sizeof H.string); }
 #ifdef ESP_PLATFORM
 static spi_flash_mmap_handle_t map; static bool mapped;
-/* The first core helps with the reading while the screen leaves it time. Each step of the work is offered; one that it has not begun by the time the other is through with everything is taken back */
-static struct { void (*w)(void *, int); void *a; TaskHandle_t task; volatile int is; volatile bool ends, gone; } two; enum { TWO_NONE, TWO_OFFERED, TWO_TAKEN, TWO_DONE };
-static bool two_from(int a, int b) { return __atomic_compare_exchange_n(&two.is, &a, b, false, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE); }
-static void helps(void *x) { while (ulTaskNotifyTake(pdTRUE, portMAX_DELAY), !two.ends) if (two_from(TWO_OFFERED, TWO_TAKEN)) { two.w(two.a, 1); SET(two.is, TWO_DONE); } two.gone = true; vTaskDeleteWithCaps(NULL); }
-static void by_two(void (*w)(void *, int), void *a) { two.w = w; two.a = a; SET(two.is, TWO_OFFERED); xTaskNotifyGive(two.task); w(a, 0); if (two_from(TWO_OFFERED, TWO_NONE)) return; while (GET(two.is) != TWO_DONE) taskYIELD(); two.is = TWO_NONE; }
-#define INSIDE_LEFT 60000                                   /* the screen and Wi-Fi need the inside memory more: without it this is only slower */
+/* The first core helps with the reading while the screen leaves it time: at the lowest priority, but above the screen for the millisecond that a part of the work takes, since the reading waits for that part */
+static struct { TaskHandle_t task; volatile bool looks, ends, gone; } two; enum { TWO_WORKS = 2 };
+static bool two_rests(void) { return !two.looks; }           /* or else the first core would sleep until the next tick whenever it is the turn of its idle task */
+static void helps(void *x) { while (ulTaskNotifyTake(pdTRUE, portMAX_DELAY), !two.ends) while (two.looks) { vTaskPrioritySet(NULL, TWO_WORKS); ears_help(H.e); vTaskPrioritySet(NULL, tskIDLE_PRIORITY); } two.gone = true; vTaskDeleteWithCaps(NULL); }
+static void two_looks(bool on) { if (!two.task) return; two.looks = on; if (on) xTaskNotifyGive(two.task); }
+#define NEAR_LEFT (700 * 1024)                              /* the pages need so much of the outside memory; the rest of it is for the model, which is read several times as fast from there as from the flash */
+#define INSIDE_LEFT 32000                                   /* for the screen; the Wi-Fi is off while somebody speaks */
 static void *outside(size_t n) { return heap_caps_aligned_alloc(16, n, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT); }
 static void give_back(void) {
     wipe(H.text, sizeof H.text); if (H.ring) wipe(H.ring, 2 * RING); if (H.pcm) wipe(H.pcm, 2 * PIECE + 2 * STEP); if (H.room) wipe(H.room, ears_room()); if (H.sure) wipe(H.sure, 2 * TEXT); if (H.fast) wipe(H.fast, EARS_FAST); if (H.fast2) wipe(H.fast2, EARS_FAST); if (H.finds) wipe(H.finds, words_room());
-    LOCK(); char *const s = H.sure; H.sure = H.unsure = NULL; UNLOCK(); heap_caps_free(s); heap_caps_free(H.ring); heap_caps_free(H.pcm); heap_caps_free(H.room); heap_caps_free(H.fast); heap_caps_free(H.fast2); H.fast2 = NULL; heap_caps_free(H.finds); H.finds = NULL; H.ring = H.pcm = NULL; H.room = H.fast = NULL; H.e = NULL; if (mapped) spi_flash_munmap(map); mapped = false;
+    LOCK(); char *const s = H.sure; H.sure = H.unsure = NULL; UNLOCK(); heap_caps_free(s); heap_caps_free(H.ring); heap_caps_free(H.pcm); if (!big_room_give(H.room)) heap_caps_free(H.room); H.big = NULL; heap_caps_free(H.fast); heap_caps_free(H.fast2); H.fast2 = NULL; heap_caps_free(H.finds); H.finds = NULL; heap_caps_free(H.near); H.near = NULL; H.ring = H.pcm = NULL; H.room = H.fast = NULL; H.e = NULL; if (mapped) spi_flash_munmap(map); mapped = false;
 }
 static hear_state open_(void) {
-    H.ring = outside(2 * RING); H.pcm = outside(2 * PIECE + 2 * STEP); H.sure = heap_caps_calloc(2, TEXT, MALLOC_CAP_SPIRAM); H.room = outside(ears_room()); const size_t in = MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT;
+    H.ring = outside(2 * RING); H.pcm = outside(2 * PIECE + 2 * STEP); H.sure = heap_caps_calloc(2, TEXT, MALLOC_CAP_SPIRAM); H.big = ears_room() <= BIG_ROOM ? big_room_take(0) : NULL; H.room = H.big ? H.big : outside(ears_room()); const size_t in = MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT;
     H.fast = heap_caps_get_free_size(in) > EARS_FAST + INSIDE_LEFT ? heap_caps_aligned_alloc(16, EARS_FAST, in) : NULL; if (!H.fast) H.fast = outside(EARS_FAST); if (portNUM_PROCESSORS > 1 && heap_caps_get_free_size(in) > EARS_FAST + INSIDE_LEFT) H.fast2 = heap_caps_aligned_alloc(16, EARS_FAST, in); if (!H.ring || !H.pcm || !H.sure || !H.room || !H.fast || (H.only.n && !(H.finds = outside(words_room())))) return HEAR_NO_MEMORY; H.unsure = H.sure + TEXT;
     enum { N = SPEECH_ALL / SPEECH_PAGE }; int *page = malloc(N * sizeof *page); const void *p = NULL; if (!page) return HEAR_NO_MEMORY; for (int i = 0; i < N; i++) page[i] = (int)(speech_at((uint32_t)i * SPEECH_PAGE) / SPEECH_PAGE); mapped = spi_flash_mmap_pages(page, N, SPI_FLASH_MMAP_DATA, &p, &map) == ESP_OK; free(page); if (!mapped) return HEAR_NO_MEMORY;
     const uint8_t *m = p; H.e = ears_open(m + SPEECH_MODEL_AT, SPEECH_MODEL_SIZE, m + SPEECH_LM_AT, SPEECH_LM_SIZE, H.room, H.fast); if (H.e) ears_only(H.e, H.only.n ? &H.only : NULL, H.finds); return H.e ? HEAR_LISTENS : HEAR_NO_FILES;
@@ -131,9 +149,11 @@ static void ear(void *x) {
     mic_monitor_close(); if (raw) wipe(raw, 512 * 4); heap_caps_free(raw); H.closed = true; vTaskDeleteWithCaps(NULL);
 }
 static void work(void *x) {
-    memset(&two, 0, sizeof two); if (H.fast2 && xTaskCreatePinnedToCoreWithCaps(helps, "hear2", 6144, NULL, tskIDLE_PRIORITY, &two.task, 0, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT) == pdPASS) ears_shared(H.e, by_two, H.fast2); else two.task = NULL;
-    while (!H.drop) { if (round_()) continue; if (H.enough && H.closed && GET(H.in) - H.out < STEP && H.first < 0) break; if (H.quiet > HEAR_QUIET_S * RATE / STEP && !H.enough) hear_enough(); vTaskDelay(pdMS_TO_TICKS(20)); }
-    if (two.task) { two.ends = true; xTaskNotifyGive(two.task); while (!two.gone) vTaskDelay(1); } while (!H.closed) vTaskDelay(pdMS_TO_TICKS(10)); const hear_state s = H.now; H.now = s == HEAR_NO_MIC ? s : HEAR_OFF; vTaskDeleteWithCaps(NULL);
+    memset(&two, 0, sizeof two); if (H.fast2 && xTaskCreatePinnedToCoreWithCaps(helps, "hear2", 6144, NULL, tskIDLE_PRIORITY, &two.task, 0, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT) == pdPASS) { ears_shared(H.e, H.fast2); esp_register_freertos_idle_hook_for_cpu(two_rests, 0); } else two.task = NULL;
+    const size_t free_ = heap_caps_get_free_size(MALLOC_CAP_SPIRAM), one = heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM); size_t n = free_ > NEAR_LEFT ? free_ - NEAR_LEFT : 0; if (n + 64 > one) n = one > 64 ? one - 64 : 0; n &= ~(size_t)15; if (n > 65536 && (H.near = outside(n))) { const int64_t from = NOW_US(); const size_t got = ears_near(H.e, H.near, n); M.t.near_kb = (int)(got / 1024); M.t.flash_mb_s = (int)(got / (NOW_US() - from + 1)); }
+    M.t.fast = esp_ptr_internal(H.fast) + (H.fast2 != NULL); M.t.inside_kb = (int)(heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT) / 1024); two_looks(true); ears_ready(H.e); two_looks(false);
+    while (!H.drop) { two_looks(true); const bool did = round_(); two_looks(false); if (did) continue; if (H.enough && H.closed && GET(H.in) - H.out < STEP && H.first < 0) break; if (H.quiet > HEAR_QUIET_S * RATE / STEP && !H.enough) hear_enough(); vTaskDelay(pdMS_TO_TICKS(10)); }
+    if (two.task) { esp_deregister_freertos_idle_hook_for_cpu(two_rests, 0); two.ends = true; xTaskNotifyGive(two.task); while (!two.gone) vTaskDelay(1); ears_shared(H.e, NULL); } while (!H.closed) vTaskDelay(pdMS_TO_TICKS(10)); const hear_state s = H.now; H.now = s == HEAR_NO_MIC ? s : HEAR_OFF; vTaskDeleteWithCaps(NULL);
 }
 static bool task_go(TaskFunction_t f, const char *name, int stack, int prio) { return xTaskCreatePinnedToCoreWithCaps(f, name, stack, NULL, prio, NULL, portNUM_PROCESSORS - 1, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT) == pdPASS; }
 bool hear_start(int mic, const char *const *only, int only_n) {
