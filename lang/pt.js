@@ -1,7 +1,5 @@
 LANG.words({
 "New colors": "Novas cores",
-"Dim screen": "Escurecer tela",
-"Screen off": "Desligar tela",
 "Press to cancel reset": "Toque para cancelar",
 "Swipe up to unlock": "Deslize para cima para desbloquear",
 "Swipe up again to unlock": "Deslize para cima de novo para desbloquear",
@@ -466,9 +464,7 @@ LANG.words({
 "Cap": "Boné",
 "Ear buds": "Fones de ouvido",
 "Headphones": "Headphone",
-"Screensaver": "Protetor de tela",
-"Start screensaver": "Iniciar protetor de tela",
-"Show QR": "Mostrar QR",
+"Timing": "Tempos",
 "Why it is safe": "Por que é seguro",
 "Phrase or seed?": "Frase ou seed?",
 "Verify it": "Verifique",

@@ -1,5 +1,5 @@
 /* guide_data.h - made by docs/guide/build/guide_data.mjs from the app's shared/guide.js. Do not edit by hand. */
-/* SHA-256 of shared/guide.js: 0daf3746ab7ada0a9dfda5397b1563430556b80ffc28a82c52c5dbfff6e0b4be */
+/* SHA-256 of shared/guide.js: ddc1f3bc51fec2ae8a6d6cd230603ab959e3b779ea7c4c061926bf6e7773d057 */
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>
@@ -12,7 +12,7 @@ enum { GD_HOME, GD_GO_ON, GD_CREATE, GD_ON_PUCK, GD_ON_PHONE, GD_HAVE, GD_ANY, G
 enum { GD_C_CREATE, GD_C_HAVE, GD_C_SIGN, GD_C_ADDRESSES, GD_C_WATCH_KEY, GD_C_WIPE, GD_C_ON_PUCK, GD_C_ON_PHONE, GD_C_ANY, GD_C_SPIN, GD_C_MNEM, GD_C_SOUND, GD_C_TYPE, GD_C_TYPE_TEXT, GD_C_TYPE_WORDS, GD_C_SETTINGS, GD_CIRCLES };
 static const char *const GD_CIRCLE_ID[GD_CIRCLES] = { "create", "have", "sign", "addresses", "watch_key", "wipe", "on_puck", "on_phone", "any", "spin", "mnem", "sound", "type", "type_text", "type_words", "settings" };   /* their ids in shared/menu.js */
 /* the screens where he speaks: the function in ui.c that makes each, its line, and whose circles he goes on to name */
-enum { GD_S_SCREEN_HOME, GD_S_SCREEN_HOME_A_SEED_IS_KEPT, GD_S_SCREEN_CREATE, GD_S_SCREEN_CREATE_PUCK, GD_S_SCREEN_CREATE_PHONE, GD_S_SCREEN_HAVE, GD_S_SCREEN_ANY_TEXT, GD_S_SCREEN_FREE_TEXT, GD_S_SCREEN_STORY, GD_S_SCREEN_NEW, GD_S_SCREEN_SPIN, GD_S_SCREEN_WORDS, GD_S_SCREEN_WORDS_ITS_NUMBER, GD_S_SCREEN_TYPE_COUNT, GD_S_SCREEN_TYPE, GD_S_SCREEN_LISTEN_A_SEED, GD_S_FLOW_READY, GD_S_SCREEN_LISTEN_A_PAYMENT, GD_S_SCREEN_CHECK, GD_S_SCREEN_QR_SIGNED, GD_S_SENT_, GD_S_WATCH_KEY, GD_S_SCREEN_ADDRESSES, GD_S_SCREEN_ADDRESS, GD_S_SCREEN_SET_SAVER, GD_S_SCREEN_SOUND_TEST, GD_S_SCREEN_MIC_SETUP, GD_SCREENS };
+enum { GD_S_SCREEN_HOME, GD_S_SCREEN_HOME_A_SEED_IS_KEPT, GD_S_SCREEN_CREATE, GD_S_SCREEN_CREATE_PUCK, GD_S_SCREEN_CREATE_PHONE, GD_S_SCREEN_HAVE, GD_S_SCREEN_ANY_TEXT, GD_S_SCREEN_FREE_TEXT, GD_S_SCREEN_STORY, GD_S_SCREEN_NEW, GD_S_SCREEN_SPIN, GD_S_SCREEN_WORDS, GD_S_SCREEN_WORDS_ITS_NUMBER, GD_S_SCREEN_TYPE_COUNT, GD_S_SCREEN_TYPE, GD_S_SCREEN_LISTEN_A_SEED, GD_S_FLOW_READY, GD_S_SCREEN_LISTEN_A_PAYMENT, GD_S_SCREEN_CHECK, GD_S_SCREEN_QR_SIGNED, GD_S_SENT_, GD_S_WATCH_KEY, GD_S_SCREEN_ADDRESSES, GD_S_SCREEN_ADDRESS, GD_S_SCREEN_TIMING, GD_S_SCREEN_SOUND_TEST, GD_S_SCREEN_MIC_SETUP, GD_SCREENS };
 static const struct { uint8_t line; int8_t tips; } GD_SCREEN[GD_SCREENS] = {
     /* screen_home */ { GD_HOME, 0 },
     /* screen_home, a seed is kept */ { GD_GO_ON, 1 },
@@ -38,7 +38,7 @@ static const struct { uint8_t line; int8_t tips; } GD_SCREEN[GD_SCREENS] = {
     /* watch_key */ { GD_WATCH_KEY, -1 },
     /* screen_addresses */ { GD_ADDRESSES, -1 },
     /* screen_address */ { GD_ADDRESS, -1 },
-    /* screen_set_saver */ { GD_SAVER, -1 },
+    /* screen_timing */ { GD_SAVER, -1 },
     /* screen_sound_test */ { GD_SOUND_TEST, -1 },
     /* screen_mic_setup */ { GD_MIC_SETUP, -1 },
 };

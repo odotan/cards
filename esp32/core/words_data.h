@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: fdf8ef3e4304074beb91a87af59602894d584b7610361620c852692e8709596d */
+/* SHA-256 of shared/words.js: 7adb443698944294b8d8efd01b23905bf15ec977ed7ddb553fc61d4c3c5c64ab */
 #pragma once
 #define W_COMMON_BACK "Back"
 #define W_COMMON_NEXT "Next"
@@ -72,7 +72,8 @@
 #define W_SPEECH_VERSION_WAITS "A new version of Jonemo waits to be installed. Take that first."
 #define W_PAGES_NEW_COLORS "New colors"
 #define W_PAGES_ROTATION "Rotation"
-#define W_PAGES_NO_WI_FI ", no Wi-Fi"
+#define W_PAGES_ONLINE ", online"
+#define W_PAGES_OFFLINE ", offline"
 #define W_PAGES_MENUS "Menus"
 #define W_PAGES_GAME "Game"
 #define W_PAGES_SING "Sing"

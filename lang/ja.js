@@ -1,7 +1,5 @@
 LANG.words({
 "New colors": "新しい色",
-"Dim screen": "画面を暗くする",
-"Screen off": "画面を消す",
 "Press to cancel reset": "押すとリセットを中止",
 "Swipe up to unlock": "上にスワイプして解除",
 "Swipe up again to unlock": "もう一度上にスワイプして解除",
@@ -466,9 +464,7 @@ LANG.words({
 "Cap": "キャップ",
 "Ear buds": "イヤホン",
 "Headphones": "ヘッドホン",
-"Screensaver": "スクリーンセーバー",
-"Start screensaver": "スクリーンセーバーを開始",
-"Show QR": "QRを表示",
+"Timing": "時間",
 "Why it is safe": "安全な理由",
 "Phrase or seed?": "フレーズかシードか",
 "Verify it": "検証する",

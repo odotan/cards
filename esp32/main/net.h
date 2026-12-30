@@ -13,6 +13,7 @@ bool net_save(const char *name, const char *pass);
 void net_forget(void);
 
 bool net_own(const char *name, const char *pass);           /* starts the puck's own network, for one phone; it can look round and join another meanwhile */
+bool net_connected(void);                                  /* it has joined a network and has an address there */
 extern volatile bool net_phone_here;                        /* a phone is on it */
 int net_look(net_seen_t *out, int max);                     /* the networks round here, the strongest first; waits about 2 s. After net_own() */
 net_result net_join(const char *name, const char *pass, int ms);   /* waits until it has an address, or for ms; name NULL: the saved one */

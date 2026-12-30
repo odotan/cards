@@ -32,7 +32,7 @@
   // v1.0.352: the settings and their defaults come from shared/settings.js, the same list the puck uses,
   // and they sit in Settings and Extras > Advanced with the puck's names. Saved under the puck's keys, so earlier choices start over.
   const SH = () => window.SHARED_SETTINGS, ours = k => !SH()[k].on || SH()[k].on.includes('web');   // ours: the web app has it
-  // v1.1.395: the menus, palette order and Screensaver rows, from shared/menu.js (read by the puck's build too)
+  // v1.1.395: the menus, palette order and the rows of Timing, from shared/menu.js (read by the puck's build too)
   const MENU = window.SHARED_MENU || { palette: { order: [] }, screens: {} };
   const lookIndex = name => Math.max(0, MENU.palette.order.indexOf(name));
   const SPLIT = window.WORDS, tr = SPLIT.say;   // js/words.js: names are translated only where they are drawn; b.label stays what finds a circle. b.raw: a name somebody gave, never translated; b.name: one with a number in it, said already
@@ -166,54 +166,54 @@
     if (play) { showStep(dt); if (play) return; }
     idle = SO.playing() || VR.busy() || touches.size ? 0 : idle + dt;    // playing to the puck counts as using it, and so does a finger held on the screen
     // v1.1.411: each time counts from the last touch on its own, in any order, the lowest first; while a QR code
-    // is on the screen none of them happens before Show QR's seconds (shared/settings.js sleep_s to qr_s). 0 is Off
+    // is on the screen none of them happens before QR's seconds (shared/settings.js sleep_s, qr_s). 0 is Off
     const hold = onCode() && getSet('qr_on') === 1 ? getSet('qr_s') : 0, due = (key, on) => (!on || getSet(on) === 1) && getSet(key) > 0 && idle > Math.max(getSet(key), hold);
     const nap = due('sleep_s', 'dim_on'); asleep = nap ? 1 : 0; if (nap && !calm && showCan()) showStart();
   }
   // v1.1.376: no marble is ever bigger than this, halfway between I have a wallet (72) and the old Create a wallet (92)
   const ST = window.SHARED_STYLES || {}, STM = ST.marble || {}, FASTER = ST.moves.faster, QUIET_INK = (ST.choice || {}).quiet_ink || .62, LID = Object.assign({ open_y: -1.25, side_y: .12, middle_y: .8, reach: 1.02, line: [.08, .19], line_end: .87, clear_from: .8, blink_down_ms: 160, blink_up_ms: 200, sleep_ms: 1500, wake_ms: 280 }, ST.eyelids || {}), PM = ST.story || { line_height: 1.3, gap: .85 };
   const MAX_R = STM.max_r || 82;
-  // The Screensaver screen is the puck's: rows, each a label on two lines and a number wheel in the middle of the circle, swiped sideways (or a side number tapped) to change it.
+  const WE = ST.carousel;
+  // Settings > Screen > Timing is the puck's too: a word and a number wheel to a row, swiped sideways (or a side number tapped) to change it.
   // The menu names them all, and a row whose setting the web app hasn't got is not there
-  const SV = MENU.screens.screensaver, SV_ROWS = SV.rows.map((r, i) => ({ ...r, i })).filter(r => ours(r.key));   // i: its place among all of them
+  const TM = MENU.screens.timing, TM_ROWS = TM.rows.filter(r => ours(r.key));
   const SECS = SH().sleep_s.steps, from = k => SECS.filter(v => v >= SH()[k].from), fitting = (k, v) => v > 0 ? from(k).find(q => q >= v) || SECS[SECS.length - 1] : 0;   // the seconds of each row: one list, each from its own lowest one; a time that is none of them is the next longer one
-  const SAVER_ROWS = SV_ROWS.map(r => ({ label: r.label, list: [0, ...from(r.key)],
-    get: () => r.on_key && getSet(r.on_key) !== 1 ? 0 : getSet(r.key),
-    set: v => { if (r.on_key) { putSet(r.on_key, v > 0 ? 1 : 0); if (v > 0) putSet(r.key, v); } else putSet(r.key, v); } }));
-  // v1.1.411: times saved while each counted from the one before are carried over, once: the old default becomes the new one, a changed
-  // time the sum it stood for (shared/settings.js sleep_v)
-  function saverCarry() {
-    const K = 'phraseToSeed.set.', V = SH().sleep_v; let had; try { had = k => localStorage.getItem(K + k); if (+had('sleep_v') >= V.default) return; } catch (e) { return; }
-    if (+had('sleep_v') === 5) SV_ROWS.forEach(r => { if (had(r.key) === String(V.was_5[r.i])) localStorage.removeItem(K + r.key); });
-    else if (SV_ROWS.some(r => had(r.key) !== null || had(r.on_key) !== null)) {
-      const old = r => getSet(r.on_key) !== 1 ? 0 : Math.max(0, had(r.key) === null ? V.was[r.i] : +had(r.key) || 0), nap = old(SV_ROWS[0]), near = v => SECS.reduce((a, q) => Math.abs(q - v) <= Math.abs(a - v) ? q : a, 0);
-      SV_ROWS.map(r => [old(r), r]).forEach(([was, r], n) => SAVER_ROWS[n].set(!was ? 0 : was === V.was[r.i] ? setDef(r.key) : near(n ? nap + was : was)));   // the first is the screensaver, which the others were counted from
+  const BIG = { ...WE.rows.big, y: WE.rows.big.y + WE.rows.big.step * (TM.rows.length - TM_ROWS.length) / 2 };   // fewer rows stay in the middle of the same place
+  const TIMING = TM_ROWS.map(r => ({ label: r.web_label || r.label, big: BIG, list: [0, ...from(r.key)], get: () => getSet(r.on_key) !== 1 ? 0 : getSet(r.key), set: v => { putSet(r.on_key, v > 0 ? 1 : 0); if (v > 0) putSet(r.key, v); } }));
+  // times saved by an older version are carried over, once (shared/settings.js sleep_v)
+  function timingCarry() {
+    const K = 'phraseToSeed.set.', V = SH().sleep_v, at = { sleep_s: 0, off_s: 2, qr_s: 3 }; let had, v; try { had = k => localStorage.getItem(K + k); v = +had('sleep_v'); if (v >= V.default) return; } catch (e) { return; }
+    if (v === 5 || v === 6) TM_ROWS.forEach(r => { if (had(r.key) === String(V['was_' + v][at[r.key]])) localStorage.removeItem(K + r.key); });
+    else if (TM_ROWS.some(r => had(r.key) !== null || had(r.on_key) !== null)) {
+      const old = r => getSet(r.on_key) !== 1 ? 0 : Math.max(0, had(r.key) === null ? V.was[at[r.key]] : +had(r.key) || 0), nap = old(TM_ROWS[0]), near = v => SECS.reduce((a, q) => Math.abs(q - v) <= Math.abs(a - v) ? q : a, 0);
+      TM_ROWS.map(r => [old(r), r]).forEach(([was, r], n) => TIMING[n].set(!was ? 0 : was === V.was[at[r.key]] ? setDef(r.key) : near(n ? nap + was : was)));   // the first is his falling asleep, which the others were counted from
     }
     putSet('sleep_v', V.default);
   }
-  saverCarry(); for (const r of SV_ROWS) if (fitting(r.key, getSet(r.key)) !== getSet(r.key)) putSet(r.key, fitting(r.key, getSet(r.key)));
+  timingCarry(); for (const r of TM_ROWS) if (fitting(r.key, getSet(r.key)) !== getSet(r.key)) putSet(r.key, fitting(r.key, getSet(r.key)));
   // Gravity is saved as the time a fall takes, in hundredths of a second, and shown as the pull that means: 1 is the default
   const pullText = v => { const g = (50 / v) ** 2; return g < .995 ? g.toFixed(2) : g < 9.95 ? g.toFixed(1) : String(Math.round(g)); };
   try { const K = 'phraseToSeed.set.', was = +localStorage.getItem(K + 'fall'); if (was && was !== 10 && localStorage.getItem(K + 'fall_time') === null) putSet('fall_time', Math.max(10, Math.min(160, was * 10))); localStorage.removeItem(K + 'fall'); } catch (e) {}
   // Every number wheel is the one carousel (js/carousel.js): here is where its rows sit
-  const WH = { label_px: 18, label_lh: 21, top: 100, row: 72 }, WE = ST.carousel, CAR = window.CAROUSEL({ k: () => k(), font: (w, p) => font(w, p), dpr: () => DPR, dt: () => lastDt, theme: () => theme() || { paper: NAVY, ink: BACK_C } });
+  const WH = { label_px: 18, label_lh: 21, top: 100, row: 72 }, CAR = window.CAROUSEL({ k: () => k(), font: (w, p) => font(w, p), dpr: () => DPR, dt: () => lastDt, theme: () => theme() || { paper: NAVY, ink: BACK_C } });
   const wList = w => w.list, wIndex = w => { const l = wList(w), v = w.get(); let i = l.indexOf(v); if (i < 0) i = Math.max(0, l.findIndex(q => q > v) - 1); if (i < 0) i = l.length - 1; return i; };
-  const wheelY = (top, i) => top + (WH.top + (i + (cur.lower || 0)) * WH.row) * k();   // lower: how many rows further down the first one stands
-  const wheelX = w => W / 2 + (w.label.length ? SIDE * WE.rows.wheel_x * 195 * k() : 0), SIDE = LANG.rtl ? -1 : 1;   // beside its words, or in the middle
-  const wheelOf = w => w.car = w.car || CAR.make({ n: () => wList(w).length, at: () => wIndex(w), turned: i => { const v = wList(w)[i]; if (v !== w.get()) { w.set(v); idle = 0; } }, swipe: w.swipe, get loop() { return w.loop || wList(w).length >= ST.carousel.seam.from; }, get seam() { return !w.loop || w.seam; }, runs: w.runs, item: i => { const v = wList(w)[i]; return w.item ? w.item(v) : { text: tr(w.show ? w.show(v) : v ? String(v) : SV.off) }; } });
+  const wheelY = (top, i, w) => w.big ? H / 2 + (w.big.y + w.big.step * i) * 195 * k() : top + (WH.top + i * WH.row) * k();
+  const wheelX = w => W / 2 + (w.label.length ? SIDE * (w.big || WE.rows).wheel_x * 195 * k() : 0), SIDE = LANG.rtl ? -1 : 1;   // beside its words, or in the middle
+  const wheelOf = w => w.car = w.car || CAR.make({ n: () => wList(w).length, at: () => wIndex(w), turned: i => { const v = wList(w)[i]; if (v !== w.get()) { w.set(v); idle = 0; } }, swipe: w.swipe, px: w.big && w.big.px, get loop() { return w.loop || wList(w).length >= ST.carousel.seam.from; }, get seam() { return !w.loop || w.seam; }, runs: w.runs, item: i => { const v = wList(w)[i]; return w.item ? w.item(v) : { text: tr(w.show ? w.show(v) : v ? String(v) : TM.off) }; } });
   const wheelWords = (w, y) => LANG.now === 'en' || !w.label.length ? w.label : (x.font = font('500', WH.label_px), balance(tr(w.label.join(' ')), Math.max(60 * k(), ROWS.half(y - H / 2, WH.label_lh * k(), D / 2) + (WE.rows.words_x * 195 - 6) * k())));   // its words, on as many rows as they need there
   function wheelAt(wx, wy) {                               // a finger there takes hold of one
     if (!cur || !cur.wheels) return null; const top = H / 2 - Dto / 2;
-    for (let i = 0; i < cur.wheels.length; i++) { const w = cur.wheels[i], X = wheelX(w), Y = wheelY(top, w.row || i), q = wheelOf(w); if (q.near(wx - X, wy - Y)) { const g = q.grab(wx - X, wy - Y); return { move: (a, c) => g.move(a - X, c - Y), up: (a, c, lost) => { g.up(lost); } }; } }
+    for (let i = 0; i < cur.wheels.length; i++) { const w = cur.wheels[i], X = wheelX(w), Y = wheelY(top, w.row || i, w), q = wheelOf(w); if (q.near(wx - X, wy - Y)) { const g = q.grab(wx - X, wy - Y); return { move: (a, c) => g.move(a - X, c - Y), up: (a, c, lost) => { g.up(lost); } }; } }
     return null;
   }
   function drawWheels(cx, top, INK, SOFT) {
     cur.wheels.forEach((w, r) => {
-      const y = wheelY(top, w.row || r), wx = wheelX(w), v = w.get(), unit = tr(w.unit === undefined ? SV.unit : w.unit), words = wheelWords(w, y);
-      caps(false); x.textAlign = SIDE < 0 ? 'left' : 'right'; x.fillStyle = INK; x.font = font('500', WH.label_px);
-      words.forEach((l, j) => x.fillText(l, cx + SIDE * WE.rows.words_x * 195 * k(), y + (j - (words.length - 1) / 2) * WH.label_lh * k()));
+      const y = wheelY(top, w.row || r, w), wx = wheelX(w), v = w.get(), unit = tr(w.unit === undefined ? TM.unit : w.unit), B = w.big; let px = B ? B.word_px * 195 / 180 : WH.label_px;
+      const words = B ? [tr(w.label.join(' '))] : wheelWords(w, y), at = SIDE * (B || WE.rows).words_x * 195 * k(); if (B) { const room = Math.sqrt(Math.max(0, (D / 2 * ST.rows.edge) ** 2 - (Math.abs(y - H / 2) + px * k() * .4) ** 2)) - Math.abs(at); x.font = font('500', px); px = Math.min(px, px * room / x.measureText(words[0]).width); }   // a longer word in another language is smaller
+      caps(false); x.textAlign = SIDE < 0 ? 'left' : 'right'; x.fillStyle = INK; x.font = font('500', px);
+      words.forEach((l, j) => x.fillText(l, cx + at, y + (j - (words.length - 1) / 2) * WH.label_lh * k()));
       x.textAlign = 'center'; wheelOf(w).draw(x, wx, y);
-      if (unit) { x.globalAlpha = WE.unit_ink; x.textAlign = SIDE < 0 ? 'right' : 'left'; x.fillStyle = INK; x.font = font('500', WH.label_px); x.fillText(v ? unit : '', wx + SIDE * WE.words_right * 195 * k(), y); x.globalAlpha = 1; x.textAlign = 'center'; }
+      if (unit) { x.globalAlpha = WE.unit_ink; x.textAlign = SIDE < 0 ? 'right' : 'left'; x.fillStyle = INK; x.font = font('500', WH.label_px); x.fillText(v ? unit : '', wx + SIDE * (B ? B.unit_x : WE.words_right) * 195 * k(), y); x.globalAlpha = 1; x.textAlign = 'center'; }
       x.globalAlpha = 1;
     });
   }
@@ -248,11 +248,15 @@
     const pc = hx(fill), dark = (.2126 * pc[0] + .7152 * pc[1] + .0722 * pc[2]) / 255 < .25, g = x.createRadialGradient(ax - r * .3, ay - r * .35, r * .05, ax, ay, r);
     g.addColorStop(0, mix(pc, [255, 255, 255], (dark ? .1 : .35) * GLOSS)); g.addColorStop(1, mix(pc, [0, 0, 0], (dark ? 0 : .1) * GLOSS)); return g;
   }
-  /* The area at the top (shared/styles.js top_area): the lower end of a big circle that lies on the page, its lowest point low radii under the middle, in the color c; under: the page's own */
-  function topArc(cx, cy, R, low, c, under = c) {
-    const A = ST.top_area, r = ARC.r * R, y = cy + low * R - r, k = domeOf(), a0 = x.globalAlpha; x.save(); toRim(cx, cy, R);
+  /* The area at the top (shared/styles.js top_area): the lower end of a big circle that lies on the page, its lowest point low radii under the middle, in the color c; under: the page's own. As a sheet that goes all the way
+     down it hangs side beside the middle, and on(y) draws what lies on it in place of its one color, y being where the middle of the page on it is; the shade at its edge goes on that way: bareAt */
+  const TOP = ST.top_area, SHEET_H = 1 + TOP.down, bareAt = low => MAP.soft((low - TOP.fade[0]) / (TOP.fade[1] - TOP.fade[0]));   // SHEET_H: how far the sheet's edge goes, in radii; bareAt: how much of the glass's own shade shows on it so far down, 0 to 1
+  function topArc(cx, cy, R, low, c, under = c, side = 0, on) {
+    const A = TOP, r = ARC.r * R, y0 = cy + (low - A.down) * R, k = domeOf(), a0 = x.globalAlpha; if (low + 1 < 2 * A.shadow[0]) low = 1.5 * (low + 1) - A.shadow[0] - 1;   // out of sight its shadow is too
+    const y = cy + low * R - r; x.save(); toRim(cx, cy, R); cx += side;
     if (k) { const [wide, dark, pow] = A.shadow, g = x.createRadialGradient(cx, y, r, cx, y, r + wide * R); for (let i = 0; i <= 6; i++) g.addColorStop(i / 6, '#0a101e' + hex2(255 * dark * (1 - i / 6) ** pow)); x.fillStyle = g; x.beginPath(); x.arc(cx, y, r + wide * R, 0, Math.PI * 2); x.arc(cx, y, r - 1, 0, Math.PI * 2, true); x.fill(); }
-    x.beginPath(); x.arc(cx, y, r, 0, Math.PI * 2); x.fillStyle = c; x.fill(); if (k) { x.globalAlpha = a0 * A.much; window.CIRCLE_DOME.edge(x, cx, y, r, blend(c, under, A.lean), k, 0, false, R, A.edge); } x.restore();
+    x.beginPath(); x.arc(cx, y, r, 0, Math.PI * 2); x.fillStyle = c; x.fill(); if (on) { x.save(); x.clip(); on(y0); x.restore(); }
+    const edge = A.much * (on ? 1 - bareAt(low) : 1); if (k && edge > 0) { x.globalAlpha = a0 * edge; window.CIRCLE_DOME.edge(x, cx, y, r, blend(c, under, A.lean), k, 0, false, R, A.edge); } x.restore();
   }
   // v1.1.414: the arc shows where it leads, by the
   // page's name (shared/menu.js bottom_arc.pages), and the arc has that page's own colour. For Home it was the two eyes, then a bent bar: it says Home since, because a bent bar looked like a smile
@@ -455,14 +459,14 @@
     settings: () => ({ map: true, title: menuTitle('settings'), balls: menuBalls('settings', { general: { go: 'general' }, security: { go: 'security' }, face: { go: 'face' }, screen: { go: 'screen' }, extras: { go: 'extras' } }) }),
     general: () => ({ map: true, title: menuTitle('general'), balls: menuBalls('general', { about: { go: 'about' }, reset: { go: 'reset', pre: () => RS.fresh() }, home_screen: AD.item, language: { go: 'language' } }) }),
     security: () => ({ map: true, title: menuTitle('security'), balls: menuBalls('security', { add_wallet: MW.several() ? { label: MENU.screens.wallets.title, go: 'wallets' } : { go: 'another' } }) }),
-    screen: () => ({ map: true, title: menuTitle('screen'), balls: menuBalls('screen', { colors: { go: 'palettes' }, screensaver: { go: 'saver' } }) }),
+    screen: () => ({ map: true, title: menuTitle('screen'), balls: menuBalls('screen', { colors: { go: 'palettes' }, timing: { go: 'timing' } }) }),
     extras: () => ({ map: true, title: menuTitle('extras'), balls: menuBalls('extras', { swap: { go: 'swaps' }, recorder: { go: 'recorder', pre: VR.load }, practice: { go: 'practice' }, ...Object.fromEntries(['game', 'sing', 'ipod', 'line'].map(id => [id, { go: id, pre: () => EX.enter(id) }])), video: { go: 'video' }, sound: { go: 'sound_test' }, advanced: { go: 'advanced' } }) }),
     advanced: () => ({ map: true, title: menuTitle('advanced'), balls: menuBalls('advanced', { tapzoom: { note: '+' + tapStep() + '%', act: nextStep }, simulator: { go: 'sim' }, view_size: { go: 'size', note: getSet('view_size') + '%' } }) }),   // what was only there to try things out
     size: () => ({ zoom: 1.25, title: tr(MENU.screens.advanced.items.find(i => i.id === 'view_size').label), size: true, paint: paintSize, balls: [] }),
     face: (ltr = LANG.rtl ? -1 : 1) => ({ zoom: 1.25, title: menuTitle('face'), eyes: true, checks: MENU.screens.face.checks, grab: grabCheck, balls: menuBalls('face', { avatar: { go: 'avatar' } }).map((b, i) => i < 2 ? { ...b, fix: [ltr * CK.switch[i][0], CK.switch[i][1]], rf: SN.r } : { ...b, fix: [ltr * CK.circle[0], CK.circle[1]], rf: CK.circle[2], still: true }) }),
     // v1.1.401: how the marbles move under a finger has its own place, out of Display
-    // v1.1.394: Screensaver is the puck's wheel screen, and the sleep sounds are gone
-    saver: () => ({ zoom: 1.3, title: menuTitle('screensaver'), wheels: SAVER_ROWS, lower: 1, balls: [] }),
+    // v1.1.394: Timing is the puck's wheel screen, and the sleep sounds are gone
+    timing: () => ({ zoom: 1.3, title: menuTitle('timing'), wheels: TIMING, balls: [] }),
     about: () => ({ map: true, title: menuTitle('about'), sub: tr(MENU.screens.about.words.version) + ' ' + (typeof PAGE_VERSION !== 'undefined' ? PAGE_VERSION.replace('v', '') : ''), balls: menuBalls('about', { phrase_or_seed: { go: 'phrase_or_seed' }, why_safe: { go: 'why_safe' }, verify: { go: 'verify' }, offline: { go: 'offline' }, site: { act: () => { location.href = 'https://aftpeople.net/' + LANG.now + '/jonemo'; } } }) }),
     create: () => ({ map: true, title: menuTitle('ways'), sub: LANG(TEXT.pages.on_this_phone), balls: menuBalls('ways', { any: { note: TEXT.pages.story_or_own_words, go: 'any' }, mnem: { go: 'mnem' } }) }),
     any: () => ({ map: true, title: menuTitle('any'), sub: LANG(TEXT.pages.make_story_or_type_own_words), balls: menuBalls('any', { story: { go: 'story', pre: () => { CP.swap.free(); clearBox(); gen(); } }, type: { go: 'type', pre: clearBox }, hidden: { go: 'hidden', pre: () => HW.open() } }) }),
@@ -1169,13 +1173,13 @@
   // a screen's own ground, of radius r; d, u: on its way to that of the color d, so far
   const tones = c => { const home = !day && c.toUpperCase() === NAVY.toUpperCase(), to = (v, u) => '#' + hx(c).map(q => hex2(q + (v - q) * u * GLOSS)).join(''); return [to(255, home ? .1 : .35), to(0, home ? 0 : .1)]; };
   function pageFill(X, Y, r, c, d, u) { const g = x.createRadialGradient(X - r * .25, Y - r * .35, Math.min(10, r * .05), X, Y, r), p = tones(c), q = tones(d || c); p.forEach((v, i) => g.addColorStop(i, u ? blend(v, q[i], u) : v)); return g; }
-  /* One sheet over another. p: how far down the upper one is; low, top: draw the two, all but their arcs; arcs(which): the home bar of each, on its sheet, 0 the lower one's */
-  function sheet(cx, cy, G, p, low, top, arcs, side = 0) {
-    const disc = y => { x.beginPath(); x.arc(cx, y, G, 0, Math.PI * 2); }, y = cy + (p - 1) * 2 * G; x.save(); disc(cy); x.clip(); if (p < 1) { low(); arcs(0); } x.translate(side, 0);
-    if (p > 0) {
-      if (p < 1) { const [far, dark] = SHEET.shade, g = x.createRadialGradient(cx, y, G, cx, y, (1 + far) * G); for (let i = 0; i <= 4; i++) g.addColorStop(i / 4, '#0a101e' + hex2(255 * dark * (1 - i / 4) ** 2 * Math.min(1, 12 * p))); x.fillStyle = g; x.beginPath(); x.arc(cx, y, (1 + far) * G, 0, Math.PI * 2); x.arc(cx, y, G - 1, 0, Math.PI * 2, true); x.fill(); }
-      x.save(); disc(y); x.clip(); x.translate(0, y - cy); top(); arcs(1); x.restore();
-    }
+  /* The sheet over a page: the area at the top on its way all the way down. p: how far; low, top: draw the two, all but their arcs, the upper one with no ground of its own; arcs(which): the home bar of each, on its sheet, 0 the lower one's; own, under: their colors */
+  function sheet(cx, cy, G, p, low, top, arcs, own, under, side = 0) {
+    x.save(); x.beginPath(); x.arc(cx, cy, G, 0, Math.PI * 2); x.clip(); if (p < 1) { low(); arcs(0); }
+    if (p > 0) topArc(cx, cy, G, p * SHEET_H - 1, own, under, side, y => {
+      x.fillStyle = pageFill(cx + side, y, G, own); x.fillRect(cx - 2 * G, y - 3 * G, 4 * G, 5 * G); const v = domeOf(), lit = bareAt(p * SHEET_H - 1); if (v && lit > 0) { const a0 = x.globalAlpha; x.globalAlpha = a0 * lit; window.CIRCLE_DOME.lay(x, cx, cy, G, own, v); x.globalAlpha = a0; }
+      x.save(); x.translate(side, y - cy); top(); arcs(1); x.restore();
+    });
     x.restore();
   }
   /* A page that grows out of its circle, or goes back into it. at: that circle, in radii from the middle; p: how far it has grown; own: its color; mark: what stands on it, drawn round 0, 0 with the radius given */
@@ -1187,9 +1191,9 @@
   }
   let onSheet = false,   // the page being drawn is one of two on their way, drawn as if it were there
     grown = null;   // the circle that grows into a page: its own page shows its empty place
-  function pageShot(bare) {   // the screen of now with what doesn't move on it: neither its arc nor his eyes; bare: without the circles that are falling
+  function pageShot(bare, clear) {   // the screen of now with what doesn't move on it: neither its arc nor his eyes; bare: without the circles that are falling; clear: without its ground, as it lies on the sheet
     const c = canvas(), q = Math.min(DPR * uz, 2000 / D), was = x, g0 = circGrad, glass = GLASS; c.width = c.height = Math.ceil(D * q); x = c.getContext('2d'); onSheet = true;
-    try { x.setTransform(q, 0, 0, q, (D / 2 - W / 2) * q, (D / 2 - H / 2) * q); const own = pairOf(tints[stack.length - 1])[0]; circGrad = pageFill(W / 2, H / 2, D / 2, own); x.fillStyle = circGrad; x.beginPath(); x.arc(W / 2, H / 2, D / 2 + 2, 0, Math.PI * 2); x.fill(); if (cur.fills) GLASS = false; else ground(W / 2, H / 2, D / 2, own, cur.codeBox); drawInside(W / 2, H / 2, D / 2, 1, bare ? [] : balls.filter(b => b.rim && b !== grown).concat(balls.filter(b => !b.back && !b.rim && b !== grown))); } finally { x = was; circGrad = g0; GLASS = glass; onSheet = false; } return c;
+    try { x.setTransform(q, 0, 0, q, (D / 2 - W / 2) * q, (D / 2 - H / 2) * q); const own = pairOf(tints[stack.length - 1])[0]; circGrad = pageFill(W / 2, H / 2, D / 2, own); if (!clear) { x.fillStyle = circGrad; x.beginPath(); x.arc(W / 2, H / 2, D / 2 + 2, 0, Math.PI * 2); x.fill(); } GLASS = !cur.fills && !!domeOf(); if (GLASS && !clear) ground(W / 2, H / 2, D / 2, own, cur.codeBox); drawInside(W / 2, H / 2, D / 2, 1, bare ? [] : balls.filter(b => b.rim && b !== grown).concat(balls.filter(b => !b.back && !b.rim && b !== grown))); } finally { x = was; circGrad = g0; GLASS = glass; onSheet = false; } return c;
   }
   function onPage(cx, cy, G, shot, eyes, drops) {   // the screen of now on its sheet; drops: how long its circles have been falling
     x.drawImage(shot, cx - G, cy - G, 2 * G, 2 * G); onSheet = true;
@@ -1205,11 +1209,11 @@
     x.translate(cx, cy); x.scale(w, 1 - T.low * (1 - w)); x.translate(-cx, -cy); x.beginPath(); x.arc(cx, cy, G, 0, Math.PI * 2); x.clip(); (z < .5 ? one : two)(); if (dark) { x.fillStyle = '#0a101e' + hex2(255 * dark); x.fillRect(cx - G, cy - G, 2 * G, 2 * G); } x.restore();
   }
   function drawFilm(cx, cy) {
-    const f = film, G = f.RA; grown = f.grow ? f.ball : null; const shots = f.shots = f.shots || {}, page = (Q, eyes) => () => on(f[Q], () => { const drops = Q === 'B' && falling(f); if (!shots[Q] || shots[Q].bare !== drops) { shots[Q] = pageShot(drops); shots[Q].bare = drops; } onPage(cx, cy, G, shots[Q], eyes, drops ? f.fall || 0 : undefined); }), two = [page('A', f.hvA), page('B', f.hvB)], arcs = ['A', 'B']; if (f.up) { two.reverse(); arcs.reverse(); }
+    const f = film, G = f.RA; grown = f.grow ? f.ball : null; const shots = f.shots = f.shots || {}, upper = f.up ? 'A' : 'B', flies = !f.turns && !grows(f), page = (Q, eyes) => () => on(f[Q], () => { const drops = Q === 'B' && falling(f); if (!shots[Q] || shots[Q].bare !== drops) { shots[Q] = pageShot(drops, flies && Q === upper); shots[Q].bare = drops; } onPage(cx, cy, G, shots[Q], eyes, drops ? f.fall || 0 : undefined); }), two = [page('A', f.hvA), page('B', f.hvB)], arcs = ['A', 'B']; if (f.up) { two.reverse(); arcs.reverse(); }
     if (play) { const was = play, under = two[0], over = two[1]; two[0] = () => { under(); on(f.A, () => showDraw(cx, cy, G)); }; two[1] = () => { play = null; try { over(); } finally { play = was; } }; }   // he goes back into the screen under it
     if (f.turns) { const one = Q => () => { two[f.up ? 1 - Q : Q](); on(f[arcs[f.up ? 1 - Q : Q]], () => pageArc(cx, cy, G)); }; turning(cx, cy, G, f.z, one(0), one(1)); return; }
     if (grows(f)) { const b = f.ball, own = (f.ink || lastPress || pairOf(null)), own0 = Array.isArray(own) ? own[0] : pairOf(own)[0]; growing(cx, cy, G, sheetAt(f), f.grow, own0, b && ((r, seen) => { const k0 = r / b.r * 1.01, { x: X, y: Y, pop } = b; x.scale(k0, k0); x.translate(-X, -Y); b.pop = undefined; b.tells = 1 - MAP.soft(sheetAt(f) / GROW.word); on(f.up ? f.B : f.A, () => drawBalls(cx, cy, G, [b], seen)); b.pop = pop; b.tells = undefined; }), ...two, i => on(f[arcs[i]], () => pageArc(cx, cy, G))); return; }
-    sheet(cx, cy, G, Math.max(0, Math.min(1, sheetAt(f))), ...two, i => on(f[arcs[i]], () => pageArc(cx, cy, G)), f.hang ? f.hang.side * G / 180 : 0);
+    const own = i => on(f[arcs[i]], () => pairOf(tints[stack.length - 1])[0]); sheet(cx, cy, G, Math.max(0, Math.min(1, sheetAt(f))), ...two, i => on(f[arcs[i]], () => pageArc(cx, cy, G)), own(1), own(0), f.hang ? f.hang.side * G / 180 : 0);
   }
   // ---------- the finger pulls the next screen in ----------
   // One up, from anywhere on a page, pushes that page up: Back. One down from the upper half of Home pulls Settings in. Past a part of the way, or with a flick, it goes on by itself; else it goes back
@@ -1235,11 +1239,11 @@
   function hangDay() { try { const d = new Date().toISOString().slice(0, 10), was = localStorage.getItem('phraseToSeed.hung'); localStorage.setItem('phraseToSeed.hung', d); return was !== d; } catch (e) { return false; } }
   function hangStep(raw) {
     if (top1.due) { if (stack.length > 1 || calm) { top1.due = false; return; } const b = onward(); if (!b || film || arr || first || opening || ringOut || play || asleep || drag || pull || pinch || balls.some(q => q.g || q.pop !== undefined)) return; top1.due = false; film = sheetFilm(b, opens(b)); aim(film); film.hang = { t: 0, side: 0 }; }
-    const f = film, h = f && f.hang; if (!h || f.run) return; h.t += raw * 1000; const A = HT.hang, t = Math.max(0, h.t - A.in_ms) / 1000; f.z = MAP.soft(h.t / A.in_ms) * A.edge / 360; h.side = A.sway * Math.sin(t * A.pace) * Math.exp(-t * A.calms); if (h.t >= A.in_ms + A.stay_ms) filmRun(0);
+    const f = film, h = f && f.hang; if (!h || f.run) return; h.t += raw * 1000; const A = HT.hang, t = Math.max(0, h.t - A.in_ms) / 1000; f.z = MAP.soft(h.t / A.in_ms) * A.edge / 180 / SHEET_H; h.side = A.sway * Math.sin(t * A.pace) * Math.exp(-t * A.calms); if (h.t >= A.in_ms + A.stay_ms) filmRun(0);
   }
   function hangEnd() { top1.due = false; if (film && film.hang) { film.z = 0; film.run = null; filmEnd(); } }
   function pullTo(c) {   // how far the finger has brought it: up, as far as it went; down, its edge comes under the finger, softly at first
-    const q = pull, G = D; if (q.back) return (q.y0 - c) / G; const s = MAP.soft((c - q.y0) / (SHEET.catch * G / 2)); return (c - (H / 2 - G / 2)) / G * s;
+    const q = pull, G = D; if (q.back) return (q.y0 - c) / G; const s = MAP.soft((c - q.y0) / (SHEET.catch * G / 2)); return (c - (H / 2 - G / 2)) / (SHEET_H * G / 2) * s;
   }
   function pullMove(a, c) {
     if (!film) return; const q = pull, n = performance.now(), dt = Math.max(.004, (n - q.t) / 1000), p = Math.max(0, Math.min(1, pullTo(c))), s = Math.min(p, .999); q.v += ((s - film.z) / dt - q.v) * .6; q.pv += ((p - q.p) / dt - q.pv) * .6; q.t = n; q.p = p; film.z = s;
@@ -1786,7 +1790,7 @@
     try { build(); open(true); } catch (e) { failed('start', e); }
   }
   // the pages a reload takes nothing from; on every other one something may be half done: a phrase being typed, a payment being checked, a game, a recording
-  const RESTS = new Set(['home', 'home_open', 'create', 'ways', 'any', 'count', 'have', 'settings', 'general', 'screen', 'screensaver', 'sound', 'security', 'update', 'palettes', 'advanced', 'extras', 'size', 'about']);
+  const RESTS = new Set(['home', 'home_open', 'create', 'ways', 'any', 'count', 'have', 'settings', 'general', 'screen', 'timing', 'sound', 'security', 'update', 'palettes', 'advanced', 'extras', 'size', 'about']);
   window.CIRCLE_UI = { holds: () => visible() && !RESTS.has(stack[stack.length - 1]), open, wordAt, newer: offerNewer, probe: { extras: EX.probe, globe: GB, tray: SW.probe, avatar: AV.probe, sim: SM.probe, erase: RS.probe, wallet: CW, scroll: RO, wheel: AW, screen: () => stack[stack.length - 1], way: () => film && film.z, opening: () => opening, guide: () => GD, titleAt: () => { const T = lay.head.title; return [W / 2 + T.x * D / 2, H / 2 + T.y * D / 2]; }, swap: () => CP.swap.on(), word: () => CP.at.list[CP.at.k], rows: () => (cur.rows || []).map(q => q[0]), first: () => first, above: () => top1, bar: () => hb, go, still: () => !opening && !first && !ringOut && !film && !arr && zt >= 1 && !balls.some(b => b.g), head: () => cur.map ? lay.head : null, view: () => [uz, panX, panY], hover: () => hv, arcAt: () => { const b = balls.find(q => q.back); return b && [W / 2 + panX, H / 2 + panY + (1 + ARC.top) / 2 * D / 2 * uz]; }, arc: () => stack.length > 1 ? { ...leads(), pair: arcPair() } : null, sleep: () => ({ level: asleep, saver: !!play }), show: () => play, tapHim: () => { const q = him_spot(W / 2, H / 2 - D / 2, HE.has()); return [q.x, q.y]; }, balls: () => balls, tight: () => { const R = D / 2, on = b => insideWords(b).least > b.sr / R + .004; return balls.filter(b => b.label && !b.back && !b.above && !b.edge && !b.rim && !b.acts && !b.coin && !b.dial && !b.icon && b.sr && on(b)).map(b => b.label + ' ' + (b.sr / R).toFixed(3) + ' < ' + insideWords(b).least.toFixed(3)).concat(balls.filter(b => b.edge && b.label && lay).map(b => [b, MAP.within(nameOf(b), [17, 15, 13, 12, 11], em(), boldName, (b.sx - W / 2) / R, (b.sy - H / 2) / R, b.sr / R).room]).filter(([, q]) => q < -.014).map(([b, q]) => b.label + ' at the edge ' + q.toFixed(3))); }, R: () => D / 2, cy: () => H / 2, k, throwBall, top: () => ARC.top, reset: () => { settled = 0; E0 = NaN; } }, where: l => { const b = balls.find(q => q.label === l); return b && { x: b.x, y: b.y }; }, colorsNow: () => balls.map(b => [b.label, (b.pair || b.shown || [])[0], b.go || null]), screenNow: () => { const t = theme(); return [stack[stack.length - 1], t ? t.paper : null, lastEntry]; } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(start, 0)); else setTimeout(start, 0);
 })();

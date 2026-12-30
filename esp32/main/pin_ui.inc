@@ -261,7 +261,7 @@ static void pin_wait_turned(void *ctx, int i, bool done) {   /* less time counts
 }
 static void screen_pin_wait(lv_event_t *e) {
     lv_obj_t *s = new_screen(); waits.s = s; lv_obj_add_event_cb(s, pin_wait_gone, LV_EVENT_DELETE, NULL); menu_heading(s, PAGE_PIN_WAIT, MENU_TITLE_Y); carousel_make(s, LCD_R, LCD_R - 6, &(carousel){ .up = true, .n = MENU_PIN_WAITS_N, .wide = 220, .item = pin_wait_item, .turned = pin_wait_turned, .ink = LIGHT }, pin_wait_at());
-    lv_obj_t *t = text(s, set_dim_on && set_sleep_s > 0 ? MENU_PIN_WAIT : MENU_PIN_WAIT_DARK, &lv_font_montserrat_18, 260); lv_obj_set_style_text_color(t, SOFT, 0); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 72); t = waits.says = text(s, MENU_PIN_ALWAYS, &lv_font_montserrat_18, 230); lv_obj_set_style_text_color(t, SOFT, 0); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 270);
+    lv_obj_t *t = text(s, he_naps() ? MENU_PIN_WAIT : MENU_PIN_WAIT_DARK, &lv_font_montserrat_18, 260); lv_obj_set_style_text_color(t, SOFT, 0); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 72); t = waits.says = text(s, MENU_PIN_ALWAYS, &lv_font_montserrat_18, 230); lv_obj_set_style_text_color(t, SOFT, 0); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 270);
     add_back(s, screen_pin); waits.ok = side_next(s, MENU_PIN_OK, pin_wait_ok, false); lv_obj_add_flag(waits.ok, LV_OBJ_FLAG_HIDDEN); show_here(s, screen_pin_wait); show(s);
 }
 static bool pin_grid_on(void) { return setting_int("pin_grid", SET_DEF_PIN_GRID) != 0; }

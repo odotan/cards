@@ -1,7 +1,5 @@
 LANG.words({
 "New colors": "צבעים חדשים",
-"Dim screen": "עמעום המסך",
-"Screen off": "כיבוי המסך",
 "Press to cancel reset": "לחצו לביטול האיפוס",
 "Swipe up to unlock": "החליקו למעלה לפתיחה",
 "Swipe up again to unlock": "החליקו שוב למעלה לפתיחה",
@@ -466,9 +464,7 @@ LANG.words({
 "Cap": "כובע",
 "Ear buds": "אוזניות כפתור",
 "Headphones": "אוזניות",
-"Screensaver": "שומר מסך",
-"Start screensaver": "הפעלת שומר מסך",
-"Show QR": "הצגת QR",
+"Timing": "זמנים",
 "Why it is safe": "למה זה בטוח",
 "Phrase or seed?": "משפט או סיד?",
 "Verify it": "בדיקה עצמית",

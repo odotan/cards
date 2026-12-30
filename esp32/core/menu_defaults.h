@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: 3849f05b54085ce2ecfb3a5ce483da996335b4b3419e9478c477348d9dc45501 */
+/* SHA-256 of shared/menu.js: c51813d9c2786531b93d2924d289ee3b4fd89143bf9809cc5a731ed960648682 */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -33,7 +33,7 @@ static const menu_look MENU_I_address[] = { { "send", "Send", 0, 0 }, { "copy", 
 static const menu_look MENU_I_home_kept[] = { { "sign", "Sign a transaction", 0, 0 }, { "watch_key", "Watch key", 4, 0 }, { "addresses", "Addresses", 5, 0 }, { "wipe", "Wipe the puck", 1, 0 }, { "settings", "Settings", 2, 0, .arc = true } };
 static const menu_look MENU_I_settings[] = { { "general", "General", 8, 0 }, { "security", "Security", 7, 1 }, { "face", "Face", 1, 0 }, { "screen", "Screen", 0, 1 }, { "extras", "Extras", 4, 1 } };
 static const menu_look MENU_I_general[] = { { "about", "About", 0, 0 }, { "update", "Software update", 2, 1 }, { "reset", "Reset", 1, 1 }, { "home_screen", "Add to Home Screen", 3, 0, .away = true } };
-static const menu_look MENU_I_screen[] = { { "flat", "Flat look", 7, 1, { "Off", "On" }, .acts = true }, { "light", "Invert colors", 7, 1, { "Off", "On" }, .acts = true }, { "hand", "Mirror", 7, 1, { "Off", "On" }, .acts = true }, { "colors", "Colors", 5, 0 }, { "screensaver", "Screensaver", 0, 0 }, { "rotation", "Rotation", 3, 1 } };
+static const menu_look MENU_I_screen[] = { { "flat", "Flat look", 7, 1, { "Off", "On" }, .acts = true }, { "light", "Invert colors", 7, 1, { "Off", "On" }, .acts = true }, { "hand", "Mirror", 7, 1, { "Off", "On" }, .acts = true }, { "colors", "Colors", 5, 0 }, { "timing", "Timing", 0, 0 }, { "rotation", "Rotation", 3, 1 } };
 static const menu_look MENU_I_about[] = { { "phrase_or_seed", "Phrase or seed?", 8, 0 }, { "why_safe", "Why it is safe", 7, 1 }, { "verify", "Verify it", 2, 1, .away = true }, { "offline", "Offline copy", 3, 0, .away = true }, { "site", "aftpeople.net", 1, 0, .away = true } };
 static const menu_look MENU_I_pin[] = { { "pin_wait", "Require PIN", 0, 0 }, { "pin_change", "Change it", 3, 1 }, { "pin_off", "Turn it off", 1, 0 } };
 static const menu_look MENU_I_pin_copy[] = { { "copy_paper", "My paper", 0, 0 }, { "copy_card", "SD card", 4, 0 }, { "copy_show", "Show my words", 1, 1 } };
@@ -47,7 +47,7 @@ static const menu_look MENU_I_palettes[] = { { "random", "Random", 0, 0, .sign =
 static const menu_look MENU_I_advanced[] = { { "letters", "Capitals", 7, 1, { "Off", "On" }, .acts = true }, { "tapzoom", "Double-tap zoom", 5, 1, .away = true, .acts = true }, { "keys_move", "Moving keys", 7, 1, { "Off", "On" }, .acts = true }, { "fps", "Frame rate", 7, 0, { "Off", "On" }, .acts = true }, { "view_size", "Size on screen", 0, 1, .away = true }, { "simulator", "Simulator", 3, 0 }, { "speech", "Speech test", 7, 1 } };
 static const menu_look MENU_I_extras[] = { { "swap", "Swap tray", 0, 0 }, { "recorder", "Voice recorder", 1, 1 }, { "line", "Line stories", 2, 0 }, { "game", "Game", 1, 0 }, { "ipod", "Music", 3, 0 }, { "clock", "Clock", 3, 1 }, { "practice", "Word list", 8, 0 }, { "sing", "Sing", 5, 0 }, { "video", "Video", 0, 1, .away = true }, { "sound", "Sound", 5, 1 }, { "advanced", "Advanced", 2, 1 } };
 static const menu_look MENU_I_recorder[] = { { "record", "Record", 1, 1 }, { "recordings", "Recordings", 0, 1, .edge = 1.22f } };
-static const menu_screen MENU_SCREENS[] = { { "home", "Jonemo", 3, MENU_I_home, true, 0.205f }, { "create", "Create a wallet", 2, MENU_I_create }, { "ways", "Create a wallet", 3, MENU_I_ways }, { "any", "Any text", 3, MENU_I_any }, { "count", "Mnemonic phrase", 5, MENU_I_count }, { "have", "I have a wallet", 6, MENU_I_have }, { "wallets", "Wallets", 2, MENU_I_wallets }, { "wallet_name", "Name", 0, NULL }, { "another", "Another wallet", 2, MENU_I_another }, { "address", "", 4, MENU_I_address }, { "home_kept", "Jonemo", 5, MENU_I_home_kept }, { "settings", "Settings", 5, MENU_I_settings, false, 0.420f }, { "general", "General", 4, MENU_I_general }, { "screen", "Screen", 6, MENU_I_screen }, { "about", "About", 5, MENU_I_about }, { "pin", "PIN code", 3, MENU_I_pin }, { "pin_copy", "Your copy", 3, MENU_I_pin_copy }, { "reset", "Reset", 0, NULL }, { "face", "Face", 3, MENU_I_face }, { "clock", "Clock", 0, NULL }, { "screensaver", "Screensaver", 0, NULL }, { "sound", "Sound", 3, MENU_I_sound }, { "security", "Security", 5, MENU_I_security }, { "update", "Software update", 5, MENU_I_update }, { "palettes", "Colors", 2, MENU_I_palettes }, { "advanced", "Advanced", 7, MENU_I_advanced }, { "extras", "Extras", 11, MENU_I_extras }, { "recorder", "Voice recorder", 2, MENU_I_recorder }, { "keyboard", "Keyboard", 0, NULL }, { "sim", "Simulator", 0, NULL }, { "avatar", "Create avatar", 0, NULL }, { "swap", "Swap trays", 0, NULL } };
+static const menu_screen MENU_SCREENS[] = { { "home", "Jonemo", 3, MENU_I_home, true, 0.205f }, { "create", "Create a wallet", 2, MENU_I_create }, { "ways", "Create a wallet", 3, MENU_I_ways }, { "any", "Any text", 3, MENU_I_any }, { "count", "Mnemonic phrase", 5, MENU_I_count }, { "have", "I have a wallet", 6, MENU_I_have }, { "wallets", "Wallets", 2, MENU_I_wallets }, { "wallet_name", "Name", 0, NULL }, { "another", "Another wallet", 2, MENU_I_another }, { "address", "", 4, MENU_I_address }, { "home_kept", "Jonemo", 5, MENU_I_home_kept }, { "settings", "Settings", 5, MENU_I_settings, false, 0.420f }, { "general", "General", 4, MENU_I_general }, { "screen", "Screen", 6, MENU_I_screen }, { "about", "About", 5, MENU_I_about }, { "pin", "PIN code", 3, MENU_I_pin }, { "pin_copy", "Your copy", 3, MENU_I_pin_copy }, { "reset", "Reset", 0, NULL }, { "face", "Face", 3, MENU_I_face }, { "clock", "Clock", 0, NULL }, { "timing", "Timing", 0, NULL }, { "sound", "Sound", 3, MENU_I_sound }, { "security", "Security", 5, MENU_I_security }, { "update", "Software update", 5, MENU_I_update }, { "palettes", "Colors", 2, MENU_I_palettes }, { "advanced", "Advanced", 7, MENU_I_advanced }, { "extras", "Extras", 11, MENU_I_extras }, { "recorder", "Voice recorder", 2, MENU_I_recorder }, { "keyboard", "Keyboard", 0, NULL }, { "sim", "Simulator", 0, NULL }, { "avatar", "Create avatar", 0, NULL }, { "swap", "Swap trays", 0, NULL } };
 #define MENU_SCREENS_N 32
 /* the screens without Back in the bottom arc and why: */
 /*   home: Home: nothing is behind it. It said Welcome there until 1.1.421;  */
@@ -73,17 +73,14 @@ static const char *const MENU_SIM_NAMES[] = { "Gravity", "Bounce", "Glide", "Att
 #define MENU_SIM_DEMO { "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight" }
 #define MENU_SIM_LEAST 0.120f
 #define MENU_SIM_RESET "Defaults"
-#define MENU_SWIPES_DOWN "Swipe down from\nthe top for settings"
+#define MENU_SWIPES_DOWN "Swipe down twice\nfor settings"
 #define MENU_SWIPES_UP "Swipe up from the\nbottom to go back"
-#define MENU_SHOW_DIM "Dim screen"
-#define MENU_SHOW_UNIT "seconds"
-#define MENU_SHOW_NEVER "Never"
-#define MENU_SHOW_BRIGHT "Brightness %d%%"
+#define MENU_TIMING_UNIT "seconds"
+#define MENU_TIMING_OFF "Off"
 #define MENU_SHOW_WAKE "Swipe up to unlock"
-#define MENU_SHOW_DIMS "Dimming the lights"
-#define MENU_SHOW_STARTS "Screensaver starting"
+#define MENU_SHOW_WAKE_AGAIN "Swipe up again to unlock"
+#define MENU_SHOW_SLEEPS "Going to sleep"
 #define MENU_SHOW_KEEPS "Keeping the lights on"
-#define MENU_SHOW_WAKE_AGAIN "Swipe up again to unlock"   /* over his show: what the light does, and how to wake him */
 /* what the bottom arc calls the page Back leads to */
 #define PAGE_HOME "Home"
 #define PAGE_CREATE "Create a wallet"
@@ -204,7 +201,7 @@ static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a wallet", "I ha
 /* Settings > Security > PIN code, and the pages that ask for it */
 #define MENU_PIN_ON "On"
 #define MENU_PIN_OFF "Off"
-#define MENU_PIN_WAIT "after the screensaver starts"
+#define MENU_PIN_WAIT "after it goes to sleep"
 #define MENU_PIN_WAIT_DARK "after the screen goes dark"
 #define MENU_PIN_ALWAYS "The PIN is always asked for before signing"
 #define MENU_PIN_LONGER "A longer time needs your PIN"
@@ -431,5 +428,4 @@ static const pod_row POD_SETTINGS[] = { { "Clicker", -1 }, { "Brightness", -1 },
 static const pod_list POD_LISTS[] = { { "Jonemo", 6, POD_TOP, NULL }, { "Music", 5, POD_MUSIC, NULL }, { "Songs", 60, NULL, "Song" }, { "Extras", 3, POD_EXTRAS, NULL }, { "Settings", 3, POD_SETTINGS, NULL } };
 static const char *const MENU_CLOCK_WORDS[5] = { "Year", "Month", "Day", "Hour", "Minute" };
 static const char *const MENU_MONTHS[12] = { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" };
-static const char *const MENU_SAVER_WORDS[4] = { "Start\nscreensaver", "Dim\nscreen", "Screen\noff", "Show\nQR" };
-static const char *const MENU_SAVER_KEYS[4] = { "sleep_s", "dim_s", "off_s", "qr_s" };   /* checked against the puck's rows */
+static const char *const MENU_TIMING_WORDS[3] = { "Dim", "Off", "QR" };

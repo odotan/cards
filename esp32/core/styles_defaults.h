@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: ae8a0ff84899522bf58d25eee9ac2896c6787ff50a61e484e4a566c08c0a584c */
+/* SHA-256 of shared/styles.js: 9ec1e10197da0290267d541190ae157d1df22c274b333423c8c066bd137bb7ea */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -256,7 +256,10 @@
 #define STY_KEY_RING_W 5.04f
 #define STY_KEY_RING_TRACK 0.2000f
 #define STY_TOP_STOP 75.60f
+#define STY_TOP_DOWN 365.40f
 #define STY_TOP_EDGE 31.50f
+#define STY_TOP_FADE_FROM 239.94f
+#define STY_TOP_FADE_TO 349.92f
 #define STY_TOP_MUCH 0.8500f
 #define STY_TOP_LEAN 0.2800f
 #define STY_TOP_SHADOW_W 18.00f
@@ -283,6 +286,13 @@
 #define STY_CAR_SHADE_PIC 2.300f
 #define STY_CAR_DEEP 0.500f
 #define STY_CAR_UNIT_INK 0.800f
+#define STY_BIG_PX 38
+#define STY_BIG_FONT &lv_font_montserrat_28
+#define STY_BIG_Y -56
+#define STY_BIG_STEP 68
+#define STY_BIG_WHEEL_X -11
+#define STY_BIG_WORDS_X -76
+#define STY_BIG_UNIT_X 63
 #define STY_ROWS_WHEEL_X 16
 #define STY_ROWS_WORDS_X -36
 #define STY_ROWS_FIRST_Y -100
@@ -723,7 +733,8 @@
 #define STY_PIN_ACT_Y 0.7120f
 #define STY_PIN_ACT_PX 38.0f
 /* the page of the two swipes after the first setup */
-#define STY_SWIPES_WORDS_Y -0.3600f
+#define STY_SWIPES_WORDS_Y { -0.4000f, -0.0800f }
+#define STY_SWIPES_OK_Y 0.3200f
 #define STY_SWIPES_ARROW_Y0 -0.7670f
 #define STY_SWIPES_ARROW_Y1 -0.6500f
 #define STY_SWIPES_OK_R 0.2000f
@@ -765,22 +776,30 @@
 /* what a touch brings up over it, main/ask.c, on the 360 glass from its middle */
 #define STY_ASK_PACE 11.0000f
 #define STY_ASK_STAY_S 5.0000f
-#define STY_ASK_LOW -6.0000f
-#define STY_ASK_ARC_R 1.6667f
-#define STY_ASK_ARC_Y 192.0000f
-#define STY_ASK_ARC_FROM 253.3400f
-#define STY_ASK_ARC_TO 286.6600f
-#define STY_ASK_ARC_REACH 0.1400f
-#define STY_ASK_KNOB 0.0806f
-#define STY_ASK_KNOB_HELD 0.1000f
-#define STY_ASK_ROW_Y -62.0000f
-#define STY_ASK_SAY_X -78.0000f
-#define STY_ASK_WHEEL_X -4.0000f
-#define STY_ASK_UNIT_X 44.0000f
-#define STY_ASK_WHEEL_PX 24.0000f
+#define STY_ASK_UP 40.0000f
+#define STY_ASK_FROM -78.0000f
+#define STY_ASK_TO 78.0000f
+#define STY_ASK_LINE 5.4000f
+#define STY_ASK_KNOB 16.5000f
+#define STY_ASK_KNOB_HELD 19.0000f
+#define STY_ASK_REACH 29.0000f
+#define STY_ASK_START 0.0600f
+#define STY_ASK_UNDER 30.0000f
+#define STY_ASK_FOOT_AIR 6.0000f
+#define STY_ASK_HINT_UP 12.0000f
+#define STY_ASK_HINT_HALF 26.0000f
+#define STY_ASK_HINT_LINE 5.0000f
+#define STY_ASK_HINT_INK 0.4500f
 #define STY_ASK_STILL 9.0000f
-#define STY_ASK_ROW_FONT (&lv_font_montserrat_16)
-#define STY_ASK_SUN { 3.50f, 5.70f, 7.80f, 1.70f }
+#define STY_ASK_NET_FROM -86.0000f
+#define STY_ASK_NET_TO 40.0000f
+#define STY_ASK_NET_X 74.0000f
+#define STY_ASK_NET_Y 7.0000f
+#define STY_ASK_NET_LINE 3.0000f
+#define STY_ASK_NET_HALF_DEG 43.0000f
+#define STY_ASK_NET_FAINT 0.3000f
+#define STY_ASK_NET_R { 2.20f, 6.50f, 11.50f, 16.50f }
+#define STY_ASK_SUN { 4.00f, 6.50f, 8.90f, 1.90f }
 /* the line that says how to wake him, main/wake.c */
 #define STY_WAKE_WORDS_Y 117.0000f
 #define STY_WAKE_ROOM 105.0000f

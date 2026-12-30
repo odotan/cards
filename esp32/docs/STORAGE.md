@@ -36,8 +36,8 @@ kept seed is any different from before, and an update writes nothing to it.
   was to be. tests/pin cuts it at every single one.
 - **What is in the memory**: with a PIN on the seed is there only for the one act that the PIN was typed for: signing, a
   private key, the backup, another wallet. In between only what is public stays (hd_shut and ed_shut, core), so
-  addresses, the watch key and reading a transaction work. Once the screensaver has played for as long as Require PIN says,
-  or the screen has been dark for so long where there is none, that goes too, and the PIN has to be typed before anything else. Where the screen never goes dark it is 5 minutes after the
+  addresses, the watch key and reading a transaction work. Once the puck has slept for as long as Require PIN says,
+  or its screen has been dark for so long where it never sleeps, that goes too, and the PIN has to be typed before anything else. Where the screen never goes dark it is 5 minutes after the
   last touch.
 - **Nothing is left over from before**: what was heard, typed, shown or worked out on the way is wiped when it was used, and once more
   at the lock (words_away in main/pin_ui.inc, main/forget.c, seed_forget in core). What the chip's own SD card driver read last is the

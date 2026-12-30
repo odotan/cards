@@ -19,7 +19,7 @@ void sheet_moves(sheet_way *w, float dt) {
         if (!w->goes && w->p <= w->stop) { w->p = w->stop; w->there = true; }
     }
 }
-int sheet_dy(float p) { return LV_CLAMP(-FILM_W, (int)lrintf((p - 1) * FILM_W), 0); }
+int sheet_dy(float p) { return LV_CLAMP(-(int)SHEET_H - 1, (int)lrintf((p - 1) * SHEET_H), 0); }
 float sheet_shade(float p) { return p >= 1 ? 0 : LV_CLAMP(0.0f, 12 * p, 1.0f); }
 void film_ready(film_t *f) {
     memset(f->balls_on, 0, sizeof f->balls_on);
@@ -59,6 +59,16 @@ static void FAST_CODE soft_edge(const span *q, const uint16_t *was, uint16_t *px
     for (int x = q->l; x <= q->r; x++) { if (x == q->a) { x = q->b; continue; } const float X = x + .5f - cx, cov = R + .5f - sqrtf(X * X + Y * Y); if (cov < 1) px[x] = blend(was[x], px[x], cov <= 0 ? 0 : (uint32_t)(cov * 32 + .5f)); }
 }
 static void FAST_CODE ground(uint16_t *px, const uint16_t *tile, uint16_t own, int sy, int l, int r) { if (!tile) { for (int x = l; x <= r; x++) px[x] = own; return; } const uint16_t *t = tile + LV_CLAMP(0, sy, FILM_W - 1) * FILM_TILE; for (int x = l; x <= r; x++) px[x] = t[x & 3]; }
+/* The same for the area at the top: what stands on it is made ready beside it */
+static void FAST_CODE area_row(const film_sheet *q, const film_t *f, uint16_t *px, int l, int r, int y) {
+    if (y > q->at.low + q->at.far + 1) return; uint16_t line[FILM_W]; const int sy = LV_CLAMP(0, y - q->dy, FILM_W - 1); if (q->px) memcpy(line + l, q->px + sy * FILM_W + l, 2 * (size_t)(r - l + 1)); else ground(line, q->tile, q->own, sy, l, r);
+    if (f) { for (uint32_t on = f->balls_on[y]; on; on &= on - 1) { const film_ball *b = &f->ball[__builtin_ctz(on)]; ball_row(b, b->dy + q->dy, line, l, r, y); } if (f->arc.px) ball_row(&f->arc, 0, line, l, r, y); }
+    if (q->glass > 0 && q->bare) {
+        uint16_t lit[FILM_W]; const uint16_t *const g = q->bare + sy * 4; dome_rim rim; dome_rim_set(&rim, FILM_W / 2.0f, FILM_W / 2.0f, FILM_W / 2.0f, DOME_SCREEN, q->at.strength, q->glass);
+        memcpy(lit + l, line + l, 2 * (size_t)(r - l + 1)); dome_rim_row(&rim, lit, l, r, y); for (int x = l; x <= r; x++) if (line[x] == g[x & 3]) line[x] = lit[x];
+    }
+    top_area_row(&q->at, px, l, r, y, line);
+}
 /* A sheet's part of row y, over what is there. f: with the circles that fall onto it, and its arc; line: this row of it, when it is on the glass already. px, line: the row's pixel 0 */
 static void FAST_CODE sheet_row(const film_sheet *q, const film_t *f, const uint16_t *line, uint16_t *px, int l, int r, int y) {
     const float cx = FILM_W / 2.0f, R = cx, cy = R + q->dy; const span s = q->dy ? across(cx, cy, R, l, r, y) : (span){ l, r, l, r }; uint16_t was[FILM_W];
@@ -111,7 +121,7 @@ void FAST_CODE film_rows(const film_t *f, uint16_t *out, int stride, int x1, int
     for (int y = y1; y <= y2; y++, out += stride) {
         uint16_t *const px = out - x1; if (f->turn.on) { turn_row(&f->turn, px, x1, x2, y); continue; }
         if (f->grow.on || f->top.dy) { if (f->under) memcpy(out, f->under + y * FILM_W + x1, 2 * (size_t)(x2 - x1 + 1)); else ground(px, f->tile, f->own, y, x1, x2); }
-        if (f->grow.on) grow_row(f, px, x1, x2, y); else if (f->top.dy > -FILM_W) sheet_row(&f->top, f, NULL, px, x1, x2, y);
+        if (f->grow.on) grow_row(f, px, x1, x2, y); else if (f->top.area) area_row(&f->top, f, px, x1, x2, y); else if (f->top.dy > -FILM_W) sheet_row(&f->top, f, NULL, px, x1, x2, y);
     }
 }
 /* His eyes, the same as on Home (eye_lids in ui.c, shared/styles.js face and eyelids): two discs, the pupils where he looks, and one low lid each */

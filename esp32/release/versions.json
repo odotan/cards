@@ -1,5 +1,13 @@
 [
  {
+   "version": "1.1.550",
+   "board": "big",
+   "file": "jonemo-big-v1.1.550.bin",
+   "sha256": "860da925981f5648cfce72a7c2eb4852af0d60ec9070d975b0733db056b6f19f",
+   "date": "2026-12-30",
+   "what": "the pull from the top goes in two steps, and one page, Timing, has the times"
+ },
+ {
    "version": "1.1.549",
    "board": "big",
    "file": "jonemo-big-v1.1.549.bin",

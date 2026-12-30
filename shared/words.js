@@ -77,7 +77,8 @@ window.TEXT = {
   pages: {
     new_colors: "New colors",
     rotation: "Rotation",
-    no_wi_fi: ", no Wi-Fi",
+    online: ", online",
+    offline: ", offline",
     menus: "Menus",
     game: "Game",
     sing: "Sing",

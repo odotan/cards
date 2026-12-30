@@ -1,7 +1,5 @@
 LANG.words({
 "New colors": "Новые цвета",
-"Dim screen": "Приглушить экран",
-"Screen off": "Выключить экран",
 "Press to cancel reset": "Нажми для отмены",
 "Swipe up to unlock": "Проведи вверх, чтобы открыть",
 "Swipe up again to unlock": "Проведи вверх ещё раз, чтобы открыть",
@@ -466,9 +464,7 @@ LANG.words({
 "Cap": "Кепка",
 "Ear buds": "Вкладыши",
 "Headphones": "Наушники",
-"Screensaver": "Заставка",
-"Start screensaver": "Включить заставку",
-"Show QR": "Показать QR",
+"Timing": "Время",
 "Why it is safe": "Почему это безопасно",
 "Phrase or seed?": "Фраза или сид?",
 "Verify it": "Проверка",

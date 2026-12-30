@@ -3,7 +3,9 @@
 #include <stdbool.h>
 #include "dome.h"
 #include "boards.h"
-/* film.c: one picture of the way from one screen to the next. A page is a stiff sheet as big as the glass that hangs over it: a new one comes down from above over the one that is
+#include "top_area.h"
+#define SHEET_H STY_TOP_DOWN                               /* how far the lower edge of the sheet goes, from the top of the glass to all the way down */
+/* film.c: one picture of the way from one screen to the next. A page is a stiff sheet that hangs over it, the area at the top (top_area.h) all the way down: a new one comes down from above over the one that is
    there, and Back lifts it off again. The bottom arc and the smile on it are on the glass: they stay where they are, and take the colours of the sheet as its edge goes past.
    Both pages are ready pictures. Written straight into the drawing memory, row by row, by both cores. Lengths are pixels, places from the top left of the glass. */
 #define FILM_W 360
@@ -12,7 +14,7 @@
 typedef struct { uint8_t *a; int w, h; float x, y, s, opa; uint16_t ink; } film_word;   /* a word as a mask, its middle at x, y, s times its size */
 typedef struct { float x, y, r, lx, ly, lid; lv_color_t ink, own; } film_eyes;   /* his two eyes: their middle and one's radius; where they look, -1 to 1; how far shut the lids are, 0 to 1; own: the colour behind them */
 typedef struct { const uint16_t *px; float x, y, r; int dx, dy; } film_ball;     /* a circle of a screen: where it is in that screen's picture px, and how far it has moved from there */
-typedef struct { const uint16_t *px, *tile; uint16_t own, arc; float ay; int dy; float shade; } film_sheet;   /* a sheet: its picture, or NULL for a bare one, tile being its ground, 4 across and to be repeated, or NULL for the one colour own, with the bottom arc in the colour arc, its middle at ay, 0 for none; dy: how far it is from its place, less than 0 as it hangs higher; shade: how much of the shadow under its edge, 0 to 1 */
+typedef struct { const uint16_t *px, *tile; uint16_t own, arc; float ay; int dy; float shade; bool area; top_area at; const uint16_t *bare; float glass; } film_sheet;   /* a sheet: its picture, or NULL for a bare one, tile being its ground, 4 across and to be repeated, or NULL for the one colour own, with the bottom arc in the colour arc, its middle at ay, 0 for none; dy: how far it is from its place, less than 0 as it hangs higher; shade: how much of the shadow under its edge, 0 to 1; area: it is the area at the top, at, and its picture has nothing of the glass's own shade: glass is how much of that shows, only on its bare ground, which is bare, 4 across */
 typedef struct { bool on; float x, y, r, much, word; const uint16_t *ball; float bx, by, br; uint16_t own; float shade; } film_grow;   /* the page top.px on a disc round x, y, all of it as large as the disc, r. much: how much of the page shows; the rest is the circle it comes out of, as it is in the picture ball round bx, by, br wide, or its colour own where there is none; word: how much of what stands on it is still there */
 typedef struct { bool on; const uint16_t *one, *two; float z, dark; } film_turn;   /* one page turned over like a coin, round its upright axis: z: how far, half way the picture two is there in place of one; dark: how much darker it gets on its edge */
 typedef struct {

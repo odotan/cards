@@ -1,6 +1,6 @@
 #pragma once
 #include "lvgl.h"
-/* carousel.c: the one carousel, the one of Settings > Screen > Screensaver. Its items are numbers, words or pictures, side by side or, up, one
+/* carousel.c: the one carousel, the one of Settings > Screen > Timing. Its items are numbers, words or pictures, side by side or, up, one
    above another. Its look and its feel are in shared/styles.js carousel, the same as the web app's js/carousel.js. */
 typedef struct {
     int n;                                                  /* how many items */

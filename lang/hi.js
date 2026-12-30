@@ -1,7 +1,5 @@
 LANG.words({
 "New colors": "नए रंग",
-"Dim screen": "स्क्रीन धीमी",
-"Screen off": "स्क्रीन बंद",
 "Press to cancel reset": "रीसेट रोकने के लिए दबाएँ",
 "Swipe up to unlock": "खोलने के लिए ऊपर स्वाइप करें",
 "Swipe up again to unlock": "खोलने के लिए फिर ऊपर स्वाइप करें",
@@ -466,9 +464,7 @@ LANG.words({
 "Cap": "टोपी",
 "Ear buds": "ईयरबड",
 "Headphones": "हेडफ़ोन",
-"Screensaver": "स्क्रीनसेवर",
-"Start screensaver": "स्क्रीनसेवर शुरू करें",
-"Show QR": "QR दिखाएँ",
+"Timing": "समय",
 "Why it is safe": "सुरक्षित क्यों है",
 "Phrase or seed?": "फ़्रेज़ या सीड?",
 "Verify it": "खुद जाँचें",

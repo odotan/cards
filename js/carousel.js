@@ -1,4 +1,4 @@
-/* carousel.js: the one carousel, the one of Settings > Screen > Screensaver. Numbers, words or pictures lie on the round surface of a drum:
+/* carousel.js: the one carousel, the one of Settings > Screen > Timing. Numbers, words or pictures lie on the round surface of a drum:
    each column of a number (or row of a word, turning up and down) is as big and as dark as shared/styles.js carousel says for its angle. No drum is
    drawn. The puck has the same in main/carousel.c. js/circle.js calls window.CAROUSEL(api) once; a screen makes one with make(spec). */
 window.CAROUSEL = function (api) {
@@ -8,31 +8,31 @@ window.CAROUSEL = function (api) {
   const deep = a => { const m = Math.max(0, Math.min(1, (Math.abs(Math.sin(a)) / Math.sin(C.seen_deg * RAD) - 1 + C.deep) / C.deep)); return Math.pow(1 - m, 1 + 4 * C.deep * C.deep + C.shade / 6); };   // down to nothing at the sides
   const ink = (a, pic) => Math.pow(Math.max(0, Math.cos(a)), pic ? C.shade_pic : C.shade) * deep(a);   // less and less from the middle on
   const out = D => D.like || 1;   // five and tall: an item turned so far is as big and as dark as one of the three turned so much less
-  const kind = s => s.tall ? C.tall : s.five ? C.five : C, radius = s => kind(s).radius * 195 * k();
+  const kind = s => s.tall ? C.tall : s.five ? C.five : C, big = s => (s.px || 28) / 28, radius = s => kind(s).radius * big(s) * 195 * k();
 
   const LINE = { ratio: C.seam.w / C.pic, pic: (g, w, h, pen) => { g.fillStyle = pen; g.globalAlpha = C.seam.ink; g.fillRect(0, (h - h * C.seam.h / C.pic) / 2, w, h * C.seam.h / C.pic); } };   // where a round one starts again
   // ---------- one item, flat, drawn once at the screen's own pixels ----------
   const faces = new Map(); let marks = 0; const markOf = new WeakMap();
-  function faceOf(q, wt, pen) {                            // q: { text } or { pic: (g, w, h, pen) => draws it, ratio: width by height }
+  function faceOf(q, wt, pen, z = 1) {                            // q: { text } or { pic: (g, w, h, pen) => draws it, ratio: width by height }
     const dpr = api.dpr(); if (q.pic && !markOf.has(q.pic)) markOf.set(q.pic, ++marks);
-    const key = [q.pic ? 'pic ' + markOf.get(q.pic) : q.text, wt, pen, dpr, k()].join(), had = faces.get(key); if (had) return had; if (faces.size > 80) faces.clear();
+    const key = [q.pic ? 'pic ' + markOf.get(q.pic) : q.text, wt, pen, z, dpr, k()].join(), had = faces.get(key); if (had) return had; if (faces.size > 80) faces.clear();
     const c = document.createElement('canvas'), g = c.getContext('2d');
-    if (q.pic) { const h = C.pic * 195 * k() * dpr; c.height = Math.ceil(h); c.width = Math.ceil(h * (q.ratio || 1)); q.pic(g, c.width, c.height, pen); c.pic = true; faces.set(key, c); return c; }
-    const px = C.px * k() * dpr, f = wt + ' ' + px + 'px Inter, -apple-system, system-ui, sans-serif'; g.font = f; const w = g.measureText(q.text).width;
+    if (q.pic) { const h = C.pic * z * 195 * k() * dpr; c.height = Math.ceil(h); c.width = Math.ceil(h * (q.ratio || 1)); q.pic(g, c.width, c.height, pen); c.pic = true; faces.set(key, c); return c; }
+    const px = C.px * z * k() * dpr, f = wt + ' ' + px + 'px Inter, -apple-system, system-ui, sans-serif'; g.font = f; const w = g.measureText(q.text).width;
     c.width = Math.max(1, Math.ceil(w) + 4); c.wide = w; c.height = Math.ceil(px * 1.3); g.font = f; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = pen; g.fillText(q.text, c.width / 2, c.height / 2 + px * .04); faces.set(key, c); return c;
   }
 
   /* spec: n() how many items; item(i) one of them, { text } or { pic, ratio }; at() the one in front; turned(i, done) another came to the front, done when a
      finger let go of it there; up: one above another; swipe: only a swipe turns it, not a tap on one at the side; side(): how far from its middle such a tap has to be; loop: after the last comes the first; seam: a line stands between the two, a flick stops there, and a finger has to pull harder to go past it; runs: a flick runs on (long lists); wide(): the room for a
-     word, up; five: five in view, for a long list of words to look through; tall: five or six on a much bigger drum, on a screen that has the room; three otherwise; wt: the writing's weight;
+     word, up; five: five in view, for a long list of words to look through; tall: five or six on a much bigger drum, on a screen that has the room; three otherwise; px: the writing's height on the puck's 360, and all of the wheel with it, 28 where it says nothing; wt: the writing's weight;
      ink(): its colour, where that isn't the screen's. at() of what it answers: where it stands, between two items too; lean(v): moved by something else, v items */
   function make(spec) {
-    const cv = document.createElement('canvas'), wt = spec.wt || '500', up = !!spec.up, D = kind(spec), finger = () => D.finger * k(); let off = 0, v = 0, held = false, drawn = '';   // off: how far the one in front is past its place, in items
+    const cv = document.createElement('canvas'), wt = spec.wt || '500', up = !!spec.up, D = kind(spec), Z = big(spec), finger = () => D.finger * Z * k(); let off = 0, v = 0, held = false, drawn = '';   // off: how far the one in front is past its place, in items
     const step = (i, d) => { const n = spec.n(); i += d; return spec.loop ? (i % n + n) % n : Math.max(0, Math.min(n - 1, i)); };
-    const goes = () => !!spec.seam && spec.loop, long = i => { const q = spec.item(step(i, 0)), f = faceOf(q, wt, spec.ink ? spec.ink() : api.theme().ink); return Math.min(C.room, (f.wide || f.width) / k() / api.dpr()); };   // how long an item in front is, px of 390
+    const goes = () => !!spec.seam && spec.loop, long = i => { const q = spec.item(step(i, 0)), f = faceOf(q, wt, spec.ink ? spec.ink() : api.theme().ink, Z); return Math.min(C.room * Z, (f.wide || f.width) / k() / api.dpr()); };   // how long an item in front is, px of 390
     function apart(i) {                                    // beside each other, two that would touch stand further apart, and so do the last and the first of a round one: how far that moves item i, in degrees
-      if (up) return 0; const n = spec.n(), p = spec.at() - off, wide = r => 180 / Math.PI / (D.radius * 195) * r; let a = 0;
-      const more = b => !spec.loop && (b < 0 || b >= n - 1) ? 0 : Math.max(0, wide((long(b) + long(b + 1)) / 2 + C.gap) - D.step_deg) + (goes() && step(b, 1) === 0 ? C.seam.deg : 0);   // between b and the next
+      if (up) return 0; const n = spec.n(), p = spec.at() - off, wide = r => 180 / Math.PI / (D.radius * Z * 195) * r; let a = 0;
+      const more = b => !spec.loop && (b < 0 || b >= n - 1) ? 0 : Math.max(0, wide((long(b) + long(b + 1)) / 2 + C.gap * Z) - D.step_deg) + (goes() && step(b, 1) === 0 ? C.seam.deg : 0);   // between b and the next
       for (let b = Math.floor(Math.min(i, p)); b < Math.max(i, p); b++) a += more(b) * Math.max(0, Math.min(b + 1, Math.max(i, p)) - Math.max(b, Math.min(i, p))); return i < p ? -a : a;
     }
     const atSeam = way => goes() && spec.at() === (way > 0 ? 0 : spec.n() - 1);   // way: 1 back over the first, -1 on past the last
@@ -45,16 +45,16 @@ window.CAROUSEL = function (api) {
       if (!held) { const dt = Math.min(.05, api.dt()); if (Math.abs(v) > C.runs.snap_speed) { pull(v * dt); v *= Math.exp(-C.runs.drag * dt); } else { v = 0; off *= 1 - Math.min(1, dt * C.runs.settle); } }
     }
     function nearer(f, fit, by, rr) {                      // a narrow one beside the one in front, by items away, stands closer: so many degrees
-      if (D.like) return 0; const px = k() * api.dpr(), len = f.pic ? up ? f.height : f.width : up ? C.even[1] * px : f.wide; return Math.max(-1, Math.min(1, by)) * Math.max(0, C.even[0] * px - len * fit) / 2 * size(C.step_deg * RAD) / rr / RAD;
+      if (D.like) return 0; const px = k() * api.dpr() * Z, len = f.pic ? up ? f.height : f.width : up ? C.even[1] * px : f.wide; return Math.max(-1, Math.min(1, by)) * Math.max(0, C.even[0] * px - len * fit) / 2 * size(C.step_deg * RAD) / rr / RAD;
     }
     function draw(x, cx, cy) {
       step_();
-      const pen = spec.ink ? spec.ink() : api.theme().ink, dpr = api.dpr(), r = radius(spec), rr = Math.round(r * dpr), wide = up ? spec.wide() : 0, hh = Math.round((up ? wide / 2 : C.px * .7 * k()) * dpr), like = out(D), room = C.room * k() * dpr, items = [];
+      const pen = spec.ink ? spec.ink() : api.theme().ink, dpr = api.dpr(), r = radius(spec), rr = Math.round(r * dpr), wide = up ? spec.wide() : 0, hh = Math.round((up ? wide / 2 : C.px * Z * .7 * k()) * dpr), like = out(D), room = C.room * Z * k() * dpr, items = [];
       let had = null;                                      // the end of the one before, in degrees
       for (let d = -3; d <= 3; d++) {
-        const i = spec.at() + d, n = spec.n(); if (!spec.loop && (i < 0 || i >= n)) continue; const f = faceOf(spec.item(step(i, 0)), wt, pen), fit = Math.min(1, up ? wide * dpr / f.width : room / (f.wide || f.width));   // one too long for its place is a little smaller
+        const i = spec.at() + d, n = spec.n(); if (!spec.loop && (i < 0 || i >= n)) continue; const f = faceOf(spec.item(step(i, 0)), wt, pen, Z), fit = Math.min(1, up ? wide * dpr / f.width : room / (f.wide || f.width));   // one too long for its place is a little smaller
         const deg = (d + off) * D.step_deg + apart(i) - nearer(f, fit, d + off, rr), half = (f.wide || (up ? f.height : f.width)) * fit * size(deg * RAD * like) / 2 / rr / RAD;
-        if (goes() && step(i, 0) === 0 && had !== null) { const m = (deg - half + had) / 2; if (Math.abs(m) < C.seen_deg) items.push([faceOf(LINE, wt, pen), m, 1]); }   // before the first one, midway
+        if (goes() && step(i, 0) === 0 && had !== null) { const m = (deg - half + had) / 2; if (Math.abs(m) < C.seen_deg) items.push([faceOf(LINE, wt, pen, Z), m, 1]); }   // before the first one, midway
         had = deg + half; if (Math.abs(deg) <= C.seen_deg) items.push([f, deg, fit]);
       }
       const key = [rr, hh, pen, ...items.map(q => q[1].toFixed(2) + ':' + q[2])].join('|');
@@ -72,7 +72,7 @@ window.CAROUSEL = function (api) {
       x.drawImage(cv, cx - cv.width / dpr / 2, cy - cv.height / dpr / 2, cv.width / dpr, cv.height / dpr);
     }
     let was = [];
-    const near = (dx, dy) => { const st = finger(), wide = up ? spec.wide() / 2 + 20 * k() : 80 * k(), high = up ? Math.max(1.6 * st, spec.tall ? .94 * radius(spec) : 0) : 30 * k(); return Math.abs(dx) < wide && Math.abs(dy) < high; };   // dx, dy from its middle: does a finger there turn it
+    const near = (dx, dy) => { const st = finger(), wide = up ? spec.wide() / 2 + 20 * k() : 80 * Z * k(), high = up ? Math.max(1.6 * st, spec.tall ? .94 * radius(spec) : 0) : 30 * k(); return Math.abs(dx) < wide && Math.abs(dy) < high; };   // dx, dy from its middle: does a finger there turn it
     function turn(d) { const q = step(spec.at(), d), by = spec.loop ? -d : spec.at() - q; if (q === spec.at()) return false; v = 0; spec.turned(q, true); off = Math.max(-3, Math.min(3, -by)); return true; }   // one step, which it glides to
     function grab(dx, dy) {                                // a finger on it, dx, dy from its middle
       const p0 = up ? dy : dx, h = [[performance.now(), p0]], ran = Math.abs(v) > C.runs.snap_speed; let last = p0, moved = 0; held = true; v = 0;

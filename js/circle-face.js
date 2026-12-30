@@ -72,7 +72,7 @@ window.CIRCLE_FACE = api => {
         x.save(); x.globalAlpha *= Math.min(1, shut * 4); x.beginPath(); edge(LID.line_end); x.lineWidth = mx(LID.line[0], LID.line[1], shut) * e; x.strokeStyle = ink; x.stroke(); x.restore();
       }
       x.restore(); if (t > .02 && side > -1) { const a = Math.asin(cl(side, -1, 1)); x.save(); x.strokeStyle = back || dark; x.lineWidth = .047 * e; x.lineCap = 'butt'; x.beginPath(); x.arc(ex, cy, e + .013 * e, Math.PI - a, a + TAU); x.stroke(); x.restore(); }   // no faint ring where a closing lid covers the eye's edge
-      if (day && shut < .97) { const a = Math.asin(cl(side, -1, 1)), w = Math.max(F.on_light.line_min, F.on_light.line * e); x.save(); x.lineCap = 'butt'; x.beginPath(); x.arc(ex, cy, e - w / 2, a, Math.PI - a); x.lineWidth = w; x.strokeStyle = ink; x.stroke(); x.restore(); }
+      if (day && shut < .97) { const a = Math.asin(cl(side, -1, 1)), w = Math.max(F.on_light.line_min, F.on_light.line * e); x.save(); x.lineCap = 'butt'; x.beginPath(); x.arc(ex, cy, e - w / 2, ...side > -1 ? [a, Math.PI - a] : [0, TAU]); x.lineWidth = w; x.strokeStyle = ink; x.stroke(); x.restore(); }
       if (h.lash) { x.fillStyle = ink; lashes(x, (a, b) => at(ex, a, b), e, u, shut, lidY, p.lk ?? 1); }
       if (h.brow) { const B = F.brow, y = (h.lash ? B.y_lash : B.y) - (u < 0 ? p.bl : p.br) * B.lift + (t > .5 ? B.shut_y * Math.min(1, (t - .5) * 4) : 0), i = -p.tilt * B.tilt_in, o = p.tilt * B.tilt_out;
         line(B.w, () => { x.moveTo(...at(ex, -u * B.in_x, y + i)); x.quadraticCurveTo(...at(ex, 0, y - B.arch + (i + o) / 3), ...at(ex, u * B.out_x, y + B.out_y + o)); }); }

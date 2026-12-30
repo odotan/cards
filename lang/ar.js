@@ -1,7 +1,5 @@
 LANG.words({
 "New colors": "ألوان جديدة",
-"Dim screen": "تعتيم الشاشة",
-"Screen off": "إطفاء الشاشة",
 "Press to cancel reset": "اضغط لإلغاء إعادة الضبط",
 "Swipe up to unlock": "اسحب للأعلى للفتح",
 "Swipe up again to unlock": "اسحب للأعلى مرة أخرى للفتح",
@@ -466,9 +464,7 @@ LANG.words({
 "Cap": "كاب",
 "Ear buds": "سماعات أذن",
 "Headphones": "سماعات رأس",
-"Screensaver": "شاشة التوقف",
-"Start screensaver": "بدء شاشة التوقف",
-"Show QR": "عرض QR",
+"Timing": "التوقيت",
 "Why it is safe": "لماذا هو آمن",
 "Phrase or seed?": "عبارة أم بذرة؟",
 "Verify it": "تحققوا بأنفسكم",

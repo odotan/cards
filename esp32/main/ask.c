@@ -4,78 +4,72 @@
 #include "boardver.h"
 #include "styles_defaults.h"
 #define PI 3.14159265f
-static struct { float k, v; } all;                          /* how far down the sheet is, 1 where it stops by itself */
-static float always;                                        /* how far the carousel has turned from its last number to Never */
-static struct { bool on, slide, moved, off; float x, y, v0, v; uint32_t t0; } held;   /* off: a tap or a push that sends it away */
+static struct { float k, v; } all;                          /* how far down the area is, 1 where it stops by itself */
+static struct { bool on, slide, moved, off; float x, y, v0, v; uint32_t t0; } held;   /* slide: on the slider, moved: and it is the light that it moves; off: a tap or a push that sends the area away */
 static float side;                                          /* how far to the side it hangs */
-static float at, size;                                      /* where the arc's knob is drawn, and how big */
-static bool hung, base;                                     /* a finger has the sheet; it lies there, as Settings */
+static float at, size;                                      /* where the knob is drawn, and how big */
+static bool hung, base;                                     /* a finger has the area; it lies there, as Settings */
+static int net;
 static float cl(float v) { return LV_CLAMP(0.0f, v, 1.0f); }
 #define GO(s, to) for (int i = 0; i < 4; i++) { s.v += (((to) - s.k) * STY_ASK_PACE * STY_ASK_PACE - 2 * STY_ASK_PACE * s.v) * dt / 4; s.k += s.v * dt / 4; }
-#define ARC_R (STY_ASK_ARC_R * 180)
-#define ARC_Y STY_ASK_ARC_Y                                  /* the middle of the brightness' circle */
-static float arc_a(float v) { return (STY_ASK_ARC_FROM + (STY_ASK_ARC_TO - STY_ASK_ARC_FROM) * v) * PI / 180; }   /* the brightness is a flat arch */
-static float arc_v(float x, float y) { float a = atan2f(y, x) * 180 / PI; if (a < 90) a += 360; return cl((a - STY_ASK_ARC_FROM) / (STY_ASK_ARC_TO - STY_ASK_ARC_FROM)); }
+static float from(void) { return net ? STY_ASK_NET_FROM : STY_ASK_FROM; }
+static float to(void) { return net ? STY_ASK_NET_TO : STY_ASK_TO; }
+static float row(void) { return ask_edge() - STY_ASK_UP - 180; }   /* the slider's height */
+static float at_x(float v) { return from() + (to() - from()) * v; }
+static float x_at(float x) { return cl((x - from()) / (to() - from())); }
 static const show_light *whose;                              /* who has them */
 void ask_close(const show_light *l) { if (whose != l) return; whose = NULL; all.k = all.v = 0; held.on = held.slide = hung = base = false; side = 0; }
 bool ask_mine(const show_light *l) { return whose == l; }
 bool ask_free(void) { return !whose; }
 void ask_open(const show_light *l, bool lies) { whose = l; base = lies; all.v = 0; all.k = base; held.on = held.slide = hung = false; at = -1; size = STY_ASK_KNOB; side = 0; }
 bool ask_held(void) { return held.on; }
-bool ask_slid(void) { return held.on && held.slide; }
+bool ask_slid(void) { return held.on && held.slide && held.moved; }
 float ask_bright(void) { const int v = (int)lrintf(held.v * 100); return bright_caught(v) ? bright_near(v) / 100.0f : held.v; }   /* the knob stays at the middle too, until the finger is past it */
 bool ask_shows(void) { return all.k > .004f; }
 void ask_hang(float edge) { hung = edge >= 0; all.v = 0; if (hung) all.k = edge / ASK_EDGE; }
 void ask_sway(float x) { side = x; }
 float ask_side(void) { return side; }
-float ask_edge(void) { return all.k * ASK_EDGE; }
-float ask_off(void) { return base ? 180 - STY_ASK_LOW : (all.k - 1) * ASK_EDGE; }
-int ask_dy(void) { return base ? 0 : LV_CLAMP(-360, (int)lrintf(ask_edge()) - 360, 0); }
-static bool there(void) { return all.k > .004f; }
-void ask_always(float much) { always = cl(much); }
-float ask_wheel(void) { return there(); }
+float ask_edge(void) { return base ? ASK_DOWN : all.k * ASK_EDGE; }
+void ask_net(int is) { net = is; }
+bool ask_on(float x, float y) { const float X = LV_CLAMP(from(), x, to()); return hypotf(x - X, y - row()) < STY_ASK_REACH; }
 ask_event ask_down(show_light *l, float x, float y, float bright) {
-    if (!ask_mine(l)) return ASK_NONE;
-    const float Y = y - ask_off(); const bool was = l->offer, slide = was && hypotf(x - ARC_R * cosf(arc_a(arc_v(x, Y - ARC_Y))), Y - ARC_Y - ARC_R * sinf(arc_a(arc_v(x, Y - ARC_Y)))) < STY_ASK_ARC_REACH * 180;
-    light_touch(l); held.on = true; held.slide = slide; held.moved = false; held.t0 = lv_tick_get();
+    if (!ask_mine(l)) return ASK_NONE; const bool was = l->offer;
+    light_touch(l); held.on = true; held.slide = was && ask_on(x, y); held.moved = false; held.t0 = lv_tick_get();
     held.off = was && !base && y + 180 > LV_MIN(ask_edge(), ASK_EDGE); held.x = x; held.y = y; held.v0 = held.v = bright; return ASK_NONE;
 }
 ask_event ask_move(show_light *l, float x, float y) {
-    if (!held.on || !ask_mine(l)) return ASK_NONE; light_stay(l); const float far = hypotf(x - held.x, y - held.y);
-    if (held.slide) { if (far > STY_SLIDER_STILL * 180) held.moved = true; if (!held.moved) return ASK_NONE; const float u = LV_CLAMP(ARC_R * cosf(arc_a(0)), ARC_R * cosf(arc_a(held.v0)) + x - held.x, ARC_R * cosf(arc_a(1))), v = arc_v(u, -sqrtf(ARC_R * ARC_R - u * u));   /* the knob stays under the finger */ if (fabsf(v - held.v) < .004f) return ASK_NONE; held.v = v; return ASK_BRIGHT; }
-    if (far > STY_ASK_STILL) held.off = !base && held.y - y > .7f * far && there(); return ASK_NONE;   /* pushed up again, like a finger under it: it goes */
+    if (!held.on || !ask_mine(l)) return ASK_NONE; light_stay(l); const float dx = x - held.x, dy = y - held.y, far = hypotf(dx, dy);
+    if (held.slide) {                                       /* more sideways than up or down, and the light has the finger until it is let go; else the area has it */
+        if (!held.moved) { if (far < STY_ASK_START * 180) return ASK_NONE; if (fabsf(dy) >= STY_SHEET_SLANT * far) { held.slide = false; return ASK_NONE; } held.moved = true; }
+        held.v = x_at(at_x(held.v0) + dx); return ASK_BRIGHT;
+    }
+    if (far > STY_ASK_STILL) held.off = !base && -dy > .7f * far && ask_shows(); return ASK_NONE;   /* pushed up again, like a finger under it: it goes */
 }
 ask_event ask_up(show_light *l, float x, float y, bool lost) {
     if (!held.on || !ask_mine(l)) return ASK_NONE;
     held.on = false; const uint32_t ms = LV_MAX(lv_tick_elaps(held.t0), 20u);
-    if (held.slide) { if (!lost && !held.moved && ms < 500) held.v = arc_v(held.x, held.y - ask_off() - ARC_Y); return ASK_BRIGHT; }
+    if (held.slide) { if (held.moved) return ASK_BRIGHT; if (lost || ms >= 500) return ASK_NONE; held.v = x_at(held.x); return ASK_BRIGHT; }
     if (held.off && !lost) { l->offer = false; l->left = 0; } return ASK_NONE;
 }
 bool ask_step(show_light *l, float dt, float bright) {
-    if (!ask_mine(l)) return false;
-    const float was[] = { all.k, at, size, held.on && held.slide }; static float turned; const bool turns = turned != always; turned = always;
+    if (!ask_mine(l)) return false; const float was[] = { all.k, at, size };
     if (held.on) light_stay(l); if (!hung && !base) { GO(all, l->offer ? 1 : 0) if (all.k < .002f && !l->offer) all.k = all.v = 0; }
-    const bool part = held.on && held.slide; const float f = LV_MIN(1.0f, dt * STY_SLIDER_PACE); if (at < 0 || part) at = bright; else at += (bright - at) * f; size += ((part ? STY_ASK_KNOB_HELD : STY_ASK_KNOB) - size) * f;
-    const float now[] = { all.k, at, size, part }; for (int i = 0; i < 4; i++) if (fabsf(now[i] - was[i]) > 1e-4f) return true; return turns;
+    const bool part = ask_slid(); const float f = LV_MIN(1.0f, dt * STY_SLIDER_PACE); if (at < 0 || part) at = bright; else at += (bright - at) * f; size += ((held.on && held.slide ? STY_ASK_KNOB_HELD : STY_ASK_KNOB) - size) * f;
+    const float now[] = { all.k, at, size }; for (int i = 0; i < 3; i++) if (fabsf(now[i] - was[i]) > 1e-4f) return true; return false;
 }
-static float row_at(void) { return STY_ASK_ROW_Y + ask_off(); }
-static float row_ink(void) { return there() && !(held.on && held.slide) ? 1 : 0; }
-ask_word ask_dims(void) { return (ask_word){ side + STY_ASK_SAY_X, row_at(), row_ink(), true }; }
-ask_word ask_unit(void) { return (ask_word){ side + STY_ASK_UNIT_X, row_at(), row_ink() * (1 - always) * STY_CAR_UNIT_INK }; }
-ask_word ask_part(void) { return (ask_word){ side, row_at(), there() && held.on && held.slide, true }; }
 static void sun(him_pic *p, float x, float y, float z, int c) {    /* on the knob, z times its size */
     static const float S[4] = STY_ASK_SUN; float o[17][2]; for (int i = 0; i < 17; i++) { o[i][0] = x + z * S[0] * cosf(PI * i / 8); o[i][1] = y + z * S[0] * sinf(PI * i / 8); } him_line(p, o, 17, z * S[3], c);
     for (int i = 0; i < 8; i++) { const float u = cosf(PI * i / 4), v = sinf(PI * i / 4); him_line(p, (const float[2][2]){ { x + z * S[1] * u, y + z * S[1] * v }, { x + z * S[2] * u, y + z * S[2] * v } }, 2, z * S[3], c); }
 }
+static void bow(him_pic *p, float x, float y, float r, float half, float line, int c, bool up) {   /* a piece of a circle round x, y, over it or under it */
+    enum { N = 12 }; float o[N + 1][2]; for (int i = 0; i <= N; i++) { const float t = half * (2.0f * i / N - 1); o[i][0] = x + r * sinf(t); o[i][1] = y + (up ? -r : r) * cosf(t); } him_line(p, o, N + 1, line, c);
+}
 void ask_draw(him_pic *p, lv_color_t ink, lv_color_t page) {
-    const int on = lv_color_to_u16(ink), under = lv_color_to_u16(page);
+    if (!ask_shows()) return; const int on = lv_color_to_u16(ink), under = lv_color_to_u16(page); const float Y = row(), x = at_x(cl(at)), R = STY_ARC_R * 180;
     him_push(p); him_shift(p, 180 + side, 180);
-    if (there()) {
-        him_push(p); him_shift(p, 0, ask_off()); float o[41][2]; const float w = STY_SLIDER_LINE * 180, v = cl(at), a = arc_a(v); const int n = 1 + (int)(v * 39);
-        for (int i = 0; i < 41; i++) { const float b = arc_a(i / 40.0f); o[i][0] = ARC_R * cosf(b); o[i][1] = ARC_Y + ARC_R * sinf(b); } him_alpha(p, STY_SLIDER_FAINT); him_line(p, o, 41, w, on);
-        if (!base) { enum { N = 12 }; float q[N + 1][2]; for (int i = 0; i <= N; i++) { const float t = STY_BAR_HALF * (2.0f * i / N - 1); q[i][0] = 180 * STY_BAR_R * sinf(t); q[i][1] = STY_ASK_LOW - 180 + 180 * STY_BAR_R * cosf(t); } him_line(p, q, N + 1, 180 * STY_BAR_LINE, lv_color_to_u16(lv_color_mix(ink, page, (lv_opa_t)(255 * STY_BAR_INK)))); }   /* the home bar of the page it is the foot of */
-        him_alpha(p, 1); const float x = ARC_R * cosf(a), y = ARC_Y + ARC_R * sinf(a);
-        for (int i = 0; i <= n; i++) { const float b = arc_a(v * i / n); o[i][0] = ARC_R * cosf(b); o[i][1] = ARC_Y + ARC_R * sinf(b); } him_line(p, o, n + 1, w, on); him_disc(p, x, y, size * 180, on); sun(p, x, y, size / STY_ASK_KNOB, under); him_pop(p);
-    }
-    him_alpha(p, 1); him_pop(p);
+    him_alpha(p, STY_SLIDER_FAINT); him_line(p, (const float[2][2]){ { from(), Y }, { to(), Y } }, 2, STY_ASK_LINE, on);
+    him_alpha(p, STY_ASK_HINT_INK); bow(p, 0, ask_edge() - 180 - R, R - STY_ASK_HINT_UP, STY_ASK_HINT_HALF / R, STY_ASK_HINT_LINE, on, false);
+    if (net) { static const float N[4] = STY_ASK_NET_R; const float y = Y + STY_ASK_NET_Y; him_alpha(p, net > 1 ? 1 : STY_ASK_NET_FAINT); him_disc(p, STY_ASK_NET_X, y, N[0], on); for (int i = 1; i < 4; i++) bow(p, STY_ASK_NET_X, y, N[i], STY_ASK_NET_HALF_DEG * PI / 180, STY_ASK_NET_LINE, on, true); }
+    him_alpha(p, 1); him_line(p, (const float[2][2]){ { from(), Y }, { x, Y } }, 2, STY_ASK_LINE, on); him_disc(p, x, Y, size, on); sun(p, x, Y, size / STY_ASK_KNOB, under);
+    him_pop(p);
 }

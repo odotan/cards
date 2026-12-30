@@ -12,9 +12,10 @@
 #define WHOLE (!ROOMY)                                      /* drawn in whole numbers, and kept small: carousel_whole.inc */
 #endif
 #define FACE_H 34                                           /* the writing's height, flat */
+#define BIG_H 48                                            /* the same, for a wheel with bigger numbers */
 #define FACES 12
 #define ACROSS 44                                           /* side by side: this high */
-typedef struct { char t[40]; const void *pic; int w, h; float full; uint8_t *px; uint32_t used;
+typedef struct { char t[40]; bool big; const void *pic; int w, h; float full; uint8_t *px; uint32_t used;
 #if WHOLE
     int top, rows; bool small; uint8_t shade[16];           /* the rows with something on them; small: 4 bits a pixel, each one of these shades */
 #endif
@@ -27,6 +28,7 @@ typedef struct { carousel c; float said, z, like; int r, finger; float step; int
 } wheel;
 
 void carousel_forget(void) { for (int i = 0; i < FACES; i++) if (faces[i].t[0]) { if (faces[i].px && !WHOLE) memzero(faces[i].px, faces[i].w * faces[i].h); memzero(faces[i].t, sizeof faces[i].t); faces[i].used = 0; } }   /* the words that were on one: they are drawn anew */
+#define BIG(q) (!WHOLE && (q)->z > 1.2f)
 static float size_at(float a) { return 1 - (1 - STY_CAR_END_SIZE) * powf(LV_MIN(1.0f, fabsf(a) * 57.29578f / STY_CAR_SEEN_DEG), STY_CAR_SIZE_CURVE); }
 static float ink_at(float a, bool pic) {                    /* less and less from the middle on, and down to nothing at the sides */
     const float m = LV_CLAMP(0.0f, (fabsf(sinf(a)) / sinf(STY_CAR_SEEN_DEG * 0.0174533f) - 1 + STY_CAR_DEEP) / STY_CAR_DEEP, 1.0f); return powf(LV_MAX(0.0f, cosf(a)), pic ? STY_CAR_SHADE_PIC : STY_CAR_SHADE) * powf(1 - m, 1 + 4 * STY_CAR_DEEP * STY_CAR_DEEP + STY_CAR_SHADE / 6);
@@ -40,8 +42,8 @@ static face *face_room(int w, int h) {                      /* the one longest u
     if (WHOLE || !f->px || f->w * f->h != w * h) { heap_caps_free(f->px); f->px = WHOLE ? NULL : heap_caps_malloc(w * h, OUTSIDE_MEM); }
     f->w = w; f->h = h; f->t[0] = 0; f->pic = NULL; f->used = 0; return WHOLE || f->px ? f : NULL;
 }
-static const face *face_of(const char *t, const lv_image_dsc_t *pic) {
-    for (int i = 0; i < FACES; i++) if (faces[i].px && faces[i].used && (pic ? faces[i].pic == pic : !faces[i].pic && !strcmp(faces[i].t, t))) { faces[i].used = ++face_n; return &faces[i]; }
+static const face *face_of(const char *t, const lv_image_dsc_t *pic, bool big) {   /* big: its letters are of 40 px, not of 28 */
+    for (int i = 0; i < FACES; i++) if (faces[i].px && faces[i].used && (pic ? faces[i].pic == pic : !faces[i].pic && faces[i].big == big && !strcmp(faces[i].t, t))) { faces[i].used = ++face_n; return &faces[i]; }
     if (pic) {
         face *f = face_room(pic->header.w, pic->header.h); if (!f) return NULL;
         if (!f->px && !(f->px = heap_caps_malloc(f->w * f->h, OUTSIDE_MEM))) return NULL;
@@ -51,21 +53,21 @@ static const face *face_of(const char *t, const lv_image_dsc_t *pic) {
         for (int y = 0; y < f->h; y++) memcpy(f->px + y * f->w, pic->data + y * pic->header.stride, f->w);
         f->pic = pic; f->full = STY_CAR_PIC / (float)f->h; f->used = ++face_n; return f;
     }
-    lv_point_t sz; lv_text_get_size(&sz, t, &lv_font_montserrat_28, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
-    const int w = LV_CLAMP(1, sz.x, 340); face *f = face_room(w, FACE_H); if (!f) return NULL;
-    uint16_t *b = heap_caps_malloc(w * FACE_H * 2, OUTSIDE_MEM); if (!b) return NULL; memset(b, 0, w * FACE_H * 2);
-    static lv_draw_buf_t db; lv_draw_buf_init(&db, w, FACE_H, LV_COLOR_FORMAT_RGB565, w * 2, b, w * FACE_H * 2);
+    lv_point_t sz; const lv_font_t *const font = big ? &lv_font_montserrat_40 : &lv_font_montserrat_28; const int H = big ? BIG_H : FACE_H; lv_text_get_size(&sz, t, font, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+    const int w = LV_CLAMP(1, sz.x, 340); face *f = face_room(w, H); if (!f) return NULL;
+    uint16_t *b = heap_caps_malloc(w * H * 2, OUTSIDE_MEM); if (!b) return NULL; memset(b, 0, w * H * 2);
+    static lv_draw_buf_t db; lv_draw_buf_init(&db, w, H, LV_COLOR_FORMAT_RGB565, w * 2, b, w * H * 2);
     lv_obj_t *cv = lv_canvas_create(lv_layer_top()); lv_obj_add_flag(cv, LV_OBJ_FLAG_HIDDEN); lv_canvas_set_draw_buf(cv, &db);
-    lv_layer_t la; lv_canvas_init_layer(cv, &la); lv_draw_label_dsc_t d; lv_draw_label_dsc_init(&d); d.color = lv_color_white(); d.font = &lv_font_montserrat_28; d.text = t;
-    lv_area_t ar = { 0, (FACE_H - sz.y) / 2, w - 1, (FACE_H - sz.y) / 2 + sz.y - 1 };
+    lv_layer_t la; lv_canvas_init_layer(cv, &la); lv_draw_label_dsc_t d; lv_draw_label_dsc_init(&d); d.color = lv_color_white(); d.font = font; d.text = t;
+    lv_area_t ar = { 0, (H - sz.y) / 2, w - 1, (H - sz.y) / 2 + sz.y - 1 };
     lv_draw_label(&la, &d, &ar); lv_canvas_finish_layer(cv, &la); lv_obj_delete(cv);
     #if WHOLE
     const bool kept = face_pack(f, b); heap_caps_free(b); if (!kept) return NULL;
     #else
-    for (int i = 0; i < w * FACE_H; i++) f->px[i] = (uint8_t)(((b[i] >> 5) & 63) * 255 / 63);
+    for (int i = 0; i < w * H; i++) f->px[i] = (uint8_t)(((b[i] >> 5) & 63) * 255 / 63);
     heap_caps_free(b);
     #endif
-    snprintf(f->t, sizeof f->t, "%s", t); f->full = 1; f->used = ++face_n; return f;
+    snprintf(f->t, sizeof f->t, "%s", t); f->full = big ? 28 / 40.0f : 1; f->big = big; f->used = ++face_n; return f;
 }
 #if !WHOLE
 static void lay(wheel *q, const face *f, float deg) {       /* one item on it, turned deg from the front. Along the drum it is squeezed by the turn, across it only by its size there */
@@ -128,10 +130,10 @@ static void paint(wheel *q) {
     const int most = q->c.five || q->c.tall ? 4 : 2; float had = 0; bool any = false;   /* had: the end of the one before, in degrees */
     for (int k = -most; k <= most && q->c.n; k++) {
         if (!q->c.loop && (q->at + k < 0 || q->at + k >= q->c.n)) continue;   /* nothing past the ends */
-        char b[40]; const lv_image_dsc_t *const pic = item_of(q, q->at + k, b, sizeof b); const face *f = pic || b[0] ? face_of(b, pic) : NULL; if (!f) { any = false; continue; }
+        char b[40]; const lv_image_dsc_t *const pic = item_of(q, q->at + k, b, sizeof b); const face *f = pic || b[0] ? face_of(b, pic, BIG(q)) : NULL; if (!f) { any = false; continue; }
         const float by = k + q->off / (float)q->finger, deg = by * q->step + apart(q, q->at + k) - nearer(q, f, by), half = (q->c.up ? f->h : f->w) * fit_of(q, f) * size_at(deg * 0.0174533f * q->like) / 2 / q->r * 57.29578f;
         if (goes(q) && any && !step(q, q->at, k)) {         /* before the first one, midway */
-            const float m = (deg - half + had) / 2; const face *l = fabsf(m) < STY_CAR_SEEN_DEG ? face_of("", line_pic()) : NULL;
+            const float m = (deg - half + had) / 2; const face *l = fabsf(m) < STY_CAR_SEEN_DEG ? face_of("", line_pic(), false) : NULL;
             #if WHOLE
             if (l && n < 12 && lay_at(q, l, m, &t[n])) n++;
             #else
@@ -202,7 +204,7 @@ static void gone(lv_event_t *e) {
 }
 lv_obj_t *carousel_make(lv_obj_t *parent, int cx, int cy, const carousel *c, int at) {
     wheels++; wheel *q = lv_malloc_zeroed(sizeof *q); q->c = *c; q->at = at; q->said = at; q->z = c->px ? c->px / 28.0f : 1; q->like = c->tall ? STY_CAR_TALL_LIKE : c->five ? STY_CAR_FIVE_LIKE : 1; q->r = (int)lrintf(q->z * (c->tall ? STY_CAR_TALL_R : c->five ? STY_CAR_FIVE_R : STY_CAR_R)); q->finger = (int)lrintf(q->z * (c->tall ? STY_CAR_TALL_FINGER : c->five ? STY_CAR_FIVE_FINGER : STY_CAR_FINGER)); q->step = c->tall ? STY_CAR_TALL_STEP_DEG : c->five ? STY_CAR_FIVE_STEP_DEG : STY_CAR_STEP_DEG;
-    q->w = c->up ? c->wide : 2 * q->r; q->h = c->up ? 2 * q->r : ACROSS;
+    q->w = c->up ? c->wide : 2 * q->r; q->h = c->up ? 2 * q->r : (int)lrintf(ACROSS * LV_MAX(1.0f, q->z));
     #if WHOLE
     if (c->bare) {} else if (c->up) { q->row = heap_caps_calloc(q->h, 3, OUTSIDE_MEM); q->half = q->row ? (uint8_t *)(q->row + q->h) : NULL; } else
     #endif

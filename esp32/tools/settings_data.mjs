@@ -12,9 +12,9 @@ o.push('/* settings_defaults.h - made by tools/settings_data.mjs from the app\'s
 o.push(`/* SHA-256 of shared/settings.js: ${sha} */`);
 o.push('#pragma once');
 // Names are up to 24 letters; NVS keys on the puck are 15 at most, so a longer name gets a short NVS key where it is saved
-for (const k of ['dim_s', 'off_s', 'qr_s']) S[k].steps = S.sleep_s.steps.filter(v => v >= S[k].from);   // one list for all four rows, each from its own lowest one
+for (const k of ['off_s', 'qr_s']) S[k].steps = S.sleep_s.steps.filter(v => v >= S[k].from);   // one list for all three rows, each from its own lowest one
 if (S.sleep_s.steps[0] !== S.sleep_s.from) throw new Error('sleep_s: its list starts at from');
-for (const k of ['sleep_s', 'dim_s', 'off_s', 'qr_s']) if (!S[k].steps.includes(S[k].default)) throw new Error(k + ': its default is none of its steps');
+for (const k of ['sleep_s', 'off_s', 'qr_s']) if (!S[k].steps.includes(S[k].default)) throw new Error(k + ': its default is none of its steps');
 for (const [k, v] of Object.entries(S)) {
   if (!/^[a-z_]{1,24}$/.test(k) || !Number.isFinite(v.default)) throw new Error('bad setting ' + k);
   o.push(`#define SET_DEF_${k.toUpperCase()} ${v.default}`);

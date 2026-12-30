@@ -20,7 +20,8 @@ static esp_netif_t *own, *home;
 static bool up, once;                                       /* up: the radio's part has its memory; once: what is made a single time for good */
 static EventGroupHandle_t ev;
 static volatile int why;                                    /* the reason of the last GONE */
-static volatile bool joining;
+static volatile bool joining, online;
+bool net_connected(void) { return online; }
 volatile bool net_phone_here;
 /* Which step of turning Wi-Fi on failed, with its own name for why and the inside memory left then (all of it, and the largest piece) */
 static char fault[96];
@@ -32,11 +33,11 @@ bool net_step(const char *what, esp_err_t e) {
 }
 
 static void on_wifi(void *arg, esp_event_base_t base, int32_t id, void *data) {
-    if (base == IP_EVENT && id == IP_EVENT_STA_GOT_IP) xEventGroupSetBits(ev, HAVE_IP);
+    if (base == IP_EVENT && id == IP_EVENT_STA_GOT_IP) { online = true; xEventGroupSetBits(ev, HAVE_IP); }
     else if (base != WIFI_EVENT) return;
     else if (id == WIFI_EVENT_AP_STACONNECTED) net_phone_here = true;
     else if (id == WIFI_EVENT_AP_STADISCONNECTED) net_phone_here = false;
-    else if (id == WIFI_EVENT_STA_DISCONNECTED && joining) { why = ((wifi_event_sta_disconnected_t *)data)->reason; xEventGroupSetBits(ev, GONE); }
+    else if (id == WIFI_EVENT_STA_DISCONNECTED || id == WIFI_EVENT_STA_STOP) { online = false; if (joining && id == WIFI_EVENT_STA_DISCONNECTED) { why = ((wifi_event_sta_disconnected_t *)data)->reason; xEventGroupSetBits(ev, GONE); } }
 }
 static bool start(wifi_mode_t mode) {
     if (!once) {

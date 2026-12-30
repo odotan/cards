@@ -1,7 +1,5 @@
 LANG.words({
 "New colors": "新颜色",
-"Dim screen": "调暗屏幕",
-"Screen off": "关闭屏幕",
 "Press to cancel reset": "按下可取消重置",
 "Swipe up to unlock": "上滑解锁",
 "Swipe up again to unlock": "再次上滑解锁",
@@ -466,9 +464,7 @@ LANG.words({
 "Cap": "鸭舌帽",
 "Ear buds": "耳塞",
 "Headphones": "头戴耳机",
-"Screensaver": "屏幕保护",
-"Start screensaver": "启动屏幕保护",
-"Show QR": "显示二维码",
+"Timing": "时间",
 "Why it is safe": "为什么安全",
 "Phrase or seed?": "短语还是种子？",
 "Verify it": "亲自验证",

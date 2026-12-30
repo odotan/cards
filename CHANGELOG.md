@@ -2,6 +2,18 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.550 (2026-12-30)
+
+The pull from the top goes in two steps on the puck, and one page, Timing, has all its times.
+
+- **The first pull from the top stops where the area with the coins does**, however long it is, and holds only the brightness, a straight slider, on every page. A short bar under it says that it can be pulled on: a second pull, from it or just under it, brings Settings all the way down, with the same slider at its foot. One swipe up closes either, wherever it starts. The web app has no lights to stop at, so one pull is Settings there.
+- **It is the same part everywhere**: the rounded lower end of a big circle that lies on the page, with its shadow round it (shared/styles.js top_area, main/top_area.c, js/circle.js topArc). Settings comes down as that part too, in the web app as well; on the way its edge gives way to the round shade of the glass.
+- **On the slider, sideways moves the light and up or down moves the area**: the first few pixels decide, so pulling no longer changes the brightness by accident.
+- **A sign for Wi-Fi** stands beside the brightness on a puck that has Wi-Fi in it: bright while it is connected, faint while it isn't. About says in words whether the puck is online or offline.
+- **Settings > Screen > Timing** takes the place of the page Screensaver, with one short word to a row: Dim, Off and QR, in the web app Sleep and QR, in bigger letters. The light goes down and the puck falls asleep at one time now, 30 seconds after the last touch at first; they were two, 20 and 30. Of a pair that somebody had set the longer one stays, so nothing gets dark sooner, and where either was off it is Off. The screen goes dark at least ten seconds after it dims.
+- **The page after the first set-up** says "Swipe down twice for settings", and its OK lies near the bottom, as every circle does.
+- **Tests** for the pull (where it stops, two quick ones, one swipe up from every place), for the slider, and for the times, with those that every older version saved.
+
 ## v1.1.549 (2026-12-30)
 
 Security, before anything new to look at: what is secret leaves the memory once it was used, and a fee can't be hidden behind wrong amounts.

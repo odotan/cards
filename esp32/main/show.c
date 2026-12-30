@@ -760,7 +760,7 @@ void light_init(show_light *l, float sleep_s, float dim_s, float off_s) { *l = (
 bool light_dims(const show_light *l) { return l->dim_s > 0 || l->off_s > 0; }
 bool light_playing(const show_light *l) { return (l->sleep_s > 0 && l->idle >= l->sleep_s) || l->woken; }
 int light_touch(show_light *l) {                            /* a touch brings the light back and all of ask.c up, and he carries on, however dark it was; in the show's first sure_s it ends it */
-    if (l->level == 2) l->slept = l->dark; const bool was = light_playing(l) || l->level == 2, early = l->level == 0 && !l->offer && l->up < l->sure_s; l->idle = 0; l->level = l->shows = 0; if (!was) return SHOW_TOUCH_NONE;
+    if (l->level == 2) l->slept = l->dark; const bool was = light_playing(l) || l->level == 2, early = l->level < 2 && !l->offer && l->up < l->sure_s; l->idle = 0; l->level = l->shows = 0; if (!was) return SHOW_TOUCH_NONE;
     if (early) { l->woken = l->offer = l->kept = false; return SHOW_TOUCH_HOME; } l->kept = l->mine; l->woken = l->offer = true; l->left = l->stay_s; return SHOW_TOUCH_OFFER;
 }
 void light_stay(show_light *l) { l->idle = 0; l->left = l->stay_s; }   /* a finger is on it */

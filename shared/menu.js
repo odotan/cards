@@ -127,15 +127,13 @@ window.SHARED_MENU = {
  },
  "swipes": {
   "about": "The page after the first setup of Jonemo: what comes from the top, and the way back. Each stands beside its edge, with its bar and an arrow that goes that way; OK or the swipe up goes on. The guide says both again where they are used first (shared/guide.js pull, back)",
-  "down": "Swipe down from\nthe top for settings", "up": "Swipe up from the\nbottom to go back"
+  "down": "Swipe down twice\nfor settings", "up": "Swipe up from the\nbottom to go back"
  },
  "show": {
-  "about": "The words that a touch brings up over his show (js/circle-wake.js; on the puck main/wake.c), and the lights on Settings: under the brightness the name and the unit of Dim screen on Settings > Screen > Screensaver stand before and after the seconds until it dims, as they do there; never: past the last number the light stays on; bright, while a finger moves the arc; wake: how he wakes up, with a finger, once a tap has brought that line; wake_again: the same once a first swipe has. Neither comes without a finger. dims, starts, keeps: under the bulb that comes when the screen starts to dim (main/bulb.c): his show is there already, or is still to come, or a tap on the bulb keeps the light on. The web app has only wake and wake_again: the phone has its own light",
-  "never": "Never",
-  "bright": "Brightness %d%%",
+  "about": "The words that a touch brings up over his show (js/circle-wake.js; on the puck main/wake.c). wake: how he wakes up, with a finger, once a tap has brought that line; wake_again: the same once a first swipe has. Neither comes without a finger. sleeps, keeps: under the bulb that comes as the screen dims (main/bulb.c), until a tap on it keeps the light on. The web app has only wake and wake_again: the phone has its own light",
   "wake": "Swipe up to unlock",
   "wake_again": "Swipe up again to unlock",
-  "dims": "Dimming the lights", "starts": "Screensaver starting", "keeps": "Keeping the lights on"
+  "sleeps": "Going to sleep", "keeps": "Keeping the lights on"
  },
  "bottom_arc": {
   "about": "The bottom arc (named by it was called the dome) at the bottom of every screen: every Back is in it, never a small circle. It slides up from below when a screen opens and shows where Back leads: that page's name, with no arrow. Home says Home in letters since 1.1.467. Before that: it was his two eyes, but he is on every screen himself, and there is never a second pair. On Home there is no arc. Coming back to a screen, it is already up.",
@@ -771,7 +769,7 @@ window.SHARED_MENU = {
     {"id": "light", "label": "Invert colors", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "light", "names": ["Off", "On"]}, "about": "The two colors of every circle change places. Off to start with: 0 in shared/settings.js light, the dark first screen"},
     {"id": "hand", "label": "Mirror", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "hand", "names": ["Off", "On"]}, "about": "The circles stand the other way round, left and right"},
     {"id": "colors", "label": "Colors", "look": ["Citrus", false], "r": 62, "on": ["web", "puck"]},
-    {"id": "screensaver", "label": "Screensaver", "look": ["Glacier", false], "r": 60, "on": ["web", "puck"]},
+    {"id": "timing", "label": "Timing", "look": ["Glacier", false], "r": 60, "on": ["web", "puck"]},
     {"id": "rotation", "label": "Rotation", "look": ["Lavender", true], "r": 56, "on": ["puck"]}
    ]
   },
@@ -789,7 +787,7 @@ window.SHARED_MENU = {
   },
   "pin": {
    "title": "PIN code",
-   "about": "Settings > Security > PIN code, only on Jonemo, and the pages that ask for the PIN. The three circles are there with a PIN on; without one the page says what it is good for and sets one. waits: how long after the screensaver starts, or after the screen goes dark where there is none, it is asked for again, in seconds, for the setting pin_wait; a longer one than before needs the PIN first. {n}: a number, {t}: a time, {name}: a wallet. least: under the dots of a new one, whose OK is gray until there are so many; from then on more stands there. hardens, checks: what the ring stands for, with three moving dots after it, as after card_wait",
+   "about": "Settings > Security > PIN code, only on Jonemo, and the pages that ask for the PIN. The three circles are there with a PIN on; without one the page says what it is good for and sets one. waits: how long after he falls asleep, or after the screen goes dark where there is none, it is asked for again, in seconds, for the setting pin_wait; a longer one than before needs the PIN first. {n}: a number, {t}: a time, {name}: a wallet. least: under the dots of a new one, whose OK is gray until there are so many; from then on more stands there. hardens, checks: what the ring stands for, with three moving dots after it, as after card_wait",
    "items": [
     {"id": "pin_wait", "label": "Require PIN", "look": ["Glacier", false], "r": 64, "on": ["puck"]},
     {"id": "pin_change", "label": "Change it", "look": ["Lavender", true], "r": 56, "on": ["puck"]},
@@ -797,7 +795,7 @@ window.SHARED_MENU = {
    ],
    "waits": [[0, "Immediately"], [30, "30 seconds"], [60, "1 minute"], [120, "2 minutes"], [300, "5 minutes"]],
    "words": {
-    "on": "On", "off": "Off", "wait": "after the screensaver starts", "wait_dark": "after the screen goes dark", "always": "The PIN is always asked for before signing", "longer": "A longer time needs your PIN",
+    "on": "On", "off": "Off", "wait": "after it goes to sleep", "wait_dark": "after the screen goes dark", "always": "The PIN is always asked for before signing", "longer": "A longer time needs your PIN",
     "why": "It keeps out whoever picks the puck up. Someone with a computer can still get in.", "set": "Set a PIN",
     "none_kept": "Forget on restart is on, so no seed is kept here and there is nothing to lock.",
     "first": "Would you like to set up a PIN code?", "first_no": "Not now",
@@ -856,7 +854,7 @@ window.SHARED_MENU = {
   },
   "clock": {
    "title": "Clock",
-   "about": "The puck's time of day, on the page of Screensaver: five rows, each a carousel. The puck has no battery, so after a time without power it starts from the later of the time it saved last and the hour its software was made (main/clock.c). At the first setup the same page stands with Next in place of Back",
+   "about": "The puck's time of day, a page like Timing: five rows, each a carousel. The puck has no battery, so after a time without power it starts from the later of the time it saved last and the hour its software was made (main/clock.c). At the first setup the same page stands with Next in place of Back",
    "rows": [
     { "id": "year", "label": ["Year"] },
     { "id": "month", "label": ["Month"], "names": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] },
@@ -865,45 +863,13 @@ window.SHARED_MENU = {
     { "id": "minute", "label": ["Minute"] }
    ]
   },
-  "screensaver": {
-   "title": "Screensaver",
-   "about": "Its rows; who has each says its setting (shared/settings.js on)",
+  "timing": {
+   "title": "Timing",
+   "about": "Seconds after the last touch, one short word to a row. sleep: the light goes down and he falls asleep, both at once; the web app has no light to go down, so there it is web_label. Which setting each has: shared/settings.js",
    "rows": [
-    {
-     "id": "sleep",
-     "label": [
-      "Start",
-      "screensaver"
-     ],
-     "key": "sleep_s",
-     "on_key": "dim_on"
-    },
-    {
-     "id": "dim",
-     "label": [
-      "Dim",
-      "screen"
-     ],
-     "key": "dim_s"
-    },
-    {
-     "id": "off",
-     "label": [
-      "Screen",
-      "off"
-     ],
-     "key": "off_s",
-     "on_key": "off_on"
-    },
-    {
-     "id": "qr",
-     "label": [
-      "Show",
-      "QR"
-     ],
-     "key": "qr_s",
-     "on_key": "qr_on"
-    }
+    { "id": "sleep", "label": ["Dim"], "web_label": ["Sleep"], "key": "sleep_s", "on_key": "dim_on" },
+    { "id": "off", "label": ["Off"], "key": "off_s", "on_key": "off_on" },
+    { "id": "qr", "label": ["QR"], "key": "qr_s", "on_key": "qr_on" }
    ],
    "unit": "seconds",
    "off": "Off"

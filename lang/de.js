@@ -1,7 +1,5 @@
 LANG.words({
 "New colors": "Neue Farben",
-"Dim screen": "Bildschirm dimmen",
-"Screen off": "Bildschirm aus",
 "Press to cancel reset": "Zum Abbrechen drücken",
 "Swipe up to unlock": "Zum Entsperren nach oben wischen",
 "Swipe up again to unlock": "Zum Entsperren noch einmal nach oben wischen",
@@ -466,9 +464,7 @@ LANG.words({
 "Cap": "Kappe",
 "Ear buds": "Ohrhörer",
 "Headphones": "Kopfhörer",
-"Screensaver": "Ruhebild",
-"Start screensaver": "Ruhebild starten",
-"Show QR": "QR zeigen",
+"Timing": "Zeiten",
 "Why it is safe": "Warum es sicher ist",
 "Phrase or seed?": "Phrase oder Seed?",
 "Verify it": "Selbst prüfen",
