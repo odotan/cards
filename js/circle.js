@@ -275,7 +275,7 @@
   const arcRoom = R => 2 * Math.sqrt(Math.max(0, R * R - (.8667 * R + 8 * k()) ** 2)) - 24 * k();
   let peeks = { of: null, t: 0 }, wentBack = false;   // the drawer over a page shows its edge once when that page is gone to, not on the way back to it (coinsStep)
   /* The top of the first screen: a bar that says that something comes from there, and an arrow while he says so. shared/styles.js home_top */
-  const HT = ST.home_top, RB = ST.home_bar.rests, hb = { t: 0, much: 1, lit: 0, up: 1 }, top1 = { at: 0, sign: 0, said: false, due: false, waited: 0 };   // hb: seconds since the last touch or since the page came, and how much of its way in the home bar has come, and how far it is lit, while he explains the swipe up; at: seconds since the arrow came, sign: how much of that shows; said: he has said it since the page was opened; due: the sheet is to show itself
+  const HT = ST.home_top, RB = ST.home_bar.rests, hb = { t: 0, much: 1, lit: 0, up: 1 }, top1 = { at: 0, sign: 0, said: false, due: false, waited: 0, first: false, upAt: 0, upSign: 0 };   // first: Settings is down for the first time ever, and its page says how it goes away under its name (shared/menu.js swipes on), its circles quiet; upAt, upSign: the arrow that goes with that   // hb: seconds since the last touch or since the page came, and how much of its way in the home bar has come, and how far it is lit, while he explains the swipe up; at: seconds since the arrow came, sign: how much of that shows; said: he has said it since the page was opened; due: the sheet is to show itself
   const upTold = () => stack.length > 1 && gdHere() && GD.says === 'back' && !['off', 'idle', 'down'].includes(GD.phase);
   /* The home bar slides: while it rests it is out past the rim, and what lay on it rides down with it to the foot of the glass; as it comes back it lifts what lies there. up: how far in it is, for the eye and for the circles alike.
      shared/styles.js home_bar sinks, rise_ms, rests.fade_ms */
@@ -292,8 +292,12 @@
     x.translate(cx, cy); x.scale(1, -1); homeBar(0, 0, R, pairOf(tints[0]), 0, -1); x.restore();
   }
   function topStep(raw) {
-    barRests(raw); if (first || opening || top1.due) hb.t = hb.much = 0; if (!onward() || film) { top1.at = top1.sign = 0; return; }
+    barRests(raw); if (first || opening || top1.due) hb.t = hb.much = 0; if (top1.first && stack[stack.length - 1] !== 'settings' && !film) top1.first = false; { const told = top1.first && stack[stack.length - 1] === 'settings' && !film; top1.upAt = told || top1.upSign > 0 ? top1.upAt + raw : 0; top1.upSign = Math.max(0, Math.min(1, top1.upSign + (told ? raw : -raw) * 5)); } if (!onward() || film) { top1.at = top1.sign = 0; return; }
     const named = gdHere() && GD.says === 'pull' && !['off', 'idle', 'down'].includes(GD.phase); top1.at = named || top1.sign > 0 ? top1.at + raw : 0; top1.sign = Math.max(0, Math.min(1, top1.sign + (named ? raw : -raw) * 5));
+  }
+  function backSign(cx, cy, R) {   // the same arrow at the foot, turned over, while Settings says how to go back
+    if (top1.upSign <= .01) return; const A = HT.arrow, q = R / 180, u = calm ? .6 : top1.upAt % A.s / A.s, y = cy - MAP.lerp(A.y[0], A.y[1], MAP.soft(u * 1.3)) * q, a0 = x.globalAlpha; x.save(); toRim(cx, cy, R);
+    x.globalAlpha = a0 * top1.upSign * Math.min(1, u * 5) * (u > .8 ? (1 - u) * 5 : 1); x.lineCap = x.lineJoin = 'round'; x.lineWidth = A.line * q; x.strokeStyle = pairOf(tints[tints.length - 1])[1]; x.beginPath(); x.moveTo(cx, y - A.shaft[0] * q); x.lineTo(cx, y - A.shaft[1] * q); x.moveTo(cx - A.head[0] * q, y - A.head[1] * q); x.lineTo(cx, y - A.head[2] * q); x.lineTo(cx + A.head[0] * q, y - A.head[1] * q); x.stroke(); x.restore();
   }
   function pullSign(cx, cy, R) {
     if (!onward() || top1.sign <= .01) return; const A = HT.arrow, q = R / 180, u = calm ? .6 : top1.at % A.s / A.s, y = cy + MAP.lerp(A.y[0], A.y[1], MAP.soft(u * 1.3)) * q, a0 = x.globalAlpha; x.save(); toRim(cx, cy, R);
@@ -471,7 +475,7 @@
     globe: () => ({ zoom: .98, title: '', full: true, live_color: true, paint: GB.paint, grab: (a, c) => GB.grab(a, c, W / 2, H / 2, D / 2), tick: GB.step, balls: [] }),
     scan: () => ({ zoom: 1.35, title: LANG(TEXT.pages.scan), foot: tr(camMsg), footLow: true, paint: (g, cx, cy, R) => { if (camPart && !camMsg) says((camWide(R) / 2 + ARC.top * R) / 2, LANG(TEXT.common.part_n_all, { n: camPart[0], all: camPart[1] }), 'work', camPart[0] / camPart[1]); }, balls: [] }),
     // v1.0.327: Settings as on the puck. Colors moved here from the first screen.
-    settings: () => ({ map: true, title: menuTitle('settings'), balls: menuBalls('settings', { general: { go: 'general' }, security: { go: 'security' }, face: { go: 'face' }, screen: { go: 'screen' }, extras: { go: 'extras' } }) }),
+    settings: () => ({ map: true, title: menuTitle('settings'), get sub() { return top1.first ? MENU.swipes.on : undefined; }, balls: menuBalls('settings', { general: { go: 'general' }, security: { go: 'security' }, face: { go: 'face' }, screen: { go: 'screen' }, extras: { go: 'extras' } }) }),
     general: () => ({ map: true, title: menuTitle('general'), balls: menuBalls('general', { about: { go: 'about' }, reset: { go: 'reset', pre: () => RS.fresh() }, home_screen: AD.item, language: { go: 'language' } }) }),
     security: () => ({ map: true, title: menuTitle('security'), balls: menuBalls('security', { add_wallet: MW.several() ? { label: MENU.screens.wallets.title, go: 'wallets' } : { go: 'another' } }) }),
     screen: () => ({ map: true, title: menuTitle('screen'), balls: menuBalls('screen', { colors: { go: 'palettes' }, timing: { go: 'timing' } }) }),
@@ -691,7 +695,7 @@
   const FR = FRAMED ? window.CIRCLE_FRAMED({ circle: () => ({ x: W / 2, y: H / 2, d: D * (1 + 2 * ST.case.width) }), fall: () => { const { fall_s, spring, back, flat } = ST.place; return { fall_s, spring, back, flat }; }, after: () => getSet('sleep_s'),
     carry: () => MV.carried(), landed: () => MV.landed(), back: () => { if (play && !play.out) showEnd(); idle = 0; } }) : null;
   let viewDown = setDef('view_down'); const MV = window.CIRCLE_PLACE({ get: () => viewDown, set: v => { viewDown = v; },   /* where the circle stands is not kept: a page that loads has it in the middle */ circle: () => unit * getSet('view_size') / SH().view_size.default * (1 + 2 * ST.case.width), high: () => high, wide: () => W, moved: () => size(), calm: () => calm, awake: () => { idle = 0; },
-    wakes: () => { if (opening) openEnd(); if (first) firstEnd(); hangEnd(); }, ready: () => intro < 1 || !!opening || !!first || (!film || film.hang) && !arr && !opening && !ringOut && !play && !kb && !touches.size && intro >= 1 && !(cur && cur.size) && straight(), colors: () => [NAVY, BACK_C], say: t => say(t), canvas: () => cv, framed: FR });
+    wakes: () => { if (opening) openEnd(); if (first) firstEnd(); hangEnd(); }, opens: () => !!(opening || first || ringOut || toOpen), ready: () => intro < 1 || !!opening || !!first || (!film || film.hang) && !arr && !opening && !ringOut && !play && !kb && !touches.size && intro >= 1 && !(cur && cur.size) && straight(), colors: () => [NAVY, BACK_C], say: t => say(t), canvas: () => cv, framed: FR });
   // v1.1.401: on the cards page too, it is the arc of the circle's own size
   // The canvas has every dot of the screen, and always a whole number of them; fewer only while things move on a phone that is too slow for them all (shared/styles.js sharp), and never with a QR code there
   const SHARP = ST.sharp, sharp = { is: 'all', n: 0, sum: 0, was: 0, rests: 0 };   // is: all, try, less, or same: fewer didn't help
@@ -1296,7 +1300,7 @@
     const yes = !lost && (flick > (q.back ? SHEET.flick_back : SHEET.flick) || (q.p > (q.back ? SHEET.back : SHEET.go) && flick > -.25) || (q.arc && (q.sy - c) * uz >= FG.arc_px && flick > -.25));   // from the bottom arc a short way up is enough, as on the puck
     f.v = held ? 0 : Math.max(-4, Math.min(4, Math.max(q.v, yes ? flick : -4)));
     if (yes && q.back) (cur.backAct || goBack)();
-    else if (yes) { try { localStorage.setItem('phraseToSeed.pulled', '1'); } catch (e) {} const b = q.b, c2 = opens(b); lastPress = c2; if (b.pre) b.pre(); restBalls(); f.A = STATE(); f.B = null; go(b.go, c2); f.door = b; aim(f); filmRun(1); }
+    else if (yes) { const fresh = !pulledOnce(); try { localStorage.setItem('phraseToSeed.pulled', '1'); } catch (e) {} const b = q.b, c2 = opens(b); lastPress = c2; if (b.pre) b.pre(); restBalls(); f.A = STATE(); f.B = null; top1.first = fresh && b.go === 'settings'; go(b.go, c2); f.door = b; aim(f); filmRun(1); }
     if (film && !film.run) filmRun(0);
   }
 
@@ -1450,7 +1454,7 @@
   }
   /* He is the guide (v1.1.446, js/circle-guide.js, what he says is shared/guide.js): on a screen of circles his eyes come up, a small mouth says two lines, and he looks at
      what he speaks of. On a page to read or fill in he stays away. A press sends him down at once; a tap on his eyes, or on the screen's name, and he says it again */
-  const gdId = () => { const id = stack[stack.length - 1]; return id === 'home' && txt() ? 'home_open' : id === 'opentap' ? 'wallet' : id; }, GD = window.CIRCLE_GUIDE({ on: () => getSet('guide') === 1, pulls: () => !top1.said && !pulledOnce(), pad: () => AW.shows(ofArc()) > 0, has: id => !!gdBall(id), spot: id => gdSpot(id), circles: () => gdCircles(), speaks: id => { if (id === 'pull') top1.said = true; say(GD.line(id).say.join(' ').trim()); },
+  const gdId = () => { const id = stack[stack.length - 1]; return id === 'home' && txt() ? 'home_open' : id === 'opentap' ? 'wallet' : id; }, GD = window.CIRCLE_GUIDE({ on: () => getSet('guide') === 1, pulls: () => !top1.said && !pulledOnce(), pad: () => AW.shows(ofArc()) > 0, has: id => !!gdBall(id), spot: id => gdSpot(id), circles: () => gdCircles(), speaks: id => { if (id === 'pull') { top1.said = true; if (!calm) { top1.due = true; top1.waited = 0; } } say(GD.line(id).say.join(' ').trim()); },
     seen: (id, add) => { let n = 0; try { n = (+localStorage.getItem('phraseToSeed.guide.' + id) || 0) + add; localStorage.setItem('phraseToSeed.guide.' + id, n); } catch (e) {} return n; } }), gd = { id: null, lx: 0, ly: 0, e: 20 };
   const gdBall = id => balls.find(b => !b.eaten && (b.id === id || b.go === id)), gdHere = () => gd.id !== null && gd.id === gdId(), upNow = () => gd.id !== null && gdHere() ? GD.up : 0;
   const stays = () => !!(cur && cur.eyes && lay && lay.head) && lay.head.over !== false;   // on Home he stays in the middle and the words stand over him; only where the circles leave no room for that does all of him go up, with all he has on
@@ -1462,7 +1466,7 @@
     if (gd.id === null && cur.map && !film && !arr && !opening && !first && !ringOut && !play && !asleep && !drag && zt >= 1 && him.open < .01 && !him.news && !(him.ask && him.ask.on === stack[stack.length - 1]) && !balls.some(b => b.g || b.pop !== undefined) && window.SHARED_GUIDE.screens.web[id] && (cur.eyes || hv.at || HE.off())) {
       const e = window.SHARED_GUIDE.how, cs = gdCircles(), fits = q => stays() || cs.every(c => Math.hypot(Math.max(0, Math.abs(c.x) - (ST.face.apart + 1) * q), Math.max(0, Math.abs(c.y - e.eyes_y) - q)) >= c.r + 2); gd.id = id; gd.e = e.eye_px; while (gd.e >= e.eye_least && !fits(gd.e)) gd.e--; if (gd.e >= e.eye_least) GD.open('web', id, { home: stack.length < 2, fromHome: stack.length === 2, low: !balls.some(b => b.back && isBack(b)), still: calm, stays: stays() });
     }
-    if (gd.id === null) return; if (play || asleep) { if (GD.busy) GD.press(); } GD.step(Math.min(.05, raw)); if (GD.busy && GD.phase !== 'down') idle = 0;
+    if (gd.id === null) return; if (play || asleep) { if (GD.busy) GD.press(); } if (!(MV.nudges && GD.phase === 'wait' && stack.length < 2)) GD.step(Math.min(.05, raw));   /* on the first page he waits until the bar under the circle has shown itself */ if (GD.busy && GD.phase !== 'down') idle = 0;
     const l = GD.look(); if (!l || !gdHere()) return; const q = him_spot(W / 2, H / 2 - D / 2, HE.has()), all = balls.filter(b => !b.back && !b.eaten), arc = balls.find(b => b.back), [ex, ey] = cur.eyes ? [q.x, q.y] : [W / 2, H / 2 + window.SHARED_GUIDE.how.eyes_y * D / 360];
     const to = l.at === 'you' ? null : l.at === 'circle' ? gdBall(l.id) : l.at === 'circles' && all.length ? all[Math.floor(performance.now() / 700) % all.length] : (l.at === 'back' || l.at === 'act') && arc ? { x: W / 2, y: H / 2 + HB.r * D / 2 } : { x: W / 2, y: H / 2 + D / 6 }; let dx = 0, dy = 0; if (to) { dx = to.x - ex; dy = to.y - ey; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d; }
     if (!(look.ptr && look.ptr.down)) { look.tx = dx; look.ty = dy; look.next = .4; look.ptr = null; }
@@ -1557,7 +1561,7 @@
     if (cur.checks) drawChecks(INK); if (cur.eyes && !bare && !(film && onSheet && !play)) clothes(cx, top);
     him.ask = null; if (cur.paint) { x.save(); cur.paint(x, cx, cy, R, drop, looking); x.restore(); } if (cur.says) cur.says(cy); if (!film) drawSays(cx, cy);
     x.globalAlpha = 1; if (!film && !bare && !looking && !first && !opening && !upNow() && him.open < .004 && !(hv.at && hv.at.pair)) { drawHim(cx, cy, R, a); behind = true; }
-    x.globalAlpha = 1; drawBalls(cx, cy, R, list);
+    x.globalAlpha = 1; drawBalls(cx, cy, R, list); if (!film) backSign(cx, cy, R);
   }
   /* He is one piece: what he wears, his face and his eyes. A circle that a finger takes over him passes in front of all of it, while his eyes follow it. Only when he stands on a circle, speaks, or is stretched out into a bar is he on top */
   let behind = false;
@@ -1625,7 +1629,7 @@
     const P = pal(), dropping = arr && arr.falling && !film; if (!film) pullSign(cx, cy, R);
     if (dropping) { x.save(); toRim(cx, cy, R); }   // they come in at the top: outside the circle they don't show yet
     for (const b of list) {
-      x.globalAlpha = seen * (b.dim ? b.dim() : 1);
+      x.globalAlpha = seen * (b.dim ? b.dim() : 1) * (top1.first && !b.back && stack[stack.length - 1] === 'settings' ? ST.swipes.quiet : 1);   // quiet under the first steps' words
       const pp = b.pop === undefined ? 1 : b.pop <= 0 ? 0 : 1 + 2.7 * Math.pow(b.pop - 1, 3) + 1.7 * Math.pow(b.pop - 1, 2);   // ease out with a small overshoot
       if (pp <= 0) continue;
       const r = b.r * (b === down ? .94 : 1), popT = pp !== 1; if (popT) { x.save(); x.translate(b.x, b.y); x.scale(pp, pp); x.translate(-b.x, -b.y); }

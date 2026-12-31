@@ -2,7 +2,7 @@
    finger, and stays where it is let go, until the page is loaded again: then it is in the middle. A tap takes it all the way down, and the next one back to the middle. While it moves, the page is only shown in another place; once it stands still,
    js/circle.js lays it out there (moved). The sizes are shared/styles.js place; how far it can go is shared/settings.js view_down. js/circle.js calls window.CIRCLE_PLACE(api) once */
 /* The bar lies on the floor of the room (js/circle-room.js), a little in front of the circle, and never touches it. It also brings the circle in: it falls from above the window onto the floor, bounces a few times, each time lower, and lies still.
-   Once it lies still the bar moves a little down and up by itself, and the circle goes with it by less: so one sees that the bar moves the circle (place.nudge).
+   Once it lies still, and the opening is over, the bar moves a little down and up by itself, and the circle goes with it by less: so one sees that the bar moves the circle (place.nudge).
    The bar is not there all the time: a few seconds after it was last used it fades away (place.show_s, fade), and a touch in the room under the circle brings it back. A touch on the circle neither shows nor hides it */
 window.CIRCLE_PLACE = api => {
   'use strict';
@@ -56,9 +56,9 @@ window.CIRCLE_PLACE = api => {
   }
   function step(raw) {   // once a frame
     if (!hit) return; if (fall) falls(Math.min(.033, raw)); if (slide) { slide.t = Math.min(1, slide.t + raw * 1000 / P.move_ms); const e = 1 - Math.pow(1 - slide.t, 3); show(slide.from + (slide.to - slide.from) * e - off()); if (slide.t >= 1) { const to = slide.to; slide = null; rest(to); } }
-    if (nudge) { const N = P.nudge, u = (nudge.t += raw) / N.s; if (u >= 1 || held || slide || fall) { nudge = null; if (!held && !slide && !fall) show(0); } else if (u > 0) { const k = Math.sin(u * N.times * 2 * Math.PI) * (1 - u), most = Math.min(1, down() / N.bar_px, up() / N.bar_px); show(N.circle_px * k * most, N.bar_px * k * most); } }
+    if (nudge && !(nudge.t <= -P.nudge.wait_s && api.opens && api.opens())) { const N = P.nudge, u = (nudge.t += raw) / N.s; if (u >= 1 || held || slide || fall) { nudge = null; if (!held && !slide && !fall) show(0); } else if (u > 0) { const k = Math.sin(u * N.times * 2 * Math.PI) * (1 - u), most = Math.min(1, down() / N.bar_px, up() / N.bar_px); show(N.circle_px * k * most, N.bar_px * k * most); } }
     const busy = !!(held || slide || fall || nudge), there = !hit.dataset.none && (busy || api.ready()); if (busy) lit = P.show_s; else if (lit > 0) lit -= raw;   // it shows while it has something to say, a little longer, and then leaves the room empty
     const want = hit.dataset.none ? 0 : held || slide || fall || nudge && nudge.t > 0 ? 1 : lit > 0 ? P.quiet : 0; much += (want - much) * Math.min(1, raw * (want ? 10 : P.fade)); if (Math.abs(want - much) < .01) much = want; const o = much.toFixed(2); if (bar.style.opacity !== o) bar.style.opacity = o; hit.style.pointerEvents = there ? '' : 'none';
   }
-  return { make, off, place, step, drop, land, carried, landed, get hits() { return fall ? fall.hits : 9; }, get at() { return fall && [fall.s, 0]; }, paint: () => paint(), get room() { return room && room.canvas; }, get busy() { return !!(held || slide || fall); } };
+  return { make, off, place, step, drop, land, carried, landed, get hits() { return fall ? fall.hits : 9; }, get at() { return fall && [fall.s, 0]; }, paint: () => paint(), get room() { return room && room.canvas; }, get busy() { return !!(held || slide || fall); }, get nudges() { return !!nudge; } };
 };

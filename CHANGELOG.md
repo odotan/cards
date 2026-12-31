@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.584 (2026-12-31)
+
+The opening of the web app, in a new order.
+
+- **One thing after the other.** The opening animation ends, then the bar under the circle moves down and up, and only then he says Swipe down for settings, with the arrow. The sheet with Settings shows itself each time he has said it.
+- **Twice, then on.** He says it twice. With nobody pulling he goes on to his greeting and his hands; the tip returns at the next start, until Settings was pulled down once. The line about other pages that followed it is gone, in the web app and on the puck.
+- **The way back is shown where it is first of use.** The first time Settings is pulled down in the web app, its circles are quiet, Swipe up to go back stands under its name, and an arrow moves up over the home bar, as in the puck's first steps.
+
 ## v1.1.583 (2026-12-31)
 
 A fault in the puck's first steps, their order, and the first setup's clock.

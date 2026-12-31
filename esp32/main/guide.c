@@ -14,7 +14,7 @@ static void add(int id) { if (g.n < QUEUE) g.queue[g.n++] = (uint8_t)id; }
 static bool pulls(void) { return g.home && g.api->pulls && g.api->pulls(); }
 static void fill(void) {                                    /* what he says on this screen, in order */
     g.at = g.n = 0; if (g.screen < 0) return;
-    if (pulls()) { add(GD_PULL); add(GD_UP); } add(GD_SCREEN[g.screen].line); if (!g.home && g.from_home && !g.low && !g.told_back) add(GD_BACK);
+    if (pulls()) { add(GD_PULL); add(GD_PULL); } add(GD_SCREEN[g.screen].line); if (!g.home && g.from_home && !g.low && !g.told_back) add(GD_BACK);
     const int k = GD_SCREEN[g.screen].tips; if (k < 0) return;
     for (int i = 0; i < GD_TIPS[k].n; i++) { const int id = GD_TIPS[k].first + i; if (g.api->has && g.api->has(GD_LINE[id].circle)) add(id); }
 }
@@ -37,7 +37,7 @@ void guide_open(int screen, bool home, bool from_home, bool low, bool still) {
     g.now = (guide_now){ .line = -1 }; g.t = g.idle = 0; g.screen = screen; g.home = home; g.from_home = from_home; g.low = low; g.still = still; g.at = g.n = 0;
     if (screen < 0 || screen >= GD_SCREENS || !g.api || !g.api->on()) return;
     const int n = g.api->seen(screen); g.now.held = GD_LINE[GD_SCREEN[screen].line].before && n <= GD_FIRST;
-    if (n <= GD_FIRST) { fill(); phase(GUIDE_WAIT); } else if (pulls()) { add(GD_PULL); add(GD_UP); phase(GUIDE_WAIT); } else phase(GUIDE_IDLE);
+    if (n <= GD_FIRST) { fill(); phase(GUIDE_WAIT); } else if (pulls()) { add(GD_PULL); add(GD_PULL); phase(GUIDE_WAIT); } else phase(GUIDE_IDLE);
 }
 void guide_close(void) { if (g.now.phase != GUIDE_OFF) down(); g.now.held = false; }
 bool guide_event(int line) { if (!g.api || !g.api->on()) return false; g.at = g.n = 0; say(line); g.now.held = true; return true; }
@@ -83,7 +83,7 @@ int guide_look(int *circle) {
 int guide_mood(void) { return g.now.line >= 0 && g.now.phase != GUIDE_DOWN ? L.mood : GD_MOOD_NONE; }
 int guide_lines(uint8_t *id, int most) {
     int n = 0; if (GD_IS_EVENT(g.now.line) || g.screen < 0) { if (g.now.line >= 0) id[n++] = (uint8_t)g.now.line; return n; }
-    id[n++] = GD_SCREEN[g.screen].line; id[n++] = g.home ? GD_PULL : GD_BACK; if (g.home) id[n++] = GD_UP; if (g.api->pad && g.api->pad()) id[n++] = GD_PAD;
+    id[n++] = GD_SCREEN[g.screen].line; id[n++] = g.home ? GD_PULL : GD_BACK; if (g.api->pad && g.api->pad()) id[n++] = GD_PAD;
     const int k = GD_SCREEN[g.screen].tips; for (int i = 0; k >= 0 && i < GD_TIPS[k].n && n < most; i++) if (g.api->has && g.api->has(GD_LINE[GD_TIPS[k].first + i].circle)) id[n++] = GD_TIPS[k].first + i;
     return n;
 }
