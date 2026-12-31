@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.610",
+   "board": "big",
+   "file": "jonemo-big-v1.1.610.bin",
+   "sha256": "ad9222586756cd286b149f7ee70beaef5c7fa1e91200f3a5a62d84e366b60033",
+   "date": "2026-12-31",
+   "what": "On the screensaver he goes across the glass and bounces off its edge"
+ },
+ {
    "version": "1.1.609",
    "board": "big",
    "file": "jonemo-big-v1.1.609.bin",
    "sha256": "a4b7e7fd3483190e7920b29d10e8dfa622e64bcfa278ce0f993c5654a4d77216",
    "date": "2026-12-31",
+   "signed": "2026-12-31T18:01:42Z",
    "what": "The small eyes on every page are those of your own avatar"
  },
  {

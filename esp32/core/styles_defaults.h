@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 58f987b9ffc8f28a44c807a4a825a54d7585aab7f82017e65d2dae0c157c088c */
+/* SHA-256 of shared/styles.js: ac0e01e9226a7aa2e2855351996f5db49c3180ebcd406ca0fa449f2768f69e63 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -972,6 +972,30 @@
 #define STY_SHOW_MOVE_MS 2600
 #define STY_SHOW_BACK_MS 800
 #define STY_SHOW_SURE_S 1.00f   /* for so long after its start any touch ends it */
+/* he goes across the glass and bounces off its edge, main/bounce.c */
+#define STY_BOUNCE_SMALL 62.0000f
+#define STY_BOUNCE_SIZE { 0.6000f, 0.8500f }
+#define STY_BOUNCE_SPEED 93.6000f
+#define STY_BOUNCE_START 45.0000f
+#define STY_BOUNCE_FOR_S 16.0000f
+#define STY_BOUNCE_SMALL_S 1.4000f
+#define STY_BOUNCE_BACK_S 1.6000f
+#define STY_BOUNCE_QUICK_S 0.5000f
+#define STY_BOUNCE_WALL 178.5000f
+#define STY_BOUNCE_GRIP 0.5500f
+#define STY_BOUNCE_SLOW 0.0300f
+#define STY_BOUNCE_ROUGH 0.2600f
+#define STY_BOUNCE_LEAST 0.3300f
+#define STY_BOUNCE_MOST 0.8000f
+#define STY_BOUNCE_ROLL { 0.4000f, 1.9000f }
+#define STY_BOUNCE_GIVE 0.1350f
+#define STY_BOUNCE_PULL 12.0000f
+#define STY_BOUNCE_WIDE 0.5000f
+#define STY_BOUNCE_DEEP 38.0000f
+#define STY_BOUNCE_SIDE 0.5500f
+#define STY_BOUNCE_RING 21.0000f
+#define STY_BOUNCE_CALM 6.5000f
+#define STY_BOUNCE_BACK 0.3000f
 /* the line that says how to wake him, main/wake.c */
 #define STY_WAKE_WORDS_Y 117.0000f
 #define STY_WAKE_ROOM 105.0000f

@@ -7755,7 +7755,7 @@ void ui_start(void) {
 enum { SHOW_BEGIN = -1, SHOW_WAKE = -2 };                   /* how it starts: from the beginning, or he only wakes up; else straight at a stage */
 static struct {
     bool on, own, here, still, waking, rest, later, eyes_too, head, av, came, mine; lv_obj_t *scr, *net; lv_timer_t *clock; show_light light;   /* own: his eyes were on the screen; here: he wakes up on the screen, at his place there, and nothing else of it changes; still: he is in the middle from the start; waking: he only wakes up; rest: nobody asked for it, it is the screensaver; later: the picture of the screen is made when it's needed; av: it isn't Jonemo who comes, but the avatar chosen on Settings > Avatar, on a light page of his own: js/avatar-stage.js draws both, in page; came: his first picture is there, and until then, wait, the screen stays as it is; mine: own, had it been Jonemo; times, oc, face: for Jonemo with Show clock on: how long he has played, or the clock has stood, how far it has opened over him, like a circle, and its newest picture */
-    float x, y, e, t, out, f, u, f0, u0; int rounds; uint32_t last; uint16_t *page, *under; him_pic *eyes, *asks, *pic; lv_color_t ink, paper; film_word tip[SAYS]; bool again, on_bulb; float low, small, said, wait, times, oc; const uint16_t *face;   /* x, y, e: his eyes on the screen, from its middle; f: how much of the page is there; u: how far he is on his way to the middle; page: the page with nothing on it; under: the screen; tip: how to wake him; again: which of its two lines; on_bulb: the finger is on it; low, small: where he stands and how big while they are up */
+    float x, y, e, t, out, f, u, f0, u0; int rounds; uint32_t last; uint16_t *page, *under; him_pic *eyes, *asks, *pic; lv_color_t ink, paper; film_word tip[SAYS]; bool again, on_bulb, bent; float low, small, said, wait, times, oc, bx, by, bk; const uint16_t *face; uint16_t *box;   /* x, y, e: his eyes on the screen, from its middle; f: how much of the page is there; u: how far he is on his way to the middle; page: the page with nothing on it; under: the screen; bent, box, bx, by, bk: he is in the edge (bounce.c): his picture without the dent, upright in its middle as much as he is turned, his ink against his page, and how the glass lies over it; tip: how to wake him; again: which of its two lines; on_bulb: the finger is on it; low, small: where he stands and how big while they are up */
 } sw;
 static lv_obj_t *plays; static lv_event_cb_t plays_go; static void show_here(lv_obj_t *s, lv_event_cb_t go) { plays = s; plays_go = go; page_is(s, go); }   /* a page without circles where he may play too, and what opens it */
 static float show_random(void) { return esp_random() / 4294967296.0f; }
@@ -7774,7 +7774,25 @@ static void show_page(void) {                               /* the page alone, i
     lv_obj_t *o = lv_obj_create(NULL); lv_obj_set_style_bg_opa(o, LV_OPA_COVER, 0); page_face(o); sw.paper = NAVY; sw.ink = LIGHT;
     lv_obj_add_event_cb(o, glass_shade, LV_EVENT_DRAW_MAIN, NULL); lv_obj_update_layout(o); rows_of(o, sw.page, 0, FILM_W); lv_obj_delete(o);
 }
+#define BOX 240
+#if ROOMY
+static bool show_bent(float x, float y, float k) {          /* with a dent in him: first he is drawn apart, then every point of the glass asks where on him it comes from */
+    sw.bx = LCD_R + x; sw.by = LCD_R + y; sw.bk = k; if (!bounce_on() || !bounce_ready() || bounce_far() * k > BOX / 2 - 3 || !(sw.box || (sw.box = heap_caps_malloc(BOX * BOX * 2, OUTSIDE_MEM)))) return false;
+    const bool day = lv_color_brightness(sw.paper) > lv_color_brightness(sw.ink); memset(sw.box, day ? 255 : 0, BOX * BOX * 2); him_begin(sw.pic, day ? lv_color_black() : lv_color_white(), day ? lv_color_white() : lv_color_black()); show_at(sw.pic, BOX / 2, BOX / 2, k); him_finish(sw.pic); him_rows(sw.pic, sw.box, BOX, 0, 0, BOX - 1, BOX - 1); return true;
+}
+static void FAST_CODE show_bent_rows(uint16_t *px, int stride, int x1, int y1, int x2, int y2) {
+    const bounce_place *const q = bounce_at(); const float cx = sw.bx + q->x * sw.bk, cy = sw.by + q->y * sw.bk, R = bounce_far() * sw.bk + 6, to = 1 / sw.bk; const uint16_t ink = lv_color_to_u16(sw.ink); const int none = lv_color_brightness(sw.paper) > lv_color_brightness(sw.ink) ? 63 : 0;
+    for (int y = LV_MAX(y1, (int)(cy - R)); y <= LV_MIN(y2, (int)(cy + R)); y++) for (int x = LV_MAX(x1, (int)(cx - R)); x <= LV_MIN(x2, (int)(cx + R)); x++) {
+        float o[2]; const float rim = bounce_from((x + .5f - sw.bx) * to, (y + .5f - sw.by) * to, o); if (rim <= 0) continue; const float u = o[0] * sw.bk + BOX / 2 - .5f, v = o[1] * sw.bk + BOX / 2 - .5f; if (u < 0 || v < 0 || u >= BOX - 1 || v >= BOX - 1) continue;
+        const int i = (int)u, j = (int)v; const float p = u - i, h = v - j; const uint16_t *const b = sw.box + j * BOX + i; const float g = ((b[0] >> 5 & 63) * (1 - p) + (b[1] >> 5 & 63) * p) * (1 - h) + ((b[BOX] >> 5 & 63) * (1 - p) + (b[BOX + 1] >> 5 & 63) * p) * h;
+        const uint32_t m = (uint32_t)(fabsf(g - none) * rim * (32 / 63.0f) + .5f); if (m) { uint16_t *const t = px + (y - y1) * stride + x - x1; *t = mix32(*t, ink, m); }
+    }
+}
+#endif
 static void show_him(uint16_t *px, int stride, int x1, int y1, int x2, int y2) {   /* him; while something is up over him nothing of him comes out of his own smaller circle */
+#if ROOMY
+    if (sw.bent) { show_bent_rows(px, stride, x1, y1, x2, y2); return; }
+#endif
     if (sw.small >= 1) { him_rows(sw.pic, px, stride, x1, y1, x2, y2); return; }
     const float r = LCD_R * sw.small; for (int y = y1; y <= y2; y++) { const float d = y + .5f - LCD_R - sw.low, h = r * r - d * d; if (h <= 0) continue; const int w = (int)sqrtf(h), a = LV_MAX(x1, LCD_R - w), b = LV_MIN(x2, LCD_R + w - 1); if (a <= b) him_rows(sw.pic, px + (y - y1) * stride + a - x1, stride, a, y, b, y); }
 }
@@ -7824,13 +7842,16 @@ static bool show_clock(float dt) {                          /* Jonemo's show and
 #endif
 static void show_picture(void) {                            /* over the screen: the page fades in, then he on it */
     float x, y, e; show_eye(&x, &y, &e); const float u = sw.u, E = mixf(sw.e, e, u), X = mixf(sw.x, x, u), Y = mixf(sw.y, y, u), k = E / e;
-    show_room(); const float s = sw.small, l = sw.low;
+    show_room(); const float s = sw.small, l = sw.low; sw.bent = false;
     if (sw.face) jspage_room(l * 180 / LCD_R, s); if (sw.av) { him_begin(sw.pic, sw.ink, sw.paper); him_finish(sw.pic); him_begin(sw.eyes, sw.ink, sw.paper); him_finish(sw.eyes); sw.eyes_too = sw.head = false; jspage_room(l * 180 / LCD_R, s); } else {
-    him_begin(sw.pic, sw.ink, sw.paper); show_draw(sw.pic, u < 1 || s < 1, (X - x * k) * s, (Y - y * k) * s + l, k * s); him_finish(sw.pic);
+#if ROOMY
+    sw.bent = show_bent((X - x * k) * s, (Y - y * k) * s + l, k * s);
+#endif
+    if (!sw.bent) { him_begin(sw.pic, sw.ink, sw.paper); show_draw(sw.pic, u < 1 || s < 1, (X - x * k) * s, (Y - y * k) * s + l, k * s); him_finish(sw.pic); }
     sw.eyes_too = sw.own && !sw.here && (u < 1 || sw.f < 1);            /* his eyes never fade: they are the same ones all the way. */
     const him_has has = him_face_has(); const unsigned worn = him_wears(); sw.head = sw.eyes_too && sw.f < 1 && (worn || has.brow || has.lash || has.nose || has.mouth) && (him_cp || (him_cp = him_new(false)));   /* all he has on this screen goes with his eyes, as it fades: he is one */
-    if (sw.head) { him_pose q = him_was, v; show_pose(&v); q.px = v.px; q.py = v.py; q.pr = v.pr; q.lid = v.lid; q.lidR = v.lidR; const float hx = LCD_R + X * s, hy = LCD_R + Y * s + l; him_begin(him_cp, sw.ink, sw.paper); if (worn) him_dressed(him_cp, hx, hy, E * s, worn, has, &q); him_face(him_cp, hx, hy, E * s, &q, has, false); him_finish(him_cp); }
-    him_begin(sw.eyes, sw.ink, sw.paper); if (sw.eyes_too) { him_pose q; show_pose(&q); him_face(sw.eyes, LCD_R + X * s, LCD_R + Y * s + l, E * s, &q, (him_has){ 0 }, false); } him_finish(sw.eyes); }
+    if (sw.head) { him_pose q = him_was, v; show_pose(&v); q.px = v.px; q.py = v.py; q.pr = v.pr; q.lid = v.lid; q.lidR = v.lidR; const float hx = LCD_R + X * s, hy = LCD_R + Y * s + l; him_begin(him_cp, sw.ink, sw.paper); him_shift(him_cp, hx, hy); him_turn(him_cp, show_tilt()); if (worn) him_dressed(him_cp, 0, 0, E * s, worn, has, &q); him_face(him_cp, 0, 0, E * s, &q, has, false); him_finish(him_cp); }
+    him_begin(sw.eyes, sw.ink, sw.paper); if (sw.eyes_too) { him_pose q; show_pose(&q); him_shift(sw.eyes, LCD_R + X * s, LCD_R + Y * s + l); him_turn(sw.eyes, show_tilt()); him_face(sw.eyes, 0, 0, E * s, &q, (him_has){ 0 }, false); } him_finish(sw.eyes); }
     him_begin(sw.asks, sw.ink, sw.paper); bulb_draw(sw.asks, lv_color_to_u16(sw.ink), lv_color_to_u16(sw.paper)); him_finish(sw.asks);   /* and the bulb over all of him */
     if (wake_again() != sw.again) { sw.again = wake_again(); show_says(SAY_WAKE); }
     const float said = LV_CLAMP(0.0f, sw.said / STY_BULB_FADE_S, 1.0f) * wake_much(); show_word(SAY_WAKE, STY_WAKE_WORDS_Y, wake_says() * (1 - said)); show_word(SAY_BULB, STY_WAKE_WORDS_Y, said);   /* what the bulb did stands in the line's place: he is never there */
@@ -7841,7 +7862,7 @@ static void show_shut(void) {                               /* it is over, and L
     sw.on = false; bulb_ends(); wake_open(); if (sw.clock) { lv_timer_delete(sw.clock); sw.clock = NULL; } if (sw.net) { lv_obj_delete(sw.net); sw.net = NULL; }
     lv_display_enable_invalidation(NULL, true); lv_obj_invalidate(lv_screen_active()); lv_obj_invalidate(lv_layer_top()); lv_obj_invalidate(lv_layer_sys());
     for (int i = 0; i < SAYS; i++) { heap_caps_free(sw.tip[i].a); sw.tip[i].a = NULL; }
-    him_free(sw.pic); sw.pic = NULL; him_new_p = him_new_c = true; if (sleep_stage < 2) lv_display_trigger_activity(NULL);
+    heap_caps_free(sw.box); sw.box = NULL; him_free(sw.pic); sw.pic = NULL; him_new_p = him_new_c = true; if (sleep_stage < 2) lv_display_trigger_activity(NULL);
 #if ROOMY
     if (sw.av || sw.face || sw.wait > 0) { sw.av = false; sw.face = NULL; sw.wait = 0; jspage_close(); } if (hd.o && !hd.on) head_open();
 #endif
@@ -7865,7 +7886,7 @@ static void show_back(void) {                               /* back: his eyes to
 static void show_over(void) {
     if (!sw.on || sw.out > 0) return;
     if (sw.here) { show_eyes_back(); show_shut(); return; }
-    sw.light.offer = false; show_back(); lv_obj_remove_flag(sw.net, LV_OBJ_FLAG_CLICKABLE); for (lv_indev_t *in = lv_indev_get_next(NULL); in; in = lv_indev_get_next(in)) lv_indev_wait_release(in);   /* this touch presses nothing */
+    show_land(); sw.light.offer = false; show_back(); lv_obj_remove_flag(sw.net, LV_OBJ_FLAG_CLICKABLE); for (lv_indev_t *in = lv_indev_get_next(NULL); in; in = lv_indev_get_next(in)) lv_indev_wait_release(in);   /* this touch presses nothing */
 }
 static void show_leave(void) {                              /* a touch in his first seconds. On Home he wakes up when it had been dark, tired after a long time; elsewhere, and in the light, he only goes back */
     if (sw.light.slept > 0 && on_home() && !sw.av) { sw.waking = true; sw.light.offer = false; show_wake(sw.light.slept >= 60, (him_has){ 0 }, 0); sw.last = lv_tick_get(); } else show_over();
@@ -7924,7 +7945,7 @@ static void show_start(int how, bool slept) {               /* slept: he really 
     const bool lit = !sw.waking || !sleep_stage; if (sw.here) show_under(); else if (lit) display_picture(sw.under); sw.later = !sw.here && (sw.waking || mm_timer || arr.timer); sw.t = lit ? 0 : 100; sw.f = sw.u = lit ? 0 : 1; show_page();
     light_init(&sw.light, rests_after(), 0, 0); lights_of(&sw.light); sw.light.sure_s = STY_SHOW_SURE_S; sw.light.stay_s = STY_WAKE_STAY_S; sw.light.idle = sw.waking ? 0 : lv_display_get_inactive_time(NULL) / 1000.0f; if (how == SHOW_BEGIN && sw.light.idle < sw.light.sleep_s + 1) sw.light.idle = sw.light.sleep_s - .01f;   /* he falls asleep now */
     wake_open(); bulb_ends(); sw.again = false; sw.on_bulb = false; show_says(SAY_WAKE);
-    show_look look = { .day = lv_color_brightness(sw.paper) > lv_color_brightness(sw.ink), .fall_s = mo_fall(), .random = show_random }; look.dark = look.day ? sw.ink : sw.paper; look.light = look.day ? sw.paper : sw.ink;
+    show_look look = { .day = lv_color_brightness(sw.paper) > lv_color_brightness(sw.ink), .fall_s = mo_fall(), .random = show_random, .pic = ROOMY ? sw.pic : NULL }; look.dark = look.day ? sw.ink : sw.paper; look.light = look.day ? sw.paper : sw.ink;
     for (int i = 0; i < 5; i++) { look.marbles[i] = lv_color_to_u16(lv_color_hex(pal_def[i + 1][0])); look.deep[i] = lv_color_to_u16(lv_color_hex(pal_def[i + 1][1])); }   /* Glacier, Burgundy, Lavender, Sage, Citrus */
     show_open((show_parts){ face_off() ? (him_has){ 0 } : (him_has){ .brow = face_set[F_BROW] != 0, .lash = face_set[F_LASH] != 0, .nose = face_set[F_NOSE] != 0, .mouth = face_set[F_MOUTH] != 0 }, face_set[F_HANDS] != 0, him_owns() }, &look); him_pose was = him_now(); was.lid = was.lidR = 0; was.pr = STY_FACE_PUPIL;
     if (sw.waking) { him_has face = sw.here ? him_face_has() : (him_has){ 0 }; show_wake(slept, face, sw.here ? him_wears() : 0); show_settled(); } else { if (how >= 0) { show_goto(how); light_play(&sw.light); } else show_begin(); sw.light.mine = set_kept; sw.light.kept = set_kept || how >= 0; show_settled(); show_step(1 / 60.0f); if (sw.own) show_take(&was); }

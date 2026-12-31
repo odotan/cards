@@ -141,6 +141,19 @@ void him_finish(him_pic *p) {
         p->far[c][0] = a; p->far[c][1] = b;
     }
 }
+typedef struct { float cx, cy, top, low, *reach; int n; } reached;
+static void reach_at(reached *q, float x, float y) { if (y < q->top) q->top = y; if (y > q->low) q->low = y; if (!q->reach) return; const float u = x - q->cx, v = y - q->cy, r = sqrtf(u * u + v * v); const int i = ((int)lroundf(atan2f(v, u) / (2 * PI) * q->n) + q->n) % q->n; if (r > q->reach[i]) q->reach[i] = r; }
+static void reach_round(reached *q, float x, float y, float r) { for (int i = 0; i < 48; i++) { const float a = i * (2 * PI / 48); reach_at(q, x + r * cosf(a), y + r * sinf(a)); } }
+static void reach_all(const him_pic *p, reached *q) {
+    for (int i = 0; i < p->ops; i++) {
+        const shape *s = &p->op[i]; if (!s->solid) continue; if (s->kind == EYE) { reach_round(q, (s->x1 + s->x2) / 2, (s->y1 + s->y2) / 2, (s->x2 - s->x1) / 2 - .5f); continue; }
+        for (int k = 0; k < s->n - 1; k++) { const point *a = &p->pt[s->at + k], *b = a + 1; if (a->x == NONE || b->x == NONE) continue; const float x = a->x / 32.0f, y = a->y / 32.0f, u = b->x / 32.0f - x, v = b->y / 32.0f - y; const int m = 1 + (int)(sqrtf(u * u + v * v) / 4); for (int j = 0; j < m; j++) reach_at(q, x + u * j / m, y + v * j / m); }
+        for (int k = 0; k < s->dots; k++) { const point *a = &p->pt[s->at + s->n + 2 * k]; reach_round(q, a->x / 32.0f, a->y / 32.0f, a[1].x / 32.0f); }
+    }
+}
+bool him_reach(const him_pic *p, float cx, float *cy, float *reach, int n) {
+    reached q = { cx, 0, 1e6f, -1e6f, NULL, n }; reach_all(p, &q); if (q.low < q.top) return false; *cy = q.cy = (q.top + q.low) / 2; for (int i = 0; i < n; i++) reach[i] = 4; q.reach = reach; reach_all(p, &q); return true;
+}
 bool him_covers(const him_pic *p, lv_area_t *a) {
     float x1 = W, y1 = W, x2 = -1, y2 = -1; for (int i = 0; i < p->ops; i++) { const shape *s = &p->op[i]; x1 = LV_MIN(x1, s->x1); y1 = LV_MIN(y1, s->y1); x2 = LV_MAX(x2, s->x2); y2 = LV_MAX(y2, s->y2); }
     if (x2 < 0 || y2 < 0 || x1 >= W || y1 >= W) return false;

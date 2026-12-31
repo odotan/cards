@@ -2,6 +2,15 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.610 (2026-12-31)
+
+On the screensaver Jonemo goes across the glass now and bounces off its edge.
+
+- **Between his numbers** he gets small, sets out like a ball on a pool table, and bounces about for some fifteen seconds; then he comes back to the middle and goes on. It happens once with every part that has come in: first with only his eyes, later with the cap, the bow tie and the headphones.
+- **The edge** is touched by whatever part of him really gets there. That part gives like rubber and swings back, and the angle and the spin come from how he hit it. He blinks at the bump and looks where he goes.
+- A touch and the swipes that wake him work wherever he is: he comes back to the middle first.
+- The clock takes its turns over him as before.
+
 ## v1.1.609 (2026-12-31)
 
 The small eyes on every page are those of one's own avatar.

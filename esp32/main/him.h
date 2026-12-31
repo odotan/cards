@@ -30,6 +30,7 @@ void him_dress(him_pic *p, float cx, float y, float c, unsigned on, float ey, fl
 void him_dressed(him_pic *p, float cx, float ey, float e, unsigned on, him_has h, const him_pose *q);
 void him_finish(him_pic *p);                                /* before him_rows */
 void him_rows(const him_pic *p, uint16_t *out, int stride, int x1, int y1, int x2, int y2);   /* out: the pixel x1, y1, with the page on it; stride in pixels; only reads p */
+bool him_reach(const him_pic *p, float cx, float *cy, float *reach, int n);   /* his outline: cy: half way between his highest and his lowest point; reach: how far he goes from cx, cy in n directions, the first to the right and on clockwise. false when nothing */
 bool him_covers(const him_pic *p, lv_area_t *a);            /* the part of the glass he takes; false when nothing */
 /* how far he goes up, down and out from his eyes, in radii of an eye; the same names as in js/circle-face.js */
 float him_top(him_has h), him_bottom(him_has h), him_up(him_has h, unsigned on), him_down(him_has h, unsigned on), him_out(unsigned on), him_neck(him_has h), him_seat(him_has h, unsigned on);
