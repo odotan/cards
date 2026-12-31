@@ -5,8 +5,7 @@
 #include "film.h"
 #include "top_area.h"
 #define R 180
-#define SAY_FROM 44                                         /* its words show once its edge is so far down, and stand so far over its bar */
-#define SAY_OVER 6
+#define SAY_FROM 56                                         /* its words show once its edge is so far down; they stand in the middle of what shows of it, as in the web app (js/circle.js) */
 #define POINTS 40                                           /* in its picture: only the short bar at its edge */
 static struct { lv_obj_t *o; lv_timer_t *t; const quick_api *api; lv_color_t sheet, ink; him_pic *pic; bool plays, hung, goes; float edge, side, at, deep; lv_obj_t *say; int seen; uint32_t last; sheet_way w; } q;   /* o: what is seen, down to row seen; plays: it shows itself, for at seconds now; hung: a finger has it; goes: it moves by itself */
 static void lose(void) { him_free(q.pic); q.pic = NULL; q.plays = q.hung = q.goes = false; q.edge = q.side = 0; q.seen = 0; lv_obj_add_flag(q.o, LV_OBJ_FLAG_HIDDEN); lv_obj_invalidate(lv_obj_get_parent(q.o)); }
@@ -18,7 +17,7 @@ static void bar(void) {                                     /* the short bar alo
     him_begin(q.pic, q.ink, q.sheet); him_alpha(q.pic, STY_TOP_HANG_BAR_INK); him_line(q.pic, o, N + 1, STY_TOP_HANG_BAR_LINE, HIM_INK); him_finish(q.pic);
 }
 static void redraw(void) {                                  /* what is there now, and what was there before */
-    if (!q.pic) return; bar(); if (q.say) { lv_obj_update_flag(q.say, LV_OBJ_FLAG_HIDDEN, q.edge < SAY_FROM); lv_obj_align(q.say, LV_ALIGN_TOP_MID, (int)lrintf(q.side), (int)lrintf(q.edge - STY_TOP_HANG_BAR_UP - SAY_OVER) - lv_font_get_line_height(lv_obj_get_style_text_font(q.say, 0))); } const int now = q.edge > 0 ? LV_CLAMP(0, top_area_ends(q.edge), 2 * R) : 0, low = LV_MAX(now, q.seen); if (now) lv_obj_remove_flag(q.o, LV_OBJ_FLAG_HIDDEN); const lv_area_t a = { 0, 0, 2 * R - 1, low - 1 }; if (low) lv_obj_invalidate_area(q.o, &a); q.seen = now;
+    if (!q.pic) return; bar(); if (q.say) { lv_obj_update_flag(q.say, LV_OBJ_FLAG_HIDDEN, q.edge < SAY_FROM); lv_obj_align(q.say, LV_ALIGN_TOP_MID, (int)lrintf(q.side), (int)lrintf(q.edge / 2 - lv_font_get_line_height(lv_obj_get_style_text_font(q.say, 0)) / 2.0f)); } const int now = q.edge > 0 ? LV_CLAMP(0, top_area_ends(q.edge), 2 * R) : 0, low = LV_MAX(now, q.seen); if (now) lv_obj_remove_flag(q.o, LV_OBJ_FLAG_HIDDEN); const lv_area_t a = { 0, 0, 2 * R - 1, low - 1 }; if (low) lv_obj_invalidate_area(q.o, &a); q.seen = now;
 }
 static void run(bool down, float v) { q.plays = q.hung = false; q.goes = true; q.w = (sheet_way){ .p = q.edge / SHEET_H }; sheet_run(&q.w, down, v); }
 static void tick(lv_timer_t *t) {

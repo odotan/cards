@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: b294f4441b463417fe543063fed43c86e9aed04900410851a230b4275832a1a9 */
+/* SHA-256 of shared/menu.js: ee1e545facfd6369921779a65255953328c41d86c8ae97354942858ace243506 */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -264,7 +264,7 @@ static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a wallet", "I ha
 #define MENU_COPY_SUB "10 wrong PINs erase the seed from this puck. Where would you like to keep a copy?"
 #define MENU_COPY_SUB_OF "10 wrong PINs erase the wallets from this puck. Where would you like to keep a copy of %s?"
 #define MENU_COPY_ASKS "Which is word %d?"
-#define MENU_COPY_ASKS_TEXT "What comes after \"%s\"?"
+#define MENU_COPY_ASKS_TEXT "Fill in the blank:\n\"%s _____\""
 #define MENU_COPY_TEST "Quick check"
 #define MENU_COPY_SKIPS "Skip"
 #define MENU_COPY_TEST_SKIP "Go on without the check?"

@@ -2,6 +2,13 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.574 (2026-12-31)
+
+Two wordings on the puck.
+
+- **The paper test says "Fill in the blank:"** and under it the few words before the one that is asked for, in quotes, with a line where it goes. It asked "What comes after" before. The answers are the same circles (shared/menu.js copy.asks_text).
+- **My coins: the drawer's words stand in the middle of it**, halfway between the top of the glass and the drawer's lower edge, as in the web app. They stood right over its bar, at its lower edge (main/quick.c).
+
 ## v1.1.573 (2026-12-31)
 
 One page for speech, a screen test that can't be passed by luck, and the web app's first seconds in the right order.
