@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.595",
+   "board": "big",
+   "file": "jonemo-big-v1.1.595.bin",
+   "sha256": "8b31a85a85fbe9fddca19abcf29b17796294f0fadff121975640481ea4b9038a",
+   "date": "2026-12-31",
+   "what": "A wallet from a text of one's own no longer offers a passphrase before it is kept"
+ },
+ {
    "version": "1.1.594",
    "board": "big",
    "file": "jonemo-big-v1.1.594.bin",
    "sha256": "8cc7a0ee95269d5cd3527c4b986fba3c11ed59624cad0820f8439ba9478f2e0e",
    "date": "2026-12-31",
+   "signed": "2026-12-31T14:44:22Z",
    "what": "seed words: the word list is a long wheel, the X takes word after word, a word fills in when only one fits"
  },
  {

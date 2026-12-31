@@ -1644,7 +1644,7 @@ static void seed_drop(lv_event_t *e) {
     if (seed_made) screen_create_puck(NULL); else screen_have(NULL);   /* one screen back: where a seed is made, or brought */
 }
 /* A passphrase to words that were typed: another number, another wallet. Every letter and space of it counts, big or small */
-static char pass_text[101]; static bool pass_can(const char *title) { return !strcmp(title, W_TYPING_SEED_TYPED) || !strcmp(title, W_MAKING_SEED_FROM_TEXT); }
+static char pass_text[101]; static bool pass_can(const char *title) { return !strcmp(title, W_TYPING_SEED_TYPED); }   /* a passphrase goes with seed words only: a text of one's own is the whole secret */
 static void pass_leave(lv_event_t *e) { memzero(pass_text, sizeof pass_text); confirm_again(NULL); }
 static void pass_done(void) {
     char *const w = pending_text ? malloc(400) : NULL; if (!w) { pass_leave(NULL); return; } const int n = (int)strcspn(pending_text, "\n"); snprintf(w, 400, "%.*s%s%s", n, pending_text, pass_text[0] ? "\n" : "", pass_text); drop_text(&pending_text); pending_text = w; pass_leave(NULL);
@@ -7584,7 +7584,7 @@ void ui_poll(void) {
         if (woken) { peeks = false; display_backlight(setting_brightness()); upd_offer(upd_over, true); return; }
         if (n->state != NEWER_READY && !newer_busy()) { if (!peek_bad) peek_bad = lv_tick_get() | 1; else if (lv_tick_elaps(peek_bad) > 60000) { peek_bad = 0; newer_start(NEWER_TAKE); } return; }
     } else if (woken) { newer_stop(); newer_home(false); return; }
-    if (n->state == NEWER_READY) { peeks = false; setting_save_int("away_dark", 1); if (!newer_switch()) newer_home(true); return; } if (newer_online()) return;
+    if (n->state == NEWER_READY) { peeks = false; setting_save_int("away_dark", 1); upd_mark(n->version, clock_utc()); if (!newer_switch()) newer_home(true); return; } if (newer_online()) return;
     if (n->state == NEWER_FOUND && upd_goes() && setting_int("upd_skip", 0) != (int)release_number(n->version) && newer_start(NEWER_TAKE)) return; newer_home(true);
 }
 static bool show_on(void) { return false; }

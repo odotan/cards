@@ -2,6 +2,11 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.595 (2026-12-31)
+
+- A wallet from a text of one's own no longer offers "Add passphrase" before it is kept: the text is the whole secret. Typed seed words still offer it, and Security still has the hidden wallet's passphrase. A wallet that was opened from a text with a passphrase added on that page is reached through Security now.
+- An update that the device takes by itself while nobody uses it also keeps the time of the update.
+
 ## v1.1.594 (2026-12-31)
 
 - The list of words that opens from the seed-word keyboard uses the long wheel of the Wi-Fi list: the same height, the same larger word in the middle, the same shading. Both pages now make it with one function.
