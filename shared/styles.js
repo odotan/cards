@@ -689,8 +689,8 @@ window.SHARED_STYLES = {
  },
  "bulb": {
   "y": -131, "size": 45, "lock": 22, "lock_y": -156, "lock_up": 3.4, "clear": 1.6, "room": [-110, -136], "tap": 44, "stay_s": 4, "fade_s": 0.35, "in_s": 0.09, "out_s": 0.17,
-  "lock_ms": 380, "says_down": 36,
-  "note": "The bulb that a finger over his show brings up, and the small lock that stands at the top once the PIN is asked for, only on the puck (main/bulb.c): sign_icons bulb, bulb_lit and lock. A tap on it says under it what it did, says_down below its middle, for stay_s: that the screen stays on, or that it will sleep. size high and wide with its middle y under the middle of the 360 glass, room: he goes on under the first number while the bulb is up, and under the second with the lock; clear: so much wider its ground's color round it, on its square of 24; tap: a finger counts so far beside it, and above; stay_s: how long it is there after a tap, and over his show as long as the line that says how to wake him; tapped, it draws in for in_s, changes and comes back in out_s. lock, lock_y: the lock's size and its middle, on the clock, the screensaver and the PIN's page; with the right PIN its bow goes up by lock_up, on that square, and lock_ms later the page is left"
+  "lock_ms": 380, "says_s": 2,
+  "note": "The bulb that a finger over his show brings up, and the small lock that stands at the top once the PIN is asked for, only on the puck (main/bulb.c): sign_icons bulb, bulb_lit and lock. A tap on it says what it did for says_s, in the place of the line near the bottom (show.wake words_y): that the screen stays on, or that it will sleep. size high and wide with its middle y under the middle of the 360 glass, room: he goes on under the first number while the bulb is up, and under the second with the lock; clear: so much wider its ground's color round it, on its square of 24; tap: a finger counts so far beside it, and above; stay_s: how long it is there after a tap, and over his show as long as the line that says how to wake him; tapped, it draws in for in_s, changes and comes back in out_s. lock, lock_y: the lock's size and its middle, on the clock, the screensaver and the PIN's page; with the right PIN its bow goes up by lock_up, on that square, and lock_ms later the page is left"
  },
  "wallets": {
   "looks": ["Burgundy", "Sage", "Lavender", "Glacier", "Silver", "Citrus"], "r": 58, "name_most": 18,
@@ -698,7 +698,7 @@ window.SHARED_STYLES = {
  },
  "show": {
   "fade_ms": 1100, "move_ms": 2600, "back_ms": 800, "sure_s": 1,
-  "wake": { "words_y": 117, "room": 105, "px": 18, "pace": 11, "stay_s": 8, "still": 9, "swipe": 26, "slant": 0.45, "far": 72, "twice_ms": 400 },
+  "wake": { "words_y": 117, "room": 105, "px": 18, "pace": 11, "stay_s": 8, "says_s": 3, "says_fade_s": 0.35, "still": 9, "swipe": 26, "slant": 0.45, "far": 72, "twice_ms": 400 },
   "note": "How his screensaver show comes out of a screen and goes back into it. fade: the circles, arcs and words fade into the page, his eyes stay; move: then they go slowly to the middle; back: after a tap, his eyes go back to their place and the rest fades in. sure_s: in its first seconds, while the page is still fading, any touch ends it at once; wake: how to wake him, once a finger has come over him (js/circle-wake.js, main/wake.c): one line words_y under the middle, px high, near the bottom, where the finger starts; he goes on over room, as big as fits there, so nothing lies on him; pace: how fast it comes and goes; stay_s: how long it stays with no finger on it; still: less is a tap; swipe: with the line there, a finger that goes so far up or down wakes him, however slanted down to slant; far: one that pulls from above to so far under the middle does at once; twice_ms: a second tap within that, from one press to the next, does too"
  },
  "checks": {

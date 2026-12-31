@@ -5,5 +5,6 @@
 void wake_open(void);
 bool wake_down(show_light *l, float x, float y), wake_move(show_light *l, float x, float y), wake_up(show_light *l, float x, float y, bool lost);   /* true: it is over */
 void wake_step(show_light *l, float dt);
-float wake_much(void);                                      /* how much of the line shows */
+float wake_much(void);                                      /* how much of the line is there: he makes room for it */
+float wake_says(void);                                      /* how much of its words shows: they go a few seconds after a finger came */
 bool wake_again(void);                                      /* a first swipe brought it: the next one wakes him */

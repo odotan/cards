@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.592",
+   "board": "big",
+   "file": "jonemo-big-v1.1.592.bin",
+   "sha256": "36db8c65f0eb34aa0f642c958ca007e783dfa4fcc92595f8e8462c0cb212a26c",
+   "date": "2026-12-31",
+   "what": "the bulb's words stand at the bottom of the screensaver, the swipe words fade after three seconds"
+ },
+ {
    "version": "1.1.591",
    "board": "big",
    "file": "jonemo-big-v1.1.591.bin",
    "sha256": "c5640c0bb53c1e0f0da7b1d1b0da03b9922c7bff4907f903606ea2ad18099e2a",
    "date": "2026-12-31",
+   "signed": "2026-12-31T14:08:20Z",
    "what": "The page is named Avatar again, Screen is Display with Show tips, update countdown 20 seconds, the sheet only looks in"
  },
  {
@@ -13,6 +22,7 @@
    "file": "jonemo-big-v1.1.591.bin",
    "sha256": "c4713b0e681652dfbf83f7bf7b6e78a0a3503582ac3f4c558f3a0d0df9216e41",
    "date": "2026-12-31",
+   "signed": "2026-12-31T14:08:20Z",
    "what": "The page is named Avatar again, Show tips in General, update countdown 20 seconds, the sheet only looks in"
  },
  {

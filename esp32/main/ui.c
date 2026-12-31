@@ -7068,7 +7068,7 @@ static void home_ready(void) { home_menu(); map_lay(home_items, home_n, NULL, NU
 static bool show_on(void);
 static void lights_of(show_light *l) { l->dim_s = he_naps() ? set_sleep_s : 0; l->off_s = set_off_on ? off_after() : 0; }
 static void lights_keep(bool yes) { set_kept = yes; setting_save_int("bulb", yes); bulb_flips(yes); }   /* a tap on the bulb, until the next one */
-static const char *lights_say(int i) { return i == SAY_BULB ? set_kept ? MENU_SHOW_BULB_KEPT : MENU_SHOW_BULB_SLEEPS : wake_again() ? MENU_SHOW_WAKE_AGAIN : MENU_SHOW_WAKE; }   /* the words of wake.c; and what a tap on the bulb did, under it for a moment */
+static const char *lights_say(int i) { return i == SAY_BULB ? set_kept ? MENU_SHOW_BULB_KEPT : MENU_SHOW_BULB_SLEEPS : wake_again() ? MENU_SHOW_WAKE_AGAIN : MENU_SHOW_WAKE; }   /* the words of wake.c; and what a tap on the bulb did, in their place for a moment */
 static void quick_ground(lv_event_t *e, float dx, float edge) {   /* the sheet itself, in Settings' own color, that of its foot */
     int stride; lv_area_t c; uint16_t *const px = layer_at(e, &stride, &c); const uint32_t bg = scr_bg, ink = scr_ink; scr_bg = scr_ink = 0; const lv_color_t own = sheen_of(LIGHT, FILM_W - 1); scr_bg = bg; scr_ink = ink;
     top_area q; top_area_set(&q, edge, dx, rgb_of(own), rgb_of(lv_obj_get_style_bg_color(lv_obj_get_screen(lv_event_get_target(e)), 0)), flat ? 0 : set_dome); top_area_rows(&q, px, stride, c.x1, c.y1, c.x2, c.y2);
@@ -7662,7 +7662,7 @@ static void show_picture(void) {                            /* over the screen: 
     if (sw.head) { him_pose q = him_was, v; show_pose(&v); q.px = v.px; q.py = v.py; q.pr = v.pr; q.lid = v.lid; q.lidR = v.lidR; const float hx = LCD_R + X * s, hy = LCD_R + Y * s + l; him_begin(him_cp, sw.ink, sw.paper); if (worn) him_dressed(him_cp, hx, hy, E * s, worn, has, &q); him_face(him_cp, hx, hy, E * s, &q, has, false); him_finish(him_cp); }
     him_begin(sw.eyes, sw.ink, sw.paper); if (sw.eyes_too) { him_pose q; show_pose(&q); him_face(sw.eyes, LCD_R + X * s, LCD_R + Y * s + l, E * s, &q, (him_has){ 0 }, false); } him_finish(sw.eyes); him_begin(sw.asks, sw.ink, sw.paper); bulb_draw(sw.asks, lv_color_to_u16(sw.ink), lv_color_to_u16(sw.paper)); him_finish(sw.asks);   /* and the bulb over all of him */
     if (wake_again() != sw.again) { sw.again = wake_again(); show_says(SAY_WAKE); }
-    show_word(SAY_WAKE, STY_WAKE_WORDS_Y, LV_MAX(0.0f, 2 * wake_much() - 1)); show_word(SAY_BULB, STY_BULB_Y + STY_BULB_SAYS_DOWN, LV_CLAMP(0.0f, sw.said / STY_BULB_FADE_S, 1.0f));
+    const float said = LV_CLAMP(0.0f, sw.said / STY_BULB_FADE_S, 1.0f) * wake_much(); show_word(SAY_WAKE, STY_WAKE_WORDS_Y, wake_says() * (1 - said)); show_word(SAY_BULB, STY_WAKE_WORDS_Y, said);   /* what the bulb did stands in the line's place: he is never there */
     display_paint(show_paint);
 }
 static void show_shut(void) {                               /* it is over, and LVGL has its screen back */
@@ -7697,7 +7697,7 @@ static void show_leave(void) {                              /* a touch in his fi
     if (sw.light.slept > 0 && on_home()) { sw.waking = true; sw.light.offer = false; show_wake(sw.light.slept >= 60, (him_has){ 0 }, 0); sw.last = lv_tick_get(); } else show_over();
 }
 static void show_bulb(void) {                               /* a tap on the bulb: he plays on, and the light stays up, or the seconds until it goes down begin again */
-    lights_keep(!set_kept); light_keep(&sw.light, set_kept); lights_of(&sw.light); sw.light.idle = sw.light.sleep_s; show_level(0); if (set_kept) show_nod(); show_says(SAY_BULB); sw.said = STY_BULB_STAY_S;   /* and says which, for as long as the bulb stays */
+    lights_keep(!set_kept); light_keep(&sw.light, set_kept); lights_of(&sw.light); sw.light.idle = sw.light.sleep_s; show_level(0); if (set_kept) show_nod(); show_says(SAY_BULB); sw.said = STY_BULB_SAYS_S;   /* and says which, for a moment */
 }
 static void show_touched(lv_event_t *e) {
     if (!sw.on || sw.out > 0) return; const lv_event_code_t c = lv_event_get_code(e); lv_point_t p; lv_indev_get_point(lv_indev_active(), &p); const float x = p.x - LCD_R, y = p.y - LCD_R; const bool lost = c == LV_EVENT_PRESS_LOST;

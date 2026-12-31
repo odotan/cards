@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 794ab5d81c6f5d7ab9603f7916b01137e78ec6c3f7accc1e77313f52e882e35f */
+/* SHA-256 of shared/styles.js: 3bcc704d71e5d44312527c2b721a45ed7e5b4814c87a6b7cb9fda98922a6d2bc */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -964,6 +964,8 @@
 #define STY_WAKE_ROOM 105.0000f
 #define STY_WAKE_PACE 11.0000f
 #define STY_WAKE_STAY_S 8.0000f
+#define STY_WAKE_SAYS_S 3.0000f
+#define STY_WAKE_SAYS_FADE_S 0.3500f
 #define STY_WAKE_STILL 9.0000f
 #define STY_WAKE_SWIPE 26.0000f
 #define STY_WAKE_SLANT 0.4500f
@@ -1163,7 +1165,7 @@
 #define STY_BULB_IN_S 0.0900f
 #define STY_BULB_OUT_S 0.1700f
 #define STY_BULB_LOCK_MS 380.0000f
-#define STY_BULB_SAYS_DOWN 36.0000f
+#define STY_BULB_SAYS_S 2.0000f
 #define STY_BULB_ROOM0 -110.0000f
 #define STY_BULB_ROOM1 -136.0000f
 /* the keyboard, main/keyboard.c, in px of the 360 glass from its middle: shared/styles.js typing says what each is */

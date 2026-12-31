@@ -2,6 +2,11 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.592 (2026-12-31)
+
+- Screensaver: what a tap on the bulb did ("Screen stays on", "Screen will sleep") is now written near the bottom, in the place of "Swipe up to unlock", for two seconds. It used to stand under the bulb, where the avatar's hat could lie over it.
+- Screensaver: the words "Swipe up to unlock" fade three seconds after a finger came. The swipe itself works as long as before.
+
 ## v1.1.591 (2026-12-31)
 
 The page is named Avatar again, Screen is named Display and has Show tips, and two waits are shorter.
