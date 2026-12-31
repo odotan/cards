@@ -966,7 +966,6 @@ LANG.words({
 "Every version": "Alle Versionen",
 "Installed": "Aufgespielt",
 "Signed": "Signiert",
-"File": "Datei",
 "What happened": "Was passiert ist",
 "Looking at a device restarts it. Its settings and a wallet kept on it stay.": "Wenn die Seite in einen Puck hineinschaut, startet er neu. Seine Einstellungen und eine Wallet, die auf ihm gespeichert ist, bleiben.",
 "Plug the device in, and this page puts the newest software on it.": "Steck den Puck an, und diese Seite spielt die neueste Software auf.",

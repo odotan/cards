@@ -966,7 +966,6 @@ LANG.words({
 "Every version": "كل الإصدارات",
 "Installed": "التثبيت",
 "Signed": "التوقيع",
-"File": "ملف",
 "What happened": "ما الذي حدث",
 "Looking at a device restarts it. Its settings and a wallet kept on it stay.": "فحص القرص يعيد تشغيله. تبقى إعداداته وأي محفظة محفوظة عليه.",
 "Plug the device in, and this page puts the newest software on it.": "وصّلوا القرص، فتضع هذه الصفحة أحدث برنامج عليه.",

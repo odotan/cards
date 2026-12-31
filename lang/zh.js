@@ -966,7 +966,6 @@ LANG.words({
 "Every version": "所有版本",
 "Installed": "安装",
 "Signed": "签名",
-"File": "文件",
 "What happened": "发生了什么",
 "Looking at a device restarts it. Its settings and a wallet kept on it stay.": "查看圆盘会让它重新启动。它的设置和保存在上面的钱包都会保留。",
 "Plug the device in, and this page puts the newest software on it.": "接上圆盘，这个页面就会给它装上最新的软件。",

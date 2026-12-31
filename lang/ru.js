@@ -966,7 +966,6 @@ LANG.words({
 "Every version": "Все версии",
 "Installed": "Установка",
 "Signed": "Подпись",
-"File": "Файл",
 "What happened": "Что произошло",
 "Looking at a device restarts it. Its settings and a wallet kept on it stay.": "Чтобы посмотреть на шайбу, её нужно перезапустить. Настройки и кошелёк, если он на ней есть, останутся.",
 "Plug the device in, and this page puts the newest software on it.": "Подключи шайбу, и эта страница поставит на неё самую новую программу.",

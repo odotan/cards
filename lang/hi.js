@@ -966,7 +966,6 @@ LANG.words({
 "Every version": "सभी वर्शन",
 "Installed": "इंस्टॉल",
 "Signed": "साइन",
-"File": "फ़ाइल",
 "What happened": "क्या हुआ",
 "Looking at a device restarts it. Its settings and a wallet kept on it stay.": "पक को देखने पर वह रीस्टार्ट होता है। उसकी सेटिंग्स और उसमें रखा वॉलेट बने रहते हैं।",
 "Plug the device in, and this page puts the newest software on it.": "पक का केबल लगाइए, और यह पेज उसमें सबसे नया सॉफ़्टवेयर डाल देगा।",

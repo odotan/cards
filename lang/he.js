@@ -966,7 +966,6 @@ LANG.words({
 "Every version": "כל הגרסאות",
 "Installed": "הותקנה",
 "Signed": "נחתמה",
-"File": "קובץ",
 "What happened": "מה קרה",
 "Looking at a device restarts it. Its settings and a wallet kept on it stay.": "בדיקה של דסקית מפעילה אותה מחדש. ההגדרות שלה וארנק ששמור בה נשארים.",
 "Plug the device in, and this page puts the newest software on it.": "חברו את הדסקית, והעמוד הזה יתקין בה את התוכנה הכי חדשה.",

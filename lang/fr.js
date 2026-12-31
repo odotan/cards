@@ -966,7 +966,6 @@ LANG.words({
 "Every version": "Toutes les versions",
 "Installed": "Installée",
 "Signed": "Signée",
-"File": "Fichier",
 "What happened": "Ce qui s’est passé",
 "Looking at a device restarts it. Its settings and a wallet kept on it stay.": "Regarder un palet le fait redémarrer. Ses réglages et un portefeuille gardé dessus restent.",
 "Plug the device in, and this page puts the newest software on it.": "Branche le palet, et cette page y installe le logiciel le plus récent.",
