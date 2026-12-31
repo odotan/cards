@@ -72,7 +72,7 @@ typedef enum { H_GONE, H_HAND, H_HEAD, H_AIR } hat_is;
 static struct { hat_is is; float x, y, r, vx, vy, vr, off[3], tilt; hand *by; bool over; } hat;
 static enum { PH_GONE, PH_HAND, PH_ON } phones;             /* gone until he puts them on, hand while he does */
 
-static show_look style; static unsigned may, got, own;      /* bits by part; own: what he has on from the first moment, Settings > Avatar */
+static show_look style; static unsigned may, got, own;      /* bits by part; own: what he has on from the first moment, Settings > Display > Screensaver */
 static float day, dayTo, tm, wait, beatLen, zoom, spin, twirl, talk, sylAt, lipsAt, wanderAt, blinkAt, touched, wander[2], pulse[2];
 static bool home, asleep, waking, loose, talking, beat, wave, lent_mouth, lent_hand;
 static int outfit = -1;                                     /* which of his looks this show has: it goes on from one show to the next */

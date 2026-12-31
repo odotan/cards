@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.623",
+   "board": "big",
+   "file": "jonemo-big-v1.1.623.bin",
+   "sha256": "b84e11e01e4d79aea674dafc1dd99f203723378b92dfa2c1fb0eaf32f9fbee46",
+   "date": "2026-12-31",
+   "what": "First setup asks where the seed phrase is kept, Spin a seed easier to read, Screensaver under Display, dates in columns, Glow off at first"
+ },
+ {
    "version": "1.1.622",
    "board": "big",
    "file": "jonemo-big-v1.1.622.bin",
    "sha256": "906d85e8cde3a5c47d1ef0394363e8d100b76ac93dbe96487634a2dad117ff52",
    "date": "2026-12-31",
+   "signed": "2026-12-31T22:54:48Z",
    "what": "Downloads all of a new version before it writes it; the switches under Advanced in a list; clearer words for Reset and the first page"
  },
  {

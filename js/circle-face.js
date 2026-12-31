@@ -1,5 +1,5 @@
 /* circle-face.js: his face: two eyes, and the eyebrows, eyelashes, nose and mouth that
-   Settings > Avatar switches on and off. One drawing for the first screen, the Face screen and the two small eyes in the
+   Settings > Display > Screensaver switches on and off. One drawing for the first screen, the Face screen and the two small eyes in the
    bottom arc; the shapes and sizes are shared/styles.js face and eyelids, and the puck draws the same from them.
    Plain script, no library. js/circle.js calls window.CIRCLE_FACE(api) once. */
 window.CIRCLE_FACE = api => {
@@ -15,7 +15,7 @@ window.CIRCLE_FACE = api => {
     if (by.ms && by.at < 0) { let r = Math.random(); by.at = 0; while (by.at < SELF.faces.length - 1 && r >= SELF.faces[by.at][0]) r -= SELF.faces[by.at++][0]; } else by.at = -1;
     by.t = 0; by.ms = some(by.at < 0 ? SELF.every_ms : SELF.for_ms);
   }
-  const off = () => !!(api.off && api.off());   // Settings > Avatar > Show avatar: with it off he is nowhere, and his bars have only their words
+  const off = () => !!(api.off && api.off());   // Settings > Display > Screensaver > Show avatar: with it off he is nowhere, and his bars have only their words
   const has = () => { const on = !off(); return { brow: on && api.on('brow'), lash: on && api.on('lash'), nose: on && api.on('nose'), mouth: on && api.on('mouth') }; };
   const wears = () => off() ? [] : CL.parts.filter(q => api.on(q));
   // How far his head goes up from his eyes with what he has on it, where a hat's brim rests, where his neck is, how far down and how far out he goes: all in radii of an eye

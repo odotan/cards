@@ -46,7 +46,7 @@ bool board_asks(void) { return !board_has(HAS_VERSIONS) || !fits || touch_id < 0
 /* What an entry of a menu needs. One that isn't here needs nothing. */
 static const struct { const char *id; uint32_t needs; } NEEDS[] = {
     { "sign", HAS_MIC }, { "phone_sound", HAS_MIC }, { "sing", HAS_MIC }, { "recorder", HAS_MIC | HAS_CARD }, { "sound", HAS_MIC }, { "microphone", HAS_MIC }, { "sound_test_puck", HAS_MIC }, { "setup_again", HAS_VERSIONS },
-    { "backup", HAS_CARD }, { "load_sd", HAS_CARD }, { "copy_card", HAS_CARD }, { "pin", HAS_OUTSIDE },
+    { "backup", HAS_CARD }, { "keep_card", HAS_CARD }, { "load_sd", HAS_CARD }, { "copy_card", HAS_CARD }, { "pin", HAS_OUTSIDE },
     { "speech", HAS_MIC | HAS_OUTSIDE }, { "ipod", HAS_EARPHONES }, { "saver", HAS_OUTSIDE },
 };
 bool board_can(const char *id) {

@@ -51,8 +51,8 @@
   const capsOn = () => getSet('caps') === 1;
   // v1.1.403: a marble marked toggle in
   // shared/menu.js flips on a tap and shows its state under its name; here is only what a change does besides being saved
-  const TOGGLED = { show_face: () => { hv.id = null; if (cur && cur.stands) redraw(); }, show_clock: () => { if (cur && cur.stands) sync(); }, flat: setFlat, light: on => setLight(on), bar_on: () => { hb.t = 0; sync(); }, bar_look: () => { hb.t = 0; }, bar_fades: () => { hb.t = 0; }, guide: on => { if (on) { top1.said = false; try { localStorage.removeItem('phraseToSeed.pulled'); } catch (e) {} } } };
-  let himWhole = () => false, ownEyes = () => null; const HE = window.CIRCLE_FACE({ eyes: () => ownEyes(), eye: window.AVATAR_EYE, on: key => getSet(key) === 1 && himWhole(), off: () => getSet('show_face') !== 1 });   // all of him only on Settings > Avatar, where he is set; everywhere else his two eyes, and all of him is for his show
+  const TOGGLED = { show_face: () => { hv.id = null; if (cur && cur.stands) redraw(); }, show_clock: () => { if (cur && cur.stands) sync(); }, flat: setFlat, light: on => setLight(on), bar_on: () => { hb.t = 0; sync(); }, bar_look: () => { hb.t = 0; }, bar_fades: () => { hb.t = 0; }, bar_glow: () => { hb.t = 0; }, guide: on => { if (on) { top1.said = false; try { localStorage.removeItem('phraseToSeed.pulled'); } catch (e) {} } } };
+  let himWhole = () => false, ownEyes = () => null; const HE = window.CIRCLE_FACE({ eyes: () => ownEyes(), eye: window.AVATAR_EYE, on: key => getSet(key) === 1 && himWhole(), off: () => getSet('show_face') !== 1 });   // all of him only on Settings > Display > Screensaver, where he is set; everywhere else his two eyes, and all of him is for his show
   // v1.1.424: he starts with eyebrows and a mouth. Until then only what changed was saved and all the rest was off: someone who has been on
   // the Face page keeps what he had, and from now on all of it is saved with any change. v1.1.425: one Mouth, on or off; the Smile there was, a 2, is on
   const FACE_KEYS = MENU.screens.parts.checks.flatMap(c => [c.key, c.with]).filter(q => q && q !== 'hands'), faceKeep = () => FACE_KEYS.forEach(q => putSet(q, getSet(q)));
@@ -132,7 +132,7 @@
   // On the picture of him what is filled with the page is cut out of it instead: the page itself is under it, shaded already. Until 1.1.475 the glass over him, in the color of his lines, was laid on it
   // too, and the top of the screen shone white round his hat
   const cutsOut = g => { if (g.cuts) return g; g.cuts = true; for (const [m, how] of [['fill', 'fillStyle'], ['fillRect', 'fillStyle'], ['stroke', 'strokeStyle']]) { const f = g[m].bind(g); g[m] = (...a) => { if (typeof g[how] !== 'object') { f(...a); return; } const was = g.globalCompositeOperation; g.globalCompositeOperation = 'destination-out'; f(...a); g.globalCompositeOperation = was; }; } return g; };
-  /* Another avatar than Jonemo (Settings > Avatar), alive, on his own light page: js/avatar-stage.js. head: only his head, for the small picture there; else all of him, for the screensaver */
+  /* Another avatar than Jonemo (Settings > Display > Screensaver), alive, on his own light page: js/avatar-stage.js. head: only his head, for the small picture there; else all of him, for the screensaver */
   const avNow = { head: false, who: 0, clock: 0, y: 0, k: 1 }, AVATAR_PAIR = [window.AVATAR_DRAW.LIGHT, window.AVATAR_DRAW.DARK];
   function avatarBy(head, clock = clockOn(), who = HE.off() ? -1 : getSet('av_who')) { Object.assign(avNow, { head, who, clock: clock ? getSet('clock_kind') + 1 : 0 }); const a = AV.stage(); return { get pair() { return a.dark() ? [AVATAR_PAIR[1], AVATAR_PAIR[0]] : AVATAR_PAIR; }, step: dt => a.tick(dt), draw: (g, cx, cy, R, y = 0, k = 1) => { avNow.y = y; avNow.k = k; a.paint(g, cx, cy, R); } }; }
   // Jonemo's show and the clock take turns: so many seconds of the one, then of the other, which opens over him like a circle
@@ -212,7 +212,7 @@
   const wList = w => w.list, wIndex = w => { const l = wList(w), v = w.get(); let i = l.indexOf(v); if (i < 0) i = Math.max(0, l.findIndex(q => q > v) - 1); if (i < 0) i = l.length - 1; return i; };
   const wheelY = (top, i, w) => w.spot ? H / 2 + w.spot[1] * D / 2 : w.big ? H / 2 + (w.big.y + w.big.step * i) * 195 * k() : top + (WH.top + i * WH.row) * k();
   const wheelX = w => W / 2 + (w.spot ? SIDE * w.spot[0] * D / 2 : w.label.length ? SIDE * (w.big || WE.rows).wheel_x * 195 * k() : 0), SIDE = LANG.rtl ? -1 : 1;   // beside its words, or in the middle
-  const wheelOf = w => w.car = w.car || CAR.make({ n: () => wList(w).length, at: () => wIndex(w), turned: (i, done) => { const v = wList(w)[i]; if (v !== w.get()) { w.set(v); idle = 0; } if (done && w.done) w.done(v); }, swipe: w.swipe, up: w.up, wide: () => w.wide * D / 2, px: w.px || w.big && w.big.px, get loop() { return w.loop || wList(w).length >= ST.carousel.seam.from; }, get seam() { return !w.loop || w.seam; }, runs: w.runs, item: i => { const v = wList(w)[i]; return w.item ? w.item(v) : { text: tr(w.show ? w.show(v) : v ? String(v) : TM.never) }; } });
+  const wheelOf = w => w.car = w.car || CAR.make({ n: () => wList(w).length, at: () => wIndex(w), turned: (i, done) => { const v = wList(w)[i]; if (v !== w.get()) { w.set(v); idle = 0; } if (done && w.done) w.done(v); }, swipe: w.swipe, up: w.up, wide: () => w.wide * D / 2, px: w.px || w.big && w.big.px, get loop() { return w.loop || wList(w).length >= ST.carousel.seam.from; }, get seam() { return !w.loop || w.seam; }, runs: w.runs, item: i => { const v = wList(w)[i]; return w.item ? w.item(v) : { text: tr(w.show ? w.show(v) : v ? String(v) : TM.never), small: w.big && !v ? ST.carousel.word : 1 }; } });
   const wheelWords = (w, y) => LANG.now === 'en' || !w.label.length ? w.label : (x.font = font('500', WH.label_px), balance(tr(w.label.join(' ')), Math.max(60 * k(), ROWS.half(y - H / 2, WH.label_lh * k(), D / 2) + (WE.rows.words_x * 195 - 6) * k())));   // its words, on as many rows as they need there
   function wheelAt(wx, wy) {                               // a finger there takes hold of one
     if (!cur || !cur.wheels) return null; const top = H / 2 - Dto / 2;
@@ -221,10 +221,10 @@
   }
   function drawWheels(cx, top, INK, SOFT) {
     cur.wheels.forEach((w, r) => {
-      const y = wheelY(top, w.row || r, w), wx = wheelX(w), v = w.get(), unit = tr(w.unit === undefined ? TM.unit : w.unit), B = w.big; let px = B ? B.word_px * 195 / 180 : WH.label_px;
-      const words = B ? [tr(w.label.join(' '))] : wheelWords(w, y), at = SIDE * (B || WE.rows).words_x * 195 * k(); if (B) { const room = Math.sqrt(Math.max(0, (D / 2 * ST.rows.edge) ** 2 - (Math.abs(y - H / 2) + px * k() * .4) ** 2)) - Math.abs(at); x.font = font('500', px); px = Math.min(px, px * room / x.measureText(words[0]).width); }   // a longer word in another language is smaller
+      const y = wheelY(top, w.row || r, w), wx = wheelX(w), v = w.get(), unit = tr(w.unit === undefined ? TM.unit : w.unit), B = w.big; let px = B ? B.word_px * 195 / 180 : WH.label_px, words = B ? [] : wheelWords(w, y);
+      const at = SIDE * (B || WE.rows).words_x * 195 * k(); if (B) { const room = Math.sqrt(Math.max(0, (D / 2 * ST.rows.edge) ** 2 - (Math.abs(y - H / 2) + px * k() * .4) ** 2)) - Math.abs(at); x.font = font('500', px); words = LANG.now === 'en' ? w.label : balance(tr(w.label.join(' ')), room); px = Math.min(px, px * room / Math.max(...words.map(l => x.measureText(l).width))); }   // a longer word in another language is smaller
       caps(false); x.textAlign = SIDE < 0 ? 'left' : 'right'; x.fillStyle = INK; x.font = font('500', px);
-      words.forEach((l, j) => x.fillText(l, cx + at, y + (j - (words.length - 1) / 2) * WH.label_lh * k()));
+      words.forEach((l, j) => x.fillText(l, cx + at, y + (j - (words.length - 1) / 2) * (B ? px * 1.17 : WH.label_lh) * k()));
       x.textAlign = 'center'; wheelOf(w).draw(x, wx, y);
       if (unit) { x.globalAlpha = WE.unit_ink; x.textAlign = SIDE < 0 ? 'right' : 'left'; x.fillStyle = INK; x.font = font('500', WH.label_px); x.fillText(v ? unit : '', wx + SIDE * (B ? B.unit_x : WE.words_right) * 195 * k(), y); x.globalAlpha = 1; x.textAlign = 'center'; }
       x.globalAlpha = 1;
@@ -319,7 +319,7 @@
   }
   /* The home bar: shared/styles.js home_bar. A screen reader still has Back, and says where it goes */
   const HB = ST.home_bar;
-  // see-through it is no thing but a light: a thin line and its soft halo
+  // with Glow it is no thing but a light: a thin line and its soft halo
   function barLight(cx, cy, R, ink, off, way) {
     const L = HB.light, up = (way > 0 ? 1 : hb.up) * (1 - off), seen = way > 0 ? MAP.soft(film || arr ? 1 : hb.much) * MAP.lerp(RB.seen, 1, hb.lit) : 1; if (up <= 0 || seen <= 0) return; const r = (HB.r + (1 - up) * HB.sinks) * R, a0 = x.globalAlpha, n = 7;
     x.save(); x.lineCap = 'round'; x.strokeStyle = ink; x.beginPath(); x.arc(cx, cy, r, Math.PI / 2 - HB.half, Math.PI / 2 + HB.half); let had = 0;
@@ -328,7 +328,7 @@
   }
   // a thing that lies there, as solid as a circle: the light on its upper edge, its own shade on the lower one, and its shadow on the page. off: how far out it is besides; way: -1 upside down, at the top
   function homeBar(cx, cy, R, [page, ink], off = 0, way = 1) {
-    if (way > 0 && getSet('bar_on') !== 1) return; if (getSet('bar_look')) { barLight(cx, cy, R, ink, off, way); return; } const up = (way > 0 ? 1 : hb.up) * (1 - off), seen = way > 0 ? MAP.soft(film || arr ? 1 : hb.much) * (getSet('bar_look') ? MAP.lerp(RB.seen, 1, hb.lit) : 1) : 1; if (up <= 0 || seen <= 0) return; const w = HB.line * R, r = (HB.r + (1 - up) * HB.sinks) * R, c = blend(page, ink, HB.ink + hb.lit * (1 - HB.ink)), arc = (at, wide, color, a) => { x.globalAlpha = a0 * a; x.strokeStyle = color; x.lineWidth = wide; x.beginPath(); x.arc(cx, cy, at, Math.PI / 2 - HB.half, Math.PI / 2 + HB.half); x.stroke(); }, was = x.globalAlpha, a0 = was * seen, S = HB.solid;
+    if (way > 0 && getSet('bar_on') !== 1) return; if (getSet('bar_glow')) { barLight(cx, cy, R, ink, off, way); return; } const up = (way > 0 ? 1 : hb.up) * (1 - off), seen = way > 0 ? MAP.soft(film || arr ? 1 : hb.much) * (getSet('bar_look') ? MAP.lerp(RB.seen, 1, hb.lit) : 1) : 1; if (up <= 0 || seen <= 0) return; const w = HB.line * R, r = (HB.r + (1 - up) * HB.sinks) * R, c = blend(page, ink, HB.ink + hb.lit * (1 - HB.ink)), arc = (at, wide, color, a) => { x.globalAlpha = a0 * a; x.strokeStyle = color; x.lineWidth = wide; x.beginPath(); x.arc(cx, cy, at, Math.PI / 2 - HB.half, Math.PI / 2 + HB.half); x.stroke(); }, was = x.globalAlpha, a0 = was * seen, S = HB.solid;
     x.save(); x.lineCap = 'round'; if (GLOSS) { x.translate(0, way * S.drop * R); arc(r, w * S.wide, '#0a101e', S.dark / 2); arc(r, w, '#0a101e', S.dark); x.translate(0, -way * S.drop * R); } arc(r, w, c, 1);
     if (GLOSS) { x.beginPath(); arc(r + way * w * S.at, w * S.line, blend(c, '#000000', S.low), 1); arc(r - way * w * S.at, w * S.line, blend(c, '#ffffff', S.high), 1); arc(r, w * S.line, c, .55); } x.restore(); x.globalAlpha = was;
   }
@@ -479,7 +479,7 @@
     const sc = MENU.screens[id]; if (!sc) return [];
     return sc.items.filter(i => i.on.includes('web') && !(window.FILM_STUDIO && window.FILM_STUDIO.without(i.id)) && !(i.when && !WHEN[i.when]())).map(i => {
       const d = i.pick ? { act: b => pickAt(i.pick, b) } : i.toggle ? { note: toggleWord(i.toggle), act: () => flip(i.toggle, i.label) } : does[i.id]; if (!d) throw new Error('shared/menu.js: ' + id + ' > ' + i.id + ' has nothing to do on the web');
-      return { id: i.id, of: id, label: i.label, r: i.r || 0, edge: i.edge, arc: i.arc, c: lookIndex(i.look[0]), inv: !!i.look[1], ...(i.pick ? { pick: i.pick, now: true } : {}), ...(i.sign ? { icon: CW.sign(i.sign) } : {}), ...(ACTS(i) ? { acts: ACTS(i), toggle: i.toggle, row: i.row, over: i.under ? WHEN[i.under] : null } : {}), ...d };
+      return { id: i.id, of: id, label: i.label, r: i.r || 0, edge: i.edge, arc: i.arc, c: lookIndex(i.look[0]), inv: !!i.look[1], ...(i.pick ? { pick: i.pick, now: true } : {}), ...(i.sign ? { icon: CW.sign(i.sign) } : {}), ...(ACTS(i) ? { acts: ACTS(i), toggle: i.toggle, row: i.row, inset: !!i.under, over: i.under && !i.still ? WHEN[i.under] : null } : {}), ...d };
     });
   }
   const S = {
@@ -496,10 +496,10 @@
     globe: () => ({ zoom: .98, title: '', full: true, live_color: true, paint: GB.paint, grab: (a, c) => GB.grab(a, c, W / 2, H / 2, D / 2), tick: GB.step, balls: [] }),
     scan: () => ({ zoom: 1.35, title: LANG(TEXT.pages.scan), foot: tr(camMsg), footLow: true, paint: (g, cx, cy, R) => { if (camPart && !camMsg) says((camWide(R) / 2 + ARC.top * R) / 2, LANG(TEXT.common.part_n_all, { n: camPart[0], all: camPart[1] }), 'work', camPart[0] / camPart[1]); }, balls: [] }),
     // v1.0.327: Settings as on the puck. Colors moved here from the first screen.
-    settings: () => ({ map: true, title: menuTitle('settings'), get sub() { return top1.first ? MENU.swipes.on : undefined; }, balls: menuBalls('settings', { general: { go: 'general' }, security: { go: 'security' }, face: { go: 'face' }, screen: { go: 'screen' } }) }),
+    settings: () => ({ map: true, title: menuTitle('settings'), get sub() { return top1.first ? MENU.swipes.on : undefined; }, balls: menuBalls('settings', { general: { go: 'general' }, security: { go: 'security' }, screen: { go: 'screen' } }) }),
     general: () => ({ map: true, title: menuTitle('general'), balls: menuBalls('general', { about: { go: 'about' }, reset: { go: 'reset', pre: () => RS.fresh() }, home_screen: AD.item, language: { go: 'language' }, advanced: { go: 'advanced' } }) }),
     security: () => ({ map: true, title: menuTitle('security'), balls: menuBalls('security', { add_wallet: MW.several() ? { label: MENU.screens.wallets.title, go: 'wallets' } : { go: 'another' } }) }),
-    screen: () => ({ map: true, title: menuTitle('screen'), balls: menuBalls('screen', { colors: { go: 'palettes' }, timing: { go: 'timing' } }) }),
+    screen: () => ({ map: true, title: menuTitle('screen'), balls: menuBalls('screen', { face: { go: 'face' }, colors: { go: 'palettes' }, timing: { go: 'timing' } }) }),
     extras: () => ({ map: true, title: menuTitle('extras'), balls: menuBalls('extras', { swap: { go: 'swaps' }, recorder: { go: 'recorder', pre: VR.load }, practice: { go: 'practice' }, ...Object.fromEntries(['game', 'sing', 'ipod', 'line'].map(id => [id, { go: id, pre: () => EX.enter(id) }])), video: { go: 'video' }, sound: { go: 'sound_test' } }) }),
     advanced: () => ({ map: true, title: menuTitle('advanced'), balls: menuBalls('advanced', { tapzoom: { note: '+' + tapStep() + '%', act: nextStep }, simulator: { go: 'sim' }, view_size: { go: 'size', note: getSet('view_size') + '%' }, extras: { go: 'extras' } }) }),   // what was only there to try things out
     size: () => ({ zoom: 1.25, title: tr(MENU.screens.advanced.items.find(i => i.id === 'view_size').label), size: true, paint: paintSize, balls: [] }),
@@ -1414,7 +1414,7 @@
     const on = HE.wears(); if (!on.length || him.open > .5 || play && play.own) return; const h = HE.has(), at = him_spot(cx, top, h), [dark, ink] = himPair || pairOf(tints[stack.length - 1]), a0 = x.globalAlpha;
     x.globalAlpha = a0 * (1 - him.open * 2); HE.dressed(x, at.x, at.y, at.e, on, ink, dark, circGrad, h, him.p); x.globalAlpha = a0;
   }
-  // Settings > Avatar: who comes with the screensaver. shared/styles.js who
+  // Settings > Display > Screensaver: who comes with the screensaver. shared/styles.js who
   const WO = window.SHARED_STYLES.who, PARTS = MENU.screens.parts.checks, another = () => !HE.off() && getSet('av_who') > 0; let headLive = null;
   const WHO = { label: [], unit: '', list: MENU.screens.face.who.map((_, i) => i), get: () => getSet('av_who'), set: v => { putSet('av_who', v); redraw(); }, show: v => MENU.screens.face.who[v], done: v => { say(tr(MENU.screens.face.who[v])); if (v === 1 && !AV.made()) into('avatar'); }, up: true, px: WO.wheel[3], spot: WO.wheel, wide: WO.wheel[2] };   // My avatar with none made yet: he makes one now
   const picks = (key, names, spot, done) => ({ label: [], unit: '', list: names.map((_, i) => i), get: () => getSet(key), set: v => putSet(key, v), show: v => names[v], done: v => say(tr(names[v])), up: true, px: spot[3], spot, wide: spot[2] });
@@ -1668,7 +1668,7 @@
     x.restore(); if (b.bare || b.row) { x.restore(); return; } x.fillStyle = fine(ink, paper)[0]; x.font = '600 ' + SN.name_px * u + SANS; caps(capsOn()); signName(nameOf(b), u, b); caps(false); x.restore();
   }
   function drawRow(b, u, ink) {   // the name of a sign in a list, from the left up to its switch
-    const t = nameOf(b), left = -SNL.wide * 188 + (b.over ? SNL.in * 188 : 0), room = SNL.wide * 188 - SN.switch[0] - 8 - left; x.fillStyle = ink; x.textAlign = 'left'; x.font = '600 ' + SNL.px * u + SANS; caps(capsOn());
+    const t = nameOf(b), left = -SNL.wide * 188 + (b.inset ? SNL.in * 188 : 0), room = SNL.wide * 188 - SN.switch[0] - 8 - left; x.fillStyle = ink; x.textAlign = 'left'; x.font = '600 ' + SNL.px * u + SANS; caps(capsOn());
     const w = x.measureText(t).width / u; if (w > room) x.font = '600 ' + SNL.px * room / w * u + SANS; x.fillText(t, left * u, 0); caps(false); x.textAlign = 'center';
   }
   function signName(t, u, b) {   // a longer one, in another language, stands on two rows, or a little smaller; signs that stand closer together leave less room

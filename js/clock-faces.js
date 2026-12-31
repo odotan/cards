@@ -1,4 +1,4 @@
-/* clock-faces.js: the time on the screensaver (Settings > Avatar > Show clock), in five ways, with whoever was chosen there in it:
+/* clock-faces.js: the time on the screensaver (Settings > Display > Screensaver > Show clock), in five ways, with whoever was chosen there in it:
    0 his two hands show it, 1 a plain clock with bars, 2 two circles go round, 3 digits as big as the glass lets them be, 4 he juggles the digits.
    window.CLOCK_FACE(opt) answers { step, paint }: 0, 0 is the middle of the glass and its radius 180. The web app and the device run the same lines (esp32/tools/js_pages.mjs). Plain script, no library. */
 (() => {

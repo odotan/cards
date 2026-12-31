@@ -42,12 +42,13 @@ static void cc_list(void) {
     if (cc.n == 1) snprintf(cc.sub, sizeof cc.sub, "%s", MENU_CARD_ONE); else snprintf(cc.sub, sizeof cc.sub, MENU_CARD_MANY, cc.n);
     lv_obj_t *s = new_screen(); page_is(s, cc_list_again); marble_menu(s, menu_title("card_wallets"), it, n, cc.sub); show(s);
 }
-static void cc_list_again(lv_event_t *e) { if (cc.adds && sd_check() && !card_copies_any()) screen_set_seed(NULL); else cc_list(); }
+static void (*cc_then)(void); static void cc_kept(void), cc_keep_in(void);   /* the copy that the setup's answer wants, before its wallet is taken: on from there. NULL: from a menu */
+static void cc_list_again(lv_event_t *e) { if (cc_then) cc_keep_in(); else if (cc.adds && sd_check() && !card_copies_any()) screen_set_seed(NULL); else cc_list(); }
 static void cc_start(void) { if (!sd_check()) { card_in_page(MENU_COPY_CARD_NONE_SAYS, cc_start, screen_set_seed); return; } if (card_copies_any()) { cc_list(); return; } cc.n = 0; cc_add(NULL); }
-static void screen_export(lv_event_t *e) {                  /* Settings > Security > Backup */
+static void screen_export(lv_event_t *e) { cc_then = NULL;             /* Settings > Security > Backup */
     cc.adds = true; if (!have_seed) { screen_note(MOOD_HUH, W_CARD_NO_SEED, W_CARD_BRING_SEED_PUCK_FIRST, screen_set_seed); return; } cc_start();
 }
-static void load_from_card(lv_event_t *e) { cc.adds = false; cc_list(); }
+static void load_from_card(lv_event_t *e) { cc_then = NULL; cc.adds = false; cc_list(); }
 
 /* ---- one of them ---- */
 static void cc_erased(void) { if (!sd_check() || !card_copy_wipe(&cc.c[cc.at])) { cc_note(MOOD_CARE, MENU_CARD_IN_ERASED_NOT, MENU_CARD_IN_ERASED_NOT_SAYS, cc_list_again); return; } cc_list_again(NULL); }
@@ -61,7 +62,7 @@ static void cc_one_again(lv_event_t *e) { cc_one(NULL); }
 
 /* ---- another one: how it is locked ---- */
 static void cc_lock(lv_event_t *e), cc_pin_way(lv_event_t *e), cc_open_way(lv_event_t *e);
-static void cc_lock_leave(lv_event_t *e) { cc_wipe(); if (cc.n) cc_list(); else screen_set_seed(NULL); }
+static void cc_lock_leave(lv_event_t *e) { cc_wipe(); if (cc_then) { cc_then = NULL; confirm_again(NULL); } else if (cc.n) cc_list(); else screen_set_seed(NULL); }
 static void cc_has(void) { snprintf(cc.words, sizeof cc.words, "%s", seed_words); snprintf(cc.pass, sizeof cc.pass, "%s", seed_pass); cc_lock(NULL); }
 static void cc_add(lv_event_t *e) { pin_act(act_open, cc_has, cc_lock_leave); }
 static void cc_way(const char *title, const char *says, const char *less, lv_event_cb_t does, const char *more, lv_event_cb_t better) {   /* less: the way that was picked, where there is a better one */
@@ -85,15 +86,17 @@ static bool cc_there(const char *words, const char *pass) {  /* a copy of these 
     memzero(&q, sizeof q); return there;
 }
 static bool cc_plain(const char *words, const char *pass) { static EXT_RAM_BSS_ATTR char b[COPY_TEXT]; const bool ok = copy_plain(b, sizeof b, words, pass) && cc_writes(b) && cc_there(words, pass); memzero(b, sizeof b); return ok; }
+static void cc_made(lv_event_t *e);
 static void cc_dont(lv_event_t *e) {
-    if (sd_check() && cc_there(cc.words, cc.pass)) { cc_note(MOOD_GOOD, MENU_LOCK_THERE, MENU_LOCK_THERE_SAYS, cc_list_again); return; }
-    const bool ok = cc_plain(cc.words, cc.pass); if (ok && wal[wal_at].kept) copy_lacks_set(wal_at, false); cc_note(ok ? MOOD_GOOD : MOOD_CARE, ok ? MENU_LOCK_DONE : MENU_LOCK_NOT_DONE, ok ? MENU_LOCK_DONE_OPEN : MENU_LOCK_NOT_DONE_SAYS, cc_list_again);
+    if (sd_check() && cc_there(cc.words, cc.pass)) { cc_note(MOOD_GOOD, MENU_LOCK_THERE, MENU_LOCK_THERE_SAYS, cc_made); return; }
+    const bool ok = cc_plain(cc.words, cc.pass); if (ok && !cc_then && wal[wal_at].kept) copy_lacks_set(wal_at, false); cc_note(ok ? MOOD_GOOD : MOOD_CARE, ok ? MENU_LOCK_DONE : MENU_LOCK_NOT_DONE, ok ? MENU_LOCK_DONE_OPEN : MENU_LOCK_NOT_DONE_SAYS, ok ? cc_made : cc_list_again);
 }
 static void cc_open_way(lv_event_t *e) { cc_way(MENU_LOCK_OPEN, MENU_LOCK_OPEN_SAYS, MENU_LOCK_DONT, cc_dont, MENU_LOCK_LOCK, cc_password); }
 static void cc_lock(lv_event_t *e) {
     static const menu_do does[] = { { "lock_password", cc_password_way }, { "lock_pin", cc_pin_way }, { "lock_open", cc_open_way } }; static EXT_RAM_BSS_ATTR menu_item it[4]; int n = menu_from("card_lock", does, 3, it, 3); it[n++] = menu_back(cc_lock_leave);
     lv_obj_t *s = new_screen(); sheet_none(s); marble_menu(s, menu_title("card_lock"), it, n, MENU_LOCK_SUB); cc_page(s); show(s);
 }
+static void cc_made(lv_event_t *e) { if (cc_then) cc_kept(); else cc_list_again(NULL); }   /* it is on the card */
 static void cc_lock_again(lv_event_t *e) { memzero(cc.typed, sizeof cc.typed); memzero(cc.secret, sizeof cc.secret); cc_lock(NULL); }
 
 /* ---- the password or the PIN, for a new copy twice, and the work with it ---- */
@@ -125,7 +128,7 @@ static void cc_came(void) {
     const pin_result r = cc.r; memzero(cc.secret, sizeof cc.secret); if (!cc.mine || !cc.s || lv_screen_active() != cc.s) { if (!cc.s) cc_wipe(); return; }
     if (r == PIN_NO_ROOM) { cc_note(MOOD_CARE, MENU_LOCK_NO_ROOM, MENU_LOCK_NO_ROOM_SAYS, cc_list_again); return; }
     if (!cc.shuts) { if (r == PIN_OPEN) cc_load(); else if (r == PIN_WRONG) cc_ask(cc.kind == CARD_PIN ? MENU_CARD_IN_PIN_WRONG : MENU_CARD_IN_PASSWORD_WRONG); else cc_note(MOOD_CARE, MENU_CARD_IN_BROKEN, MENU_CARD_IN_BROKEN_SAYS, cc_list_again); return; }
-    const bool ok = r == PIN_OPEN && cc_writes(cc.text); cc_note(ok ? MOOD_GOOD : MOOD_CARE, ok ? MENU_LOCK_DONE : MENU_LOCK_NOT_DONE, !ok ? MENU_LOCK_NOT_DONE_SAYS : cc.kind == CARD_PIN ? MENU_LOCK_DONE_PIN : MENU_LOCK_DONE_PASSWORD, cc_list_again);
+    const bool ok = r == PIN_OPEN && cc_writes(cc.text); cc_note(ok ? MOOD_GOOD : MOOD_CARE, ok ? MENU_LOCK_DONE : MENU_LOCK_NOT_DONE, !ok ? MENU_LOCK_NOT_DONE_SAYS : cc.kind == CARD_PIN ? MENU_LOCK_DONE_PIN : MENU_LOCK_DONE_PASSWORD, ok ? cc_made : cc_list_again);
 }
 static void cc_watch(void) {                                /* from ui_poll */
     if (cc.waits && cc.s && lv_screen_active() == cc.s && !fm.on && !pull.on && !pn.busy && !pin_work_busy()) {
@@ -135,3 +138,19 @@ static void cc_watch(void) {                                /* from ui_poll */
     if (cc.ring) { const float d = pin_work_done(), v = ((cc.stage ? cc.stage - 1 : 0) + (cc.stage && d < 1 ? d : 0)) / cc.stages; if (v > cc.part) cc.part = v; const int now = lv_arc_get_value(cc.ring), to = (int)(1000 * cc.part); if (to > now) lv_arc_set_value(cc.ring, LV_MIN(to, now + 12)); }
     if (pin_work_busy() || fm.on || pull.on) return; cc.busy = false; cc_came();
 }
+
+/* ---- the copy that the setup's answer wants (shared/words.js keep on_card), made from the words that wait, and the card at a start ---- */
+static void cc_goes_on(void) { void (*const then)(void) = cc_then; cc_then = NULL; card_kept = true; cc_wipe(); then(); }
+static void cc_later(lv_event_t *e) { cc_goes_on(); }
+static void cc_keep_leave(lv_event_t *e) { cc_then = NULL; cc_wipe(); confirm_again(NULL); }
+static void cc_kept(void) { if (sd_check()) card_page(false, MOOD_GOOD, MENU_COPY_CARD_OUT, "", MENU_COPY_CARD_WAIT_OUT, cc_goes_on, cc_keep_leave, cc_later); else cc_goes_on(); }
+static void cc_keep_in(void) {
+    if (!pending_text) { cc_keep_leave(NULL); return; } if (!sd_check()) { card_page(true, MOOD_REST, MENU_COPY_CARD_PUT, W_KEEP_CARD_COPY, MENU_COPY_CARD_WAIT_IN, cc_keep_in, cc_keep_leave, cc_later); return; }
+    cc.adds = false; cc.n = card_copies(cc.c, CARD_COPIES + 1); if (cc.n >= CARD_COPIES) { static char full[80]; snprintf(full, sizeof full, MENU_COPY_CARD_OTHER_SAYS, CARD_COPIES); card_page(false, MOOD_CALM, MENU_COPY_CARD_OTHER, full, MENU_COPY_CARD_WAIT_OTHER, cc_keep_in, cc_keep_leave, cc_later); return; }
+    const char *const nl = strchr(pending_text, '\n'); snprintf(cc.words, sizeof cc.words, "%.*s", nl ? (int)(nl - pending_text) : (int)strlen(pending_text), pending_text); snprintf(cc.pass, sizeof cc.pass, "%s", nl ? nl + 1 : ""); cc_lock(NULL);
+}
+static void card_keep(void (*then)(void)) { cc_then = then; cc_keep_in(); }
+static bool card_asks(void) { return !have_seed && forget_on() && setting_int("keep_card", 0) && board_has(HAS_CARD); }
+static void card_start(void) { if (sd_check()) { load_from_card(NULL); return; } card_page(true, MOOD_REST, MENU_COPY_CARD_PUT, W_KEEP_CARD_START, MENU_COPY_CARD_WAIT_IN, card_start, done_cb, NULL); }
+static bool card_wants(void) { return setting_int("keep_card", 0) != 0; }
+static void card_flip(lv_event_t *e) { const bool on = !card_wants(); setting_save_int("keep_card", on); if (on && have_seed) screen_export(NULL); }   /* Settings > Security: with a wallet open its copy is made at once */

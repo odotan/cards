@@ -254,7 +254,7 @@ window.SHARED_MENU = {
    "advanced": "Advanced",
    "wallet_name": "Name",
    "watch_key": "Watch key",
-   "face": "Avatar",
+   "face": "Screensaver",
    "palettes": "Colors",
    "mycol": "My colors",
    "globe": "Color globe",
@@ -742,11 +742,10 @@ window.SHARED_MENU = {
    "title": "Settings",
    "inside": 0.42,
    "inside_note": "How much of the glass its circles take together; shared/styles.js map.inside on every other screen",
-   "about": "Four circles, and Wi-Fi on Jonemo. What only one of the two has stands on its own page: on",
+   "about": "Three circles, and Wi-Fi on Jonemo. What only one of the two has stands on its own page: on",
    "items": [
     {"id": "general", "label": "General", "look": ["Starlight", false], "r": 58, "on": ["web", "puck"]},
     {"id": "security", "label": "Security", "look": ["Silver", true], "r": 56, "on": ["web", "puck"], "when": "open", "about": "web: only with a wallet open, since there is nothing on it before"},
-    {"id": "face", "label": "Avatar", "look": ["Burgundy", false], "r": 52, "on": ["web", "puck"]},
     {"id": "screen", "label": "Display", "look": ["Glacier", true], "r": 54, "on": ["web", "puck"]},
     {"id": "wifi", "label": "Wi-Fi", "look": ["Citrus", false], "r": 48, "on": ["puck"], "about": "The network it joins to look for new versions and amounts; the web app has the phone's"}
    ]
@@ -770,6 +769,7 @@ window.SHARED_MENU = {
     {"id": "light", "label": "Invert colors", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "light", "names": ["Off", "On"]}, "about": "The two colors of every circle change places. Off to start with: 0 in shared/settings.js light, the dark first screen"},
     {"id": "hand", "label": "Mirror", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "hand", "names": ["Off", "On"]}, "about": "The circles stand the other way round, left and right"},
     {"id": "colors", "label": "Colors", "look": ["Citrus", false], "r": 62, "on": ["web", "puck"]},
+    {"id": "face", "label": "Screensaver", "look": ["Burgundy", false], "r": 64, "on": ["web", "puck"]},
     {"id": "timing", "label": "Brightness", "look": ["Glacier", false], "r": 60, "on": ["web", "puck"]},
     {"id": "rotation", "label": "Rotation", "look": ["Lavender", true], "r": 56, "on": ["puck"]},
     {"id": "guide", "label": "Show tips", "look": ["Indigo", false], "on": ["web", "puck"], "toggle": { "key": "guide", "names": ["Off", "On"] }, "about": "He comes up and says what to do on each screen"}
@@ -777,7 +777,7 @@ window.SHARED_MENU = {
   },
   "about": {
    "title": "About",
-   "words": {"version": "Version", "signed": "Signed", "released": "Released", "why": "Why is Jonemo safe?", "memory": "Memory", "storage": "Storage", "used": "%s of %s used", "card": "SD card", "none": "None", "strange": "Can't be read"},
+   "words": {"version": "Version", "signed": "Signed", "released": "Released", "why": "Why is Jonemo safe?", "memory": "Memory", "storage": "Storage", "used": "used of", "card": "SD card", "none": "None", "strange": "Can't be read"},
    "about": "Its name, the version, and what is free: a line each under the name. card, none, strange: the SD card, with none in, and with one that Jonemo can't read. signed: when the puck's version was signed; made: when it was made, until it knows that. released: when the web app's version was put online, which has no signature of its own. why: the row under them that opens a text right there (shared/reading.js) and closes it again. On the web also how to verify it, and an offline copy",
    "items": [
     {"id": "verify", "label": "Verify it", "look": ["Deep Blue", true], "r": 50, "on": ["web"]},
@@ -825,7 +825,7 @@ window.SHARED_MENU = {
     "sub": "10 wrong PINs erase the seed from this device. Where would you like to keep a copy?", "sub_of": "10 wrong PINs erase the wallets from this device. Where would you like to keep a copy of {name}?", "asks": "Then what is word {n}?", "asks_text": "Fill in the blank:\n\"{word} _____\"", "test": "Written down?", "skips": "Skip the check", "acts": " skip continue ok okay cancel ignore next back done yes no enter exit close open save send start stop delete remove erase reset confirm accept agree approve return select undo retry repeat update finish forget hold wait tap swipe press push pull go ", "test_skip": "Go on without the check?", "test_skip_says": "One wrong word on your paper, and your coins are gone.", "text": "Your text", "text_says": "Write it exactly like this", "with_pass": "Its passphrase has to be there too.",
     "wrong": "Not that word", "wrong_says": "Compare your paper once more. Then there are three new questions.", "right": "Your copy is good", "right_says": "It brings {name} back if anything happens to the device.",
     "skip": "Go on without a copy?", "skip_says": "If the device gets lost, breaks or is erased, your coins are gone for good.", "skip_says_of": "If the device gets lost, breaks or is erased, the coins in {name} are gone for good.", "none": "{name} has no copy yet", "none_short": "No copy yet",
-    "card_none": "No SD card", "card_none_says": "Put one in, and it goes on by itself.", "card_wait_in": "Waiting for an SD card", "card_wait_other": "Waiting for another card", "card_wait_out": "Waiting for the card to come out", "card_other": "This card is full", "card_other_says": "It already holds {n} wallets. Use another one.",
+    "card_none": "No SD card", "card_put": "Put in an SD card", "card_none_says": "Put one in, and it goes on by itself.", "card_wait_in": "Waiting for an SD card", "card_wait_other": "Waiting for another card", "card_wait_out": "Waiting for the card", "card_other": "This card is full", "card_other_says": "It already holds {n} wallets. Use another one.",
     "card_failed": "Not written", "card_failed_says": "The copy on the SD card could not be read back. Try another card.", "card_out": "Now take the card out", "card_out_says": "The words on it can be read by anyone. Keep it as safe as paper."
    }
   },
@@ -883,10 +883,10 @@ window.SHARED_MENU = {
    "words": { "button": "Reset", "hold": "Hold for {n} sec", "keep": "Hold", "both": "Hold one circle for {n} seconds,\nthen the other.", "in": "Resetting in", "now": "Resetting", "cancel": "Press to cancel reset", "lose": "You will need your original words, or you will not be able to restore your coins.", "lose_more": "You will need the original words of every wallet, or you will not be able to restore your coins.", "lose_card": "The backup on the card will be deleted too. Without another copy of your words, you will not be able to restore your coins.", "done": "Erased", "restarts": "Restarting", "failed": "Not erased", "failed_card": "The SD card could not be erased. Check it is in properly and try again.", "failed_memory": "The device's memory could not be erased. Try again.", "card_done": "The SD card is empty now." }
   },
   "face": {
-   "title": "Avatar",
+   "title": "Screensaver",
    "who": ["Jonemo", "My avatar", "Random"],
    "kinds": ["Analog", "Digital", "Random"],
-   "about": "Settings > Avatar: who comes with the screensaver. With Show avatar on he stands in the middle, small, and beside him a wheel says who he is: Jonemo; the one made in Create avatar, which opens by itself when there is none yet; or somebody new each time the screensaver starts. With it off nobody comes, and what was chosen is kept. With Show clock on the time comes too, and a wheel on the other side says which clocks; the time stands under him, or alone in the middle. With both on they take turns. Seconds is there only with the clock. Where each stands: shared/styles.js checks",
+   "about": "Settings > Display > Screensaver: who comes with the screensaver. With Show avatar on he stands in the middle, small, and beside him a wheel says who he is: Jonemo; the one made in Create avatar, which opens by itself when there is none yet; or somebody new each time the screensaver starts. With it off nobody comes, and what was chosen is kept. With Show clock on the time comes too, and a wheel on the other side says which clocks; the time stands under him, or alone in the middle. With both on they take turns. Seconds is there only with the clock. Where each stands: shared/styles.js checks",
    "items": [
     { "id": "show_face", "label": "Show avatar", "look": ["Citrus", false], "on": ["web", "puck"], "toggle": { "key": "show_face", "names": ["Off", "On"] } },
     { "id": "show_clock", "label": "Show clock", "look": ["Citrus", false], "on": ["web", "puck"], "toggle": { "key": "show_clock", "names": ["Off", "On"] } },
@@ -898,12 +898,12 @@ window.SHARED_MENU = {
   "seconds": {
    "title": "Seconds",
    "ways": [{ "label": "None" }, { "label": "Jumping ball" }, { "label": "Gliding ball" }, { "label": "Filling circle" }, { "label": "Line" }],
-   "about": "Settings > Avatar > Seconds: how the clocks show the seconds, on a wheel beside a clock that goes",
+   "about": "Settings > Display > Screensaver > Seconds: how the clocks show the seconds, on a wheel beside a clock that goes",
    "items": []
   },
   "parts": {
    "title": "Parts",
-   "about": "Settings > Avatar > Parts: check boxes, row by row in two columns, for the one chosen on Avatar. part: which part of an avatar, js/avatar-parts.js, in the order of js/avatar-stage.js BOXES; an avatar's are kept as one number, av_parts, with a bit for each. key: Jonemo's own setting for it, with: another that goes along; one without a key is something he doesn't have, and gray while he is chosen",
+   "about": "Settings > Display > Screensaver > Parts: check boxes, row by row in two columns, for the one chosen on Screensaver. part: which part of an avatar, js/avatar-parts.js, in the order of js/avatar-stage.js BOXES; an avatar's are kept as one number, av_parts, with a bit for each. key: Jonemo's own setting for it, with: another that goes along; one without a key is something he doesn't have, and gray while he is chosen",
    "items": [],
    "checks": [
     { "key": "hair", "label": "Hair", "part": "hair" }, { "key": "brow", "with": "lash", "label": "Eyebrows", "part": "brows" }, { "key": "nose", "label": "Nose", "part": "nose" }, { "key": "mouth", "label": "Mouth", "part": "mouth" },
@@ -928,9 +928,9 @@ window.SHARED_MENU = {
    "title": "Brightness",
    "about": "All of the light on one page. On Jonemo first how bright it is, and at the foot the bulb, which keeps it on (its words are show dims, off and keeps). Between them seconds after the last touch, a word or two to a row (label: on so many rows). sleep: the light goes down and he falls asleep, both at once; the web app has no light to go down, so there it is web_label. never: the last choice of those that have an on_key, after the longest time. Which setting each has: shared/settings.js",
    "rows": [
-    { "id": "sleep", "label": ["Dim"], "web_label": ["Sleep"], "key": "sleep_s", "on_key": "dim_on" },
-    { "id": "off", "label": ["Screen off"], "key": "off_s", "on_key": "off_on" },
-    { "id": "qr", "label": ["QR off"], "key": "qr_s" }
+    { "id": "sleep", "label": ["Dim screen", "after"], "web_label": ["Sleep", "after"], "key": "sleep_s", "on_key": "dim_on" },
+    { "id": "off", "label": ["Turn off", "screen after"], "key": "off_s", "on_key": "off_on" },
+    { "id": "qr", "label": ["Turn off", "QR after"], "key": "qr_s" }
    ],
    "unit": "seconds",
    "never": "Never"
@@ -981,12 +981,14 @@ window.SHARED_MENU = {
    "items": [
     {"id": "pin", "label": "PIN code", "look": ["Glacier", false], "r": 60, "on": ["puck"]},
     {"id": "backup", "label": "Backup", "look": ["Glacier", true], "r": 60, "on": ["puck"], "about": "The copies of wallets on the SD card: screens.card_wallets"},
-    {"id": "forget", "label": "Save seed to device memory", "look": ["Citrus", false], "on": ["puck"], "toggle": {"key": "forget", "names": ["Off", "On"], "asks": "The switch shows the setting turned round: on while forget is 0. Off, a seed lives in working memory only and is gone at a restart or when the power goes; turning it off deletes the seed kept on the device, so with one kept it asks first. The first setup asks the same (words.js seed.keep_ask) and sets it"}},
+    {"id": "forget", "label": "Save seed to\ndevice memory", "look": ["Citrus", false], "on": ["puck"], "toggle": {"key": "forget", "names": ["Off", "On"], "asks": "The switch shows the setting turned round: on while forget is 0. Off, a seed lives in working memory only and is gone at a restart or when the power goes; turning it off deletes the seed kept on the device, so with one kept it asks first. The first setup asks the same (words.js keep) and sets it"}},
+    {"id": "keep_card", "label": "Save seed to\nSD card", "look": ["Citrus", true], "on": ["puck"], "toggle": {"key": "keep_card", "names": ["Off", "On"]}, "about": "On, every seed phrase that is made or entered gets a copy on an SD card, and where none is kept on the device a start asks for the card. The first setup asks the same. Turned on with a wallet open, its copy is made at once"},
     {"id": "add_wallet", "label": "Add another wallet", "look": ["Lavender", false], "r": 60, "on": ["web", "puck"], "when": "open", "about": "One wallet is the usual way, and only here can there be more: with two or more this circle is Wallets. when: only with a wallet open"}
    ]
   },
   "update": {
    "title": "Software update",
+   "inside": 0.17,
    "about": "Jonemo only (it joins Wi-Fi, loads a new version, installs it and restarts by itself, with as little to do as possible). One page does it all, whether somebody pressed Check now or he found it himself (main/ui.c nv); install, cancel: its two bars where it asks, closes: what is said there with a wallet open; words: wherever a new version is offered, on Jonemo, on jonemo.com/install and in the web app, it says both",
    "words": { "have": "You have", "can_get": "You can get", "newest": "the latest", "checked": "Last checked", "offer": "New update", "version": "Version", "loading": "Downloading", "writes": "Writing", "loaded": "Downloaded", "installs": "Updating in", "restarts": "Restarting", "of": "of", "mb": "MB", "speed_kb": "@ %d KB/s", "speed_b": "@ %d B/s", "time_left": "about %s remaining", "minute": "minute", "minutes": "minutes", "seconds": "seconds", "soon": "%s is almost ready", "again": "Jonemo looks again by himself in a minute", "swipe": "Swipe up to cancel", "plugged": "Keep it plugged in", "stop": "Cancel the update?", "stop_offer": "Update later?", "keep": "Keep updating", "now": "Update now", "cancel": "Cancel update", "later": "Later", "skip": "Skip this version", "install": "Update", "closes": "It closes your open wallet" },
    "items": [
@@ -1093,15 +1095,15 @@ window.SHARED_MENU = {
   },
   "advanced": {
    "title": "Advanced",
-   "about": "Settings that nobody needs, for trying things out: Settings > General > Advanced. row: the switch stands in a list, one over the other, with its name at the left. under: it is about that switch, stands a little further in, and is pale while that one is off",
+   "about": "Settings that nobody needs, for trying things out: Settings > General > Advanced. row: the switch stands in a list, one over the other, with its name at the left. under: it is about that switch, stands a little further in, and is pale while that one is off, but for one that is still of use then (still)",
    "items": [
     {"id": "letters", "label": "Capitals", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "caps", "names": ["Off", "On"]}, "row": true},
     {"id": "tapzoom", "kind": "step", "label": "Double-tap zoom", "look": ["Citrus", true], "on": ["web"], "row": true},
     {"id": "keys_move", "label": "Growing keys", "look": ["Silver", true], "on": ["puck"], "toggle": {"key": "keys_move", "names": ["Off", "On"]}, "row": true, "about": "On the keyboard the letters that are likelier next get larger, and none of them moves. Off: only the places where they can be pressed grow"},
-    {"id": "fps", "label": "Frame rate", "look": ["Silver", false], "on": ["puck"], "toggle": {"names": ["Off", "On"]}, "row": true},
     {"id": "bar_on", "label": "Bottom bar", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "bar_on", "names": ["Off", "On"]}, "row": true, "about": "The home bar at the foot of a page. Off: nothing is drawn there, and a swipe up goes back all the same"},
     {"id": "bar_look", "label": "Solid", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "bar_look", "names": ["On", "Off"], "turned": true}, "row": true, "under": "bar_on", "about": "On: the circles rest on the home bar. Off: it is a light, and they lie behind it. turned: its setting is 0 where this is on"},
     {"id": "bar_fades", "label": "Fades", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "bar_fades", "names": ["Off", "On"], "box": true}, "row": true, "under": "bar_on", "about": "The home bar goes a while after a page came up. box: a check box, since it is only about the switch over it"},
+    {"id": "bar_glow", "label": "Glow", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "bar_glow", "names": ["Off", "On"], "box": true}, "row": true, "under": "bar_on", "still": true, "about": "On: a line of light with a halo. Off: a plain line. still: never pale, since it is also about the bar at the top of the first screen, which is there without the one at the bottom"},
     {"id": "view_size", "label": "Size on screen", "look": ["Glacier", true], "r": 54, "on": ["web"]},
     {"id": "simulator", "label": "Simulator", "look": ["Lavender", false], "r": 58, "on": ["web", "puck"], "about": "Every setting of how the circles move and lie, on one screen"},
     {"id": "load_times", "label": "Update times", "look": ["Citrus", false], "r": 58, "on": ["puck"], "about": "How long the last download, a new version or the speech files, took to fetch, to make room for and to write"},
@@ -1120,6 +1122,7 @@ window.SHARED_MENU = {
    "title": "Extras",
    "about": "What is there to play with and to try out",
    "items": [
+    {"id": "fps", "label": "Frame rate", "look": ["Silver", false], "on": ["puck"], "toggle": {"names": ["Off", "On"]}},
     {"id": "swap", "label": "Swap tray", "look": ["Glacier", false], "r": 72, "on": ["web", "puck"], "about": "Sample coins only"},
     {"id": "recorder", "label": "Voice recorder", "look": ["Burgundy", true], "r": 66, "on": ["web", "puck"]},
     {"id": "line", "label": "Line stories", "look": ["Deep Blue", false], "r": 64, "on": ["web", "puck"], "about": "The fellow who is one line acts out poems made on the spot"},
@@ -1292,7 +1295,7 @@ window.SHARED_MENU = {
    "who": "Somebody new", "hint": "Swipe for a new one", "person": "Person", "move": "Moves", "random": "Random", "of": "of",
    "attrs": { "style": "Style", "size": "Size", "height": "Height", "build": "Build", "len": "Length", "apart": "Apart", "sleeve": "Sleeves", "color": "Color", "trim": "Trim" },
    "ends": { "size": ["small", "big"], "height": ["short", "tall"], "build": ["slim", "broad"], "len": ["short", "long"], "apart": ["close", "apart"], "sleeve": ["short", "long"] } },
-   "about": "Settings > Avatar > Create avatar (task 27): the words on its screen. The names of the parts, their styles and the moves are data of their own, js/avatar-parts.js and js/avatar-moves.js, which the device's tables come from too"
+   "about": "Settings > Display > Screensaver > Create avatar (task 27): the words on its screen. The names of the parts, their styles and the moves are data of their own, js/avatar-parts.js and js/avatar-moves.js, which the device's tables come from too"
   },
   "swap": {
    "title": "Swap trays",

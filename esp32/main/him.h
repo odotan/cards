@@ -1,7 +1,7 @@
 #pragma once
 #include "lvgl.h"
 #include <stdbool.h>
-/* him.c: he, drawn (the web app's js/circle-face.js, from the same numbers in shared/styles.js): his face with all that Settings > Avatar switches on, what he wears, and the
+/* him.c: he, drawn (the web app's js/circle-face.js, from the same numbers in shared/styles.js): his face with all that Settings > Display > Screensaver switches on, what he wears, and the
    pencil that his show draws the rest of him with. A picture is a list of shapes, made anew for every frame by one core (him_begin to him_finish) and then drawn row by row
    by both at once (him_rows), straight over the page that is already there. What is filled with HIM_PAGE gets the page back as it was, so a lid or a hat hides what is behind
    it and leaves no trace on a shaded page. Lengths are pixels, places from the top left of the glass. */

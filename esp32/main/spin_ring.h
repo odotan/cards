@@ -6,4 +6,4 @@
 #include "lvgl.h"
 bool spin_ring_open(int n);                                  /* numbers 1 to n. false: there is no room for it */
 void spin_ring_shut(void);
-void spin_ring_draw(uint16_t *px, int stride, const lv_area_t *c, float ang, float smear, float lean, lv_color_t ink, lv_color_t page);   /* ang, smear: degrees; lean: of the pointer at the top, pushed by the pegs */
+void spin_ring_draw(uint16_t *px, int stride, const lv_area_t *c, float ang, float smear, float bend, lv_color_t ink, lv_color_t page);   /* ang, smear: degrees; bend: how many pixels the pegs push the tip of the pointer at the top aside, to the right over nothing */

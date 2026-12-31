@@ -187,7 +187,6 @@ window.TEXT = {
     kept_seed_could_not_deleted: "The kept seed could not be deleted from the device.",
     seed_could_not_kept_inside_2: "The seed could not be kept on the device.",
     forget_on_restart: "Stop saving the seed?",
-    keep_ask: "Keep your seed phrase on the device after a restart?",
     turn_off: "Turn off",
     deletes_seed_kept_puck_works: "This deletes the seed kept on the device. It works until the device restarts or is unplugged. After that, your paper is the only copy.",
     turn_on: "Turn on",
@@ -686,7 +685,7 @@ window.TEXT = {
   update: {
     updated_to: "Updated to {version}",
     updated_from: "from {version}",
-    updated_at: "Updated {when}",
+    updated_word: "Updated",
     whats_new: "What's new",
     why_no_look: "Check for updates is off, so none comes by itself",
     why_no_wifi: "No Wi-Fi yet, so none comes by itself",
@@ -740,6 +739,23 @@ window.TEXT = {
     wi_fi_did_not_answer: "Your Wi-Fi did not answer.",
     almost_ready_try_again_minute: "It is almost ready. Try again in a minute.",
     new_version_not_signed_by_us: "The new version is not signed by us, so Jonemo left it."
+  },
+  // the first setup's pages on what a seed phrase is and where it is kept, only on Jonemo
+  keep: {
+    what: "What is a seed phrase?",
+    what_is: "12 to 24 words that open your wallet, on any device.",
+    what_lose: "Whoever has them can spend your coins. If you lose them, your coins are lost too.",
+    more: "Tell me more",
+    where: "Where will you keep it?",
+    on_paper: "On paper, always",
+    on_device: "On this device",
+    on_card: "On an SD card",
+    says_none: "The device forgets it as soon as\nyou restart or power it off.",
+    says_device: "It stays after a restart,\nlocked with a PIN.",
+    says_card: "A stolen device has nothing on it.\nLock the card, or hide it\nas well as your paper.",
+    says_both: "It stays, locked with a PIN.\nLock the card too, or hide it\nas well as your paper.",
+    card_copy: "Your seed phrase goes on it. No card here? Tap Next, and make the copy later: Settings > Security > Backup.",
+    card_start: "Your seed phrase is on it. To enter the words from paper, swipe up."
   },
   setup: {
     can_see: "Can you see this?",

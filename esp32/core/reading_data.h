@@ -1,5 +1,5 @@
 /* reading_data.h - made by tools/reading_data.mjs from the app's shared/reading.js. Do not edit by hand. */
-/* SHA-256 of shared/reading.js: abaac19d1bbc095ade6369155c2f61f9befe50e574d3e7c10be479e03d8febf4 */
+/* SHA-256 of shared/reading.js: 85a24c2d4b6753791d85427358b3f0de20e1db452379ebdfca4a90ef5e90cdfd */
 #pragma once
 typedef struct { const char *p; int needs; } reading_part;            /* needs: what the board must have for it (main/boards.h), 0 for any */
 static const reading_part READING_WHY_SAFE[] = {
@@ -10,3 +10,11 @@ static const reading_part READING_WHY_SAFE[] = {
     { "Write your phrase on paper. The paper is the backup if the device breaks or gets lost.", 0 },
     { "The code is open source, and every library is fixed to one published version, so anyone can check it.", 0 },
 };
+static const reading_part READING_SEED_WORDS[] = {
+    { "Your seed phrase is 12 to 24 words. They are picked at random, or made from your own text, a story or a poem.", 0 },
+    { "The words make your seed: 128 characters, 0 to 9 and a to f. You never have to see it or write it down.", 0 },
+    { "The seed makes your private keys. They sign when you send coins.", 0 },
+    { "The keys make your addresses. That's where your coins come in.", 0 },
+    { "The same words always make the same seed, so your paper brings everything back. Change one word, and you get other keys and other addresses.", 0 },
+};
+#define READING_TITLE_SEED_WORDS "Words, seed, keys"

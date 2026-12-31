@@ -2,6 +2,19 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.623 (2026-12-31)
+
+The first setup asks where the seed phrase is kept, the wheel of Spin a seed is easier to read, and Screensaver is under Display
+- Create a seed phrase, the first time: a page says what a seed phrase is, one tells words, seed and keys apart, and one asks where it will be kept, with switches: Paper, which is always on, SD card and Device memory. With Device memory comes the PIN. With the SD card the words go on it, and it is asked for at the next start; until it is there nothing else waits
+- Settings > Security: Save seed to device memory and Save seed to SD card, two switches
+- Spin a seed: all the numbers in one row, each on its side and larger. The pointer is shorter, its tip just past the pegs; each peg bends it, and it springs back as the peg passes, which is when the number changes
+- Settings > Avatar is now Settings > Display > Screensaver, with all it had. Create avatar and My avatar keep their names
+- About, and the page after an update: day, month, time and size each stand in a column of their own
+- General > Advanced: Glow, off at first, draws the bottom bar and the one at the top of the first screen as light; off, they are plain lines. Frame rate is under Extras
+- Brightness: Dim screen after, Turn off screen after and Turn off QR after; "Never" is written smaller
+- Software update: Last checked, and the date with its time on a line of their own; smaller circles and more air between the lines
+- A date, a time of day, a version and a number with its unit are never broken over two lines (main/one_line.c)
+
 ## v1.1.622 (2026-12-31)
 
 An update comes down whole before anything is written, and the switches under Advanced stand in a list

@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: ab8e92aae03c080b8982d318e112b4c9a3dde0d2a30f9e991dcbef2af189ab54 */
+/* SHA-256 of shared/styles.js: 48c03e1b06c68149ef29866e357c28c6e0ff7a0c9bf1c89c5415637eb7a06f29 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -293,7 +293,7 @@
 #define STY_CAR_NUDGE_S 0.900f
 #define STY_BIG_PX 38
 #define STY_BIG_LEAD (-6)
-#define STY_BIG_FONT &lv_font_montserrat_28
+#define STY_BIG_FONT &lv_font_montserrat_20
 #define STY_BIG_TITLE_Y -104
 #define STY_BIG_Y -57
 #define STY_BIG_STEP 59
@@ -308,6 +308,7 @@
 #define STY_ROWS_FIVE_STEP 43
 #define STY_CAR_WORDS_RIGHT 59
 #define STY_CAR_PIC 32
+#define STY_CAR_WORD 0.640f
 #define STY_CAR_SEAM_W 1.98f
 #define STY_CAR_SEAM_H 24
 #define STY_CAR_SEAM_INK 0.700f
@@ -365,6 +366,7 @@
 #define STY_WAY_GO 2.6000f
 #define STY_WAY_COVER 0.6200f
 #define STY_MAP_INSIDE 0.3400f
+#define STY_MAP_LINES 3
 #define STY_MAP_SAVER_R 57.6f
 #define STY_MAP_EYES 0.1500f
 #define STY_MAP_OUT 0.0400f
@@ -703,11 +705,11 @@
 #define STY_CHECK_X { -122, 22 }
 #define STY_CHECK_Y -86
 #define STY_CHECK_ROW 24.660f
-#define STY_CHECK_TITLE_Y -124.200f   /* Settings > Avatar > Parts, from the middle of the glass */
+#define STY_CHECK_TITLE_Y -124.200f   /* Settings > Display > Screensaver > Parts, from the middle of the glass */
 #define STY_CHECK_FONT (&lv_font_montserrat_16)
 #define STY_CHECK_OFF 0.350f
 #define STY_CHECK_MS 180
-/* Settings > Avatar */
+/* Settings > Display > Screensaver */
 #define STY_WHO_TITLE_Y -124.200f
 #define STY_WHO_HIM_Y0 -21.600f
 #define STY_WHO_HIM_Y1 72.000f
@@ -804,27 +806,43 @@
 #define STY_LOW_LINE_PX 1.5f
 #define STY_LOW_OFF 0.2200f
 #define STY_LOW_FONT (&lv_font_montserrat_18)
+/* what a switch changes on its page; the page on where the seed phrase is kept */
+#define STY_CHANGE_MS 300
+#define STY_CHANGE_SLIDE 9
+#define STY_KEEP_X 88
+#define STY_KEEP_Y 128
+#define STY_KEEP_ROW 33
+#define STY_KEEP_WIDE 230
+#define STY_KEEP_SAYS_Y 236
+#define STY_KEEP_MORE_Y 274
+#define STY_KEEP_WIGGLE_PX 7
+#define STY_KEEP_WIGGLE_MS 380
+#define STY_KEEP_PALE_BOX 0.350f
+#define STY_KEEP_PALE_WORDS 0.430f
 /* the room between lines of text */
 #define STY_LINES_GAP 8
 #define STY_LINES_BLOCK 12
 #define STY_LINES_LIST 6
+#define STY_LINES_TAB 10
 #define STY_LINES_WHEN_FONT &lv_font_montserrat_16
-#define STY_BRIGHT_NEVER_FONT &lv_font_montserrat_28
+#define STY_BRIGHT_NEVER_FONT &lv_font_montserrat_18
+#define STY_BRIGHT_WORD_FONT &lv_font_montserrat_16
 /* Settings > Screen > Brightness */
+#define STY_BRIGHT_WORD_PX 16.0000f
 #define STY_BRIGHT_Y -0.3850f
 #define STY_BRIGHT_X -0.1700f
 #define STY_BRIGHT_LEN 0.8600f
 #define STY_BRIGHT_MUCH_X 0.4700f
-#define STY_BRIGHT_ROWS_Y -0.2000f
-#define STY_BRIGHT_STEP 0.2250f
+#define STY_BRIGHT_ROWS_Y -0.1750f
+#define STY_BRIGHT_STEP 0.2350f
 #define STY_BRIGHT_PX 30.0000f
 #define STY_BRIGHT_WHEEL_X 0.1000f
 #define STY_BRIGHT_WORDS_X -0.2000f
 #define STY_BRIGHT_UNIT_X 0.2600f
-#define STY_BRIGHT_SAYS_Y 0.3850f
+#define STY_BRIGHT_SAYS_Y 0.4850f
 #define STY_BRIGHT_BULB_R 0.2000f
 #define STY_BRIGHT_BULB_Y 0.7000f
-#define STY_BRIGHT_NEVER_PX 28.0000f
+#define STY_BRIGHT_NEVER_PX 18.0000f
 #define STY_BRIGHT_SIGN 1.5000f
 #define STY_CLOCK_HALF_X 0.2000f
 #define STY_CLOCK_HALF_GAP 0.0350f
@@ -879,19 +897,21 @@
 #define STY_SPIN_EDGE 0.9000f
 #define STY_SPIN_BLUR0 150.0000f
 #define STY_SPIN_BLUR1 420.0000f
-#define STY_SPIN_LEAN0 16.0000f
-#define STY_SPIN_LEAN1 0.0500f
+#define STY_SPIN_PEGS_REACH 4.7000f
+#define STY_SPIN_PEGS_HZ 7.0000f
+#define STY_SPIN_PEGS_DAMP 0.2200f
 #define STY_SPIN_LOOK_IN 118.0000f
-#define STY_SPIN_LOOK_LANES { 145.0f, 127.0f }
+#define STY_SPIN_LOOK_LANE 149.0000f
 #define STY_SPIN_LOOK_FONT (&lv_font_montserrat_16)
+#define STY_SPIN_LOOK_SIZE 0.9300f
 #define STY_SPIN_LOOK_SHADE0 0.1000f
 #define STY_SPIN_LOOK_SHADE1 0.3600f
 #define STY_SPIN_LOOK_PEG_AT 166.0000f
 #define STY_SPIN_LOOK_PEG_R 2.6000f
 #define STY_SPIN_LOOK_PEG_INK 0.8000f
 #define STY_SPIN_LOOK_RIM 0.5000f
-#define STY_SPIN_LOOK_TIP 27.0000f
-#define STY_SPIN_LOOK_TIP_W 8.0000f
+#define STY_SPIN_LOOK_TIP 18.5000f
+#define STY_SPIN_LOOK_TIP_W 7.0000f
 #define STY_SPIN_SAY_TITLE_Y -86.0000f
 #define STY_SPIN_SAY_TITLE_FONT (&lv_font_montserrat_16)
 #define STY_SPIN_SAY_AT_Y -60.0000f
@@ -1166,6 +1186,7 @@
 #define STY_SIGNS_TITLE_PX 20.0000f
 #define STY_SIGNS_TOP -0.4000f
 #define STY_SIGNS_ROW 0.3500f
+#define STY_SIGNS_ROW_FULL 0.2850f
 #define STY_SIGNS_ACROSS 3.0000f
 #define STY_SIGNS_X2 0.8000f
 #define STY_SIGNS_X3 0.6000f

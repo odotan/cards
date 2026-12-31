@@ -28,13 +28,13 @@ static float dot(int i, float x, float y) {                  /* digit i there, b
 }
 bool spin_ring_open(int n) {
     spin_ring_shut(); sums = heap_caps_malloc(ROWS * TURN * 2, OUTSIDE_MEM); where = heap_caps_malloc(4 * G * G * 2, OUTSIDE_MEM); if (!sums || !where) { spin_ring_shut(); return false; }
-    digits(); static const float lane[2] = STY_SPIN_LOOK_LANES;
+    digits();
     for (int q = 0; q < ROWS; q++) {
         const float r = IN + q + .5f; uint32_t sum = 0;
         for (int a = 0; a < TURN; a++) {
-            const float at = (a + .5f) * n / TURN; const int odd = r < (lane[0] + lane[1]) / 2, i = 2 * (int)floorf((at - odd) / 2 + .5f) + odd; float v = STY_SPIN_LOOK_SHADE0 + (STY_SPIN_LOOK_SHADE1 - STY_SPIN_LOOK_SHADE0) * powf(.5f + .5f * cosf(a * 6.2831853f / TURN), 2);   /* one light side: it shows how the wheel goes round even where nothing on it can be seen */
-            const float x = (at - i) * 6.2831853f / n * r, y = lane[odd] - r; char t[4]; snprintf(t, sizeof t, "%d", (i + n) % n + 1); int w = 0; for (char *p = t; *p; p++) w += dig_w[*p - '0'];
-            float ink = 0, X = x + w / 2.0f; const float Y = y + dig_h / 2.0f; for (char *p = t; *p; p++) { ink = fmaxf(ink, dot(*p - '0', X, Y)); X -= dig_w[*p - '0']; }
+            const float at = (a + .5f) * n / TURN; const int i = (int)floorf(at + .5f); float v = STY_SPIN_LOOK_SHADE0 + (STY_SPIN_LOOK_SHADE1 - STY_SPIN_LOOK_SHADE0) * powf(.5f + .5f * cosf(a * 6.2831853f / TURN), 2);   /* one light side: it shows how the wheel goes round even where nothing on it can be seen */
+            const float x = (at - i) * 6.2831853f / n * r; char t[4]; snprintf(t, sizeof t, "%d", (i + n) % n + 1); int w = 0; for (char *p = t; *p; p++) w += dig_w[*p - '0'];
+            float ink = 0, X = (STY_SPIN_LOOK_LANE - r) / STY_SPIN_LOOK_SIZE + w / 2.0f; const float Y = dig_h / 2.0f - x / STY_SPIN_LOOK_SIZE; for (char *p = t; *p; p++) { ink = fmaxf(ink, dot(*p - '0', X, Y)); X -= dig_w[*p - '0']; }   /* each on its side, read from the rim inward */
             const float px = (at - floorf(at) - .5f) * 6.2831853f / n * r, py = r - STY_SPIN_LOOK_PEG_AT, peg = fmaxf(0, fminf(1, STY_SPIN_LOOK_PEG_R + .5f - sqrtf(px * px + py * py))), rim = fmaxf(0, 1 - fabsf(r - IN - 1)) * STY_SPIN_LOOK_RIM;
             v = fmaxf(v + (1 - v) * ink, fmaxf(peg * STY_SPIN_LOOK_PEG_INK, rim)); sum += (uint32_t)(255 * fminf(1, v) + .5f); sums[q * TURN + a] = (uint16_t)sum;
         }
@@ -43,19 +43,20 @@ bool spin_ring_open(int n) {
     return true;
 }
 void spin_ring_shut(void) { heap_caps_free(sums); heap_caps_free(where); sums = where = NULL; }
-void FAST_CODE spin_ring_draw(uint16_t *px, int stride, const lv_area_t *c, float ang, float smear, float lean, lv_color_t ink, lv_color_t page) {
+void FAST_CODE spin_ring_draw(uint16_t *px, int stride, const lv_area_t *c, float ang, float smear, float bend, lv_color_t ink, lv_color_t page) {
     if (!sums) return; static uint16_t tone[4][256]; static uint32_t had; const uint32_t key = (uint32_t)lv_color_to_u16(ink) << 16 | lv_color_to_u16(page);
     if (had != key) { had = key; static const float by[4] = { -.375f, .125f, .375f, -.125f }; const float a[3] = { page.red, page.green, page.blue }, b[3] = { ink.red, ink.green, ink.blue }; for (int d = 0; d < 4; d++) for (int i = 0; i < 256; i++) { int o[3]; for (int k = 0; k < 3; k++) { const int most = k == 1 ? 63 : 31; o[k] = LV_CLAMP(0, (int)((a[k] + (b[k] - a[k]) * i / 255) * most / 255 + .5f + by[d]), most); } tone[d][i] = (uint16_t)(o[0] << 11 | o[1] << 5 | o[2]); } }
     const int wide = LV_CLAMP(1, (int)(smear * TURN / 360 + .5f), 250), from = (int)lrintf(-ang * TURN / 360 - wide / 2.0f) & (TURN - 1); const uint32_t part = 65536 / (uint32_t)wide + 1;
-    const float cs = cosf(lean / 57.29578f), sn = sinf(lean / 57.29578f);
+    const float over = bend / STY_SPIN_LOOK_TIP, longer = 1 + over * over * 2 / 3;
     for (int y = c->y1; y <= c->y2; y++, px += stride) {
         const uint16_t *const w = where + y * 2 * G;
         for (int x = c->x1; x <= c->x2; x++) {
             const uint32_t k = w[x]; if (k == 0xFFFF) continue; const uint16_t *const row = sums + (k & 0xFC00); const int a = ((int)(k & (TURN - 1)) + from) & (TURN - 1), b = a + wide - 1; const uint16_t before = a ? row[a - 1] : 0;
             uint16_t s = b < TURN ? (uint16_t)(row[b] - before) : (uint16_t)(row[TURN - 1] - before + row[b - TURN]); uint32_t v = s * part >> 16; px[x - c->x1] = tone[(y & 1) << 1 | (x & 1)][v > 255 ? 255 : v];
         }
-        if (y > STY_SPIN_LOOK_TIP + 2) continue; for (int x = LV_MAX(c->x1, G - 24); x <= LV_MIN(c->x2, G + 24); x++) {   /* the pointer: from the rim down to its tip, on a pin at the rim */
-            const float X = x + .5f - G, Y = y + .5f, u = X * cs + Y * sn, v = Y * cs - X * sn, half = STY_SPIN_LOOK_TIP_W * (1 - v / STY_SPIN_LOOK_TIP), in = LV_CLAMP(0.0f, (half - fabsf(u)) * .95f + .5f, 1.0f); if (in > 0) px[x - c->x1] = lv_color_16_16_mix(lv_color_to_u16(ink), px[x - c->x1], (uint8_t)(255 * in));
+        if (y > STY_SPIN_LOOK_TIP + 2) continue; const float v = (y + .5f) * longer, side = bend * v * v / (STY_SPIN_LOOK_TIP * STY_SPIN_LOOK_TIP), half = STY_SPIN_LOOK_TIP_W * (1 - v / STY_SPIN_LOOK_TIP);   /* the pointer: held at the rim, it bends the more the nearer to its tip */
+        for (int x = LV_MAX(c->x1, G - 24); x <= LV_MIN(c->x2, G + 24); x++) {
+            const float in = LV_CLAMP(0.0f, (half - fabsf(x + .5f - G - side)) * .95f + .5f, 1.0f); if (in > 0) px[x - c->x1] = lv_color_16_16_mix(lv_color_to_u16(ink), px[x - c->x1], (uint8_t)(255 * in));
         }
     }
 }

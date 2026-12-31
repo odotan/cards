@@ -3,12 +3,12 @@
 #define ABO_FACTS 10
 #define ABO_ROWS 60
 static struct {
-    lv_obj_t *s, *box, *title, *fact[ABO_FACTS], *name, *sign, *hit, *line[ABO_ROWS]; lv_timer_t *t; float line_y[ABO_ROWS]; int facts, lines, card, row_h; bool open; float much, row_y, end_y; char card_says[48];
+    lv_obj_t *s, *box, *title, *fact[ABO_FACTS], *name, *sign, *hit, *line[ABO_ROWS]; lv_timer_t *t; float line_y[ABO_ROWS]; int facts, tabs, lines, row_h; bool open, has_card; float much, row_y, end_y; tab_row card;
 } abo;
 #define ABO_HIGH ((int)lrintf((STY_ABOUT_LOW - STY_ABOUT_TOP) * LCD_R + 16))   /* the area starts half a letter over the name's middle */
-static int about_card(char *b, size_t n) {
-    uint64_t left, all; const sd_state is = sd_room(&left, &all); if (is == SD_THERE) return about_used(b, n, MENU_ABOUT_CARD, all > left ? all - left : 0, all);
-    return snprintf(b, n, "%s: %s", MENU_ABOUT_CARD, is == SD_NONE ? MENU_ABOUT_NONE : is == SD_STRANGE ? MENU_ABOUT_STRANGE : "...");
+static tab_row about_card(void) {
+    uint64_t left, all; const sd_state is = sd_room(&left, &all); if (is == SD_THERE) return size_row(MENU_ABOUT_CARD, all > left ? all - left : 0, all);
+    return says_row(MENU_ABOUT_CARD, is == SD_NONE ? MENU_ABOUT_NONE : is == SD_STRANGE ? MENU_ABOUT_STRANGE : "...");
 }
 static int abo_rows(char *t, const lv_font_t *f, float y, float most) {   /* broken for where it stands on the glass, y from its middle; answers how many rows */
     const float lh = lv_font_get_line_height(f); rows_at o = { .y = y, .lh = lh, .R = y < 1e5f ? LCD_R : 1e6f, .high = lh * .33f, .most = most }; if (y >= 1e5f) o.y = 0;
@@ -48,10 +48,15 @@ static void abo_sign(lv_event_t *e) {                        /* it points down, 
     lv_draw_line_dsc_t q; lv_draw_line_dsc_init(&q); q.color = lv_obj_get_style_text_color(abo.box, 0); q.width = (int)lrintf(STY_ABOUT_LINE); q.round_start = q.round_end = 1; q.opa = lv_obj_get_style_opa(abo.sign, 0);
     for (int s = -1; s <= 1; s += 2) { q.p1.x = X + s * STY_ABOUT_SIGN; q.p1.y = Y - d; q.p2.x = X; q.p2.y = Y + d; lv_draw_line(lv_event_get_layer(e), &q); }
 }
-static void abo_look(lv_timer_t *t) {                        /* a card is put in or taken out */
-    if (abo.card < 0) return; char now[sizeof abo.card_says]; about_card(now, sizeof now); if (!strcmp(now, abo.card_says)) return; strcpy(abo.card_says, now); lv_label_set_text(abo.fact[abo.card], now); abo_put(); hv_again(abo.s);
+static int abo_tabs(void) {                                  /* the names and what is said of each, in columns; they lie before all the other lines */
+    tab_row r[6]; int n = 0; r[n++] = says_row(MENU_ABOUT_VERSION, PUCK_VERSION ON_OR_OFF); n += whens(r + n); const size_t room = heap_caps_get_total_size(MALLOC_CAP_DEFAULT), free_ = heap_caps_get_free_size(MALLOC_CAP_DEFAULT); r[n++] = size_row(MENU_ABOUT_MEMORY, room > free_ ? room - free_ : 0, room);
+    uint64_t all; const uint64_t left = flash_unused(&all); r[n++] = size_row(MENU_ABOUT_STORAGE, all - left, all); if (abo.has_card) r[n++] = abo.card = about_card();   /* storage: what the chip's parts take, the two places for Jonemo and its settings */
+    tabs_make(abo.box, r, n, STY_ABOUT_FACT_FONT, lv_obj_get_style_text_color(abo.title, 0), STY_ABOUT_SOFT, abo.fact); for (int i = 0; i < n; i++) lv_obj_move_to_index(abo.fact[i], i); return abo.tabs = n;
 }
-static void abo_ends(void) { if (abo.t) { lv_timer_delete(abo.t); sd_room_watch(false); } memset(&abo, 0, sizeof abo); abo.card = -1; }
+static void abo_look(lv_timer_t *t) {                        /* a card is put in or taken out */
+    if (!abo.has_card) return; const tab_row now = about_card(); if (!memcmp(&now, &abo.card, sizeof now)) return; for (int i = 0; i < abo.tabs; i++) lv_obj_delete(abo.fact[i]); abo_tabs(); abo_put(); hv_again(abo.s);
+}
+static void abo_ends(void) { if (abo.t) { lv_timer_delete(abo.t); sd_room_watch(false); } memset(&abo, 0, sizeof abo); }
 static void abo_gone(lv_event_t *e) { if (lv_event_get_target(e) == abo.s) abo_ends(); }
 static void abo_fact(const char *t) {
     if (abo.facts == ABO_FACTS || !*t) return; char b[300]; snprintf(b, sizeof b, "%s", t); const float lh = lv_font_get_line_height(STY_ABOUT_FACT_FONT), y = STY_ABOUT_TOP * LCD_R + abo.row_y - 8; const int n = abo_rows(b, STY_ABOUT_FACT_FONT, y, 2 * LCD_R);
@@ -60,10 +65,8 @@ static void abo_fact(const char *t) {
 static void screen_about(lv_event_t *e) {
     lv_obj_t *s = new_screen(); page_is(s, screen_about); abo_ends(); abo.s = s; lv_obj_add_event_cb(s, abo_gone, LV_EVENT_DELETE, NULL);
     lv_obj_t *o = abo.box = lv_obj_create(s); lv_obj_remove_style_all(o); lv_obj_set_size(o, 2 * LCD_R, ABO_HIGH); lv_obj_align(o, LV_ALIGN_TOP_MID, 0, (int)lrintf(LCD_R + STY_ABOUT_TOP * LCD_R) - 8); lv_obj_set_scroll_dir(o, LV_DIR_VER); lv_obj_set_scrollbar_mode(o, LV_SCROLLBAR_MODE_OFF); lv_obj_add_event_cb(o, abo_scroll, LV_EVENT_SCROLL, NULL);
-    abo.title = abo_label(lettered(PAGE_ABOUT), STY_ABOUT_TITLE_FONT, 1); abo.row_y = 8 + STY_ABOUT_TITLE_GAP; char b[300]; uint64_t all, left; const char *w;
-    abo_fact(MENU_ABOUT_VERSION " " PUCK_VERSION ON_OR_OFF); about_when(b, sizeof b); abo_fact(b); if (upd_when(b, sizeof b)) abo_fact(b);
-    { const size_t room = heap_caps_get_total_size(MALLOC_CAP_DEFAULT), free_ = heap_caps_get_free_size(MALLOC_CAP_DEFAULT); about_used(b, sizeof b, MENU_ABOUT_MEMORY, room > free_ ? room - free_ : 0, room); } abo_fact(b); left = flash_unused(&all); about_used(b, sizeof b, MENU_ABOUT_STORAGE, all - left, all); abo_fact(b);   /* storage: what the chip's parts take, the two places for Jonemo and its settings */
-    if (board_has(HAS_CARD)) { sd_room_watch(true); about_card(abo.card_says, sizeof abo.card_says); abo.card = abo.facts; abo_fact(abo.card_says); abo.t = lv_timer_create(abo_look, 300, NULL); }
+    abo.title = abo_label(lettered(PAGE_ABOUT), STY_ABOUT_TITLE_FONT, 1); abo.row_y = 8 + STY_ABOUT_TITLE_GAP; char b[300]; const char *w;
+    if ((abo.has_card = board_has(HAS_CARD))) { sd_room_watch(true); abo.t = lv_timer_create(abo_look, 300, NULL); } abo.facts = abo_tabs(); abo.row_y += abo.facts * STY_ABOUT_FACT_GAP;
     if (board_asks()) abo_fact(board_about(b, sizeof b));
     static const char *const kind[MOTION_KINDS] = { NULL, W_PAGES_MENUS, W_PAGES_GAME, W_PAGES_SING };   /* how smooth the newest motion was, while the frame rate shows */
     for (int k = 1; fps_on() && k < MOTION_KINDS; k++) { frame_times m; if (display_motion_times(k, &m) && m.frame_us) { snprintf(b, sizeof b, W_ABOUT_KIND_FPS_MS_MOST, kind[k], (int)(1000000 / m.frame_us), (int)((m.frame_us + 500) / 1000), (int)((m.worst_us + 500) / 1000)); abo_fact(b); } }

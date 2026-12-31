@@ -35,7 +35,8 @@ static float size_at(float a) { return 1 - (1 - STY_CAR_END_SIZE) * powf(LV_MIN(
 static float ink_at(float a, bool pic, bool many) {                    /* less and less from the middle on, and down to nothing at the sides */
     const float shade = many ? STY_CAR_MANY_SHADE : STY_CAR_SHADE, deep = many ? STY_CAR_MANY_DEEP : STY_CAR_DEEP, m = LV_CLAMP(0.0f, (fabsf(sinf(a)) / sinf(STY_CAR_SEEN_DEG * 0.0174533f) - 1 + deep) / deep, 1.0f); return powf(LV_MAX(0.0f, cosf(a)), pic ? STY_CAR_SHADE_PIC : shade) * powf(1 - m, 1 + 4 * deep * deep + shade / 6);
 }
-static float fit_of(const wheel *q, const face *f) { return f->full * LV_MIN(q->z, q->c.up ? (q->c.wide - (q->c.band ? 24 : 0)) / (f->w * f->full) : STY_CAR_ROOM * q->z / (f->w * f->full)); }   /* one too long for its place is a little smaller */
+static float word_of(const wheel *q, const char *t) { return q->c.word > 0 && t[0] && !(t[0] >= '0' && t[0] <= '9') ? q->c.word : 1; }   /* a word among numbers is smaller */
+static float fit_of(const wheel *q, const face *f) { return f->full * LV_MIN(q->z * word_of(q, f->t), q->c.up ? (q->c.wide - (q->c.band ? 24 : 0)) / (f->w * f->full) : STY_CAR_ROOM * q->z / (f->w * f->full)); }   /* one too long for its place is a little smaller */
 #if WHOLE
 #include "carousel_whole.inc"
 #endif
@@ -135,7 +136,7 @@ static void line_of(const char *s, int i, char *b, size_t size) {
 static const lv_image_dsc_t *item_of(const wheel *q, int i, char *b, size_t size) { const lv_image_dsc_t *pic = NULL; b[0] = 0; i = step(q, i, 0); if (q->c.lines) line_of(q->c.lines, i, b, size); else q->c.item(q->c.ctx, i, b, size, &pic); return pic; }
 static float long_of(const wheel *q, int i) {               /* how long an item in front is, before the wheel's own size */
     char b[40]; const lv_image_dsc_t *pic = item_of(q, i, b, sizeof b); if (pic) return LV_MIN(STY_CAR_ROOM, pic->header.w * STY_CAR_PIC / (float)pic->header.h);
-    lv_point_t sz; lv_text_get_size(&sz, b, &lv_font_montserrat_28, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE); return LV_MIN(STY_CAR_ROOM, sz.x);
+    lv_point_t sz; lv_text_get_size(&sz, b, &lv_font_montserrat_28, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE); return LV_MIN(STY_CAR_ROOM, sz.x * word_of(q, b));
 }
 /* A round one with an end. apart: two beside each other that would touch stand further apart, and so do its last and its first: how far that moves item i, which may be before 0 or past the last; tight: whether by pixels more go back over the first or on past the last */
 static bool goes(const wheel *q) { return q->c.seam && q->c.loop && q->c.n; }
@@ -148,7 +149,7 @@ static float apart(const wheel *q, int i) {
     return i < p ? -a : a;
 }
 static float nearer(const wheel *q, const face *f, float by) {   /* a narrow one beside the one in front, by items away, stands closer: so many degrees */
-    if (q->c.five || q->c.tall || q->c.high) return 0; const float len = q->c.up ? f->pic ? f->h * f->full : STY_CAR_EVEN_H : LV_MIN(STY_CAR_ROOM, f->w * f->full);
+    if (q->c.five || q->c.tall || q->c.high) return 0; const float len = q->c.up ? f->pic ? f->h * f->full : STY_CAR_EVEN_H : LV_MIN(STY_CAR_ROOM, f->w * f->full * word_of(q, f->t));
     return LV_CLAMP(-1.0f, by, 1.0f) * LV_MAX(0.0f, STY_CAR_EVEN - len) / 2 * size_at(q->step * 0.0174533f) * 57.29578f / STY_CAR_R;
 }
 static bool tight(const wheel *q, int by) { const int o = q->off + by; return goes(q) && LV_ABS(o) > LV_ABS(q->off) && q->at == (o > 0 ? 0 : q->c.n - 1); }

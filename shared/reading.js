@@ -2,7 +2,7 @@
    SHARED-READING-JSON lines (puck-firmware/tools/reading_data.mjs). */
 /* SHARED-READING-JSON */
 window.SHARED_READING = {
- "about": "What the row Why is Jonemo safe? on About opens, for the web app and Jonemo: each part a few short sentences. On Jonemo the opened row scrolls, and only then. on: where it stands",
+ "about": "What the row Why is Jonemo safe? on About opens, for the web app and Jonemo: each part a few short sentences. On Jonemo the opened row scrolls, and only then. seed_words: what Tell me more opens on the setup's page about the seed phrase. titles: over the text. on: where it stands",
  "why_safe": [
   {"p": "Your phrase and your keys are worked out in this page, on this device. The page never sends them anywhere.", "on": ["web"]},
   {"p": "The page goes online to look for a new version, to see what is on your addresses, and to send a payment. The sites it asks see your addresses, never your phrase or your keys.", "on": ["web"]},
@@ -14,6 +14,14 @@ window.SHARED_READING = {
   {"p": "New software that it finds over Wi-Fi is taken only if it is signed with Jonemo’s own key.", "on": ["puck"]},
   {"p": "Write your phrase on paper. The paper is the backup if the device breaks or gets lost.", "on": ["puck"]},
   {"p": "The code is open source, and every library is fixed to one published version, so anyone can check it.", "on": ["web", "puck"]}
- ]
+ ],
+ "seed_words": [
+  {"p": "Your seed phrase is 12 to 24 words. They are picked at random, or made from your own text, a story or a poem.", "on": ["puck"]},
+  {"p": "The words make your seed: 128 characters, 0 to 9 and a to f. You never have to see it or write it down.", "on": ["puck"]},
+  {"p": "The seed makes your private keys. They sign when you send coins.", "on": ["puck"]},
+  {"p": "The keys make your addresses. That’s where your coins come in.", "on": ["puck"]},
+  {"p": "The same words always make the same seed, so your paper brings everything back. Change one word, and you get other keys and other addresses.", "on": ["puck"]}
+ ],
+ "titles": {"seed_words": "Words, seed, keys"}
 };
 /* END-SHARED-READING-JSON */

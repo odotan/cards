@@ -178,7 +178,7 @@ static void pin_erased(void) {                              /* that was the tent
 static void pin_yes(void) {
     if (job.does && !job.ok) { pin_end(); if (asks.back) note_ok(MOOD_CARE, W_SEED_NOT_OPENED, W_SEED_WALLET_COULD_NOT_READ, asks.back); else lock_then(); return; } pn.scr = NULL; asks.then(); if (!pn.scr) pin_end();
 }
-static void pin_restart(lv_event_t *e) { esp_restart(); }
+static void pin_restart(lv_event_t *e) { restart_clean(); }
 static void pin_came(void) {                                /* the work beside the screen is over */
     pn.busy = false; const bool here = pd.s && job.from == pd.s && lv_screen_active() == pd.s, late = pn.late; pn.late = false;
     if (job.sets) { if (!here || late) pin_end(); pin_done(); return; }
@@ -309,7 +309,7 @@ static void copy_next(void) {                               /* the next of the k
 static void copy_all(void (*then)(void), lv_event_cb_t back) { copy_end(); cp.all = true; cp.then = then; cp.back = back; copy_next(); }
 static void copy_ask(void (*then)(void), lv_event_cb_t back) {   /* the wallet that waits in pending_text */
     copy_end(); copy_skipped = false; cp.then = then; cp.back = back; if (!pending_text) { back(NULL); return; } const char *const nl = strchr(pending_text, '\n'); snprintf(cp.words, sizeof cp.words, "%.*s", nl ? (int)(nl - pending_text) : (int)strlen(pending_text), pending_text); snprintf(cp.pass, sizeof cp.pass, "%s", nl ? nl + 1 : "");
-    cp.text = made_text[0]; copy_page();
+    cp.text = made_text[0]; const char *const t = cp.text ? made_text : cp.words; if (paper_is && paper_is == text_is(t, strlen(t))) { copy_good(); return; } copy_page();   /* the words that were just tested on their own page are on the paper */
 }
 
 /* the copy of a kept wallet that has none yet, from Wallets */
@@ -319,18 +319,21 @@ static void late_starts(void) { if (!pn.on && !late_reads()) { copy_end(); note_
 static void copy_late(lv_event_t *e) { late_k = copy_lacking(); if (late_k < 0) return; copy_end(); cp.late = true; cp.k = late_k; cp.then = late_done; cp.back = screen_wallets; pin_act(late_reads, late_starts, screen_wallets); }
 
 /* ---- setting one, another one, and none ---- */
-static struct { bool change, first; pin_kind kind; char pin[PIN_MOST + 1]; } np;   /* change: the old one was typed just now, and its key is held; first: from the question of the very first start */
+static struct { bool change, first, seed; pin_kind kind; char pin[PIN_MOST + 1]; } np;   /* change: the old one was typed just now, and its key is held; first: from the question of the very first start; seed: with the wallet that waits, which is kept behind it at once */
 static void new_pin(const char *title), again_page(void);
 static void screen_splash(void), first_ask(void);
-static void new_leave(lv_event_t *e) { memzero(np.pin, sizeof np.pin); if (np.first) first_ask(); else screen_pin(NULL); }
-static void new_done(lv_event_t *e) { if (np.first) { np.first = false; screen_splash(); } else screen_pin(NULL); }
-static void job_set(void *x) { job.ok = np.change ? pin_change(pn.key, np.pin, np.kind) : pin_turn_on(np.pin, np.kind); memzero(np.pin, sizeof np.pin); pn.on = pin_is_on(NULL); if (pn.on && !np.change) keys_away(); }
+static void new_leave(lv_event_t *e) { memzero(np.pin, sizeof np.pin); if (np.seed) { np.seed = false; confirm_again(NULL); } else if (np.first) first_ask(); else screen_pin(NULL); }
+static void new_done(lv_event_t *e) { if (np.seed) { np.seed = false; take_then(); } else if (np.first) { np.first = false; screen_splash(); } else screen_pin(NULL); }
+static void job_set(void *x) {
+    job.ok = np.change ? pin_change(pn.key, np.pin, np.kind) : pin_turn_on(np.pin, np.kind); pn.on = pin_is_on(NULL); if (pn.on && !np.change) keys_away();
+    if (np.seed && job.ok) { pn.held = pin_ask(np.pin, pn.key) == PIN_YES; if (pn.held) take_does(); } memzero(np.pin, sizeof np.pin);   /* the first wallet goes behind it with the key that is here now, so that it isn't asked for again */
+}
 static void pin_done(void) {
-    const bool here = job.from && job.from == pd.s && lv_screen_active() == pd.s; if (!here) return;
+    const bool here = job.from && job.from == pd.s && lv_screen_active() == pd.s; if (np.seed) { pin_end(); if (job.ok) setting_save_int("pin_first", 0); } if (!here) { np.seed = false; return; }
     if (!job.ok) note_ok(MOOD_CARE, MENU_PIN_FAILED, MENU_PIN_FAILED_SAYS, new_leave); else note_low(MOOD_GOOD, np.change ? MENU_PIN_CHANGED : MENU_PIN_DONE, np.change ? MENU_PIN_CHANGED_SAYS : MENU_PIN_DONE_SAYS, new_done);
 }
 static void new_again(void) {
-    if (strcmp(np.pin, pd.text)) { memzero(np.pin, sizeof np.pin); new_pin(MENU_PIN_DIFFER); return; } job.sets = true; if (!job_start(job_set, 7, MENU_PIN_HARDENS)) { memzero(np.pin, sizeof np.pin); new_pin(NULL); }
+    if (strcmp(np.pin, pd.text)) { memzero(np.pin, sizeof np.pin); new_pin(MENU_PIN_DIFFER); return; } job.sets = true; if (!job_start(job_set, np.seed ? 9.4f : 7, MENU_PIN_HARDENS)) { memzero(np.pin, sizeof np.pin); new_pin(NULL); }
 }
 static void again_back(lv_event_t *e) { memzero(np.pin, sizeof np.pin); new_pin(NULL); }   /* from the second time, and from the question about an easy one: to choose another */
 static void again_page(void) { mm_called = NULL; lv_obj_t *s = pd_make(MENU_PIN_AGAIN, np.kind, PIN_LEAST, np.kind == PIN_SIX ? 6 : 0, new_again, MENU_PIN_AGAIN_SAYS, NULL); add_back(s, again_back); pin_holds(s); show(s); }
@@ -342,8 +345,9 @@ static void new_typed(void) {
 }
 static void new_pin(const char *title) { lv_obj_t *s = pd_make(title ? title : MENU_PIN_NEW, PIN_DIGITS, PIN_LEAST, PIN_LEAST, new_typed, " ", NULL); pd.counts = true; pd.most = PIN_NEW_MOST; pd_counts(); add_back(s, new_leave); pin_holds(s); show(s); }
 static void new_starts(void) { np.change = false; new_pin(NULL); }
-static void change_starts(void) { np.change = true; np.first = false; new_pin(NULL); }
-static void pin_set(lv_event_t *e) { np.first = false; copy_all(new_starts, screen_pin); }
+static void pin_for_seed(void) { np.first = false; np.seed = true; new_starts(); }
+static void change_starts(void) { np.change = true; np.first = np.seed = false; new_pin(NULL); }
+static void pin_set(lv_event_t *e) { np.first = np.seed = false; copy_all(new_starts, screen_pin); }
 static void pin_changes(lv_event_t *e) { pin_act(NULL, change_starts, screen_pin); }
 static bool off_does(void) { const bool ok = act_open() && pin_turn_off(pn.key); pn.on = pin_is_on(NULL); return ok && !pn.on; }
 static void off_done(void) { hd_watch_forget(); ed_watch_forget(); note_ok(MOOD_GOOD, MENU_PIN_TURNED_OFF, MENU_PIN_TURN_OFF_SAYS, screen_pin); }
@@ -380,7 +384,7 @@ static void screen_pin(lv_event_t *e) {
 }
 static void first_before(lv_event_t *e);                    /* the first steps again, at the one before Settings */
 static void first_no(lv_event_t *e) { np.first = false; screen_splash(); }
-static void first_yes(lv_event_t *e) { np.first = true; new_starts(); }
+static void first_yes(lv_event_t *e) { np.first = true; np.seed = false; new_starts(); }
 static void first_ask(void) {                               /* once, at the very first start. There is no wallet yet, so its copy is looked at before the first one is kept */
     lv_obj_t *s = new_screen(); sheet_none(s); lv_obj_t *c = body_with(s, PILL_Y - 56, MOOD_REST); headline(c, MENU_PIN_FIRST, &lv_font_montserrat_20, 230); lv_obj_align(pill(s, MENU_PIN_FIRST_NO, first_no, LV_EVENT_CLICKED), LV_ALIGN_TOP_MID, 0, PILL_Y - 50); round_main(s, MENU_PIN_SET, first_yes, LV_EVENT_CLICKED); add_back(s, first_before); show(s);
 }

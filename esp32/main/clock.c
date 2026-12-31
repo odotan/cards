@@ -1,4 +1,5 @@
 #include "clock.h"
+#include "one_line.h"
 #include "version.h"
 #include "boardver.h"
 #include "esp_timer.h"
@@ -51,7 +52,7 @@ void clock_auto_to(bool on) {                               /* off: what a hand 
     if (was_sure) { const int64_t was = secs() + shows(); is_now(secs() - hand); moved += secs() + shows() - was; sure = true; by_hand = false; kept = 0; clock_keep(true); } hand = 0; was_sure = false;
 }
 int clock_hour(char *b, size_t n, int hour) { return half ? snprintf(b, n, "%d", hour % 12 ? hour % 12 : 12) : snprintf(b, n, "%02d", hour); }
-int clock_hm(char *b, size_t n, const struct tm *t) { return half ? snprintf(b, n, "%d:%02d %s", t->tm_hour % 12 ? t->tm_hour % 12 : 12, t->tm_min, t->tm_hour < 12 ? "AM" : "PM") : snprintf(b, n, "%d:%02d", t->tm_hour, t->tm_min); }
+int clock_hm(char *b, size_t n, const struct tm *t) { return half ? snprintf(b, n, "%d:%02d" NB "%s", t->tm_hour % 12 ? t->tm_hour % 12 : 12, t->tm_min, t->tm_hour < 12 ? "AM" : "PM") : snprintf(b, n, "%d:%02d", t->tm_hour, t->tm_min); }
 int64_t clock_moved(void) { return moved; }
 void clock_keep(bool now) { const int64_t s = secs(); if (s - kept < (now ? 60 : KEEP_S)) return; kept = s; setting_save_int("clock", (int)s); }
 static int near_zone(int64_t s) { int i = 0; for (int k = 1; k < clock_zones_n; k++) if (llabs(s - clock_zones[k] * 60) < llabs(s - clock_zones[i] * 60)) i = k; return i; }
