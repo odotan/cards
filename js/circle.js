@@ -52,7 +52,7 @@
   // v1.1.403: a marble marked toggle in
   // shared/menu.js flips on a tap and shows its state under its name; here is only what a change does besides being saved
   const TOGGLED = { show_face: () => { hv.id = null; if (cur && cur.stands) redraw(); }, show_clock: () => { if (cur && cur.stands) redraw(); }, flat: setFlat, light: on => setLight(on), guide: on => { if (on) { top1.said = false; try { localStorage.removeItem('phraseToSeed.pulled'); } catch (e) {} } } };
-  let himWhole = () => false; const HE = window.CIRCLE_FACE({ on: key => getSet(key) === 1 && himWhole(), off: () => getSet('show_face') !== 1 });   // all of him only on Settings > Avatar, where he is set; everywhere else his two eyes, and all of him is for his show
+  let himWhole = () => false, ownEyes = () => null; const HE = window.CIRCLE_FACE({ eyes: () => ownEyes(), eye: window.AVATAR_EYE, on: key => getSet(key) === 1 && himWhole(), off: () => getSet('show_face') !== 1 });   // all of him only on Settings > Avatar, where he is set; everywhere else his two eyes, and all of him is for his show
   // v1.1.424: he starts with eyebrows and a mouth. Until then only what changed was saved and all the rest was off: someone who has been on
   // the Face page keeps what he had, and from now on all of it is saved with any change. v1.1.425: one Mouth, on or off; the Smile there was, a 2, is on
   const FACE_KEYS = MENU.screens.parts.checks.flatMap(c => [c.key, c.with]).filter(q => q && q !== 'hands'), faceKeep = () => FACE_KEYS.forEach(q => putSet(q, getSet(q)));
@@ -1410,6 +1410,9 @@
   const KINDS = picks('clock_kind', MENU.screens.face.kinds, WO.kinds), SEC_WAYS = picks('clock_secs', MENU.screens.seconds.ways.map(w => w.label), WO.seconds.wheel);   // which clocks, and how they show the seconds
   const live = (id, make) => { if (!headLive || headLive.id !== id) headLive = { id, one: make() }; return headLive.one; };
   const headNow = () => live(getSet('av_who') + ' ' + getSet('av_parts') + ' ' + AV.code(), () => avatarBy(true, false)), secsNow = () => live('seconds ' + getSet('clock_secs'), () => avatarBy(true, true));
+  let ownKept = {}; ownEyes = () => {   // My avatar: the small eyes on every page are those of the avatar he made (js/avatar-eyes.js); with none made they are Jonemo's
+    if (getSet('av_who') !== 1) return null; const id = AV.code(); if (ownKept.id !== id) { const P = window.AVATAR_PARTS, a = P.read(id); ownKept = { id, eyes: a && { s: a.eyes.s, c: P.color(a, 'eyes'), size: a.eyes.size } }; } return ownKept.eyes;
+  };
   const HALF = !!new Intl.DateTimeFormat([], { hour: 'numeric' }).resolvedOptions().hour12;   // the hours go to 12, as where this browser is
   function timeDraw(g, cx, cy, R) { const d = new Date(), h = d.getHours(), T = WO.time, off = HE.off(); g.fillStyle = pairOf(tints[stack.length - 1])[1]; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = font('500', (off ? T.alone_px : T.px) * D / 360 / k()); g.fillText((HALF ? h % 12 || 12 : String(h).padStart(2, '0')) + ':' + String(d.getMinutes()).padStart(2, '0'), cx, cy + (off ? T.alone_y : T.y) * R); }
   // Its page Parts, check boxes: shared/styles.js checks, shared/menu.js parts. Jonemo has a setting for each; the others one number with a bit for each

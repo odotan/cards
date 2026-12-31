@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.609",
+   "board": "big",
+   "file": "jonemo-big-v1.1.609.bin",
+   "sha256": "a4b7e7fd3483190e7920b29d10e8dfa622e64bcfa278ce0f993c5654a4d77216",
+   "date": "2026-12-31",
+   "what": "The small eyes on every page are those of your own avatar"
+ },
+ {
    "version": "1.1.608",
    "board": "big",
    "file": "jonemo-big-v1.1.608.bin",
    "sha256": "6fb6ae793d24433692774ae8941c48a7d012a6a8862cc6fa0f48a4bac68dcde2",
    "date": "2026-12-31",
+   "signed": "2026-12-31T17:52:15Z",
    "what": "Create avatar moves like the coins page: the row at the top picks the part, up and down changes it"
  },
  {

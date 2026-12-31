@@ -7,6 +7,8 @@
 extern "C" {
 #endif
 bool jspage_open(const char *file, const char *page, int side);  /* file: what the script puts on window, "CIRCLE_AVATAR"; page: which of its screens; side: the glass, in points. false: no memory for it */
+typedef struct { int kind; uint32_t rgb; float size; } jspage_look;
+bool jspage_eyes(jspage_look *e);                            /* the eyes of the avatar he made, read from what the page "avatar" has kept: which kind of js/avatar-parts.js, their colour, 0 to 1. false: he has made none */
 bool jspage_kept(const char *file);                          /* a page of that file has written something down */
 typedef struct {                                             /* the page "stage", js/avatar-stage.js: who: 0 Jonemo, 1 the avatar he made, 2 somebody new, under 0 nobody; parts: a bit for each that those two have on, shared/menu.js parts; on: does Jonemo have that one */
     int who, parts, clock, seconds; bool head; bool (*on)(const char *part); const uint16_t *ground;   /* clock: 0 none, 1 with hands, 2 with digits, 3 any; seconds: how, 0 none; head: only his head, small; ground: the page under the clock, side by side points, or NULL for a plain one */

@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.609 (2026-12-31)
+
+The small eyes on every page are those of one's own avatar.
+
+- **With My avatar chosen** in Settings > Avatar, the eyes at the top of the pages, on Home and in every message are the ones made in Create avatar, in their own color: all fifteen kinds, from Rings and Lashes to Cat, Stars and Hearts. They look about, blink and fall asleep like Jonemo's.
+- They change as soon as Create avatar is left. Jonemo and Random keep Jonemo's eyes, and so does the pointing hand.
+- An eye whose color can hardly be told from the page gets a line round it.
+
 ## v1.1.608 (2026-12-31)
 
 Create avatar moves like the coins page.

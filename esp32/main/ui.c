@@ -3506,6 +3506,7 @@ static void mm_missing(const menu_item *it, const menu_screen **of, int *at) {
 enum { F_BROW, F_LASH, F_NOSE, F_MOUTH, F_TIE, F_PHONES, F_HAT, F_HAIR, F_EARS, F_HANDS, F_N };   /* his hands only come into his show */
 static const char *const FACE_KEY[F_N] = { "brow", "lash", "nose", "mouth", "tie", "headphones", "hat", "hair", "ears", "hands" };
 static int face_set[F_N] = { SET_DEF_BROW, SET_DEF_LASH, SET_DEF_NOSE, SET_DEF_MOUTH, SET_DEF_TIE, SET_DEF_HEADPHONES, SET_DEF_HAT, SET_DEF_HAIR, SET_DEF_EARS, SET_DEF_HANDS };
+static void him_again(void), own_eyes(void);
 static int av_who = SET_DEF_AV_WHO, av_parts = SET_DEF_AV_PARTS, set_clock = SET_DEF_SHOW_CLOCK, clock_kind = SET_DEF_CLOCK_KIND, clock_secs = SET_DEF_CLOCK_SECS;   /* Settings > Avatar: 0 Jonemo, 1 the one he made, 2 somebody new each time; and which parts those two have on, a bit for each box of shared/menu.js parts; the time on the screensaver, by which clocks, and how they show the seconds */
 static bool him_talks, hv_bare;                                      /* as the guide he has a small mouth of his own */
 static lv_obj_t *him_for;                                   /* the screen he stands on, or is being put on */
@@ -5669,7 +5670,7 @@ static void jp_finger(lv_event_t *e) {
     const lv_event_code_t c = lv_event_get_code(e); lv_point_t p = { 0 }; lv_indev_t *d = lv_indev_active(); if (d) lv_indev_get_point(d, &p); static lv_point_t was; if (c == LV_EVENT_PRESSING && p.x == was.x && p.y == was.y) return; was = p;
     jspage_finger(c == LV_EVENT_PRESSED ? 0 : c == LV_EVENT_PRESSING ? 1 : 2, p.x, p.y);
 }
-static void jp_gone(lv_event_t *e) { if (lv_event_get_target(e) != jp.scr) return; lv_timer_delete(jp.t); jspage_close(); memset(&jp, 0, sizeof jp); }
+static void jp_gone(lv_event_t *e) { if (lv_event_get_target(e) != jp.scr) return; lv_timer_delete(jp.t); jspage_close(); memset(&jp, 0, sizeof jp); own_eyes(); }
 static void jp_open(const char *file, const char *page, bool light, void (*back)(lv_event_t *)) {
     const uint32_t was[2] = { scr_bg, scr_ink }; head_shut(); swp_page(light); lv_obj_t *s = new_screen(); sheet_none(s); if (jp.scr) { lv_timer_delete(jp.t); jspage_close(); memset(&jp, 0, sizeof jp); }
     if (!jspage_open(file, page, 2 * LCD_R)) { screen_note(MOOD_CARE, W_COMMON_NOT_ENOUGH_MEMORY, W_PAGES_RESTART_PUCK_TRY_AGAIN, back); return; }
@@ -5947,6 +5948,7 @@ static int face_key(const char *key) { int k = 0; while (k < F_N && strcmp(FACE_
 static void face_keep(void) { for (int i = 0; i < F_N; i++) setting_save_int(FACE_KEY[i], face_set[i]); }   /* all of them, so that what he didn't touch stays as it was then, whatever a new version starts with */
 static void name_mid(lv_obj_t *s, const char *id, float y) { lv_obj_t *const t = menu_heading_at(s, menu_title(id), 0); lv_obj_align(t, LV_ALIGN_CENTER, 0, (int)lrintf(y)); }   /* a page's name with its middle at y */
 static void no_eyes(lv_obj_t *s) { hv_none = s; lv_obj_add_event_cb(s, hv_none_gone, LV_EVENT_DELETE, NULL); }
+static void own_eyes(void) { jspage_look e = { -1 }; if (av_who != 1 || !jspage_eyes(&e)) e.kind = -1; him_eyes(e.kind, e.rgb, e.size); him_again(); }   /* My avatar: the small eyes on every page are those of the avatar he made; with none made they are Jonemo's */
 static bool part_there(int i) { return av_who == 0 ? face_key(parts_box[i].key) < F_N : ROOMY && av_who == 1 ? jspage_has() >> i & 1 : true; }   /* the one chosen has something for that box */
 static bool part_on(int i) { if (av_who) return part_there(i) && av_parts >> i & 1; const int k = face_key(parts_box[i].key); return k < F_N && face_set[k]; }
 static void part_flip(lv_event_t *e) {
@@ -6013,7 +6015,7 @@ static lv_obj_t *round_ball(lv_obj_t *s, const char *word, float x, float y, flo
 static void who_item(void *ctx, int i, char *b, size_t n, const lv_image_dsc_t **pic) { static const char *const w[MENU_FACE_WHO_N] = MENU_FACE_WHO; snprintf(b, n, "%s", w[i]); }
 static void who_make(void *p) { if (fp.scr && fp.scr == lv_screen_active()) screen_avatar(NULL); }
 static void who_turned(void *ctx, int i, bool done) {
-    if (!done || i == av_who) return; av_who = i; setting_save_int("av_who", i); if (i == 1 && !jspage_kept("CIRCLE_AVATAR")) { head_shut(); lv_async_call(who_make, NULL); return; } face_shows(fp.scr);   /* he has made none yet */
+    if (!done || i == av_who) return; av_who = i; setting_save_int("av_who", i); own_eyes(); if (i == 1 && !jspage_kept("CIRCLE_AVATAR")) { head_shut(); lv_async_call(who_make, NULL); return; } face_shows(fp.scr);   /* he has made none yet */
 }
 #endif
 #if ROOMY
@@ -6952,7 +6954,7 @@ static void face_load(void) {                               /* someone who has b
     const int buds = setting_int("buds", -1); if (buds >= 0) { if (setting_int("ears", -1) < 0) setting_save_int("ears", buds > 0); setting_erase("buds"); }   /* until 1.1.535 his ears came with ear buds in them */
     static const char *const SHOW[2] = { "show_buds", "show_headphones" }; for (int i = 0; i < 2; i++) if (setting_int(SHOW[i], -1) >= 0) setting_erase(SHOW[i]);
     bool been = setting_int("smile", -1) >= 0; int v[F_N]; for (int i = 0; i < F_N; i++) { v[i] = setting_int(FACE_KEY[i], -1); been |= v[i] >= 0 && i != F_HANDS; }
-    if (v[F_HANDS] >= 0) face_set[F_HANDS] = v[F_HANDS] > 0; av_who = LV_CLAMP(0, setting_int("av_who", SET_DEF_AV_WHO), 2); av_parts = setting_int("av_parts", SET_DEF_AV_PARTS);
+    if (v[F_HANDS] >= 0) face_set[F_HANDS] = v[F_HANDS] > 0; av_who = LV_CLAMP(0, setting_int("av_who", SET_DEF_AV_WHO), 2); av_parts = setting_int("av_parts", SET_DEF_AV_PARTS); own_eyes();
     set_clock = setting_int("show_clock", SET_DEF_SHOW_CLOCK) != 0; clock_kind = LV_CLAMP(0, setting_int("clock_kind", SET_DEF_CLOCK_KIND), MENU_FACE_KINDS_N - 1); clock_secs = LV_CLAMP(0, setting_int("clock_secs", SET_DEF_CLOCK_SECS), MENU_SECONDS_N - 1);
     if (!been) return;
     for (int i = 0; i < F_HANDS; i++) face_set[i] = v[i] > 0;   /* the mouth's Smile of 1.1.424, a 2, is a mouth too */

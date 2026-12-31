@@ -313,11 +313,55 @@ void him_mouth(him_pic *p, float cx, float cy, float e, const him_pose *q, float
     if (open) him_fill(p, l, 58, HIM_PAGE);
     stroke(p, l, open ? 58 : 29, w * e, w * e, HIM_INK, open);
 }
+/* The eyes of the avatar he made, as js/avatar-eyes.js, line by line. There is no clip here, so nothing goes past an eye's own edge, and a disc that is squashed by a lid is a filled outline */
+static struct { int kind; uint16_t c; float l, size; } its = { .kind = -1 };
+void him_eyes(int kind, uint32_t rgb, float size) { its.kind = kind; its.c = lv_color_to_u16(lv_color_hex(rgb)); its.l = ((rgb >> 16) * .3f + (rgb >> 8 & 255) * .59f + (rgb & 255) * .11f) / 255; its.size = one(size); }
+static float light_of(uint16_t c) { return ((c >> 11) / 31.0f) * .3f + ((c >> 5 & 63) / 63.0f) * .59f + ((c & 31) / 31.0f) * .11f; }
+static void blob(him_pic *p, float x, float y, float r, float ry, int c) {
+    if (fabsf(p->m.a * p->m.a + p->m.b * p->m.b - p->m.c * p->m.c - p->m.d * p->m.d) < 1e-3f && r == ry) { him_disc(p, x, y, r, c); return; }
+    float o[28][2]; for (int i = 0; i < 28; i++) { const float a = i / 14.0f * PI; o[i][0] = x + r * cosf(a); o[i][1] = y + ry * sinf(a); } him_fill(p, o, 28, c);
+}
+static int bow(float (*o)[2], int n, float ax, float ay, float mx, float my, float bx, float by, int more) { for (int i = 0; i < n + more; i++) { const float t = (float)i / n, w = 1 - t; o[i][0] = ax * w * w + 2 * mx * w * t + bx * t * t; o[i][1] = ay * w * w + 2 * my * w * t + by * t * t; } return n + more; }   /* a quadratic curve; more: 1 with its end */
+static void arch(him_pic *p, float w, int c, float ax, float ay, float mx, float my, float bx, float by) { float o[13][2]; him_line(p, o, bow(o, 12, ax, ay, mx, my, bx, by, 1), w, c); }
+static void rim(him_pic *p, const float (*o)[2], int n, float w, int c) { stroke(p, o, n, w, w, c, true); }
+static void ball(him_pic *p, float r) { const bool day = p->day; if (day) { blob(p, 0, 0, r, r, HIM_INK); r -= .1f; } blob(p, 0, 0, r, r, p->ball); }
+static void other_eye(him_pic *p, int m, float cx, float cy, float e, float shut, float px, float py) {
+    enum { RINGS, ROUND, BIG, ALMOND, LASHES, SLEEPY, DOTS, SMILING, CAT, STARS, WINK, HEARTS, SWIRLS, BUTTONS, ANGRY };
+    const int light = p->ball, deep = p->day ? p->ink : p->page, c = its.c; const float L = its.l; const bool near = fabsf(L - light_of(p->page)) < .2f;
+    int kind = its.kind; if (kind == WINK) { if (m > 0) shut = 1; kind = ROUND; }
+    const float k = e * (.88f + .16f * its.size) * (kind == BIG ? .86f : kind == STARS || kind == HEARTS ? .88f : 1), u = px * .28f, v = py * .28f, f = m; float o[44][2];
+    him_push(p); him_shift(p, cx, cy); him_scale(p, k, k);
+    if (kind == SMILING) arch(p, .3f, HIM_INK, -.9f, .35f, 0, -1.15f, .9f, .35f);
+    else if (shut > .75f) arch(p, .24f, HIM_INK, -.9f, 0, 0, .75f, .9f, 0);
+    else {
+        him_push(p); him_scale(p, 1, 1 - shut * .9f);
+        if (kind == RINGS || kind == BUTTONS) {
+            if (near) blob(p, 0, 0, 1.08f, 1.08f, HIM_INK); blob(p, 0, 0, near ? .94f : 1, near ? .94f : 1, c); const int on = L < .55f ? light : deep;
+            if (kind == RINGS) blob(p, u, v, .44f, .44f, on); else for (int i = 0; i < 4; i++) blob(p, i & 1 ? .28f : -.28f, i & 2 ? .28f : -.28f, .16f, .16f, on);
+        } else if (kind == DOTS) { if (near) ball(p, .86f); blob(p, u, v, .55f, .55f, c); }
+        else if (kind == STARS || kind == HEARTS) {
+            int n = 0; if (kind == STARS) for (; n < 10; n++) { const float a = n / 5.0f * PI - PI / 2, q = n & 1 ? .585f : 1.3f; o[n][0] = cosf(a) * q; o[n][1] = sinf(a) * q; }
+            else { static const float h[7][2] = { { 0, 1.125f }, { -1.875f, -.125f }, { -1, -1.4375f }, { 0, -.525f }, { 1, -1.4375f }, { 1.875f, -.125f }, { 0, 1.125f } }; n = him_curve(o, 15, h[0], h[1], h[2], h[3]); n += him_curve(o + n, 15, h[3], h[4], h[5], h[6]); }
+            if (near) rim(p, o, n, .42f, HIM_INK); him_fill(p, o, n, c); if (kind == STARS) rim(p, o, n, .2f, c);
+        } else if (kind == SWIRLS) { ball(p, 1); for (int i = 0; i <= 40; i++) { const float a = i / 40.0f * 4.6f * PI, q = .8f * i / 40; o[i][0] = cosf(a) * q; o[i][1] = sinf(a) * q; } him_line(p, o, 41, .17f, fabsf(L - light_of(p->ball)) < .2f ? deep : c); }
+        else if (kind == ALMOND || kind == CAT) {
+            const float s = f * .22f; int n = bow(o, 14, -1.15f, s, -.1f, -1.25f, 1.15f, -s, 0); n += bow(o + n, 14, 1.15f, -s, .1f, 1.1f, -1.15f, s, 0); if (p->day || (near && kind == CAT)) rim(p, o, n, .2f, HIM_INK); him_fill(p, o, n, kind == CAT ? c : light);
+            if (kind == CAT) blob(p, u, v * .3f, .16f, .46f, L < .3f ? light : deep); else { blob(p, u, v * .35f, .5f, .5f, c); if (L > .25f) blob(p, u, v * .35f, .26f, .26f, deep); }
+        } else { const bool big = kind == BIG; const float r = big ? 1.28f : 1, a = big ? .92f : .62f, b = big ? .5f : .32f; ball(p, r); blob(p, u, v, a, a, c); if (L > .25f) blob(p, u, v, b, b, deep); blob(p, u - .22f * r, v - .26f * r, .17f * r, .17f * r, light); }
+        him_pop(p);
+        if (kind == LASHES) { static const float at[3][2] = { { -.45f, .42f }, { -.85f, .46f }, { -1.25f, .4f } }; for (int i = 0; i < 3; i++) { const float C = f * cosf(at[i][0]), S = sinf(at[i][0]), l = 1.02f + at[i][1], q[2][2] = { { C * 1.02f, S * 1.02f }, { C * l, S * l - .06f } }; him_line(p, q, 2, .17f, HIM_INK); } }
+        if (kind == ALMOND) arch(p, .16f, HIM_INK, -1.12f, f * .2f, -.05f, -1.22f, 1.12f, -f * .2f);
+        if (kind == LASHES) arch(p, .16f, HIM_INK, -1.12f, -.05f, -.05f, -1.95f, 1.12f, -.05f);
+        if (kind == ANGRY) { const float q[4][2] = { { -1.15f * f, -.2f }, { -1.15f * f, -1.2f }, { 1.15f * f, -1.2f }, { 1.15f * f, -.75f } }, l[2][2] = { { -1.1f * f, -.15f }, { 1.1f * f, -.72f } }; him_fill(p, q, 4, HIM_PAGE); him_line(p, l, 2, .17f, HIM_INK); }
+        if (kind == SLEEPY) { for (int i = 0; i <= 20; i++) { o[i][0] = -1.08f * cosf(i / 20.0f * PI); o[i][1] = -1.08f * sinf(i / 20.0f * PI); } him_fill(p, o, 21, HIM_PAGE); const float l[2][2] = { { -1.02f, 0 }, { 1.02f, 0 } }; him_line(p, l, 2, .15f, HIM_INK); }
+    }
+    him_pop(p);
+}
 void him_face(him_pic *p, float cx, float cy, float e, const him_pose *q, him_has h, bool edge) {
     for (int u = -1; u <= 1; u += 2) {
         const float t = one(u < 0 ? q->lid : q->lidR), shut = t * t * (3 - 2 * t), side = mixf(STY_LID_OPEN_Y, STY_LID_SIDE_Y, shut), mid = mixf(STY_LID_OPEN_Y, STY_LID_MIDDLE_Y, shut), ex = cx + u * STY_FACE_APART * e;
         if (edge && !h.brow && !h.lash && !h.nose && !h.mouth) him_disc(p, ex, cy, e * (1 + STY_FACE_EDGE), HIM_PAGE);
-        one_eye(p, ex, cy, e, q, t, shut, side, mid);
+        if (its.kind >= 0) other_eye(p, u, ex, cy, e, shut, q->px * STY_FACE_LOOK / .28f, q->py * STY_FACE_LOOK / .28f); else one_eye(p, ex, cy, e, q, t, shut, side, mid);
         if (h.lash) lashes(p, ex, cy, e, u, shut, mid, (side - mid) / (STY_LID_REACH * STY_LID_REACH), q->lk);
         if (h.brow) {
             const float y = (h.lash ? STY_FACE_BROW_Y_LASH : STY_FACE_BROW_Y) - (u < 0 ? q->bl : q->br) * STY_FACE_BROW_LIFT + (t > .5f ? STY_FACE_BROW_SHUT_Y * LV_MIN(1, (t - .5f) * 4) : 0), i = -q->tilt * STY_FACE_BROW_TILT_IN, o = q->tilt * STY_FACE_BROW_TILT_OUT;

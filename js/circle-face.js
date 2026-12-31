@@ -59,10 +59,12 @@ window.CIRCLE_FACE = api => {
     if (off()) return;
     x.save(); x.lineCap = x.lineJoin = 'round'; const day = light(dark) > light(ink), eye = day ? dark : ink, pupil = day ? ink : dark;
     const at = (ex, u, v) => [ex + u * e, cy + v * e], line = (w, path) => { x.beginPath(); path(); x.lineWidth = w * e; x.strokeStyle = ink; x.stroke(); };
+    const its = api.eyes ? api.eyes() : null;   // the eyes of the avatar he made stand there instead of his own
     const alone = back && api.edge !== false && !h.brow && !h.lash && !h.nose && !h.mouth && !wears().length;   // only his eyes: a thin line in the page's colour keeps their edge in sight over a circle. With more of him on there is no dark edge round any part
     for (const u of [-1, 1]) {
       const t = u < 0 ? p.lid : p.lidR, shut = t * t * (3 - 2 * t), side = mx(LID.open_y, LID.side_y, shut), mid = mx(LID.open_y, LID.middle_y, shut), lidY = q => mid + (side - mid) * (q / LID.reach) ** 2, ex = cx + u * F.apart * e;
       if (alone) { x.beginPath(); x.arc(ex, cy, e, 0, TAU); x.lineWidth = 2 * F.edge * e; x.strokeStyle = back; x.stroke(); }
+      if (its) { api.eye(x, its, u, ex, cy, e, shut, p.px * F.look / .28, p.py * F.look / .28, ink, dark, back); continue; }
       x.save(); x.beginPath(); x.arc(ex, cy, e, 0, TAU); x.fillStyle = eye; if (shut < .97) x.fill(); x.clip();
       x.beginPath(); x.arc(...at(ex, p.px * F.look, p.py * F.look), p.pr * e, 0, TAU); x.fillStyle = pupil; x.fill();
       if (t > 0) {   // one lid from above, in the page's own colour, that hangs down and rests low

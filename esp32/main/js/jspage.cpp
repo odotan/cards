@@ -1,6 +1,7 @@
 /* jspage.cpp: see jspage.h */
 #include "jscanvas.h"
 #include "jspage.h"
+#include "avatar_code.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -52,6 +53,11 @@ void jspage_keep(void) { if (news) memcpy(wrote, kept, sizeof wrote); news = fal
 #endif
 static void store_key(const char *file, char *o, size_t n) { const char *d = strchr(file, '_'); snprintf(o, n, "%s", d ? d + 1 : file); for (; *o; o++) if (*o >= 'A' && *o <= 'Z') *o += 32; }   /* all the pages of one file keep the same: CIRCLE_AVATAR, avatar */
 bool jspage_kept(const char *file) { char k[16], v[sizeof kept]; store_key(file, k, sizeof k); return store_find(k, v, sizeof v); }
+bool jspage_eyes(jspage_look *e) {
+    char v[sizeof kept]; if (!store_find("avatar", v, sizeof v) || (int)strlen(v) <= AVATAR_EYES_MOST) return false; static const char abc[] = AVATAR_ABC; static const uint32_t rgb[] = AVATAR_EYES_COLORS;
+    const auto at = [&](int i) { const char *q = strchr(abc, v[i]); return q ? (int)(q - abc) : 99; }; const int s = at(AVATAR_EYES_S), c = at(AVATAR_EYES_C), k = at(AVATAR_EYES_SIZE);
+    if (v[0] != 'A' || s >= AVATAR_EYES_N || c >= (int)(sizeof rgb / sizeof *rgb) || k > 50) return false; *e = { s, rgb[c], k / 50.f }; return true;
+}
 
 /* ---- the script ---- */
 static jspage_who st = { 0, 0xFFFF }; static int has_ = 0xFFFF; static volatile float room_y, room_k = 1; static struct tm now_;   /* what the page asks of the device: jspage_stage, jspage_room, the time */
