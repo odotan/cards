@@ -2,6 +2,13 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.617 (2026-12-31)
+
+The restarts with an avatar or a clock on the screen are gone
+- The avatar, the clocks, Seconds and Create avatar all run on one script, and its first step wanted more stack than it had: 31.7 of 32 KB for its tables alone, so whether it went well was a matter of luck. js2cpp.mjs now makes long tables piece by piece, and the whole start takes 10.5 KB
+- The script always leaves 400 KB of the memory to the page, the glass and the radio, and with little free it looks for what is no longer in use four times as often. At its fullest the screensaver now has 420 KB left, where it was 140
+- What draws the avatar leaves more of the fast memory to the radio
+
 ## v1.1.616 (2026-12-31)
 
 The way from Create a seed phrase to Home is shorter, and Home shows the next step

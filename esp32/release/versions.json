@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.617",
+   "board": "big",
+   "file": "jonemo-big-v1.1.617.bin",
+   "sha256": "63bf268cda1d07ee6c5f295db4aee1c0b825fe0b13504d99aef133aa0e345c09",
+   "date": "2026-12-31",
+   "what": "Jonemo 1.1.617: no more restarts with an avatar or a clock"
+ },
+ {
    "version": "1.1.616",
    "board": "big",
    "file": "jonemo-big-v1.1.616.bin",
    "sha256": "466a5d85b53fcc36ee56aeec3ed1f934294285476983128aa42dc769ca2fd24b",
    "date": "2026-12-31",
+   "signed": "2026-12-31T20:40:24Z",
    "what": "Jonemo 1.1.616: a shorter way through Create a seed phrase, and Home shows the next step"
  },
  {
@@ -13,6 +22,7 @@
    "file": "jonemo-big-v1.1.616.bin",
    "sha256": "d410f7b4eb26f87c4013a27f89dc1420c0ee5fe9701b2969349d6a1b3735a806",
    "date": "2026-12-31",
+   "signed": "2026-12-31T20:40:24Z",
    "what": "Jonemo 1.1.616: a shorter way through Create a seed phrase"
  },
  {

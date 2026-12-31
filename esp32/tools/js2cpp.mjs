@@ -14,6 +14,20 @@ let sites = 0, fnN = 0, tmpN = 0, file = ''; const outFns = [], protos = [], glo
 const die = (n, why) => { throw new Error(`${file}:${n.loc.start.line}:${n.loc.start.column}: ${why}`); };
 const IDENT = s => s.replace(/\$/g, '_S_');
 
+/* A long table that a script begins with is made piece by piece, each by a function of its own: in one it needs its whole size on the stack, and the stack of a page on the device has 32 KB */
+const PIECE = 600; let pieces = 0;
+function apart(body) {
+  const known = /\b(?:js_objlit|js_arr|KT|Vs|S|W|N|B|float|nullptr|true|false|UNDEF|\d[\w.]*)\b|[\s()[\]{},+.*\/-]/g, open = /\b(?:js_objlit|js_arr)\(/g; let out = '', at = 0, m;
+  while ((m = open.exec(body))) {
+    let d = 0, i = m.index + m[0].length - 1; for (; i < body.length; i++) { if (body[i] === '(') d++; else if (body[i] === ')' && !--d) break; }
+    const head = body.slice(at, m.index + m[0].length), whole = m[0] + body.slice(m.index + m[0].length, i + 1); if (whole.length <= PIECE) { out += head + body.slice(m.index + m[0].length, i + 1); at = open.lastIndex = i + 1; continue; }
+    const small = m[0] + apart(body.slice(m.index + m[0].length, i + 1)), name = 'part' + ++pieces; if (small.replace(known, '').replace(/part\d+/g, '')) out += head + small.slice(m[0].length);
+    else { protos.push(`static V ${name}(void);`); outFns.push(`static __attribute__((noinline)) V ${name}(void) { return ${small}; }`); out += head.slice(0, -m[0].length) + name + '()'; }
+    at = open.lastIndex = i + 1;
+  }
+  return out + body.slice(at);
+}
+
 /* ---------- who is who: every name to its variable, every function to what it needs from outside ---------- */
 class Scope { constructor(up, fn, node) { this.up = up; this.fn = fn; this.node = node; this.vars = new Map(); } find(n) { for (let s = this; s; s = s.up) if (s.vars.has(n)) return s.vars.get(n); return null; } }
 const FNS = new Set(['FunctionDeclaration', 'FunctionExpression', 'ArrowFunctionExpression']);
@@ -237,7 +251,7 @@ for (const f of FILES) {
   // a box holds a value: its number is read out of it
   for (const v of A.all) if (v.boxed) v.t = 'v'; types2(A);
   const main = ++fnN; cur = A.root; let body = ''; for (const s of ast.body) { if (s.$wrap) { const w = s.$wrap; w.$fn.done = true; cur = w.$fn; w.$fn.module = true; body += top(w.$scope, w.body.body) + w.body.body.map(st).join('\n') + '\n'; cur = A.root; } else body += top(A.top, [s]) + st(s) + '\n'; }
-  outFns.push(`/* the script ${path.basename(f)} */\nstatic void s${main}(void) {\n${body}\n}`); protos.push(`static void s${main}(void);`); starts.push(`s${main}();`);
+  outFns.push(`/* the script ${path.basename(f)} */\nstatic void s${main}(void) {\n${apart(body)}\n}`); protos.push(`static void s${main}(void);`); starts.push(`s${main}();`);
 }
 function types2(A) { for (let again = true; again;) { again = false; for (const v of A.all) { if (v.t === 'v') continue; let t = v.t; if (v.isParam) { if (!v.uses.every(numericUse)) t = 'v'; for (const s of v.sets) if (s.type === 'AssignmentExpression' && !isNum(typeOf(s))) t = 'v'; } else { const k = typeOf(v.init); t = k === 'b' ? (v.t === 'b' ? 'b' : 'v') : isNum(k) ? join(t, k) : 'v'; for (const s of v.sets) if (s.type === 'AssignmentExpression') { const q = typeOf(s); t = isNum(q) && t !== 'v' ? join(t, q) : 'v'; } } if (t !== v.t) { v.t = t; again = true; } } for (const f of A.fns) { if (f.ret === 'v') continue; let t = f.ret; for (const r of f.returns) { const k = typeOf(r); t = k === 'b' ? (f.ret === 'b' ? 'b' : 'v') : isNum(k) && isNum(t) ? join(t, k) : 'v'; if (t === 'v') break; } if (t !== f.ret) { f.ret = t; again = true; } } } }
 const gv = globals.filter(v => v.t === 'v'), gp = globals.filter(v => v.t !== 'v');

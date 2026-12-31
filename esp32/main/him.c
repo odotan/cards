@@ -47,7 +47,7 @@ static inline uint16_t blend(uint16_t a, uint16_t b, uint32_t w32) { const uint3
 /* ---------- the list ---------- */
 void him_free(him_pic *p) { heap_caps_free(p); }
 him_pic *him_new(bool quick) {
-    him_pic *p = quick && heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT) > sizeof *p + 8192 ? heap_caps_malloc(sizeof *p, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT) : NULL; if (!p) p = heap_caps_malloc(sizeof *p, OUTSIDE_MEM);
+    him_pic *p = quick && heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT) > sizeof *p + 24576 ? heap_caps_malloc(sizeof *p, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT) : NULL; if (!p) p = heap_caps_malloc(sizeof *p, OUTSIDE_MEM);
     if (p) { p->room = PTS; him_begin(p, lv_color_white(), lv_color_black()); }
     return p;
 }

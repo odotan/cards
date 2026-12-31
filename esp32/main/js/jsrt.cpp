@@ -17,6 +17,7 @@ static uint32_t dice32(void) { static uint32_t s = 7; s ^= s << 13; s ^= s >> 17
 #define YOUNG (640 * 1024)
 #define MORE (256 * 1024)                                                  /* a picture that makes more things than usual takes this much at a time, and gives it back at its end */
 #define MORES 12
+#define ROOMY_FROM (1024 * 1024)                                            /* with less free than this, what is no longer in use is looked for four times as often */
 jmp_buf js_full; bool js_full_on;
 size_t js_leaves; static unsigned looked;                    /* so much of the outside memory it leaves to the page it is on */
 static void *big(size_t n) { const bool less = js_leaves && js_full_on && (n >= 1024 || !(++looked & 63)) && heap_caps_get_free_size(MALLOC_CAP_SPIRAM) < n + js_leaves; void *p = less ? NULL : BIG(n); if (!p) { printf("js: no memory for %u more\n", (unsigned)n); if (js_full_on) longjmp(js_full, 1); abort(); } return p; }   /* the script stops where it stands: jspage.cpp starts it again */
@@ -178,7 +179,7 @@ void js_frame(void) {
     if (oldn < oldlimit) return;
     each_root(marked); while (ntodo) { Obj *o = todo[--ntodo]; for (int i = 0; i < o->n; i++) marked(&o->v[i]); }
     oldn = 0; things = 0; for (Obj **p = &chain; *p;) { Obj *o = *p; if (o->mark) { o->mark = 0; oldn += sizeof(Obj) + o->cap * (sizeof(V) + (o->own ? sizeof(Str *) : 0)); things++; p = &o->next; } else { *p = o->next; if (o->apart) free(o->v); free(o); } }
-    oldlimit = oldn + 384 * 1024; oldwas = oldn;
+    oldlimit = oldn + (heap_caps_get_free_size(MALLOC_CAP_SPIRAM) < ROOMY_FROM ? 96 : 384) * 1024; oldwas = oldn;
 }
 js_mem_t js_mem(void) { js_mem_t m = { ylast, oldn, ymost, things, (uint32_t)ntable }; return m; }
 void js_hold(JsHold *h) { holds = (JsHold **)realloc(holds, (nholds + 1) * sizeof *holds); holds[nholds++] = h; }

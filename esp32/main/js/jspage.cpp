@@ -24,7 +24,7 @@ extern "C" {
 #endif
 #define BIG(n) heap_caps_malloc(n, MALLOC_CAP_SPIRAM)
 extern "C" void ui_spare(void); extern size_t js_leaves;
-#define LEAVES (400 * 1024)                                                 /* only his head: the rest of its page needs memory too */
+#define LEAVES (400 * 1024)                                                 /* so much it never takes: the page it is on, the glass and the radio need memory too */
 #define ROOM_ (3500 * 1024)                                                 /* it does with less, but then not at its best */
 extern const JsPart js_avatar; static const JsPart *const PARTS[] = { &js_avatar };
 static JsHold page; static int side; static uint16_t *pics[3]; static volatile int back_, ready_, front_; static volatile bool fresh_, any; static bool on, stage_;
@@ -151,7 +151,7 @@ static const char *file_, *name_; static uint32_t since_; static void drawn(void
 #endif
 static void memory_free(void) { ride_off(); js_close(); js_canvas_free(); words_free(); for (auto &p : pics) { heap_caps_free(p); p = NULL; } on = false; }
 bool jspage_open(const char *file, const char *name, int s) {
-    if (on) jspage_close(); side = s; stage_ = !strcmp(name, "stage"); js_canvas_ground = stage_ ? st.ground : NULL; js_leaves = st.head && stage_ ? LEAVES : 0;
+    if (on) jspage_close(); side = s; stage_ = !strcmp(name, "stage"); js_canvas_ground = stage_ ? st.ground : NULL; js_leaves = LEAVES;
     if (heap_caps_get_free_size(MALLOC_CAP_SPIRAM) < ROOM_) ui_spare();     /* pictures that are only kept to be quick */
     back_ = 0; ready_ = 1; front_ = 2; fresh_ = any = false; h_in = h_out = 0; news = gone_ = false; full_ = 0; for (auto &p : pics) if (!(p = (uint16_t *)BIG(s * s * 2))) { memory_free(); return false; } on = true; { char k[16]; store_key(file, k, sizeof k); store_find(k, kept, sizeof kept); }
 #ifdef ESP_PLATFORM
