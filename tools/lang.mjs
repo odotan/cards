@@ -4,7 +4,7 @@
 import { readFileSync, readdirSync } from 'fs';
 const at = f => new URL('../' + f, import.meta.url), file = f => readFileSync(at(f), 'utf8'), dir = d => readdirSync(at(d));
 // names, and what stays as it is in every language: a coin, a palette, a wallet's own words
-const SAME = new Set(['Jonemo', 'BTC', 'ETH', 'iPod', 'Aa', 'Enter', 'Hello Jonemo', 'Jonemo.mp4', 'no sign called', 'QR']);
+const SAME = new Set(['Jonemo', 'BTC', 'ETH', 'GitHub', 'iPod', 'Aa', 'Enter', 'Hello Jonemo', 'Jonemo.mp4', 'no sign called', 'QR']);
 const all = new Set(), add = t => { t = t?.trim(); if (t && /\p{L}{2}|^In$/u.test(t) && !SAME.has(t)) all.add(t); }, plain = s => s.replace(/\\u([0-9a-fA-F]{4})/g, (q, h) => String.fromCharCode(parseInt(h, 16))).replace(/\\(.)/g, '$1');
 
 // the texts of a call or of a property from here on: up to the end of its first value, or of all of them; not what is only compared, nor what goes into {places}
