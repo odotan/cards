@@ -2182,8 +2182,9 @@ static void nv_not(lv_event_t *e) { if (nv.over || nv.page != NV_OFFER) return; 
 static void nv_keep(lv_event_t *e) { nv_open(); }
 static void nv_ask(lv_event_t *e); static lv_obj_t *nv_line(const char *t, const lv_font_t *f, float y);
 static void nv_stays(void) { lv_indev_enable(NULL, true); nv.over = true; nv_no(newer()->msg[0] ? newer()->msg : W_UPDATE_JONEMO_COULD_NOT_CHANGE_OVER); }
+static void upd_mark(const char *v, int64_t at) { setting_save_int("upd_at", (int)at); setting_save_int("upd_at_v", (int)release_number(v)); }   /* when the device changed over to that version */
 static void nv_goes(void) {                                /* Restarting */
-    if (!newer_switch()) { nv_stays(); return; } lv_indev_enable(NULL, false); nv.page = NV_GO; nv.left = 0; lv_obj_t *const off[] = { nv.what, nv.num, nv.ring, nv.hint, nv.got, nv.size, nv.time }; for (int i = 0; i < 7; i++) lv_obj_add_flag(off[i], LV_OBJ_FLAG_HIDDEN); nv_off(&nv.now);
+    upd_mark(nv.known, clock_utc()); if (!newer_switch()) { nv_stays(); return; } lv_indev_enable(NULL, false); nv.page = NV_GO; nv.left = 0; lv_obj_t *const off[] = { nv.what, nv.num, nv.ring, nv.hint, nv.got, nv.size, nv.time }; for (int i = 0; i < 7; i++) lv_obj_add_flag(off[i], LV_OBJ_FLAG_HIDDEN); nv_off(&nv.now);
     lv_obj_align(waits_line(nv.s, MENU_UPD_RESTARTS, &lv_font_montserrat_28, 300), LV_ALIGN_CENTER, 0, (int)lrintf(6 * STY_GLASS));
 }
 static void nv_lit(int at) {                       /* from the start of a download to the restart the light stays on, and he doesn't start his show; not when nothing has come for a minute, or the screen would be lit all night */
@@ -5546,6 +5547,9 @@ static int about_when(char *b, size_t n) {                  /* when this version
 #endif
     struct tm t; char w[40]; *b = 0; if (!at) return 0; clock_shows(at, &t); when_says(w, sizeof w, &t); return snprintf(b, n, "%s %s", MENU_ABOUT_SIGNED, w);
 }
+static int upd_when(char *b, size_t n) {                    /* when the device changed over to this version; nothing where it never did, or that is not known */
+    const int64_t at = setting_int("upd_at_v", 0) == (int)release_number(PUCK_VERSION) ? setting_int("upd_at", 0) : 0; struct tm t; char w[40]; *b = 0; if (!at) return 0; clock_shows(at, &t); when_says(w, sizeof w, &t); return snprintf(b, n, W_UPDATE_UPDATED_AT, w);
+}
 #include "about.inc"
 static void hand_put(lv_event_t *e, float x, float y, float turn, int side, float U, uint32_t ink, uint32_t page);
 #include "tray_ui.inc"
@@ -7494,9 +7498,11 @@ static void news_seen(lv_event_t *e) { setting_save_int("ver_seen", (int)release
 #define NEWS_IN 18                                          /* from the list's edge to its words */
 static void news_page(void) {
     char from[16], b[48]; release_words(upd_was, from, sizeof from); lv_obj_t *s = news_s = new_screen(), *l; lv_obj_add_event_cb(s, news_gone, LV_EVENT_DELETE, NULL); const char *say[3]; int n = 0;
-    for (int k = 0; k < 3; k++) for (int i = 0; i < (int)(sizeof NEWS / sizeof *NEWS) && n < 3; i++) if (NEWS[i].line[k] && release_newer(NEWS[i].v, from) && !release_newer(NEWS[i].v, PUCK_VERSION)) say[n++] = NEWS[i].line[k];
+    char when[2][48]; const int whens = (about_when(when[0], sizeof when[0]) > 0) + (upd_when(when[1], sizeof when[1]) > 0), most = whens == 2 ? 2 : 3;   /* signed then, and here since then: with both, one line of news less, so that all of it stays on the page */
+    for (int k = 0; k < 3; k++) for (int i = 0; i < (int)(sizeof NEWS / sizeof *NEWS) && n < most; i++) if (NEWS[i].line[k] && release_newer(NEWS[i].v, from) && !release_newer(NEWS[i].v, PUCK_VERSION)) say[n++] = NEWS[i].line[k];
     snprintf(b, sizeof b, W_UPDATE_UPDATED_TO, PUCK_VERSION); lv_obj_t *const to = headline(s, b, &lv_font_montserrat_20, 240); lv_obj_align(to, LV_ALIGN_TOP_MID, 0, 56 + EYES_GAP); snprintf(b, sizeof b, W_UPDATE_UPDATED_FROM, from); l = text(s, b, &lv_font_montserrat_18, 240); lv_obj_set_style_text_color(l, SOFT, 0); lv_obj_align(l, LV_ALIGN_TOP_MID, 0, line_under(to, STY_LINES_GAP));
-    const int step = lv_font_get_line_height(&lv_font_montserrat_18) + STY_LINES_LIST, top = line_under(l, STY_LINES_BLOCK) + step * (3 - n) / 2; lv_obj_align(headline(s, W_UPDATE_WHATS_NEW, &lv_font_montserrat_20, 240), LV_ALIGN_TOP_MID, 0, top);
+    for (int k = 0; k < 2; k++) { if (!when[k][0]) continue; lv_obj_t *const w = text(s, when[k], STY_LINES_WHEN_FONT, 280); lv_obj_set_style_text_color(w, SOFT, 0); lv_obj_align(w, LV_ALIGN_TOP_MID, 0, line_under(l, STY_LINES_LIST)); l = w; }
+    const int step = lv_font_get_line_height(&lv_font_montserrat_18) + STY_LINES_LIST, top = line_under(l, STY_LINES_BLOCK) + step * (most - n) / 2; lv_obj_align(headline(s, W_UPDATE_WHATS_NEW, &lv_font_montserrat_20, 240), LV_ALIGN_TOP_MID, 0, top);
     int wide = 0; for (int k = 0; k < n; k++) wide = LV_MAX(wide, (int)text_w(say[k], &lv_font_montserrat_18)); const int left = LCD_R - (NEWS_IN + wide) / 2;   /* a list: a dot before each, and all of them begin at one edge */
     for (int k = 0; k < n; k++) {
         const int y = top + lv_font_get_line_height(&lv_font_montserrat_20) + STY_LINES_GAP + step * k; l = text(s, say[k], &lv_font_montserrat_18, wide + 4); lv_obj_remove_flag(l, EVEN_ROWS); lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_LEFT, 0); lv_obj_set_pos(l, left + NEWS_IN, y);
@@ -7541,6 +7547,9 @@ static void upd_rest(int stage) {                           /* and from then on 
 #endif
     if ((!UPD_ITSELF && upd_would_lose()) || !upd_look_on() || !net_known(NULL, 0)) { upd_next = now + 60000; return; } if (!(upd_self = newer_start(NEWER_LOOK))) upd_next = now + upd_after(NEWER_FAILED);
 }
+static void upd_then(lv_timer_t *t) {                       /* once the clock is right, or after three minutes with the one there is */
+    static int n; if (!clock_sure() && ++n < 90) return; upd_mark(PUCK_VERSION, clock_utc() - esp_timer_get_time() / 1000000); lv_timer_delete(t);
+}
 /* The first start of another version: it says so */
 static void upd_begin(void) {
 #if CONFIG_PUCK_AWAY
@@ -7548,6 +7557,7 @@ static void upd_begin(void) {
 #endif
     const int now = (int)release_number(PUCK_VERSION), was = setting_int("ver_seen", 0); if (was == now) return;
     if (was) { upd_was = was; upd_fresh = true; upd_lit = !ui_dark(); } else setting_save_int("ver_seen", now);
+    if (was && setting_int("upd_at_v", 0) != now) lv_timer_create(upd_then, 2000, NULL);   /* the version before did not say when: it was when this one started */
 }
 #endif
 #if UPDATER

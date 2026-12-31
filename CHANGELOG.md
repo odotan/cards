@@ -2,6 +2,12 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.593 (2026-12-31)
+
+- After an update, the page that says what is new has two more lines: "Signed" with the date and time the version was signed, and "Updated" with the date and time the device changed over to it, both in the one date format and the device's time zone. With both lines there, the page lists two lines of news in place of three, so that it still fits without scrolling.
+- The device now keeps the time of an update when it restarts into the new version. After the first update from a version that did not keep it, the time is the new version's first start.
+- About: "Updated" stands under "Signed".
+
 ## v1.1.592 (2026-12-31)
 
 - Screensaver: what a tap on the bulb did ("Screen stays on", "Screen will sleep") is now written near the bottom, in the place of "Swipe up to unlock", for two seconds. It used to stand under the bulb, where the avatar's hat could lie over it.

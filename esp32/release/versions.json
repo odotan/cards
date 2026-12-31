@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.593",
+   "board": "big",
+   "file": "jonemo-big-v1.1.593.bin",
+   "sha256": "1d29a9e57816b193ec0c9573815806d495c5f76938fb07670631be2c67bff713",
+   "date": "2026-12-31",
+   "what": "after an update the page says when the version was signed and when the device updated; About has Updated under Signed"
+ },
+ {
    "version": "1.1.592",
    "board": "big",
    "file": "jonemo-big-v1.1.592.bin",
    "sha256": "36db8c65f0eb34aa0f642c958ca007e783dfa4fcc92595f8e8462c0cb212a26c",
    "date": "2026-12-31",
+   "signed": "2026-12-31T14:18:06Z",
    "what": "the bulb's words stand at the bottom of the screensaver, the swipe words fade after three seconds"
  },
  {

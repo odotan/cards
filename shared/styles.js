@@ -729,7 +729,7 @@ window.SHARED_STYLES = {
   "blink_ms": [2500, 6500],
   "note": "Where his eyes look, on Home and in the arc back to Home. They follow a finger and stay on the last spot it touched for hold_ms, the time standing still during a move from screen to screen; nearer than near of the circle's radius they don't look all the way. Then they glance about, each glance for glance_ms, with a blink every blink_ms. pace and ease: how fast they follow, a second, in two steps"
  },
- "lines": {
+ "lines": { "when_px": 16,
   "gap": 8, "block": 16, "list": 6,
   "note": "The room between lines of text that stand one under the other, px on the 360 glass, in one place for every page. gap: from a line to the next line that belongs to it; block: from one block of lines to the next; list: between the rows of a list. First on it: the page after an update"
  },

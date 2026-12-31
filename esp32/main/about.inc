@@ -61,7 +61,7 @@ static void screen_about(lv_event_t *e) {
     lv_obj_t *s = new_screen(); page_is(s, screen_about); abo_ends(); abo.s = s; lv_obj_add_event_cb(s, abo_gone, LV_EVENT_DELETE, NULL);
     lv_obj_t *o = abo.box = lv_obj_create(s); lv_obj_remove_style_all(o); lv_obj_set_size(o, 2 * LCD_R, ABO_HIGH); lv_obj_align(o, LV_ALIGN_TOP_MID, 0, (int)lrintf(LCD_R + STY_ABOUT_TOP * LCD_R) - 8); lv_obj_set_scroll_dir(o, LV_DIR_VER); lv_obj_set_scrollbar_mode(o, LV_SCROLLBAR_MODE_OFF); lv_obj_add_event_cb(o, abo_scroll, LV_EVENT_SCROLL, NULL);
     abo.title = abo_label(lettered(PAGE_ABOUT), STY_ABOUT_TITLE_FONT, 1); abo.row_y = 8 + STY_ABOUT_TITLE_GAP; char b[300]; uint64_t all, left; const char *w;
-    abo_fact(MENU_ABOUT_VERSION " " PUCK_VERSION ON_OR_OFF); about_when(b, sizeof b); abo_fact(b);
+    abo_fact(MENU_ABOUT_VERSION " " PUCK_VERSION ON_OR_OFF); about_when(b, sizeof b); abo_fact(b); if (upd_when(b, sizeof b)) abo_fact(b);
     { const size_t room = heap_caps_get_total_size(MALLOC_CAP_DEFAULT), free_ = heap_caps_get_free_size(MALLOC_CAP_DEFAULT); about_used(b, sizeof b, MENU_ABOUT_MEMORY, room > free_ ? room - free_ : 0, room); } abo_fact(b); left = flash_unused(&all); about_used(b, sizeof b, MENU_ABOUT_STORAGE, all - left, all); abo_fact(b);   /* storage: what the chip's parts take, the two places for Jonemo and its settings */
     if (board_has(HAS_CARD)) { sd_room_watch(true); about_card(abo.card_says, sizeof abo.card_says); abo.card = abo.facts; abo_fact(abo.card_says); abo.t = lv_timer_create(abo_look, 300, NULL); }
     if (board_asks()) abo_fact(board_about(b, sizeof b));

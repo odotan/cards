@@ -677,6 +677,7 @@ window.TEXT = {
   update: {
     updated_to: "Updated to {version}",
     updated_from: "from {version}",
+    updated_at: "Updated {when}",
     whats_new: "What's new",
     why_no_look: "Check for updates is off, so none comes by itself",
     why_no_wifi: "No Wi-Fi yet, so none comes by itself",

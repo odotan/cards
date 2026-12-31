@@ -10,6 +10,7 @@ void clock_now(struct tm *t);                               /* as it shows: in t
 void clock_soon(int s, struct tm *t);                       /* in so many seconds, as it shows */
 void clock_shows(int64_t utc, struct tm *t);                /* any other time, as this clock shows it */
 int64_t clock_built(void);                                  /* when this software was made, UTC */
+int64_t clock_utc(void);                                    /* now, UTC */
 extern const int16_t clock_zones[]; extern const int clock_zones_n;   /* every time zone there is, in minutes from GMT */
 int clock_zone(void);                                       /* which of them the device is in */
 void clock_zone_to(int i);                                  /* one zone for all of it: the clock's faces, the recorder's names, About */

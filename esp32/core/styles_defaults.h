@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 3bcc704d71e5d44312527c2b721a45ed7e5b4814c87a6b7cb9fda98922a6d2bc */
+/* SHA-256 of shared/styles.js: 13ab4a65be0fac967f51bf9a5baa738d637417ad82ea0946aa8cec08d7f51be8 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -794,6 +794,7 @@
 #define STY_LINES_GAP 8
 #define STY_LINES_BLOCK 16
 #define STY_LINES_LIST 6
+#define STY_LINES_WHEN_FONT &lv_font_montserrat_16
 #define STY_BRIGHT_NEVER_FONT &lv_font_montserrat_28
 /* Settings > Screen > Brightness */
 #define STY_BRIGHT_TITLE_Y -0.6400f

@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: 8f5696018bdfb15658773af66e6ab29082621c52a1c15ebe2bdb4e19f11dc363 */
+/* SHA-256 of shared/words.js: a8fcc760e57a3f6ddad4b5f3997684e15cac990f7a413ea4ee3479776bffdc48 */
 #pragma once
 #define W_COMMON_BACK "Back"
 #define W_COMMON_NEXT "Next"
@@ -624,6 +624,7 @@
 #define W_WIFI_CONNECT "Connect"
 #define W_UPDATE_UPDATED_TO "Updated to %s"
 #define W_UPDATE_UPDATED_FROM "from %s"
+#define W_UPDATE_UPDATED_AT "Updated %s"
 #define W_UPDATE_WHATS_NEW "What's new"
 #define W_UPDATE_WHY_NO_LOOK "Check for updates is off, so none comes by itself"
 #define W_UPDATE_WHY_NO_WIFI "No Wi-Fi yet, so none comes by itself"
