@@ -1,4 +1,6 @@
 LANG.words({
+"On this card": "בכרטיס הזה",
+"Lock this copy?": "לנעול את העותק הזה?",
 "Tap a word to change it": "הקישו על מילה כדי לשנות אותה",
 "Tap it again, or roll it up or down": "הקישו עליה שוב, או גלגלו אותה למעלה או למטה",
 "Tap it again to type another": "הקישו עליה שוב כדי להקליד אחרת",

@@ -23,8 +23,9 @@ void click_play(void) { }
 bool sd_mount(void) { return false; }
 bool sd_ok(void) { return false; }
 bool sd_check(void) { return false; }
-bool seed_file_read(char *words, size_t wcap, char *pass, size_t pcap) { return false; }
-bool seed_file_write(const char *words, const char *pass) { return false; }
-bool seed_file_wipe(void) { return true; }
-bool seed_file_exists(void) { return false; }
+int card_copies(card_copy *c, int most) { return 0; }
+bool card_copies_any(void) { return false; }
+bool card_copy_read(const card_copy *c, char *text, size_t cap) { return false; }
+bool card_copy_add(const char *text) { return false; }
+bool card_copy_wipe(const card_copy *c) { return false; }
 bool sd_format(void) { return false; }

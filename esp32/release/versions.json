@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.562",
+   "board": "big",
+   "file": "jonemo-big-v1.1.562.bin",
+   "sha256": "2aa59c6f6d5ddceb7c7963757531be864bde582e6822df4bfad139eb391b7e0f",
+   "date": "2026-12-31",
+   "what": "One SD card holds the copies of several wallets, each locked with a password or a PIN, or not locked"
+ },
+ {
    "version": "1.1.561",
    "board": "big",
    "file": "jonemo-big-v1.1.561.bin",
    "sha256": "67ed1a3dd1bcbe7075c7f40ad752335328f1e785f8bfc1fb05ed2305ee43a6bc",
    "date": "2026-12-31",
+   "signed": "2026-12-31T06:24:03Z",
    "what": "The line at the bottom is a solid thing that slides away and back, a story scrolls without a word changing, and the first steps say how to go back"
  },
  {

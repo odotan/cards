@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: 28e5b6234742f9f9f8d0ed57dcc75e5a8a73a4b25eaa341370e2ab5d2dc85b28 */
+/* SHA-256 of shared/words.js: 131c6197108e0293564d0c67af6f4dc402b7171b055aebcbdb657a4285621ea8 */
 #pragma once
 #define W_COMMON_BACK "Back"
 #define W_COMMON_NEXT "Next"
@@ -537,17 +537,8 @@
 #define W_PAYMENT_ETHEREUM_TRANSACTION_TOO_BIG "This Ethereum transaction is too big."
 #define W_PAYMENT_SIGNED_TRANSACTION_TOO_LONG_2 "The signed transaction is too long."
 #define W_PAYMENT_KEYS_ARE_LOCKED "The keys are locked."
-#define W_CARD_EXPORTED "Exported"
-#define W_CARD_NOT_EXPORTED "Not exported"
-#define W_CARD_WORDS_ARE_SD_CARD_JONEMO_SEED "The words are on the SD card in JONEMO/SEED.TXT. Take the card out and keep it as safe as your paper."
-#define W_CARD_SD_CARD_COULD_NOT_WRITTEN "The SD card could not be written. Check it is in properly and try again."
 #define W_CARD_NO_SEED "No seed"
 #define W_CARD_BRING_SEED_PUCK_FIRST "Bring your seed to the puck first."
-#define W_CARD_EXPORT_SD_CARD "Export to the SD card?"
-#define W_CARD_WRITES_WORDS_SD_CARD_AS_PLAIN "This writes your words on the SD card as plain text, over the copy already there. Anyone with the card has your coins."
-#define W_CARD_WRITES_WORDS_SD_CARD_AS_PLAIN_2 "This writes your words on the SD card as plain text. Anyone with the card has your coins, so keep it as safe as your paper."
-#define W_CARD_EXPORT "Export"
-#define W_CARD_THERE_NO_SEED_SD_CARD "There is no seed on this SD card."
 #define W_CARD_FROM_SD_CARD "From the SD card"
 #define W_RECORDER_WHAT_N_MIN_LEFT "%s: %d min left"
 #define W_RECORDER_WHAT_N_S_LEFT "%s: %d s left"

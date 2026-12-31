@@ -2,6 +2,26 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.562 (2026-12-31)
+
+One SD card holds the copies of several wallets, each locked or not, as you choose, and the web app's circle throws a soft shadow on the floor.
+
+**The web app's circle**
+
+- **Its shadow falls on the floor below it,** wide and faint while it is high, small and dark once it lies there. The floor is only shade now: no line shows where it meets the wall.
+- **The line below, which moves it, no longer touches it.** It lies a little in front, past the shadow (js/circle-room.js, js/circle-place.js).
+
+**Backup**, on the puck: Settings > Security > Backup, with a wallet open
+
+- **A card holds several wallets.** "On this card" lists them, each with its name and whether it is locked. A copy is never written over: each is a file of its own (core/cardcopy.c, main/card_ui.inc).
+- **Lock this copy?** With a password, which is what he suggests; with a PIN; or not locked. Each has a page that says what speaks for it and against it, before anything is written.
+- **A tap on a copy** opens it, which also shows whether it is still good, or erases it from the card. The puck and the paper stay as they are.
+- A copy that an earlier version wrote is listed as "Older copy" and opens as before.
+
+**Load from SD**, on the puck: I have a wallet
+
+- It shows the same list, and opens the one you tap, with its password or PIN.
+
 ## v1.1.561 (2026-12-31)
 
 The line at the bottom and at the top is a solid thing that slides in and out, a story scrolls without a word changing, a private key is copied and shared from its own page, and the web app's circle stands in a room.

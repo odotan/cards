@@ -1,4 +1,6 @@
 LANG.words({
+"On this card": "على هذه البطاقة",
+"Lock this copy?": "هل تريد قفل هذه النسخة؟",
 "Tap a word to change it": "المس كلمة لتغييرها",
 "Tap it again, or roll it up or down": "المسها مرة أخرى، أو حرّكها لأعلى أو لأسفل",
 "Tap it again to type another": "المسها مرة أخرى لكتابة غيرها",

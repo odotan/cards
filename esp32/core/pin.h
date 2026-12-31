@@ -40,7 +40,7 @@ bool pin_lock_kind(const uint8_t lock[PIN_LOCK], pin_kind *kind);
 bool pin_safe_shut(const uint8_t key[32], int place, const char *words, const char *pass, uint8_t safe[PIN_SAFE]);
 bool pin_safe_open(const uint8_t key[32], int place, const uint8_t safe[PIN_SAFE], char *words, size_t wcap, char *pass, size_t pcap);
 
-/* ---- a copy on a card, locked by itself: opens on any Jonemo and in the web app (js/card.js) ---- */
+/* ---- a copy on a card, locked by itself: opens on any puck ---- */
 typedef enum { CARD_PIN, CARD_PASSWORD } card_kind;
 #define CARD_TEXT 1400
 bool card_locked(const char *text, card_kind *kind);

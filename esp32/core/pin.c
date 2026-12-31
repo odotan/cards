@@ -116,7 +116,7 @@ pin_result card_shut(const pin_host *h, card_kind kind, const char *secret, pin_
     random_buffer(salt, SALT); random_buffer(nonce, NONCE); hex(sx, salt, SALT); hex(nx, nonce, NONCE); const int hn = snprintf(head, sizeof head, "JONEMO1 %s %d %d %d %s", KIND[kind], w.log2n, w.r, w.p, sx);
     pin_result r = pack(in, words, pass ? pass : "") && cap >= CARD_TEXT ? key_of(h, secret, salt, w, false, k) : PIN_BROKEN;
     if (r == PIN_OPEN && !shut(k, nonce, (const uint8_t *)head, (size_t)hn, in, INSIDE, out)) r = PIN_BROKEN;
-    if (r == PIN_OPEN) { const int n = snprintf(text, cap, "# A Jonemo wallet, locked with a %s of its own. It opens on the puck and at jonemo.com: I have a wallet.\n%s %s ", kind ? "password" : "PIN", head, nx); hex(text + n, out, INSIDE + TAG); strcat(text, "\n"); } else if (cap) text[0] = 0;
+    if (r == PIN_OPEN) { const int n = snprintf(text, cap, "# Locked with a %s of its own. Any puck opens it: I have a wallet, then Load from SD.\n%s %s ", kind ? "password" : "PIN", head, nx); hex(text + n, out, INSIDE + TAG); strcat(text, "\n"); } else if (cap) text[0] = 0;
     memzero(in, sizeof in); memzero(k, sizeof k); free(out); return r;
 }
 pin_result card_open(const pin_host *h, const char *secret, const char *text, char *words, size_t wcap, char *pass, size_t pcap) {

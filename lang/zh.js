@@ -1,4 +1,6 @@
 LANG.words({
+"On this card": "这张卡上",
+"Lock this copy?": "锁定这份副本？",
 "Tap a word to change it": "轻点一个词来更改",
 "Tap it again, or roll it up or down": "再点一次，或上下滚动它",
 "Tap it again to type another": "再点一次来输入别的词",

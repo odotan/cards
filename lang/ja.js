@@ -1,4 +1,6 @@
 LANG.words({
+"On this card": "このカードの中",
+"Lock this copy?": "このコピーをロックしますか？",
 "Tap a word to change it": "単語をタップして変更",
 "Tap it again, or roll it up or down": "もう一度タップするか、上下に回す",
 "Tap it again to type another": "もう一度タップして別の単語を入力",

@@ -1,4 +1,6 @@
 LANG.words({
+"On this card": "На этой карте",
+"Lock this copy?": "Заблокировать эту копию?",
 "Tap a word to change it": "Коснитесь слова, чтобы изменить его",
 "Tap it again, or roll it up or down": "Коснитесь ещё раз или прокрутите вверх или вниз",
 "Tap it again to type another": "Коснитесь ещё раз, чтобы ввести другое",

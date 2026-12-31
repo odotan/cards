@@ -1569,6 +1569,7 @@ static void screen_check(const pay_summary *p) {
 static void flow_watch_ask(void); static EXT_RAM_BSS_ATTR char made_text[2048];   /* with a PIN on: the text that the seed waiting there was made from, for the look at its copy */
 /* The seed waiting in pending_text ("words" or "words\npassphrase"): keep it inside the puck, or only in memory.
    Nothing goes on the SD card here: that is only ever Export to the SD card, which the user starts. */
+static bool card_was_locked;                                /* the seed on the screen came from a copy on the card that is locked: that is no copy to rest a PIN on */
 static struct { bool ok, saved; } tk; static const char *seed_title;
 static void card_page(bool in, int mood, const char *title, const char *msg, const char *waits, void (*then)(void), lv_event_cb_t back, lv_event_cb_t next), screen_addresses(lv_event_t *e);
 static void take_in(bool keep) {
@@ -1592,7 +1593,7 @@ static void take_then(void) { take_out(true); }
 static void take_checked(void) { pin_act(take_does, take_then, confirm_again); }
 static void take_next(lv_event_t *e) { take_checked(); }
 static void save_heard_seed(lv_event_t *e) {                /* behind a PIN with a copy that was looked at, or without one after a hold. One that came from the card has its copy there */
-    if (!pn.on || pn.unread) { copy_skipped = false; take_seed(true); return; } if (strcmp(seed_title, W_CARD_FROM_SD_CARD)) { copy_ask(take_checked, confirm_again); return; }
+    if (!pn.on || pn.unread) { copy_skipped = false; take_seed(true); return; } if (strcmp(seed_title, W_CARD_FROM_SD_CARD) || card_was_locked) { copy_ask(take_checked, confirm_again); return; }
     copy_skipped = false; if (sd_check()) card_page(false, MOOD_GOOD, MENU_COPY_CARD_OUT, MENU_COPY_CARD_OUT_SAYS, MENU_COPY_CARD_WAIT_OUT, take_checked, confirm_again, take_next); else take_checked();
 }
 static void use_seed_once(lv_event_t *e) { copy_skipped = false; take_seed(false); }
@@ -4879,36 +4880,7 @@ static void card_page(bool in, int mood, const char *title, const char *msg, con
     lv_obj_set_style_margin_top(waits_line(c, waits, &lv_font_montserrat_16, next ? 180 : 270), 14, 0); if (next) round_main(s, W_COMMON_NEXT, next, LV_EVENT_CLICKED); add_back(s, back); cw.t = lv_timer_create(card_tick, 700, NULL); lv_obj_add_event_cb(s, card_gone, LV_EVENT_DELETE, NULL); show(s);
 }
 static void card_in_page(const char *msg, void (*then)(void), lv_event_cb_t back) { card_page(true, MOOD_HUH, MENU_COPY_CARD_NONE, msg, MENU_COPY_CARD_WAIT_IN, then, back, NULL); }
-/* Export to the SD card: only ever when the user asks. The words go on the card as plain text, so the card
-   becomes a second copy to keep as safe as the paper. */
-static void export_go(void) {
-    bool ok = sd_check() && have_seed && seed_file_write(seed_words, seed_pass); if (ok && wal[wal_at].kept) copy_lacks_set(wal_at, false);
-    screen_note(ok ? MOOD_GOOD : MOOD_CARE, ok ? W_CARD_EXPORTED : W_CARD_NOT_EXPORTED, ok ? W_CARD_WORDS_ARE_SD_CARD_JONEMO_SEED :
-                W_CARD_SD_CARD_COULD_NOT_WRITTEN, screen_set_seed);
-}
-static void export_now(lv_event_t *e) { pin_act(act_open, export_go, screen_set_seed); }
-static void screen_export(lv_event_t *e);
-static void export_card(void) { screen_export(NULL); }
-static void screen_export(lv_event_t *e) {
-    if (!have_seed) { screen_note(MOOD_HUH, W_CARD_NO_SEED, W_CARD_BRING_SEED_PUCK_FIRST, screen_set_seed); return; }
-    if (!sd_check()) { card_in_page(MENU_COPY_CARD_NONE_SAYS, export_card, screen_set_seed); return; }
-    lv_obj_t *s = new_screen(), *c = body_with(s, BODY_MAIN, MOOD_CARE);
-    headline(c, W_CARD_EXPORT_SD_CARD, &lv_font_montserrat_20, 240);
-    text(c, seed_file_exists() ? W_CARD_WRITES_WORDS_SD_CARD_AS_PLAIN :
-                                 W_CARD_WRITES_WORDS_SD_CARD_AS_PLAIN_2, &lv_font_montserrat_18, 250);
-    round_main(s, W_CARD_EXPORT, export_now, LV_EVENT_CLICKED);
-    add_back(s, screen_set_seed);
-    show(s);
-}
-/* Load from the SD card: a copy exported earlier, read only when the user asks. */
-static void load_from_card(lv_event_t *e) {
-    char words[300], pass[260];
-    if (!seed_file_read(words, sizeof words, pass, sizeof pass)) { screen_note(MOOD_HUH, W_CARD_NO_SEED, W_CARD_THERE_NO_SEED_SD_CARD, screen_have); return; }
-    char *w = malloc(600);
-    if (w) snprintf(w, 600, pass[0] ? "%s\n%s" : "%s", words, pass);
-    memzero(words, sizeof words); memzero(pass, sizeof pass);
-    if (w) confirm_seed(w, W_CARD_FROM_SD_CARD);
-}
+static void screen_export(lv_event_t *e), load_from_card(lv_event_t *e);   /* the copies on the SD card: card_ui.inc */
 
 /* ---------------- Settings > Screen > Colors: the palette ----------------
    A palette is a list of pairs, a light colour and its dark ink, the first pair the base: the screens take its
@@ -6055,7 +6027,7 @@ static void rs_ask(void) {
     hold_button(s, &rs_hold, c); rs.btn = rs_hold.btn; static const lv_event_code_t on[] = { LV_EVENT_PRESSED, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }; for (int i = 0; i < 3; i++) lv_obj_add_event_cb(rs.btn, rs_press, on[i], NULL);
     rs.in = text(s, "", STY_ERASE_COUNT_FONT, 300); lv_obj_align(rs.in, LV_ALIGN_TOP_MID, 0, (int)lrintf((1 + STY_ERASE_COUNT_Y) * LCD_R) - lv_font_get_line_height(STY_ERASE_COUNT_FONT) / 2); lv_obj_add_flag(rs.in, LV_OBJ_FLAG_HIDDEN);
     rs.lose = text(s, "", STY_ERASE_COUNT_LOSE_FONT, (int)(STY_ERASE_COUNT_LOSE_W * LCD_R)); lv_obj_align(rs.lose, LV_ALIGN_TOP_MID, 0, (int)lrintf((1 + STY_ERASE_COUNT_LOSE_Y) * LCD_R) - lv_font_get_line_height(STY_ERASE_COUNT_LOSE_FONT) / 2); lv_obj_add_flag(rs.lose, LV_OBJ_FLAG_HIDDEN);
-    rs.copy = k & RS_CARD && seed_file_exists(); rs.left = 0; rs.shown = 0; rs.counts = rs.pressed = rs.over = false; add_back(s, rs_back); rs_page(s, rs_tick); show(s);   /* he is quiet here: the page says it all */
+    rs.copy = k & RS_CARD && card_copies_any(); rs.left = 0; rs.shown = 0; rs.counts = rs.pressed = rs.over = false; add_back(s, rs_back); rs_page(s, rs_tick); show(s);   /* he is quiet here: the page says it all */
 }
 static void rs_seed(void) { rs_ask(); pin_holds(rs.s); }   /* the wallet that opens in its place needs the key too */
 static void wal_delete(lv_event_t *e) { rs.what = RS_SEED; rs.pin = false; pin_act(NULL, rs_seed, rs_back); }
@@ -6427,7 +6399,7 @@ static void screen_create_phone(lv_event_t *e) {           /* a code that opens 
     add_back(s, screen_create); guide_here(GD_S_SCREEN_CREATE_PHONE); show(s); scr_bg = was_bg; scr_ink = was_ink;
 }
 static void screen_have(lv_event_t *e) {                  /* I have a wallet: bring its seed */
-    const menu_do does[] = { { "type_text", screen_free_text, 1 }, { "type_words", type_have }, { "sound", board_has(HAS_MIC) ? listen_seed : NULL }, { "sd", sd_check() && seed_file_exists() ? load_from_card : NULL } };   /* type_words: a 12 to 24 word mnemonic phrase */
+    const menu_do does[] = { { "type_text", screen_free_text, 1 }, { "type_words", type_have }, { "sound", board_has(HAS_MIC) ? listen_seed : NULL }, { "sd", sd_check() && card_copies_any() ? load_from_card : NULL } };   /* type_words: a 12 to 24 word mnemonic phrase */
     static EXT_RAM_BSS_ATTR menu_item it[5]; int n = menu_from("have", does, MENU_N(does), it, 4); it[n++] = menu_back(wal_adding ? screen_another : go_home);
     lv_obj_t *s = new_screen(); page_is(s, screen_have);
     marble_menu(s, menu_title("have"), it, n, W_MAKING_BRING_SEED_FROM_PAPER);
@@ -7047,6 +7019,7 @@ static void screen_home(void) {
 }
 
 #include "pin_ui.inc"
+#include "card_ui.inc"
 /* ---------------- iPod: the click wheel, after the iPod's (Settings > Extras > Music) ---------------- */
 /* A light grey wheel with MENU at the top and the back, forward and play marks, round a small screen
    with a classic list. Slide round to move (faster spins move further), tap the middle to choose,
@@ -7810,6 +7783,7 @@ static const char *back_text(void) { return ft_from ? PAGE_HAVE : PAGE_ANY; }
 static const char *back_letters(void) { return tw_practice ? PAGE_PRACTICE : PAGE_COUNT; }
 static const char *back_seed(void) { return seed_made ? PAGE_ON_PUCK : PAGE_HAVE; }
 static const char *back_wallets(void) { return menu_title("wallets"); }
+static const char *back_card(void) { return cc_name(&cc.c[cc.at]); }
 static const char *back_copy(void) { return cp.all ? PAGE_PIN : PAGE_MNEM; }
 static const char *back_reset(void) { return rs.pin ? PAGE_PIN : rs.what == RS_SEED ? menu_title("wallets") : PAGE_RESET; }
 #if SPEAKS
@@ -7840,7 +7814,7 @@ static arc_to arc_leads(lv_event_cb_t back, lv_color_t own) {
 #if ROOMY
         { screen_recorder, PAGE_RECORDER }, { rc_back, PAGE_RECORDER }, { rl_back, NULL, back_older }, { rv_back, PAGE_RECORDINGS }, { rv_page, NULL, back_recording }, { rc_clock_back, PAGE_RECORDING },
 #endif
-        { screen_set_seed, PAGE_SECURITY }, { screen_pin, PAGE_PIN }, { asks_again, PAGE_PIN }, { new_leave, PAGE_PIN }, { new_done, PAGE_PIN }, { copy_back, PAGE_PIN_COPY }, { copy_again, PAGE_PIN_COPY }, { copy_leave, NULL, back_copy }, { confirm_again, PAGE_MNEM }, { screen_wallets, NULL, back_wallets }, { flow_ready, PAGE_READY }, { dont_sign_cb, PAGE_READY }, { flow_watch_back, PAGE_WATCH_KEY },
+        { screen_set_seed, PAGE_SECURITY }, { screen_pin, PAGE_PIN }, { asks_again, PAGE_PIN }, { new_leave, PAGE_PIN }, { new_done, PAGE_PIN }, { copy_back, PAGE_PIN_COPY }, { copy_again, PAGE_PIN_COPY }, { copy_leave, NULL, back_copy }, { cc_list_again, PAGE_CARD_WALLETS }, { cc_one_again, NULL, back_card }, { cc_lock_again, PAGE_CARD_LOCK }, { cc_lock_leave, PAGE_SECURITY }, { confirm_again, PAGE_MNEM }, { screen_wallets, NULL, back_wallets }, { flow_ready, PAGE_READY }, { dont_sign_cb, PAGE_READY }, { flow_watch_back, PAGE_WATCH_KEY },
 #endif
     };
     if (back == done_cb

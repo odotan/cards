@@ -200,28 +200,37 @@ static void copy_paper(lv_event_t *e) {
     for (int i = 0; i < STY_PIN_ASKS; i++) { bool same; do { cp.at[i] = (int)pin_below((uint32_t)n); same = false; for (int j = 0; j < i; j++) same |= cp.at[j] == cp.at[i]; char b[24]; copy_word(cp.at[i], b, sizeof b); same |= !b[0]; } while (same); } copy_quiz();
 }
 static void copy_show(lv_event_t *e) { snprintf(new_words, sizeof new_words, "%s", cp.words); words_pass = cp.pass; cp.text = false; words_back = copy_back; words_on = copy_paper; screen_words(); }
-/* On a card: written, unless this very copy is there already, then read anew from the card itself. The words lie open on it, so it has to come out before there is a PIN */
-static bool copy_on_card(void) { static EXT_RAM_BSS_ATTR char w[300], p[260]; const bool ok = seed_file_read(w, sizeof w, p, sizeof p) && !strcmp(w, cp.words) && !strcmp(p, cp.pass); memzero(w, sizeof w); memzero(p, sizeof p); return ok; }
-static void card_put(void);
+/* On a card: written, unless this very copy is there already, then read anew from the card itself. The words lie open on it, so it has to come out before there is a PIN. One that is locked is no copy to rest on: what opens it can be forgotten like the PIN */
+static bool cc_there(const char *words, const char *pass), cc_plain(const char *words, const char *pass);
+static void card_put(void), copy_card(lv_event_t *e);
 static void card_other(void) { card_in_page(MENU_COPY_CARD_NONE_SAYS, card_put, copy_back); }
-static void copy_card(lv_event_t *e) {
-    if (!sd_check()) { card_other(); return; } bool ok = copy_on_card(); if (!ok && seed_file_exists()) { card_page(false, MOOD_CARE, MENU_COPY_CARD_OTHER, MENU_COPY_CARD_OTHER_SAYS, MENU_COPY_CARD_WAIT_OTHER, card_other, copy_back, NULL); return; }
-    if (!ok) ok = seed_file_write(cp.words, cp.pass) && sd_check() && copy_on_card(); if (!ok) { note_ok(MOOD_CARE, MENU_COPY_CARD_FAILED, MENU_COPY_CARD_FAILED_SAYS, copy_back); return; }
+static void copy_open(lv_event_t *e) {
+    if (!sd_check()) { card_other(); return; } static EXT_RAM_BSS_ATTR card_copy c[CARD_COPIES + 1]; const bool there = cc_there(cp.words, cp.pass);
+    if (!there && card_copies(c, CARD_COPIES + 1) >= CARD_COPIES) { static char full[80]; snprintf(full, sizeof full, MENU_COPY_CARD_OTHER_SAYS, CARD_COPIES); card_page(false, MOOD_CARE, MENU_COPY_CARD_OTHER, full, MENU_COPY_CARD_WAIT_OTHER, card_other, copy_back, NULL); return; }
+    if (!there && !cc_plain(cp.words, cp.pass)) { note_ok(MOOD_CARE, MENU_COPY_CARD_FAILED, MENU_COPY_CARD_FAILED_SAYS, copy_back); return; }
     card_page(false, MOOD_GOOD, MENU_COPY_CARD_OUT, MENU_COPY_CARD_OUT_SAYS, MENU_COPY_CARD_WAIT_OUT, copy_good, copy_back, NULL);
 }
+static void copy_card(lv_event_t *e) {
+    if (!sd_check()) { card_other(); return; } static EXT_RAM_BSS_ATTR card_copy c[CARD_COPIES + 1]; const int n = card_copies(c, CARD_COPIES + 1); bool locked = false; for (int k = 0; k < n; k++) locked |= c[k].lock == COPY_PIN || c[k].lock == COPY_PASSWORD;
+    if (!locked || cc_there(cp.words, cp.pass)) { copy_open(NULL); return; }
+    lv_obj_t *s = new_screen(), *b = body_with(s, BODY_MAIN, MOOD_CARE); headline(b, MENU_LOCK_IS_LOCKED, &lv_font_montserrat_24, 240); text(b, MENU_LOCK_IS_LOCKED_SAYS, &lv_font_montserrat_18, 250);
+    round_two(button(s, MENU_LOCK_ADD_OPEN, copy_open, LV_EVENT_CLICKED, true), false, true, 0); round_two(button(s, MENU_LOCK_PAPER, copy_paper, LV_EVENT_CLICKED, false), true, false, 0); add_back(s, copy_back); show(s);
+}
 static void card_put(void) { copy_card(NULL); }
-/* Skip for now: without a copy, only by a hold, on a page that says what it costs */
-static struct { lv_obj_t *s; lv_timer_t *t; uint32_t last; hold_t hold; } sk;
-static void skip_gone(lv_event_t *e) { if (lv_event_get_target(e) != sk.s) return; lv_timer_delete(sk.t); memset(&sk, 0, sizeof sk); }
-static void skip_tick(lv_timer_t *t) {
+/* A page with something that can't be undone: what it is, what it costs, and a button to hold */
+static struct { lv_obj_t *s; lv_timer_t *t; uint32_t last; hold_t hold; void (*then)(void); } sk;
+static void hold_page_gone(lv_event_t *e) { if (lv_event_get_target(e) != sk.s) return; lv_timer_delete(sk.t); memset(&sk, 0, sizeof sk); }
+static void hold_page_tick(lv_timer_t *t) {
     const float dt = LV_MIN(.05f, lv_tick_elaps(sk.last) / 1000.0f); sk.last = lv_tick_get(); if (fm.on || pull.on || lv_screen_active() != sk.s) { hold_stops(&sk.hold); return; } if (sk.hold.held) lv_display_trigger_activity(NULL);
-    if (!hold_runs(&sk.hold, dt)) return; lv_timer_pause(t); if (cp.all) { copy_lacks_set(cp.k, true); cp.k++; copy_next(); return; } void (*const then)(void) = cp.then; copy_end(); copy_skipped = true; then();
+    if (hold_runs(&sk.hold, dt)) { lv_timer_pause(t); sk.then(); }
 }
-static void copy_skip(lv_event_t *e) {
-    char says[140]; snprintf(says, sizeof says, MENU_COPY_SKIP_SAYS, wal_name(cp.all ? cp.k : LV_MAX(0, wal_place()))); lv_obj_t *s = new_screen(), *c = body_with(s, HOLD_BODY, MOOD_CARE); keep_awake = true; lv_obj_set_style_pad_row(c, 5, 0);
-    text(c, MENU_COPY_SKIP, &lv_font_montserrat_20, 270); text(c, says, &lv_font_montserrat_18, 250); if (sk.t) lv_timer_delete(sk.t); hold_button(s, &sk.hold, c); sk.s = s; sk.last = lv_tick_get(); sk.t = lv_timer_create(skip_tick, 16, NULL);
-    lv_obj_add_event_cb(s, skip_gone, LV_EVENT_DELETE, NULL); add_back(s, copy_back); show(s);
+static void hold_page(const char *title, const char *says, void (*then)(void), lv_event_cb_t back) {
+    lv_obj_t *s = new_screen(), *c = body_with(s, HOLD_BODY, MOOD_CARE); keep_awake = true; lv_obj_set_style_pad_row(c, 5, 0); text(c, title, &lv_font_montserrat_20, 270); text(c, says, &lv_font_montserrat_18, 250);
+    if (sk.t) lv_timer_delete(sk.t); hold_button(s, &sk.hold, c); sk.s = s; sk.then = then; sk.last = lv_tick_get(); sk.t = lv_timer_create(hold_page_tick, 16, NULL); lv_obj_add_event_cb(s, hold_page_gone, LV_EVENT_DELETE, NULL); add_back(s, back); show(s);
 }
+/* Skip for now: without a copy */
+static void skip_done(void) { if (cp.all) { copy_lacks_set(cp.k, true); cp.k++; copy_next(); return; } void (*const then)(void) = cp.then; copy_end(); copy_skipped = true; then(); }
+static void copy_skip(lv_event_t *e) { char says[140]; snprintf(says, sizeof says, MENU_COPY_SKIP_SAYS, wal_name(cp.all ? cp.k : LV_MAX(0, wal_place()))); hold_page(MENU_COPY_SKIP, says, skip_done, copy_back); }
 static void copy_page(void) {
     const menu_do does[] = { { "copy_paper", copy_paper, 0 }, { "copy_card", copy_card, 0 }, { "copy_show", copy_show, 0 }, { "copy_skip", cp.late ? NULL : copy_skip, 0 } }; static EXT_RAM_BSS_ATTR menu_item it[5]; int n = menu_from("pin_copy", does, MENU_N(does), it, 4); it[n++] = menu_back(copy_leave);
     int o = snprintf(cp.sub, sizeof cp.sub, cp.all && wal_several() ? MENU_COPY_SUB_OF : MENU_COPY_SUB, wal_name(cp.k)); if (cp.pass[0] && o < (int)sizeof cp.sub) snprintf(cp.sub + o, sizeof cp.sub - (size_t)o, " %s", MENU_COPY_WITH_PASS);
@@ -325,12 +334,14 @@ static void words_away(void) {                              /* every word, passp
     memzero(new_words, sizeof new_words); tw_wipe(); drop_text(&tw_list); memzero(story_text, sizeof story_text); memzero(&story_st, sizeof story_st); memzero(made_text, sizeof made_text); drop_text(&pending_text); memzero(pass_text, sizeof pass_text);
     memzero(pe_line, sizeof pe_line); memzero(pe_opts, sizeof pe_opts); test_clear(); seed_forget(); qr_forget(); carousel_forget(); if (key_qr_buf) memzero(key_qr_buf, KEY_QR * KEY_QR * 2);
 }
+static void cc_watch(void), cc_wipe(void);
 static void pin_lock_now(void) {
     const bool stays = show_stays(); if (!stays) show_shut(); ap_wait(); if (listen_status || ring) { sound_stop(); sound_partial(false); seal_forget(); test_text = NULL; key_qr = key_hint = NULL; ring = NULL; listen_status = NULL; }
-    if (story_timer) { lv_timer_delete(story_timer); story_timer = NULL; } words_away(); copy_end(); memzero(np.pin, sizeof np.pin); pd_empty();
+    if (story_timer) { lv_timer_delete(story_timer); story_timer = NULL; } words_away(); copy_end(); cc_wipe(); memzero(np.pin, sizeof np.pin); pd_empty();
     pin_end(); forget_keys(); hd_watch_forget(); ed_watch_forget(); amounts_forget(); ap_forget(); pn.locked = true; show_anim = LV_SCR_LOAD_ANIM_NONE; screen_home(); if (stays) show_moves();
 }
 static void pin_watch(void) {                               /* from ui_poll */
+    cc_watch();
     static uint32_t t, rest; const uint32_t now = lv_tick_get(), n = (now - t) / 1000; if (n && !pn.busy) { t += n * 1000; if (pn.on) pin_seconds(n); }
     if (pn.busy && !pin_work_busy() && !fm.on && !pull.on) pin_came();
     const bool rests = eyes_asleep || show_rests(), off = sleep_stage >= 2 || (rests && (rest || sleep_stage || lv_display_get_inactive_time(NULL) >= 1000u * LV_MAX(he_naps() ? set_sleep_s : off_after(), code_holds()))); if (!off) rest = 0; else if (!rest) rest = now ? now : 1;   /* since when he rests: from when the light goes down, a little after the screensaver has come, or his eyes shut on a page where he can't play it; or the dark */

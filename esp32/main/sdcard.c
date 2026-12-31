@@ -1,16 +1,19 @@
 /*
- * sdcard.c - the SD card (SD-MMC, 1 bit) and the seed file on it.
- * The card holds the seed so it can be taken out and kept somewhere safe; the puck itself keeps
- * nothing in its own flash. The written copy on paper stays the real backup.
+ * sdcard.c - the SD card (SD-MMC, 1 bit) and the copies of wallets on it (core/cardcopy.c has what stands in one).
+ * A copy goes on a card only when the user asks. The one on paper stays the real backup.
  */
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
+#include <strings.h>
+#include <dirent.h>
 #include <sys/stat.h>
 #include <unistd.h>
 #include "esp_vfs_fat.h"
 #include "sdmmc_cmd.h"
 #include "driver/sdmmc_host.h"
 #include "esp_log.h"
+#include "esp_attr.h"
 #include "memzero.h"
 #include "board.h"
 #include "sdcard.h"
@@ -20,10 +23,10 @@
 #include "freertos/task.h"
 
 #define MOUNT "/sdcard"
-#define DIR   MOUNT "/JONEMO"
+#define DIR_  MOUNT "/JONEMO"
 static sdmmc_card_t *card;
-#define FILE_ DIR "/SEED.TXT"
-#define OLD_  MOUNT "/PUCK/SEED.TXT"                       /* where it was before 1.1.458: still read, and wiped with the other */
+#define FILE_ DIR_ "/SEED.TXT"                             /* up to 1.1.555 there was one copy, in here: still read */
+#define OLD_  MOUNT "/PUCK/SEED.TXT"                       /* where it was before 1.1.458: still read too */
 static const char *TAG = "sd";
 static bool mounted, strange;
 static SemaphoreHandle_t one;                               /* who puts the card on or off, or asks how much is free: one at a time */
@@ -71,42 +74,14 @@ void sd_room_watch(bool on) {
 }
 sd_state sd_room(uint64_t *left, uint64_t *all) { portENTER_CRITICAL(&mux); const sd_state is = room_is; *left = room_left; *all = room_all; portEXIT_CRITICAL(&mux); return is; }
 
-static void trim(char *s) {
-    size_t n = strlen(s);
-    while (n && (s[n - 1] == '\n' || s[n - 1] == '\r' || s[n - 1] == ' ' || s[n - 1] == '\t')) s[--n] = 0;
-}
-
+/* The copies: each wallet in a file of its own. One is written under another name, read back from the card and only then given its own, so a card that is pulled out or a power that goes harms none of those that are there */
+#define COPIES DIR_ "/WALLETS"
+#define NEW_ COPIES "/NEW.TMP"
 static char io[512];                                        /* what is read and written goes through here and not through memory of the system, so it can be wiped */
-bool seed_file_read(char *words, size_t wcap, char *pass, size_t pcap) {
-    if (!mounted) return false;
-    FILE *f = fopen(FILE_, "r"); if (!f) f = fopen(OLD_, "r");
-    if (!f) return false;
-    setvbuf(f, io, _IOFBF, sizeof io); char line[400]; int got = 0;
-    words[0] = 0; pass[0] = 0;
-    while (fgets(line, sizeof line, f)) {
-        if (line[0] == '#') continue;
-        trim(line);
-        if (got == 0 && line[0]) { snprintf(words, wcap, "%s", line); got = 1; }
-        else if (got == 1) { snprintf(pass, pcap, "%s", line); got = 2; break; }
-    }
-    memzero(line, sizeof line);
-    fclose(f); memzero(io, sizeof io);
-    return got >= 1;
+static void path_of(char p[64], const char *file) { if (file[0] == '/') snprintf(p, 64, "%s", strchr(file + 1, '/') ? OLD_ : FILE_); else snprintf(p, 64, COPIES "/%s", file); }
+static bool get(const char *path, char *text, size_t cap) {
+    FILE *f = fopen(path, "r"); if (!f) return false; setvbuf(f, io, _IOFBF, sizeof io); const size_t n = fread(text, 1, cap - 1, f); const bool ok = !ferror(f); text[n] = 0; fclose(f); memzero(io, sizeof io); return ok && n;
 }
-
-bool seed_file_write(const char *words, const char *pass) {
-    if (!mounted) return false;
-    mkdir(DIR, 0775);
-    FILE *f = fopen(FILE_, "w");
-    if (!f) return false;
-    setvbuf(f, io, _IOFBF, sizeof io); fprintf(f, "# Jonemo seed (BIP-39 words). Keep the copy you wrote on paper too.\n%s\n%s\n", words, pass ? pass : "");
-    bool ok = fflush(f) == 0;
-    fclose(f); memzero(io, sizeof io);
-    return ok;
-}
-
-bool seed_file_exists(void) { struct stat st; return mounted && (stat(FILE_, &st) == 0 || stat(OLD_, &st) == 0); }
-
 static bool wipe_one(const char *path) {
     struct stat st;
     if (stat(path, &st) != 0) return true;                 /* nothing there */
@@ -120,11 +95,28 @@ static bool wipe_one(const char *path) {
     remove(path);
     return stat(path, &st) != 0;
 }
-bool seed_file_wipe(void) { if (!mounted) return false; const bool a = wipe_one(FILE_), b = wipe_one(OLD_); return a && b; }
+static bool ours(const char *n) { const size_t k = strlen(n); return n[0] != '.' && k > 4 && k < CARD_FILE && !strcasecmp(n + k - 4, ".TXT"); }
+static int numbered(const char *n) { int v = 0, end = 0; return sscanf(n, "WALLET%2d.TXT%n", &v, &end) == 1 && !n[end] ? v : 100; }
+static int by_number(const void *a, const void *b) { const char *const x = ((const card_copy *)a)->file, *const y = ((const card_copy *)b)->file; const int d = numbered(x) - numbered(y); return d ? d : strcmp(x, y); }
+int card_copies(card_copy *c, int most) {
+    int n = 0; if (!mounted) return 0; static const char *const old[] = { "/SEED.TXT", "/PUCK/SEED.TXT" }; struct stat st; char p[64];
+    for (int i = 0; i < 2 && n < most; i++) { path_of(p, old[i]); if (!stat(p, &st)) snprintf(c[n++].file, CARD_FILE, "%s", old[i]); }
+    const int first = n; DIR *const d = opendir(COPIES); if (d) { struct dirent *e; while (n < most && (e = readdir(d))) if (e->d_type != DT_DIR && ours(e->d_name)) snprintf(c[n++].file, CARD_FILE, "%s", e->d_name); closedir(d); }
+    qsort(c + first, (size_t)(n - first), sizeof *c, by_number); static EXT_RAM_BSS_ATTR char text[COPY_TEXT];
+    for (int i = 0; i < n; i++) { path_of(p, c[i].file); c[i].name[0] = c[i].day[0] = 0; c[i].lock = get(p, text, sizeof text) ? copy_about(text, c[i].name, c[i].day) : COPY_BROKEN; } memzero(text, sizeof text); return n;
+}
+bool card_copy_read(const card_copy *c, char *text, size_t cap) { char p[64]; path_of(p, c->file); return mounted && get(p, text, cap); }
+bool card_copy_add(const char *text) {
+    if (!mounted) return false; mkdir(DIR_, 0775); mkdir(COPIES, 0775); if (!wipe_one(NEW_)) return false; char to[64]; struct stat st; int k = 1; do snprintf(to, sizeof to, COPIES "/WALLET%02d.TXT", k); while (!stat(to, &st) && ++k < 100); if (k == 100) return false;
+    FILE *const f = fopen(NEW_, "w"); if (!f) return false; setvbuf(f, io, _IOFBF, sizeof io); bool ok = fputs(text, f) >= 0 && fflush(f) == 0 && fsync(fileno(f)) == 0; ok &= fclose(f) == 0; memzero(io, sizeof io);
+    static EXT_RAM_BSS_ATTR char back[COPY_TEXT]; ok = ok && get(NEW_, back, sizeof back) && !strcmp(back, text); memzero(back, sizeof back); ok = ok && !rename(NEW_, to); if (!ok) wipe_one(NEW_); return ok;
+}
+bool card_copy_wipe(const card_copy *c) { char p[64]; path_of(p, c->file); return mounted && wipe_one(p); }
+bool card_copies_any(void) { static EXT_RAM_BSS_ATTR card_copy one; return card_copies(&one, 1) > 0; }
 
-/* A fresh FAT file system on the whole card (after the seed file has been overwritten). */
+/* A fresh FAT file system on the whole card (after every copy has been overwritten). */
 bool sd_format(void) {
     TAKE(); if (!mounted || !card) { GIVE(); return false; }
-    seed_file_wipe(); crash_long(true);                    /* a big card takes a while */
+    static EXT_RAM_BSS_ATTR card_copy all[8]; for (int n; (n = card_copies(all, 8)) > 0;) { bool gone = true; for (int i = 0; i < n; i++) gone &= card_copy_wipe(&all[i]); if (!gone) break; } wipe_one(NEW_); crash_long(true);                    /* a big card takes a while */
     const bool ok = esp_vfs_fat_sdcard_format(MOUNT, card) == ESP_OK; crash_long(false); GIVE(); return ok;
 }

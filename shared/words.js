@@ -582,17 +582,8 @@ window.TEXT = {
     keys_are_locked: "The keys are locked."
   },
   card: {
-    exported: "Exported",
-    not_exported: "Not exported",
-    words_are_sd_card_jonemo_seed: "The words are on the SD card in JONEMO/SEED.TXT. Take the card out and keep it as safe as your paper.",
-    sd_card_could_not_written: "The SD card could not be written. Check it is in properly and try again.",
     no_seed: "No seed",
     bring_seed_puck_first: "Bring your seed to the puck first.",
-    export_sd_card: "Export to the SD card?",
-    writes_words_sd_card_as_plain: "This writes your words on the SD card as plain text, over the copy already there. Anyone with the card has your coins.",
-    writes_words_sd_card_as_plain_2: "This writes your words on the SD card as plain text. Anyone with the card has your coins, so keep it as safe as your paper.",
-    export: "Export",
-    there_no_seed_sd_card: "There is no seed on this SD card.",
     from_sd_card: "From the SD card"
   },
   recorder: {

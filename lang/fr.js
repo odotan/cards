@@ -1,4 +1,6 @@
 LANG.words({
+"On this card": "Sur cette carte",
+"Lock this copy?": "Verrouiller cette copie ?",
 "Tap a word to change it": "Touche un mot pour le changer",
 "Tap it again, or roll it up or down": "Touche-le encore, ou fais-le rouler vers le haut ou le bas",
 "Tap it again to type another": "Touche-le encore pour en taper un autre",

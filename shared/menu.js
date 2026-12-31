@@ -119,7 +119,7 @@ window.SHARED_MENU = {
  },
  "middle": {
   "about": "The screens in the middle of something with a next step: making or bringing a wallet, typing words, paying, signing. The screensaver never moves their circles about, on the puck and in the web app. The light goes down and off as elsewhere. By the ids of bottom_arc.pages",
-  "pages": ["create", "have", "on_puck", "on_phone", "any", "story", "type", "word", "count", "words", "mnem", "letters", "paper", "hidden", "hidorder", "hidstory", "hidkeep", "hidleave", "hidtype", "hidopen", "passphrase", "send", "sendcheck", "puckpay", "puckseed", "ready", "replace", "remove", "keyask", "pin_copy", "pin_new", "reset", "reset_ask"]
+  "pages": ["create", "have", "on_puck", "on_phone", "any", "story", "type", "word", "count", "words", "mnem", "letters", "paper", "hidden", "hidorder", "hidstory", "hidkeep", "hidleave", "hidtype", "hidopen", "passphrase", "send", "sendcheck", "puckpay", "puckseed", "ready", "replace", "remove", "keyask", "pin_copy", "card_lock", "pin_new", "reset", "reset_ask"]
  },
  "sheet": {
   "about": "The sheet with Settings comes down from the top edge over every page but these, by the web app's own ids: Settings itself, and where a finger types, turns or plays, the camera looks, something is heard or signed, or a code fills the glass. Jonemo marks its own in main/ui.c, sheet_none",
@@ -284,6 +284,9 @@ window.SHARED_MENU = {
    "pin": "PIN code",
    "pin_wait": "Require PIN",
    "pin_copy": "Your copy",
+   "card_wallets": "On this card",
+   "card_wallet": "Copy",
+   "card_lock": "Lock this copy?",
    "pin_new": "New PIN",
    "general": "General",
    "screen": "Screen",
@@ -830,8 +833,49 @@ window.SHARED_MENU = {
     "sub": "Ten wrong PINs erase the wallet. Where is your copy?", "sub_of": "Ten wrong PINs erase the wallets. Where is the copy of {name}?", "asks": "Word {n}?", "asks_text": "Word {n} of your text?", "with_pass": "Its passphrase has to be there too.",
     "wrong": "Not that word", "wrong_says": "Look at your paper once more, or select Show my words and write them down.", "right": "Your copy is good", "right_says": "It brings {name} back if anything happens to the puck.",
     "skip": "Go on without a copy?", "skip_says": "If the puck gets lost, breaks or is erased, the coins in {name} are gone for good.", "none": "{name} has no copy yet", "none_short": "No copy yet",
-    "card_none": "No SD card", "card_none_says": "Put one in, and it goes on by itself.", "card_wait_in": "Waiting for an SD card", "card_wait_other": "Waiting for another card", "card_wait_out": "Waiting for the card to come out", "card_other": "Not this card", "card_other_says": "It holds the copy of another wallet. Use another one.",
+    "card_none": "No SD card", "card_none_says": "Put one in, and it goes on by itself.", "card_wait_in": "Waiting for an SD card", "card_wait_other": "Waiting for another card", "card_wait_out": "Waiting for the card to come out", "card_other": "This card is full", "card_other_says": "It already holds {n} wallets. Use another one.",
     "card_failed": "Not written", "card_failed_says": "The copy on the SD card could not be read back. Try another card.", "card_out": "Now take the card out", "card_out_says": "The words on it can be read by anyone. Keep it as safe as paper."
+   }
+  },
+  "card_wallets": {
+   "title": "On this card",
+   "about": "Settings > Security > Backup, and I have a wallet > Load from SD: the copies on the SD card in the puck, each with its name and whether it is locked. Backup has a circle more, for the open wallet. A copy is never written over; each is a file of its own. most: so many are shown on one card",
+   "items": [
+    {"id": "card_add", "label": "Add this wallet", "look": ["Sage", false], "r": 58, "on": ["puck"]}
+   ],
+   "words": {
+    "one": "1 wallet", "many": "{n} wallets", "older": "Older copy", "is_open": "not locked", "is_pin": "locked", "is_password": "locked", "is_broken": "can't be read",
+    "sub_open": "not locked", "sub_pin": "locked with a PIN", "sub_password": "locked with a password", "sub_broken": "can't be read", "saved": "saved {day}"
+   }
+  },
+  "card_wallet": {
+   "title": "Copy",
+   "about": "One of the copies on the card. Its page has its name as the title",
+   "items": [
+    {"id": "card_open", "label": "Open it", "look": ["Burgundy", false], "r": 66, "on": ["puck"]},
+    {"id": "card_erase", "label": "Erase it", "look": ["Indigo", false], "r": 54, "on": ["puck"]}
+   ],
+   "words": {
+    "password": "Its password", "password_wrong": "Not that password", "pin": "Its PIN", "pin_wrong": "Not that PIN", "opening": "Opening the copy", "same": "This copy is good", "same_says": "It holds the wallet that is open now.",
+    "broken": "Can't open it", "broken_says": "This copy is damaged, or a newer Jonemo wrote it.", "erase_ask": "Erase {name}?", "erase_says": "Only this copy on the card goes. The puck and your paper stay as they are.", "erased_not": "Not erased", "erased_not_says": "The card may be locked. Look at the small switch on its side."
+   }
+  },
+  "card_lock": {
+   "title": "Lock this copy?",
+   "sub": "With a password it's safe even if someone finds the card",
+   "about": "Three ways to write a copy, each with a page that says what speaks for it and against it. The password is what is suggested, so it is the biggest and first. A PIN and Not locked have the better way beside them once more",
+   "items": [
+    {"id": "lock_password", "label": "Password", "look": ["Burgundy", false], "r": 74, "on": ["puck"]},
+    {"id": "lock_pin", "label": "PIN", "look": ["Lavender", false], "r": 50, "on": ["puck"]},
+    {"id": "lock_open", "label": "Not locked", "look": ["Citrus", false], "r": 50, "on": ["puck"]}
+   ],
+   "words": {
+    "password": "With a password", "password_says": "Safe if you lose the card. If you forget the password, only your paper helps.", "pin": "With a PIN", "pin_says": "A computer can guess it fast, so don't use your puck's own PIN. If you forget it, only your paper helps.",
+    "open": "Not locked", "open_says": "Whoever has this card has your coins. It works even if you forget your PIN.", "use_pin": "Use a PIN", "use_password": "Use a password", "dont": "Don't lock", "lock": "Lock it",
+    "type": "Password", "least": "At least {n} letters", "again": "The same once more", "differ": "Not the same. Again", "pin_new": "PIN for this card", "pin_again": "The same PIN again", "pin_differ": "Not the same.\nPIN for this card", "pin_easy": "Too easy to guess.\nAnother PIN",
+    "locking": "Locking the copy", "done": "It's on the card", "done_password": "Write its password on paper too. Without it, this copy can't be opened.", "done_pin": "Write its PIN on paper too. Without it, this copy can't be opened.", "done_open": "Take the card out and keep it as safe as your paper.",
+    "there": "It's there already", "there_says": "This card has a copy of this wallet that isn't locked.", "not_done": "Not written", "not_done_says": "The card could not be written. Check that it is in properly and try again.", "no_room": "Not enough memory", "no_room_says": "Turn the puck off and on, then try again.",
+    "is_locked": "This copy is locked", "is_locked_says": "If you forget its password, it can't bring your coins back.", "paper": "My paper", "add_open": "Add one not locked"
    }
   },
   "reset": {
@@ -839,7 +883,7 @@ window.SHARED_MENU = {
    "about": "Settings > General > Reset, on the web app and on Jonemo. Switches, all off whenever the page is opened from General, and one button, dim until one is on. Then a page that says what goes, by the switches that are on, with a button to hold: its ring fills, and let go before that nothing happens. Then a countdown with Press to cancel reset, the ring running back, and what is lost with it: lose, with more than one wallet lose_more, and lose_card where only a backup on the card goes; a page back cancels too, and nothing is erased before 0. How long, and where all of it stands: shared/styles.js erase. {rec}: what the voice recorder keeps, or nothing. A wallet's own Delete, with more than one, is the same page",
    "rows": [
     { "id": "memory", "label": "The puck's memory", "ask": "Erase the puck's memory", "says": "All your settings will reset, and the phrase will be erased from the puck's memory. The SD card isn't touched.", "more": "All your settings will reset, and every phrase will be erased from the puck's memory. The SD card isn't touched.", "bare": "All your settings will reset. There is no phrase in the puck's memory. The SD card isn't touched.", "on": ["puck"] },
-    { "id": "card", "label": "The SD card", "none": "No SD card in", "ask": "Erase the SD card", "says": "Everything on the SD card will be deleted: your recordings{rec}, and the backup with your seed, if there is one. The puck's memory isn't touched.", "on": ["puck"] },
+    { "id": "card", "label": "The SD card", "none": "No SD card in", "ask": "Erase the SD card", "says": "Everything on the SD card will be deleted: your recordings{rec}, and every copy of a wallet. The puck's memory isn't touched.", "on": ["puck"] },
     { "id": "app", "label": "The app's memory", "ask": "Erase the app's memory", "says": "Everything this page keeps on this phone will be deleted: settings, colors, balances and the watch key. Your paper is the way back to your wallet.", "on": ["web"] }
    ],
    "both": { "ask": "Erase the puck's memory and the SD card", "says": "Your seed, your settings, and everything on the SD card will be deleted. Without your phrase written down, your coins will be lost.", "more": "Every seed, your settings, and everything on the SD card will be deleted. Without your phrases written down, your coins will be lost.", "bare": "Your settings and everything on the SD card will be deleted. No seed is on the puck, but one may be on the card." },
@@ -927,7 +971,7 @@ window.SHARED_MENU = {
    "items": [
     {"id": "pin", "label": "PIN code", "look": ["Glacier", false], "r": 60, "on": ["puck"]},
     {"id": "pin_grid", "label": "Number grid", "look": ["Silver", true], "on": ["puck"], "toggle": {"key": "pin_grid", "names": ["Off", "On"]}, "about": "The numbers of the PIN stand still in rows, as on a phone, in place of falling"},
-    {"id": "backup", "label": "Backup", "look": ["Glacier", true], "r": 60, "on": ["puck"], "about": "An export of the seed to the SD card"},
+    {"id": "backup", "label": "Backup", "look": ["Glacier", true], "r": 60, "on": ["puck"], "about": "The copies of wallets on the SD card: screens.card_wallets"},
     {"id": "forget", "label": "Forget on restart", "look": ["Citrus", false], "on": ["puck"], "toggle": {"key": "forget", "names": ["Off", "On"], "asks": "Turning it on deletes the seed kept on the puck, so with one kept it asks first"}},
     {"id": "add_wallet", "label": "Add another wallet", "look": ["Lavender", false], "r": 60, "on": ["web", "puck"], "when": "open", "about": "One wallet is the usual way, and only here can there be more: with two or more this circle is Wallets. when: only with a wallet open"}
    ]
