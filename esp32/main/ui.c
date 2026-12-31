@@ -104,6 +104,7 @@
 #define PAL_MAX 10
 #include "slider.h"
 #include "keyboard.h"
+#include "scroll_text.h"
 #if CONFIG_PUCK_DEV_UPDATE && CONFIG_IDF_TARGET_ESP32S3
 #include "speech_get.h"
 #include "hear.h"
@@ -2407,9 +2408,24 @@ static void say_tap(void) {
 #endif
 /* What was typed, whole, to hold beside the paper: a tap on a word leads back to it. title over it, low under it; next is NULL where it can't go on like this */
 static void wipe_label(lv_event_t *e);
-static void typed_text(lv_obj_t *l, const char *is, lv_event_cb_t tap) {   /* a text of one's own in it, all of it */
-    lv_obj_t *const t = lv_label_create(l); lv_obj_set_width(t, 236); lv_label_set_long_mode(t, LV_LABEL_LONG_WRAP); lv_obj_set_style_text_align(t, LV_TEXT_ALIGN_CENTER, 0); lv_obj_set_style_text_font(t, &lv_font_montserrat_22, 0); lv_obj_set_style_text_line_space(t, 4, 0); lv_obj_set_style_text_color(t, LIGHT, 0);
-    char *const b = strdup(is); if (!b) return; if (!tap) for (char *q = b; (q = strstr(q, "  "));) *q++ = '\n'; (lv_label_set_text)(t, b); drop_text(&(char *){ b }); lv_obj_add_flag(t, EVEN_ROWS); if (tap) { lv_obj_add_flag(t, LV_OBJ_FLAG_CLICKABLE); lv_obj_add_event_cb(t, tap, LV_EVENT_CLICKED, NULL); } lv_obj_add_event_cb(t, wipe_label, LV_EVENT_DELETE, NULL); lv_obj_update_layout(l); const int free = lv_obj_get_height(l) - lv_obj_get_height(t); lv_obj_set_style_pad_top(l, free > 0 ? free / 2 : 4, 0); soft_edges(l);
+/* All of a typed text, to be read: main/scroll_text.c draws it, the list it is in moves it. A short one stands still in the middle; a longer one goes from its first row to its last, neither further from the middle than can be read well */
+#define READ_ROWS 240
+typedef struct { char *t; size_t size; uint16_t row[READ_ROWS + 1]; int rows; void (*tap)(int letter); } read_text;
+static scroll_text read_view(lv_obj_t *o) {
+    const read_text *const d = lv_obj_get_user_data(o); lv_obj_t *const l = lv_obj_get_parent(o); const float px = LCD_R / 180.0f; lv_area_t a; lv_obj_get_coords(l, &a);
+    scroll_text q = { .t = d->t, .row = d->row, .rows = d->rows, .f = STY_SCROLL_TEXT_READ_FONT, .w = STY_SCROLL_TEXT_READ_W, .step = STY_SCROLL_TEXT_READ_STEP, .mid = ((a.y1 + a.y2 + 1) / 2.0f - LCD_R) / px, .half = (a.y2 - a.y1 + 1) / 2.0f / px, .turns = true };
+    const float clear = scroll_text_clear(&q), last = d->rows - 1; q.roll = last <= 2 * clear ? last / 2 : clear + lv_obj_get_scroll_y(l) / px / q.step; return q;
+}
+static void read_ev(lv_event_t *e) {
+    lv_obj_t *const o = lv_event_get_target(e); read_text *const d = lv_obj_get_user_data(o); const lv_event_code_t c = lv_event_get_code(e); if (c == LV_EVENT_DELETE) { memzero(d->t, d->size); lv_free(d->t); lv_free(d); return; } const scroll_text q = read_view(o);
+    if (c == LV_EVENT_DRAW_MAIN) { for (int r = 0; r < q.rows; r++) scroll_text_draw(lv_event_get_layer(e), &q, r, q.row[r], q.row[r + 1], LIGHT, 1); return; }
+    lv_point_t p; lv_indev_get_point(lv_indev_active(), &p); const float px = LCD_R / 180.0f; const int r = scroll_text_row(&q, (p.y - LCD_R) / px); scroll_at a; if (scroll_text_at(&q, r, &a)) d->tap(scroll_text_letter(&q, r, (p.x - LCD_R) / px / a.s));
+}
+static void typed_text(lv_obj_t *l, const char *is, void (*tap)(int letter)) {   /* a text of one's own in it. tap: on a letter of it */
+    read_text *const d = lv_malloc_zeroed(sizeof *d); if (!d) return; d->size = strlen(is) + 1; d->t = lv_malloc(d->size); if (!d->t) { lv_free(d); return; } memcpy(d->t, is, d->size); d->tap = tap;
+    lv_obj_t *const o = lv_obj_create(l); lv_obj_remove_style_all(o); lv_obj_remove_flag(o, LV_OBJ_FLAG_SCROLLABLE); lv_obj_set_user_data(o, d); d->rows = 1; d->row[1] = (uint16_t)(d->size - 1); lv_obj_update_layout(l); scroll_text q = read_view(o); d->rows = scroll_text_break(&q, d->row, READ_ROWS, true);
+    const float more = d->rows - 1 - 2 * scroll_text_clear(&q); lv_obj_set_size(o, 2 * LCD_R, lv_obj_get_height(l) + (int)lrintf(LV_MAX(0.0f, more) * q.step * LCD_R / 180.0f)); lv_obj_add_event_cb(o, read_ev, LV_EVENT_DRAW_MAIN, NULL); lv_obj_add_event_cb(o, read_ev, LV_EVENT_DELETE, NULL); if (tap) lv_obj_add_event_cb(o, read_ev, LV_EVENT_CLICKED, NULL);
+    lv_obj_update_layout(l); if (more > 0) arc_turns(1, l, aw_list, aw_list_to);
 }
 static lv_obj_t *typed_page(const char *title, const char *low, lv_event_cb_t back, lv_event_cb_t next, lv_obj_t **in) {
     lv_obj_t *s = new_screen(); pad_room(); lv_obj_t *t = headline(s, title, &lv_font_montserrat_18, 220); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 55 + EYES_GAP);
@@ -4238,8 +4254,8 @@ static void ft_shown(lv_event_t *e) { ft_check(); }
 static void ft_go(lv_event_t *e) { if (ft_from == 1) ft_makes(); else quiz(story_text, false, ft_makes, ft_makes, ft_shown); }
 static lv_obj_t *ft_page(void);
 static void ft_again(lv_event_t *e) { show(lv_obj_get_screen(ft_page())); }
-static void ft_tap(lv_event_t *e) {                          /* a word on the page that shows all of it: back to the keyboard, where that word is picked, without the signs beside it */
-    lv_obj_t *l = lv_event_get_target(e); lv_point_t p; lv_indev_get_point(lv_indev_active(), &p); lv_area_t a; lv_obj_get_coords(l, &a); p.x -= a.x1; p.y -= a.y1; const char *const t = story_text; int from = LV_MIN((int)lv_label_get_letter_on(l, &p, false), (int)strlen(t)), to;
+static void ft_tap(int from) {                               /* a word on the page that shows all of it: back to the keyboard, where that word is picked, without the signs beside it */
+    const char *const t = story_text; int to; from = LV_MIN(from, (int)strlen(t));
     while (from && (!t[from] || isspace((unsigned char)t[from]))) from--; while (from && !isspace((unsigned char)t[from - 1])) from--; for (to = from; t[to] && !isspace((unsigned char)t[to]);) to++;
     int a1 = from, b1 = to; while (a1 < b1 && ispunct((unsigned char)t[a1])) a1++; while (b1 > a1 && ispunct((unsigned char)t[b1 - 1])) b1--; if (a1 < b1) { from = a1; to = b1; }
     lv_obj_t *o = ft_page(); keyboard_pick(o, from, to); show(lv_obj_get_screen(o));

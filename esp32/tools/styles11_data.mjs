@@ -228,4 +228,6 @@ o.push(`#define STY_STORY_GAP_EM ${num(Q.gap_puck, 'story.gap_puck').toFixed(3)}
   { const H = Y.hear; for (const k of ['title_y', 'y', 'step', 'w', 'unsure']) f('hear_' + k, H[k]); for (const k of ['w', 'y', 'h']) f('hear_wave_' + k, H.wave[k]); o.push(`#define STY_TYPING_HEAR_ROWS ${n('rows', H.rows)}`); font('HEAR_', H.px); }
   font('', Y.px); font('SPACE_', Y.space_px); font('MORE_', Y.more_px); font('MARK_', Y.mark_px); font('TITLE_', Y.title_px); font('TEXT_', Y.text_px); font('HINT_', Y.hint_px); font('ROWS_', Y.rows_px); font('CHIP_', Y.chip.px); font('LIT_', Y.lit_px); font('TIP_', Y.tip_px);
 }
+{ const T = S.scroll_text, f = (k, v) => o.push(`#define STY_SCROLL_TEXT_${k.toUpperCase()} ${num(v, 'scroll_text.' + k).toFixed(4)}f`); o.push('/* a long text as a scroll that turns, main/scroll_text.c */');
+  for (const k of ['round', 'shrink', 'fade', 'clear', 'most', 'space', 'glide']) f(k, T[k]); for (const g of ['rows', 'hear', 'pad']) for (const k of ['mid', 'half', ...(g === 'rows' ? ['step'] : [])]) f(g + '_' + k, T[g][k]); for (const k of ['w', 'step', 'air']) f('read_' + k, T.read[k]); o.push(`#define STY_SCROLL_TEXT_READ_FONT (&lv_font_montserrat_${T.read.px})`); }
 console.log(o.join('\n'));

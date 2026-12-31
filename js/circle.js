@@ -656,7 +656,7 @@
   function useTyped() { const v = ed.value.trim(); if (!v) { ed.focus(); return; } if (v !== txt()) setBox(v); into('wallet', TEXT.pages.use_these_words); }
 
   /* ---------- the stage ---------- */
-  let root, cv, x, pen, ed, hits, below, W = 0, H = 0, high = 0, DPR = 1, unit = 390;   // H: twice as far as the circle's middle is from the top of the window; high: how high the window is
+  let root, cv, x, pen, ed, ET, hits, below, W = 0, H = 0, high = 0, DPR = 1, unit = 390;   // H: twice as far as the circle's middle is from the top of the window; high: how high the window is
   let lastDt = 0, circGrad = null, eyeSleep = 0, verEl = null;
   /* A new version that would close what is open (js/update.js): the number in the corner says so, and a tap on it asks */
   let newer = null; const mine = () => (typeof PAGE_VERSION !== 'undefined' ? PAGE_VERSION : '').replace(/^v/, '');
@@ -676,7 +676,7 @@
     cv = document.createElement('canvas'); x = pen = cv.getContext('2d');
     hits = document.createElement('div'); hits.id = 'cz_hits';
     ed = document.createElement('textarea'); ed.id = 'cz_ed'; ed.hidden = true; ed.spellcheck = false; ed.autocapitalize = 'none';
-    ed.placeholder = LANG(TEXT.pages.type_phrase_story_or_bip39); ed.setAttribute('aria-label', LANG(TEXT.common.your_words)); ed.translate = false; root.dir = 'ltr'; if (LANG.rtl) ed.dir = 'auto';
+    ed.placeholder = LANG(TEXT.pages.type_phrase_story_or_bip39); ed.setAttribute('aria-label', LANG(TEXT.common.your_words)); ed.translate = false; ET = window.SCROLL_TEXT.field(ed, { dt: () => lastDt, calm: () => calm }); root.dir = 'ltr'; if (LANG.rtl) ed.dir = 'auto';
     below = document.createElement('div'); below.id = 'cz_below'; below.hidden = true;
     // v1.0.363: the version is a small label of its own in the screen's bottom right corner, inside the
     // phone's safe area and above everything, light with navy letters so it reads on any colour
@@ -873,12 +873,13 @@
     const z = Math.min(rest(), v.height / (low - top)), t = v.offsetTop, y = Math.min(t + v.height - H / 2 - (low - H / 2) * z, Math.max(t - H / 2 - (top - H / 2) * z, 0)), n = calm ? 1 : Math.min(1, raw * KB.speed);
     if (Math.abs(uz - z) < .002 && Math.abs(panX) < .3 && Math.abs(panY - y) < .3) return; uz += (z - uz) * n; panX -= panX * n; panY += (y - panY) * n; layoutEditor();
   }
+  const edPx = () => Math.max(16, Math.round(18 * k()));
   function layoutEditor() {
     if (fields.length) layFields();
     if (!ed || !cur || !cur.editor) return;
     const R = Dto / 2, cx = W / 2, cy = H / 2, w = Math.min(W - 32, R * 1.34);
     ed.style.left = (cx - w / 2) + 'px'; ed.style.width = w + 'px'; ed.style.top = editTop(R) + 'px'; ed.style.height = (R * .78) + 'px';
-    ed.style.fontSize = Math.max(16, Math.round(18 * k())) + 'px';
+    ed.style.fontSize = edPx() + 'px';
     ed.style.transformOrigin = (cx - parseFloat(ed.style.left)) + 'px ' + (cy - parseFloat(ed.style.top)) + 'px'; ed.style.transform = uz === 1 && !panX && !panY ? '' : 'translate(' + panX + 'px,' + panY + 'px) scale(' + uz + ')';
   }
   // Real buttons over the marbles, for keyboards and screen readers (the canvas takes the touches).
@@ -1577,6 +1578,7 @@
       L2.forEach((q, i) => { const xx = cx - w2 / 2 + d / 2 + i * (d + gap); x.beginPath(); x.arc(xx, yy, d / 2, 0, Math.PI * 2); x.fillStyle = q[0]; x.fill(); x.lineWidth = 3 * k(); x.strokeStyle = q[1]; x.stroke(); });
     }
     if (cur.lines) drawLines(cx, cy, R, top, INK, SOFT);
+    if (cur.editor) { const px = edPx(); ET.draw(x, { cx, y: editTop(R), w: Math.min(W - 32, R * 1.34), h: R * .78, px, font: '600 ' + px + 'px ' + getComputedStyle(ed).fontFamily, ink: INK, paper: th2 ? th2.paper : NAVY }); }
     if (cur.grid) { y = drawWords(cur.grid, cx, cy, R, top + ST.words.top[cur.grid.length > ST.words.many ? 1 : 0] * k(), INK) + 24 * k(); y += 10 * k(); }
     if (cur.foot && !cur.map && !cur.lines) { x.fillStyle = SOFT; x.font = font('500', ST.texts.say_px); y += 4 * k(); if (cur.footLow) y = cy + Math.min(R * 1.25, W - 24, H * .5) / 2 + 26 * k(); for (const l of rowsAt(cur.foot, y, sayRow(), ST.texts.say_px, Math.min(W - 48, R * 1.35))) { x.fillText(l, cx, y); y += sayRow(); } }
     if (cur.wheels) drawWheels(cx, top, INK, SOFT);

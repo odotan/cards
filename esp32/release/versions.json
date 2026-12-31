@@ -1,10 +1,27 @@
 [
  {
+   "version": "1.1.613",
+   "board": "big",
+   "file": "jonemo-big-v1.1.613.bin",
+   "sha256": "9c021273dff981a98f513745c5a9706cb08801cd9119ad75169389be30473dc7",
+   "date": "2026-12-31",
+   "what": "Jonemo 1.1.613: long texts turn like a scroll, every line the same width"
+ },
+ {
+   "version": "1.1.613",
+   "board": "big",
+   "file": "jonemo-big-v1.1.613.bin",
+   "sha256": "dedd0c300531461dd907f3796dead090f28c1379f5fb4d6fad6b899948c024c2",
+   "date": "2026-12-31",
+   "what": "Jonemo 1.1.613: long texts turn like a scroll, every line the same width"
+ },
+ {
    "version": "1.1.612",
    "board": "big",
    "file": "jonemo-big-v1.1.612.bin",
    "sha256": "ad611e7ced21bc93826f02a952edd60c970d970d5d7099756388e9513cd88c1d",
    "date": "2026-12-31",
+   "signed": "2026-12-31T20:01:55Z",
    "what": "Whole sentences on every page; the date can be set at the first setup; Use Wi-Fi? in new words"
  },
  {
@@ -13,6 +30,7 @@
    "file": "jonemo-big-v1.1.612.bin",
    "sha256": "d08355c7c601c04767ab44031792c8b972afffa9fb12da46a7439e70fc1d5742",
    "date": "2026-12-31",
+   "signed": "2026-12-31T20:01:55Z",
    "what": "Whole sentences on What's new; the date can be set at the first setup; AM and PM small"
  },
  {
@@ -21,6 +39,7 @@
    "file": "jonemo-big-v1.1.612.bin",
    "sha256": "958c05945a5d649930520920dc6be2de541027b95f0245b587d4277562997d79",
    "date": "2026-12-31",
+   "signed": "2026-12-31T20:01:55Z",
    "what": "What's new shows whole sentences; long lines go on in a second row"
  },
  {

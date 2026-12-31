@@ -20,8 +20,12 @@ html.cz_on, html.cz_on body { overflow: hidden; }
 .cz_field[hidden] { display: none; }
 .cz_field.cz_dots { -webkit-text-security: disc; }
 #cz_ed { position: absolute; z-index: 2; box-sizing: border-box; padding: 0; border: 0; border-radius: 0; background: transparent; text-align: center; color: #C8D3EA; font: 600 18px/1.45 Inter, -apple-system, system-ui, sans-serif; resize: none; outline: none; touch-action: auto; -webkit-user-select: text; user-select: text; }
+#cz_ed:focus { outline: none !important; border: 0 !important; box-shadow: none !important; }
 #cz_ed::placeholder { color: inherit; opacity: .55; }
 #cz_ed[hidden] { display: none; }
+#cz_ed.cz_turns { color: transparent !important; caret-color: transparent !important; -webkit-text-fill-color: transparent; scrollbar-width: none; }   /* js/scroll-text.js draws the writing */
+#cz_ed.cz_turns::selection { background: transparent; color: transparent; }
+#cz_ed.cz_turns::-webkit-scrollbar { display: none; }
 #cz_below { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 8px); display: flex; justify-content: center; }
 #cz_below[hidden] { display: none; }
 #cz_below button { min-height: 44px; padding: 0 14px; border: 0; background: transparent; color: var(--cz_ink, #1C2840); font: 500 13px Inter, -apple-system, system-ui, sans-serif; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }

@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 89e14921d0f19ad6cab004c7fb3ee4dbfbc066f27f1db3b5967e2b0110c3e29d */
+/* SHA-256 of shared/styles.js: 411a24e7c63994145155582e60bb608258fd7e2fed7295bf99fa9c58cb2afc2c */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -1292,7 +1292,7 @@
 #define STY_TYPING_ROLL_FROM 7.00f
 #define STY_TYPING_ROLL_SLOWS 3.20f
 #define STY_TYPING_ROLL_RESTS 60.00f
-#define STY_TYPING_ROLL_BAR { 3.00f, 0.40f, 4.00f }
+#define STY_TYPING_ROLL_BAR { 3.00f, 0.40f, 6.00f }
 #define STY_TYPING_PAD_Y -122.00f
 #define STY_TYPING_PAD_UP 86.00f
 #define STY_TYPING_PAD_R 232.00f
@@ -1330,3 +1330,22 @@
 #define STY_TYPING_CHIP_FONT (&lv_font_montserrat_16)
 #define STY_TYPING_LIT_FONT (&lv_font_montserrat_28)
 #define STY_TYPING_TIP_FONT (&lv_font_montserrat_14)
+/* a long text as a scroll that turns, main/scroll_text.c */
+#define STY_SCROLL_TEXT_ROUND 1.0000f
+#define STY_SCROLL_TEXT_SHRINK 0.6000f
+#define STY_SCROLL_TEXT_FADE 1.5000f
+#define STY_SCROLL_TEXT_CLEAR 0.7500f
+#define STY_SCROLL_TEXT_MOST 0.2000f
+#define STY_SCROLL_TEXT_SPACE 2.0000f
+#define STY_SCROLL_TEXT_GLIDE 14.0000f
+#define STY_SCROLL_TEXT_ROWS_MID -98.0000f
+#define STY_SCROLL_TEXT_ROWS_HALF 33.0000f
+#define STY_SCROLL_TEXT_ROWS_STEP 21.0000f
+#define STY_SCROLL_TEXT_HEAR_MID -32.0000f
+#define STY_SCROLL_TEXT_HEAR_HALF 62.0000f
+#define STY_SCROLL_TEXT_PAD_MID -70.0000f
+#define STY_SCROLL_TEXT_PAD_HALF 60.0000f
+#define STY_SCROLL_TEXT_READ_W 236.0000f
+#define STY_SCROLL_TEXT_READ_STEP 26.0000f
+#define STY_SCROLL_TEXT_READ_AIR 6.0000f
+#define STY_SCROLL_TEXT_READ_FONT (&lv_font_montserrat_22)

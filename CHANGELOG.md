@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.613 (2026-12-31)
+
+Long texts turn like a scroll, while typing and on the page to read them, on Jonemo and in the web app
+- The row in the middle faces the reader; the rows over and under it lean away, smaller and paler, clear of the eyes and the keys. The caret's row is always in the middle, and a finger or the wheel turns the text
+- Every row is as wide as the others: the room that is left is shared between its letters and words. The row being typed, the last row of a paragraph or poem line and a row that would need too much stay as they are. The text itself never changes
+- A tap, the caret and a picked word go by the letters where they stand. One piece draws it: main/scroll_text.c on Jonemo, js/scroll-text.js in the web app, with the same numbers from shared/styles.js scroll_text
+- In the web app a text in a script whose letters join, or that runs from right to left, looks as before
+
 ## v1.1.612 (2026-12-31)
 
 The page after an update shows whole sentences, and the date can be set at the first setup.
