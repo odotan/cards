@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: 1d0de7b975c0462e91137725a49653b0b61304bcc6d9232af8632428b8c25959 */
+/* SHA-256 of shared/words.js: 00c84cae45a9572b5b356e1f42ceb1ea69f42df54d45d5f9f735c955f260095e */
 #pragma once
 #define W_COMMON_BACK "Back"
 #define W_COMMON_NEXT "Next"
@@ -658,13 +658,10 @@
 #define W_UPDATE_WI_FI_DID_NOT_ANSWER "Your Wi-Fi did not answer."
 #define W_UPDATE_ALMOST_READY_TRY_AGAIN_MINUTE "It is almost ready. Try again in a minute."
 #define W_UPDATE_NEW_VERSION_NOT_SIGNED_BY_US "The new version is not signed by us, so Jonemo left it."
-#define W_SETUP_SCREEN_N_2 "Screen test, %d of 2"
+#define W_SETUP_SCREEN_TEST "Screen test"
 #define W_SETUP_IS_SHARP "Is this sharp?"
-#define W_SETUP_IT_IS_SHARP "It's sharp"
+#define W_SETUP_HOLD_IF_SHARP "Hold if\nsharp"
 #define W_SETUP_MAY_BLUR "It switches in %d s.\nIf it turns blurry, just wait."
-#define W_SETUP_KEEP_THIS "Keep this screen?"
-#define W_SETUP_KEEP "Keep it"
-#define W_SETUP_SWITCHES_AGAIN "Or just wait:\nit switches in %d s."
 #define W_SETUP_TALK_KEEP_ONE_SHOWS_VOICE "Talk, and keep the one that shows your voice"
 #define W_SETUP_ONE_HEARS_ME "This one hears me"
 #define W_ABOUT_MAIN_LOOP "main loop"

@@ -7165,20 +7165,11 @@ static void screen_mic_setup(void), screen_setup(void);
 static void setup_first(lv_event_t *e) { stop_setup_timer(); mic_monitor_close(); screen_setup(); }
 static void setup_before_clock(lv_event_t *e) { if (setup_mic) screen_mic_setup(); else setup_first(e); }
 
-#define TRY_MS 10000                                         /* a screen setting shows this long, then the other one */
-static lv_obj_t *try_title, *try_says, *try_word; static bool try_keeps;   /* try_keeps: it was tapped, and is asked once more: a tap out of fright on the blurred one must not settle it */
-static void try_words(int left) {
-    char b[160]; if (try_keeps) snprintf(b, sizeof b, W_SETUP_SWITCHES_AGAIN, left); else snprintf(b, sizeof b, W_SETUP_MAY_BLUR, left); lv_label_set_text(try_says, b);
-}
-static void try_page(bool keeps) {                           /* the page asks for a tap, or whether to keep this one */
-    try_keeps = keeps; count_t0 = lv_tick_get(); countdown = 0; lv_label_set_text(try_title, keeps ? W_SETUP_KEEP_THIS : W_SETUP_IS_SHARP); lv_label_set_text(try_word, keeps ? W_SETUP_KEEP : W_SETUP_IT_IS_SHARP);
-    if (keeps) lv_label_set_text(version_label, ""); else lv_label_set_text_fmt(version_label, W_SETUP_SCREEN_N_2, try_screen);
-}
-static void screen_tick(lv_timer_t *t) {
-    if (lv_tick_elaps(count_t0) >= TRY_MS) { try_screen = try_screen == 1 ? 2 : 1; display_panel_init(try_screen); try_page(false); }   /* the other start-up settings */
-    const uint32_t gone = LV_MIN(lv_tick_elaps(count_t0), TRY_MS); const int left = (int)(TRY_MS - gone + 999) / 1000;
-    lv_arc_set_value(count_ring, (int)(TRY_MS - gone)); if (left != countdown) try_words(countdown = left);
-}
+#define TRY_MS (STY_TRY_SHOW_S * 1000)                       /* a screen setting shows this long, then the other one */
+/* The first page of all. One of the two settings is sharp and the other may be blurred, and nobody knows which, so both show the same page: round the edge of the glass a ring as thick as can be seen on a blurred one
+   empties until the other setting comes. The one circle drifts, and only holding it keeps the setting that shows: a tap out of fright on the blurred one settles nothing. While it is held it stands still and the other
+   setting waits; what comes next starts when the finger has lifted, so that the lift presses nothing there. */
+static struct { lv_obj_t *says, *btn, *ring; float part, t; bool held, full; int shown; uint32_t last; } ty;
 static void screen_chosen(void) {
     stop_setup_timer();
     setting_save_screen(try_screen);
@@ -7186,22 +7177,39 @@ static void screen_chosen(void) {
     if (m) { setting_save_mic(m); clock_ask(net_offer); return; }  /* clear: no question. Then the time of day */
     screen_mic_setup();                                   /* not clear: you pick, by the waveform */
 }
-static void screen_tapped(lv_event_t *e) {                   /* a tap anywhere says that it is sharp; then only one on the circle keeps it, and not one that comes right after */
-    if (!try_keeps) { click_play(); try_page(true); screen_tick(NULL); return; } if (lv_event_get_current_target(e) == lv_event_get_user_data(e) && lv_tick_elaps(count_t0) > 500) screen_chosen();
+static void try_words(int left) {
+    const int n = ty.full ? -2 : ty.held ? -1 : left; if (n == ty.shown) return; ty.shown = n; if (n < 0) { lv_label_set_text(ty.says, n < -1 ? W_COMMON_LET_GO_NOW : W_COMMON_KEEP_HOLDING); return; }
+    char b[160]; snprintf(b, sizeof b, W_SETUP_MAY_BLUR, left); lv_label_set_text(ty.says, b);
 }
-/* The first screen of all. One of the two settings is sharp and the other may be blurred, and nobody knows which, so both show the same page: what comes next is said on it, and round the edge of the glass a ring as thick as can be seen on a blurred one empties
-   until the other setting comes. */
+static void try_at(void) {
+    const int x = LCD_R + STY_TRY_AT_X + (int)lrintf(STY_TRY_DRIFT_X * sinf(STY_TRY_PACE_X * ty.t)), y = LCD_R + STY_TRY_AT_Y + (int)lrintf(STY_TRY_DRIFT_Y * sinf(STY_TRY_PACE_Y * ty.t + 1)), out = STY_TRY_R + STY_TRY_RING_OUT + (STY_TRY_RING_W + 1) / 2;
+    lv_obj_set_pos(ty.btn, x - STY_TRY_R, y - STY_TRY_R); lv_obj_set_pos(ty.ring, x - out, y - out);
+}
+static void screen_tick(lv_timer_t *t) {
+    const uint32_t ms = LV_MIN(lv_tick_elaps(ty.last), 100u); ty.last = lv_tick_get(); const float dt = ms / 1000.0f;
+    if (ty.held) count_t0 += ms; else { ty.t += dt; try_at(); }   /* held: it stands still, and the setting that shows stays */
+    if (!ty.full) { ty.part = LV_CLAMP(0.0f, ty.part + (ty.held ? dt / STY_TRY_HOLD_S : -dt / STY_ERASE_EMPTY_S), 1.0f); lv_arc_set_value(ty.ring, (int)(1000 * ty.part)); if (ty.held && ty.part >= 1) { ty.full = true; click_play(); } }
+    if (lv_tick_elaps(count_t0) >= TRY_MS) { try_screen = try_screen == 1 ? 2 : 1; display_panel_init(try_screen); count_t0 = lv_tick_get(); }   /* the other start-up settings */
+    const uint32_t gone = LV_MIN(lv_tick_elaps(count_t0), TRY_MS); lv_arc_set_value(count_ring, (int)(TRY_MS - gone)); try_words((int)(TRY_MS - gone + 999) / 1000);
+}
+static void try_press(lv_event_t *e) {
+    const lv_event_code_t c = lv_event_get_code(e); if (c == LV_EVENT_PRESSED) { ty.held = true; return; } lv_point_t p; lv_indev_get_point(lv_indev_active(), &p); lv_area_t a; lv_obj_get_coords(ty.btn, &a);
+    const bool on = hypotf(p.x - (a.x1 + a.x2) / 2.0f, p.y - (a.y1 + a.y2) / 2.0f) < STY_TRY_R + STY_TRY_RING_OUT + STY_TRY_RING_W; if (c == LV_EVENT_PRESSING && (on || !ty.held)) return;
+    const bool let = ty.full && on && c == LV_EVENT_RELEASED; ty.held = ty.full = false; if (let) screen_chosen();   /* slid off it: called off */
+}
 static void screen_setup(void) {
-    lv_obj_t *s = new_screen(); no_back(s, "screen_setup"); lv_obj_add_flag(s, LV_OBJ_FLAG_CLICKABLE); lv_obj_add_event_cb(s, screen_tapped, LV_EVENT_CLICKED, NULL);
-    him_unclothe(); him_off(); face_mood = MOOD_REST; face_now = pose_of(MOOD_REST); him_x0 = LCD_R; him_y0 = 204; him_r0 = 15; him_make(s, him_x0, him_y0, him_r0);
+    lv_obj_t *s = new_screen(); no_back(s, "screen_setup"); memset(&ty, 0, sizeof ty); ty.shown = -9; ty.last = count_t0 = lv_tick_get();
+    him_unclothe(); him_off(); face_mood = MOOD_REST; face_now = pose_of(MOOD_REST); him_x0 = LCD_R; him_y0 = LCD_R + STY_TRY_EYES_Y; him_r0 = 15; him_make(s, him_x0, him_y0, him_r0);
     count_ring = lv_arc_create(s); lv_obj_set_size(count_ring, 2 * LCD_R - 8, 2 * LCD_R - 8); lv_obj_center(count_ring); lv_arc_set_rotation(count_ring, 270); lv_arc_set_bg_angles(count_ring, 0, 360); lv_arc_set_range(count_ring, 0, TRY_MS); lv_arc_set_value(count_ring, TRY_MS);
     lv_obj_remove_style(count_ring, NULL, LV_PART_KNOB); lv_obj_remove_flag(count_ring, LV_OBJ_FLAG_CLICKABLE);
     for (int k = 0; k < 2; k++) { const lv_part_t p = k ? LV_PART_INDICATOR : LV_PART_MAIN; lv_obj_set_style_arc_width(count_ring, 16, p); lv_obj_set_style_arc_color(count_ring, LIGHT, p); lv_obj_set_style_arc_opa(count_ring, k ? LV_OPA_COVER : (lv_opa_t)(255 * STY_METER_TRACK), p); }   /* the progress bar's look, bent round */
-    version_label = text(s, "", &lv_font_montserrat_18, 220); lv_obj_set_style_text_color(version_label, SOFT, 0); lv_obj_align(version_label, LV_ALIGN_TOP_MID, 0, 50);
-    try_title = headline(s, "", &lv_font_montserrat_28, 270); lv_obj_align(try_title, LV_ALIGN_TOP_MID, 0, 80); try_says = text(s, "", &lv_font_montserrat_20, 276); lv_obj_align(try_says, LV_ALIGN_TOP_MID, 0, 122);
-    lv_obj_t *b = act_base(s, 58, screen_tapped, LV_EVENT_CLICKED, false); lv_obj_remove_event_cb(b, screen_tapped); lv_obj_add_event_cb(b, screen_tapped, LV_EVENT_CLICKED, b); lv_obj_remove_flag(b, LV_OBJ_FLAG_EVENT_BUBBLE); round_falls(b, 0, 58);
-    try_word = lv_label_create(b); lv_obj_set_style_text_color(try_word, NAVY, 0); lv_obj_set_style_text_font(try_word, &lv_font_montserrat_20, 0); lv_obj_set_width(try_word, 104); lv_obj_set_style_text_align(try_word, LV_TEXT_ALIGN_CENTER, 0); lv_label_set_text(try_word, W_SETUP_IT_IS_SHARP); lv_obj_center(try_word);
-    show(s); try_page(false); screen_tick(NULL); setup_timer = lv_timer_create(screen_tick, 33, NULL);
+    version_label = text(s, W_SETUP_SCREEN_TEST, &lv_font_montserrat_18, 220); lv_obj_set_style_text_color(version_label, SOFT, 0); lv_obj_align(version_label, LV_ALIGN_TOP_MID, 0, LCD_R + STY_TRY_NAME_Y);
+    lv_obj_align(headline(s, W_SETUP_IS_SHARP, &lv_font_montserrat_28, 270), LV_ALIGN_TOP_MID, 0, LCD_R + STY_TRY_ASK_Y); ty.says = text(s, "", &lv_font_montserrat_20, 276); lv_obj_align(ty.says, LV_ALIGN_TOP_MID, 0, LCD_R + STY_TRY_SAYS_Y);
+    ty.ring = fill_ring(s, 0, 0, STY_TRY_R + STY_TRY_RING_OUT, STY_TRY_RING_W, 270, 360, lv_color_mix(LIGHT, NAVY, (uint8_t)(255 * STY_ERASE_RING_TRACK)));
+    ty.btn = act_base(s, STY_TRY_R, NULL, LV_EVENT_CLICKED, false); lv_obj_remove_flag(ty.btn, LV_OBJ_FLAG_EVENT_BUBBLE); lv_obj_add_event_cb(ty.btn, arc_shade, LV_EVENT_DRAW_MAIN, NULL);
+    static const lv_event_code_t on[] = { LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }; for (int i = 0; i < 4; i++) lv_obj_add_event_cb(ty.btn, try_press, on[i], NULL);
+    lv_obj_t *const w = lv_label_create(ty.btn); lv_obj_set_style_text_color(w, NAVY, 0); lv_obj_set_style_text_font(w, &lv_font_montserrat_16, 0); lv_obj_set_style_text_align(w, LV_TEXT_ALIGN_CENTER, 0); lv_label_set_text(w, W_SETUP_HOLD_IF_SHARP); lv_obj_center(w);
+    try_at(); show(s); screen_tick(NULL); setup_timer = lv_timer_create(screen_tick, 33, NULL);
 }
 
 static int mic_string(int16_t *o) { static int n; if (mic_monitor_read(o) >= 0) n++; return n; }

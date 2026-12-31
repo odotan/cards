@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.570",
+   "board": "big",
+   "file": "jonemo-big-v1.1.570.bin",
+   "sha256": "2da3a48d011624df20feac9d27cae315c855d8bafbb206c14411fb04f7ab54b2",
+   "date": "2026-12-31",
+   "what": "screen test: one page, hold the drifting circle"
+ },
+ {
    "version": "1.1.569",
    "board": "big",
    "file": "jonemo-big-v1.1.569.bin",
    "sha256": "927d40ed7b4b326c82d69d160621eb4e10b6c737fae9bc34b2c99569940d03be",
    "date": "2026-12-31",
+   "signed": "2026-12-31T09:28:14Z",
    "what": "updates in separate pieces, coin drawer, the way back always shows"
  },
  {

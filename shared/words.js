@@ -713,13 +713,10 @@ window.TEXT = {
     new_version_not_signed_by_us: "The new version is not signed by us, so Jonemo left it."
   },
   setup: {
-    screen_n_2: "Screen test, {n} of 2",
+    screen_test: "Screen test",
     is_sharp: "Is this sharp?",
-    it_is_sharp: "It’s sharp",
+    hold_if_sharp: "Hold if\nsharp",
     may_blur: "It switches in {n} s.\nIf it turns blurry, just wait.",
-    keep_this: "Keep this screen?",
-    keep: "Keep it",
-    switches_again: "Or just wait:\nit switches in {n} s.",
     talk_keep_one_shows_voice: "Talk, and keep the one that shows your voice",
     one_hears_me: "This one hears me"
   },

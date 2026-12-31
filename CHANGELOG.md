@@ -2,6 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.570 (2026-12-31)
+
+The screen test on the puck is one page with a circle to hold.
+
+- **One page, said once.** "Screen test", "Is this sharp?", and under it when the other setting comes and that a blurry one only has to be waited out. The second page that asked whether to keep the screen is gone, and so is "1 of 2".
+- **A circle that drifts, to hold for 3 seconds.** It moves slowly from side to side, so a tap out of fright on a blurred screen meets nothing and settles nothing. A finger on it stops it, its ring fills, the other setting waits, and the page says to keep holding and then to let go; let go before, and the ring empties. What comes next starts when the finger has lifted.
+- **Eyes at the top, the page's name under them**, as on the other pages.
+
+The values are in shared/styles.js (screen_test).
+
 ## v1.1.569 (2026-12-31)
 
 Updates over Wi-Fi come piece by piece on lines of their own, the coins page gets a drawer, and the way back always shows.

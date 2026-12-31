@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 644670658ae951adb5d233707d7cfed3507fab806e0d7db81efdc1e6ccd2974c */
+/* SHA-256 of shared/styles.js: 31667be7155c29f654f2ff1dd298d2436eeff5c3c4d25b665a10df0c149acb94 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -881,6 +881,22 @@
 #define STY_ABOUT_FACT_FONT (&lv_font_montserrat_18)
 #define STY_ABOUT_ROW_FONT (&lv_font_montserrat_20)
 #define STY_ABOUT_TEXT_FONT (&lv_font_montserrat_18)
+/* the screen test, main/ui.c screen_setup: seconds, and px of the 360 glass */
+#define STY_TRY_SHOW_S 10
+#define STY_TRY_HOLD_S 3
+#define STY_TRY_R 42
+#define STY_TRY_RING_OUT 5
+#define STY_TRY_RING_W 7
+#define STY_TRY_AT_X 0
+#define STY_TRY_AT_Y 86
+#define STY_TRY_DRIFT_X 50
+#define STY_TRY_DRIFT_Y 16
+#define STY_TRY_PACE_X 0.9000f
+#define STY_TRY_PACE_Y 1.3700f
+#define STY_TRY_EYES_Y -136
+#define STY_TRY_NAME_Y -116
+#define STY_TRY_ASK_Y -92
+#define STY_TRY_SAYS_Y -52
 /* Settings > General > Reset: seconds, and parts of the glass from its middle */
 #define STY_ERASE_HOLD_S 5.0000f
 #define STY_ERASE_COUNT_S 10.0000f
