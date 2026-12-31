@@ -65,6 +65,7 @@ int words_end(void *q, const word_list *l, char *text, size_t cap) {
 }
 void words_keep(void *q) { room *r = q; memcpy(r->held, r->now, sizeof r->held); r->held_nn = r->nn; r->held_n = r->n; }
 void words_back(void *q) { room *r = q; memcpy(r->now, r->held, sizeof r->held); r->nn = r->held_nn; r->n = r->held_n; }
+void words_over(void *q) { room *r = q; r->n = 1; r->now[0] = (beam){ 0, 0, 0, -1, 0, NO, NO, 0 }; }
 int words_done(void *q, const word_list *l, char *text, size_t cap) {   /* the best row's whole words but the one it is in. Every other row that began with the same words goes on beside it: which word it is in is only known later */
     room *r = q; words_back(r); const int32_t base = r->now[0].row; const beam first = r->now[0]; const int had = r->n; r->now[0].in = 0; r->n = 1; const int n = words_end(r, l, text, cap); r->now[0] = first;
     int kept = 0; static struct { int16_t word[BEAMS][3]; uint8_t k[BEAMS]; } far;

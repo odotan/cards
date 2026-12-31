@@ -30,7 +30,8 @@ FILES.md was written first, by itself. Whoever wrote the code had only that and 
 - **Two can share it.** Each block is done in steps, and in each step whoever is free takes the next few frames (ears_shared). hear.c has the first core help while the screen leaves it time.
 - **It asks for no memory**: 2.08 MB of ordinary and 11 KB of quick memory are handed to it, 11 KB more for a second one who helps, and 3.4 KB of stack are enough.
 - **Told that only the words of a list can have been said** (ears_words.c), it follows the likeliest rows of whole words from that list, without the language model. So a mnemonic is never anything but its own 2,048 words. That takes another 0.36 MB.
-- hear.c ends a piece at a pause of half a second.
+- **Words that sound alike** (ears_like.c): each frame keeps its fourteen likeliest pieces. Once a word is done with, its frames are gone through again, this time only along the words of an English list, and the three likeliest others go with it, for a tap on the word. What was heard as no word at all becomes the likeliest one of the list, if that is nearly as likely. The list is english.words, 50,791 words as a net of letters in 139 KB, made by tools/english_words.mjs; where it comes from and its terms: NOTICE.txt.
+- At a pause of half a second hear.c takes the words as they are, but the piece goes on for up to two seconds of quiet: the next words are heard better behind the voice and the words before. The language model goes on from the last words in any case (ears_over).
 
 Measured on the puck with 1.1.557: a look took 2.5 s, 4.6 at most, and the words came 5.9 s after they were said, 10.1 at most. The flash gave 10 MB a second, and 0.7 MB of the model lay in the outside memory. The model took 52 ms for 80 ms of sound, the preparing of the sound and the words another 30. So of each look about a second goes by however little is new, and that is what decides how late the words come: a look also has to cover what was said during the one before.
 
@@ -42,3 +43,5 @@ Twelve texts of 10 to 14 seconds, without pauses, three computer voices: 27 of 5
 
 - tests/host/hear: main/hear.c with recordings in place of the microphone, as they would come in.
 - tests/host/speech: the way of the two files onto the puck.
+
+The same texts with four pauses in each: 42 wrong, 45 before pieces went on and words were looked up. Of 41 words heard wrong, the right one was the first other word for 17, and among the first three for 19.

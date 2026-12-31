@@ -233,3 +233,12 @@ What the puck knows about how English sounds. The program that reads them is Jon
 - SHA-256: in parts, in esp32/main/speech_files.h; whole:
   - oido_v2a.tnm 401db1f5e7789cef76c2953c108778539eb668aef9524e82bff7ea3e265c07ef
   - oido_v2.tlm 8329a4c94992653f6d1592be1d7747f2d3009473767d0d25c81c17a72af91283
+
+## English Speller Database, formerly SCOWL (added in v1.1.621)
+
+- Files: esp32/components/ears/english.words, made from data/scowl-pre.txt by esp32/tools/english_words.mjs, with the notice in esp32/components/ears/NOTICE.txt
+- Original repository: https://github.com/en-wl/wordlist
+- Commit: 92f7c7b7943e0f51d29a267cb5f402d5ed78f28b
+- SHA-256: data/scowl-pre.txt a5fe3f11682a6ab9d31f2ea2a185833b1a01be7af83409c671bd0756a870f6c7; english.words e48085d741f830fada2b20d38aaf80946910ad5a9633e74fcb5c95ad34f7e740
+- License: Kevin Atkinson's, which allows use, copying, changing and selling as long as its notice stays
+

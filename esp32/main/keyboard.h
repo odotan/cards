@@ -24,6 +24,8 @@ typedef struct {
     const char *(*had)(int k);           /* with fits: the word that was taken for place k, from 0, or NULL behind the last. The rows over the keys then show the places beside the one that is typed, and turn under a finger. ready is asked after every change, and done is what the page's button does */
     bool (*stands)(void); const char *(*wrong)(void);        /* with had: the word that is typed whole stands in its place already, so it isn't offered; and what is said there, where nothing is to be offered, or NULL */
     int all, (*place)(void); void (*turn)(int k);            /* with had: how many places there are, the one that is typed now, and that it is to be k from here on, up to the first one without a word */
+    const char *(*alike)(const char *text, int from, int to, int k);   /* another word, the k-th of at most three, that sounds like the one from one letter to another, or NULL: there is none. A tap on such a word picks it and offers them. NULL: nobody asks */
+    void (*took)(const char *text, int from, int to, int k);   /* with alike: that one takes its place, right now */
     void (*speak)(void);                                     /* the microphone beside the text was tapped; NULL: there is none */
 } keyboard;
 lv_obj_t *keyboard_make(lv_obj_t *screen, const keyboard *k);
@@ -35,6 +37,7 @@ void keyboard_swipe_from(lv_obj_t *o); void keyboard_swipe(lv_obj_t *o, float x,
 /* Spoken in place of typed: the keys go away and what is heard stands there large, until it is turned off again. false: no memory for it */
 bool keyboard_hears(lv_obj_t *o, const char *title);          /* title: over it; another one while it goes on, or NULL: the keys come back. The words have to stay */
 #define KEYBOARD_TAIL 320
+#define KEYBOARD_WORD 24                                     /* no word that sounds like another is longer, with its end */
 /* What came since the last time: words that stay, which go into the text where its caret stood, and all of those that may still change, paler behind them. false: the text has no more room */
 bool keyboard_heard(lv_obj_t *o, const char *sure, const char *unsure);
 void keyboard_wrong(lv_obj_t *o, const char *what);          /* what was typed was not it: the text swings from side to side, and what says so stands in the title's place for a while */

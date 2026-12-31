@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: da6a761ed519ce37674738c966a1023827d5480c79a4b4f3971bb69ef35dd0ec */
+/* SHA-256 of shared/words.js: e2da8bf0fd27eefddebf4f2678821b6ee938dc30c8a1aa94c6b91325a28b8339 */
 #pragma once
 #define W_COMMON_BACK "Back"
 #define W_COMMON_NEXT "Next"
@@ -48,6 +48,7 @@
 #define W_SPEECH_DONE "Done"
 #define W_SPEECH_TYPE_OR_SPEAK "Type or speak"
 #define W_SPEECH_TAP_MIC "Tap the microphone"
+#define W_SPEECH_TAP_WORD "Tap a word to change it"
 #define W_SPEECH_NEEDS_WI_FI "Needs Wi-Fi first"
 #define W_SPEECH_NOTHING_HEARD "No words heard"
 #define W_SPEECH_IS_AWAY "You speak, Jonemo writes. It needs %d MB from your Wi-Fi, once."
@@ -640,6 +641,10 @@
 #define W_UPDATE_WHY_PUT_OFF "Put off until %s"
 #define W_UPDATE_WHY_NO_COPY "A wallet has no copy yet, so it asks first"
 #define W_UPDATE_WHY_ASKS "Auto update is off, so it asks first"
+#define W_UPDATE_STAY_OFFLINE "Staying offline?"
+#define W_UPDATE_STAY_OFFLINE_STEPS "Reset, go online, update, and reset again. Then enter your words from paper."
+#define W_UPDATE_STAY_OFFLINE_RESET "Reset"
+#define W_UPDATE_GO_ONLINE "Go online"
 #define W_UPDATE_JONEMO_COULD_NOT_CHANGE_OVER "Jonemo could not change over."
 #define W_UPDATE_ALL_UP_DATE "All up to date"
 #define W_UPDATE_NEW_VERSION_DID_NOT_COME "The new version did not come."

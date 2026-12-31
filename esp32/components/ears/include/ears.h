@@ -15,7 +15,13 @@ ears *ears_open(const uint8_t *model, size_t model_n, const uint8_t *lm, size_t 
 typedef struct { const char *const *word; int n; } word_list;   /* small letters, sorted as strcmp does */
 size_t words_room(void);
 void ears_only(ears *e, const word_list *l, void *room);
-/* A new piece of speech begins. Its numbers are taken times gain: the loudest of it should come to about 14,000 */
+/* A list of English words (english.words), and who hears of each word that is done with, by ears_settle or ears_slide, in their order: the word, the way it is most likely written if what was heard is no word at all, and up to EARS_LIKE others that sound most like it, the likeliest first.
+   Only without ears_only. room: ears_like_room() bytes, that stay. False: that is no such list */
+enum { EARS_WORD = 24, EARS_LIKE = 3 };
+typedef void (*ears_word)(void *arg, const char *word, char (*like)[EARS_WORD], int n);
+size_t ears_like_room(void);
+bool ears_alike(ears *e, const uint8_t *list, size_t n, void *room, ears_word f, void *arg);
+/* A new piece of speech begins. What the language model says goes on from the words of the one before. Its numbers are taken times gain: the loudest of it should come to about 14,000 */
 void ears_new(ears *e, float gain);
 void ears_gain(ears *e, float gain);                       /* from here on, in the same piece */
 /* What was said, from the beginning of this piece to n: asked again with more of the same sound, it works out only what is new and the second before it, which can still change.
@@ -23,6 +29,8 @@ void ears_gain(ears *e, float gain);                       /* from here on, in t
 int ears_hear(ears *e, const int16_t *pcm, int n, char *text, size_t cap, bool (*go)(float part, void *arg), void *arg);
 /* The last second of what ears_hear says is a quick guess, without the language model, since it is worked out again anyway. When nothing more comes: the same text with it, right after an ears_hear. -1: there is nothing to do, that text stays */
 int ears_settle(ears *e, char *text, size_t cap);
+/* A pause in the middle of a piece, after ears_hear and ears_settle said the words before it: they are done with. The piece goes on, and ears_hear says only what comes behind the number n, which it hears better for the voice and the words that went before */
+void ears_over(ears *e, int n);
 /* Makes room when a piece gets too long: answers how many numbers at its start are done with and have to go from pcm, 0 if there are too few yet. text: the words that were in them; from now on ears_hear says only those behind them */
 int ears_slide(ears *e, char *text, size_t cap);
 int ears_did(const ears *e);                                /* how many frames of 80 ms the last ears_hear worked out */

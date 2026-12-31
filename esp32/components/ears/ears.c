@@ -5,6 +5,7 @@
 #include <string.h>
 #include "ears_math.h"
 #include "ears_words.h"
+#include "ears_like.h"
 
 enum { D = 176, HEADS = 4, PART = D / HEADS, PART16 = 48, INNER = 704, TAPS = 31, BLOCKS = 16, C = 64, PIECES = 1024, BLANK = PIECES, BANDS = 80, HOP = 160, WIN = 400, FFT = 512,
     ROWS0 = EARS_MOST / HOP + 1, ROWS2 = (ROWS0 / 2 + 1) / 2 + 1, FRAMES = (ROWS2 + 1) / 2, FRAMES16 = (FRAMES + 15) & ~15,   /* the most of each: every 10, 40 and 80 ms */
@@ -36,8 +37,9 @@ struct ears {
     int8_t xq[FRAMES * INNER] __attribute__((aligned(16)));
     /* what each block keeps of the frames that stay: what the later ones look at, and those beside the first that is worked out anew. dist: how far apart two frames are, as each block sees it, the same for every speech */
     struct { int8_t keys[HEADS][FRAMES][PART16], dist[HEADS][2 * FRAMES][PART16], vals[HEADS][PART][FRAMES16] __attribute__((aligned(16))); float key_s[HEADS][FRAMES], val_s[HEADS][FRAMES], dist_s[HEADS][2 * FRAMES], side[SIDE][D]; } kept[BLOCKS] __attribute__((aligned(16)));
-    int held, did; bool far;                                 /* so many frames stay; so many were worked out the last time; dist is there */
-    node nodes[NODES]; int nodes_n; struct { uint64_t row; uint32_t used; float hidden[GRU], says[PIECES + 1]; } said[SAID]; uint32_t uses; search held_rows; int held_nodes, tail, tail_n;   /* said: what the language model said to the rows of pieces it was asked about last, so that nothing is asked twice; held: as the search stood behind the frames that stay; tail: which of the frames in big came behind them, for ears_settle */
+    int held, did, over; bool far;                                 /* so many frames stay; so many were worked out the last time; dist is there; over: from this frame on nothing is said yet of what went before, -1: there is none */
+    node nodes[NODES]; int nodes_n; struct { uint64_t row; uint32_t used; float hidden[GRU], says[PIECES + 1]; } said[SAID]; uint32_t uses; search held_rows; int held_nodes, tail, tail_n; struct { bool on, from; int last; uint64_t row; float hidden[GRU]; } past;   /* past: where the language model stood at the end of the piece before, so that the next one goes on from its words; said: what the language model said to the rows of pieces it was asked about last, so that nothing is asked twice; held: as the search stood behind the frames that stay; tail: which of the frames in big came behind them, for ears_settle */
+    like_frame heard[FRAMES]; int base; struct { const uint8_t *list; void *room; ears_word f; void *arg; } like;   /* heard: what stood in each frame, for the words that sound alike; base: the frame that the rows of pieces begin at */
     float high[INNER / 64][FRAMES];                          /* how high each part of what went through swish gets */
     float patch_row[BANDS / 4][C], line[C * BANDS / 4], gain; int8_t *quick; float *fft;                               /* both the same quick memory, never at once */
     const uint8_t *files[2][2]; int8_t *quick2; bool shared; int helped, parts;          /* the quick memory of somebody who helps; so many parts he did, of so many */
@@ -197,7 +199,7 @@ static int listen(ears *e, const int16_t *pcm, int n) {
     if (t2 & 1) memset(e->rows + t2 * D, 0, sizeof(float) * D); const int frames = (t2 + 1) / 2, from = e->held; step8(e->rows + 2 * from * D, frames - from, 2 * D, e->xq, e->step); times8(e, &e->pair, e->xq, frames - from, e->x, D); return frames;
 }
 void ears_gain(ears *e, float gain) { e->gain = gain / 32768; }
-void ears_new(ears *e, float gain) { memset(&e->so_far, 0, sizeof e->so_far); e->held = 0; ears_gain(e, gain); }
+void ears_new(ears *e, float gain) { memset(&e->so_far, 0, sizeof e->so_far); e->held = e->base = 0; e->over = -1; ears_gain(e, gain); }
 
 /* ---------- a Conformer block, in steps: a step needs all of the one before. A step is a few frames at a time, or a matrix for all of them ---------- */
 #define FEW 3
@@ -285,12 +287,22 @@ static void lm_steps(ears *e, search *s, const int *which, int n) {
 }
 static float worth(const ears *e, const row *r) { return both(r->blank, r->piece) + e->alpha * r->lm + e->beta * r->many; }
 static int node_of(ears *e, int before, int piece) { for (int i = 1; i < e->nodes_n; i++) if (e->nodes[i].before == before && e->nodes[i].piece == piece) return i; e->nodes[e->nodes_n] = (node){ (int16_t)piece, (int16_t)before }; return e->nodes_n++; }
-static void search_start(ears *e, search *s) { e->nodes[0] = (node){ -1, -1 }; e->nodes_n = 1; s->n = 1; s->live[0] = (row){ 0, 0, 0, -1e30f, 0, -1, -1, PIECES }; }
+static void search_start(ears *e, search *s) {
+    e->nodes[0] = (node){ -1, -1 }; e->nodes_n = 1; s->n = 1; s->live[0] = (row){ 0, 0, 0, -1e30f, 0, -1, -1, PIECES }; if (!e->past.on || !e->lm) return;
+    s->live[0].last = e->past.last; if (!e->past.from) return; int k = 0, old = 0; while (k < SAID && e->said[k].row != e->past.row) k++; if (k == SAID) { for (int q = 1; q < SAID; q++) if (e->said[q].used < e->said[old].used) old = q; k = old; e->said[k].row = e->past.row; memcpy(e->said[k].hidden, e->past.hidden, sizeof e->past.hidden); }
+    e->said[k].used = ++e->uses; s->live[0].from = k;
+}
+static int best_of(const ears *e, const search *s) { int best = 0; for (int i = 1; i < s->n; i++) if (worth(e, &s->live[i]) > worth(e, &s->live[best])) best = i; return best; }
+static void search_past(ears *e, const search *s) {         /* the piece is over: its best row is what the next one follows */
+    const row *const r = &s->live[best_of(e, s)]; if (r->last == PIECES) return; e->past.on = true; e->past.last = r->last; e->past.from = r->from >= 0; if (r->from >= 0) { e->past.row = e->said[r->from].row; memcpy(e->past.hidden, e->said[r->from].hidden, sizeof e->past.hidden); }
+}
 #define GUESS -4.0f                                          /* about what the language model says to a piece on average, where it isn't asked */
-static void search_frame(ears *e, search *s, const float *l, bool lm) {   /* l: how each piece stands, not yet a likelihood; lm: ask the language model */
-    int top[TOP], n = 0; for (int i = 0; i < PIECES; i++) { if (n == TOP && l[i] <= l[top[TOP - 1]]) continue; int k = n < TOP ? n++ : TOP - 1; while (k && l[top[k - 1]] < l[i]) { top[k] = top[k - 1]; k--; } top[k] = i; }
-    if (l[BLANK] > l[top[0]] + 14) { for (int i = 0; i < s->n; i++) { row *r = &s->live[i]; r->blank = both(r->blank, r->piece); r->piece = -1e30f; } return; }   /* surely nothing here */
+static uint8_t tenths(float p) { const float v = -10 * p + .5f; return v < 255 ? (uint8_t)v : 255; }
+static void search_frame(ears *e, search *s, const float *l, bool lm, int frame) {   /* l: how each piece stands in this frame, not yet a likelihood; lm: ask the language model */
+    int top[LIKE_TOP], n = 0; for (int i = 0; i < PIECES; i++) { if (n == LIKE_TOP && l[i] <= l[top[LIKE_TOP - 1]]) continue; int k = n < LIKE_TOP ? n++ : LIKE_TOP - 1; while (k && l[top[k - 1]] < l[i]) { top[k] = top[k - 1]; k--; } top[k] = i; }
+    like_frame *const h = &e->heard[frame]; if (l[BLANK] > l[top[0]] + 14) { h->n = h->blank = 0; for (int i = 0; i < s->n; i++) { row *r = &s->live[i]; r->blank = both(r->blank, r->piece); r->piece = -1e30f; } return; }   /* surely nothing here */
     const float most = l[BLANK] > l[top[0]] ? l[BLANK] : l[top[0]]; float all = 0; for (int i = 0; i <= PIECES; i++) all += expo(l[i] - most); all = logf(all) + most;
+    h->n = LIKE_TOP; h->blank = tenths(l[BLANK] - all); for (int i = 0; i < LIKE_TOP; i++) { h->piece[i] = (uint16_t)top[i]; h->p[i] = tenths(l[top[i]] - all); }
     typedef struct { row r; int from, piece; } next_row; next_row to[BEAM * (TOP + 1)]; int m = 0;   /* piece -1: a row that lives already */
     for (int i = 0; i < s->n; i++) { const row *r = &s->live[i]; to[m] = (next_row){ *r, i, -1 }; to[m].r.blank = both(r->blank, r->piece) + l[BLANK] - all; to[m++].r.piece = -1e30f; }
     for (int i = 0; i < s->n; i++) {
@@ -311,9 +323,28 @@ static void search_frame(ears *e, search *s, const float *l, bool lm) {   /* l: 
     row keep[BEAM]; for (int i = 0; i < kept; i++) { const next_row *t = &to[pick[i]]; keep[i] = t->r; if (t->piece >= 0) keep[i].node = node_of(e, t->r.node, t->piece); }
     memcpy(s->live, keep, sizeof keep); s->n = kept;
 }
+static void search_over(search *s, int best) { const row r = s->live[best]; s->n = 1; s->live[0] = (row){ 0, 0, 0, -1e30f, 0, r.state, r.from, r.last }; }   /* the words so far are done with, only the language model still knows them */
 static int search_text(const ears *e, const search *s, char *text, size_t cap) {
-    int best = 0; for (int i = 1; i < s->n; i++) if (worth(e, &s->live[i]) > worth(e, &s->live[best])) best = i; static int16_t all[FRAMES]; int n = 0; for (int k = s->live[best].node; k > 0 && n < FRAMES; k = e->nodes[k].before) all[n++] = e->nodes[k].piece;
+    const int best = best_of(e, s); static int16_t all[FRAMES]; int n = 0; for (int k = s->live[best].node; k > 0 && n < FRAMES; k = e->nodes[k].before) all[n++] = e->nodes[k].piece;
     size_t at = 0; while (n--) { const uint8_t *w = e->words[all[n]]; for (int i = 1; i <= w[0]; i++) if ((at || w[i] != ' ') && at + 1 < cap) text[at++] = (char)w[i]; } text[at] = 0; return (int)at;
+}
+
+/* ---------- words that sound alike ---------- */
+#define SURELY 3.0f                                          /* what was heard is no word: so much less likely the word may be that is taken for it */
+size_t ears_like_room(void) { return like_room(); }
+bool ears_alike(ears *e, const uint8_t *list, size_t n, void *room, ears_word f, void *arg) { const bool is = like_list(list, n); e->like.list = is ? list : NULL; e->like.room = room; e->like.f = f; e->like.arg = arg; return is; }
+/* The words of the best row are told, all of them or, with goes, all but the last one, which goes on. Answers the frame where the last one begins */
+static int alike(ears *e, const search *s, int frames, bool goes) {
+    if (!e->like.list) return 0; static int16_t all[FRAMES], at[FRAMES + 1]; int n = 0; for (int k = s->live[best_of(e, s)].node; k > 0 && n < FRAMES; k = e->nodes[k].before) all[n++] = e->nodes[k].piece; for (int i = 0; i < n / 2; i++) { const int16_t k = all[i]; all[i] = all[n - 1 - i]; all[n - 1 - i] = k; }
+    const like_frame *const h = e->heard + e->base; const int many = frames - e->base; like_places(h, many, all, n, at, e->like.room);
+    for (int i = 0, to; i < n; i = to) {
+        for (to = i + 1; to < n && !(e->words[all[to]][0] && e->words[all[to]][1] == ' '); to++) { } if (goes && to == n) return e->base + at[i];
+        char w[EARS_WORD], like[EARS_LIKE + 1][EARS_WORD]; float p[EARS_LIKE + 1]; int len = 0; for (int k = i; k < to; k++) { const uint8_t *q = e->words[all[k]]; for (int c = 1; c <= q[0]; c++) if (q[c] != ' ' && len + 1 < EARS_WORD) w[len++] = (char)q[c]; } w[len] = 0; if (!len) continue;
+        const int from = at[i] ? at[i] - 1 : 0, end = to < n ? at[to] : many; int found = like_find(e->like.list, h + from, end - from, e->words, w, like, p, EARS_LIKE + 1, e->like.room); const bool is = like_word(e->like.list, w) || !found || p[0] < like_row(h + from, end - from, all + i, to - i) - SURELY;
+        if (is) { e->like.f(e->like.arg, w, like, found < EARS_LIKE ? found : EARS_LIKE); continue; }
+        if (found > EARS_LIKE) found = EARS_LIKE; strcpy(like[found], w); e->like.f(e->like.arg, like[0], like + 1, found);   /* it stays among the others: it may be a name */
+    }
+    return 0;
 }
 
 void ears_only(ears *e, const word_list *l, void *room) { e->only = l; e->only_room = room; }
@@ -340,28 +371,32 @@ int ears_hear(ears *e, const int16_t *pcm, int n, char *text, size_t cap, bool (
         EARS_LOOK("head", e->big, now, PIECES + 1);
 #endif
         for (int j = 0; j < now; j++) {
-            const float *const x = e->big + j * (PIECES + 1); if (e->only) words_frame(e->only_room, e->only, x, PIECES, e->words); else search_frame(e, &s, x, i + j < stay);
+            const float *const x = e->big + j * (PIECES + 1); if (from + i + j == e->over) { if (e->only) words_over(e->only_room); else { search_over(&s, best_of(e, &s)); e->base = e->over; } }
+            if (e->only) words_frame(e->only_room, e->only, x, PIECES, e->words); else search_frame(e, &s, x, i + j < stay, from + i + j);
             if (i + j + 1 == stay) { if (e->only) words_keep(e->only_room); else { e->held_rows = s; e->held_nodes = e->nodes_n; } }
         }
     }
-    e->tail = stay; e->tail_n = !e->only && e->lm && t <= SOME ? t : 0; e->held = from + stay; return e->only ? words_end(e->only_room, e->only, text, cap) : search_text(e, &s, text, cap);
+    if (e->over < from + stay) e->over = -1; e->tail = stay; e->tail_n = !e->only && e->lm && t <= SOME ? t : 0; e->held = from + stay; return e->only ? words_end(e->only_room, e->only, text, cap) : search_text(e, &s, text, cap);
 }
 int ears_settle(ears *e, char *text, size_t cap) {
-    if (!e->tail_n || !cap) return -1; search s = e->held_rows; e->nodes_n = e->held_nodes; for (int i = e->tail; i < e->tail_n; i++) search_frame(e, &s, e->big + i * (PIECES + 1), true); e->tail_n = 0; return search_text(e, &s, text, cap);
+    if (!e->tail_n || !cap) return -1; search s = e->held_rows; e->nodes_n = e->held_nodes; for (int i = e->tail; i < e->tail_n; i++) { const int at = e->held - e->tail + i; if (at == e->over) search_over(&s, best_of(e, &s)); search_frame(e, &s, e->big + i * (PIECES + 1), true, at); } const int all = e->held - e->tail + e->tail_n; e->tail_n = 0; search_past(e, &s); alike(e, &s, all, false); return search_text(e, &s, text, cap);
+}
+void ears_over(ears *e, int n) {
+    e->over = n / (8 * HOP); if (e->over > e->held) return; e->over = -1; if (e->only) { words_back(e->only_room); words_over(e->only_room); words_keep(e->only_room); } else { search_over(&e->held_rows, best_of(e, &e->held_rows)); e->base = e->held; }
 }
 /* Of the rows as they stood behind the frames that stay, the best is taken as it is: its whole words are done with, the last one goes on */
 static int search_done(ears *e, char *text, size_t cap) {
-    search *const s = &e->held_rows; int best = 0; for (int i = 1; i < s->n; i++) if (worth(e, &s->live[i]) > worth(e, &s->live[best])) best = i;
+    search *const s = &e->held_rows; const int best = best_of(e, s);
     static int16_t all[NODES]; int n = 0; for (int k = s->live[best].node; k > 0 && n < NODES; k = e->nodes[k].before) all[n++] = e->nodes[k].piece; int last = n; for (int i = 0; i < n; i++) if (e->words[all[i]][0] && e->words[all[i]][1] == ' ') { last = i + 1; break; }
     size_t at = 0; for (int i = n - 1; i >= last; i--) { const uint8_t *w = e->words[all[i]]; for (int k = 1; k <= w[0]; k++) if ((at || w[k] != ' ') && at + 1 < cap) text[at++] = (char)w[k]; } text[at] = 0;
     e->nodes[0] = (node){ -1, -1 }; e->held_nodes = 1; int node_ = 0; for (int i = last - 1; i >= 0; i--) { e->nodes[e->held_nodes] = (node){ all[i], (int16_t)node_ }; node_ = e->held_nodes++; }
     row r = s->live[best]; r.node = node_; s->live[0] = r; s->n = 1; return (int)at;
 }
 int ears_slide(ears *e, char *text, size_t cap) {
-    if (cap) text[0] = 0; if (!cap || e->held < SLIDE || e->so_far.rows < 2 * SLIDE) return 0; const int left = e->held - SLIDE;
+    if (cap) text[0] = 0; if (!cap || e->over >= 0 || e->held < SLIDE || e->so_far.rows < 2 * SLIDE) return 0; const int left = e->held - SLIDE;
     for (int k = 0; k < BLOCKS; k++) for (int h = 0; h < HEADS; h++) {
         __typeof__(e->kept[0]) *const c = &e->kept[k]; memmove(c->keys[h][0], c->keys[h][SLIDE], left * PART16); memmove(c->key_s[h], c->key_s[h] + SLIDE, sizeof(float) * left); memmove(c->val_s[h], c->val_s[h] + SLIDE, sizeof(float) * left); for (int i = 0; i < PART; i++) memmove(c->vals[h][i], c->vals[h][i] + SLIDE, left);
     }
     memmove(e->rows, e->rows + 2 * SLIDE * D, sizeof(float) * D * (e->so_far.rows - 2 * SLIDE)); e->so_far.rows -= 2 * SLIDE; e->so_far.have1 -= 4 * SLIDE; e->so_far.have0 -= 8 * SLIDE; e->held = left;   /* in threes, so that the rows that are kept in turn stay in their places */
-    if (e->only) words_done(e->only_room, e->only, text, cap); else search_done(e, text, cap); return SLIDE * 8 * HOP;
+    if (e->only) words_done(e->only_room, e->only, text, cap); else { const int goes = alike(e, &e->held_rows, left + SLIDE, true); search_done(e, text, cap); e->base = goes > SLIDE ? goes - SLIDE : 0; memmove(e->heard, e->heard + SLIDE, sizeof *e->heard * left); } return SLIDE * 8 * HOP;
 }

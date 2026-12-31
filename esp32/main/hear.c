@@ -34,16 +34,17 @@
 #define STEPS (PIECE / STEP + 1)
 #define PAUSE 28                                            /* so many quiet ones end a piece */
 #define HEARD 12                                            /* with so many quiet ones behind it the last word was read as well as it can be */
+#define LINGERS 100                                         /* and after so many it isn't the same piece any more: what comes next is heard by itself */
 #define FULL (STEPS * 13 / 16)                              /* from here on it makes room */
 #define BEFORE 20                                           /* so many stay before the first word, and behind the last */
 #define AGAIN (RATE * 4 / 25)                                   /* so much more has to be there before it is read again */
 #define TEXT 1200
 #define TARGET 3000.0f                                      /* how loud the loudest 20 ms should be for the model */
 
-enum { NEARS = 10 };
+enum { NEARS = 10, WORDS = 48 };                             /* WORDS: so many wait for the page with those that sound like them */
 static struct {
     int16_t *ring, *pcm; char *sure, *unsure; ears *e; void *room, *fast, *fast2, *finds, *near[NEARS], *joiner, *big; word_list only; volatile uint32_t in, out; volatile hear_state now; volatile bool enough, drop, closed; volatile uint32_t news;   /* ring: one task writes in, one reads out */
-    char text[TEXT]; bool begun; int n, many, first, last, read; float loud[STEPS], floor, gain, top; uint32_t quiet; int16_t string[STRING_POINTS]; volatile uint32_t strings; sound_way way;   /* the piece: n numbers, many steps; first, last: the steps where somebody spoke, first -1: nobody yet; read: so many numbers were in it when it was last read, and text: what that was; begun: it was read at all */
+    char text[TEXT]; bool begun, goes; int n, many, first, last, read; float loud[STEPS], floor, gain, top; uint32_t quiet; int16_t string[STRING_POINTS]; volatile uint32_t strings; sound_way way; char *told; void *alike; hear_word *words; uint32_t word_in, word_out;   /* told: the words that are done with, as they are written; words: the same, with others that sound like them; the piece: n numbers, many steps; first, last: the steps where somebody spoke, first -1: nobody yet; read: so many numbers were in it when it was last read, and text: what that was; begun: it was read at all; goes: it goes on after a pause, with the words before it done */
 } H;
 /* How long it takes, for whoever wants to know (hear_measured): of the last time that somebody spoke */
 static struct { hear_times t; int64_t look, sound, model, all, helped, behind, frames; uint32_t mark; bool marked; } M;
@@ -89,6 +90,13 @@ bool hear_take(char *sure, size_t sure_n, char *unsure, size_t unsure_n) {
     static uint32_t seen; sure[0] = unsure[0] = 0; bool any = false; if (!H.sure) return false;
     LOCK(); if (H.news != seen) { seen = H.news; any = true; const size_t a = strlen(H.sure), b = strlen(H.unsure); const char *u = b < unsure_n ? H.unsure : H.unsure + b - unsure_n + 1; strcpy(unsure, u); if (a < sure_n) { strcpy(sure, H.sure); H.sure[0] = 0; } else { size_t k = sure_n - 1; while (k && H.sure[k] != ' ') k--; memcpy(sure, H.sure, k); sure[k] = 0; memmove(H.sure, H.sure + k + 1, a - k); H.news++; } } UNLOCK(); return any;
 }
+static void a_word(void *arg, const char *w, char (*like)[EARS_WORD], int n) {
+    const size_t had = strlen(H.told), len = strlen(w); if (had + len + 2 < TEXT) { if (had) H.told[had] = ' '; memcpy(H.told + had + (had > 0), w, len + 1); } if (!n) return;
+    LOCK(); if (H.word_in - H.word_out == WORDS) H.word_out++; hear_word *const o = &H.words[H.word_in % WORDS]; strcpy(o->word, w); memcpy(o->like, like, n * EARS_WORD); o->n = n; H.word_in++; UNLOCK();
+}
+bool hear_alike(hear_word *o) { bool any = false; if (!H.sure) return false; LOCK(); if (H.sure && H.word_out != H.word_in) { *o = H.words[H.word_out++ % WORDS]; any = true; } UNLOCK(); return any; }
+static const char *as_told(const char *t) { return H.told && H.told[0] ? H.told : t; }   /* t: what was heard, if nobody looked at its words */
+static void untold(void) { if (H.told) memset(H.told, 0, TEXT); }
 hear_state hear_now(void) { return H.now; }
 int hear_string(int16_t *o) { memcpy(o, H.string, sizeof H.string); return (int)H.strings; }
 void hear_enough(void) { H.enough = true; if (H.now == HEAR_LISTENS) H.now = HEAR_ENDS; }
@@ -108,7 +116,7 @@ static void more(void) {
     }
 }
 static void cut(int steps) {                                /* that much of the piece is done with */
-    M.marked = false; const int n = steps * STEP; memmove(H.pcm, H.pcm + n, sizeof *H.pcm * (H.n - n)); H.n -= n; H.many -= steps; memmove(H.loud, H.loud + steps, sizeof *H.loud * H.many); H.read = 0; H.begun = false; memset(H.text, 0, sizeof H.text); H.first = -1; H.top = 0;
+    M.marked = false; const int n = steps * STEP; memmove(H.pcm, H.pcm + n, sizeof *H.pcm * (H.n - n)); H.n -= n; H.many -= steps; memmove(H.loud, H.loud + steps, sizeof *H.loud * H.many); H.read = 0; H.begun = H.goes = false; memset(H.text, 0, sizeof H.text); H.first = -1; H.top = 0;
     for (int i = 0; i < H.many; i++) if (H.loud[i] > H.floor + 9 && H.loud[i] > 30) { if (H.first < 0) H.first = i; H.last = i; H.top = fmaxf(H.top, powf(10, H.loud[i] / 20)); }
 }
 static bool pause_now(void) { return H.first >= 0 && H.many - H.last > PAUSE; }
@@ -125,25 +133,26 @@ static void read_(void) {                                   /* all of the piece 
     const int ms = (int)((NOW_US() - from) / 1000), behind = (int)((GET(H.in) - (M.marked ? M.mark : mark)) * 1000 / RATE); M.all += NOW_US() - from; M.helped += (int)(100 * ears_helped(H.e)); M.behind += behind; M.frames += ears_did(H.e); M.t.looks++; if (ms > M.t.most_ms) M.t.most_ms = ms; if (behind > M.t.behind_most_ms) M.t.behind_most_ms = behind; M.mark = mark; M.marked = true; keep();
 }
 static void slide(void) {                                   /* the words at its start stay as they are, and their sound goes */
-    static char t[TEXT]; const int n = ears_slide(H.e, t, TEXT), steps = n / STEP; if (!n) return; const size_t k = strlen(t); const bool same = !strncmp(H.text, t, k); if (k) tell(t, true); memset(t, 0, sizeof t);
+    static char t[TEXT]; untold(); const int n = ears_slide(H.e, t, TEXT), steps = n / STEP; if (!n) return; const size_t k = strlen(t); const bool same = !strncmp(H.text, t, k); if (k) tell(as_told(t), true); memset(t, 0, sizeof t);
     memmove(H.pcm, H.pcm + n, sizeof *H.pcm * (H.n - n)); H.n -= n; H.read -= n; H.many -= steps; memmove(H.loud, H.loud + steps, sizeof *H.loud * H.many); H.first = H.first > steps ? H.first - steps : 0; H.last = H.last > steps ? H.last - steps : 0;
     if (same) { memmove(H.text, H.text + k + (H.text[k] == ' '), strlen(H.text + k) + (H.text[k] != ' ')); tell(H.text, false); } else H.read = 0;   /* what is left of the text is that of the sound that is left */
 }
 /* One round of the reading: false, there was nothing to do */
 static bool round_(void) {
     more(); const bool over = H.enough && H.closed && GET(H.in) - H.out < STEP; if (H.enough && !over && H.many < STEPS - 1) return false;
-    if (H.first < 0) { if (H.many > BEFORE) cut(H.many - BEFORE); return false; } if (H.first > BEFORE && !H.begun) { cut(H.first - BEFORE); return true; }
+    if (H.first < 0) { if (H.many > BEFORE && (!H.goes || H.quiet > LINGERS || H.many >= FULL)) cut(H.many - BEFORE); return false; } if (H.first > BEFORE && !H.begun) { cut(H.first - BEFORE); return true; }
     if (pause_now() || over) {
-        const int to = H.many < H.last + BEFORE ? H.many : H.last + BEFORE; if (H.last - H.first < 5 && !H.begun) { cut(to); return true; }
+        const int to = H.many < H.last + BEFORE ? H.many : H.last + BEFORE; if (H.last - H.first < 5 && (!H.begun || H.goes)) { if (H.goes && !over) H.first = -1; else cut(to); return true; }
         if (!H.begun || (H.read < (H.last + HEARD) * STEP && H.read < H.n)) read_(); if (H.last + BEFORE > to && !over) return true;   /* somebody went on speaking meanwhile */
-        if (H.text[0]) ears_settle(H.e, H.text, TEXT); tell(H.text, true); cut(to); return true;
+        untold(); if (H.text[0]) ears_settle(H.e, H.text, TEXT); tell(as_told(H.text), true); if (over) { cut(to); return true; }
+        ears_over(H.e, (H.last + PAUSE / 2) * STEP); memset(H.text, 0, sizeof H.text); H.first = -1; H.goes = true; return true;   /* the piece goes on: the next words are heard better behind these */
     }
     if (H.n - H.read < AGAIN && H.many < STEPS - 1) return false; read_(); tell(H.text, false); if (H.many >= FULL) slide(); return true;
 }
 
 /* ---------- its memory and its tasks ---------- */
 static void wipe(void *p, size_t n) { volatile uint8_t *q = p; while (n--) *q++ = 0; }
-static void begin_(void) { memset(&M, 0, sizeof M); H.begun = false; memset(H.text, 0, sizeof H.text); H.in = H.out = 0; H.n = H.many = H.read = 0; H.first = -1; H.floor = 45; H.top = H.gain = 0; H.quiet = 0; H.enough = H.drop = H.closed = false; memset(&H.way, 0, sizeof H.way); memset(H.string, 0, sizeof H.string); }
+static void begin_(void) { memset(&M, 0, sizeof M); H.begun = H.goes = false; memset(H.text, 0, sizeof H.text); H.in = H.out = 0; H.n = H.many = H.read = 0; H.first = -1; H.floor = 45; H.top = H.gain = 0; H.quiet = H.word_in = H.word_out = 0; H.enough = H.drop = H.closed = false; memset(&H.way, 0, sizeof H.way); memset(H.string, 0, sizeof H.string); }
 #ifdef ESP_PLATFORM
 static spi_flash_mmap_handle_t map; static bool mapped;
 /* The first core helps with the reading while the screen leaves it time: at the lowest priority, but above the screen for the millisecond that a part of the work takes, since the reading waits for that part */
@@ -155,15 +164,17 @@ static void two_looks(bool on) { if (!two.task) return; two.looks = on; if (on) 
 #define NEAR_LEFT (600 * 1024)                              /* the pages need so much of the outside memory; the rest of it is for the model, which is read several times as fast from there as from the flash */
 #define INSIDE_LEFT 32000                                   /* for the screen; the Wi-Fi is off while somebody speaks */
 static void *outside(size_t n) { return heap_caps_aligned_alloc(16, n, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT); }
+#define TOLD_ROOM (TEXT + WORDS * sizeof(hear_word) + ears_like_room())
+extern const uint8_t english[] asm("_binary_english_words_start"), english_end[] asm("_binary_english_words_end");
 static void give_back(void) {
-    wipe(H.text, sizeof H.text); if (H.ring) wipe(H.ring, 2 * RING); if (H.pcm) wipe(H.pcm, 2 * PIECE + 2 * STEP); if (H.room) wipe(H.room, ears_room()); if (H.sure) wipe(H.sure, 2 * TEXT); if (H.fast) wipe(H.fast, EARS_FAST); if (H.fast2) wipe(H.fast2, EARS_FAST); if (H.finds) wipe(H.finds, words_room());
-    LOCK(); char *const s = H.sure; H.sure = H.unsure = NULL; UNLOCK(); heap_caps_free(s); heap_caps_free(H.ring); heap_caps_free(H.pcm); if (!big_room_give(H.room)) heap_caps_free(H.room); H.big = NULL; heap_caps_free(H.fast); heap_caps_free(H.fast2); H.fast2 = NULL; heap_caps_free(H.finds); H.finds = NULL; for (int i = 0; i < NEARS; i++) { heap_caps_free(H.near[i]); H.near[i] = NULL; } if (H.joiner) sound_room_back(H.joiner); H.joiner = NULL; H.ring = H.pcm = NULL; H.room = H.fast = NULL; H.e = NULL; if (mapped) spi_flash_munmap(map); mapped = false;
+    wipe(H.text, sizeof H.text); if (H.ring) wipe(H.ring, 2 * RING); if (H.pcm) wipe(H.pcm, 2 * PIECE + 2 * STEP); if (H.room) wipe(H.room, ears_room()); if (H.sure) wipe(H.sure, 2 * TEXT); if (H.fast) wipe(H.fast, EARS_FAST); if (H.fast2) wipe(H.fast2, EARS_FAST); if (H.finds) wipe(H.finds, words_room()); if (H.told) wipe(H.told, TOLD_ROOM);
+    LOCK(); char *const s = H.sure; H.sure = H.unsure = NULL; UNLOCK(); heap_caps_free(s); heap_caps_free(H.told); H.told = NULL; H.words = NULL; H.alike = NULL; heap_caps_free(H.ring); heap_caps_free(H.pcm); if (!big_room_give(H.room)) heap_caps_free(H.room); H.big = NULL; heap_caps_free(H.fast); heap_caps_free(H.fast2); H.fast2 = NULL; heap_caps_free(H.finds); H.finds = NULL; for (int i = 0; i < NEARS; i++) { heap_caps_free(H.near[i]); H.near[i] = NULL; } if (H.joiner) sound_room_back(H.joiner); H.joiner = NULL; H.ring = H.pcm = NULL; H.room = H.fast = NULL; H.e = NULL; if (mapped) spi_flash_munmap(map); mapped = false;
 }
 static hear_state open_(void) {
     H.ring = outside(2 * RING); H.pcm = outside(2 * PIECE + 2 * STEP); H.sure = heap_caps_calloc(2, TEXT, MALLOC_CAP_SPIRAM); H.big = ears_room() <= BIG_ROOM ? big_room_take(0) : NULL; H.room = H.big ? H.big : outside(ears_room()); const size_t in = MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT;
     H.fast = heap_caps_get_free_size(in) > EARS_FAST + INSIDE_LEFT ? heap_caps_aligned_alloc(16, EARS_FAST, in) : NULL; if (!H.fast) H.fast = outside(EARS_FAST); if (portNUM_PROCESSORS > 1 && heap_caps_get_free_size(in) > EARS_FAST + INSIDE_LEFT) H.fast2 = heap_caps_aligned_alloc(16, EARS_FAST, in); if (!H.ring || !H.pcm || !H.sure || !H.room || !H.fast || (H.only.n && !(H.finds = outside(words_room())))) return HEAR_NO_MEMORY; H.unsure = H.sure + TEXT;
     enum { N = SPEECH_ALL / SPEECH_PAGE }; int *page = malloc(N * sizeof *page); const void *p = NULL; if (!page) return HEAR_NO_MEMORY; for (int i = 0; i < N; i++) page[i] = (int)(speech_at((uint32_t)i * SPEECH_PAGE) / SPEECH_PAGE); mapped = spi_flash_mmap_pages(page, N, SPI_FLASH_MMAP_DATA, &p, &map) == ESP_OK; free(page); if (!mapped) return HEAR_NO_MEMORY;
-    const uint8_t *m = p; H.e = ears_open(m + SPEECH_MODEL_AT, SPEECH_MODEL_SIZE, m + SPEECH_LM_AT, SPEECH_LM_SIZE, H.room, H.fast); if (H.e) ears_only(H.e, H.only.n ? &H.only : NULL, H.finds); return H.e ? HEAR_LISTENS : HEAR_NO_FILES;
+    const uint8_t *m = p; H.e = ears_open(m + SPEECH_MODEL_AT, SPEECH_MODEL_SIZE, m + SPEECH_LM_AT, SPEECH_LM_SIZE, H.room, H.fast); if (H.e) ears_only(H.e, H.only.n ? &H.only : NULL, H.finds); if (H.e && !H.only.n && (H.told = heap_caps_calloc(1, TOLD_ROOM, MALLOC_CAP_SPIRAM))) { H.words = (hear_word *)(H.told + TEXT); H.alike = H.words + WORDS; ears_alike(H.e, english, english_end - english, H.alike, a_word, NULL); } return H.e ? HEAR_LISTENS : HEAR_NO_FILES;
 }
 static void ear(void *x) {
     int32_t *raw = heap_caps_malloc(512 * 4, MALLOC_CAP_SPIRAM); int bad = 0, skip = 4; while (raw && !H.enough) { const int n = mic_rec_read(raw, 512); if (n > 0) { if (skip) skip--; else sound_in(raw, n); bad = 0; } else if (++bad > 20) { H.now = HEAR_NO_MIC; H.drop = H.enough = true; } }   /* skip: its first moment is a click */

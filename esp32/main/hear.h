@@ -8,6 +8,8 @@ typedef enum { HEAR_OFF, HEAR_LISTENS, HEAR_ENDS, HEAR_NO_MIC, HEAR_NO_MEMORY, H
 bool hear_start(int mic, const char *const *only, int only_n);   /* mic: 1 or 2, boardver.h. only: the words that can have been said, small letters in the order of strcmp; NULL: any. They have to stay. false: hear_now() says why */
 void hear_enough(void);                                     /* the speaking is over: what was said is read to its end, then it is OFF */
 void hear_drop(void);                                       /* over at once, and what isn't sure yet is lost */
+typedef struct { char word[24], like[3][24]; int n; } hear_word;   /* a word that is done with, and others that sound like it, the likeliest first */
+bool hear_alike(hear_word *o);                              /* the next of those words, after hear_take; false: there is none */
 hear_state hear_now(void);
 /* The words that came to stay since the last time, and all of those behind them that may still change. false: nothing new */
 bool hear_take(char *sure, size_t sure_n, char *unsure, size_t unsure_n);

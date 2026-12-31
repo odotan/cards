@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.621",
+   "board": "big",
+   "file": "jonemo-big-v1.1.621.bin",
+   "sha256": "452428fe45e6b7fd68e54f4b9afd16e016bd5214e57721e2c995280ea2051819",
+   "date": "2026-12-31",
+   "what": "A tap on a spoken word offers others that sound like it; words before a pause still count; how to update and stay offline"
+ },
+ {
    "version": "1.1.620",
    "board": "big",
    "file": "jonemo-big-v1.1.620.bin",
    "sha256": "5b8e840e059e7f3939aaee8d46bdbc286d253311f0fff142c7a68ccd4e115740",
    "date": "2026-12-31",
+   "signed": "2026-12-31T22:07:17Z",
    "what": "After three crashes in a row it goes back to the version before, or offers to reset the settings; the seed and the PIN stay"
  },
  {

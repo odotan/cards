@@ -2,6 +2,15 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.621 (2026-12-31)
+
+A spoken word can be tapped for others that sound like it, and an update can be had without staying online
+- A tap on a word you spoke picks it and offers up to three others that sound like it, in the place of the space bar. One more tap puts one there, a second tap on the word itself puts the caret in it.
+- What was heard as no word at all is written as the English word it was most likely meant to be. For that there is a list of about 50,000 words on the device; nothing is learned from your text.
+- After a pause the words before it still count, so the next ones are understood better.
+- Without Wi-Fi, and with a wallet on the device, "Check now" first says how to update and stay offline: reset, go online, update, and reset again, then enter your words from paper.
+- The versions stand in a grid again: version, signed and installed. The newest one shows, a tap opens the others.
+
 ## v1.1.620 (2026-12-31)
 
 When Jonemo keeps crashing it gets out of it by itself

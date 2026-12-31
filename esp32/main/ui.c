@@ -109,6 +109,7 @@
 #if CONFIG_PUCK_DEV_UPDATE && CONFIG_IDF_TARGET_ESP32S3
 #include "speech_get.h"
 #include "hear.h"
+#include "alike.h"
 #define SPEAKS (CONFIG_PUCK_DEV_UPDATE && CONFIG_IDF_TARGET_ESP32S3)   /* words can be spoken in place of typed */
 #endif
 #include "signs.h"
@@ -2286,7 +2287,13 @@ static void look_tick(lv_timer_t *t) {
     else if (n->state == NEWER_FOUND || n->state == NEWER_READY) upd_offer(screen_upd, upd_goes()); else if (n->state == NEWER_FAILED) screen_note(MOOD_CARE, W_UPDATE_NOT_THIS_TIME, n->msg, screen_upd);
 }
 static void look_stop(lv_event_t *e) { newer_stop(); if (look_first) { look_first = false; first_go(NULL); } else screen_upd(NULL); }
-static void screen_look(lv_event_t *e) { if (!net_known(NULL, 0)) { net_wants = WANTS_NONE; screen_net_new(NULL); return; } upd_page(W_UPDATE_LOOKING_NEW_VERSION, look_stop, false); upd_shown = -1; look_soons = 0; upd_timer = lv_timer_create(look_tick, 200, NULL); newer_start(NEWER_LOOK); }
+static void reset_open(lv_event_t *e); static bool kept_there(int k);
+static void look_joins(lv_event_t *e) { net_wants = WANTS_NONE; screen_net_new(NULL); }
+static void look_offline(void) {                            /* there are keys here that were never on a Wi-Fi: how a new version comes without that changing */
+    lv_obj_t *s = new_screen(), *c = body_with(s, STY_DOME_TOP - 6, MOOD_GOOD); headline(c, W_UPDATE_STAY_OFFLINE, &lv_font_montserrat_28, 240); text(c, W_UPDATE_STAY_OFFLINE_STEPS, &lv_font_montserrat_18, 270);
+    round_choice(button(s, W_UPDATE_GO_ONLINE, look_joins, LV_EVENT_CLICKED, true), false, true); round_choice(button(s, W_UPDATE_STAY_OFFLINE_RESET, reset_open, LV_EVENT_CLICKED, false), true, false); add_back(s, screen_upd); show(s);
+}
+static void screen_look(lv_event_t *e) { if (!net_known(NULL, 0)) { if (have_seed || kept_there(-1)) look_offline(); else look_joins(NULL); return; } upd_page(W_UPDATE_LOOKING_NEW_VERSION, look_stop, false); upd_shown = -1; look_soons = 0; upd_timer = lv_timer_create(look_tick, 200, NULL); newer_start(NEWER_LOOK); }
 #endif
 #if CONFIG_PUCK_AWAY
 /* On the small puck all of that is in the updater, so this one only goes there */
@@ -2386,9 +2393,10 @@ static void say_gone(lv_event_t *e) { if (lv_event_get_target(e) == sa.o) say_en
 static bool say_take(bool all) {                             /* all: what isn't sure counts too. false: no more room */
     static EXT_RAM_BSS_ATTR char sure[600], tail[KEYBOARD_TAIL], last[KEYBOARD_TAIL]; bool room = true;
     while (room && hear_take(sure, sizeof sure, tail, sizeof tail)) { room = keyboard_heard(sa.o, sure, tail); strcpy(last, tail); if (!sure[0]) break; }
+    for (hear_word w; hear_alike(&w);) { if (sa.k.alike) alike_add(&w); memzero(&w, sizeof w); }
     if (all) { if (room && last[0]) room = keyboard_heard(sa.o, last, ""); memzero(last, sizeof last); } memzero(sure, sizeof sure); memzero(tail, sizeof tail); return room;
 }
-static void say_over(const char *note) { say_take(true); sa.at = keyboard_where(sa.o); sa.from = keyboard_from(sa.o); sa.note = note; say_ends(); say_page(); }   /* back to the keys */
+static void say_over(const char *note) { say_take(true); if (!note && sa.k.alike && alike_any() && setting_int("alike_said", 0) < 2) { setting_save_int("alike_said", setting_int("alike_said", 0) + 1); note = W_SPEECH_TAP_WORD; } sa.at = keyboard_where(sa.o); sa.from = keyboard_from(sa.o); sa.note = note; say_ends(); say_page(); }   /* back to the keys */
 static void say_back(lv_event_t *e) { if (sa.o) say_over(NULL); }
 static void say_tick(lv_timer_t *t) {
     if (!sa.o || film_runs()) return; const bool room = say_take(false); const hear_state s = hear_now(); if (sa.words && say_count()) { say_over(NULL); return; } if (!room) { say_over(SAY_FULL); return; } if (s == HEAR_LISTENS) { lv_display_trigger_activity(NULL); return; }
@@ -3966,7 +3974,11 @@ static void screen_story(lv_event_t *e) { screen_any_text(e); }   /* No word cou
 static char story_text[2048];
 /* A poem or a story, one after the other; which one comes first is left to chance. What can be changed in a poem is kept beside its text (core/poem.c), in a story it is read out of the text itself (core/story.c) */
 static poem story_poem; static bool story_is_poem;
-static void story_wiped(void) { memzero(story_text, sizeof story_text); memzero(&story_poem, sizeof story_poem); }
+static void story_wiped(void) {
+#if SPEAKS
+    alike_wipe();
+#endif
+    memzero(story_text, sizeof story_text); memzero(&story_poem, sizeof story_poem); }
 static bool made_read(story *st) { if (!story_is_poem) return story_read(story_text, st); poem_places(&story_poem, st); return st->places > 0; }
 static int made_count(const story_place *p) { return story_is_poem ? poem_count(&story_poem, p) : story_count(p); }
 static bool made_word(const story *st, const story_place *p, int k, char *w, size_t n) { return story_is_poem ? poem_word(&story_poem, story_text, p, k, w, n) : story_word(st, p, k, w, n); }
@@ -4289,7 +4301,11 @@ static void ft_check(void) {                                 /* all of it at onc
     size_t n = strlen(story_text); while (n && story_text[n - 1] == ' ') story_text[--n] = 0; if (!n) return;
     lv_obj_t *l, *s = typed_page(ft_from ? W_TYPING_COMPARE : W_TYPING_WRITE_EXACTLY, NULL, ft_again, ft_go, &l); typed_text(l, story_text, ft_tap); show(s);
 }
-static lv_obj_t *ft_page(void) { return type_page((keyboard){ .title = W_TYPING_YOUR_TEXT, .hint = W_TYPING_TYPE_YOUR_TEXT, .text = story_text, .room = 1200, .least = 1, .plain = true, .done = ft_check }, ft_leave); }
+static lv_obj_t *ft_page(void) { return type_page((keyboard){ .title = W_TYPING_YOUR_TEXT, .hint = W_TYPING_TYPE_YOUR_TEXT, .text = story_text, .room = 1200, .least = 1, .plain = true, .done = ft_check,
+#if SPEAKS
+        .alike = alike_of, .took = alike_took,
+#endif
+    }, ft_leave); }
 static void ft_stay(lv_event_t *e) { lv_obj_t *o = ft_page(); keyboard_at(o, ft_at); show(lv_obj_get_screen(o)); }
 static void screen_free_text(lv_event_t *e) { ft_from = menu_arg; story_wiped(); lv_obj_t *o = ft_page(); guide_here(GD_S_SCREEN_FREE_TEXT); show(lv_obj_get_screen(o)); }
 static void any_story(lv_event_t *e) { ft_typed_have = false; story_start(12); }

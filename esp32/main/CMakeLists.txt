@@ -2,7 +2,7 @@ set(srcs main.c boards.c crash.c safe.c boardver.c light.c dome.c globe.c swap.c
 if(IDF_TARGET STREQUAL "esp32s3")         # what this family of boards draws, hears and reads with (boards.h)
     list(APPEND srcs display.c audio_rx.cpp click.c sdcard.c recorder.c recfile.c js/avatar_js.cpp js/jsrt.cpp js/jscanvas.cpp js/jspage.cpp)
     if(CONFIG_PUCK_DEV_UPDATE)
-        list(APPEND srcs speech_get.c hear.c sound_down.c)
+        list(APPEND srcs speech_get.c hear.c alike.c sound_down.c)
     endif()
     set(parts ggwave esp_driver_i2s esp_driver_sdmmc fatfs sdmmc esp_wifi esp_netif esp_event esp_http_server esp_http_client esp-tls mbedtls lwip ears)
 else()
