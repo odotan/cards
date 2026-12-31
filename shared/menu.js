@@ -880,7 +880,7 @@ window.SHARED_MENU = {
    ],
    "both": { "ask": "Erase the device's memory and the SD card?", "says": "Everything on both will be deleted, your seed too. Only your paper brings it back.", "more": "Everything on both will be deleted, every seed too. Only your paper brings them back.", "bare": "Everything on both will be deleted, even a seed on the card." },
    "seed": { "ask": "Delete {name}?", "says": "Its seed will be deleted from the device. Only your paper or a copy on a card brings it back." },
-   "words": { "button": "Reset", "hold": "Hold for {n} sec", "keep": "Hold", "both": "Hold each circle for {n} seconds.", "in": "Resetting in", "now": "Resetting", "cancel": "Press to cancel reset", "lose": "You will need your original words, or you will not be able to restore your coins.", "lose_more": "You will need the original words of every wallet, or you will not be able to restore your coins.", "lose_card": "The backup on the card will be deleted too. Without another copy of your words, you will not be able to restore your coins.", "done": "Erased", "restarts": "Restarting", "failed": "Not erased", "failed_card": "The SD card could not be erased. Check it is in properly and try again.", "failed_memory": "The device's memory could not be erased. Try again.", "card_done": "The SD card is empty now." }
+   "words": { "button": "Reset", "hold": "Hold for {n} sec", "keep": "Hold", "both": "Hold one circle for {n} seconds,\nthen the other.", "in": "Resetting in", "now": "Resetting", "cancel": "Press to cancel reset", "lose": "You will need your original words, or you will not be able to restore your coins.", "lose_more": "You will need the original words of every wallet, or you will not be able to restore your coins.", "lose_card": "The backup on the card will be deleted too. Without another copy of your words, you will not be able to restore your coins.", "done": "Erased", "restarts": "Restarting", "failed": "Not erased", "failed_card": "The SD card could not be erased. Check it is in properly and try again.", "failed_memory": "The device's memory could not be erased. Try again.", "card_done": "The SD card is empty now." }
   },
   "face": {
    "title": "Avatar",
@@ -988,7 +988,7 @@ window.SHARED_MENU = {
   "update": {
    "title": "Software update",
    "about": "Jonemo only (it joins Wi-Fi, loads a new version, installs it and restarts by itself, with as little to do as possible). One page does it all, whether somebody pressed Check now or he found it himself (main/ui.c nv); install, cancel: its two bars where it asks, closes: what is said there with a wallet open; words: wherever a new version is offered, on Jonemo, on jonemo.com/install and in the web app, it says both",
-   "words": { "have": "You have", "can_get": "You can get", "newest": "the latest", "checked": "Last checked", "offer": "New update", "version": "Version", "loading": "Downloading", "loaded": "Downloaded", "installs": "Updating in", "restarts": "Restarting", "of": "of", "mb": "MB", "speed_kb": "@ %d KB/s", "speed_b": "@ %d B/s", "time_left": "about %s remaining", "minute": "minute", "minutes": "minutes", "seconds": "seconds", "soon": "%s is almost ready", "again": "Jonemo looks again by himself in a minute", "swipe": "Swipe up to cancel", "plugged": "Keep it plugged in", "stop": "Cancel the update?", "stop_offer": "Update later?", "keep": "Keep updating", "now": "Update now", "cancel": "Cancel update", "later": "Later", "skip": "Skip this version", "install": "Update", "closes": "It closes your open wallet" },
+   "words": { "have": "You have", "can_get": "You can get", "newest": "the latest", "checked": "Last checked", "offer": "New update", "version": "Version", "loading": "Downloading", "writes": "Writing", "loaded": "Downloaded", "installs": "Updating in", "restarts": "Restarting", "of": "of", "mb": "MB", "speed_kb": "@ %d KB/s", "speed_b": "@ %d B/s", "time_left": "about %s remaining", "minute": "minute", "minutes": "minutes", "seconds": "seconds", "soon": "%s is almost ready", "again": "Jonemo looks again by himself in a minute", "swipe": "Swipe up to cancel", "plugged": "Keep it plugged in", "stop": "Cancel the update?", "stop_offer": "Update later?", "keep": "Keep updating", "now": "Update now", "cancel": "Cancel update", "later": "Later", "skip": "Skip this version", "install": "Update", "closes": "It closes your open wallet" },
    "items": [
     {
      "id": "upd_look",
@@ -1093,18 +1093,18 @@ window.SHARED_MENU = {
   },
   "advanced": {
    "title": "Advanced",
-   "about": "Settings that nobody needs, for trying things out: Settings > General > Advanced",
+   "about": "Settings that nobody needs, for trying things out: Settings > General > Advanced. row: the switch stands in a list, one over the other, with its name at the left. under: it is about that switch, stands a little further in, and is pale while that one is off",
    "items": [
-    {"id": "letters", "label": "Capitals", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "caps", "names": ["Off", "On"]}},
-    {"id": "tapzoom", "kind": "step", "label": "Double-tap zoom", "look": ["Citrus", true], "on": ["web"]},
-    {"id": "keys_move", "label": "Growing keys", "look": ["Silver", true], "on": ["puck"], "toggle": {"key": "keys_move", "names": ["Off", "On"]}, "about": "On the keyboard the letters that are likelier next get larger, and none of them moves. Off: only the places where they can be pressed grow"},
-    {"id": "fps", "label": "Frame rate", "look": ["Silver", false], "on": ["puck"], "toggle": {"names": ["Off", "On"]}},
-    {"id": "bar_on", "label": "Bottom bar", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "bar_on", "names": ["Off", "On"]}, "about": "The home bar at the foot of a page. Off: nothing is drawn there, and a swipe up goes back all the same"},
-    {"id": "bar_look", "label": "Solid", "look": ["Silver", true], "on": ["web", "puck"], "when": "bar_on", "toggle": {"key": "bar_look", "names": ["On", "Off"], "turned": true}, "about": "On: the circles rest on the home bar. Off: it is a light, and they lie behind it. Only while there is one. turned: its setting is 0 where this is on"},
-    {"id": "bar_fades", "label": "Fades", "look": ["Silver", true], "on": ["web", "puck"], "when": "bar_on", "toggle": {"key": "bar_fades", "names": ["Off", "On"], "box": true}, "about": "The home bar goes a while after a page came up. box: a check box, since it is only about the switch beside it"},
+    {"id": "letters", "label": "Capitals", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "caps", "names": ["Off", "On"]}, "row": true},
+    {"id": "tapzoom", "kind": "step", "label": "Double-tap zoom", "look": ["Citrus", true], "on": ["web"], "row": true},
+    {"id": "keys_move", "label": "Growing keys", "look": ["Silver", true], "on": ["puck"], "toggle": {"key": "keys_move", "names": ["Off", "On"]}, "row": true, "about": "On the keyboard the letters that are likelier next get larger, and none of them moves. Off: only the places where they can be pressed grow"},
+    {"id": "fps", "label": "Frame rate", "look": ["Silver", false], "on": ["puck"], "toggle": {"names": ["Off", "On"]}, "row": true},
+    {"id": "bar_on", "label": "Bottom bar", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "bar_on", "names": ["Off", "On"]}, "row": true, "about": "The home bar at the foot of a page. Off: nothing is drawn there, and a swipe up goes back all the same"},
+    {"id": "bar_look", "label": "Solid", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "bar_look", "names": ["On", "Off"], "turned": true}, "row": true, "under": "bar_on", "about": "On: the circles rest on the home bar. Off: it is a light, and they lie behind it. turned: its setting is 0 where this is on"},
+    {"id": "bar_fades", "label": "Fades", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "bar_fades", "names": ["Off", "On"], "box": true}, "row": true, "under": "bar_on", "about": "The home bar goes a while after a page came up. box: a check box, since it is only about the switch over it"},
     {"id": "view_size", "label": "Size on screen", "look": ["Glacier", true], "r": 54, "on": ["web"]},
     {"id": "simulator", "label": "Simulator", "look": ["Lavender", false], "r": 58, "on": ["web", "puck"], "about": "Every setting of how the circles move and lie, on one screen"},
-    {"id": "load_times", "label": "Last download", "look": ["Citrus", false], "r": 58, "on": ["puck"], "about": "How long the last download, a new version or the speech files, took to fetch, to make room for and to write"},
+    {"id": "load_times", "label": "Update times", "look": ["Citrus", false], "r": 58, "on": ["puck"], "about": "How long the last download, a new version or the speech files, took to fetch, to make room for and to write"},
     {"id": "extras", "label": "Extras", "look": ["Sage", true], "r": 66, "on": ["web", "puck"], "about": "What is there to play with"}
    ]
   },

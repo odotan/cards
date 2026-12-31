@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 6fc601a96220a92f09982f200dc8e6b9f54aad092739fcb48e8141c524d44b87 */
+/* SHA-256 of shared/styles.js: ab8e92aae03c080b8982d318e112b4c9a3dde0d2a30f9e991dcbef2af189ab54 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -1185,6 +1185,12 @@
 #define STY_SIGNS_GIVES 0.2800f
 #define STY_SIGNS_OFF 0.3000f
 #define STY_SIGNS_SPRING_MS 420.0000f
+#define STY_SIGNS_LIST_TOP -0.4700f
+#define STY_SIGNS_LIST_ROW 0.1420f
+#define STY_SIGNS_LIST_WIDE 0.5300f
+#define STY_SIGNS_LIST_IN 0.1000f
+#define STY_SIGNS_LIST_UNDER 0.0800f
+#define STY_SIGNS_LIST_SIZE 0.8600f
 #define STY_SIGNS_TAP { 0.2800f, 0.1700f, 0.0500f }
 #define STY_SIGNS_ACROSS_N 3
 #define STY_SIGNS_SWITCH_W 44

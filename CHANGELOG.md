@@ -2,6 +2,17 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.622 (2026-12-31)
+
+An update comes down whole before anything is written, and the switches under Advanced stand in a list
+- Software update over Wi-Fi: all of the new version comes into the memory first, on one line, and is checked there against its signature. Only then is it written, with the Wi-Fi's line closed. The page says Downloading, then Writing, then Restarting, and each of the first two goes from 0 to 100%. Until the writing begins, the version in the other half of the memory stays whole
+- For that it borrows the memory that looking at a PIN needs, and gives it back at once when somebody types one. Where there is too little free, the download and the writing take turns as before
+- General > Advanced: the switches stand one over the other. Solid and Fades stay there while the bottom bar is off, pale, and light up when it is turned on. Last download is named Update times
+- Reset and the other two circles to hold: "Hold one circle for 5 seconds, then the other"
+- The first page of the setup asks "Can you see this?"
+- The install page: one line for each version, the date beside the time, in a wider table
+- tests/host/newer: the memory that is borrowed, asked for and too small
+
 ## v1.1.621 (2026-12-31)
 
 A spoken word can be tapped for others that sound like it, and an update can be had without staying online

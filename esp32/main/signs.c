@@ -6,7 +6,7 @@
 #include <stdio.h>
 #include <string.h>
 #define K(v) ((v) * STY_GLASS)                              /* a length of the web app's circle on this glass */
-typedef struct { sign_what w; char name[40]; float x, y, seen, give, v; lv_color_t ink, paper; bool down; lv_timer_t *t; uint32_t last; } sign_t;
+typedef struct { sign_what w; char name[40]; float x, y, seen, give, v, lit; lv_color_t ink, paper; bool down; lv_timer_t *t; uint32_t last; } sign_t;
 #define SIZE(s) ((s)->w.size > 0 ? (s)->w.size : 1)
 static float lit(lv_color_t c) { const float v[3] = { c.red / 255.0f, c.green / 255.0f, c.blue / 255.0f }, w[3] = { .2126f, .7152f, .0722f }; float l = 0; for (int i = 0; i < 3; i++) l += w[i] * (v[i] <= .04045f ? v[i] / 12.92f : powf((v[i] + .055f) / 1.055f, 2.4f)); return l; }
 static bool faint(lv_color_t ink, lv_color_t paper, int share) { const float a = lit(lv_color_mix(ink, paper, (uint8_t)share)), b = lit(paper); return (LV_MAX(a, b) + .05f) / (LV_MIN(a, b) + .05f) < STY_FINE_LEAST; }
@@ -15,12 +15,13 @@ lv_color_t fine_ink(lv_color_t ink, lv_color_t paper, int share) {   /* fine() i
     while (share < 255 && faint(ink, paper, share)) share = LV_MIN(255, share + 13); const lv_color_t end = lit(ink) < lit(paper) ? lv_color_black() : lv_color_white(), own = ink;
     for (int t = 10; t <= 153 && faint(ink, paper, share); t += 10) ink = lv_color_mix(end, own, (uint8_t)t); return was[2] = lv_color_mix(ink, paper, (uint8_t)share);
 }
+static float lit_to(const sign_t *s) { return !s->w.over || s->w.over(); }
 static int now_at(const sign_t *s) { return s->w.at ? s->w.at() : s->w.on ? s->w.on() : 0; }
 static void step(lv_timer_t *t) {                           /* the knob goes over, and the sign springs back */
     lv_obj_t *o = lv_timer_get_user_data(t); sign_t *s = lv_obj_get_user_data(o); const float dt = LV_MIN(.05f, lv_tick_elaps(s->last) / 1000.0f); s->last = lv_tick_get(); const int at = now_at(s);
-    if (at >= 0) { s->seen += (at - s->seen) * LV_MIN(1.0f, dt * 14); if (fabsf(at - s->seen) < .01f) s->seen = at; }
+    if (at >= 0) { s->seen += (at - s->seen) * LV_MIN(1.0f, dt * 14); if (fabsf(at - s->seen) < .01f) s->seen = at; } const float lit = lit_to(s); s->lit += (lit - s->lit) * LV_MIN(1.0f, dt * 10); if (fabsf(lit - s->lit) < .01f) s->lit = lit;
     const float to = s->down ? STY_SIGNS_GIVES : 0; for (int i = 0; i < 4; i++) { s->v += ((to - s->give) * 420 - s->v * 17) * dt / 4; s->give += s->v * dt / 4; } lv_obj_invalidate(o);
-    if (!s->down && fabsf(s->give) < .004f && fabsf(s->v) < .05f && (at < 0 || s->seen == at)) { s->give = s->v = 0; s->t = NULL; lv_timer_delete(t); }
+    if (!s->down && fabsf(s->give) < .004f && fabsf(s->v) < .05f && s->lit == lit && (at < 0 || s->seen == at)) { s->give = s->v = 0; s->t = NULL; lv_timer_delete(t); }
 }
 static void wake(lv_obj_t *o) { sign_t *s = lv_obj_get_user_data(o); if (!s->t) { s->last = lv_tick_get(); s->t = lv_timer_create(step, 16, o); } }
 static void round_box(lv_layer_t *l, float x, float y, float w, float h, lv_color_t c, lv_opa_t opa) {
@@ -56,8 +57,12 @@ static float choice_wide(const sign_what *w, int i) { return in_words(w) ? lv_te
 static float all_wide(const sign_what *w) { float all = 0; for (int i = 0; i < w->n; i++) all += choice_wide(w, i); return all; }
 static float choice_at(const sign_what *w, int i, float *wide) { float x = -all_wide(w) / 2; for (int k = 0; k < i; k++) x += choice_wide(w, k); *wide = choice_wide(w, i); return x + *wide / 2; }
 static void draw(lv_event_t *e) {
-    lv_obj_t *o = lv_event_get_target(e); const sign_t *s = lv_obj_get_user_data(o); lv_layer_t *l = lv_event_get_layer(e); lv_area_t a; lv_obj_get_coords(o, &a); const lv_opa_t opa = lv_obj_get_style_opa_recursive(o, 0);
+    lv_obj_t *o = lv_event_get_target(e); const sign_t *s = lv_obj_get_user_data(o); lv_layer_t *l = lv_event_get_layer(e); lv_area_t a; lv_obj_get_coords(o, &a); const lv_opa_t opa = (lv_opa_t)(lv_obj_get_style_opa_recursive(o, 0) * (STY_SIGNS_OFF + (1 - STY_SIGNS_OFF) * s->lit));
     const float x = a.x1 + s->x, y = a.y1 + s->y, p = 1 - s->give; const int wide = lv_area_get_width(&a);
+    if (s->w.row) {
+        const float k = STY_SIGNS_LIST_SIZE * p, sx = a.x2 + 1 - K(STY_SIGNS_SWITCH_W) * STY_SIGNS_LIST_SIZE / 2; if (s->w.box) box_draw(l, sx, y, K(STY_SIGNS_SWITCH_H) * k, s->seen, s->ink, s->paper, opa); else switch_draw(l, sx, y, k, s->seen, s->ink, s->paper, opa);
+        const int tw = lv_text_get_width(s->name, strlen(s->name), &lv_font_montserrat_18, 0); words(l, s->name, &lv_font_montserrat_18, a.x1 + s->w.in + tw / 2.0f, y, tw + 4, s->ink, opa); return;
+    }
     if (s->w.icon) sign_draw(l, s->w.icon, x, y, K(s->w.big ? STY_SIGNS_BIG : STY_SIGNS_ICON / 24 * SIZE(s)) * p, s->ink, opa);
     else if (s->w.at) {
         const bool off = now_at(s) < 0, w = in_words(&s->w); const lv_opa_t o1 = off ? (lv_opa_t)(opa * STY_SIGNS_OFF) : opa; const int from = LV_CLAMP(0, (int)s->seen, s->w.n - 1), to = LV_MIN(from + 1, s->w.n - 1); const float t = s->seen - from, r = 2 * K(STY_SIGNS_PICK_R) * p; float a0, a1, x0 = choice_at(&s->w, from, &a0), x1 = choice_at(&s->w, to, &a1);
@@ -75,10 +80,10 @@ static void touch(lv_event_t *e) {
 }
 static void name_it(sign_t *s, bool caps) { s->w.caps = caps; snprintf(s->name, sizeof s->name, "%s", s->w.label); if (caps && !s->w.big) for (char *q = s->name; *q; q++) *q = (char)toupper((unsigned char)*q); }
 lv_obj_t *sign_make(lv_obj_t *parent, const sign_what *what, float x, float y, lv_color_t ink, lv_color_t paper) {
-    sign_t *s = lv_malloc_zeroed(sizeof *s); s->w = *what; s->ink = ink; s->paper = paper; name_it(s, what->caps); s->seen = LV_MAX(0, now_at(s));
+    sign_t *s = lv_malloc_zeroed(sizeof *s); s->w = *what; s->ink = ink; s->paper = paper; name_it(s, what->caps); s->seen = LV_MAX(0, now_at(s)); s->lit = lit_to(s);
     lv_obj_t *o = lv_obj_create(parent); lv_obj_remove_style_all(o); lv_obj_remove_flag(o, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_GESTURE_BUBBLE); lv_obj_add_flag(o, LV_OBJ_FLAG_CLICKABLE); lv_obj_set_user_data(o, s);
     static const float tap[3] = STY_SIGNS_TAP; const float R = lv_display_get_horizontal_resolution(NULL) / 2.0f; int w = LV_MAX((int)lrintf(2 * tap[0] * R), (int)all_wide(what) + 8), h = (int)lrintf(2 * tap[1] * R) + (what->says ? 16 : 0) + (what->big || SIZE(s) > 1.2f ? 40 : 0); lv_point_t z; lv_text_get_size(&z, s->name, what->big || SIZE(s) > 1.2f ? &lv_font_montserrat_16 : &lv_font_montserrat_16, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE); w = LV_MAX(w, z.x + 6);
-    s->x = w / 2.0f; s->y = (tap[1] - tap[2]) * R; lv_obj_set_size(o, w, h); lv_obj_set_pos(o, (int)lrintf(x - s->x), (int)lrintf(y - s->y));
+    s->x = w / 2.0f; s->y = (tap[1] - tap[2]) * R; if (what->row) { s->x = STY_SIGNS_LIST_WIDE * R; w = (int)lrintf(2 * s->x); h = (int)lrintf(STY_SIGNS_LIST_ROW * R); s->y = h / 2.0f; } lv_obj_set_size(o, w, h); lv_obj_set_pos(o, (int)lrintf(x - s->x), (int)lrintf(y - s->y));
     lv_obj_add_event_cb(o, draw, LV_EVENT_DRAW_MAIN, NULL); for (int k = 0; k < 4; k++) lv_obj_add_event_cb(o, touch, (lv_event_code_t[]){ LV_EVENT_PRESSED, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST, LV_EVENT_DELETE }[k], NULL);
     return o;
 }

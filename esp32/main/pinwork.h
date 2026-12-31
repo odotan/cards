@@ -10,5 +10,6 @@ bool pin_work_busy(void);
 #define BIG_ROOM PIN_WORK_MOST
 void big_room_start(void);
 void *big_room_take(int wait);
+bool big_room_asked(void);                                  /* somebody waits for it: a new version that is on its way (newer.c) lets go of it */
 bool big_room_give(void *p);                                /* false: that wasn't it */
 float pin_work_done(void);                                  /* how much of it, 0 to 1 */

@@ -44,7 +44,7 @@ window.CIRCLE_RESET = api => {
   }
   function ask(x, cx, cy, R) {
     step(cy, R); if (!st) return; const { ink } = api.theme(), a = x.globalAlpha;
-    if (st.left === null) { x.fillStyle = ink; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = api.font('600', B.both.says_px); x.fillText(LANG(T.both, { n: HOLD }), cx, cy + says(cy, R) * R / 180); return; }
+    if (st.left === null) { x.fillStyle = ink; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = api.font('600', B.both.says_px); const L = LANG(T.both, { n: HOLD }).split('\n').flatMap(t => api.even(t, 1.5 * R)), y = cy + says(cy, R) * R / 180, row = B.both.says_px * 1.25 * api.k(); L.forEach((t, i) => x.fillText(t, cx, y + i * row)); return; }
     H.ring(x, cx, cy + E.hold.y * R, R, st.part, ink); x.save(); { x.globalAlpha = a; x.fillStyle = ink; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = api.font('600', E.count.px); x.fillText(LANG(T.in) + ' ' + Math.max(1, Math.ceil(st.left)), cx, cy + E.count.y * R);
       const px = E.count.lose_px, lh = 1.3 * px * R / 188; x.font = api.font('600', px); window.CIRCLE_ROWS.of(x, LANG(T.lose), { y: E.count.lose_y * R, lh, R, high: .38 * px * R / 188, most: E.count.lose_w * R }).forEach((t, i) => x.fillText(t, cx, cy + E.count.lose_y * R + i * lh)); }
     x.restore();

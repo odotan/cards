@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: 3cc4b7283c97070db1a3c96b838617095a2af9989741902a8f81314348079e64 */
+/* SHA-256 of shared/menu.js: 90a39210e77c10831b546d77e1e2721a7070f9f28762be1a1f18e57de686ab41 */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -19,7 +19,7 @@
 static const uint8_t MENU_DEF_PLACE[MENU_PAL_N] = { 1, 2, 0, 3, 4, 5, 6, 7, 8 };
 /* the same for a scheme of MENU_PAIRS pairs, which are kept by their numbers */
 static const uint8_t MENU_PAIR_PLACE[MENU_PAIRS] = { 1, 2, 0, 3, 4, 5, 6 };
-typedef struct { const char *id, *label; uint8_t ci, inv; const char *state[2]; const char *pick[4]; uint8_t pick_n, r; const char *why, *says[4]; float edge; bool arc; uint8_t sign; bool away, acts, box; } menu_look;      /* arc: it lies in the bottom arc, on a screen that has nothing to go back to; pick: the words of a picker, in its marble of radius r, and the line that stands there while it can not be chosen; ci: the place in the shared order; inv: the inverse look; state: a toggle's words for off and on, shown under its name */
+typedef struct { const char *id, *label; uint8_t ci, inv; const char *state[2]; const char *pick[4]; uint8_t pick_n, r; const char *why, *says[4]; float edge; bool arc; uint8_t sign; bool away, acts, box, row; const char *under; } menu_look;      /* arc: it lies in the bottom arc, on a screen that has nothing to go back to; pick: the words of a picker, in its marble of radius r, and the line that stands there while it can not be chosen; ci: the place in the shared order; inv: the inverse look; state: a toggle's words for off and on, shown under its name */
 typedef struct { const char *key, *title; uint8_t n; const menu_look *items; bool alike; float inside; bool leads; } menu_screen;
 static const menu_look MENU_I_home[] = { { "create", "Create a seed phrase", 0, 0 }, { "have", "I have a seed phrase", 1, 0 }, { "settings", "Settings", 2, 0, .arc = true } };
 static const menu_look MENU_I_create[] = { { "on_puck", "On this device", 2, 0 }, { "on_phone", "On my phone", 1, 1 } };
@@ -46,7 +46,7 @@ static const menu_look MENU_I_sound[] = { { "microphone", "Microphone", 0, 0 }, 
 static const menu_look MENU_I_security[] = { { "pin", "PIN code", 0, 0 }, { "backup", "Backup", 0, 1 }, { "forget", "Save seed to device memory", 5, 0, { "Off", "On" }, .acts = true }, { "add_wallet", "Add another wallet", 3, 0 } };
 static const menu_look MENU_I_update[] = { { "upd_look", "Check for updates", 0, 0, { "Off", "On" }, .acts = true }, { "upd_auto", "Auto update", 5, 1, { "Off", "On" }, .acts = true }, { "look_now", "Check now", 0, 0 }, { "from_file", "From a file", 3, 1 } };
 static const menu_look MENU_I_palettes[] = { { "random", "Random", 0, 0, .sign = SIGN_AGAIN, .acts = true }, { "mine", "My own", 1, 1 } };
-static const menu_look MENU_I_advanced[] = { { "letters", "Capitals", 7, 1, { "Off", "On" }, .acts = true }, { "tapzoom", "Double-tap zoom", 5, 1, .away = true, .acts = true }, { "keys_move", "Growing keys", 7, 1, { "Off", "On" }, .acts = true }, { "fps", "Frame rate", 7, 0, { "Off", "On" }, .acts = true }, { "bar_on", "Bottom bar", 7, 1, { "Off", "On" }, .acts = true }, { "bar_look", "Solid", 7, 1, { "On", "Off" }, .acts = true }, { "bar_fades", "Fades", 7, 1, { "Off", "On" }, .acts = true, .box = true }, { "view_size", "Size on screen", 0, 1, .away = true }, { "simulator", "Simulator", 3, 0 }, { "load_times", "Last download", 5, 0 }, { "extras", "Extras", 4, 1 } };
+static const menu_look MENU_I_advanced[] = { { "letters", "Capitals", 7, 1, { "Off", "On" }, .acts = true, .row = true }, { "tapzoom", "Double-tap zoom", 5, 1, .away = true, .acts = true, .row = true }, { "keys_move", "Growing keys", 7, 1, { "Off", "On" }, .acts = true, .row = true }, { "fps", "Frame rate", 7, 0, { "Off", "On" }, .acts = true, .row = true }, { "bar_on", "Bottom bar", 7, 1, { "Off", "On" }, .acts = true, .row = true }, { "bar_look", "Solid", 7, 1, { "On", "Off" }, .acts = true, .row = true, .under = "bar_on" }, { "bar_fades", "Fades", 7, 1, { "Off", "On" }, .acts = true, .box = true, .row = true, .under = "bar_on" }, { "view_size", "Size on screen", 0, 1, .away = true }, { "simulator", "Simulator", 3, 0 }, { "load_times", "Update times", 5, 0 }, { "extras", "Extras", 4, 1 } };
 static const menu_look MENU_I_speech[] = { { "speak", "Speak", 7, 1 }, { "speech_check", "Speed check", 0, 1 } };
 static const menu_look MENU_I_extras[] = { { "swap", "Swap tray", 0, 0 }, { "recorder", "Voice recorder", 1, 1 }, { "line", "Line stories", 2, 0 }, { "game", "Game", 1, 0 }, { "ipod", "Music", 3, 0 }, { "practice", "Word list", 8, 0 }, { "sing", "Sing", 5, 0 }, { "video", "Video", 0, 1, .away = true }, { "sound", "Sound", 5, 1 } };
 static const menu_look MENU_I_recorder[] = { { "record", "Record", 1, 1 }, { "recordings", "Recordings", 0, 1, .edge = 1.22f } };
@@ -200,7 +200,7 @@ static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a seed phrase", 
 #define MENU_RESET_BUTTON "Reset"
 #define MENU_RESET_HOLD "Hold for %d sec"
 #define MENU_RESET_KEEP "Hold"
-#define MENU_RESET_BOTH "Hold each circle for %d seconds."
+#define MENU_RESET_BOTH "Hold one circle for %d seconds,\nthen the other."
 #define MENU_RESET_IN "Resetting in"
 #define MENU_RESET_NOW "Resetting"
 #define MENU_RESET_CANCEL "Press to cancel reset"
@@ -491,6 +491,7 @@ static const uint8_t MENU_REC_TINTS[8] = { 5, 3, 4, 0, 8, 7, 6, 1 };
 #define MENU_UPD_OFFER "New update"
 #define MENU_UPD_VERSION "Version"
 #define MENU_UPD_LOADING "Downloading"
+#define MENU_UPD_WRITES "Writing"
 #define MENU_UPD_LOADED "Downloaded"
 #define MENU_UPD_INSTALLS "Updating in"
 #define MENU_UPD_RESTARTS "Restarting"

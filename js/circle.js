@@ -479,7 +479,7 @@
     const sc = MENU.screens[id]; if (!sc) return [];
     return sc.items.filter(i => i.on.includes('web') && !(window.FILM_STUDIO && window.FILM_STUDIO.without(i.id)) && !(i.when && !WHEN[i.when]())).map(i => {
       const d = i.pick ? { act: b => pickAt(i.pick, b) } : i.toggle ? { note: toggleWord(i.toggle), act: () => flip(i.toggle, i.label) } : does[i.id]; if (!d) throw new Error('shared/menu.js: ' + id + ' > ' + i.id + ' has nothing to do on the web');
-      return { id: i.id, of: id, label: i.label, r: i.r || 0, edge: i.edge, arc: i.arc, c: lookIndex(i.look[0]), inv: !!i.look[1], ...(i.pick ? { pick: i.pick, now: true } : {}), ...(i.sign ? { icon: CW.sign(i.sign) } : {}), ...(ACTS(i) ? { acts: ACTS(i), toggle: i.toggle } : {}), ...d };
+      return { id: i.id, of: id, label: i.label, r: i.r || 0, edge: i.edge, arc: i.arc, c: lookIndex(i.look[0]), inv: !!i.look[1], ...(i.pick ? { pick: i.pick, now: true } : {}), ...(i.sign ? { icon: CW.sign(i.sign) } : {}), ...(ACTS(i) ? { acts: ACTS(i), toggle: i.toggle, row: i.row, over: i.under ? WHEN[i.under] : null } : {}), ...d };
     });
   }
   const S = {
@@ -917,7 +917,7 @@
   const opens = b => b.into || shownColour(b);              // the colours of the screen it opens: its own, or a coin's address screen's
   const shownColour = b => b.pair || b.shown || (b.ci !== undefined ? b.ci : b.c);
   function press(b) {
-    if (b.eaten || tooSoon(b)) return; if (!isBack(b)) lastPress = opens(b); if (!b.types) stopTyping();
+    if (b.eaten || tooSoon(b) || (b.over && !b.over())) return; if (!isBack(b)) lastPress = opens(b); if (!b.types) stopTyping();
     if (film) return; if (b.go && b.pre) b.pre();
     if (b.go && !calm) { goIn(b); return; }
     if (b.go) go(b.go, opens(b)); else if (b.act) { b.hit = performance.now(); b.act(b); }
@@ -1065,10 +1065,11 @@
   const insideWords = b => MAP.inside(nameOf(b), b.note ? { wide: plain, rows: px => linesIn(tr(b.note), px, 92 * em()) } : null, ST.texts.name_px, em(), boldName);
   let lay = null; const lays = new Map();   // lay: how the screen up now is laid out; lays: every one worked out so far
   const coinR = (i, n) => Math.min(CO.base, Math.sqrt(CO.share / n)) * (1 + (CO.biggest - 1) * (n > 1 ? 1 - i / (n - 1) : 1));   // as much of the circle together, however many; the first the biggest
-  const asLaid = (q, i) => ({ label: q.label, raw: q.raw, name: q.name, note: q.note, edge: q.edge, above: q.above, side: q.side, coin: !!q.coin && !q.alike, pick: q.pick, own: q.own, acts: q.acts, size: q.size === undefined ? Math.min(q.r, MAX_R) : q.size });
-  const SN = ST.signs;
-  function signsIn(out, list, n) {   // each sign's place among those of the circles, in the list's own order: rows of three, or of two and two
-    const rows = Math.ceil(n / SN.across), at = [], fall = out.fall, no = []; let j = 0, k = 0; for (const q of list) { no.push(q.acts ? -1 : j); if (!q.acts) { at.push(out.at[j++]); continue; } const each = Math.ceil(n / rows), row = Math.floor(k / each), m = Math.min(each, n - row * each), c = k - row * each; k++; at.push({ x: (c - (m - 1) / 2) * (m > 2 ? SN.x3 : SN.x2), y: SN.top + row * SN.row, r: SN.r }); } out.at = at; out.fall = (i, t) => no[i] < 0 ? null : fall(no[i], t);
+  const asLaid = (q, i) => ({ label: q.label, raw: q.raw, name: q.name, note: q.note, edge: q.edge, above: q.above, side: q.side, coin: !!q.coin && !q.alike, pick: q.pick, own: q.own, acts: q.acts, row: q.row, size: q.size === undefined ? Math.min(q.r, MAX_R) : q.size });
+  const SN = ST.signs, SNL = SN.list;
+  const signLow = signs => signs.some(q => q.row) ? SNL.top + (signs.length - 1) * SNL.row + SNL.under : SN.top + (Math.ceil(signs.length / SN.across) - 1) * SN.row + SN.under;   // where the circles' room begins
+  function signsIn(out, list, n) {   // each sign's place among those of the circles, in the list's own order: rows of three, or of two and two, or one over the other
+    const over = list.some(q => q.row), rows = Math.ceil(n / SN.across), at = [], fall = out.fall, no = []; let j = 0, k = 0; for (const q of list) { no.push(q.acts ? -1 : j); if (!q.acts) { at.push(out.at[j++]); continue; } if (over) { at.push({ x: 0, y: SNL.top + k++ * SNL.row, r: SN.r }); continue; } const each = Math.ceil(n / rows), row = Math.floor(k / each), m = Math.min(each, n - row * each), c = k - row * each; k++; at.push({ x: (c - (m - 1) / 2) * (m > 2 ? SN.x3 : SN.x2), y: SN.top + row * SN.row, r: SN.r }); } out.at = at; out.fall = (i, t) => no[i] < 0 ? null : fall(no[i], t);
   }
   function layFor(id, s, list) {
     const title = s.eyes || !s.title ? '' : lettered(s.name || tr(MENU.bottom_arc.pages[id])), foot = s.eyes ? '' : s.sub || s.foot || '', dots = s.dots ? s.dots().length : 0, e = em(), h = HE.has(), worn = HE.wears();
@@ -1081,7 +1082,7 @@
       return null;
     };
     const over = at => {   // signs: the name at the top, the signs in rows under it, and the circles have the rest
-      const low = SN.top + (Math.ceil(signs.length / SN.across) - 1) * SN.row + SN.under; return at.every(c => c.y - c.r > low - .01 || c.y > 1 || Math.hypot(Math.max(0, Math.abs(c.x) - (signs.length > 1 ? SN.wide : SN.wide / 2)), Math.max(0, c.y - low)) > c.r) ? { x: 0, y: SN.title_y, title: title && { px: SN.title_px, rows: [title], x: 0, y: SN.title_y }, foot: [], footY: 0, dots: 0, dotsY: 0 } : null;
+      const low = signLow(signs); return at.every(c => c.y - c.r > low - .01 || c.y > 1 || Math.hypot(Math.max(0, Math.abs(c.x) - (signs.length > 1 ? SN.wide : SN.wide / 2)), Math.max(0, c.y - low)) > c.r) ? { x: 0, y: SN.title_y, title: title && { px: SN.title_px, rows: [title], x: 0, y: SN.title_y }, foot: [], footY: 0, dots: 0, dotsY: 0 } : null;
     };
     const NM = ST.page_name, low = list.some(q => q.above) ? NM.low : NM.top, there = (at, w, h, air) => { const y = low + h / 2; return .93 - Math.hypot(w / 2, Math.abs(y) + h / 2) >= air && at.every(c => Math.hypot(Math.max(0, Math.abs(c.x) - w / 2), Math.max(0, Math.abs(c.y - y) - h / 2)) - c.r >= air) ? [0, y] : null; };
     const words = (at, room = there) => {   // the screen's name, a line under it and the palette's dots, together under his eyes and as big as there is room for
@@ -1655,7 +1656,8 @@
   }
   function drawSign(b, seen) {
     const [paper, ink] = pairOf(tints[stack.length - 1]), u = b.r / SN.r / 188, press = givesWay(b), on = b.on ? +!!b.on() : b.acts === 'switch' || b.acts === 'pick' ? b.toggle ? +toggleOn(b.toggle) : getSet(b.pick.key) : 0;
-    if (b.seen === undefined || calm) b.seen = on; else b.seen += (on - b.seen) * Math.min(1, lastDt * 14); if (Math.abs(b.seen - on) < .004) b.seen = on; x.save(); x.globalAlpha = seen; x.translate(b.x, b.y); x.textAlign = 'center'; x.textBaseline = 'middle'; x.save(); x.scale(press * u, press * u); x.fillStyle = x.strokeStyle = ink;
+    if (b.seen === undefined || calm) b.seen = on; else b.seen += (on - b.seen) * Math.min(1, lastDt * 14); if (Math.abs(b.seen - on) < .004) b.seen = on; const lit = b.over ? +b.over() : 1; b.lit = b.lit === undefined || calm ? lit : Math.abs(b.lit - lit) < .01 ? lit : b.lit + (lit - b.lit) * Math.min(1, lastDt * 10); seen *= SN.off + (1 - SN.off) * b.lit;   // about a switch that is off: pale
+    x.save(); x.globalAlpha = seen; x.translate(b.x, b.y); x.textAlign = 'center'; x.textBaseline = 'middle'; if (b.row) { drawRow(b, u, ink); x.translate((SNL.wide * 188 - SN.switch[0] * SNL.size / 2) * u, 0); x.scale(SNL.size, SNL.size); } x.save(); x.scale(press * u, press * u); x.fillStyle = x.strokeStyle = ink;
     if (b.acts === 'switch') (b.toggle && b.toggle.box ? drawBox : drawSwitch)(b.seen, ink, paper, seen);
     else if (b.acts === 'pick') {
       if (pickOff(b.pick)) x.globalAlpha = seen * SN.off; const n = b.pick.names, S = pickSpots(b.pick, u), i = Math.min(Math.floor(b.seen), n.length - 1), q = S[i], p = S[Math.min(i + 1, n.length - 1)], t = b.seen - i, W = S.words ? MAP.lerp(q.wide, p.wide, t) : 2 * SN.pick_r; b.half = S.words ? S.all / 2 * u : 0;
@@ -1663,7 +1665,11 @@
     }
     else if (b.acts === 'step') { x.font = '600 ' + SN.step_px + SANS; x.fillText(tr(b.note), 0, 0); }
     else if (b.icon) CW.drawIcon(x, b.icon, 0, 0, SN.icon, ink);
-    x.restore(); if (b.bare) { x.restore(); return; } x.fillStyle = fine(ink, paper)[0]; x.font = '600 ' + SN.name_px * u + SANS; caps(capsOn()); signName(nameOf(b), u, b); caps(false); x.restore();
+    x.restore(); if (b.bare || b.row) { x.restore(); return; } x.fillStyle = fine(ink, paper)[0]; x.font = '600 ' + SN.name_px * u + SANS; caps(capsOn()); signName(nameOf(b), u, b); caps(false); x.restore();
+  }
+  function drawRow(b, u, ink) {   // the name of a sign in a list, from the left up to its switch
+    const t = nameOf(b), left = -SNL.wide * 188 + (b.over ? SNL.in * 188 : 0), room = SNL.wide * 188 - SN.switch[0] - 8 - left; x.fillStyle = ink; x.textAlign = 'left'; x.font = '600 ' + SNL.px * u + SANS; caps(capsOn());
+    const w = x.measureText(t).width / u; if (w > room) x.font = '600 ' + SNL.px * room / w * u + SANS; x.fillText(t, left * u, 0); caps(false); x.textAlign = 'center';
   }
   function signName(t, u, b) {   // a longer one, in another language, stands on two rows, or a little smaller; signs that stand closer together leave less room
     const y = SN.name_y * 188 * u, next = Math.min(SN.x3 * 188 * u, ...balls.filter(q => q.acts && q !== b && Math.abs(q.y - b.y) < b.r).map(q => Math.abs(q.x - b.x))), room = next * .94; if (LANG.now === 'en' || x.measureText(t).width <= room) { x.fillText(t, 0, y); return; }
@@ -1765,7 +1771,7 @@
     if (pull) { pullEnd(0, 0, true); return; }
     if (touches.size === 2 && custom) { const q = custom; custom = null; q.up(0, 0, true); }
     if (touches.size === 2) { const under = ([px, py]) => { const [wx, wy] = toWorld(px, py); return balls.find(q => Math.hypot(q.x - wx, q.y - wy) < q.r); }, hitsUnder = [...touches.values()].map(under), on = hitsUnder[0] && hitsUnder[0] === hitsUnder[1] ? hitsUnder[0] : null, mid = under([(hitsUnder.length, [...touches.values()].reduce((s2, q) => s2 + q[0], 0) / 2), [...touches.values()].reduce((s2, q) => s2 + q[1], 0) / 2]); if (on) { on.vx = on.vy = 0; } drag = down = null; pinch = { d0: gap2(), z0: uz, b: on && !on.back && !on.acts ? on : null, r0: on ? on.r : 0, t0: performance.now(), f: 1, wm: toWorld(...midPt()) }; pinch.mode = pinch.b ? 'resize' : 'zoom'; pinch.mid = mid && mid.go && !mid.back ? mid : null; try { cv.setPointerCapture(e.pointerId); } catch (er) {} return; }
-    if (intro < 1 || pinch) return; const [a, c] = pt(e), hit = balls.find(q => (q.acts ? Math.abs(q.x - a) < Math.max(SN.tap[0] * D / 2, q.half || 0) && Math.abs(q.y + SN.tap[2] * D / 2 - c) < SN.tap[1] * D / 2 : Math.hypot(q.x - a, q.y - c) < q.r * (q.bounce ? q.bounce.tap : 1)) && (!(q.back || q.rim) || Math.hypot(a - W / 2, c - H / 2) < D / 2)), under = hit && !hit.back && !hit.acts && !hit.dial && floored() && onStripe(a, c) ? hit : null, b = under ? balls.find(q => q.back) : hit; if (b) catchBall(b); if (b && b.dial && zt >= 1 && !arr) { custom = b.dial.grab(a, c); cv.setPointerCapture(e.pointerId); return; } if (!b && (cur.grab || cur.lines) && zt >= 1 && !lowAt(c, true) && !(overPage() && topAt(c))) { custom = cur.lines ? cur.tapWord && CP.swap.grab(a, c) || RO.grab(a, c, (q, w) => { const n = cur.tapWord ? wordAt(q, w) : -1; if (n >= 0) cur.tapWord(n); }) : cur.grab(a, c); if (custom) { cv.setPointerCapture(e.pointerId); if (document.activeElement && document.activeElement.className === 'cz_field') document.activeElement.blur(); return; } }
+    if (intro < 1 || pinch) return; const [a, c] = pt(e), hit = balls.find(q => (q.acts ? q.row ? Math.abs(q.x - a) < SNL.wide * D / 2 && Math.abs(q.y - c) < SNL.row * D / 4 : Math.abs(q.x - a) < Math.max(SN.tap[0] * D / 2, q.half || 0) && Math.abs(q.y + SN.tap[2] * D / 2 - c) < SN.tap[1] * D / 2 : Math.hypot(q.x - a, q.y - c) < q.r * (q.bounce ? q.bounce.tap : 1)) && (!(q.back || q.rim) || Math.hypot(a - W / 2, c - H / 2) < D / 2)), under = hit && !hit.back && !hit.acts && !hit.dial && floored() && onStripe(a, c) ? hit : null, b = under ? balls.find(q => q.back) : hit; if (b) catchBall(b); if (b && b.dial && zt >= 1 && !arr) { custom = b.dial.grab(a, c); cv.setPointerCapture(e.pointerId); return; } if (!b && (cur.grab || cur.lines) && zt >= 1 && !lowAt(c, true) && !(overPage() && topAt(c))) { custom = cur.lines ? cur.tapWord && CP.swap.grab(a, c) || RO.grab(a, c, (q, w) => { const n = cur.tapWord ? wordAt(q, w) : -1; if (n >= 0) cur.tapWord(n); }) : cur.grab(a, c); if (custom) { cv.setPointerCapture(e.pointerId); if (document.activeElement && document.activeElement.className === 'cz_field') document.activeElement.blur(); return; } }
     if (!b && cur.grab && !cur.lines && zt >= 1) { custom = fromLow(a, c); cv.setPointerCapture(e.pointerId); return; }
     if (!b) { const wh = wheelAt(a, c); if (wh) { cv.setPointerCapture(e.pointerId); custom = wh; return; } blank = { t: performance.now(), x: e.clientX, y: e.clientY }; return; }
     cv.setPointerCapture(e.pointerId); const n = when(e); drag = { b, ox: b.x - a, oy: b.y - c, t: n, sx: a, sy: c, lx: a, ly: c, lt: n, hist: [[n, a, c]], under }; if (b.back && AW.shows(ofArc()) && AW.touch((a - W / 2) / (D / 2), (c - H / 2) / (D / 2), n)) drag.wheel = true; down = b; b.glide = 0; b.thrown = b.mayOut = b.out = false; b.sleep = false;

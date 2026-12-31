@@ -14,7 +14,12 @@
 #define portENTER_CRITICAL(x)
 #define portEXIT_CRITICAL(x)
 #define MALLOC_CAP_SPIRAM 0
+#define MALLOC_CAP_INTERNAL 1
 #define ESP_OK 0
+#define ESP_FAIL -1
+#define heap_caps_get_minimum_free_size(c) 0
+#define heap_caps_get_largest_free_block(c) 0
+size_t heap_caps_get_free_size(int c);
 #define ESP_LOGI(...)
 typedef int portMUX_TYPE; typedef uint32_t TickType_t; typedef int esp_err_t;
 void vTaskDelay(int ms); void vTaskDelete(void *x); TickType_t xTaskGetTickCount(void); int xTaskCreatePinnedToCore(void (*f)(void *), const char *n, int s, void *a, int p, void *h, int c); int64_t esp_timer_get_time(void); void *heap_caps_malloc(size_t n, int c);

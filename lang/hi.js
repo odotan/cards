@@ -444,7 +444,7 @@ LANG.words({
 "Word list": "शब्द सूची",
 "Video": "वीडियो",
 "Erase the app's memory?": "ऐप की मेमोरी मिटाएँ?",
-"Hold each circle for {n} seconds.": "हर गोले को {n} सेकंड दबाए रखें।",
+"Hold one circle for {n} seconds,\nthen the other.": "एक गोले को {n} सेकंड दबाए रखें,\nफिर दूसरे को।",
 "Hold": "दबाएँ",
 "Resetting in": "रीसेट होने में",
 "Security": "सुरक्षा",

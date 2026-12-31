@@ -4,7 +4,7 @@
 #include "lvgl.h"
 #include <stdbool.h>
 #include "sign_icons.h"                                    /* what is done at once has one of these: shared/styles.js sign_icons */
-typedef struct { const char *label; bool caps; bool (*on)(void); int (*at)(void); const char *const *names; int n; const char *const *says; sign_icon icon; bool big; float size; bool box; } sign_what;   /* on: a switch, or with box a check box; at: which choice, -1 while it can't be chosen; says: a line on what each choice does; big: larger, to be hit in a hurry; size: how much larger the rest are, 0 for as they are */
+typedef struct { const char *label; bool caps; bool (*on)(void); int (*at)(void); const char *const *names; int n; const char *const *says; sign_icon icon; bool big; float size; bool box, row; float in; bool (*over)(void); } sign_what;   /* row: in a list, its name at the left and the switch at the right, in: so much further in, px; over: the switch that it is about: pale while that one is off;  on: a switch, or with box a check box; at: which choice, -1 while it can't be chosen; says: a line on what each choice does; big: larger, to be hit in a hurry; size: how much larger the rest are, 0 for as they are */
 lv_color_t fine_ink(lv_color_t ink, lv_color_t paper, int share);   /* the ink of small writing on that paper, share of 255 of it: more of it, or a deeper or paler tone, where it would be hard to read */
 lv_obj_t *sign_make(lv_obj_t *parent, const sign_what *what, float x, float y, lv_color_t ink, lv_color_t paper);   /* x, y: the middle of the sign */
 void sign_again(lv_obj_t *o, bool caps);                   /* its setting may have changed, or how it is written */

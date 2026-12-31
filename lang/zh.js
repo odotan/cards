@@ -444,7 +444,7 @@ LANG.words({
 "Word list": "词表",
 "Video": "视频",
 "Erase the app's memory?": "清除应用的存储？",
-"Hold each circle for {n} seconds.": "每个圆圈按住 {n} 秒。",
+"Hold one circle for {n} seconds,\nthen the other.": "先按住一个圆圈 {n} 秒，\n再按另一个。",
 "Hold": "按住",
 "Resetting in": "即将重置",
 "Security": "安全",

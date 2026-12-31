@@ -444,7 +444,7 @@ LANG.words({
 "Word list": "רשימת מילים",
 "Video": "סרטון",
 "Erase the app's memory?": "למחוק את הזיכרון של האפליקציה?",
-"Hold each circle for {n} seconds.": "החזיקו כל עיגול {n} שניות.",
+"Hold one circle for {n} seconds,\nthen the other.": "החזיקו עיגול אחד {n} שניות,\nואז את השני.",
 "Hold": "החזיקו",
 "Resetting in": "איפוס בעוד",
 "Security": "אבטחה",

@@ -444,7 +444,7 @@ LANG.words({
 "Word list": "単語リスト",
 "Video": "動画",
 "Erase the app's memory?": "アプリのメモリを消しますか？",
-"Hold each circle for {n} seconds.": "それぞれの円を{n}秒長押しします。",
+"Hold one circle for {n} seconds,\nthen the other.": "片方の円を{n}秒、\n次にもう片方を長押しします。",
 "Hold": "長押し",
 "Resetting in": "リセットまで",
 "Security": "セキュリティ",

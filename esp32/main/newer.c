@@ -25,6 +25,8 @@
 #include "esp_log.h"
 #include "sha2.h"
 #include "amounts.h"
+#include "boards.h"
+#include "pinwork.h"
 #if CONFIG_IDF_TARGET_ESP32S3
 #include "speech_get.h"
 #endif
@@ -49,10 +51,12 @@
 #define BLOCK 0x10000                                       /* what the flash clears in one go, in little more time than a sixteenth of it */
 #define CHUNK 0x80000
 #define QUIET_MS 120
-#if CONFIG_SPIRAM
-#define OUTSIDE(n) heap_caps_malloc(n, MALLOC_CAP_SPIRAM)
+#if ROOMY
+#define OUTSIDE(n) heap_caps_malloc(n, OUTSIDE_MEM)
 #else
 #define OUTSIDE(n) NULL
+#define big_room_give(p) ((void)(p))
+#define big_room_asked() false
 #endif
 
 static newer_t st;
@@ -125,9 +129,9 @@ static const char *look(release_t *r) {                     /* NULL: it is known
     return !n ? W_UPDATE_GITHUB_DID_NOT_ANSWER : release_read(b, r) ? NULL : W_UPDATE_GITHUB_GAVE_ANSWER_JONEMO_DOES;
 }
 /* How a file comes and goes into the flash. While a piece of flash is cleared or written nothing else runs on the chip, the Wi-Fi neither: whatever arrives just then is lost, and whoever sends it takes that for a bad line and
-   slows down, more each time. Cleared 4 KB at a time between two packets, a new version meant 800 such gaps, and the line came to a crawl. So now the two take turns: half a megabyte into the outside memory with the flash left
-   alone, asked for as just those bytes, so that the line is closed when they are here and nothing more is under way; then that half megabyte is cleared, in the flash's own blocks of 64 KB, and written; then the next piece on a
-   new line. A line left open and unread for those seconds went on only when the other side asked again, which could take long, and what it sent in between was lost (so it was until 1.1.568).
+   slows down, more each time. So the two never go on together. A new version comes whole into the outside memory first, with the flash left alone; there it is checked against the signed sum, the line is closed, and only then
+   is the other half of the flash cleared and written, 64 KB at a time. Until that moment the version that lies there stays as it was. It takes all of what is free, the PIN's memory too (pinwork.h): who needs that gets it back.
+   Where there isn't that much, or for the speech files, they take turns: half a megabyte, asked for as just those bytes, so that the line is closed when they are here; then that is cleared for and written; then the next on a new line.
    Where the time goes is kept for Advanced: waiting for the line, clearing, writing */
 static uint32_t took[NEWER_TIMES]; static int took_kb; static volatile int written;   /* written: how far it is in the flash, counted as got is */
 int64_t newer_spent(newer_time k, int64_t since) { const int64_t t = esp_timer_get_time(); took[k] += (uint32_t)(t - since); return t; }
@@ -137,33 +141,58 @@ static void times_keep(void) {
     ESP_LOGI(TAG, "%d KB: %u ms fetching, %u clearing, %u writing", took_kb, (unsigned)(took[0] / 1000), (unsigned)(took[1] / 1000), (unsigned)(took[2] / 1000));
 }
 float newer_done(int got) {
+    if (st.whole) return got;                               /* its two steps are shown one after the other, each by itself */
     float t[NEWER_TIMES]; if (took_kb >= 1024) for (int k = 0; k < NEWER_TIMES; k++) t[k] = (float)took[k]; else { static float was[NEWER_TIMES]; if (!was[0]) { was[0] = (float)setting_int("upd_ms_f", 0); was[1] = (float)setting_int("upd_ms_c", 0); was[2] = (float)setting_int("upd_ms_w", 0); if (was[0] < 1) { was[0] = 3; was[1] = was[2] = 1; } } memcpy(t, was, sizeof t); }   /* until enough has come, as it went the last time */
     const float comes = t[0] / (t[0] + t[1] + t[2]); const int put = written; return comes * got + (1 - comes) * (put < got ? put : got);
 }
-/* Bytes from to to of a file, to 0: all of it, size 0: not known before. take gets them in order, in pieces of a block of the flash (without outside memory, of a page of it), at counted from from. sized: says what is wrong with
-   the size, or NULL. got: how far it is, counted on */
-static const char *pour(const char *file, int size, int from, int to, int most, bool (*take)(const uint8_t *b, int at, int n, void *arg), const char *(*sized)(int64_t size), void *arg, volatile int *got) {
-    int room = CHUNK; uint8_t *b = NULL; while (!b && room >= BLOCK) { if (!(b = OUTSIDE(room))) room /= 2; } if (!b) b = malloc(room = 4096); if (!b) return W_COMMON_NOT_ENOUGH_MEMORY;
-    dg.room_kb = room / 1024; const bool cut = room >= 4 * BLOCK; const int piece = room < BLOCK ? room : BLOCK, base = got ? *got : 0;   /* cut: a line for each buffer of it; with small buffers that would be too many lines */ const char *bad = NULL; esp_http_client_handle_t h = NULL; int at = from, have = 0, tries = 0; written = base;
-    while (!bad && (!to || at < to)) {
-        if (stop) { bad = W_UPDATE_STOPPED; break; } int64_t t0 = esp_timer_get_time();
-        if (!h) {                                           /* from the start, or on from where the line broke */
-            if (tries++ >= most) { bad = W_UPDATE_CONNECTION_DROPPED_TOO_OFTEN; break; } if (tries > 1) vTaskDelay(pdMS_TO_TICKS(1500)); if (tries > 2 && tries % 3 == 0) { net_off(); net_join(NULL, NULL, 20000); } const int on = at + have, end_ = cut && to ? (to - at < room ? to : at + room) : 0; dg.opens++; if (!(h = get(file, on, end_))) { dg.what = 1; dg.n = errno; dg_line(); newer_spent(NEWER_FETCHING, t0); continue; }
-            const int64_t len = esp_http_client_fetch_headers(h); const int code = esp_http_client_get_status_code(h); dg_line(); if (code != (on || end_ ? 206 : 200) || len <= 0) { dg.what = 2; dg.n = code; end(h); h = NULL; if (code == 404) bad = W_UPDATE_NEW_VERSION_NOT_THERE_YET; newer_spent(NEWER_FETCHING, t0); continue; }
-            if (end_) { if (len != end_ - on) { bad = W_UPDATE_NEW_VERSION_CHANGED_WAY; break; } } else if (!size) { if (sized && (bad = sized(len))) break; size = (int)len; } else if (on + len != size) { bad = W_UPDATE_NEW_VERSION_CHANGED_WAY; break; } if (!to) to = size;
-        }
-        const int all = to - at < room ? to - at : room, left = all - have, k = esp_http_client_read(h, (char *)b + have, left < 16384 ? left : 16384); if (k <= 0) { dg.what = 3; dg.n = k < 0 ? -k : errno; dg_line(); end(h); h = NULL; newer_spent(NEWER_FETCHING, t0); continue; }
-        have += k; tries = 1; if (got) *got = base + at - from + have; if (have < all) { newer_spent(NEWER_FETCHING, t0); vTaskDelay(1); continue; }   /* the screen gets its turn */
-        if (at + have == to || cut) { end(h); h = NULL; tries = 0; } else if (room >= BLOCK || (at - from) % BLOCK == 0) vTaskDelay(pdMS_TO_TICKS(QUIET_MS)); newer_spent(NEWER_FETCHING, t0);
-        for (int p = 0; p < have && !bad; p += piece) { if (!take(b + p, at - from + p, have - p < piece ? have - p : piece, arg)) bad = W_UPDATE_JONEMO_COULD_NOT_WRITE; written = base + at - from + (p + piece < have ? p + piece : have); vTaskDelay(1); } at += have; took_kb += have / 1024; have = 0;
+/* The room it comes through: parts of 64 KB, so that no large hole is needed, or without outside memory a page of the flash */
+#define PARTS 64
+#define LEFT_FREE (320 * 1024)                              /* so much stays free for the page and the line */
+static struct { uint8_t *part[PARTS], *pin; int n, size, pins, held; } room; static bool gave_up;   /* pin: the PIN's memory, its first parts, so many pins, held of them not given back yet; gave_up: somebody needed that */
+static void room_part_back(int i) { if (i >= room.n || !room.part[i]) return; if (i >= room.pins) free(room.part[i]); else if (!--room.held) { big_room_give(room.pin); room.pin = NULL; } room.part[i] = NULL; }
+static void room_back(void) { for (int i = room.n - 1; i >= 0; i--) room_part_back(i); room.n = 0; }
+static bool room_for(int bytes, bool whole) {
+    const int want = (bytes + BLOCK - 1) / BLOCK; room.n = room.pins = room.held = 0; room.pin = NULL; room.size = BLOCK;
+#if ROOMY
+    if (whole && want <= PARTS) {
+        if ((room.pin = big_room_take(0))) for (; room.n < want && room.n < BIG_ROOM / BLOCK; room.n++) room.part[room.n] = room.pin + room.n * BLOCK; room.pins = room.held = room.n;
+        while (room.n < want && heap_caps_get_free_size(OUTSIDE_MEM) > LEFT_FREE + BLOCK && (room.part[room.n] = OUTSIDE(BLOCK))) room.n++;
+        if (room.n == want) return true; room_back(); room.pins = 0;
     }
-    if (h) end(h); free(b); return bad;
+#endif
+    while (room.n < want && room.n < CHUNK / BLOCK && (room.part[room.n] = OUTSIDE(BLOCK))) room.n++; if (!room.n && (room.part[0] = malloc(room.size = 4096))) room.n = 1; return false;
+}
+/* Bytes from to to of a file, to 0: all of it, size 0: not known before. take gets them in order, in pieces of a block of the flash (without outside memory, of a page of it), at counted from from. got: how far it is, counted on */
+typedef struct {
+    bool (*take)(const uint8_t *b, int at, int n, void *arg); void *arg; const char *(*sized)(int64_t size);   /* sized: says what is wrong with the size, or NULL */
+    void (*seen)(const uint8_t *b, int n); const char *(*here)(void); bool whole;   /* whole: all of it into the memory first, if there is so much: then here says what is wrong with it, or NULL, before any of it is written; seen: each piece as it comes */
+} pour_t;
+static const char *pour(const char *file, int size, int from, int to, int most, const pour_t *o, volatile int *got) {
+    bool all_in = to && room_for(to - from, o->whole), cut = false; const int base = got ? *got : 0; const char *bad = NULL; esp_http_client_handle_t h = NULL; int at = from, have = 0, tries = 0; written = base; gave_up = false;
+    if (to && !room.n) return W_COMMON_NOT_ENOUGH_MEMORY; if (to) cut = !all_in && room.n >= 4;   /* cut: a line for each filling of the room; with a small one that would be too many lines */
+    while (!bad && (!to || at < to)) {
+        if (stop) { bad = W_UPDATE_STOPPED; break; } if (all_in && big_room_asked()) { gave_up = true; bad = W_UPDATE_STOPPED; break; } const int full = room.n * room.size; int64_t t0 = esp_timer_get_time();
+        if (!h) {                                           /* from the start, or on from where the line broke */
+            if (tries++ >= most) { bad = W_UPDATE_CONNECTION_DROPPED_TOO_OFTEN; break; } if (tries > 1) vTaskDelay(pdMS_TO_TICKS(1500)); if (tries > 2 && tries % 3 == 0) { net_off(); net_join(NULL, NULL, 20000); } const int on = at + have, end_ = cut && to ? (to - at < full ? to : at + full) : 0; dg.opens++; if (!(h = get(file, on, end_))) { dg.what = 1; dg.n = errno; dg_line(); newer_spent(NEWER_FETCHING, t0); continue; }
+            const int64_t len = esp_http_client_fetch_headers(h); const int code = esp_http_client_get_status_code(h); dg_line(); if (code != (on || end_ ? 206 : 200) || len <= 0) { dg.what = 2; dg.n = code; end(h); h = NULL; if (code == 404) bad = W_UPDATE_NEW_VERSION_NOT_THERE_YET; newer_spent(NEWER_FETCHING, t0); continue; }
+            if (end_) { if (len != end_ - on) { bad = W_UPDATE_NEW_VERSION_CHANGED_WAY; break; } } else if (!size) { if (o->sized && (bad = o->sized(len))) break; size = (int)len; } else if (on + len != size) { bad = W_UPDATE_NEW_VERSION_CHANGED_WAY; break; }
+            if (!to) { to = size; all_in = room_for(to - from, o->whole); if (!room.n) { bad = W_COMMON_NOT_ENOUGH_MEMORY; break; } cut = !all_in && room.n >= 4; } dg.room_kb = room.n * room.size / 1024; if (all_in) st.whole = true;
+        }
+        const int most_ = room.n * room.size, all = to - at < most_ ? to - at : most_, in = have % room.size; int left = all - have < room.size - in ? all - have : room.size - in; if (left > 16384) left = 16384;
+        uint8_t *const b = room.part[have / room.size] + in; const int k = esp_http_client_read(h, (char *)b, left); if (k <= 0) { dg.what = 3; dg.n = k < 0 ? -k : errno; dg_line(); end(h); h = NULL; newer_spent(NEWER_FETCHING, t0); continue; }
+        if (o->seen) o->seen(b, k); have += k; tries = 1; if (got) *got = base + at - from + have; if (have < all) { newer_spent(NEWER_FETCHING, t0); vTaskDelay(1); continue; }   /* the screen gets its turn */
+        if (at + have == to || cut) { end(h); h = NULL; tries = 0; } else if (room.size >= BLOCK || (at - from) % BLOCK == 0) vTaskDelay(pdMS_TO_TICKS(QUIET_MS)); newer_spent(NEWER_FETCHING, t0); if (all_in && o->here && (bad = o->here())) break; if (all_in) st.writes = true;
+        for (int p = 0; p < have && !bad; p += room.size) { const int n = have - p < room.size ? have - p : room.size; if (stop) bad = W_UPDATE_STOPPED; else if (!o->take(room.part[p / room.size], at - from + p, n, o->arg)) bad = W_UPDATE_JONEMO_COULD_NOT_WRITE; written = st.put = base + at - from + p + n; if (all_in) room_part_back(p / room.size); vTaskDelay(1); } at += have; took_kb += have / 1024; have = 0;
+    }
+    if (h) end(h); room_back(); return bad;
 }
 /* A new version of Jonemo, into the slot that isn't running */
 static struct { const release_t *r; SHA256_CTX sha; int clear; const char *bad; } into;
+static void app_seen(const uint8_t *b, int n) { sha256_Update(&into.sha, b, n); }
+static const char *app_here(void) { SHA256_CTX c = into.sha; uint8_t sum[32]; sha256_Final(&c, sum); return memcmp(sum, into.r->sha, 32) ? W_UPDATE_NEW_VERSION_DID_NOT_ARRIVE : NULL; }   /* is it the file that was signed? */
 static const char *app_sized(int64_t size) { if (size <= APP_AT + 0x1000 || size > APP_AT + (int64_t)APP_MOST(slot->size)) return W_UPDATE_NEW_VERSION_HAS_WRONG_SIZE; st.total = (int)size; return NULL; }
 static bool app_take(const uint8_t *b, int at, int n, void *arg) {
-    sha256_Update(&into.sha, b, n); const int skip = at < APP_AT ? (APP_AT - at < n ? APP_AT - at : n) : 0, to = at + skip - APP_AT; if (n == skip) return true; b += skip; n -= skip;
+    const int skip = at < APP_AT ? (APP_AT - at < n ? APP_AT - at : n) : 0, to = at + skip - APP_AT; if (n == skip) return true; b += skip; n -= skip;
     if (!to) {                                              /* the first piece of the program itself: is it a puck's, and the version that was signed? */
         const esp_app_desc_t *d = (const esp_app_desc_t *)(b + 32); if (n < 32 + (int)sizeof *d || d->magic_word != ESP_APP_DESC_MAGIC_WORD || strncmp(d->project_name, "puck", sizeof d->project_name) || strncmp(d->version, into.r->version, sizeof d->version)) { into.bad = W_UPDATE_NOT_VERSION_SAYS; return false; }
 #if UPDATER
@@ -182,14 +211,15 @@ static const char *load(const release_t *r) {
 #if CONFIG_IDF_TARGET_ESP32S3
     if (speech_packed()) { speech_unpack(&stop); if (stop) return W_UPDATE_STOPPED; }   /* they lie in the room this version needs */
 #endif
-    times_begin(); memset(&into, 0, sizeof into); into.r = r; sha256_Init(&into.sha); st.got = 0; const char *bad = pour(r->file, 0, 0, 0, TRIES, app_take, app_sized, NULL, &st.got); if (into.bad) bad = into.bad;
-    uint8_t sum[32]; sha256_Final(&into.sha, sum); if (!bad && memcmp(sum, r->sha, 32)) bad = W_UPDATE_NEW_VERSION_DID_NOT_ARRIVE; if (bad) return bad; if (!slot_good()) return W_UPDATE_NEW_VERSION_FAILED_CHECK; setting_save_int("upd_ready", number); times_keep();
+    pour_t o = { .take = app_take, .sized = app_sized, .seen = app_seen, .here = app_here, .whole = true }; const char *bad;
+    do { times_begin(); memset(&into, 0, sizeof into); into.r = r; sha256_Init(&into.sha); st.got = st.put = 0; st.whole = st.writes = false; bad = pour(r->file, 0, 0, 0, TRIES, &o, &st.got); o.whole = false; } while (gave_up && !stop);
+    if (into.bad) bad = into.bad; if (!bad) bad = app_here(); if (bad) return bad; if (!slot_good()) return W_UPDATE_NEW_VERSION_FAILED_CHECK; setting_save_int("upd_ready", number); times_keep();
 #if UPDATER
     newer_dirt(false);
 #endif
     return NULL;
 }
-const char *newer_fetch(const char *file, int size, int from, int to, bool (*take)(const uint8_t *b, int at, int n, void *arg), void *arg, volatile int *got) { const char *const bad = pour(file, size, from, to, 8, take, NULL, arg, got); return bad && (!strcmp(bad, W_UPDATE_NEW_VERSION_NOT_THERE_YET) || !strcmp(bad, W_UPDATE_NEW_VERSION_CHANGED_WAY)) ? W_SPEECH_NOT_THERE : bad; }
+const char *newer_fetch(const char *file, int size, int from, int to, bool (*take)(const uint8_t *b, int at, int n, void *arg), void *arg, volatile int *got) { const pour_t o = { .take = take, .arg = arg }; st.whole = false; const char *const bad = pour(file, size, from, to, 8, &o, got); return bad && (!strcmp(bad, W_UPDATE_NEW_VERSION_NOT_THERE_YET) || !strcmp(bad, W_UPDATE_NEW_VERSION_CHANGED_WAY)) ? W_SPEECH_NOT_THERE : bad; }
 void newer_times(bool begin) { if (begin) times_begin(); else times_keep(); }
 /* One more on the count of updates: the version's number and big or small, nothing about this puck or whose it is. Told right before the restart into it, when it is written, checked and next to start,
    since a puck that holds a wallet may stay off the Wi-Fi afterwards. The update waits 3 s for it at most. Only when the counter surely didn't count it (it may not know a version of a minute ago yet) is it

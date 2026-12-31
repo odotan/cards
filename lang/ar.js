@@ -444,7 +444,7 @@ LANG.words({
 "Word list": "قائمة الكلمات",
 "Video": "فيديو",
 "Erase the app's memory?": "هل تريدون مسح ذاكرة التطبيق؟",
-"Hold each circle for {n} seconds.": "اضغط مطولًا على كل دائرة لمدة {n} ثوانٍ.",
+"Hold one circle for {n} seconds,\nthen the other.": "اضغط مطولًا على دائرة لمدة {n} ثوانٍ،\nثم على الأخرى.",
 "Hold": "اضغط",
 "Resetting in": "إعادة الضبط خلال",
 "Security": "الأمان",
