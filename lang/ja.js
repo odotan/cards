@@ -891,7 +891,7 @@ LANG.words({
 "Ballet shoes": "バレエ靴",
 "Bunny slippers": "うさスリッパ",
 "Show clock": "時計を表示", "Seconds": "秒", "Jumping ball": "はねる玉", "Gliding ball": "すべる玉", "Filling circle": "満ちる輪", "Line": "線", "Analog": "アナログ", "Digital": "デジタル",
-"Holding": "手に持つ物", "Parts": "パーツ", "My avatar": "自分のアバター",
+"of": "/", "Holding": "手に持つ物", "Parts": "パーツ", "My avatar": "自分のアバター",
 "Balloon": "風船",
 "Microphone": "マイク",
 "Flower": "花",

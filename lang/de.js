@@ -891,7 +891,7 @@ LANG.words({
 "Ballet shoes": "Ballettschuhe",
 "Bunny slippers": "Hasenpuschen",
 "Show clock": "Uhr zeigen", "Seconds": "Sekunden", "Jumping ball": "Springender Ball", "Gliding ball": "Gleitender Ball", "Filling circle": "Kreis füllt sich", "Line": "Strich", "Analog": "Analog", "Digital": "Digital",
-"Holding": "In der Hand", "Parts": "Teile", "My avatar": "Mein Avatar",
+"of": "von", "Holding": "In der Hand", "Parts": "Teile", "My avatar": "Mein Avatar",
 "Balloon": "Ballon",
 "Microphone": "Mikrofon",
 "Flower": "Blume",

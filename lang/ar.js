@@ -891,7 +891,7 @@ LANG.words({
 "Ballet shoes": "حذاء باليه",
 "Bunny slippers": "شبشب أرنب",
 "Show clock": "إظهار الساعة", "Seconds": "الثواني", "Jumping ball": "كرة قافزة", "Gliding ball": "كرة منزلقة", "Filling circle": "دائرة تمتلئ", "Line": "خط", "Analog": "بعقارب", "Digital": "رقمية",
-"Holding": "في اليد", "Parts": "الأجزاء", "My avatar": "صورتي الرمزية",
+"of": "من", "Holding": "في اليد", "Parts": "الأجزاء", "My avatar": "صورتي الرمزية",
 "Balloon": "بالون",
 "Microphone": "ميكروفون",
 "Flower": "زهرة",

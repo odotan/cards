@@ -1287,7 +1287,7 @@ window.SHARED_MENU = {
    "about": "General > Advanced > Simulator: how the circles move and lie, tried on real ones. In place of Interaction, Edge circles and Sliders" },
   "avatar": {
    "title": "Create avatar", "items": [], "words": {
-   "who": "Somebody new", "hint": "Swipe for a new one", "person": "Person", "move": "Moves", "random": "Random",
+   "who": "Somebody new", "hint": "Swipe for a new one", "person": "Person", "move": "Moves", "random": "Random", "of": "of",
    "attrs": { "style": "Style", "size": "Size", "height": "Height", "build": "Build", "len": "Length", "apart": "Apart", "sleeve": "Sleeves", "color": "Color", "trim": "Trim" },
    "ends": { "size": ["small", "big"], "height": ["short", "tall"], "build": ["slim", "broad"], "len": ["short", "long"], "apart": ["close", "apart"], "sleeve": ["short", "long"] } },
    "about": "Settings > Avatar > Create avatar (task 27): the words on its screen. The names of the parts, their styles and the moves are data of their own, js/avatar-parts.js and js/avatar-moves.js, which the device's tables come from too"

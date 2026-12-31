@@ -891,7 +891,7 @@ LANG.words({
 "Ballet shoes": "Пуанты",
 "Bunny slippers": "Тапки-зайцы",
 "Show clock": "Показывать часы", "Seconds": "Секунды", "Jumping ball": "Прыгающий шарик", "Gliding ball": "Скользящий шарик", "Filling circle": "Круг заполняется", "Line": "Линия", "Analog": "Стрелки", "Digital": "Цифры",
-"Holding": "В руке", "Parts": "Детали", "My avatar": "Мой аватар",
+"of": "из", "Holding": "В руке", "Parts": "Детали", "My avatar": "Мой аватар",
 "Balloon": "Воздушный шар",
 "Microphone": "Микрофон",
 "Flower": "Цветок",

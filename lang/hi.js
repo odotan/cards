@@ -891,7 +891,7 @@ LANG.words({
 "Ballet shoes": "बैले जूते",
 "Bunny slippers": "खरगोश चप्पल",
 "Show clock": "घड़ी दिखाएँ", "Seconds": "सेकंड", "Jumping ball": "उछलती गेंद", "Gliding ball": "फिसलती गेंद", "Filling circle": "भरता घेरा", "Line": "रेखा", "Analog": "एनालॉग", "Digital": "डिजिटल",
-"Holding": "हाथ में", "Parts": "हिस्से", "My avatar": "मेरा अवतार",
+"of": "/", "Holding": "हाथ में", "Parts": "हिस्से", "My avatar": "मेरा अवतार",
 "Balloon": "गुब्बारा",
 "Microphone": "माइक",
 "Flower": "फूल",

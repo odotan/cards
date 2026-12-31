@@ -891,7 +891,7 @@ LANG.words({
 "Ballet shoes": "芭蕾舞鞋",
 "Bunny slippers": "兔子拖鞋",
 "Show clock": "显示时钟", "Seconds": "秒", "Jumping ball": "跳动的球", "Gliding ball": "滑动的球", "Filling circle": "渐满的圆", "Line": "线", "Analog": "指针", "Digital": "数字",
-"Holding": "手里拿着", "Parts": "部件", "My avatar": "我的头像",
+"of": "/", "Holding": "手里拿着", "Parts": "部件", "My avatar": "我的头像",
 "Balloon": "气球",
 "Microphone": "麦克风",
 "Flower": "花",

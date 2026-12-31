@@ -147,13 +147,16 @@ void eyes_rows(const film_eyes *q, uint16_t *out, int stride, int x1, int y1, in
         }
     }
 }
+static uint32_t letter(const char **t) {                     /* the next one, UTF-8 up to three bytes; 0 at the end */
+    const uint8_t *q = (const uint8_t *)*t; if (!*q) return 0; if (*q < 0xC0 || !q[1]) { *t += 1; return *q; } if (*q < 0xE0 || !q[2]) { *t += 2; return (*q & 31u) << 6 | (q[1] & 63u); } *t += 3; return (*q & 15u) << 12 | (q[1] & 63u) << 6 | (q[2] & 63u);
+}
 bool film_mask(film_word *w, const char *text, int n, const lv_font_t *font) {
     memset(w, 0, sizeof *w); w->s = 1; int width = 0; char b[64]; if (n > 60) n = 60; memcpy(b, text, n); b[n] = b[n + 1] = 0;
-    for (int i = 0; b[i]; i++) width += lv_font_get_glyph_width(font, (uint8_t)b[i], (uint8_t)b[i + 1]);   /* the names are plain letters */
+    for (const char *t = b; *t;) { const uint32_t c = letter(&t); const char *u = t; width += lv_font_get_glyph_width(font, c, letter(&u)); }
     w->w = width + 2; w->h = lv_font_get_line_height(font); w->a = heap_caps_calloc(1, (size_t)w->w * w->h, OUTSIDE_MEM); if (!w->a || !width) { heap_caps_free(w->a); w->a = NULL; return false; }
     int x = 1; const int base = w->h - font->base_line;
-    for (int i = 0; b[i]; i++) {
-        lv_font_glyph_dsc_t g; if (!lv_font_get_glyph_dsc(font, &g, (uint8_t)b[i], (uint8_t)b[i + 1])) continue;
+    for (const char *t = b; *t;) {
+        const uint32_t ch = letter(&t); const char *u = t; lv_font_glyph_dsc_t g; if (!lv_font_get_glyph_dsc(font, &g, ch, letter(&u))) continue;
         if (g.box_w && g.box_h) {
             lv_draw_buf_t *d = lv_draw_buf_create(g.box_w, g.box_h, LV_COLOR_FORMAT_A8, 0);
             if (d && lv_font_get_glyph_bitmap(&g, d)) for (int r = 0; r < g.box_h; r++) for (int c = 0; c < g.box_w; c++) {

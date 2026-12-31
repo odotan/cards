@@ -31,6 +31,7 @@ static float width_of(const char *s, float px, int) { const lv_font_t *f = font_
 JS_OUT static struct { film_word w; const lv_font_t *f; char t[28]; uint32_t used; } words[24]; static uint32_t uses;   /* each word is made once, and kept while it is in use */
 static void words_free(void) { for (auto &q : words) { if (q.f) heap_caps_free(q.w.a); q.f = NULL; } }
 static void write_(uint16_t *pic, int W, int H, const char *s, float x, float y, float px, int, int align, int middle, uint32_t argb, float alpha) {
+    char dot[64]; if (const char *d = strstr(s, "\xC2\xB7")) { snprintf(dot, sizeof dot, "%.*s\xE2\x80\xA2%s", (int)(d - s), s, d + 2); s = dot; }   /* the dot between two words: these letters have only the other one */
     const int n = (int)strlen(s); if (!n || !pic || alpha < .02f) return; const lv_font_t *const f = font_of(px); auto *q = words, *old = words; for (; q < words + 24; q++) { if (q->f == f && !strncmp(q->t, s, sizeof q->t - 1)) break; if (!q->f || q->used < old->used) old = q->f || old->f ? q : old; }
     if (q == words + 24) { q = old; if (q->f) heap_caps_free(q->w.a); q->f = NULL; if (!film_mask(&q->w, s, n, f)) return; q->f = f; snprintf(q->t, sizeof q->t, "%s", s); } q->used = ++uses;
     const int w = q->w.w, h = q->w.h, x0 = (int)lroundf(x - (align == 1 ? w / 2.f : align == 2 ? w : 0)), y0 = (int)lroundf(y - (middle ? h / 2.f : h - f->base_line)); const uint32_t c = ((argb >> 8 & 0xF800) | (argb >> 5 & 0x7E0) | (argb >> 3 & 0x1F)) & 0xFFFF, wide = (c | c << 16) & 0x07E0F81Fu; const int al = (int)(alpha * 256);

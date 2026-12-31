@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.608",
+   "board": "big",
+   "file": "jonemo-big-v1.1.608.bin",
+   "sha256": "6fb6ae793d24433692774ae8941c48a7d012a6a8862cc6fa0f48a4bac68dcde2",
+   "date": "2026-12-31",
+   "what": "Create avatar moves like the coins page: the row at the top picks the part, up and down changes it"
+ },
+ {
    "version": "1.1.607",
    "board": "big",
    "file": "jonemo-big-v1.1.607.bin",
    "sha256": "033d33e942b926aeb1c272da3899869740efe8d702fb4230fafbd30dbceaf8bc",
    "date": "2026-12-31",
+   "signed": "2026-12-31T17:42:12Z",
    "what": "Settings > Avatar: Show clock, five clocks on the screensaver with the avatar, and how they show the seconds"
  },
  {
@@ -13,6 +22,7 @@
    "file": "jonemo-big-v1.1.607.bin",
    "sha256": "965a80b4c395b70547cb6bbfa09fd9e61edd4133bbd0437f64404dc0b0eddcd0",
    "date": "2026-12-31",
+   "signed": "2026-12-31T17:42:12Z",
    "what": "Settings > Avatar: Show clock, five clocks on the screensaver with the avatar, and how they show the seconds"
  },
  {

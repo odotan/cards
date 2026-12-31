@@ -2,6 +2,15 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.608 (2026-12-31)
+
+Create avatar moves like the coins page.
+
+- **The row at the top** picks the part: a swipe sideways, or a tap on a name, goes from Body, Face and Hair to Shoes, Holding and Moves, past as many as the swipe is strong. The names beside the chosen one stand there smaller.
+- **Up and down** changes the chosen part. The line under its name says which kind it is and of how many, like "Windblown · 1 of 28".
+- **Style, Length, Size, Color** at the bottom say what up and down changes. Every part begins with Style. The slider and the colors stand upright at the left now, so that they move the way the finger does; a tap on them works too.
+- Person, the first in the row, brings somebody new with every swipe, and the ones before on the way back.
+
 ## v1.1.607 (2026-12-31)
 
 The screensaver shows the time, with five clocks.

@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: e63474bd4e841a2764594e03ccdfc8026e84b3c06fc7998a11cfd2fe6cc7a71b */
+/* SHA-256 of shared/styles.js: 58f987b9ffc8f28a44c807a4a825a54d7585aab7f82017e65d2dae0c157c088c */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
