@@ -1,4 +1,4 @@
-/* circle-film.js: Settings > Extras > Video. Three circles:
+/* circle-film.js: Settings > General > Advanced > Extras > Video. Three circles:
      His show     he alone, from the opening to the end, then dark, and a touch wakes him up. Nothing to do but wait
      His dance    a touch on his eyes on Home, and he dances to the end
      What I do    Jonemo under your finger: go to the page you want, press Film, press Stop

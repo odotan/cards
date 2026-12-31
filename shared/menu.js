@@ -98,7 +98,7 @@ window.SHARED_MENU = {
   "about": "Where the web app is (he bought jonemo.com, and johnemo.com, which forwards to it). The only place that says it: whatever names or links the app takes it from here. create: opens it at Create a wallet",
   "address": "jonemo.com",
   "create": "#create",
-  "phone": { "scan": "Scan this code", "bring": "Write it down, then bring it here", "sound": "Seed by sound", "type": "Type the words" }
+  "phone": { "scan": "Scan this code", "bring": "Write it down, then bring it here", "sound": "Listen for seed", "type": "Type the words" }
  },
  "codes": {
   "about": "Over and under every code: what to scan it with. One for the web app names the circle to press there, by its own name; the others say the phone's camera. in_app: the web app's scanner was shown the code of Jonemo's own Wi-Fi, which only a phone can join",
@@ -106,7 +106,7 @@ window.SHARED_MENU = {
   "in_app": "That is the device's Wi-Fi. Scan it with your phone's camera.",
   "watch": "In the other Jonemo\ntap I have a wallet", "watch_low": "then Scan watch key",
   "signed": "In Jonemo on your phone\nselect Scan signed transaction", "signed_low": "Then tap Send it",
-  "listen": "Scan its lock, then play", "sound_test": "Scan its key, then play"
+  "listen": "Scan its lock, then play", "listen_seed": "Scan, then play on your phone", "sound_test": "Scan its key, then play"
  },
  "check": {
   "about": "Before a transaction is signed: what is wrong with it, a line each, over the amount",
@@ -492,7 +492,7 @@ window.SHARED_MENU = {
      "on": [
       "web"
      ],
-     "about": "The words of the wallet that shows, and its passphrase, as sound to the puck's Seed by sound, always sealed with the lock the puck shows"
+     "about": "The words of the wallet that shows, and its passphrase, as sound to the puck's Listen for seed, always sealed with the lock the puck shows"
     },
     {
      "id": "which",
@@ -568,7 +568,7 @@ window.SHARED_MENU = {
     { "id": "type_words", "label": "Type my words", "look": ["Lavender", false], "r": 88, "on": ["web", "puck"] },
     { "id": "watch", "label": "Scan watch key", "look": ["Burgundy", true], "r": 66, "on": ["web"] },
     { "id": "hidden", "label": "Hidden wallet", "look": ["Silver", false], "r": 50, "on": ["web"] },
-    { "id": "sound", "label": "Seed by sound", "look": ["Citrus", true], "on": ["puck"] },
+    { "id": "sound", "label": "Listen for seed", "look": ["Citrus", true], "on": ["puck"] },
     { "id": "sd", "label": "Load from SD", "look": ["Sage", false], "on": ["puck"] }
    ]
   },
@@ -740,14 +740,13 @@ window.SHARED_MENU = {
    "title": "Settings",
    "inside": 0.42,
    "inside_note": "How much of the glass its circles take together; shared/styles.js map.inside on every other screen",
-   "about": "Five circles, and Wi-Fi on Jonemo. What only one of the two has stands on its own page: on",
+   "about": "Four circles, and Wi-Fi on Jonemo. What only one of the two has stands on its own page: on",
    "items": [
     {"id": "general", "label": "General", "look": ["Starlight", false], "r": 58, "on": ["web", "puck"]},
     {"id": "security", "label": "Security", "look": ["Silver", true], "r": 56, "on": ["web", "puck"], "when": "open", "about": "web: only with a wallet open, since there is nothing on it before"},
     {"id": "face", "label": "Avatar", "look": ["Burgundy", false], "r": 52, "on": ["web", "puck"]},
     {"id": "screen", "label": "Display", "look": ["Glacier", true], "r": 54, "on": ["web", "puck"]},
-    {"id": "wifi", "label": "Wi-Fi", "look": ["Citrus", false], "r": 48, "on": ["puck"], "about": "The network it joins to look for new versions and amounts; the web app has the phone's"},
-    {"id": "extras", "label": "Extras", "look": ["Sage", true], "r": 52, "on": ["web", "puck"]}
+    {"id": "wifi", "label": "Wi-Fi", "look": ["Citrus", false], "r": 48, "on": ["puck"], "about": "The network it joins to look for new versions and amounts; the web app has the phone's"}
    ]
   },
   "general": {
@@ -757,7 +756,8 @@ window.SHARED_MENU = {
     {"id": "update", "label": "Software update", "look": ["Deep Blue", true], "r": 64, "on": ["puck"]},
     {"id": "clock", "label": "Date & Time", "look": ["Lavender", true], "r": 60, "on": ["puck"]},
     {"id": "reset", "label": "Reset", "look": ["Burgundy", true], "r": 56, "on": ["web", "puck"]},
-    {"id": "home_screen", "label": "Add to Home Screen", "look": ["Lavender", false], "r": 52, "on": ["web"], "when": "can_add", "about": "Only where it can be done, and not once the app runs from there (js/circle-add.js)"}
+    {"id": "home_screen", "label": "Add to Home Screen", "look": ["Lavender", false], "r": 52, "on": ["web"], "when": "can_add", "about": "Only where it can be done, and not once the app runs from there (js/circle-add.js)"},
+    {"id": "advanced", "label": "Advanced", "look": ["Starlight", false], "r": 48, "on": ["web", "puck"], "about": "The last and the smallest: what nobody needs"}
    ]
   },
   "screen": {
@@ -1073,22 +1073,22 @@ window.SHARED_MENU = {
   },
   "advanced": {
    "title": "Advanced",
-   "about": "Settings that nobody needs, for trying things out: Settings > Extras > Advanced",
+   "about": "Settings that nobody needs, for trying things out: Settings > General > Advanced",
    "items": [
     {"id": "letters", "label": "Capitals", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "caps", "names": ["Off", "On"]}},
     {"id": "tapzoom", "kind": "step", "label": "Double-tap zoom", "look": ["Citrus", true], "on": ["web"]},
     {"id": "keys_move", "label": "Moving keys", "look": ["Silver", true], "on": ["puck"], "toggle": {"key": "keys_move", "names": ["Off", "On"]}, "about": "On the keyboard the key that is likelier next is easier to hit. Off: only the place where it can be pressed grows. On: the key itself gets wider"},
-    {"id": "pad_lifts", "label": "Pad list", "look": ["Silver", true], "on": ["puck"], "toggle": {"key": "pad_lifts", "names": ["Off", "On"]}, "about": "Where the words of a seed are typed, the area at the foot goes through the words that are there. On: it comes up over the keys and shows them large. Off: the keys stay, and the words turn in the rows over them"},
     {"id": "fps", "label": "Frame rate", "look": ["Silver", false], "on": ["puck"], "toggle": {"names": ["Off", "On"]}},
     {"id": "view_size", "label": "Size on screen", "look": ["Glacier", true], "r": 54, "on": ["web"]},
     {"id": "simulator", "label": "Simulator", "look": ["Lavender", false], "r": 58, "on": ["web", "puck"], "about": "Every setting of how the circles move and lie, on one screen"},
     {"id": "load_times", "label": "Last download", "look": ["Citrus", false], "r": 58, "on": ["puck"], "about": "How long the last download, a new version or the speech files, took to fetch, to make room for and to write"},
-    {"id": "speech", "label": "Speech", "look": ["Silver", true], "r": 62, "on": ["puck"], "about": "Speaking in place of typing, tried out and measured: screens.speech. Only the puck has it"}
+    {"id": "speech", "label": "Speech", "look": ["Silver", true], "r": 62, "on": ["puck"], "about": "Speaking in place of typing, tried out and measured: screens.speech. Only the puck has it"},
+    {"id": "extras", "label": "Extras", "look": ["Sage", true], "r": 66, "on": ["web", "puck"], "about": "What is there to play with"}
    ]
   },
   "speech": {
    "title": "Speech",
-   "about": "Settings > Extras > Advanced > Speech, on the puck: under its name what the last speaking took and what the last Speed check measured, and both come back to it",
+   "about": "Settings > General > Advanced > Speech, on the puck: under its name what the last speaking took and what the last Speed check measured, and both come back to it",
    "items": [
     {"id": "speak", "label": "Speak", "look": ["Silver", true], "r": 62, "on": ["puck"], "about": "The keyboard with its microphone, to try speaking in place of typing (esp32/main/hear.c)"},
     {"id": "speech_check", "label": "Speed check", "look": ["Glacier", true], "r": 58, "on": ["puck"], "about": "How quick the reading of speech is, with the same sound every time and nobody speaking"}
@@ -1106,8 +1106,7 @@ window.SHARED_MENU = {
     {"id": "practice", "label": "Word list", "look": ["Starlight", false], "r": 58, "on": ["web", "puck"]},
     {"id": "sing", "label": "Sing", "look": ["Citrus", false], "r": 54, "on": ["web", "puck"]},
     {"id": "video", "label": "Video", "look": ["Glacier", true], "r": 54, "on": ["web"]},
-    {"id": "sound", "label": "Sound", "look": ["Citrus", true], "r": 56, "on": ["web", "puck"]},
-    {"id": "advanced", "label": "Advanced", "look": ["Deep Blue", true], "r": 56, "on": ["web", "puck"]}
+    {"id": "sound", "label": "Sound", "look": ["Citrus", true], "r": 56, "on": ["web", "puck"]}
    ]
   },
   "video": {
@@ -1265,7 +1264,7 @@ window.SHARED_MENU = {
     { "id": "gravity", "label": "Gravity" }, { "id": "bounce", "label": "Bounce" }, { "id": "glide", "label": "Glide" }, { "id": "attract", "label": "Attraction" }, { "id": "reach", "label": "Pull reach" },
     { "id": "gap", "label": "Gap" }, { "id": "size", "label": "Size" }, { "id": "edge_size", "label": "Edge size" }, { "id": "edge_deep", "label": "Edge depth" }, { "id": "edge_gap", "label": "Edge gap" }
    ],
-   "about": "Extras > Advanced > Simulator: how the circles move and lie, tried on real ones. In place of Interaction, Edge circles and Sliders" },
+   "about": "General > Advanced > Simulator: how the circles move and lie, tried on real ones. In place of Interaction, Edge circles and Sliders" },
   "avatar": {
    "title": "Create avatar", "items": [], "words": {
    "who": "Somebody new", "hint": "Swipe for a new one", "person": "Person", "move": "Moves", "random": "Random",
@@ -1318,6 +1317,6 @@ window.SHARED_MENU = {
    }
   }
  },
- "edge": "An item with edge peeks in from the screen's edge, like the circle it opens: the number is its weight, times shared/styles.js map.sizes for Extras > Advanced > Simulator. An item without lies inside the screen."
+ "edge": "An item with edge peeks in from the screen's edge, like the circle it opens: the number is its weight, times shared/styles.js map.sizes for General > Advanced > Simulator. An item without lies inside the screen."
 };
 /* END-SHARED-MENU-JSON */

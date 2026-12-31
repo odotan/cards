@@ -2,6 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.601 (2026-12-31)
+
+Typing the words of a seed, and where Advanced and Extras stand.
+
+- **Seed words:** the pad under the keys is gone. The rows over the keys turn under a finger, and at the foot stands Next, as on the other pages where something is typed. It is pale until every place has its word. After the last word the page stays, so that all of them can be looked through first. The large list of the words, and its switch Pad list, are gone too.
+- **The X beside a word** empties only the row it stands in. In an empty row an arrow stands in its place, which leads to the row above and takes nothing away. A row that was emptied stays empty, and typing goes on with the next empty one.
+- **Your own text:** the pad under the keys stays as it was, small, and moves the place of the next letter. The space bar, held, still brings the large one until it is let go. A swipe up from the very foot goes back a page, here and with the seed words.
+- **Settings:** Advanced is in General, as its last circle, and Extras is in Advanced. The first page of Settings has one circle less.
+- **I have a wallet:** "Seed by sound" is called "Listen for seed", and the page behind it says "Scan, then play on your phone".
+
 ## v1.1.600 (2026-12-31)
 
 Pages with Next at the foot, one place for every page's name, and the word list.

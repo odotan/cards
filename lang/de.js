@@ -335,7 +335,7 @@ LANG.words({
 "Got the lock. Hold the device near and play the transaction.": "Das Schloss ist da. Halte den Puck in die Nähe und spiel die Transaktion ab.",
 "Check the transaction on the device and hold to sign. Then scan the code it shows.": "Prüf die Transaktion auf dem Puck und halte gedrückt, um zu signieren. Scanne dann den Code, den er zeigt.",
 "The device signed it, and it is the same transaction. Once it is sent it can’t be taken back.": "Der Puck hat sie signiert, und es ist dieselbe Transaktion. Was einmal gesendet ist, lässt sich nicht zurückholen.",
-"On the device, tap I have a wallet, then Seed by sound. It shows a lock code. Scan it, and only your device can read the sound.": "Tippe auf dem Puck auf „I have a wallet“ und dann auf „Seed by sound“. Er zeigt einen Schloss-Code. Scanne ihn, dann kann nur dein Puck den Ton lesen.",
+"On the device, tap I have a wallet, then Listen for seed. It shows a lock code. Scan it, and only your device can read the sound.": "Tippe auf dem Puck auf „I have a wallet“ und dann auf „Listen for seed“. Er zeigt einen Schloss-Code. Scanne ihn, dann kann nur dein Puck den Ton lesen.",
 "Got the lock. Hold the device near the phone and play it.": "Das Schloss ist da. Halte den Puck nah ans Handy und spiel den Ton ab.",
 "The device now shows eight letters and digits. They have to be the same as these:": "Der Puck zeigt jetzt acht Buchstaben und Ziffern. Es müssen dieselben sein wie diese:",
 "Slow": "Langsam",

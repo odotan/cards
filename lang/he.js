@@ -335,7 +335,7 @@ LANG.words({
 "Got the lock. Hold the device near and play the transaction.": "המנעול התקבל. החזיקו את הדסקית קרוב והשמיעו את העסקה.",
 "Check the transaction on the device and hold to sign. Then scan the code it shows.": "בדקו את העסקה בדסקית והחזיקו כדי לחתום. אחר כך סרקו את הקוד שהיא מראה.",
 "The device signed it, and it is the same transaction. Once it is sent it can’t be taken back.": "הדסקית חתמה עליה, וזאת אותה עסקה. אחרי שהיא נשלחת, אי אפשר לקחת אותה בחזרה.",
-"On the device, tap I have a wallet, then Seed by sound. It shows a lock code. Scan it, and only your device can read the sound.": "בדסקית, הקישו על ״I have a wallet״ ואז על ״Seed by sound״. היא מראה קוד מנעול. סרקו אותו, ורק הדסקית שלכם תוכל לקרוא את הצליל.",
+"On the device, tap I have a wallet, then Listen for seed. It shows a lock code. Scan it, and only your device can read the sound.": "בדסקית, הקישו על ״I have a wallet״ ואז על ״Listen for seed״. היא מראה קוד מנעול. סרקו אותו, ורק הדסקית שלכם תוכל לקרוא את הצליל.",
 "Got the lock. Hold the device near the phone and play it.": "המנעול התקבל. החזיקו את הדסקית קרוב לטלפון והפעילו את הצליל.",
 "The device now shows eight letters and digits. They have to be the same as these:": "עכשיו הדסקית מראה שמונה אותיות וספרות. הן חייבות להיות זהות לאלה:",
 "Slow": "לאט",

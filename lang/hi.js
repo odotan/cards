@@ -335,7 +335,7 @@ LANG.words({
 "Got the lock. Hold the device near and play the transaction.": "लॉक मिल गया। पक को पास रखिए और ट्रांज़ैक्शन बजाइए।",
 "Check the transaction on the device and hold to sign. Then scan the code it shows.": "पक पर ट्रांज़ैक्शन जाँचिए और साइन करने के लिए दबाए रखिए। फिर वह जो कोड दिखाए, उसे स्कैन कीजिए।",
 "The device signed it, and it is the same transaction. Once it is sent it can’t be taken back.": "पक ने साइन कर दिया, और यह वही ट्रांज़ैक्शन है। एक बार भेज दिया तो इसे वापस नहीं लिया जा सकता।",
-"On the device, tap I have a wallet, then Seed by sound. It shows a lock code. Scan it, and only your device can read the sound.": "पक पर “I have a wallet” टैप कीजिए, फिर “Seed by sound”। वह एक लॉक कोड दिखाता है। उसे स्कैन कीजिए, फिर इस आवाज़ को सिर्फ़ आपका पक पढ़ सकता है।",
+"On the device, tap I have a wallet, then Listen for seed. It shows a lock code. Scan it, and only your device can read the sound.": "पक पर “I have a wallet” टैप कीजिए, फिर “Listen for seed”। वह एक लॉक कोड दिखाता है। उसे स्कैन कीजिए, फिर इस आवाज़ को सिर्फ़ आपका पक पढ़ सकता है।",
 "Got the lock. Hold the device near the phone and play it.": "लॉक मिल गया। पक को फ़ोन के पास रखिए और इसे बजाइए।",
 "The device now shows eight letters and digits. They have to be the same as these:": "पक अब आठ अक्षर और अंक दिखा रहा है। वे बिल्कुल यही होने चाहिए:",
 "Slow": "धीमा",

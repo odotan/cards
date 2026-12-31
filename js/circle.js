@@ -28,9 +28,9 @@
   /* ---------- the screens ---------- */
   let words = '';                                 // the BIP39 words shown on the Mnemonic phrase screen (never saved)
   const txt = () => ($('a_txt') ? $('a_txt').value.trim() : '');
-  // v1.0.340: marble names are in normal case by default; Extras > Advanced > Capitals puts them in capitals, saved on this device
+  // v1.0.340: marble names are in normal case by default; General > Advanced > Capitals puts them in capitals, saved on this device
   // v1.0.352: the settings and their defaults come from shared/settings.js, the same list the puck uses,
-  // and they sit in Settings and Extras > Advanced with the puck's names. Saved under the puck's keys, so earlier choices start over.
+  // and they sit in Settings and General > Advanced with the puck's names. Saved under the puck's keys, so earlier choices start over.
   const SH = () => window.SHARED_SETTINGS, ours = k => !SH()[k].on || SH()[k].on.includes('web');   // ours: the web app has it
   // v1.1.395: the menus, palette order and the rows of Brightness, from shared/menu.js (read by the puck's build too)
   const MENU = window.SHARED_MENU || { palette: { order: [] }, screens: {} };
@@ -475,12 +475,12 @@
     globe: () => ({ zoom: .98, title: '', full: true, live_color: true, paint: GB.paint, grab: (a, c) => GB.grab(a, c, W / 2, H / 2, D / 2), tick: GB.step, balls: [] }),
     scan: () => ({ zoom: 1.35, title: LANG(TEXT.pages.scan), foot: tr(camMsg), footLow: true, paint: (g, cx, cy, R) => { if (camPart && !camMsg) says((camWide(R) / 2 + ARC.top * R) / 2, LANG(TEXT.common.part_n_all, { n: camPart[0], all: camPart[1] }), 'work', camPart[0] / camPart[1]); }, balls: [] }),
     // v1.0.327: Settings as on the puck. Colors moved here from the first screen.
-    settings: () => ({ map: true, title: menuTitle('settings'), get sub() { return top1.first ? MENU.swipes.on : undefined; }, balls: menuBalls('settings', { general: { go: 'general' }, security: { go: 'security' }, face: { go: 'face' }, screen: { go: 'screen' }, extras: { go: 'extras' } }) }),
-    general: () => ({ map: true, title: menuTitle('general'), balls: menuBalls('general', { about: { go: 'about' }, reset: { go: 'reset', pre: () => RS.fresh() }, home_screen: AD.item, language: { go: 'language' } }) }),
+    settings: () => ({ map: true, title: menuTitle('settings'), get sub() { return top1.first ? MENU.swipes.on : undefined; }, balls: menuBalls('settings', { general: { go: 'general' }, security: { go: 'security' }, face: { go: 'face' }, screen: { go: 'screen' } }) }),
+    general: () => ({ map: true, title: menuTitle('general'), balls: menuBalls('general', { about: { go: 'about' }, reset: { go: 'reset', pre: () => RS.fresh() }, home_screen: AD.item, language: { go: 'language' }, advanced: { go: 'advanced' } }) }),
     security: () => ({ map: true, title: menuTitle('security'), balls: menuBalls('security', { add_wallet: MW.several() ? { label: MENU.screens.wallets.title, go: 'wallets' } : { go: 'another' } }) }),
     screen: () => ({ map: true, title: menuTitle('screen'), balls: menuBalls('screen', { colors: { go: 'palettes' }, timing: { go: 'timing' } }) }),
-    extras: () => ({ map: true, title: menuTitle('extras'), balls: menuBalls('extras', { swap: { go: 'swaps' }, recorder: { go: 'recorder', pre: VR.load }, practice: { go: 'practice' }, ...Object.fromEntries(['game', 'sing', 'ipod', 'line'].map(id => [id, { go: id, pre: () => EX.enter(id) }])), video: { go: 'video' }, sound: { go: 'sound_test' }, advanced: { go: 'advanced' } }) }),
-    advanced: () => ({ map: true, title: menuTitle('advanced'), balls: menuBalls('advanced', { tapzoom: { note: '+' + tapStep() + '%', act: nextStep }, simulator: { go: 'sim' }, view_size: { go: 'size', note: getSet('view_size') + '%' } }) }),   // what was only there to try things out
+    extras: () => ({ map: true, title: menuTitle('extras'), balls: menuBalls('extras', { swap: { go: 'swaps' }, recorder: { go: 'recorder', pre: VR.load }, practice: { go: 'practice' }, ...Object.fromEntries(['game', 'sing', 'ipod', 'line'].map(id => [id, { go: id, pre: () => EX.enter(id) }])), video: { go: 'video' }, sound: { go: 'sound_test' } }) }),
+    advanced: () => ({ map: true, title: menuTitle('advanced'), balls: menuBalls('advanced', { tapzoom: { note: '+' + tapStep() + '%', act: nextStep }, simulator: { go: 'sim' }, view_size: { go: 'size', note: getSet('view_size') + '%' }, extras: { go: 'extras' } }) }),   // what was only there to try things out
     size: () => ({ zoom: 1.25, title: tr(MENU.screens.advanced.items.find(i => i.id === 'view_size').label), size: true, paint: paintSize, balls: [] }),
     face: (ltr = LANG.rtl ? -1 : 1) => ({ zoom: 1.25, title: menuTitle('face'), sub: tr(MENU.screens.face.shown), eyes: true, checks: MENU.screens.face.checks, grab: grabCheck, balls: menuBalls('face', { avatar: { go: 'avatar' } }).map((b, i, all) => i < all.length - 1 ? { ...b, fix: [ltr * CK.switch[i][0], CK.switch[i][1]], rf: SN.r } : { ...b, fix: [ltr * CK.circle[0], CK.circle[1]], rf: CK.circle[2], still: true }) }),
     // v1.1.401: how the marbles move under a finger has its own place, out of Display
@@ -566,7 +566,7 @@
     alike: looksSame, far: apart, gravity, elastic, fall, awake: () => { idle = 0; }, dark: () => asleep > 0 || !!play });   // changing a word, the pages to read, the Sound test, Word list, the home screen, and Extras
   Object.assign(S, PG.screens, SO.screens, PR.screens, AD.screens, EX.screens);
   const SD = window.CIRCLE_SLIDER({ circle: () => ({ cx: W / 2, cy: H / 2, R: D / 2 }), pair: () => pairOf(tints[stack.length - 1]), font: (w, p) => font(w, p), k100: R => 100 * k() * R, dt: () => lastDt, awake: () => { idle = 0; } });   // sliders
-  /* Extras > Advanced > Simulator: every setting of how the circles move and lie, tried on the circles of its own page. moves: it changes how they fly, so they are tossed up; the others say where they lie */
+  /* General > Advanced > Simulator: every setting of how the circles move and lie, tried on the circles of its own page. moves: it changes how they fly, so they are tossed up; the others say where they lie */
   const pct = v => String(Math.round(v * 100)), simSet = (key, v, moves) => { putSet(key, v); if (moves) toss.due = moves; else { layPut(); glideHome(0); } }, toss = { due: '', last: -1e9 };
   const part = (key, moves, o = {}) => { const d = SH()[key], lo = d.from || 0, wide = (d.to || 100) - lo; return { get: () => (getSet(key) - lo) / wide, set: v => simSet(key, Math.round(lo + v * wide), moves), text: () => String(getSet(key)), steps: wide, back: () => simSet(key, d.default, moves), ...o }; };
   function tossNow() {   // all of them up, as high as there is room under the settings; for Glide sideways too, from the side with the most room
@@ -812,7 +812,7 @@
     if (keys && !cur.editor && !cur.focus && hits.firstChild) hits.firstChild.focus({ preventScroll: true });
   }
   // v1.1.403: a screen's text inputs: words straight on the circle, no rectangle (shared/styles.js text_input)
-  /* Extras > Advanced > Size on screen: the slider stands in the window and not on the round screen, or it would move
+  /* General > Advanced > Size on screen: the slider stands in the window and not on the round screen, or it would move
      under the finger. Across the bottom in an upright window, at the right side in a wide one. Its steps are even by ear, not by number: half as big and twice as big are as far from the middle */
   const VS = SH().view_size, SL = ST.sizer; let sizer = null, knob = null;
   const spot = v => Math.log(v / VS.from) / Math.log(VS.to / VS.from), sizeAt = u => { const v = VS.from * Math.pow(VS.to / VS.from, Math.max(0, Math.min(1, u))); return Math.abs(spot(v) - spot(VS.default)) < SL.catch ? VS.default : v < 20 ? Math.round(v) : Math.round(v / 5) * 5; };
@@ -1347,7 +1347,7 @@
   // v1.1.381: free zoom. A pinch zooms round the point between your fingers and moves with them, and when you
   // let go the view stays where you left it. One finger dragged on empty space moves the view. Opening a screen or going
   // Back puts the view straight again.
-  // How big the round screen shows: Extras > Advanced > Size on screen, shared/settings.js view_size, a part of the window's shorter side. The view rests at rest()
+  // How big the round screen shows: General > Advanced > Size on screen, shared/settings.js view_size, a part of the window's shorter side. The view rests at rest()
   // and comes back to it with every screen; uz: its size now, 1 being the size that is laid out. big(): it is moved, or too big for the window, so a finger on an empty spot moves it
   const rest = () => Math.max(SH().view_size.from, Math.min(SH().view_size.to, getSet('view_size'))) / SH().view_size.default, toRest = () => { uz = rest(); panX = panY = 0; zAnim = null; };
   const straight = () => uz === rest() && !panX && !panY, big = () => !kb && (!straight() || D * uz > Math.min(W, high) + 1);

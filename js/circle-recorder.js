@@ -1,4 +1,4 @@
-/* The voice recorder's pages (task 21), as on big puck (its main/recorder_ui.inc): Settings > Extras > Voice recorder. All it says is shared/menu.js recorder, where things stand is
+/* The voice recorder's pages (task 21), as on big puck (its main/recorder_ui.inc): Settings > General > Advanced > Extras > Voice recorder. All it says is shared/menu.js recorder, where things stand is
    shared/styles.js recorder; the sound and the keeping are js/recorder.js. js/circle.js calls window.CIRCLE_RECORDER(api) once and takes these screens in with its own.
      Voice recorder   Record, and Recordings at the edge
      Recording        the whole glass dark red, a dot that beats, the time, the live wave, Stop. Any way out of it stops it and keeps what there is; nothing but the press on Record starts it

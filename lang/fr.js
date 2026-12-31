@@ -335,7 +335,7 @@ LANG.words({
 "Got the lock. Hold the device near and play the transaction.": "Verrou reçu. Tiens le palet tout près et joue la transaction.",
 "Check the transaction on the device and hold to sign. Then scan the code it shows.": "Vérifie la transaction sur le palet et maintiens pour signer. Puis scanne le code qu’il affiche.",
 "The device signed it, and it is the same transaction. Once it is sent it can’t be taken back.": "Le palet l’a signée, et c’est bien la même transaction. Une fois envoyée, impossible de revenir en arrière.",
-"On the device, tap I have a wallet, then Seed by sound. It shows a lock code. Scan it, and only your device can read the sound.": "Sur le palet, touche « I have a wallet », puis « Seed by sound ». Il affiche un code verrou. Scanne-le, et seul ton palet pourra lire le son.",
+"On the device, tap I have a wallet, then Listen for seed. It shows a lock code. Scan it, and only your device can read the sound.": "Sur le palet, touche « I have a wallet », puis « Listen for seed ». Il affiche un code verrou. Scanne-le, et seul ton palet pourra lire le son.",
 "Got the lock. Hold the device near the phone and play it.": "Verrou reçu. Tiens le palet près du téléphone et joue le son.",
 "The device now shows eight letters and digits. They have to be the same as these:": "Le palet affiche maintenant huit lettres et chiffres. Ils doivent être les mêmes que ceux-ci :",
 "Slow": "Lent",

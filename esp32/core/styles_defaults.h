@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: ac768474883690ae26b9bf5b63285ac6f755ae1cbb8c322959b8f3959c3b9248 */
+/* SHA-256 of shared/styles.js: 208cbd753a90b3341a4968a67a697f0d63601332c9ae920c7d29dda2a1af42b6 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -1254,22 +1254,16 @@
 #define STY_TYPING_PAD_UP 86.00f
 #define STY_TYPING_PAD_R 232.00f
 #define STY_TYPING_PAD_FROM 6.00f
-#define STY_TYPING_PAD_NEAR 30.00f
 #define STY_TYPING_PAD_LETTER 9.00f
 #define STY_TYPING_PAD_ROW 21.00f
-#define STY_TYPING_PAD_FLICK 0.35f
-#define STY_TYPING_PAD_GRIP_INK 0.75f
 #define STY_TYPING_PAD_MS 220
 #define STY_TYPING_PAD_HOLD_MS 450
 #define STY_TYPING_PAD_FAST { 120.00f, 700.00f, 1.90f }
-#define STY_TYPING_PAD_GRIP { 56.00f, 4.00f, 9.00f }
 #define STY_TYPING_PAD_SIGNS { 52.00f, 44.00f, 82.00f }
 #define STY_TYPING_PAD_SIGN { 6.00f, 2.20f, 0.75f }
 #define STY_TYPING_PAD_REST { 22.00f, 11.00f, 28.00f, 4.50f, 0.40f }
 #define STY_TYPING_GO { 56.00f, 66.00f, 28.00f, 14.00f, -42.00f, 96.00f }
-#define STY_TYPING_HAD_Y -58.00f
 #define STY_TYPING_HAD_STRIP 24.00f
-#define STY_TYPING_HAD_STEP { 31.00f, 27.00f }
 #define STY_TYPING_HAD_X { -48.00f, -34.00f }
 #define STY_TYPING_HAD_INK { 0.50f, 0.28f }
 #define STY_TYPING_HEAR_TITLE_Y -118.00f

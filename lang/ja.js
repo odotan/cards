@@ -335,7 +335,7 @@ LANG.words({
 "Got the lock. Hold the device near and play the transaction.": "ロックを受け取りました。パックを近づけて、取引を再生してください。",
 "Check the transaction on the device and hold to sign. Then scan the code it shows.": "パックで取引を確かめ、長押しで署名してください。そのあと、表示されたコードを読み取ります。",
 "The device signed it, and it is the same transaction. Once it is sent it can’t be taken back.": "パックが署名しました。取引の内容は同じです。一度送ったら、二度と取り消せません。",
-"On the device, tap I have a wallet, then Seed by sound. It shows a lock code. Scan it, and only your device can read the sound.": "パックで「I have a wallet」、次に「Seed by sound」をタップします。ロックのコードが出るので読み取ってください。この音を読めるのは、あなたのパックだけになります。",
+"On the device, tap I have a wallet, then Listen for seed. It shows a lock code. Scan it, and only your device can read the sound.": "パックで「I have a wallet」、次に「Listen for seed」をタップします。ロックのコードが出るので読み取ってください。この音を読めるのは、あなたのパックだけになります。",
 "Got the lock. Hold the device near the phone and play it.": "ロックを受け取りました。パックをスマホに近づけて、再生してください。",
 "The device now shows eight letters and digits. They have to be the same as these:": "パックに英数字が8文字出ています。次のものと同じでなければいけません：",
 "Slow": "ゆっくり",

@@ -81,8 +81,8 @@ window.SHARED_GUIDE = {
   "create": { "on_puck": ["Tap here to make", "them on the device."], "on_phone": ["Tap here to make", "them on your phone."] },
   "on_puck": { "any": ["Tap here for a story,", "or a text of your own."], "spin": ["Tap here to spin a seed,", "by swiping."], "mnem": ["Tap here for a mnemonic", "phrase, a list of words."] },
   "ways": { "any": ["Tap here for a story,", "or a text of your own."], "mnem": ["Tap here for a mnemonic", "phrase, a list of words."] },
-  "on_phone": { "sound": ["Tap here to take in", "a seed by sound."], "type": ["Tap here to type", "the words."] },
-  "have": { "type_text": ["Tap here to type text,", "if you have a story."], "type_words": ["Tap here to type words,", "if they're on your paper."], "sound": ["Tap here to take in", "a seed by sound."] }
+  "on_phone": { "sound": ["Tap here to listen", "for a seed."], "type": ["Tap here to type", "the words."] },
+  "have": { "type_text": ["Tap here to type text,", "if you have a story."], "type_words": ["Tap here to type words,", "if they're on your paper."], "sound": ["Tap here to listen", "for a seed."] }
  },
  "quiet_tips": {
   "wallet": { "which": "it is there only while a hidden wallet is open, and he doesn't speak of a hidden wallet unasked" },

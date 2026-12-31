@@ -335,7 +335,7 @@ LANG.words({
 "Got the lock. Hold the device near and play the transaction.": "Замок получен. Держи шайбу рядом и включи звук транзакции.",
 "Check the transaction on the device and hold to sign. Then scan the code it shows.": "Проверь транзакцию на шайбе и удерживай, чтобы подписать. Потом отсканируй код, который она покажет.",
 "The device signed it, and it is the same transaction. Once it is sent it can’t be taken back.": "Шайба подписала, и это та же самая транзакция. После отправки её нельзя вернуть.",
-"On the device, tap I have a wallet, then Seed by sound. It shows a lock code. Scan it, and only your device can read the sound.": "На шайбе нажми «I have a wallet», потом «Seed by sound». Она покажет код с замком. Отсканируй его, и прочитать звук сможет только твоя шайба.",
+"On the device, tap I have a wallet, then Listen for seed. It shows a lock code. Scan it, and only your device can read the sound.": "На шайбе нажми «I have a wallet», потом «Listen for seed». Она покажет код с замком. Отсканируй его, и прочитать звук сможет только твоя шайба.",
 "Got the lock. Hold the device near the phone and play it.": "Замок получен. Держи шайбу рядом с телефоном и включи звук.",
 "The device now shows eight letters and digits. They have to be the same as these:": "Теперь шайба показывает восемь букв и цифр. Они должны быть такими же, как эти:",
 "Slow": "Медленно",

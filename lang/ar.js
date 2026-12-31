@@ -335,7 +335,7 @@ LANG.words({
 "Got the lock. Hold the device near and play the transaction.": "وصل القفل. قرّبوا القرص وشغّلوا المعاملة.",
 "Check the transaction on the device and hold to sign. Then scan the code it shows.": "راجعوا المعاملة على القرص واضغطوا مطولًا للتوقيع. ثم امسحوا الرمز الذي يعرضه.",
 "The device signed it, and it is the same transaction. Once it is sent it can’t be taken back.": "وقّعها القرص، وهي المعاملة نفسها. بعد إرسالها لا يمكن استرجاعها أبدًا.",
-"On the device, tap I have a wallet, then Seed by sound. It shows a lock code. Scan it, and only your device can read the sound.": "على القرص، اضغطوا على «I have a wallet»، ثم «Seed by sound». يعرض رمز قفل. امسحوه، فلا يستطيع قراءة الصوت إلا القرص الخاص بكم.",
+"On the device, tap I have a wallet, then Listen for seed. It shows a lock code. Scan it, and only your device can read the sound.": "على القرص، اضغطوا على «I have a wallet»، ثم «Listen for seed». يعرض رمز قفل. امسحوه، فلا يستطيع قراءة الصوت إلا القرص الخاص بكم.",
 "Got the lock. Hold the device near the phone and play it.": "وصل القفل. قرّبوا القرص من الهاتف وشغّلوا الصوت.",
 "The device now shows eight letters and digits. They have to be the same as these:": "يعرض القرص الآن ثمانية أحرف وأرقام. يجب أن تكون هذه نفسها:",
 "Slow": "بطيء",

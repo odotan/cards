@@ -1,5 +1,5 @@
 /* Every sentence and name the screens show that shared/menu.js and shared/guide.js don't have, once for the web app and Jonemo. The web app asks for LANG(TEXT.pages.x), Jonemo for W_PAGES_X, which
-   esp32/tools/words_data.mjs makes of it. {n} and its like are filled in: {n}, {all}, {h}, {min} and {days} are numbers. Ordinary letters only: capitals come from Settings > Extras > Advanced > Capitals. */
+   esp32/tools/words_data.mjs makes of it. {n} and its like are filled in: {n}, {all}, {h}, {min} and {days} are numbers. Ordinary letters only: capitals come from Settings > General > Advanced > Capitals. */
 window.TEXT = {
   common: {
     back: "Back",
@@ -351,7 +351,7 @@ window.TEXT = {
     qr_isnt_pucks_lock: "That QR isn’t the device’s lock.",
     this_wallet: "This wallet",
     n_words_passphrase: "{n} words and your passphrase",
-    puck_tap_i_have_wallet_then: "On the device, tap I have a wallet, then Seed by sound. It shows a lock code. Scan it, and only your device can read the sound.",
+    puck_tap_i_have_wallet_then: "On the device, tap I have a wallet, then Listen for seed. It shows a lock code. Scan it, and only your device can read the sound.",
     got_lock_hold_puck_near: "Got the lock. Hold the device near the phone and play it.",
     puck_now_shows_eight_letters: "The device now shows eight letters and digits. They have to be the same as these:",
     slow: "Slow",

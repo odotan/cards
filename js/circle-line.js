@@ -1,4 +1,4 @@
-/* circle-line.js: Settings > Extras > Line stories: the fellow who is one line acts out poems that are made on the spot.
+/* circle-line.js: Settings > General > Advanced > Extras > Line stories: the fellow who is one line acts out poems that are made on the spot.
    This is the page: whose turn it is, a tap, the words under the ground. He himself is js/line.js, his poems js/line-poem.js, what happens in them shared/line-story.js; the same page on Jonemo is in main/ui.c.
    The numbers are shared/styles.js line, the words shared/menu.js screens.line. js/circle-extras.js calls window.CIRCLE_LINE(page) once; page has what its pages share. */
 window.CIRCLE_LINE = function (page) {

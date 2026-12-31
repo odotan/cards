@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: de560f85709324505b8df4aae499e1bc5960b9abcead0f5ee5bfee0f2e423ec2 */
+/* SHA-256 of shared/words.js: 0f4fd039ff58523d241280c2ea1021b30c2abec1daffcff3d740df6a1bfd20eb */
 #pragma once
 #define W_COMMON_BACK "Back"
 #define W_COMMON_NEXT "Next"
@@ -320,7 +320,7 @@
 #define W_WALLET_QR_ISNT_PUCKS_LOCK "That QR isn't the device's lock."
 #define W_WALLET_THIS_WALLET "This wallet"
 #define W_WALLET_N_WORDS_PASSPHRASE "%d words and your passphrase"
-#define W_WALLET_PUCK_TAP_I_HAVE_WALLET_THEN "On the device, tap I have a wallet, then Seed by sound. It shows a lock code. Scan it, and only your device can read the sound."
+#define W_WALLET_PUCK_TAP_I_HAVE_WALLET_THEN "On the device, tap I have a wallet, then Listen for seed. It shows a lock code. Scan it, and only your device can read the sound."
 #define W_WALLET_GOT_LOCK_HOLD_PUCK_NEAR "Got the lock. Hold the device near the phone and play it."
 #define W_WALLET_PUCK_NOW_SHOWS_EIGHT_LETTERS "The device now shows eight letters and digits. They have to be the same as these:"
 #define W_WALLET_SLOW "Slow"

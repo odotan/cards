@@ -335,7 +335,7 @@ LANG.words({
 "Got the lock. Hold the device near and play the transaction.": "已拿到锁。把圆盘拿近，播放交易。",
 "Check the transaction on the device and hold to sign. Then scan the code it shows.": "在圆盘上核对交易，按住来签名。然后扫它显示的码。",
 "The device signed it, and it is the same transaction. Once it is sent it can’t be taken back.": "圆盘已经签名，而且是同一笔交易。一旦发送，就无法撤回。",
-"On the device, tap I have a wallet, then Seed by sound. It shows a lock code. Scan it, and only your device can read the sound.": "在圆盘上点“I have a wallet”，再点“Seed by sound”。它会显示一个锁码。扫它，就只有你的圆盘能读懂声音。",
+"On the device, tap I have a wallet, then Listen for seed. It shows a lock code. Scan it, and only your device can read the sound.": "在圆盘上点“I have a wallet”，再点“Listen for seed”。它会显示一个锁码。扫它，就只有你的圆盘能读懂声音。",
 "Got the lock. Hold the device near the phone and play it.": "已拿到锁。把圆盘靠近手机，然后播放。",
 "The device now shows eight letters and digits. They have to be the same as these:": "圆盘现在会显示八个字母和数字。它们必须和这些完全一样：",
 "Slow": "慢",

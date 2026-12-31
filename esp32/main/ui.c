@@ -2,7 +2,7 @@
  * ui.c - the round screens of the puck.
  *
  *   Home        a click wheel: slide round the edge through Sign a payment, Watch key (or New seed,
- *               Seed by sound) and Click wheel; tap the middle to open
+ *               Listen for seed) and Click wheel; tap the middle to open
  *   Sound test  hear what the phone plays and show the text, its size, parts and time
  *   Software update  development build only: new versions over the puck's own Wi-Fi
  *   Click wheel an experiment after the iPod's menus, clicking in headphones
@@ -275,7 +275,7 @@ static void pad_lift(lv_obj_t *o, int by) { if (aw.lifts_want < PAD_LIFTS) { aw.
    Every screen is a circle, and a tapped one slides in and grows until it covers the whole glass; Back is where the
    circle you came from really is; the arcs come only once the new screen is all the way in. The numbers are
    shared/styles.js map and arc; circles.c works out where the circles stand, film.c draws the way. */
-static circles_set cs = CIRCLES_SET; static int set_size = SET_DEF_SIZE;   /* Extras > Advanced > Simulator, and Settings > Screen > Mirror: how the circles of every screen lie; set_size: how big the ones inside are */
+static circles_set cs = CIRCLES_SET; static int set_size = SET_DEF_SIZE;   /* General > Advanced > Simulator, and Settings > Screen > Mirror: how the circles of every screen lie; set_size: how big the ones inside are */
 static void sim_load(void);
 static int look_ease = 100;                                 /* set wider apart than there is room for on the screen up now, the circles stand closer there: so much of it */
 static void look_now(void) { circles_set w = cs; if (look_ease < 100) { w.gap = w.gap * look_ease / 100; w.edge_gap = w.edge_gap * look_ease / 100; } circles_look(&w); }
@@ -712,7 +712,7 @@ static lv_obj_t *text(lv_obj_t *parent, const char *t, const lv_font_t *f, int w
     return l;
 }
 static int set_caps;                                       /* set further down, with the other display settings */
-static void name_caps(char *up, size_t n, const char *t) { snprintf(up, n, "%s", t); if (set_caps) for (char *q = up; *q; q++) *q = (char)toupper((unsigned char)*q); }   /* a title or a name, in capitals when Settings > Extras > Advanced > Capitals is on */
+static void name_caps(char *up, size_t n, const char *t) { snprintf(up, n, "%s", t); if (set_caps) for (char *q = up; *q; q++) *q = (char)toupper((unsigned char)*q); }   /* a title or a name, in capitals when Settings > General > Advanced > Capitals is on */
 static const char *lettered(const char *t) { static EXT_RAM_BSS_ATTR char kept[4][96]; static int k; if (!set_caps || !t) return t; char *const b = kept[k++ & 3]; name_caps(b, sizeof kept[0], t); return b; }
 static lv_obj_t *headline(lv_obj_t *parent, const char *t, const lv_font_t *f, int width) { return text(parent, lettered(t), f, width); }   /* the title of a page of words */
 /* No text is ever cut short with "...": a line too long for its room gets a smaller font, and only if
@@ -973,7 +973,7 @@ static lv_obj_t *side_circle(lv_obj_t *s, bool left, bool small, float at, const
 }
 /* The circle that comes up from the bottom edge and does what a page is for, over the arc's place: faded until there is something for it to do. The home bar comes on top of it, so add_back() after it */
 static struct { lv_obj_t *o, *l; bool on; } lc; static bool low_there(void) { return lc.o != NULL; }
-static struct { bool can, was, pads, words, had; float up, up0, v; uint8_t does; lv_point_t p0, p; uint32_t t; } kp;   /* that circle on a page where something is typed: it comes up over the keys, by up, 0 to 1, while the space bar is held. does: what the finger does, was: it did more than tap. pads: the page of a large text, where it is the pad all the time and no button; words: the page of a mnemonic's words, where it is the pad too, comes up as soon as a finger moves on it, and stays up until it is tapped; had: that page with the pad staying down, where the rows over the keys turn */
+static struct { bool can, was, pads; float up; uint8_t does; lv_point_t p0, p; uint32_t t; } kp;   /* that circle on a page where something is typed: it comes up over the keys, by up, 0 to 1, while the space bar is held. does: what the finger does, was: it did more than tap. pads: on the page of a large text it is a pad all the time and no button, which moves the place of the next letter. It stays small, but for as long as the space bar is held */
 static void low_gone(lv_event_t *e) { if (lv_event_get_target(e) == lc.o) { lc.o = NULL; memset(&kp, 0, sizeof kp); } }
 static void low_pre(lv_event_t *e) { if (lc.on && !kp.was) came_note(e); else lv_event_stop_processing(e); }
 static void low_ready(bool on) {
@@ -1396,7 +1396,7 @@ static void screen_qr(const char *title, const char *whole, const char *foot) {
 static void flow_ready(lv_event_t *e);
 static void screen_have(lv_event_t *e);
 static void screen_create_phone(lv_event_t *e);
-static bool listen_from_phone;                              /* Seed by sound began under Create a wallet > On my phone */
+static bool listen_from_phone;                              /* Listen for seed began under Create a wallet > On my phone */
 static void screen_set_sound(lv_event_t *e);
 static void cancel_listen(lv_event_t *e) {                 /* Back: one screen back, to where the listening started */
     sound_stop(); sound_partial(false); seal_forget(); test_text = NULL; key_qr = key_hint = NULL; test_clear();
@@ -1503,7 +1503,7 @@ static void screen_listen(bool seed_mode) {
     ring = NULL;                                           /* he shows it, once something is heard: him_says */
     key_code(s, 0);
     bright_arc(s);
-    listen_status = low_line(s, MENU_CODE_LISTEN);
+    listen_status = low_line(s, seed_mode ? MENU_CODE_LISTEN_SEED : MENU_CODE_LISTEN);   /* nobody speaks the words: a device plays them */
     listen_wave(s);
     arc_make(s, cancel_listen, true);
     guide_here(seed_mode ? GD_S_SCREEN_LISTEN_A_SEED : GD_S_SCREEN_LISTEN_A_PAYMENT); show(s); code_page_end();
@@ -2280,7 +2280,6 @@ static void screen_clock(lv_event_t *e);
 /* ---------------- typing, on the one keyboard (main/keyboard.c) ---------------- */
 /* A page where something is typed: k says what, the page's look comes from here. Leaving is the home bar, as everywhere */
 static bool keys_move_on(void) { return setting_int("keys_move", SET_DEF_KEYS_MOVE) != 0; }
-static bool pad_lifts_on(void) { return setting_int("pad_lifts", SET_DEF_PAD_LIFTS) != 0; }
 static bool guide_on(void); static lv_obj_t *type_kb; static void type_gone(lv_event_t *e) { if (lv_event_get_target(e) == type_kb) type_kb = NULL; }
 static void type_slid(void) { setting_save_int("slid", 1); }
 #if SPEAKS
@@ -2297,40 +2296,36 @@ static void type_go(lv_event_t *e) {
 static void hv_drawn(lv_obj_t *o, lv_event_cb_t adds), hv_add(float x1, float y1, float x2, float y2), hv_ring(float x, float y, float r);   /* his eyes keep clear of what a page draws itself */
 static void type_drawn(lv_event_t *e) { hv_add(0, LCD_R + STY_HOVER_TYPING, 2 * LCD_R, 2 * LCD_R); }
 /* The circle at the foot pulled up over the keys: all of it is then for the finger, which moves the place of the next letter in every direction. Down again, the keys are back */
-enum { TP_WAITS, TP_NOTHING, TP_PULLS, TP_SWIPES };
+enum { TP_WAITS, TP_NOTHING, TP_SWIPES };
 static bool pull_runs(void);                                /* a swipe has taken hold of the page: the way back, or a sheet */
 static void kp_set(float up) {
     if (!lc.o || !type_kb) return; kp.up = up; const float r = mixf(STY_LOW_R * LCD_R, STY_TYPING_PAD_R * LCD_R / 180, up), top = LCD_R + STY_LOW_TOP * LCD_R - STY_TYPING_PAD_UP * LCD_R / 180 * up; const int R = (int)lrintf(r);
     lv_obj_set_size(lc.o, 2 * R, 2 * R); lv_obj_set_pos(lc.o, LCD_R - R, (int)lrintf(top)); lv_obj_set_style_text_opa(lc.l, (lv_opa_t)(255 * LV_CLAMP(0.0f, 1 - up / .6f, 1.0f)), 0); lv_obj_invalidate(lc.o);
-    if (arc.bar && arc.scr == lv_obj_get_screen(lc.o)) { lv_obj_update_flag(arc.bar, LV_OBJ_FLAG_HIDDEN, up > 0); arc.shut = up > 0; } keyboard_pad(type_kb, up);   /* no way back meanwhile: a swipe up is the text's */
+    if (arc.bar && arc.scr == lv_obj_get_screen(lc.o)) { lv_obj_update_flag(arc.bar, LV_OBJ_FLAG_HIDDEN, up > 0); arc.shut = up > 0; } keyboard_pad(type_kb, up);   /* no way back while the space bar is held: a swipe up is the text's */
 }
 static void kp_goes(void *o, int32_t v) { kp_set(v / 1024.0f); }
 static void kp_to(bool up) {
     lv_anim_t a; lv_anim_init(&a); lv_anim_set_var(&a, lc.o); lv_anim_set_exec_cb(&a, kp_goes); lv_anim_set_values(&a, (int32_t)lrintf(kp.up * 1024), up ? 1024 : 0); lv_anim_set_duration(&a, STY_TYPING_PAD_MS); lv_anim_set_path_cb(&a, lv_anim_path_ease_out); lv_anim_start(&a);
 }
-static bool kp_grip(lv_point_t p) { lv_area_t a; lv_obj_get_coords(lc.o, &a); const float r = (a.x2 - a.x1 + 1) / 2.0f; return r - hypotf(p.x - (a.x1 + r), p.y - (a.y1 + r)) < STY_TYPING_PAD_NEAR * LCD_R / 180; }   /* its upper edge, with the line to pull it by */
 static void kp_touch(lv_event_t *e) {
-    static const float fast[3] = STY_TYPING_PAD_FAST; const lv_event_code_t c = lv_event_get_code(e); lv_indev_t *const in = lv_indev_active(); if (!in || !type_kb) return; lv_point_t p; lv_indev_get_point(in, &p); const float S = LCD_R / 180.0f, dx = p.x - kp.p0.x, dy = p.y - kp.p0.y;
-    if (c == LV_EVENT_PRESSED) { lv_anim_delete(lc.o, kp_goes); kp.was = kp.up > 0 || kp.pads; kp.p0 = kp.p = p; kp.up0 = kp.up; kp.v = 0; kp.t = lv_tick_get(); kp.does = !kp.can || (!kp.up && !kp.pads) ? TP_NOTHING : kp.up > 0 && kp.up < 1 ? TP_PULLS : TP_WAITS;   /* at rest it is a button and nothing else: the pad comes by the space bar, held. On the page of a large text it is the pad already */ if (kp.was) lv_obj_remove_state(lc.o, LV_STATE_PRESSED); return; }
+    static const float fast[3] = STY_TYPING_PAD_FAST; const lv_event_code_t c = lv_event_get_code(e); lv_indev_t *const in = lv_indev_active(); if (!in || !type_kb) return; lv_point_t p; lv_indev_get_point(in, &p); const float S = LCD_R / 180.0f;
+    if (c == LV_EVENT_PRESSED) { kp.was = kp.up > 0 || kp.pads; kp.p0 = kp.p = p; kp.t = lv_tick_get(); kp.does = kp.can && kp.pads && !kp.up ? TP_WAITS : TP_NOTHING; if (kp.was) lv_obj_remove_state(lc.o, LV_STATE_PRESSED); return; }   /* where the area has a word on it, it is a button and nothing else */
     if (kp.does == TP_NOTHING) return; const uint32_t ms = lv_tick_elaps(kp.t);
     if (c == LV_EVENT_PRESSING) {
         if (kp.does == TP_WAITS) {
-            if (hypotf(dx, dy) < STY_TYPING_PAD_FROM * S) return;
-            if (!kp.up) { if (pull_runs()) { kp.does = TP_NOTHING; return; } kp.does = TP_SWIPES; kp.p0 = kp.p = p; kp.t = lv_tick_get(); keyboard_swipe_from(type_kb); if (kp.words) { kp_set(.04f); kp_to(true); } if (!setting_int("slid", 0)) type_slid(); return; }   /* the pad of a large text: the finger moves the place of the next letter in every direction. The way back starts on the home bar, as on every page */
-            const bool pulls = !kp.words && (kp.up ? dy > fabsf(dx) && kp_grip(kp.p0) : -dy > fabsf(dx)); if (!kp.up && !pulls) { kp.does = TP_NOTHING; return; }
-            kp.does = pulls ? TP_PULLS : TP_SWIPES; kp.was = true; kp.p0 = kp.p = p; kp.t = lv_tick_get(); if (!pulls) keyboard_swipe_from(type_kb); lv_obj_remove_state(lc.o, LV_STATE_PRESSED); return;
+            if (hypotf(p.x - kp.p0.x, p.y - kp.p0.y) < STY_TYPING_PAD_FROM * S) return; if (on_the_bar(kp.p0) || pull_runs()) { kp.does = TP_NOTHING; return; }   /* from the very foot it is the way back */
+            kp.does = TP_SWIPES; kp.p0 = kp.p = p; kp.t = lv_tick_get(); keyboard_swipe_from(type_kb); if (!setting_int("slid", 0)) type_slid(); return;
         }
         if (!ms) return; lv_display_trigger_activity(NULL); const float mx = (p.x - kp.p.x) / S, my = (p.y - kp.p.y) / S; kp.p = p; kp.t = lv_tick_get();
-        if (kp.does == TP_PULLS) { kp.v += (-my / STY_TYPING_PAD_UP * 1000 / ms - kp.v) * LV_MIN(1.0f, ms / 60.0f); if (my) kp_set(LV_CLAMP(0.0f, kp.up0 - (p.y - kp.p0.y) / S / STY_TYPING_PAD_UP, 1.0f)); return; }
         const float now = hypotf(mx, my) * 1000 / ms, much = 1 + (fast[2] - 1) * LV_CLAMP(0.0f, (now - fast[0]) / (fast[1] - fast[0]), 1.0f); keyboard_swipe(type_kb, mx * much, my * LV_MIN(much, 1.4f)); return;   /* a quick finger goes further */
     }
-    const uint8_t did = kp.does; kp.does = TP_NOTHING; if (did == TP_PULLS) kp_to(kp.up + STY_TYPING_PAD_FLICK * (ms > 90 ? 0 : kp.v / 2) > .5f); else if (did == TP_WAITS && kp.up && c == LV_EVENT_RELEASED && (kp.words || kp_grip(p))) kp_to(false); else if (did == TP_SWIPES && kp.had) keyboard_swipe_from(type_kb);   /* a tap on its line brings the keys back too */
+    kp.does = TP_NOTHING;
 }
-static void kp_signs(lv_layer_t *l, float y, float dx, float dy, float z, float wide, lv_color_t ink, lv_opa_t opa) {   /* through words it goes up and down only */   /* the four ways the finger can go, round a middle at y */
+static void kp_signs(lv_layer_t *l, float y, float dx, float dy, float z, float wide, lv_color_t ink, lv_opa_t opa) {   /* the four ways the finger can go, round a middle at y */
     lv_draw_line_dsc_t q; lv_draw_line_dsc_init(&q); q.color = ink; q.opa = opa; q.width = (int)lrintf(wide); q.round_start = q.round_end = 1;
-    for (int i = kp.words ? 2 : 0; i < 4; i++) { const int ux = i == 0 ? 1 : i == 1 ? -1 : 0, uy = i == 2 ? 1 : i == 3 ? -1 : 0; const float x = LCD_R + ux * dx, Y = y + uy * dy; for (int s = -1; s <= 1; s += 2) { q.p1.x = x + ux * z * .5f; q.p1.y = Y + uy * z * .5f; q.p2.x = x - ux * z * .5f + s * uy * z; q.p2.y = Y - uy * z * .5f + s * ux * z; lv_draw_line(l, &q); } }
+    for (int i = 0; i < 4; i++) { const int ux = i == 0 ? 1 : i == 1 ? -1 : 0, uy = i == 2 ? 1 : i == 3 ? -1 : 0; const float x = LCD_R + ux * dx, Y = y + uy * dy; for (int s = -1; s <= 1; s += 2) { q.p1.x = x + ux * z * .5f; q.p1.y = Y + uy * z * .5f; q.p2.x = x - ux * z * .5f + s * uy * z; q.p2.y = Y - uy * z * .5f + s * ux * z; lv_draw_line(l, &q); } }
 }
-static void kp_draw(lv_event_t *e) {                        /* up over the keys, for as long as the space bar is held, it is a pad and nothing else: it shows where the finger can go. It has no line: letting go brings the keys back. On the page of a large text it shows the same four ways at rest, smaller */
+static void kp_draw(lv_event_t *e) {                        /* up over the keys, for as long as the space bar is held, it is a pad and nothing else: it shows where the finger can go. A pad that is there all the time shows the same ways at rest, smaller */
     static const float at[3] = STY_TYPING_PAD_SIGNS, is[3] = STY_TYPING_PAD_SIGN, rest[5] = STY_TYPING_PAD_REST; lv_layer_t *const l = lv_event_get_layer(e); lv_area_t a; lv_obj_get_coords(lc.o, &a); const float S = LCD_R / 180.0f, on = (kp.up - .4f) / .6f, low = 1 - kp.up / .4f; const lv_color_t ink = lv_obj_get_style_text_color(lc.l, 0);
     if (kp.pads && low > 0) kp_signs(l, a.y1 + rest[2] * S, rest[0] * S, rest[1] * S, rest[3] * S, is[1] * S * .8f, ink, (lv_opa_t)(255 * low * is[2] * (kp.can ? 1 : rest[4])));
     if (kp.can && on > 0) kp_signs(l, a.y1 + at[2] * S, at[0] * S, at[1] * S, is[0] * S, is[1] * S, ink, (lv_opa_t)(255 * on * is[2]));
@@ -2342,8 +2337,8 @@ static lv_obj_t *type_page(keyboard k, lv_event_cb_t back) {
 #if SPEAKS
     if (back == say_back) k.keyed = false;                   /* while it is spoken the keys are away, and the area ends it */
 #endif
-    lv_obj_t *s = new_screen(); page_ground(s, true); sheet_none(s); k.moves = keys_move_on(); k.ink = LIGHT; k.paper = NAVY; const bool had = k.fits && k.had, pad = k.keyed || had; k.ready = pad ? NULL : low_ready; k.pulls = k.fits && !had ? NULL : kp_can; k.holds = k.fits ? NULL : kp_held; if (!setting_int("slid", 0)) { k.slid = type_slid; if (guide_on() && k.keyed) k.tip = W_TYPING_PAD_TO_MOVE; }   /* the tip only where a text is large enough to move about in */
-    low_circle(s, pad ? "" : k.word ? k.word : W_COMMON_NEXT, type_go); kp.pads = pad; kp.had = had; kp.words = had && pad_lifts_on(); if (pad || !k.fits) { static const lv_event_code_t when[4] = { LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }; for (int i = 0; i < 4; i++) lv_obj_add_event_cb(lc.o, kp_touch, when[i], NULL); lv_obj_add_event_cb(lc.o, kp_draw, LV_EVENT_DRAW_MAIN, NULL); }
+    lv_obj_t *s = new_screen(); page_ground(s, true); sheet_none(s); k.moves = keys_move_on(); k.ink = LIGHT; k.paper = NAVY; if (!k.ready) k.ready = k.keyed ? NULL : low_ready; k.pulls = k.fits ? NULL : kp_can; k.holds = k.fits ? NULL : kp_held; if (!setting_int("slid", 0)) { k.slid = type_slid; if (guide_on() && k.keyed) k.tip = W_TYPING_PAD_TO_MOVE; }   /* the tip only where a text is large enough to move about in */
+    low_circle(s, k.keyed ? "" : k.word ? k.word : W_COMMON_NEXT, type_go); kp.pads = k.keyed; if (!k.fits) { static const lv_event_code_t when[4] = { LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }; for (int i = 0; i < 4; i++) lv_obj_add_event_cb(lc.o, kp_touch, when[i], NULL); lv_obj_add_event_cb(lc.o, kp_draw, LV_EVENT_DRAW_MAIN, NULL); }
 #if SPEAKS
     if (board_has(HAS_MIC) && !net_mine()) { k.speak = say_tap; if (k.plain) k.hint = W_SPEECH_TYPE_OR_SPEAK; } if (back != say_back) { on_page.k = k; on_page.back = back; }   /* net_mine: the Wi-Fi is being set up for just that */
 #endif
@@ -2421,58 +2416,66 @@ static lv_obj_t *typed_page(const char *title, const char *low, lv_event_cb_t ba
 static int tw_count, tw_n, tw_fix = -1;                      /* tw_fix: that word alone is typed anew, from the page that shows them all */
 static char tw_words[300], tw_pre[12]; static lv_obj_t *tw_kb;
 static void screen_type(void); static void tw_open_list(void); static void tw_finish(void); static void tw_check(lv_event_t *e);
-static bool tw_padded; static char tw_kept[9];             /* padded: the place that is typed anew was picked on the pad or in the rows over the keys: on with the next new word after it, not to the page with all of them; kept: what was typed of that next word meanwhile */
+static bool tw_turned; static char tw_kept[9];             /* turned: the place that is typed anew was picked in the rows over the keys, or is the last one once all words are there: the keys stay after it. Otherwise it was tapped on the page with all of them, and leads back there; kept: what was typed of that next word meanwhile */
 static int tw_fits(const char *pre, uint16_t next[26], const char *words[3]) {
     const size_t l = strlen(pre); int n = 0; for (int i = 0; i < BIP39_WORD_COUNT; i++) { const char *w = mnemonic_get_word(i); if (strncmp(w, pre, l)) continue; if (w[l]) next[w[l] - 'a']++; if (n < 3) words[n] = w; n++; } return n;
 }
 static bool tw_any(char c) { uint16_t l[26]; const char *w[3]; const char t[2] = { c, 0 }; return tw_fits(t, l, w) > 0; }
-static const char *tw_word(int k, char *b, size_t size) {    /* the word at k, or NULL */
+#define TW_NONE "."                                          /* stands in tw_words for a place whose word was taken away */
+static const char *tw_raw(int k, char *b, size_t size) {     /* what stands at k, or NULL behind the last */
     const char *p = tw_words; while (k-- > 0 && p) { p = strchr(p, ' '); if (p) p++; } if (!p || !*p) return NULL; const size_t n = strcspn(p, " "); snprintf(b, size, "%.*s", (int)n, p); return b;
 }
+static const char *tw_word(int k, char *b, size_t size) { const char *const w = tw_raw(k, b, size); return w && strcmp(w, TW_NONE) ? w : NULL; }   /* the word at k, or NULL */
 static const char *tw_title(void) { static char t[24]; snprintf(t, sizeof t, W_TYPING_WORD_N_ALL, (tw_fix >= 0 ? tw_fix : tw_n) + 1, tw_count); return t; }
-static const char *tw_before(void) { static char t[12]; const int at = tw_fix >= 0 ? tw_fix : tw_n; return at ? tw_word(at - 1, t, sizeof t) : NULL; }
 static void tw_put(int k, const char *w) {                   /* another word at k */
-    char all[300] = "", b[12]; size_t n = 0; for (int i = 0; i < tw_count; i++) { const char *q = i == k ? w : tw_word(i, b, sizeof b); if (q) n += (size_t)snprintf(all + n, sizeof all - n, "%s%s", n ? " " : "", q); } memcpy(tw_words, all, sizeof all); memzero(all, sizeof all); memzero(b, sizeof b);
+    char all[300] = "", b[12]; size_t n = 0; for (int i = 0; i < tw_count; i++) { const char *q = i == k ? w : tw_raw(i, b, sizeof b); if (q) n += (size_t)snprintf(all + n, sizeof all - n, "%s%s", n ? " " : "", q); } memcpy(tw_words, all, sizeof all); memzero(all, sizeof all); memzero(b, sizeof b);
 }
+static void tw_keys(void) { if (tw_kb) keyboard_again(tw_kb, tw_title()); else screen_type(); }
+static int tw_empty(int from, int to) { char b[12]; for (int i = from; i < to; i++) if (!tw_word(i, b, sizeof b)) return i; return -1; }   /* the first place without a word, or -1 */
+static void tw_at(int k) {                                   /* the place that is typed from here on: one that had its turn, to keep or to type anew, or the next new one, as far as it had come */
+    if (k < tw_n) { if (tw_fix < 0) snprintf(tw_kept, sizeof tw_kept, "%s", tw_pre); tw_fix = k; tw_turned = true; if (!tw_word(k, tw_pre, sizeof tw_pre)) tw_pre[0] = 0; return; }
+    tw_fix = -1; tw_turned = false; snprintf(tw_pre, sizeof tw_pre, "%s", tw_kept); memzero(tw_kept, sizeof tw_kept);
+}
+static void tw_on(int k) { int to = tw_empty(k + 1, tw_n); if (to < 0 && tw_n < tw_count) to = tw_n; if (to < 0) to = tw_empty(0, tw_n); tw_at(to < 0 ? k : to); }   /* after place k: the next one without a word. With all of them there it stays: they can be looked through, and Next leads on */
 static void tw_add_word(const char *w) {
-    char keep[12]; snprintf(keep, sizeof keep, "%s", w); tw_pre[0] = 0; click_play(); if (tw_fix >= 0) { const bool on = tw_padded && tw_n < tw_count && tw_kb; tw_padded = false; tw_put(tw_fix, keep); tw_fix = -1; memzero(keep, sizeof keep); if (on) { snprintf(tw_pre, sizeof tw_pre, "%s", tw_kept); memzero(tw_kept, sizeof tw_kept); keyboard_again(tw_kb, tw_title(), tw_before()); } else tw_check(NULL); return; }
-    const size_t l = strlen(tw_words); snprintf(tw_words + l, sizeof tw_words - l, "%s%s", l ? " " : "", keep); memzero(keep, sizeof keep); if (++tw_n >= tw_count) tw_check(NULL); else if (tw_kb) keyboard_again(tw_kb, tw_title(), tw_before()); else screen_type();
+    char keep[12]; snprintf(keep, sizeof keep, "%s", w); tw_pre[0] = 0; click_play(); const int k = tw_fix >= 0 ? tw_fix : tw_n;
+    if (tw_fix >= 0) { tw_put(k, keep); memzero(keep, sizeof keep); if (!tw_turned) { tw_fix = -1; tw_check(NULL); return; } }
+    else { const size_t l = strlen(tw_words); snprintf(tw_words + l, sizeof tw_words - l, "%s%s", l ? " " : "", keep); memzero(keep, sizeof keep); tw_n++; }
+    tw_on(k); tw_keys();
 }
-static void tw_undo(void) {                                  /* the word before comes back, to be put right */
-    if (tw_fix >= 0 || !tw_n) return; tw_word(--tw_n, tw_pre, sizeof tw_pre); char *sp = strrchr(tw_words, ' '); if (sp) *sp = 0; else tw_words[0] = 0; keyboard_again(tw_kb, tw_title(), tw_before());
+static void tw_ready(bool on) {                              /* after every change. A row that was emptied stays empty; Next is pale until every place has its word */
+    if (tw_fix >= 0 && tw_turned && !tw_pre[0]) tw_put(tw_fix, TW_NONE); char b[12]; const bool all = tw_n >= tw_count && tw_empty(0, tw_count) < 0 && tw_fix >= 0 && !strcmp(tw_word(tw_fix, b, sizeof b), tw_pre); memzero(b, sizeof b); if (all != lc.on) low_ready(all);
 }
-static const char *tw_had(int k) { static char b[12]; return k >= 0 && k < tw_n ? tw_word(k, b, sizeof b) : NULL; }
+static void tw_go(void) { if (tw_n < tw_count || tw_empty(0, tw_count) >= 0) return; tw_fix = -1; tw_turned = false; tw_pre[0] = 0; tw_check(NULL); }
+static const char *tw_had(int k) { static char b[12]; return k < 0 || k >= tw_n ? NULL : tw_word(k, b, sizeof b) ? b : ""; }
 static int tw_place(void) { return tw_fix >= 0 ? tw_fix : tw_n; }
-static void tw_turn(int k) {                                 /* the rows over the keys were turned to place k: its word stands there, to keep or to type anew */
-    if (!tw_kb || k < 0 || k > tw_n || k == tw_place()) return; if (tw_fix < 0) snprintf(tw_kept, sizeof tw_kept, "%s", tw_pre);
-    if (k >= tw_n) { tw_fix = -1; tw_padded = false; snprintf(tw_pre, sizeof tw_pre, "%s", tw_kept); memzero(tw_kept, sizeof tw_kept); } else { tw_fix = k; tw_padded = true; tw_word(k, tw_pre, sizeof tw_pre); }
-    click_play(); keyboard_again(tw_kb, tw_title(), tw_before());
-}
-static void tw_anew(int k) { if (k < 0 || k >= tw_n || !tw_kb) return; if (tw_fix < 0) snprintf(tw_kept, sizeof tw_kept, "%s", tw_pre); tw_fix = k; tw_padded = true; tw_pre[0] = 0; click_play(); kp_to(false); keyboard_again(tw_kb, tw_title(), tw_before()); }
+static void tw_turn(int k) { if (!tw_kb || k < 0 || k > tw_n || k >= tw_count || k == tw_place()) return; tw_at(k); click_play(); tw_keys(); }   /* the rows over the keys were turned to place k */
 static bool tw_practice;                                  /* from Settings: type words to try it; nothing is read, kept or saved */
 static struct { int8_t of; uint8_t at[26]; } tw_cols = { .of = -1 };   /* where each letter's column was left, in words from its first one, while one word is looked for: the next word starts at the top of them all. of: that word's place */
-static void tw_wipe(void) { memzero(&tw_cols, sizeof tw_cols); tw_cols.of = -1; memzero(tw_words, sizeof tw_words); memzero(tw_pre, sizeof tw_pre); tw_fix = -1; tw_n = 0; tw_padded = false; memzero(tw_kept, sizeof tw_kept); }
-static void tw_cancel(lv_event_t *e) { if (tw_fix >= 0 && tw_padded && tw_kb) { tw_fix = -1; tw_padded = false; snprintf(tw_pre, sizeof tw_pre, "%s", tw_kept); memzero(tw_kept, sizeof tw_kept); keyboard_again(tw_kb, tw_title(), tw_before()); return; } if (tw_fix >= 0) { tw_fix = -1; tw_pre[0] = 0; tw_check(NULL); return; } tw_wipe(); screen_type_count(NULL); }   /* one screen back: how many words, or all of them */
+static void tw_wipe(void) { memzero(&tw_cols, sizeof tw_cols); tw_cols.of = -1; memzero(tw_words, sizeof tw_words); memzero(tw_pre, sizeof tw_pre); tw_fix = -1; tw_n = 0; tw_turned = false; memzero(tw_kept, sizeof tw_kept); }
+static void tw_cancel(lv_event_t *e) {                       /* back to the place that comes next, or one page back: all of them, or how many words */
+    const int next = LV_MIN(tw_n, tw_count - 1); if (tw_fix >= 0 && !tw_turned) { tw_fix = -1; tw_pre[0] = 0; tw_check(NULL); return; } if (tw_fix >= 0 && tw_fix != next && tw_kb) { tw_at(next); tw_keys(); return; } tw_wipe(); screen_type_count(NULL);
+}
 static void tw_kb_gone(lv_event_t *e) { if (lv_event_get_target(e) == tw_kb) tw_kb = NULL; }
 static void screen_type(void) {
-    tw_kb = type_page((keyboard){ .title = tw_title(), .hint = W_TYPING_FIRST_LETTERS, .text = tw_pre, .room = 9, .fits = tw_fits, .take = tw_add_word, .list = tw_open_list, .undo = tw_undo, .before = tw_before(), .had = tw_had, .anew = tw_anew, .place = tw_place, .turn = tw_turn }, tw_cancel); if (tw_kb) lv_obj_add_event_cb(tw_kb, tw_kb_gone, LV_EVENT_DELETE, NULL);
+    tw_kb = type_page((keyboard){ .title = tw_title(), .hint = W_TYPING_FIRST_LETTERS, .text = tw_pre, .room = 9, .fits = tw_fits, .take = tw_add_word, .list = tw_open_list, .had = tw_had, .all = tw_count, .place = tw_place, .turn = tw_turn, .ready = tw_ready, .done = tw_go }, tw_cancel); if (tw_kb) lv_obj_add_event_cb(tw_kb, tw_kb_gone, LV_EVENT_DELETE, NULL);
     guide_here(GD_S_SCREEN_TYPE); show(lv_obj_get_screen(tw_kb));
 }
 #if SPEAKS
 /* The words of a mnemonic that are spoken go behind those that are there, or, where one is typed anew, only that one */
 static char tw_one[40];
 static int tw_many(const char *t) { int n = 0; while (*(t += strspn(t, " "))) { n++; t += strcspn(t, " "); } return n; }
-static void say_words_begin(void) { memzero(tw_one, sizeof tw_one); memzero(tw_pre, sizeof tw_pre); sa.k.fits = NULL; sa.k.take = NULL; sa.k.undo = sa.k.list = NULL; sa.k.before = NULL; sa.k.had = NULL; sa.k.anew = NULL; sa.k.place = NULL; sa.k.turn = NULL; sa.k.text = tw_fix >= 0 ? tw_one : tw_words; sa.k.room = tw_fix >= 0 ? sizeof tw_one : sizeof tw_words; sa.at = (int)strlen(sa.k.text); }
+static void say_words_begin(void) { memzero(tw_one, sizeof tw_one); memzero(tw_pre, sizeof tw_pre); sa.k.fits = NULL; sa.k.take = NULL; sa.k.list = NULL; sa.k.had = NULL; sa.k.place = NULL; sa.k.turn = NULL; sa.k.ready = NULL; sa.k.done = NULL; sa.k.text = tw_fix >= 0 ? tw_one : tw_words; sa.k.room = tw_fix >= 0 ? sizeof tw_one : sizeof tw_words; sa.at = (int)strlen(sa.k.text); }
 static bool say_count(void) {                                /* so many are there now; true: that is all of them */
     if (tw_fix >= 0) return tw_one[0]; const int n = tw_many(tw_words); if (n != tw_n) { tw_n = LV_MIN(n, tw_count - 1); keyboard_hears(sa.o, tw_title()); } return n >= tw_count;
 }
 static void say_words(const char *note) {                    /* back to the keys, or on to all of them */
     if (tw_fix >= 0 && tw_one[0]) { tw_one[strcspn(tw_one, " ")] = 0; tw_add_word(tw_one); memzero(tw_one, sizeof tw_one); return; }
-    if (tw_fix < 0) { char *p = tw_words; int n = 0; while (n < tw_count && *p) { p += strcspn(p, " "); n++; if (*p && n < tw_count) p++; } memzero(p, sizeof tw_words - (size_t)(p - tw_words)); if ((tw_n = n) >= tw_count) { tw_check(NULL); return; } } screen_type(); if (note) keyboard_says(tw_kb, note);
+    if (tw_fix < 0) { char *p = tw_words; int n = 0; while (n < tw_count && *p) { p += strcspn(p, " "); n++; if (*p && n < tw_count) p++; } memzero(p, sizeof tw_words - (size_t)(p - tw_words)); if ((tw_n = n) >= tw_count) { const int k = tw_empty(0, tw_n); if (k < 0) { tw_check(NULL); return; } tw_at(k); } } if (tw_fix >= 0 && tw_turned) tw_at(tw_fix); screen_type(); if (note) keyboard_says(tw_kb, note);
 }
 #endif
-static void tw_again(lv_event_t *e) { tw_fix = (int)(intptr_t)lv_event_get_user_data(e); tw_padded = false; tw_pre[0] = 0; screen_type(); }
-static void tw_again_last(lv_event_t *e) { tw_word(--tw_n, tw_pre, sizeof tw_pre); char *sp = strrchr(tw_words, ' '); if (sp) *sp = 0; else tw_words[0] = 0; screen_type(); }   /* Back from all of them: the last one */
+static void tw_again(lv_event_t *e) { tw_fix = (int)(intptr_t)lv_event_get_user_data(e); tw_turned = false; tw_pre[0] = 0; screen_type(); }
+static void tw_again_last(lv_event_t *e) { tw_fix = -1; tw_pre[0] = 0; tw_at(tw_count - 1); screen_type(); }   /* Back from all of them: the last one */
 static void tw_next(lv_event_t *e) { tw_finish(); }
 static void tw_check(lv_event_t *e) {                        /* all the words, numbered as on the paper; a tap on one types it anew */
     const bool ok = mnemonic_check(tw_words); lv_obj_t *l, *s = typed_page(ok ? W_TYPING_COMPARE : W_TYPING_WORD_WRONG, ok ? NULL : W_TYPING_TAP_WRONG_ONE, tw_again_last, ok ? tw_next : NULL, &l);
@@ -3376,7 +3379,7 @@ static void mm_touch(lv_event_t *e) {
         else mm_let_fall();
     }
 }
-/* Marble words in normal case by default; Settings > Extras > Advanced > Capitals can switch them to capitals (key "caps") */
+/* Marble words in normal case by default; Settings > General > Advanced > Capitals can switch them to capitals (key "caps") */
 static int set_caps = SET_DEF_CAPS;
 static void mm_screen_press(lv_event_t *e) {
     if (lv_event_get_target(e) != mm_scr) return;
@@ -5650,8 +5653,8 @@ static void screen_set_extras(lv_event_t *e) {
 #if ROOMY
                                     { "recorder", screen_recorder, 0 },
 #endif
-                                    { "swap", screen_swaps, 0 }, { "practice", screen_practice, 0 }, { "line", screen_line, 0 }, { "game", screen_game, 0 }, { "sing", screen_sing, 0 }, { "ipod", screen_wheel, 0 }, { "sound", screen_set_sound, 0 }, { "advanced", screen_advanced, 0 } };
-    static EXT_RAM_BSS_ATTR menu_item it[MM_MAX]; int n = menu_from("extras", does, MENU_N(does), it, MM_MAX - 1); it[n++] = menu_back(settings_back);
+                                    { "swap", screen_swaps, 0 }, { "practice", screen_practice, 0 }, { "line", screen_line, 0 }, { "game", screen_game, 0 }, { "sing", screen_sing, 0 }, { "ipod", screen_wheel, 0 }, { "sound", screen_set_sound, 0 } };
+    static EXT_RAM_BSS_ATTR menu_item it[MM_MAX]; int n = menu_from("extras", does, MENU_N(does), it, MM_MAX - 1); it[n++] = menu_back(screen_advanced);
     lv_obj_t *s = new_screen(); page_is(s, screen_set_extras); marble_menu(s, menu_title("extras"), it, n, NULL); show(s);
 }
 static void screen_timing(lv_event_t *e);
@@ -5686,7 +5689,7 @@ static void screen_general(lv_event_t *e) {
 #if UPDATES
                                     { "update", NEWER_ON ? screen_upd : screen_update, 0 },
 #endif
-                                    { "clock", screen_clock, 0 }, { "reset", reset_open, 0 } };
+                                    { "clock", screen_clock, 0 }, { "reset", reset_open, 0 }, { "advanced", screen_advanced, 0 } };
     static EXT_RAM_BSS_ATTR menu_item it[MM_MAX]; int n = menu_from("general", does, MENU_N(does), it, MM_MAX - 1); it[n++] = menu_back(settings_back);
     lv_obj_t *s = new_screen(); page_is(s, screen_general); marble_menu(s, menu_title("general"), it, n, NULL); show(s);
 }
@@ -5700,7 +5703,7 @@ static const menu_do set_does[] = { { "general", screen_general, 0 }, { "securit
 #if UPDATES && !UPDATER
                                       { "wifi", screen_net, 0 },
 #endif
-                                      { "face", screen_face, 0 }, { "screen", screen_screen, 0 }, { "extras", screen_set_extras, 0 } };   /* Settings: what each circle in shared/menu.js opens */
+                                      { "face", screen_face, 0 }, { "screen", screen_screen, 0 } };   /* Settings: what each circle in shared/menu.js opens */
 static EXT_RAM_BSS_ATTR menu_item set_items[MM_MAX]; static int set_n;
 /* Frame rate: a small count in the corner of every screen, frames sent each second, to tune scrolling by. */
 static lv_obj_t *fps_label; static lv_timer_t *fps_timer; static uint32_t fps_last, fps_busy;   /* the ms: drawing and sending one frame */
@@ -5743,7 +5746,7 @@ static bool fps_on(void) { return fps_label != NULL; }
 static void say_pull(char *b, size_t n, int v) {            /* as the web app's pullText: 1 is the default */
     float g = 2500.0f / (v * v); int c = (int)lrintf(g * 100); if (g < 0.995f) snprintf(b, n, "0.%02d", c); else if (g < 9.95f) snprintf(b, n, "%d.%d", (int)lrintf(g * 10) / 10, (int)lrintf(g * 10) % 10); else snprintf(b, n, "%d", (int)lrintf(g));
 }
-/* ---------------- Extras > Advanced > Simulator ----------------
+/* ---------------- General > Advanced > Simulator ----------------
    Every setting of how the circles move and lie, tried on the circles of its own page: one at a time over them, a swipe on its name brings the next, and Defaults sets all of them back. What
    changes how they fly tosses them up, the rest puts them where they lie now. js/circle-sim.js, with the sizes in shared/styles.js sim. */
 static struct { const char *key; int *at; int def, lo, hi, steps; char toss; } SIMS[MENU_SIM_N] = {   /* lo, hi: what it is at either end of its slider; toss: 1 up, 2 sideways too */
@@ -5939,7 +5942,7 @@ static void screen_face(lv_event_t *e) {
     add_back(s, settings_back); face_shows(s); show_here(s, screen_face); show(s);
 }
 #if SPEAKS
-/* Extras > Advanced > Speech: one page. On it stands what the last speaking took (hear.c) and what the last Speed check measured. Speak opens the same keyboard with its microphone, and nothing of
+/* General > Advanced > Speech: one page. On it stands what the last speaking took (hear.c) and what the last Speed check measured. Speak opens the same keyboard with its microphone, and nothing of
    what stands there is kept; Speed check measures with nobody speaking: ms for one second of the same sound and for three, by one core, by both, and by both while the page draws as it does when it
    listens. Both come back to this page, which then shows what they found */
 static void screen_advanced(lv_event_t *e); static void screen_speech(lv_event_t *e); static EXT_RAM_BSS_ATTR char try_text[400];
@@ -5976,11 +5979,10 @@ static void screen_load_times(lv_event_t *e) {
     screen_note(MOOD_GOOD, W_UPDATE_LAST, kb ? b : W_UPDATE_TIME_NONE, screen_advanced);
 }
 #endif
-/* What is there to try things out, and nobody needs: Extras > Advanced */
+/* What is there to try things out, and nobody needs: General > Advanced */
 static void keys_move_flip(lv_event_t *e) { setting_save_int("keys_move", !keys_move_on()); mm_again(); }
-static void pad_lifts_flip(lv_event_t *e) { setting_save_int("pad_lifts", !pad_lifts_on()); mm_again(); }
 static void screen_advanced(lv_event_t *e) {
-    static const menu_do does[] = { { "letters", letters_flip, 0, letters_on }, { "keys_move", keys_move_flip, 0, keys_move_on }, { "pad_lifts", pad_lifts_flip, 0, pad_lifts_on }, { "fps", fps_toggle, 0, fps_on }, { "simulator", screen_sim, 0 },
+    static const menu_do does[] = { { "letters", letters_flip, 0, letters_on }, { "keys_move", keys_move_flip, 0, keys_move_on }, { "fps", fps_toggle, 0, fps_on }, { "simulator", screen_sim, 0 }, { "extras", screen_set_extras, 0 },
 #if CONFIG_PUCK_DEV_UPDATE
         { "load_times", screen_load_times, 0 },
 #endif
@@ -5989,7 +5991,7 @@ static void screen_advanced(lv_event_t *e) {
 #endif
     };
     static EXT_RAM_BSS_ATTR menu_item it[MM_MAX]; int n = menu_from("advanced", does, MENU_N(does), it, MM_MAX - 1);
-    it[n++] = menu_back(screen_set_extras); lv_obj_t *s = new_screen(); page_is(s, screen_advanced); marble_menu(s, menu_title("advanced"), it, n, NULL); show(s);
+    it[n++] = menu_back(screen_general); lv_obj_t *s = new_screen(); page_is(s, screen_advanced); marble_menu(s, menu_title("advanced"), it, n, NULL); show(s);
 }
 /* ---------------- Settings > General > Reset, and a wallet's own Delete ----------------
    Switches for what goes, and one button; then a page that says what that means, with a button to hold until its ring is full; then a countdown that can be called off. Nothing is erased
@@ -7118,7 +7120,7 @@ static void screen_home(void) {
 
 #include "pin_ui.inc"
 #include "card_ui.inc"
-/* ---------------- iPod: the click wheel, after the iPod's (Settings > Extras > Music) ---------------- */
+/* ---------------- iPod: the click wheel, after the iPod's (Settings > General > Advanced > Extras > Music) ---------------- */
 /* A light grey wheel with MENU at the top and the back, forward and play marks, round a small screen
    with a classic list. Slide round to move (faster spins move further), tap the middle to choose,
    tap MENU to go back; from the first list that is Extras. A long press leaves for Extras from anywhere. Just menus:

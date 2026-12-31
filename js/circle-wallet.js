@@ -191,7 +191,7 @@ window.CIRCLE_WALLET = function (api) {
     player: () => puck.pl || (puck.pl = api.player({ text: () => UI().pay.text(form.made), key: () => puck.key, tell: (t, bar) => { puck.status = t; puck.bar = bar; }, here: () => api.screen() === 'puckpay',
       state: q => { for (const l of [PLAY, TEXT.wallet.play_without_it, TEXT.common.play_it_again]) api.note(l, q === 'playing' ? TEXT.common.stop : TEXT.wallet.n_5_times); if (q === 'played') puck.to('signed'); } })) };
   const PLAY = TEXT.common.play_to_puck;
-  /* v1.1.440: the open wallet to the puck's Seed by sound, with the same player as a payment. The puck shows a lock, and only
+  /* v1.1.440: the open wallet to the puck's Listen for seed, with the same player as a payment. The puck shows a lock, and only
      what is sealed with it is ever played, so nobody else can read it from the sound. What goes is the wallet that shows: with a hidden one its words in their order, and a passphrase goes along. */
   const seedOut = { step: 'lock', key: null, status: '', bar: null, pl: null,
     open() { if (this.pl) this.pl.stop(); Object.assign(this, { step: 'lock', key: null, status: '', bar: null }); },

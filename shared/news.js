@@ -1,6 +1,7 @@
 /* news.js: what is new, in the words of somebody who uses it: one to three short lines for each version, each one something that is different now for whoever holds it, never a fact about the program, the newest first, the ten last ones. After an update Jonemo shows those of every version that came since the one before
    (main/ui.c news_page; tools/news_data.mjs makes core/news_data.h of them). CHANGELOG.md has all of it. */
 window.NEWS = [
+  { v: "1.1.601", lines: ["Seed words: Next at the bottom", "Advanced is in General", "Extras is in Advanced"] },
   { v: "1.1.600", lines: ["Nothing hides behind Next", "Each letter keeps its place", "Words blur toward the edges"] },
   { v: "1.1.599", lines: ["Lists and circles stay complete", "after long use"] },
   { v: "1.1.598", lines: ["Create avatar: new dance, Prance"] },
@@ -10,6 +11,5 @@ window.NEWS = [
   { v: "1.1.594", lines: ["Words fill in when only one fits", "X takes word after word", "Word list: a long wheel"] },
   { v: "1.1.593", lines: ["New: Signed and Updated dates", "About: Updated, under Signed"] },
   { v: "1.1.592", lines: ["Bulb words: at the bottom now", "Swipe up to unlock fades away"] },
-  { v: "1.1.591", lines: ["Avatar: the page has its name", "Screen is Display, with tips", "Auto update waits 20 seconds"] },
-  { v: "1.1.590", lines: ["GMT wheel moves the time", "Set Automatically: true time", "Avatar is now Screensaver"] }
+  { v: "1.1.591", lines: ["Avatar: the page has its name", "Screen is Display, with tips", "Auto update waits 20 seconds"] }
 ];
