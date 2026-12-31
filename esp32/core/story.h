@@ -15,5 +15,6 @@ bool story_read(const char *text, story *s);                /* false when the te
 const story_place *story_at(const story *s, int at);        /* the choice that the letter at stands in, NULL when it is none */
 /* The words for the place p, one after the other: k from 0 up to story_count(p). Writes one as it would stand there; false for a word that the story already has in another place */
 int story_count(const story_place *p);
+bool story_names(const char *w);                         /* a word that names someone or something: a name, a thing, a place, one of them or many */
 bool story_word(const story *s, const story_place *p, int k, char *out, size_t cap);
 bool story_put(char *text, size_t cap, const story_place *p, const char *word);   /* another word there, and wherever the story says it again, with "a" or "an", she or he */

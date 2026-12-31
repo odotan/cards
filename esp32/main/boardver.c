@@ -62,6 +62,10 @@ void setting_save_int(const char *key, int v) {
     if (nvs_open("puck", NVS_READWRITE, &h) == ESP_OK) { nvs_set_i32(h, key, v); nvs_commit(h); nvs_close(h); }
 }
 
+/* A short text: the name of a wallet */
+bool setting_text(const char *key, char *b, size_t n) { nvs_handle_t h; b[0] = 0; if (nvs_open("puck", NVS_READONLY, &h) != ESP_OK) return false; if (nvs_get_str(h, key, b, &n) != ESP_OK) b[0] = 0; nvs_close(h); return b[0]; }
+void setting_save_text(const char *key, const char *t) { nvs_handle_t h; if (nvs_open("puck", NVS_READWRITE, &h) != ESP_OK) return; if (nvs_set_str(h, key, t) == ESP_OK) nvs_commit(h); nvs_close(h); }
+
 /* What was signed, for payment.c: hashes only */
 bool signed_load(void *b, size_t n) { nvs_handle_t h; size_t k = n; if (nvs_open("puck", NVS_READONLY, &h) != ESP_OK) return false; const bool ok = nvs_get_blob(h, "signed", b, &k) == ESP_OK && k == n; nvs_close(h); if (!ok) memset(b, 0, n); return ok; }
 bool signed_save(void *b, size_t n) { nvs_handle_t h; if (nvs_open("puck", NVS_READWRITE, &h) != ESP_OK) return false; const bool ok = nvs_set_blob(h, "signed", b, n) == ESP_OK && nvs_commit(h) == ESP_OK; nvs_close(h); return ok; }

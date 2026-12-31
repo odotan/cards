@@ -20,10 +20,11 @@ static void cc_in(void) { cc_list(); }
 static void cc_day(char *b, size_t n, const char *day) {    /* 2026-12-31 as it is said elsewhere */
     int y, m, d; if (sscanf(day, "%d-%d-%d", &y, &m, &d) != 3 || m < 1 || m > 12) { *b = 0; return; } char t[24]; snprintf(t, sizeof t, "%s %d, %d", MENU_MONTHS[m - 1], d, y); snprintf(b, n, MENU_CARD_SAVED, t);
 }
+static bool card_has_name(const char *n) { static EXT_RAM_BSS_ATTR card_copy c[CARD_COPIES + 1]; if (!sd_check()) return false; const int all = card_copies(c, CARD_COPIES + 1); for (int k = 0; k < all; k++) if (!strcasecmp(c[k].name, n)) return true; return false; }
 static void cc_load(void) {                                 /* cc.words and cc.pass are the copy's: on to its number and Next, as with a phrase that was typed */
     uint8_t seed[64]; hd_node m; bool same = false; if (seed_from_words(cc.words, cc.pass, seed)) { hd_from_seed(&m, seed, 64); same = have_seed && hd_fingerprint(&m) == fingerprint; hd_wipe(&m); } memzero(seed, sizeof seed);
     if (same) { cc_note(MOOD_GOOD, MENU_CARD_IN_SAME, MENU_CARD_IN_SAME_SAYS, cc_list_again); return; }
-    char *const w = malloc(600); if (!w) return; snprintf(w, 600, cc.pass[0] ? "%s\n%s" : "%s", cc.words, cc.pass); card_was_locked = cc.c[cc.at].lock != COPY_OPEN; if (cc.adds) wal_adding = have_seed; cc_wipe(); confirm_seed(w, W_CARD_FROM_SD_CARD);
+    char *const w = malloc(600); if (!w) return; snprintf(w, 600, cc.pass[0] ? "%s\n%s" : "%s", cc.words, cc.pass); card_was_locked = cc.c[cc.at].lock != COPY_OPEN; if (cc.adds) wal_adding = have_seed; snprintf(wal_next, WAL_NAME, "%s", cc.c[cc.at].name); if (!strncmp(wal_next, MENU_MANY_WALLET " ", sizeof MENU_MANY_WALLET) || wal_has_name(wal_next, -1)) wal_next[0] = 0; cc_wipe(); confirm_seed(w, W_CARD_FROM_SD_CARD);
 }
 static void cc_ask(const char *title);
 static void cc_open(lv_event_t *e) {
@@ -73,7 +74,7 @@ static void cc_password_way(lv_event_t *e) { cc_way(MENU_LOCK_PASSWORD, MENU_LOC
 static void cc_pin(lv_event_t *e) { cc.shuts = true; cc.kind = CARD_PIN; memzero(cc.secret, sizeof cc.secret); cc_ask(NULL); }
 static void cc_pin_way(lv_event_t *e) { cc_way(MENU_LOCK_PIN, MENU_LOCK_PIN_SAYS, MENU_LOCK_USE_PIN, cc_pin, MENU_LOCK_USE_PASSWORD, cc_password); }
 static bool cc_writes(const char *body) {                   /* under the wallet's name, or the next one that no copy on this card has */
-    char name[COPY_NAME], day[COPY_DAY] = ""; const char *const own = cc.adds ? wal_name(wal_at) : wal_name(cp.all || cp.late ? cp.k : LV_MAX(0, wal_place())); snprintf(name, sizeof name, "%s", own); cc.n = card_copies(cc.c, CARD_COPIES + 1);
+    char name[COPY_NAME], day[COPY_DAY] = ""; const char *const own = cc.adds ? wal_name(wal_at) : cp.all || cp.late ? wal_name(cp.k) : wal_coming(); snprintf(name, sizeof name, "%s", own); cc.n = card_copies(cc.c, CARD_COPIES + 1);
     for (int i = 2; i < 100; i++) { bool had = false; for (int k = 0; k < cc.n; k++) had |= !strcmp(cc.c[k].name, name); if (!had) break; snprintf(name, sizeof name, "%.20s (%d)", own, i); }
     if (clock_known()) { struct tm t; clock_now(&t); snprintf(day, sizeof day, "%04u-%02u-%02u", (unsigned)(t.tm_year + 1900) % 10000, (unsigned)(t.tm_mon + 1) % 100, (unsigned)t.tm_mday % 100); }
     static EXT_RAM_BSS_ATTR char all[COPY_TEXT]; const bool ok = sd_check() && copy_make(all, sizeof all, name, day, body) && card_copy_add(all); memzero(all, sizeof all); return ok;

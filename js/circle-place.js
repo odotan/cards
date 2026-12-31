@@ -20,7 +20,7 @@ window.CIRCLE_PLACE = api => {
   function make(r) {
     root = r; if (!api.framed) room = window.CIRCLE_ROOM(root); hit = document.createElement('div'); hit.id = 'cz_place'; hit.tabIndex = 0; hit.setAttribute('role', 'slider'); hit.setAttribute('aria-label', LANG(TEXT.pages.where_circle_stands)); hit.setAttribute('aria-orientation', 'vertical'); hit.setAttribute('aria-valuemin', -100); hit.setAttribute('aria-valuemax', 100); hit.setAttribute('aria-valuenow', api.get());
     bar = document.createElement('div'); hit.append(bar); root.append(hit);
-    hit.addEventListener('pointerdown', e => { if (!api.ready() || held) return; land(); e.preventDefault(); e.stopPropagation(); try { hit.setPointerCapture(e.pointerId); } catch (er) {} slide = null; held = { id: e.pointerId, y: e.clientY, from: off() + by, t: performance.now(), far: 0 }; });
+    hit.addEventListener('pointerdown', e => { if (!api.ready() || held) return; land(); api.wakes(); e.preventDefault(); e.stopPropagation(); try { hit.setPointerCapture(e.pointerId); } catch (er) {} slide = null; held = { id: e.pointerId, y: e.clientY, from: off() + by, t: performance.now(), far: 0 }; });
     hit.addEventListener('pointermove', e => { if (!held || e.pointerId !== held.id) return; const d = e.clientY - held.y; held.far = Math.max(held.far, Math.abs(d)); if (held.far > 4) show(cl(held.from + d, -up(), down()) - off()); api.awake(); });
     for (const t of ['pointerup', 'pointercancel']) hit.addEventListener(t, e => {
       if (!held || e.pointerId !== held.id) return; const q = held; held = null; const at = off() + by; if (q.far > 4) { rest(at); return; } if (t === 'pointercancel') return; go(at > down() * .9 ? 0 : down());   // a tap

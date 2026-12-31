@@ -1,7 +1,7 @@
 /* circle-many.js: more than one wallet.
    One wallet is the usual way, and then nothing here shows. All of it is one circle in Settings > Security: with one wallet it is Add another wallet, with two or more it is Wallets: each one is a circle, a tap
    opens it, a tap on the one that is open changes its name, and the last circle adds another, by the same two ways in as Home. Everywhere else it looks as it does with one, only that Your wallet has the
-   name of the one that is open at its top, so that nobody sends from the wrong one.
+   name of the one that is open at its top, so that nobody sends from the wrong one. A new one gets a word from shared/names.js, taken at random.
    Where a phrase is kept is as it was: on this open page alone. One that is put aside is here in the page's memory, with its hidden order and its passphrase, and it is open again when it is put back.
    js/circle.js calls window.CIRCLE_MANY(api) once. Colors: shared/styles.js wallets; words: shared/menu.js wallets, another, wallet_name. Plain script, no library. */
 window.CIRCLE_MANY = api => {
@@ -12,8 +12,8 @@ window.CIRCLE_MANY = api => {
 
   /* ---------- the wallets ---------- */
   const least = (n, taken) => { for (let i = 0; ; i++) if (!taken.includes(i % n) || i >= n) return i % n; };   // the first one that nobody has
-  const tr = window.WORDS.say, called = n => LANG(T.wallet + ' {n}', { n }), opened = () => LANG(TEXT.pages.name_is_open, { name: now().name });
-  function made() { let n = L.length + 1; while (L.some(w => w.name === called(n))) n++; return { name: called(n), look: least(S.looks.length, L.map(w => w.look)), text: '', hid: null, pass: '' }; }
+  const tr = window.WORDS.say, opened = () => LANG(TEXT.pages.name_is_open, { name: now().name });
+  function made() { const N = window.SHARED_NAMES.filter(n => !L.some(w => w.name === n)); return { name: N[crypto.getRandomValues(new Uint32Array(1))[0] % N.length], look: least(S.looks.length, L.map(w => w.look)), text: '', hid: null, pass: '' }; }
   const take = () => Object.assign(now(), { text: api.txt(), hid: H().keep(), pass: P().get() });      // what is open, as it is now
   function put(w) { api.clear(); H().put(w.hid); P().set(w.pass); api.setBox(w.text); }                 // open this one
   function begin() { if (!L.length) L.push(made()); if (!q.adding) take(); q.adding = true; api.clear(); }

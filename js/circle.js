@@ -690,7 +690,7 @@
   const FR = FRAMED ? window.CIRCLE_FRAMED({ circle: () => ({ x: W / 2, y: H / 2, d: D * (1 + 2 * ST.case.width) }), fall: () => { const { fall_s, spring, back, flat } = ST.place; return { fall_s, spring, back, flat }; }, after: () => getSet('sleep_s'),
     carry: () => MV.carried(), landed: () => MV.landed(), back: () => { if (play && !play.out) showEnd(); idle = 0; } }) : null;
   const MV = window.CIRCLE_PLACE({ get: () => getSet('view_down'), set: v => putSet('view_down', v), circle: () => unit * getSet('view_size') / SH().view_size.default * (1 + 2 * ST.case.width), high: () => high, wide: () => W, moved: () => size(), calm: () => calm, awake: () => { idle = 0; },
-    ready: () => !film && !arr && !opening && !ringOut && !play && !kb && !touches.size && intro >= 1 && !(cur && cur.size) && straight(), colors: () => [NAVY, BACK_C], say: t => say(t), canvas: () => cv, framed: FR });
+    wakes: () => { if (opening) openEnd(); if (first) firstEnd(); hangEnd(); }, ready: () => intro < 1 || !!opening || !!first || (!film || film.hang) && !arr && !opening && !ringOut && !play && !kb && !touches.size && intro >= 1 && !(cur && cur.size) && straight(), colors: () => [NAVY, BACK_C], say: t => say(t), canvas: () => cv, framed: FR });
   // v1.1.401: on the cards page too, it is the arc of the circle's own size
   // The canvas has every dot of the screen, and always a whole number of them; fewer only while things move on a phone that is too slow for them all (shared/styles.js sharp), and never with a QR code there
   const SHARP = ST.sharp, sharp = { is: 'all', n: 0, sum: 0, was: 0, rests: 0 };   // is: all, try, less, or same: fewer didn't help
@@ -1228,7 +1228,7 @@
     x.translate(cx, cy); x.scale(w, 1 - T.low * (1 - w)); x.translate(-cx, -cy); x.beginPath(); x.arc(cx, cy, G, 0, Math.PI * 2); x.clip(); (z < .5 ? one : two)(); if (dark) { x.fillStyle = '#0a101e' + hex2(255 * dark); x.fillRect(cx - G, cy - G, 2 * G, 2 * G); } x.restore();
   }
   /* There is one of him: on the way he goes from his place on the one page to his place on the other, over both, in the colors of the page that is under him. A page without room for him he leaves over the
-     top edge, and comes back from there. Jonemo does the same (main/ui.c, eyes_move) */
+     top edge, and comes back from there. A sheet that comes down from the top covers him as it does the page, and has him at its own top once it is nearly down, so that he never crosses its circles. Jonemo does the same (main/ui.c, eyes_move) */
   const himAt = (Q, cx, cy, G) => on(film[Q], () => { const hover = film[Q === 'A' ? 'hvA' : 'hvB'], q = G / 180; if (!HE.off() && (cur.eyes || cur.mood)) { const s = him_spot(cx, cy - G, HE.has()); return { ...s, own: true }; } return hover && !hvOwn() ? { x: cx + hover.x * q, y: cy + hover.y * q, e: hover.r * q, pair: hover.pair } : null; });
   function himOver(f, at, cx, cy, G) {   // whether he is over the page that he goes to by now
     if (f.turns) return f.z > .5; const p = sheetAt(f), e = Math.max(0, Math.min(1, p)); let on;
@@ -1236,9 +1236,9 @@
   }
   function filmHim(cx, cy, G) {
     const f = film; if (play) return; let a = himAt('A', cx, cy, G), b = himAt('B', cx, cy, G); if (!a && !b) return; const away = q => ({ ...q, y: cy - G - 2 * q.e }), none = [!a, !b]; a = a || away(b); b = b || away(a);
-    const t = MAP.soft(Math.max(0, Math.min(1, f.z))), m = (p, q) => p + (q - p) * t, at = { x: m(a.x, b.x), y: m(a.y, b.y), e: m(a.e, b.e) }, there = himOver(f, at, cx, cy, G), Q = none[0] || (t >= .5 && !none[1]) ? 'B' : 'A', q = Q === 'A' ? a : b; f.him = at;
+    const sheet = !f.turns && !grows(f), down = Math.max(0, Math.min(1, sheetAt(f))), late = down > ST.sheet.eyes, t = sheet ? +(late !== !!f.up) : MAP.soft(Math.max(0, Math.min(1, f.z))), m = (p, q) => p + (q - p) * t, at = { x: m(a.x, b.x), y: m(a.y, b.y), e: m(a.e, b.e) }; if (sheet && late) { const y = away(at).y; at.y = y + (at.y - y) * MAP.soft((down - ST.sheet.eyes) / (1 - ST.sheet.eyes)); } const there = sheet ? t === 1 : himOver(f, at, cx, cy, G), Q = none[0] || (t >= .5 && !none[1]) ? 'B' : 'A', q = Q === 'A' ? a : b; f.him = at;
     himPair = on(f[there ? 'B' : 'A'], () => (there ? b : a).pair || pairOf(tints[stack.length - 1])); const g0 = circGrad; circGrad = null;
-    try { x.save(); x.beginPath(); x.arc(cx, cy, G, 0, Math.PI * 2); x.clip(); on(f[Q], () => { if (!q.own) { hvDraw(cx, cy, G, (at.x - cx) * 180 / G, (at.y - cy) * 180 / G, at.e * 180 / G, 1, himPair); return; } const k = at.e / q.e; x.translate(at.x, at.y); x.scale(k, k); x.translate(-q.x, -q.y); if (cur.eyes) clothes(cx, cy - G); eyes(cx, cy - G); }); x.restore(); } finally { himPair = null; circGrad = g0; }
+    try { x.save(); x.beginPath(); x.arc(cx, cy, G, 0, Math.PI * 2); x.clip(); if (sheet && !late) { x.beginPath(); x.rect(cx - 2 * G, cy - 2 * G, 4 * G, 4 * G); x.arc(cx, cy + (down * SHEET_H - 1 - ARC.r) * G, ARC.r * G, 0, Math.PI * 2, true); x.clip('evenodd'); } on(f[Q], () => { if (!q.own) { hvDraw(cx, cy, G, (at.x - cx) * 180 / G, (at.y - cy) * 180 / G, at.e * 180 / G, 1, himPair); return; } const k = at.e / q.e; x.translate(at.x, at.y); x.scale(k, k); x.translate(-q.x, -q.y); if (cur.eyes) clothes(cx, cy - G); eyes(cx, cy - G); }); x.restore(); } finally { himPair = null; circGrad = g0; }
   }
   let himPair = null;   // his colors on the way, else those of his page
   function drawFilm(cx, cy) { filmPages(cx, cy); filmHim(cx, cy, film.RA); }

@@ -17,6 +17,11 @@ static int below(uint32_t (*rnd)(void), uint32_t n) {       /* every one as like
 }
 static int one(making *m, int n) { m->bits += log2(n); return below(m->rnd, (uint32_t)n); }
 static const char *a_or_an(const char *w) { return !strncasecmp(w, "uni", 3) || !strncasecmp(w, "use", 3) || !strncasecmp(w, "eu", 2) || !strchr("aeiouAEIOU", w[0]) ? "a " : "an "; }
+bool poem_names(const char *w) {
+    for (int i = 0; i < POEM_NAMES_N; i++) if (!strcasecmp(w, POEM_NAMES[i].name)) return true;
+    for (int l = 0; l < (int)(sizeof POEM_LISTS / sizeof *POEM_LISTS); l++) if (l == PL_ANIMALS || l == PL_RELATIVES || l >= PL_THINGS) for (int i = 0; i < POEM_LISTS[l].n; i++) if (!strcasecmp(w, POEM_LISTS[l].w[i])) return true;
+    return false;
+}
 static void say(making *m, const char *t) { const size_t l = strlen(t); if (m->o + l + 1 > m->cap) { m->full = true; return; } memcpy(m->out + m->o, t, l + 1); m->o += l; }
 static void line(making *m) { if (m->lines++) say(m, "  "); }
 static bool among(const char *const *a, int n, const char *w) { for (int i = 0; i < n; i++) if (!strcmp(a[i], w)) return true; return false; }

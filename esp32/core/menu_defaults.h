@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: fef195b7949efc40f8fe27f85f7e8bc6ea0462874dfc2fb55373dd6d57605702 */
+/* SHA-256 of shared/menu.js: 643b7c7caa62849602bc8dfe4223ff3fe11192cd624ad877a5acab81f52a47f9 */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -266,7 +266,7 @@ static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a wallet", "I ha
 #define MENU_COPY_SUB "10 wrong PINs erase the seed from this puck. Where would you like to keep a copy?"
 #define MENU_COPY_SUB_OF "10 wrong PINs erase the wallets from this puck. Where would you like to keep a copy of %s?"
 #define MENU_COPY_ASKS "Which is word %d?"
-#define MENU_COPY_ASKS_TEXT "Which word comes after %s?"
+#define MENU_COPY_ASKS_TEXT "Which word comes after \"%s\"?"
 #define MENU_COPY_TEST "Quick check"
 #define MENU_COPY_SKIPS "Skip"
 #define MENU_COPY_TEST_SKIP "Go on without the check?"
@@ -279,7 +279,7 @@ static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a wallet", "I ha
 #define MENU_COPY_RIGHT "Your copy is good"
 #define MENU_COPY_RIGHT_SAYS "It brings %s back if anything happens to the puck."
 #define MENU_COPY_SKIP "Go on without a copy?"
-#define MENU_COPY_SKIP_SAYS "If the puck gets lost, breaks or is erased, the seed is gone for good."
+#define MENU_COPY_SKIP_SAYS "If the puck gets lost, breaks or is erased, your coins are gone for good."
 #define MENU_COPY_SKIP_SAYS_OF "If the puck gets lost, breaks or is erased, the coins in %s are gone for good."
 #define MENU_COPY_NONE "%s has no copy yet"
 #define MENU_COPY_NONE_SHORT "No copy yet"
@@ -393,6 +393,7 @@ static const struct { uint16_t s; const char *name; } MENU_PIN_WAITS[] = { { 0, 
 #define MENU_MANY_DELETE "Delete %s?"
 #define MENU_MANY_WIPED "Deleted"
 #define MENU_MANY_NOW "%s is open now."
+#define MENU_MANY_NAME "Name"
 #define MENU_MANY_SUB "The one you have stays open too"
 static const uint8_t MENU_MANY_LOOKS[] = { 1, 4, 3, 0, 7, 5 };
 #define MENU_SWAP_SAMPLES "Sample coins only. Nothing real moves."

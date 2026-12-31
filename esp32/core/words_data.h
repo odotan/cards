@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: 057fd629f60c203df5d31a1e530bd8c49eb5e9d054cd69d9a17eab63da38cd88 */
+/* SHA-256 of shared/words.js: 980f33f4bce2d8dd2fdb3b2ee5b7f039729a69c249ff274b47cbe17254a3026a */
 #pragma once
 #define W_COMMON_BACK "Back"
 #define W_COMMON_NEXT "Next"
@@ -658,10 +658,10 @@
 #define W_UPDATE_WI_FI_DID_NOT_ANSWER "Your Wi-Fi did not answer."
 #define W_UPDATE_ALMOST_READY_TRY_AGAIN_MINUTE "It is almost ready. Try again in a minute."
 #define W_UPDATE_NEW_VERSION_NOT_SIGNED_BY_US "The new version is not signed by us, so Jonemo left it."
-#define W_SETUP_SCREEN_N_2 "Screen %d of 2"
+#define W_SETUP_SCREEN_N_2 "Screen test, %d of 2"
 #define W_SETUP_IS_SHARP "Is this sharp?"
-#define W_SETUP_TAP_HERE "Tap here"
-#define W_SETUP_MAY_BLUR "It may turn blurry in %d s. Just wait, it comes back."
+#define W_SETUP_IT_IS_SHARP "It's sharp"
+#define W_SETUP_MAY_BLUR "It switches in %d s.\nIf it turns blurry, just wait."
 #define W_SETUP_KEEP_THIS "Keep this screen?"
 #define W_SETUP_KEEP "Keep it"
 #define W_SETUP_SWITCHES_AGAIN "Or just wait:\nit switches in %d s."

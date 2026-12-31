@@ -117,6 +117,7 @@
 #include "menu_defaults.h"                              /* made from the app's shared/menu.js by tools/menu_data.mjs */
 #include "words_data.h"
 #include "news_data.h"
+#include "names_data.h"
 static uint32_t pal_c[PAL_MAX][2] = MENU_PAL_INIT;          /* the app's palette from shared/menu.js, the base pair first */
 static int pal_n = MENU_PAL_N;
 static const uint32_t pal_def[MENU_PAL_N][2] = MENU_PAL_INIT;   /* the default palette, for when one runs out */
@@ -1174,12 +1175,20 @@ static bool kept_save(int k, const char *w, const char *p) { return pn.on ? pn.h
 static bool kept_wipe(int k) { return pn.on ? pin_drop(k) : puck_seed_wipe(k); }
 static void pin_act(bool (*does)(void), void (*then)(void), lv_event_cb_t back), copy_ask(void (*then)(void), lv_event_cb_t back), quiz(const char *t, bool words, void (*then)(void), void (*skip)(void), lv_event_cb_t back); static bool act_open(void);
 
-/* More than one wallet, only in Settings > Security, as in the web app (js/circle-many.js). Each has a place, 0 to SEEDS - 1, and is named by it; the seed that was kept when there was only one is place 0, Wallet 1.
+/* More than one wallet, only in Settings > Security, as in the web app (js/circle-many.js). Each has a place, 0 to SEEDS - 1, and a name of its own, a word from shared/names.js taken at random, until another is typed; one from before there were names is Wallet and its place.
    A kept one is read from the flash when it is opened. One that isn't kept lies here while another is open, and is gone at a restart */
 static struct { bool on, kept; char *words, *pass; } wal[SEEDS]; static int wal_at; static bool wal_adding;   /* wal_at: the one that is open; wal_adding: another one is being made or brought, and it stays open until that one is here */
 static int wal_count(void) { int n = 0; for (int k = 0; k < SEEDS; k++) n += wal[k].on; return n; }
 static bool wal_several(void) { return wal_count() > 1; }
-static const char *wal_name(int k) { static char b[2][16]; static int i; i = !i; snprintf(b[i], sizeof b[i], "%s %d", MENU_MANY_WALLET, k + 1); return b[i]; }
+#define WAL_NAME 20
+static EXT_RAM_BSS_ATTR char wal_names[SEEDS][WAL_NAME], wal_next[WAL_NAME]; static bool card_has_name(const char *n);   /* wal_next: the name of the one that is on its way in */
+static const char *wal_name(int k) { static char b[2][WAL_NAME]; static int i; if (wal_names[k][0]) return wal_names[k]; i = !i; snprintf(b[i], sizeof b[i], "%s %d", MENU_MANY_WALLET, k + 1); return b[i]; }
+static void wal_named(int k, const char *n) { char key[] = "wname0"; key[5] += k; snprintf(wal_names[k], WAL_NAME, "%s", n); if (n[0]) setting_save_text(key, wal_names[k]); else setting_erase(key); }
+static bool wal_has_name(const char *n, int but) { for (int k = 0; k < SEEDS; k++) if (k != but && wal[k].on && !strcasecmp(wal_name(k), n)) return true; return false; }
+static const char *wal_coming(void) {                       /* one that neither a wallet here nor a copy on the card has */
+    for (uint32_t i = 0, at = esp_random(); !wal_next[0] && i < NAMES_N; i++) { const char *const n = NAMES[(at + i) % NAMES_N]; if (!wal_has_name(n, -1) && !card_has_name(n)) snprintf(wal_next, WAL_NAME, "%s", n); }
+    return wal_next;
+}
 static void wal_open_is(int k) { wal_at = k; if (setting_int("wal_at", 0) != k) setting_save_int("wal_at", k); }
 static bool wal_aside(void) {                                /* the open one is about to make room: what is nowhere else is put here first */
     if (!have_seed || !wal[wal_at].on || wal[wal_at].kept) return true; char *w = strdup(seed_words), *p = strdup(seed_pass); if (!w || !p) { drop_text(&w); drop_text(&p); return false; }
@@ -1196,13 +1205,13 @@ static bool copy_lacks(int k) { return wal[k].on && wal[k].kept && setting_int("
 static void copy_lacks_set(int k, bool on) { const int was = setting_int("no_copy", 0), is = on ? was | 1 << k : was & ~(1 << k); if (is != was) setting_save_int("no_copy", is); }
 static int copy_lacking(void) { if (copy_lacks(wal_at)) return wal_at; for (int k = 0; k < SEEDS; k++) if (copy_lacks(k)) return k; return -1; }
 static bool wal_begin(void) {                                /* when it starts: the one that was open last. false: one is kept, but it can't be read */
-    int first = -1; for (int k = 0; k < SEEDS; k++) if ((wal[k].on = wal[k].kept = kept_there(k)) && first < 0) first = k; if (first < 0) return true;
+    int first = -1; for (int k = 0; k < SEEDS; k++) { char key[] = "wname0"; key[5] += k; wal[k].on = wal[k].kept = kept_there(k); if (setting_text(key, wal_names[k], WAL_NAME) && !wal[k].on) wal_named(k, ""); if (wal[k].on && first < 0) first = k; } if (first < 0) return true;
     const int last = LV_CLAMP(0, setting_int("wal_at", 0), SEEDS - 1); if (pn.on && !pn.held) { wal_at = wal[last].on ? last : first; return pn.locked = true; } if (wal[last].on && wal_open(last)) return true; for (int k = 0; k < SEEDS; k++) if (wal[k].on && wal_open(k)) return true; return false;
 }
 static int wal_place(void) { for (int k = 0; k < SEEDS; k++) if (!wal[k].on) return k; return -1; }   /* where the next one goes: always a place that nobody has, so that nothing is written over */
 static bool wal_take(const char *words, const char *pass, bool keep, bool *saved) {   /* one that was made or brought is the open one now. It is written before anything else changes */
     const int k = wal_place(); if (k < 0 || !wal_aside()) return false; static EXT_RAM_BSS_ATTR char was_w[300], was_p[260]; const bool had = have_seed; memcpy(was_w, seed_words, sizeof was_w); memcpy(was_p, seed_pass, sizeof was_p);
-    const bool ok = load_seed(words, pass); if (ok) { *saved = keep && kept_save(k, words, pass); wal[k].on = true; wal[k].kept = *saved; wal_open_is(k); seed_once = !*saved; wal_adding = false; } else if (had && !(pn.on && wal[wal_at].kept && wal_open(wal_at))) load_seed(was_w, was_p);
+    const bool ok = load_seed(words, pass); if (ok) { *saved = keep && kept_save(k, words, pass); wal[k].on = true; wal[k].kept = *saved; wal_open_is(k); wal_named(k, wal_coming()); wal_next[0] = 0; seed_once = !*saved; wal_adding = false; } else if (had && !(pn.on && wal[wal_at].kept && wal_open(wal_at))) load_seed(was_w, was_p);
     memzero(was_w, sizeof was_w); memzero(was_p, sizeof was_p); return ok;
 }
 static bool keys_away(void) {                                /* with a PIN on, of the open wallet only what is public stays here: its addresses, the watch key and reading a payment need no more. An open one that isn't kept has no other copy, so it stays */
@@ -5418,7 +5427,9 @@ static void forget_flip(lv_event_t *e) {
 static void screen_wallets(lv_event_t *e); static void screen_create(lv_event_t *e), wal_delete(lv_event_t *e);
 static int wal_to; static bool wal_goes(void) { return wal_open(wal_to); }
 static void wal_gone(void) { if (!pn.on) wal_goes(); if (wal_at != wal_to) { screen_note(MOOD_CARE, W_SEED_NOT_OPENED, W_SEED_WALLET_COULD_NOT_READ_ONE, screen_wallets); return; } him_tell(wal_name(wal_at), MOOD_GOOD); screen_wallets(NULL); }
-static void wal_tap(lv_event_t *e) { const int k = menu_arg; if (k == wal_at) { screen_addresses(NULL); return; } wal_to = k; pin_act(wal_goes, wal_gone, screen_wallets); }
+static char wal_typed[WAL_NAME];
+static void wal_name_done(void) { char *a = wal_typed, *z; while (*a == ' ') a++; z = a + strlen(a); while (z > a && z[-1] == ' ') *--z = 0; if (*a && !wal_has_name(a, wal_at)) wal_named(wal_at, a); screen_wallets(NULL); }
+static void wal_tap(lv_event_t *e) { const int k = menu_arg; if (k == wal_at) { snprintf(wal_typed, sizeof wal_typed, "%s", wal_name(k)); show(lv_obj_get_screen(type_page((keyboard){ .title = MENU_MANY_NAME, .word = MENU_PIN_OK, .hint = wal_name(k), .text = wal_typed, .room = sizeof wal_typed, .least = 1, .done = wal_name_done }, screen_wallets))); return; } wal_to = k; pin_act(wal_goes, wal_gone, screen_wallets); }
 static void wal_create(lv_event_t *e) { wal_adding = true; screen_create(NULL); }
 static void wal_have(lv_event_t *e) { wal_adding = true; screen_have(NULL); }
 static bool wal_paged(void) { return wal_several() || copy_lacking() >= 0; }   /* Wallets is there with two, or to say that the one has no copy */
@@ -5429,7 +5440,7 @@ static void screen_another(lv_event_t *e) {
 }
 static void screen_wallets(lv_event_t *e) {
     static EXT_RAM_BSS_ATTR menu_item it[SEEDS + 4]; const int lacks = copy_lacking(); static char none[40]; const menu_do does[] = { { "copy_now", lacks >= 0 ? copy_late : NULL }, { "delete_wallet", wal_delete }, { "add_wallet", wal_count() < SEEDS ? screen_another : NULL } }; int n = 0, open = 0; wal_adding = false;
-    for (int k = 0; k < SEEDS; k++) if (wal[k].on) { static char name[SEEDS][16]; snprintf(name[k], sizeof name[k], "%s", wal_name(k)); if (k == wal_at) open = n; it[n++] = (menu_item){ name[k], wal_tap, k, .look = (uint8_t)(1 + MENU_MANY_LOOKS[k % MENU_N(MENU_MANY_LOOKS)]), .inv = k != wal_at, .here = k != wal_at, .r = 58 }; }
+    for (int k = 0; k < SEEDS; k++) if (wal[k].on) { static char name[SEEDS][WAL_NAME]; snprintf(name[k], sizeof name[k], "%s", wal_name(k)); if (k == wal_at) open = n; it[n++] = (menu_item){ name[k], wal_tap, k, .look = (uint8_t)(1 + MENU_MANY_LOOKS[k % MENU_N(MENU_MANY_LOOKS)]), .inv = k != wal_at, .here = k != wal_at, .r = 58 }; }
     n += menu_from("wallets", does, 3, it + n, 3); if (lacks >= 0) snprintf(none, sizeof none, MENU_COPY_NONE, wal_name(lacks)); it[n++] = menu_back(screen_set_seed); lv_obj_t *s = new_screen(); page_is(s, screen_wallets); marble_menu(s, menu_title("wallets"), it, n, lacks >= 0 ? none : NULL); mm_note(open, MENU_MANY_OPEN); show(s);
 }
 static void screen_pin(lv_event_t *e), pin_grid_flip(lv_event_t *e), pin_holds(lv_obj_t *s), asks_again(lv_event_t *e); static bool pin_grid_on(void);
@@ -5849,7 +5860,7 @@ static void forget_keys(void) {
     drop_text(&pending_text); seed_forget();
 }
 static bool wal_forget(void) {                               /* the open wallet goes, and the next one that is here opens. false: a kept one is still in the flash */
-    const int k = wal_at; if (wal[k].kept && !kept_wipe(k)) return false; drop_text(&wal[k].words); drop_text(&wal[k].pass); wal[k].on = wal[k].kept = false; copy_lacks_set(k, false); forget_keys(); amounts_forget();
+    const int k = wal_at; if (wal[k].kept && !kept_wipe(k)) return false; drop_text(&wal[k].words); drop_text(&wal[k].pass); wal[k].on = wal[k].kept = false; wal_named(k, ""); copy_lacks_set(k, false); forget_keys(); amounts_forget();
     for (int i = 1; i <= SEEDS; i++) { const int n = (k + i) % SEEDS; if (wal[n].on && wal_open(n)) break; } if (pn.on && !have_seed && wal_count()) pn.locked = true; keys_away(); return true;
 }
 #if !ROOMY
@@ -6311,6 +6322,7 @@ static void go_home(lv_event_t *e) { screen_home(); }
 static void screen_create_puck(lv_event_t *e);
 static void screen_create_phone(lv_event_t *e);
 static void screen_create(lv_event_t *e) {                /* Create a wallet: where the seed is made */
+    wal_next[0] = 0;
     static const menu_do does[] = { { "on_puck", screen_create_puck }, { "on_phone", screen_create_phone } }; static EXT_RAM_BSS_ATTR menu_item it[3]; int n = menu_from("create", does, MENU_N(does), it, 2); it[n++] = menu_back(wal_adding ? screen_another : go_home);
     lv_obj_t *s = new_screen(); page_is(s, screen_create);
     marble_menu(s, menu_title("create"), it, n, W_MAKING_WHERE_SHOULD_SEED_MADE);
@@ -6338,6 +6350,7 @@ static void screen_create_phone(lv_event_t *e) {           /* a code that opens 
     add_back(s, screen_create); guide_here(GD_S_SCREEN_CREATE_PHONE); show(s); scr_bg = was_bg; scr_ink = was_ink;
 }
 static void screen_have(lv_event_t *e) {                  /* I have a wallet: bring its seed */
+    wal_next[0] = 0;
     const menu_do does[] = { { "type_text", screen_free_text, 1 }, { "type_words", type_have }, { "sound", board_has(HAS_MIC) ? listen_seed : NULL }, { "sd", sd_check() && card_copies_any() ? load_from_card : NULL } };   /* type_words: a 12 to 24 word mnemonic phrase */
     static EXT_RAM_BSS_ATTR menu_item it[5]; int n = menu_from("have", does, MENU_N(does), it, 4); it[n++] = menu_back(wal_adding ? screen_another : go_home);
     lv_obj_t *s = new_screen(); page_is(s, screen_have);
@@ -6479,7 +6492,7 @@ static void him_glides(eyes_t from) {                       /* he is where he be
 static void him_goes(lv_obj_t *s, eyes_t from) {             /* a page without room for him came up with no way there: he leaves it over the top edge */
     if (him_o || face_off() || eyes_asleep || !ROOMY) return; him_make(s, (int)from.x, (int)from.y, (int)from.r); hv_bare = true; eye_ink = from.ink; eye_bg = from.bg; him_glides(from); hg.from = from; hg.to = eyes_away(from); hg.to.s = s; hg.on = hg.out = true; hg.t0 = lv_tick_get(); if (!hg.t) hg.t = lv_timer_create(glide_step, 16, NULL);
 }
-static struct { bool was, is, on, laid; eyes_t from, to, now; float k0; bool dressed; } fe;   /* was, is: the page he comes from and the one he goes to have him; now: where he is; k0: how much of the page's way was over when it was known where he goes; laid: he is in the new page's picture by now */
+static struct { bool was, is, on, laid; eyes_t from, to, now; float k0; bool dressed; int edge; } fe;   /* was, is: the page he comes from and the one he goes to have him; now: where he is; k0: how much of the page's way was over when it was known where he goes; laid: he is in the new page's picture by now */
 static bool eyes_seen(lv_obj_t *s) { return him_on(s) && !face_off() && !lv_obj_has_flag(him_o, LV_OBJ_FLAG_HIDDEN); }
 static float film_way(void) { return LV_CLAMP(0.0f, fm.up ? 1 - fm.w.p : fm.w.p, 1.0f); }
 static void eyes_leave(lv_obj_t *s) {                       /* the page that he comes from: he may be on the next one by now */
@@ -6499,7 +6512,11 @@ static float eyes_over(float x, float y) {   /* more than 0: how far in */
 }
 static void eyes_move(void) {                               /* for the next picture on the way */
     fe.on = fe.was && !fe.laid && !face_off() && (him_p || (him_p = him_new(false))); if (!fe.on) return; const float t = fm.known ? ease_soft(LV_CLAMP(0.0f, (film_way() - fe.k0) / (1 - fe.k0), 1.0f)) : 0; const eyes_t *const a = &fe.from, *const b = &fe.to;
-    fe.now = (eyes_t){ NULL, mixf(a->x, b->x, t), mixf(a->y, b->y, t), mixf(a->r, b->r, t), a->ink, a->bg, t < .5f ? a->worn : b->worn }; if (fm.known && eyes_over(fe.now.x, fe.now.y) > 0) { fe.now.ink = b->ink; fe.now.bg = b->bg; }
+    fe.now = (eyes_t){ NULL, mixf(a->x, b->x, t), mixf(a->y, b->y, t), mixf(a->r, b->r, t), a->ink, a->bg, t < .5f ? a->worn : b->worn }; if (fm.known && eyes_over(fe.now.x, fe.now.y) > 0) { fe.now.ink = b->ink; fe.now.bg = b->bg; } fe.edge = 0;
+    if (sheet_is() && fm.known) {                           /* the sheet comes down over him, and has him at its own top once it is nearly down: he never crosses the circles that lie on it */
+        const float s = LV_CLAMP(0.0f, fm.w.p, 1.0f); const eyes_t *const its = fm.up ? a : b, *const page = fm.up ? b : a; fe.now = *(s > STY_SHEET_EYES ? its : page);
+        if (s > STY_SHEET_EYES) fe.now.y = mixf(eyes_away(*its).y, its->y, ease_soft((s - STY_SHEET_EYES) / (1 - STY_SHEET_EYES))); else { const float w = fe.now.x - LCD_R; fe.edge = LV_MAX(0, (int)lrintf(LCD_R + fm.f->top.dy + sqrtf(LV_MAX(0.0f, LCD_F * LCD_F - w * w)))); }
+    }
     const him_has h = him_face_has(); const him_pose q = him_now(); him_new_p = him_new_c = true; fe.dressed = fe.now.worn && (him_cp || (him_cp = him_new(false)));
     him_begin(him_p, fe.now.ink, fe.now.bg); him_face(him_p, fe.now.x, fe.now.y, fe.now.r, &q, h, !h.brow && !h.lash && !h.nose && !h.mouth && !fe.dressed); him_finish(him_p);
     if (fe.dressed) { him_begin(him_cp, fe.now.ink, fe.now.bg); him_dressed(him_cp, fe.now.x, fe.now.y, fe.now.r, him_wears(), h, &q); him_finish(him_cp); }
@@ -6509,7 +6526,7 @@ static lv_obj_t *him_hides(lv_obj_t *s, int k) { return !eyes_seen(s) ? NULL : !
 static void eyes_part(const him_pic *p, uint16_t *px, int stride, int x1, int y1, int x2, int y2) {   /* on both cores at once: only reads */
     lv_area_t a; if (!him_covers(p, &a)) return; a.x1 = LV_MAX(a.x1, x1); a.y1 = LV_MAX(a.y1, y1); a.x2 = LV_MIN(a.x2, x2); a.y2 = LV_MIN(a.y2, y2); if (a.x1 <= a.x2 && a.y1 <= a.y2) him_rows(p, px + (a.y1 - y1) * stride + a.x1 - x1, stride, a.x1, a.y1, a.x2, a.y2);
 }
-static void eyes_paint(uint16_t *px, int stride, int x1, int y1, int x2, int y2) { if (!fe.on) return; if (fe.dressed) eyes_part(him_cp, px, stride, x1, y1, x2, y2); eyes_part(him_p, px, stride, x1, y1, x2, y2); }
+static void eyes_paint(uint16_t *px, int stride, int x1, int y1, int x2, int y2) { if (!fe.on) return; if (y1 < fe.edge) { px += (fe.edge - y1) * stride; y1 = fe.edge; if (y1 > y2) return; } if (fe.dressed) eyes_part(him_cp, px, stride, x1, y1, x2, y2); eyes_part(him_p, px, stride, x1, y1, x2, y2); }
 static void eyes_land(void) {                               /* the page is there and its circles still fall: he belongs behind them, so he is in its picture from now on */
     if (fe.laid || !fe.is || !fm.to || !him_on(fm.to) || !fm.shot[1].px || fm.shot[1].row) return; fe.laid = true; lv_obj_t *hid[24]; const int n = mm_loose_ones(hid); int k = 0; for (int i = 0; i < n; i++) if (hid[i] != him_o) hid[k++] = hid[i]; lv_area_t a; lv_obj_get_coords(him_c ? him_c : him_o, &a); const scene_t *const q = &fm.q[1]; if (lv_obj_get_style_bg_image_src(fm.to, 0) == &sheen_img) sheen_fill(q->top, q->low);
     const int y0 = LV_MAX(0, a.y1), y1 = LV_MIN(FILM_W, a.y2 + 1); if (y1 <= y0) return; him_was = him_now(); him_new_p = him_new_c = true; hides(hid, k, true); rows_of(fm.to, fm.shot[1].px, y0, y1 - y0); hides(hid, k, false);
@@ -7110,7 +7127,7 @@ static void try_words(int left) {
     char b[160]; if (try_keeps) snprintf(b, sizeof b, W_SETUP_SWITCHES_AGAIN, left); else snprintf(b, sizeof b, W_SETUP_MAY_BLUR, left); lv_label_set_text(try_says, b);
 }
 static void try_page(bool keeps) {                           /* the page asks for a tap, or whether to keep this one */
-    try_keeps = keeps; count_t0 = lv_tick_get(); countdown = 0; lv_label_set_text(try_title, keeps ? W_SETUP_KEEP_THIS : W_SETUP_IS_SHARP); lv_label_set_text(try_word, keeps ? W_SETUP_KEEP : W_SETUP_TAP_HERE);
+    try_keeps = keeps; count_t0 = lv_tick_get(); countdown = 0; lv_label_set_text(try_title, keeps ? W_SETUP_KEEP_THIS : W_SETUP_IS_SHARP); lv_label_set_text(try_word, keeps ? W_SETUP_KEEP : W_SETUP_IT_IS_SHARP);
     if (keeps) lv_label_set_text(version_label, ""); else lv_label_set_text_fmt(version_label, W_SETUP_SCREEN_N_2, try_screen);
 }
 static void screen_tick(lv_timer_t *t) {
@@ -7139,7 +7156,7 @@ static void screen_setup(void) {
     version_label = text(s, "", &lv_font_montserrat_18, 220); lv_obj_set_style_text_color(version_label, SOFT, 0); lv_obj_align(version_label, LV_ALIGN_TOP_MID, 0, 50);
     try_title = headline(s, "", &lv_font_montserrat_28, 270); lv_obj_align(try_title, LV_ALIGN_TOP_MID, 0, 80); try_says = text(s, "", &lv_font_montserrat_20, 276); lv_obj_align(try_says, LV_ALIGN_TOP_MID, 0, 122);
     lv_obj_t *b = act_base(s, 58, screen_tapped, LV_EVENT_CLICKED, false); lv_obj_remove_event_cb(b, screen_tapped); lv_obj_add_event_cb(b, screen_tapped, LV_EVENT_CLICKED, b); lv_obj_remove_flag(b, LV_OBJ_FLAG_EVENT_BUBBLE); round_falls(b, 0, 58);
-    try_word = lv_label_create(b); lv_obj_set_style_text_color(try_word, NAVY, 0); lv_obj_set_style_text_font(try_word, &lv_font_montserrat_20, 0); lv_obj_set_width(try_word, 104); lv_obj_set_style_text_align(try_word, LV_TEXT_ALIGN_CENTER, 0); lv_label_set_text(try_word, W_SETUP_TAP_HERE); lv_obj_center(try_word);
+    try_word = lv_label_create(b); lv_obj_set_style_text_color(try_word, NAVY, 0); lv_obj_set_style_text_font(try_word, &lv_font_montserrat_20, 0); lv_obj_set_width(try_word, 104); lv_obj_set_style_text_align(try_word, LV_TEXT_ALIGN_CENTER, 0); lv_label_set_text(try_word, W_SETUP_IT_IS_SHARP); lv_obj_center(try_word);
     show(s); try_page(false); screen_tick(NULL); setup_timer = lv_timer_create(screen_tick, 33, NULL);
 }
 

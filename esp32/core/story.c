@@ -23,6 +23,11 @@ static void many(const char *w, char *out, size_t cap) {
     else snprintf(out, cap, "%ss", w);
 }
 static void shown(int c, int i, char *out, size_t cap) { if (STORY_CHOICE[c].many) many(word(c, i), out, cap); else snprintf(out, cap, "%s", word(c, i)); }
+bool story_names(const char *w) {
+    static const char *const KIND[] = { "she", "he", "jobs", "things", "animals", "places", "days" }; char b[48];
+    for (size_t k = 0; k < sizeof KIND / sizeof *KIND; k++) for (size_t l = 0; l < sizeof STORY_LISTS / sizeof *STORY_LISTS; l++) if (!strcmp(STORY_KINDS[l], KIND[k])) for (int i = 0; i < STORY_LISTS[l].n; i++) { if (!strcasecmp(w, STORY_LISTS[l].w[i])) return true; many(STORY_LISTS[l].w[i], b, sizeof b); if (!strcasecmp(w, b)) return true; }
+    return false;
+}
 static const char *a_or_an(const char *w) { return !strncasecmp(w, "uni", 3) || !strncasecmp(w, "use", 3) || !strncasecmp(w, "eu", 2) || !strchr("aeiouAEIOU", w[0]) ? "a " : "an "; }
 static const char *they(const story *s, int k) { return s->pick[k][STORY_NAME] < STORY_LISTS[STORY_SHE].n ? "she" : "he"; }
 

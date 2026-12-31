@@ -174,7 +174,7 @@ static void wait_page(void) {
     lv_obj_align(low_words(s, MENU_PIN_FORGOT_LONG, &lv_font_montserrat_16, pin_forgot), LV_ALIGN_TOP_MID, 0, PILL_Y + 46); asks_way(s); wp.t = lv_timer_create(wait_tick, 200, NULL); lv_obj_add_event_cb(s, wait_gone, LV_EVENT_DELETE, NULL); show(s);
 }
 static void pin_erased(void) {                              /* that was the tenth: nothing of it is left in the flash, and nothing may be left here */
-    pn.on = pn.locked = false; pn.page = NULL; forget_keys(); hd_watch_forget(); ed_watch_forget(); amounts_forget(); for (int k = 0; k < SEEDS; k++) { drop_text(&wal[k].words); drop_text(&wal[k].pass); wal[k].on = wal[k].kept = false; }
+    pn.on = pn.locked = false; pn.page = NULL; forget_keys(); hd_watch_forget(); ed_watch_forget(); amounts_forget(); for (int k = 0; k < SEEDS; k++) { drop_text(&wal[k].words); drop_text(&wal[k].pass); wal[k].on = wal[k].kept = false; wal_named(k, ""); }
     note_ok(MOOD_CARE, MENU_PIN_GONE, MENU_PIN_GONE_SAYS, done_cb);
 }
 static void pin_yes(void) {
@@ -217,7 +217,7 @@ static void hold_page(const char *title, const char *says, void (*then)(void), l
 }
 /* The test of what was written down: three words out of it, each to be picked from three that all stand in it. One part for a text and for the words of a mnemonic. In a text only a word that stands there once is asked about, so that one answer is right */
 #define QZ_MOST 560
-static EXT_RAM_BSS_ATTR struct { char text[2048], one[STY_PIN_WORDS][28], says[90]; struct { uint32_t is; uint16_t at; uint8_t len; bool row; } w[QZ_MOST]; int n, at[STY_PIN_ASKS], asked, right; bool words; void (*then)(void), (*skip)(void); lv_event_cb_t back; } qz;   /* is: a word without its capitals, as a number; row: the one before it is in the same row */
+static EXT_RAM_BSS_ATTR struct { char text[2048], one[STY_PIN_WORDS][28], says[90]; struct { uint32_t is; uint16_t at; uint8_t len; bool row; } w[QZ_MOST]; int n, at[STY_PIN_ASKS], asked, right; bool words; int strict; void (*then)(void), (*skip)(void); lv_event_cb_t back; } qz;   /* is: a word without its capitals, as a number; row: the one before it is in the same row; strict: that one has to be 2: a name or a thing, 1: a longer word */
 static uint32_t paper_is;                                   /* what was tested last with every answer right, as a number */
 static uint32_t text_is(const char *t, size_t n) { uint32_t h = 2166136261u; for (size_t i = 0; i < n; i++) h = (h ^ (uint8_t)tolower((unsigned char)t[i])) * 16777619u; return h ? h : 1; }
 static void quiz_wiped(void) { memzero(&qz, sizeof qz); }
@@ -230,8 +230,9 @@ static void quiz_reads(const char *t) {
     }
     #undef PART
 }
+static bool quiz_names(int i) { char b[28]; snprintf(b, sizeof b, "%.*s", qz.w[i].len, qz.text + qz.w[i].at); const bool is = story_names(b) || poem_names(b); memzero(b, sizeof b); return is; }
 static bool quiz_asks(int i) {                              /* can word i be asked for */
-    if (qz.words) return true; if (!i || !qz.w[i].row || qz.w[i].is == qz.w[i - 1].is) return false; for (int k = 0; k < qz.n; k++) if (k != i - 1 && qz.w[k].is == qz.w[i - 1].is) return false; return true;
+    if (qz.words) return true; if (!i || !qz.w[i].row || qz.w[i].is == qz.w[i - 1].is) return false; for (int k = 0; k < qz.n; k++) if (k != i - 1 && qz.w[k].is == qz.w[i - 1].is) return false; return !qz.strict || (qz.strict == 1 ? qz.w[i - 1].len > 4 : quiz_names(i - 1));
 }
 static bool quiz_other(int i, int with) { if (qz.w[i].is == qz.w[qz.at[qz.asked]].is || (!qz.words && (!qz.w[i].row || qz.w[i].is == qz.w[qz.at[qz.asked] - 1].is))) return false; for (int k = 0; k < with; k++) if (text_is(qz.one[k], strlen(qz.one[k])) == qz.w[i].is) return false; return true; }
 static int quiz_any(bool (*can)(int, int), int with) { int n = 0, k; for (int i = 0; i < qz.n; i++) n += can(i, with); if (!n) return -1; k = (int)pin_below((uint32_t)n); for (int i = 0; i < qz.n; i++) if (can(i, with) && !k--) return i; return -1; }
@@ -258,7 +259,8 @@ static void quiz_page(void) {
 /* words: it is a mnemonic. then: once all is right; skip: without the test, or NULL; back: the page that shows it */
 static void quiz(const char *t, bool words, void (*then)(void), void (*skip)(void), lv_event_cb_t back) {
     quiz_wiped(); quiz_reads(t); qz.words = words; qz.then = then; qz.skip = skip; qz.back = back; bool can = true;
-    for (int k = 0; k < STY_PIN_ASKS && can; k++) can = (qz.at[k] = quiz_any(quiz_new, k)) >= 0; for (qz.asked = 0; qz.asked < STY_PIN_ASKS && can; qz.asked++) { int n = 0; char had[STY_PIN_WORDS][28]; for (; n < STY_PIN_WORDS - 1; n++) { const int j = quiz_any(quiz_other, n); if (j < 0) break; snprintf(qz.one[n], sizeof qz.one[n], "%s", quiz_word(j)); } can = n == STY_PIN_WORDS - 1; memzero(had, sizeof had); }
+    for (int hard = 2; hard >= 0; hard--) { qz.strict = hard; can = true; for (int k = 0; k < STY_PIN_ASKS && can; k++) can = (qz.at[k] = quiz_any(quiz_new, k)) >= 0; if (can) break; }   /* after a name or a thing; in a text with too few of those after any longer word, and at last after any */
+    for (qz.asked = 0; qz.asked < STY_PIN_ASKS && can; qz.asked++) { int n = 0; char had[STY_PIN_WORDS][28]; for (; n < STY_PIN_WORDS - 1; n++) { const int j = quiz_any(quiz_other, n); if (j < 0) break; snprintf(qz.one[n], sizeof qz.one[n], "%s", quiz_word(j)); } can = n == STY_PIN_WORDS - 1; memzero(had, sizeof had); }
     qz.asked = 0; if (can) quiz_page(); else { quiz_wiped(); then(); }   /* a text too short to ask about */
 }
 static void copy_show(lv_event_t *e);
@@ -289,7 +291,7 @@ static void copy_card(lv_event_t *e) {
 static void card_put(void) { copy_card(NULL); }
 /* Skip for now: without a copy */
 static void skip_done(void) { if (cp.all) { copy_lacks_set(cp.k, true); cp.k++; copy_next(); return; } void (*const then)(void) = cp.then; copy_end(); copy_skipped = true; then(); }
-static void copy_skip(lv_event_t *e) { char says[140]; snprintf(says, sizeof says, wal_several() ? MENU_COPY_SKIP_SAYS_OF : MENU_COPY_SKIP_SAYS, wal_name(cp.all ? cp.k : LV_MAX(0, wal_place()))); hold_page(MENU_COPY_SKIP, says, skip_done, copy_back); }
+static void copy_skip(lv_event_t *e) { char says[140]; snprintf(says, sizeof says, cp.all && wal_several() ? MENU_COPY_SKIP_SAYS_OF : MENU_COPY_SKIP_SAYS, wal_name(cp.k)); hold_page(MENU_COPY_SKIP, says, skip_done, copy_back); }
 static void copy_page(void) {
     const menu_do does[] = { { "copy_paper", copy_paper, 0 }, { "copy_card", copy_card, 0 }, { "copy_show", cp.text ? NULL : copy_show, 0 }, { "copy_skip", cp.late ? NULL : copy_skip, 0 } }; static EXT_RAM_BSS_ATTR menu_item it[5]; int n = menu_from("pin_copy", does, MENU_N(does), it, 4); it[n++] = menu_back(copy_leave);
     int o = snprintf(cp.sub, sizeof cp.sub, cp.all && wal_several() ? MENU_COPY_SUB_OF : MENU_COPY_SUB, wal_name(cp.k)); if (cp.pass[0] && o < (int)sizeof cp.sub) snprintf(cp.sub + o, sizeof cp.sub - (size_t)o, " %s", MENU_COPY_WITH_PASS);

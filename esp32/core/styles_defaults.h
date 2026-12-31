@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 31d2f813e09e7b5ab24c42789b72b007c3ea866b3c31343d14fdc443bc998a6a */
+/* SHA-256 of shared/styles.js: a65b224bc89e07cc0ece6ef0def211e501f7bda7b1dbb863fcf7964b9d01431a */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -721,7 +721,7 @@
 #define STY_PIN_ASK_LOW_Y -0.6220f
 #define STY_PIN_TWO_Y -0.7150f
 #define STY_PIN_WAIT_SAYS_Y 214
-#define STY_PIN_DOTS_Y -0.5000f
+#define STY_PIN_DOTS_Y -0.5200f
 #define STY_PIN_LOW_Y -0.2950f
 #define STY_PIN_DOES_Y 0.0000f
 #define STY_PIN_IDLE_S 300
@@ -730,10 +730,10 @@
 #define STY_PIN_WORDS 3
 #define STY_PIN_WORD_R 0.3100f
 #define STY_PIN_SKIP_R 0.2200f
-#define STY_PIN_GRID_X 0.3650f
-#define STY_PIN_GRID_Y -0.3250f
-#define STY_PIN_GRID_STEP 0.3560f
-#define STY_PIN_GRID_R 0.1600f
+#define STY_PIN_GRID_X 0.3600f
+#define STY_PIN_GRID_Y -0.2830f
+#define STY_PIN_GRID_STEP 0.3400f
+#define STY_PIN_GRID_R 0.1550f
 #define STY_PIN_RING_W 0.0390f
 #define STY_PIN_RING_IN 0.0300f
 #define STY_PIN_TITLE_FONT (&lv_font_montserrat_22)
@@ -982,6 +982,7 @@
 #define STY_GROW_PAGE_TO 0.5000f
 #define STY_GROW_DROPS 0.8000f
 /* every move from one screen to another: a sheet that drops in over the one that is there, and is lifted off it again (main/film.c) */
+#define STY_SHEET_EYES 0.7f
 #define STY_SHEET_DROP_MS 440
 #define STY_SHEET_LIFT_MS 340
 #define STY_SHEET_GIVE_MS 260

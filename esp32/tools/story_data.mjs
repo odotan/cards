@@ -5,7 +5,7 @@ const box = { window: {} }; vm.runInNewContext(fs.readFileSync(path.join(process
 const q = s => JSON.stringify(s), o = ['/* story_data.h - made by tools/story_data.mjs from shared/story.js. Do not edit by hand. */', '#pragma once'];
 const lists = Object.keys(S.words), ids = Object.keys(S.choices), once = [...new Set(ids.map(i => S.choices[i].once).filter(Boolean))];
 for (const l of lists) o.push(`static const char *const SW_${l}[] = { ${S.words[l].map(q).join(', ')} };`);
-o.push(`typedef struct { const char *const *w; short n; } story_list;`, `static const story_list STORY_LISTS[] = { ${lists.map(l => `{ SW_${l}, ${S.words[l].length} }`).join(', ')} };`);
+o.push(`typedef struct { const char *const *w; short n; } story_list;`, `static const story_list STORY_LISTS[] = { ${lists.map(l => `{ SW_${l}, ${S.words[l].length} }`).join(', ')} };`, `static const char *const STORY_KINDS[] = { ${lists.map(l => JSON.stringify(l)).join(', ')} };`);
 o.push(`enum { STORY_SHE = ${lists.indexOf('she')}, STORY_HE = ${lists.indexOf('he')}, STORY_CHOICES = ${ids.length}, STORY_NAME = ${ids.indexOf('name')} };`);
 o.push(`/* what a choice is made from: a list, or two one after the other (-1: none); the kind that never has the same word twice (-1: none); in the text as more than one of it */`);
 const manys = new Set([...S.lines.join(' ').matchAll(/\{many (\w+)\}/g)].map(m => m[1]));

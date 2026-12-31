@@ -2,6 +2,19 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.565 (2026-12-31)
+
+Names for wallets, the language page back, and a few faults of 1.1.564.
+
+- The web app's language page was blank in 1.1.564: the size of its wheel had gone with the page for changing a word. It has its own place in shared/styles.js now, carousel.language.
+- A new wallet gets a word as its name, such as Lantern or Compass, in place of Wallet 1. The words are in shared/names.js, for the web app and the puck. Each is a plain thing, taken at random, never twice on one device or one card, and it has nothing to do with the seed. None is a word of BIP39, and tools/names_data.mjs stops at one that is. Wallets that are there already keep their names. On the puck the one that is open can be renamed too, by a tap on it in Wallets. A wallet from a card keeps the name of its copy.
+- "Go on without a copy" speaks of the coins as long as the wallet has no name yet.
+- The first page of the setup is a screen test: "Is this sharp?", what to do if it is blurry, and the seconds until the other setting comes. Its circle says "It's sharp".
+- When Settings is pulled down, his eyes stay on the page below and are covered with it. The sheet has him at its own top once it is nearly down, so he no longer crosses its circles.
+- The bar under the round screen in the web app works from the start, also while the opening runs and while Settings shows itself after it. Until now the first swipe there only ended those.
+- With the PIN's keys in rows, the dots now have room over them. In 1.1.564 they still touched the first row, though its entry said otherwise.
+- The check of the paper asks what comes after a name or a thing, with that word in quotation marks. Only in a text with too few of those does it take other words.
+
 ## v1.1.564 (2026-12-31)
 
 A wheel that really spins, every page laid out the same way, and the arc at the foot of the glass tried as a button.
