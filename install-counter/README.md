@@ -2,6 +2,12 @@
 
 Counts how many times Jonemo's software was installed, all versions on the big and the small puck together: by cable from jonemo.com/install, and over Wi-Fi by Jonemo itself. Never who installed it. count.jonemo.com shows the count and one table of the versions for the big puck, newest first: when each was last installed, when it was signed, and a link to its file on GitHub, all in UTC. An open page keeps itself new.
 
+## Two addresses (since counter version 12)
+
+- **install.jonemo.com** is the install page with the count on it. The Worker passes the page and its files on as jonemo.com has them (the page's own folder, install/, is the root there; images, lang, js, shared, esp32 and css keep their paths) and gives the numbers as `/counts.json`: how many, and of the last 50 the version, big or small, and the minute. The page shows them itself. To have the Worker answer there, the address is added once in Cloudflare: Workers & Pages, jonemo-count, Settings, Domains & Routes, Add, Custom domain.
+- **count.jonemo.com** is where every puck reports (`POST /updated`), so it keeps answering for good. Its own page, and jonemo.com/install, lead to install.jonemo.com once that address answers `/version`, and stay as they are until then.
+
+
 - `worker.js`: the counter and its page. One Cloudflare Worker, one D1 database, no library.
 - `port/web.patch`: the install page's side. `port/tools.patch`: its test. Both live since 1.1.485. `port/after-restart.patch`: counts only once Jonemo has restarted.
 - `port/device.md`: what the device sends. `port/device.patch`: its code, live since 1.1.490. `port/before-restart.patch`: the same, but sent before the restart.

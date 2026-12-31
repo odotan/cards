@@ -23,7 +23,7 @@ window.CIRCLE_PLACE = api => {
   function go(to) { if (api.calm()) { rest(to); return; } const o = off(); slide = { from: o + by, to, t: 0 }; }
   function place() {   // under the circle, where that is laid out
     if (!hit) return; const [w, h] = P.bar_px, [W, H] = P.tap_px, y = api.high() / 2 + off() + api.circle() / 2 + P.under_px, [ink] = api.colors();
-    hit.style.left = px(api.wide() / 2 - W / 2); hit.style.top = px(y); hit.style.width = px(W); hit.style.height = px(H); bar.style.width = px(w); bar.style.height = px(h); bar.style.borderRadius = px(h / 2); bar.style.color = ink; paint(); hit.dataset.none = down() < 12 ? '1' : '';
+    hit.style.left = px(api.wide() / 2 - W / 2); hit.style.top = px(y - P.over_px); hit.style.width = px(W); hit.style.height = px(H); bar.style.top = px(P.over_px); bar.style.width = px(w); bar.style.height = px(h);   /* a finger that comes down a little over the bar has it too */ bar.style.borderRadius = px(h / 2); bar.style.color = ink; paint(); hit.dataset.none = down() < 12 ? '1' : '';
   }
   function make(r) {
     root = r; if (!api.framed) room = window.CIRCLE_ROOM(root); hit = document.createElement('div'); hit.id = 'cz_place'; hit.tabIndex = 0; hit.setAttribute('role', 'slider'); hit.setAttribute('aria-label', LANG(TEXT.pages.where_circle_stands)); hit.setAttribute('aria-orientation', 'vertical'); hit.setAttribute('aria-valuemin', -100); hit.setAttribute('aria-valuemax', 100); hit.setAttribute('aria-valuenow', api.get());

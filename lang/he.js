@@ -983,6 +983,7 @@ LANG.words({
 "Which board is this?": "איזה לוח זה?",
 "It runs Jonemo, but not the big puck’s. Choose it in the list below, then press Install. Nothing was changed.": "רץ עליו Jonemo, אבל לא זה של הדסקית הגדולה. בחרו אותו ברשימה למטה ואז לחצו על התקנה. שום דבר לא השתנה.",
 "Check connected device": "בדיקת המכשיר המחובר",
+"{n} installs so far. The last one: {version}, {when}.": "{n} התקנות עד כה. האחרונה: {version}, {when}.",
 "Select device": "בחירת מכשיר",
 "There is no software for VIEWE’s knob here yet. Nothing was changed.": "עדיין אין כאן תוכנה לכפתור המסתובב של VIEWE. שום דבר לא השתנה.",
 "{version} for VIEWE’s knob": "{version} לכפתור המסתובב של VIEWE",

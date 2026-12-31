@@ -983,6 +983,7 @@ LANG.words({
 "Which board is this?": "أي لوحة هذه؟",
 "It runs Jonemo, but not the big puck’s. Choose it in the list below, then press Install. Nothing was changed.": "يعمل عليها Jonemo، لكن ليس الخاص بالقرص الكبير. اختاروها من القائمة أدناه ثم اضغطوا على تثبيت. لم يتغير شيء.",
 "Check connected device": "فحص الجهاز المتصل",
+"{n} installs so far. The last one: {version}, {when}.": "{n} تثبيتًا حتى الآن. آخرها: {version}، {when}.",
 "Select device": "اختيار الجهاز",
 "There is no software for VIEWE’s knob here yet. Nothing was changed.": "لا يوجد هنا بعد برنامج لمقبض VIEWE الدوّار. لم يتغير شيء.",
 "{version} for VIEWE’s knob": "{version} لمقبض VIEWE الدوّار",

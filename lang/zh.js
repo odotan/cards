@@ -983,6 +983,7 @@ LANG.words({
 "Which board is this?": "这是哪块开发板？",
 "It runs Jonemo, but not the big puck’s. Choose it in the list below, then press Install. Nothing was changed.": "它运行着 Jonemo，但不是大圆盘的那一版。请在下面的列表里选它，然后按“安装”。什么都没有改变。",
 "Check connected device": "检查已连接的设备",
+"{n} installs so far. The last one: {version}, {when}.": "到目前为止共安装 {n} 次。最近一次：{version}，{when}。",
 "Select device": "选择设备",
 "There is no software for VIEWE’s knob here yet. Nothing was changed.": "这里还没有 VIEWE 旋钮屏的软件。什么都没有改变。",
 "{version} for VIEWE’s knob": "VIEWE 旋钮屏 {version}",

@@ -983,6 +983,7 @@ LANG.words({
 "Which board is this?": "Que placa é esta?",
 "It runs Jonemo, but not the big puck’s. Choose it in the list below, then press Install. Nothing was changed.": "Ela roda o Jonemo, mas não o do puck grande. Escolha-a na lista abaixo e aperte Instalar. Nada foi alterado.",
 "Check connected device": "Verificar o dispositivo conectado",
+"{n} installs so far. The last one: {version}, {when}.": "{n} instalações até agora. A última: {version}, {when}.",
 "Select device": "Selecionar dispositivo",
 "There is no software for VIEWE’s knob here yet. Nothing was changed.": "Ainda não há software aqui para o botão giratório da VIEWE. Nada foi alterado.",
 "{version} for VIEWE’s knob": "{version} para o botão giratório da VIEWE",

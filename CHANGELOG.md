@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.576 (2026-12-31)
+
+The install page gets an address of its own with the count on it, and the web app's bar is easier to take.
+
+- **install.jonemo.com.** The install page and the count are one page there. The counter (install-counter/worker.js, version 12) answers at that address too: it passes the install page and its files on as jonemo.com has them, and gives its numbers as /counts.json, which the page shows under its lines: how many installs so far, and the last one with its version and time in the reader's own time zone. Every version, opened, also says when each was last installed. jonemo.com/install and the page at count.jonemo.com lead there as soon as the address answers, and stay as they are until then. Pucks go on reporting to count.jonemo.com, which keeps taking their reports as before; a report by cable counts from either address.
+- **Web app: the bar under the circle can be taken from a little above it.** Its touch area began exactly at the bar's upper edge, so a finger that came down a few px over it took the circle's lower edge instead and nothing moved; it now begins 22 px above (shared/styles.js place.over_px). And the circle goes further down: until the bar is 40 px over the foot of the window, was 62 (place.foot_px), which on a phone is 55 px of way in place of 33.
+- **Paper test: the circle beside the answers says "Skip the check"**, was "Skip", which read like one of the answers. And the test never asks for a word that reads like something to press, nor offers one as an answer: skip, continue, ok, cancel, ignore, next, back, done and others of that kind (shared/menu.js pin_copy acts), in a text and among the words of a seed alike. The lists that poems and stories are made of hold none of them.
+
 ## v1.1.575 (2026-12-31)
 
 The area at the foot of a page is a button and nothing else, and the words of a seed always stand three to a row.

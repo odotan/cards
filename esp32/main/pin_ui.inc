@@ -229,10 +229,13 @@ static void quiz_reads(const char *t) {
     #undef PART
 }
 static bool quiz_names(int i) { char b[28]; snprintf(b, sizeof b, "%.*s", qz.w[i].len, qz.text + qz.w[i].at); const bool is = story_names(b) || poem_names(b); memzero(b, sizeof b); return is; }
-static bool quiz_asks(int i) {                              /* can word i be asked for */
-    if (qz.words) return true; if (!i || !qz.w[i].row || qz.w[i].is == qz.w[i - 1].is) return false; for (int k = 0; k < qz.n; k++) if (k != i - 1 && qz.w[k].is == qz.w[i - 1].is) return false; return !qz.strict || (qz.strict == 1 ? qz.w[i - 1].len > 4 : quiz_names(i - 1));
+static bool quiz_acts(int i) {                              /* a word that reads like something to press (shared/menu.js pin_copy acts): never asked for, and never among the answers */
+    char b[32] = " "; snprintf(b + 1, sizeof b - 2, "%.*s", qz.w[i].len, qz.text + qz.w[i].at); for (char *c = b; *c; c++) *c = (char)tolower((unsigned char)*c); strcat(b, " "); const bool is = strstr(MENU_COPY_ACTS, b) != NULL; memzero(b, sizeof b); return is;
 }
-static bool quiz_other(int i, int with) { if (qz.w[i].is == qz.w[qz.at[qz.asked]].is || (!qz.words && (!qz.w[i].row || qz.w[i].is == qz.w[qz.at[qz.asked] - 1].is))) return false; for (int k = 0; k < with; k++) if (text_is(qz.one[k], strlen(qz.one[k])) == qz.w[i].is) return false; return true; }
+static bool quiz_asks(int i) {                              /* can word i be asked for */
+    if (quiz_acts(i)) return false; if (qz.words) return true; if (!i || !qz.w[i].row || qz.w[i].is == qz.w[i - 1].is) return false; for (int k = 0; k < qz.n; k++) if (k != i - 1 && qz.w[k].is == qz.w[i - 1].is) return false; return !qz.strict || (qz.strict == 1 ? qz.w[i - 1].len > 4 : quiz_names(i - 1));
+}
+static bool quiz_other(int i, int with) { if (quiz_acts(i) || qz.w[i].is == qz.w[qz.at[qz.asked]].is || (!qz.words && (!qz.w[i].row || qz.w[i].is == qz.w[qz.at[qz.asked] - 1].is))) return false; for (int k = 0; k < with; k++) if (text_is(qz.one[k], strlen(qz.one[k])) == qz.w[i].is) return false; return true; }
 static int quiz_any(bool (*can)(int, int), int with) { int n = 0, k; for (int i = 0; i < qz.n; i++) n += can(i, with); if (!n) return -1; k = (int)pin_below((uint32_t)n); for (int i = 0; i < qz.n; i++) if (can(i, with) && !k--) return i; return -1; }
 static bool quiz_new(int i, int with) { for (int k = 0; k < with; k++) if (qz.at[k] == i) return false; return quiz_asks(i); }
 static const char *quiz_word(int i) { static char b[28]; snprintf(b, sizeof b, "%.*s", qz.w[i].len, qz.text + qz.w[i].at); return b; }

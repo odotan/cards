@@ -983,6 +983,7 @@ LANG.words({
 "Which board is this?": "Какая это плата?",
 "It runs Jonemo, but not the big puck’s. Choose it in the list below, then press Install. Nothing was changed.": "На ней работает Jonemo, но не для большой шайбы. Выбери её в списке ниже и нажми «Установить». Ничего не изменилось.",
 "Check connected device": "Проверять подключённое устройство",
+"{n} installs so far. The last one: {version}, {when}.": "Установок на сегодня: {n}. Последняя: {version}, {when}.",
 "Select device": "Выбрать устройство",
 "There is no software for VIEWE’s knob here yet. Nothing was changed.": "Здесь пока нет программы для поворотной ручки VIEWE. Ничего не изменилось.",
 "{version} for VIEWE’s knob": "{version} для поворотной ручки VIEWE",

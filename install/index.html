@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self' https://count.jonemo.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self' https://count.jonemo.com https://install.jonemo.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#1C2840">
 <title>Install Jonemo</title>
 <meta name="description" content="Plug the puck in, and this page puts the newest software on it.">
@@ -63,13 +63,14 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; max-heigh
 <div data-lang-menu></div>
 <p class="new" id="new"></p>
 <p class="new">When an install on a puck has worked, this page counts it: the version, and big or small. Nothing about you.</p>
+<p class="new" id="count"></p>
 <details id="list"><summary>Every version</summary><div id="versions" lang="en" dir="ltr" translate="no"></div></details>
 <details><summary>What happened</summary><div><p>Looking at a puck restarts it. Its settings and a wallet kept on it stay.</p><button type="button" class="copy" id="copy">Copy</button><pre id="log" lang="en" dir="ltr" translate="no"></pre></div></details>
 </div>
 </main>
 <div id="ver"></div>
 <script>LANG.page();</script>
-<script>const PAGE_VERSION = 'v1.1.575'; window.UPDATE = { at: 'now.json', busy: () => true };   /* the version is put in from the app's own when it goes online; busy: set below */</script>
+<script>const PAGE_VERSION = 'v1.1.576'; window.UPDATE = { at: 'now.json', busy: () => true };   /* the version is put in from the app's own when it goes online; busy: set below */</script>
 <script src="../shared/menu.js"></script>
 <script src="../js/update.js"></script>
 <script type="module">
@@ -126,7 +127,8 @@ function show(name, f = {}) { shown = Date.now();
   if (name === 'writing' && !awake && navigator.wakeLock) awake = navigator.wakeLock.request('screen').catch(() => null); if (name !== 'writing' && awake) { awake.then(l => l && l.release()); awake = null; }
 }
 /* One more on the count, once a version is on, checked and running (install-counter/worker.js): not who installed it, only which device. Asked once and not waited for: when it doesn't get through, the install knows nothing of it */
-const counted = (board, version) => { if (location.origin !== 'https://jonemo.com') return; const no = why => log('Not counted: ' + why); fetch('https://count.jonemo.com/installed', { method: 'POST', body: JSON.stringify({ version, board }), credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', keepalive: true }).then(r => r.ok ? log('Counted: ' + version + ', ' + board) : no(r.status), e => no(e.message)); };
+const HOME = 'https://install.jonemo.com', COUNT = 'https://count.jonemo.com';
+const counted = (board, version) => { if (![HOME, 'https://jonemo.com'].includes(location.origin)) return; const no = why => log('Not counted: ' + why); fetch(COUNT + '/installed', { method: 'POST', body: JSON.stringify({ version, board }), credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', keepalive: true }).then(r => r.ok ? log('Counted: ' + version + ', ' + board) : no(r.status), e => no(e.message)); };
 const it = installer({ installed: counted, at: AT, ESPLoader, Transport, fetch: (...a) => fetch(...a), store, show, log, ask: board => new Promise(yes => show('confirm', { board, yes })) });
 const ours = p => p.getInfo().usbVendorId === MADE_BY && p.connected !== false;
 async function pick() {
@@ -152,11 +154,20 @@ else { show('ready'); navigator.serial.addEventListener('connect', () => setTime
 $('check').onchange = async () => { if (it.busy()) { $('check').checked = checks; return; } checks = $('check').checked; if (!checks) { it.release(); return; } if (!navigator.serial) return; tried = ''; asked = 0; const p = (await navigator.serial.getPorts()).filter(ours); if (checks && p.length === 1 && !it.busy()) { last = p[0]; it.run(p[0], 'self'); } };
 const pickLanguage = LANG.change; LANG.change = code => { if (!it.busy()) pickLanguage(code); };   /* another language loads the page again: never in the middle of an install */
 window.UPDATE.busy = () => it.busy() || !!look || !['ready', 'latest', 'done', 'none', 'notit', 'nopick', 'browser'].includes(state) || state !== 'ready' && Date.now() - shown < 30000;   /* never in the middle of something, nor over an answer that nobody has read yet */
+/* install.jonemo.com is this page's own address: the counter there (install-counter/worker.js) passes this page on as it is. From jonemo.com/install it leads there, once that address answers */
+if (location.origin === 'https://jonemo.com') fetch(HOME + '/version', { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { if (t.startsWith('Counter version') && !it.busy()) location.replace(HOME + '/' + location.search + location.hash); }).catch(() => {});
+/* how many installs there were, and the last one: the counter's numbers, read again every minute while the page shows. installs: the last one of each version for the big puck, for the list of every version */
+let installs = new Map();
+const tally = () => { if (document.hidden) return; fetch(COUNT + '/counts.json', { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' }).then(r => r.ok ? r.json() : null).then(c => {
+  if (!c || !Number.isInteger(c.n) || !Array.isArray(c.latest)) return; const top = c.latest.find(e => /^[\d.]+$/.test(e.version) && when(e.at + 'Z')); installs = new Map(); for (const e of c.latest) if (e.board === 'big' && !installs.has(e.version)) installs.set(e.version, e.at + 'Z');
+  $('count').textContent = c.n && top ? LANG('{n} installs so far. The last one: {version}, {when}.', { n: c.n, version: top.version, when: when(top.at + 'Z') }) : '';
+}).catch(() => {}); };
+tally(); setInterval(tally, 60000); document.addEventListener('visibilitychange', tally);
 $('list').addEventListener('toggle', async () => {
   if (!$('list').open || $('versions').childElementCount) return;
   try {
     for (const e of await (await fetch(AT + 'versions.json?t=' + Date.now(), { cache: 'no-store' })).json()) {
-      if (!/^\d+\.\d+\.\d+$/.test(e.version) || e.file !== (e.board ? 'jonemo-' + e.board + '-v' : 'puck-v') + e.version + '.bin') continue; const row = document.createElement('div'), a = document.createElement('a'), s = document.createElement('span'), p = document.createElement('p'); row.className = 'v'; a.href = AT + e.file; a.textContent = e.version; s.textContent = ' ' + (e.board === 'small' ? 'small, ' : '') + (e.signed && when(e.signed) || e.date || '');   /* signed: when, in the reader's own time zone; the oldest ones have only their day */ p.textContent = e.what || ''; row.append(a, s, p); $('versions').append(row);
+      if (!/^\d+\.\d+\.\d+$/.test(e.version) || e.file !== (e.board ? 'jonemo-' + e.board + '-v' : 'puck-v') + e.version + '.bin') continue; const row = document.createElement('div'), a = document.createElement('a'), s = document.createElement('span'), p = document.createElement('p'); row.className = 'v'; a.href = AT + e.file; a.textContent = e.version; s.textContent = ' ' + (e.board === 'small' ? 'small, ' : '') + (e.signed && when(e.signed) || e.date || '') + (e.board !== 'small' && installs.has(e.version) ? ', installed ' + when(installs.get(e.version)) : '');   /* signed: when, in the reader's own time zone; the oldest ones have only their day */ p.textContent = e.what || ''; row.append(a, s, p); $('versions').append(row);
     }
   } catch (e) { $('versions').textContent = LANG('GitHub didn\u2019t answer.'); }
 });

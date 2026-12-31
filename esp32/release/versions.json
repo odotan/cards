@@ -1,10 +1,27 @@
 [
  {
+   "version": "1.1.576",
+   "board": "big",
+   "file": "jonemo-big-v1.1.576.bin",
+   "sha256": "1d837aa0dfbb72a6aefe89e8dcf6f1a06adf48fee41d4426a9db1a8ce3a15b98",
+   "date": "2026-12-31",
+   "what": "the install page at install.jonemo.com with the count on it, the web bar easier to take, the paper test without command words"
+ },
+ {
+   "version": "1.1.576",
+   "board": "big",
+   "file": "jonemo-big-v1.1.576.bin",
+   "sha256": "8fed1f01b5c8452288c6bee5599b788d3471d552dc367c6b7c39695630976489",
+   "date": "2026-12-31",
+   "what": "the install page at install.jonemo.com with the count on it, the web bar easier to take, Skip the check"
+ },
+ {
    "version": "1.1.575",
    "board": "big",
    "file": "jonemo-big-v1.1.575.bin",
    "sha256": "ba4db2438f847a60249b820d6782e56fcf3a1099f97d7671907c6a53d71400c4",
    "date": "2026-12-31",
+   "signed": "2026-12-31T10:39:54Z",
    "what": "the area at the foot is only a button, the pad comes by holding the space bar, seed words three to a row"
  },
  {

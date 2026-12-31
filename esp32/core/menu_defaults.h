@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: ee1e545facfd6369921779a65255953328c41d86c8ae97354942858ace243506 */
+/* SHA-256 of shared/menu.js: 84f84c4ce7c2ee1a53454b3cdab72bb7ffd3239ae25a054637b65cb21369c847 */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -266,7 +266,8 @@ static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a wallet", "I ha
 #define MENU_COPY_ASKS "Which is word %d?"
 #define MENU_COPY_ASKS_TEXT "Fill in the blank:\n\"%s _____\""
 #define MENU_COPY_TEST "Quick check"
-#define MENU_COPY_SKIPS "Skip"
+#define MENU_COPY_SKIPS "Skip the check"
+#define MENU_COPY_ACTS " skip continue ok okay cancel ignore next back done yes no enter exit close open save send start stop delete remove erase reset confirm accept agree approve return select undo retry repeat update finish forget hold wait tap swipe press push pull go "
 #define MENU_COPY_TEST_SKIP "Go on without the check?"
 #define MENU_COPY_TEST_SKIP_SAYS "One wrong word on paper opens another wallet, not this one."
 #define MENU_COPY_TEXT "Your text"
