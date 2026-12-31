@@ -1,14 +1,14 @@
 /* news_data.h - made by tools/news_data.mjs from the app's shared/news.js. Do not edit by hand. */
 #pragma once
 static const struct { const char *v, *line[3]; } NEWS[] = {
-    { "1.1.611", { "Your avatar and Random bounce", "off the edge of the glass too" } },
-    { "1.1.610", { "Screensaver: he goes across the", "glass and bounces off its edge" } },
-    { "1.1.609", { "With My avatar chosen, the eyes", "on every page are the ones", "of your own avatar" } },
-    { "1.1.608", { "Create avatar: swipe the names", "for the part, up and down", "for another kind of it" } },
-    { "1.1.607", { "Show clock: five clocks on the", "screensaver, with your avatar.", "At the full hour he juggles it" } },
-    { "1.1.606", { "Avatar: Jonemo, My avatar,", "or Random, somebody new", "each time. New page: Parts" } },
-    { "1.1.605", { "Your text: tap a word and", "type or speak another one" } },
-    { "1.1.604", { "Seed words: the closest letter", "A wrong word shows at once", "Going back asks first" } },
-    { "1.1.603", { "Date & Time: date under switch", "Seed words: only the letters", "that can come next stand out" } },
-    { "1.1.602", { "Bottom bar: solid or see-through", "It fades after a few seconds", "Speech is under Sound" } },
+    { "1.1.612", { "Long lines go on in a new row", "The first setup sets the date" } },
+    { "1.1.611", { "Your avatar bounces too" } },
+    { "1.1.610", { "Jonemo bounces off the edge" } },
+    { "1.1.609", { "Page eyes are your avatar's" } },
+    { "1.1.608", { "Swipe to create your avatar" } },
+    { "1.1.607", { "There are five clocks", "Jonemo juggles at full hours" } },
+    { "1.1.606", { "You can have your own avatar", "Pick its parts on one page" } },
+    { "1.1.605", { "Tap a word to replace it" } },
+    { "1.1.604", { "A tap finds the next letter", "A wrong word shows at once", "Going back asks first" } },
+    { "1.1.603", { "The date is under its switch", "Letters that don't fit fade" } },
 };

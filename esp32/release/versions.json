@@ -1,10 +1,35 @@
 [
  {
+   "version": "1.1.612",
+   "board": "big",
+   "file": "jonemo-big-v1.1.612.bin",
+   "sha256": "ad611e7ced21bc93826f02a952edd60c970d970d5d7099756388e9513cd88c1d",
+   "date": "2026-12-31",
+   "what": "Whole sentences on every page; the date can be set at the first setup; Use Wi-Fi? in new words"
+ },
+ {
+   "version": "1.1.612",
+   "board": "big",
+   "file": "jonemo-big-v1.1.612.bin",
+   "sha256": "d08355c7c601c04767ab44031792c8b972afffa9fb12da46a7439e70fc1d5742",
+   "date": "2026-12-31",
+   "what": "Whole sentences on What's new; the date can be set at the first setup; AM and PM small"
+ },
+ {
+   "version": "1.1.612",
+   "board": "big",
+   "file": "jonemo-big-v1.1.612.bin",
+   "sha256": "958c05945a5d649930520920dc6be2de541027b95f0245b587d4277562997d79",
+   "date": "2026-12-31",
+   "what": "What's new shows whole sentences; long lines go on in a second row"
+ },
+ {
    "version": "1.1.611",
    "board": "big",
    "file": "jonemo-big-v1.1.611.bin",
    "sha256": "ea3ddeb4fa4d43ee5d9dd5333cc724042a79751b233d41d51f7401d4d9cf9182",
    "date": "2026-12-31",
+   "signed": "2026-12-31T18:16:47Z",
    "what": "On the screensaver one's own avatar and Random bounce off the edge of the glass too"
  },
  {

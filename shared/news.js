@@ -1,14 +1,14 @@
-/* news.js: what is new, in the words of somebody who uses it: one to three short lines for each version, each one something that is different now for whoever holds it, never a fact about the program, the newest first, the ten last ones. After an update Jonemo shows those of every version that came since the one before
-   (main/ui.c news_page; tools/news_data.mjs makes core/news_data.h of them). CHANGELOG.md has all of it. */
+/* news.js: what is new, in the words of somebody who uses it: one to three sentences for each version, each one something that is different now for whoever holds it, never a fact about the program, the newest first, the ten last ones. After an update Jonemo shows of those of every version that came since the one before as many as have room, the first ones of each first,
+   so each is a sentence of its own, whole and short: what goes on in the next one would be lost. Up to 28 letters go in one row, and then three have room; a longer one goes on in a second row on the page, which measures it (main/ui.c list_fits; tools/news_data.mjs makes core/news_data.h of them). CHANGELOG.md has all of it. */
 window.NEWS = [
-  { v: "1.1.611", lines: ["Your avatar and Random bounce", "off the edge of the glass too"] },
-  { v: "1.1.610", lines: ["Screensaver: he goes across the", "glass and bounces off its edge"] },
-  { v: "1.1.609", lines: ["With My avatar chosen, the eyes", "on every page are the ones", "of your own avatar"] },
-  { v: "1.1.608", lines: ["Create avatar: swipe the names", "for the part, up and down", "for another kind of it"] },
-  { v: "1.1.607", lines: ["Show clock: five clocks on the", "screensaver, with your avatar.", "At the full hour he juggles it"] },
-  { v: "1.1.606", lines: ["Avatar: Jonemo, My avatar,", "or Random, somebody new", "each time. New page: Parts"] },
-  { v: "1.1.605", lines: ["Your text: tap a word and", "type or speak another one"] },
-  { v: "1.1.604", lines: ["Seed words: the closest letter", "A wrong word shows at once", "Going back asks first"] },
-  { v: "1.1.603", lines: ["Date & Time: date under switch", "Seed words: only the letters", "that can come next stand out"] },
-  { v: "1.1.602", lines: ["Bottom bar: solid or see-through", "It fades after a few seconds", "Speech is under Sound"] }
+  { v: "1.1.612", lines: ["Long lines go on in a new row", "The first setup sets the date"] },
+  { v: "1.1.611", lines: ["Your avatar bounces too"] },
+  { v: "1.1.610", lines: ["Jonemo bounces off the edge"] },
+  { v: "1.1.609", lines: ["Page eyes are your avatar's"] },
+  { v: "1.1.608", lines: ["Swipe to create your avatar"] },
+  { v: "1.1.607", lines: ["There are five clocks", "Jonemo juggles at full hours"] },
+  { v: "1.1.606", lines: ["You can have your own avatar", "Pick its parts on one page"] },
+  { v: "1.1.605", lines: ["Tap a word to replace it"] },
+  { v: "1.1.604", lines: ["A tap finds the next letter", "A wrong word shows at once", "Going back asks first"] },
+  { v: "1.1.603", lines: ["The date is under its switch", "Letters that don't fit fade"] }
 ];

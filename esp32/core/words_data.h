@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: 23114d7b3c97f22958837abb68be7abb96ea419c13095a54fdffcfb45f4ce984 */
+/* SHA-256 of shared/words.js: 70f580fd9dc2a62f86ef1e94e0aa755fff28aa62b658bf63169638cde4430ddd */
 #pragma once
 #define W_COMMON_BACK "Back"
 #define W_COMMON_NEXT "Next"
@@ -417,7 +417,7 @@
 #define W_PANEL_PAGE_GETS_SAME_WORDS_ADDRESSES "✓ This page gets the same words and addresses."
 #define W_PANEL_PAGE_GETS_SOMETHING_DIFFERENT "✗ This page gets something different. Don't use it."
 #define W_PANEL_COULDNT_CHECK_WHY "Couldn't check: %s"
-#define W_PANEL_ONLY_NUMBERS_GO_HERE_TYPED "Only numbers go here, and “%s” isn't one."
+#define W_PANEL_ONLY_NUMBERS_GO_HERE_TYPED "Only numbers go here, and \"%s\" isn't one."
 #define W_PANEL_THERE_NO_NUMBER_NUMBERS_GO "There is no %s: the numbers go from 1 to %d."
 #define W_PANEL_NUMBERS_ARE_THERE_TWICE "%s are there twice"
 #define W_PANEL_NUMBERS_THERE_TWICE "%s is there twice"
@@ -434,8 +434,8 @@
 #define W_PANEL_WORDS_PHRASE_DONT_MAKE_VALID "The words of this phrase don't make a valid mnemonic in this order. Check the order on your paper."
 #define W_PANEL_WORDS_PHRASE_DONT_MAKE_VALID_2 "The words of this phrase don't make a valid mnemonic in this order. About one phrase in %d fits; change a word, or tap Generate a hidden wallet."
 #define W_PANEL_NO_STORY_FITTED_AFTER_N_TRIES "No story fitted after %d tries. Try again, or try another order."
-#define W_PANEL_SENT_TEXT_N_BYTES_S_S "Sent “%s” in %d bytes, %s s, encrypted with the device's key."
-#define W_PANEL_SENT_TEXT_N_BYTES_S_S_NOT "Sent “%s” in %d bytes, %s s, not encrypted."
+#define W_PANEL_SENT_TEXT_N_BYTES_S_S "Sent \"%s\" in %d bytes, %s s, encrypted with the device's key."
+#define W_PANEL_SENT_TEXT_N_BYTES_S_S_NOT "Sent \"%s\" in %d bytes, %s s, not encrypted."
 #define W_PANEL_MORE_WAITING "More waiting..."
 #define W_PANEL_TAP_TYPE_LIVE_AGAIN_LET_SOUND "Tap Type live again to let the sound out."
 #define W_PANEL_PUCK_OPEN_SOUND_TEST_THEN "On the device, open its Sound test. Then type here; each pause sends the new letters."
@@ -587,8 +587,8 @@
 #define W_WIFI_UPDATES_OFF "Updates are off"
 #define W_WIFI_UPDATES_NEED_WI_FI "They come over Wi-Fi, and the device isn't on one yet."
 #define W_WIFI_ASK "Use Wi-Fi?"
-#define W_WIFI_ASK_WIFI "Wi-Fi lets the device check for new versions and send transactions."
-#define W_WIFI_ASK_COLD "Keep it offline, synced with an online device, and the wallet stays cold."
+#define W_WIFI_ASK_WIFI "With Wi-Fi, it can send coins and find updates on its own."
+#define W_WIFI_ASK_COLD "Offline is \"cold\": the key never touches the online device that you sync with."
 #define W_WIFI_ASK_USE "Use Wi-Fi"
 #define W_WIFI_ASK_OFFLINE "Stay offline"
 #define W_WIFI_ASK_YES "Yes"

@@ -2,6 +2,18 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.612 (2026-12-31)
+
+The page after an update shows whole sentences, and the date can be set at the first setup.
+
+- **What's new** is a list of sentences, and each is there whole: one that is wider than the glass goes on in a second row, measured as it is drawn, not by its number of letters. Before, some sentences were spread over two or three entries, and the page showed only the first one.
+- What has no room as a whole isn't shown, and more short ones have room now.
+- **Settings > Wi-Fi**: a long network name gets smaller letters and then a second row, in place of three dots at its end. A line that waits, such as "One moment", does the same.
+- **Date & Time** at the first setup: with Set Automatically off the date can be tapped there too, and its page leads back to the same page with its Next.
+- **AM and PM** are small beside a large time everywhere; with Set Automatically on they were as large as the time.
+- **Use Wi-Fi?** says first what offline means: "cold", the key never touches the online device that you sync with; then what Wi-Fi brings.
+- **The last row of a page's words** could lose its feet at the edge of its own room. It never does now, on any page.
+
 ## v1.1.611 (2026-12-31)
 
 One's own avatar and Random's go across the glass on the screensaver too.

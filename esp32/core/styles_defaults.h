@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: ac0e01e9226a7aa2e2855351996f5db49c3180ebcd406ca0fa449f2768f69e63 */
+/* SHA-256 of shared/styles.js: 89e14921d0f19ad6cab004c7fb3ee4dbfbc066f27f1db3b5967e2b0110c3e29d */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -805,7 +805,7 @@
 #define STY_LOW_FONT (&lv_font_montserrat_18)
 /* the room between lines of text */
 #define STY_LINES_GAP 8
-#define STY_LINES_BLOCK 16
+#define STY_LINES_BLOCK 12
 #define STY_LINES_LIST 6
 #define STY_LINES_WHEN_FONT &lv_font_montserrat_16
 #define STY_BRIGHT_NEVER_FONT &lv_font_montserrat_28
@@ -826,6 +826,7 @@
 #define STY_BRIGHT_NEVER_PX 28.0000f
 #define STY_BRIGHT_SIGN 1.5000f
 #define STY_CLOCK_HALF_X 0.2000f
+#define STY_CLOCK_HALF_GAP 0.0350f
 #define STY_CLOCK_WHEEL_WIDE 0.3000f
 #define STY_CLOCK_SWITCH 0.2400f
 #define STY_CLOCK_PAIR_GAP 0.1200f
