@@ -627,6 +627,8 @@ window.TEXT = {
     updates_need_wi_fi: "They come over Wi-Fi, and the puck isn’t on one yet.",
     ask: "Use Wi-Fi?",
     ask_what: "It brings new versions and lets the puck pay by itself. Or keep the puck offline, beside an online device.",
+    ask_use: "Use Wi-Fi",
+    ask_offline: "Stay offline",
     ask_yes: "Yes",
     ask_no: "No",
     connected: "Connected",

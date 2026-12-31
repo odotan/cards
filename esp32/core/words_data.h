@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: 5ea640d014eb654ef780e3491a04fd7255c8d1abf71ff2bba6c7d583ce8fa66e */
+/* SHA-256 of shared/words.js: d51574b3143475f9869c0efb3e4a50647381cd5bb3c7c3ebf825eee21abb427e */
 #pragma once
 #define W_COMMON_BACK "Back"
 #define W_COMMON_NEXT "Next"
@@ -576,6 +576,8 @@
 #define W_WIFI_UPDATES_NEED_WI_FI "They come over Wi-Fi, and the puck isn't on one yet."
 #define W_WIFI_ASK "Use Wi-Fi?"
 #define W_WIFI_ASK_WHAT "It brings new versions and lets the puck pay by itself. Or keep the puck offline, beside an online device."
+#define W_WIFI_ASK_USE "Use Wi-Fi"
+#define W_WIFI_ASK_OFFLINE "Stay offline"
 #define W_WIFI_ASK_YES "Yes"
 #define W_WIFI_ASK_NO "No"
 #define W_WIFI_CONNECTED "Connected"

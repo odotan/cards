@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.578",
+   "board": "big",
+   "file": "jonemo-big-v1.1.578.bin",
+   "sha256": "6de86d1be505f4c458a4d94f789743d44f47fd1208d94c556ffa8fe4c5ec0159",
+   "date": "2026-12-31",
+   "what": "the first set-up's Wi-Fi question answers with Use Wi-Fi and Stay offline"
+ },
+ {
    "version": "1.1.577",
    "board": "big",
    "file": "jonemo-big-v1.1.577.bin",
    "sha256": "0eedf1db0d613fe31f61a5c0ac7defc1a836992d8ed483f1dcb27a649f32bef9",
    "date": "2026-12-31",
+   "signed": "2026-12-31T10:58:53Z",
    "what": "the pad over the keys is there while the space bar is held and gone when it is let go"
  },
  {

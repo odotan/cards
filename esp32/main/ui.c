@@ -7169,7 +7169,7 @@ static void net_offer(void) {
 #if CONFIG_PUCK_DEV_UPDATE && !UPDATER
     if (!net_there()) {
         lv_obj_t *s = new_screen(), *c = body_with(s, BODY_MAIN, MOOD_REST); headline(c, W_WIFI_ASK, &lv_font_montserrat_28, 240); text(c, W_WIFI_ASK_WHAT, &lv_font_montserrat_18, 250);
-        for (int k = 0; k < 2; k++) round_two(button(s, k ? W_WIFI_ASK_YES : MENU_UPD_CANCEL, k ? net_yes : first_go, LV_EVENT_CLICKED, false), k, false, 0); add_back(s, clock_again); show(s); return;
+        for (int k = 0; k < 2; k++) round_two(button(s, k ? W_WIFI_ASK_USE : W_WIFI_ASK_OFFLINE, k ? net_yes : first_go, LV_EVENT_CLICKED, false), k, false, 0); add_back(s, clock_again); show(s); return;
     }
 #endif
     first_start();

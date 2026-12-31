@@ -2,6 +2,10 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.578 (2026-12-31)
+
+- **The first set-up's Wi-Fi question has its own two answers:** "Use Wi-Fi" and "Stay offline". Since 1.1.568 the second one read "Cancel update", a word that belongs to the update page and had been borrowed here when it still said "Not now". "Cancel update" now shows on the update pages only.
+
 ## v1.1.577 (2026-12-31)
 
 The pad over the keys works as on a phone: there while the space bar is held, gone when it is let go.
