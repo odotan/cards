@@ -2,6 +2,13 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.599 (2026-12-31)
+
+The device ran out of memory after a while of use. The names of the Wi-Fi networks and the list of seed words then came up empty, and some circles showed only their name.
+
+- The ready pictures of the circles, which are kept so that pages come quickly, could take up to 1.5 MB of the outside memory, while a start leaves about 2 MB of it free. After a walk through many pages nothing was left for a long list or for a new circle.
+- These pictures now give way so that 700 KB stays free for the page itself. A list that still finds no memory has all of them given back and tries again. A circle whose picture can't be made is drawn plain.
+
 ## v1.1.598 (2026-12-31)
 
 - Create avatar has a new dance, Prance: springing from one foot to the other with the knees lifted high.

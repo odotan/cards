@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.599",
+   "board": "big",
+   "file": "jonemo-big-v1.1.599.bin",
+   "sha256": "2b18106360ef760c18666bcbbf2cb286564e1713a6f095061e07bbd33e001ee7",
+   "date": "2026-12-31",
+   "what": "Lists and circles stay complete after long use: the circles' ready pictures no longer use up the memory"
+ },
+ {
    "version": "1.1.598",
    "board": "big",
    "file": "jonemo-big-v1.1.598.bin",
    "sha256": "08761811bbd70e00800bb091a3c133fe6716275b5b4fb27d408c6421e310a9f8",
    "date": "2026-12-31",
+   "signed": "2026-12-31T15:25:20Z",
    "what": "Create avatar: a new dance, Prance"
  },
  {

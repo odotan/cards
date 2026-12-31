@@ -14,6 +14,8 @@
 #define FACE_H 34                                           /* the writing's height, flat */
 #define BIG_H 48                                            /* the same, for a wheel with bigger numbers */
 #define FACES 20
+__attribute__((weak)) void ui_spare(void);                  /* the ready pictures of the circles give their memory back */
+static void *ui_room(size_t n) { void *p = heap_caps_malloc(n, OUTSIDE_MEM); if (!p && ui_spare) { ui_spare(); p = heap_caps_malloc(n, OUTSIDE_MEM); } return p; }   /* outside memory for a list: when there is none, what is only kept to be quick goes first */
 #define ACROSS 44                                           /* side by side: this high */
 typedef struct { char t[40]; bool big; const void *pic; int w, h; float full; uint8_t *px; uint32_t used;
 #if WHOLE
@@ -39,14 +41,14 @@ static float fit_of(const wheel *q, const face *f) { return f->full * LV_MIN(q->
 #endif
 static face *face_room(int w, int h) {                      /* the one longest unused, made to fit */
     face *f = &faces[0]; for (int i = 1; i < FACES; i++) if (faces[i].used < f->used) f = &faces[i];
-    if (WHOLE || !f->px || f->w * f->h != w * h) { heap_caps_free(f->px); f->px = WHOLE ? NULL : heap_caps_malloc(w * h, OUTSIDE_MEM); }
+    if (WHOLE || !f->px || f->w * f->h != w * h) { heap_caps_free(f->px); f->px = WHOLE ? NULL : ui_room(w * h); }
     f->w = w; f->h = h; f->t[0] = 0; f->pic = NULL; f->used = 0; return WHOLE || f->px ? f : NULL;
 }
 static const face *face_of(const char *t, const lv_image_dsc_t *pic, bool big) {   /* big: its letters are of 40 px, not of 28 */
     for (int i = 0; i < FACES; i++) if (faces[i].px && faces[i].used && (pic ? faces[i].pic == pic : !faces[i].pic && faces[i].big == big && !strcmp(faces[i].t, t))) { faces[i].used = ++face_n; return &faces[i]; }
     if (pic) {
         face *f = face_room(pic->header.w, pic->header.h); if (!f) return NULL;
-        if (!f->px && !(f->px = heap_caps_malloc(f->w * f->h, OUTSIDE_MEM))) return NULL;
+        if (!f->px && !(f->px = ui_room(f->w * f->h))) return NULL;
         #if WHOLE
         f->top = 0; f->rows = f->h; f->small = false;
         #endif
@@ -55,7 +57,7 @@ static const face *face_of(const char *t, const lv_image_dsc_t *pic, bool big) {
     }
     lv_point_t sz; const lv_font_t *font = big ? &lv_font_montserrat_40 : &lv_font_montserrat_28; const int H = big ? BIG_H : FACE_H; const bool asked = big; lv_text_get_size(&sz, t, font, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE); if (big && sz.x > 340) { big = false; lv_text_get_size(&sz, t, font = &lv_font_montserrat_28, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE); } const bool lengthy = !big && sz.x > 340; if (lengthy) lv_text_get_size(&sz, t, font = &lv_font_montserrat_20, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
     const int w = LV_CLAMP(1, sz.x, 340); face *f = face_room(w, H); if (!f) return NULL;
-    uint16_t *b = heap_caps_malloc(w * H * 2, OUTSIDE_MEM); if (!b) return NULL; memset(b, 0, w * H * 2);
+    uint16_t *b = ui_room(w * H * 2); if (!b) return NULL; memset(b, 0, w * H * 2);
     static lv_draw_buf_t db; lv_draw_buf_init(&db, w, H, LV_COLOR_FORMAT_RGB565, w * 2, b, w * H * 2);
     lv_obj_t *cv = lv_canvas_create(lv_layer_top()); lv_obj_add_flag(cv, LV_OBJ_FLAG_HIDDEN); lv_canvas_set_draw_buf(cv, &db);
     lv_layer_t la; lv_canvas_init_layer(cv, &la); lv_draw_label_dsc_t d; lv_draw_label_dsc_init(&d); d.color = lv_color_white(); d.font = font; d.text = t;
@@ -225,7 +227,7 @@ lv_obj_t *carousel_make(lv_obj_t *parent, int cx, int cy, const carousel *c, int
     #if WHOLE
     if (c->bare) {} else if (c->up) { q->row = heap_caps_calloc(q->h, 3, OUTSIDE_MEM); q->half = q->row ? (uint8_t *)(q->row + q->h) : NULL; } else
     #endif
-    if (!c->bare) q->px = heap_caps_malloc(q->w * q->h, OUTSIDE_MEM);
+    if (!c->bare) q->px = ui_room(q->w * q->h);
     lv_obj_t *o = lv_obj_create(parent); const int more = c->up ? 0 : 18;   /* room for a finger beside it */
     lv_obj_remove_style_all(o); lv_obj_set_size(o, q->w + 2 * more, q->h); lv_obj_set_pos(o, cx - q->w / 2 - more, cy - q->h / 2);
     lv_obj_remove_flag(o, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_GESTURE_BUBBLE); lv_obj_add_flag(o, LV_OBJ_FLAG_CLICKABLE); lv_obj_set_ext_click_area(o, 2);

@@ -351,26 +351,28 @@ static void dome_now(lv_obj_t *s) {
    pops up or swells, the picture of its full size is drawn smaller. With Flat look it has none. */
 #define IS_BALL LV_OBJ_FLAG_USER_2
 #define PICS 72
+#define PICS_LEAVE (700 * 1024)                             /* so much of the outside memory stays free for the page itself: its lists, codes and words. The ready pictures give way first */
 static EXT_RAM_BSS_ATTR struct { lv_image_dsc_t img; uint32_t rgb, used; int16_t w; int k; } pics[PICS]; static uint32_t pics_at;
+static void pics_spare(void) { for (int i = 0; i < PICS; i++) { free((void *)pics[i].img.data); pics[i].img.data = NULL; pics[i].used = 0; } }
 static int balls_dome(void) { return flat ? 0 : set_dome; }
 static const lv_image_dsc_t *ball_pic(int w, lv_color_t c) {
     const uint32_t rgb = lv_color_to_u32(c) & 0xFFFFFF; const int k = balls_dome(), as = k; int old = 0; size_t all = 0;
     if (w < 8 || w > 2 * LCD_R || !k) return NULL;
     for (int i = 0; i < PICS; i++) { if (pics[i].img.data && pics[i].w == w && pics[i].rgb == rgb && pics[i].k == as) { pics[i].used = ++pics_at; return &pics[i].img; } if (pics[i].used < pics[old].used) old = i; all += pics[i].img.data ? pics[i].img.data_size : 0; }
     const size_t size = 3 * (size_t)w * w;
-    while (all + size > 1500000) { int o = -1; for (int i = 0; i < PICS; i++) if (pics[i].img.data && (o < 0 || pics[i].used < pics[o].used)) o = i; if (o < 0) break; all -= pics[o].img.data_size; free((void *)pics[o].img.data); pics[o].img.data = NULL; pics[o].used = 0; old = o; }
+    while (all + size > 1500000 || (ROOMY && all && heap_caps_get_free_size(OUTSIDE_MEM) < size + PICS_LEAVE)) { int o = -1; for (int i = 0; i < PICS; i++) if (pics[i].img.data && (o < 0 || pics[i].used < pics[o].used)) o = i; if (o < 0) break; all -= pics[o].img.data_size; free((void *)pics[o].img.data); pics[o].img.data = NULL; pics[o].used = 0; old = o; }
     free((void *)pics[old].img.data); pics[old].img.data = NULL; pics[old].used = 0;
-    uint8_t *px = heap_caps_malloc(size, OUTSIDE_MEM); if (!px) return NULL;
+    uint8_t *px = heap_caps_malloc(size, OUTSIDE_MEM); if (!px && ROOMY) { pics_spare(); px = heap_caps_malloc(size, OUTSIDE_MEM); } if (!px) return NULL;   /* none left: the other ready pictures go, this page's are made again as they are drawn */
     if (!dome_ball(px, w, rgb, k)) { free(px); return NULL; }
     pics[old].img = (lv_image_dsc_t){ .header = { .magic = LV_IMAGE_HEADER_MAGIC, .cf = LV_COLOR_FORMAT_RGB565A8, .w = (uint16_t)w, .h = (uint16_t)w, .stride = (uint16_t)(2 * w) }, .data_size = size, .data = px };
     lv_image_cache_drop(&pics[old].img); pics[old].rgb = rgb; pics[old].w = (int16_t)w; pics[old].k = as; pics[old].used = ++pics_at;
     return &pics[old].img;
 }
 static void film_spare(void);
-void ui_spare(void) { for (int i = 0; i < PICS; i++) { free((void *)pics[i].img.data); pics[i].img.data = NULL; pics[i].used = 0; } film_spare(); }   /* the ready pictures give their memory back; they are made again when needed */
+void ui_spare(void) { pics_spare(); film_spare(); }   /* the ready pictures give their memory back; they are made again when needed */
 static int ball_full(lv_obj_t *o);                          /* how wide it is when it's done growing */
 static void ball_paint(lv_layer_t *layer, const lv_area_t *a, int full, lv_color_t c, lv_opa_t opa) {   /* the picture of a ball that is full across, to fill a */
-    const int w = lv_area_get_width(a); const lv_image_dsc_t *p = w > 0 ? ball_pic(full, c) : NULL; if (!p) return;
+    const int w = lv_area_get_width(a); const lv_image_dsc_t *p = w > 0 ? ball_pic(full, c) : NULL; if (!p) { if (w >= 8 && balls_dome()) { lv_draw_rect_dsc_t r; lv_draw_rect_dsc_init(&r); r.bg_color = c; r.bg_opa = opa; r.radius = LV_RADIUS_CIRCLE; lv_draw_rect(layer, &r, a); } return; }   /* no memory for its picture: a plain circle */
     if (layer->color_format == LV_COLOR_FORMAT_RGB565) {   /* straight into the picture: LVGL's own way to draw one smaller took half of all the time (1.1.423 to 1.1.425) */
         const lv_area_t *c = &layer->_clip_area, *b = &layer->buf_area; const int stride = layer->draw_buf->header.stride / 2;
         dome_put((uint16_t *)layer->draw_buf->data + (c->y1 - b->y1) * stride + (c->x1 - b->x1), stride, c->x1, c->y1, c->x2, c->y2, (const uint16_t *)p->data, full, a->x1, a->y1, w, opa); return;

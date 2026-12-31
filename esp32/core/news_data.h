@@ -1,6 +1,7 @@
 /* news_data.h - made by tools/news_data.mjs from the app's shared/news.js. Do not edit by hand. */
 #pragma once
 static const struct { const char *v, *line[3]; } NEWS[] = {
+    { "1.1.599", { "Lists and circles stay complete", "after long use" } },
     { "1.1.598", { "Create avatar: new dance, Prance" } },
     { "1.1.597", { "Seed words: go back with the pad", "Or swipe the rows over the keys" } },
     { "1.1.596", { "Full: 1,199 characters" } },
@@ -11,5 +12,4 @@ static const struct { const char *v, *line[3]; } NEWS[] = {
     { "1.1.591", { "Avatar: the page has its name", "Screen is Display, with tips", "Auto update waits 20 seconds" } },
     { "1.1.590", { "GMT wheel moves the time", "Set Automatically: true time", "Avatar is now Screensaver" } },
     { "1.1.589", { "About: how much is used", "Signed: one line, no zone", "Why is Jonemo safe? in full" } },
-    { "1.1.588", { "Screensaver wears your avatar", "Other pages: just his eyes", "Bulb on: the times read Never" } },
 };
