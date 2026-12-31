@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: 643b7c7caa62849602bc8dfe4223ff3fe11192cd624ad877a5acab81f52a47f9 */
+/* SHA-256 of shared/menu.js: 6b9f1ce3db94589d835a691198ae91828d04311eba31136e9fbca46887792d72 */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -30,7 +30,7 @@ static const menu_look MENU_I_have[] = { { "type_text", "Type my text", 2, 0 }, 
 static const menu_look MENU_I_wallets[] = { { "copy_now", "Copy it now", 5, 0 }, { "delete_wallet", "Delete the open one", 1, 1 }, { "add_wallet", "Add another wallet", 0, 1 } };
 static const menu_look MENU_I_another[] = { { "create", "Create a wallet", 1, 0, .edge = 1.14f }, { "have", "I have a wallet", 1, 1, .edge = 1.14f } };
 static const menu_look MENU_I_address[] = { { "send", "Send", 0, 0 }, { "copy", "Copy", 5, 0, .away = true, .acts = true }, { "share", "Share", 4, 0, .away = true, .acts = true }, { "key", "Other side", 1, 0 } };
-static const menu_look MENU_I_home_kept[] = { { "sign", "Sign a transaction from another device", 0, 0 }, { "watch_key", "Watch key", 4, 0 }, { "addresses", "Coins", 5, 0 }, { "wipe", "Wipe the puck", 1, 0 }, { "settings", "Settings", 2, 0, .arc = true } };
+static const menu_look MENU_I_home_kept[] = { { "sign", "Sign a transaction from another device", 0, 0 }, { "watch_key", "Show my watch key to another device", 4, 0 }, { "addresses", "My coins", 5, 0 }, { "wipe", "Wipe the puck", 1, 0 }, { "settings", "Settings", 2, 0, .arc = true } };
 static const menu_look MENU_I_settings[] = { { "general", "General", 8, 0 }, { "security", "Security", 7, 1 }, { "face", "Face", 1, 0 }, { "screen", "Screen", 0, 1 }, { "wifi", "Wi-Fi", 5, 0 }, { "extras", "Extras", 4, 1 } };
 static const menu_look MENU_I_general[] = { { "about", "About", 0, 0 }, { "update", "Software update", 2, 1 }, { "reset", "Reset", 1, 1 }, { "home_screen", "Add to Home Screen", 3, 0, .away = true } };
 static const menu_look MENU_I_screen[] = { { "flat", "Flat look", 7, 1, { "Off", "On" }, .acts = true }, { "light", "Invert colors", 7, 1, { "Off", "On" }, .acts = true }, { "hand", "Mirror", 7, 1, { "Off", "On" }, .acts = true }, { "colors", "Colors", 5, 0 }, { "timing", "Brightness", 0, 0 }, { "rotation", "Rotation", 3, 1 } };

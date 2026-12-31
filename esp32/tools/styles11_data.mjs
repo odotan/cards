@@ -205,7 +205,7 @@ o.push(`#define STY_STORY_GAP_EM ${num(Q.gap_puck, 'story.gap_puck').toFixed(3)}
 }
 { const D = S.reading; o.push(`#define STY_READ_TURN ${num(D.turn, 'reading.turn').toFixed(4)}f`, `#define STY_READ_DOT_R ${num(D.dot_px, 'reading.dot_px').toFixed(1)}f`, `#define STY_READ_DOT_GAP ${num(D.dot_gap, 'reading.dot_gap').toFixed(1)}f`, `#define STY_READ_MS ${num(D.settle_ms, 'reading.settle_ms')}`); }   // the pages to read
 { const Q = S.rows, C = S.clear, O = S.opening, W = S.story.swap;   // rows of text (main/rows.c), circles that keep off them, a story's word that changes where it stands
-  o.push(`#define STY_TEXT_EDGE ${num(Q.edge, 'rows.edge').toFixed(3)}f   /* no letter further out than this, in radii: the rounded edge begins at .85 */`, `#define STY_TEXT_EVEN ${num(Q.even, 'rows.even').toFixed(3)}f`, `#define STY_TEXT_MORE ${num(Q.more, 'rows.more')}`);
+  o.push(`#define STY_TEXT_EDGE ${num(Q.edge, 'rows.edge').toFixed(3)}f   /* no letter further out than this, in radii: the rounded edge begins at .85 */`, `#define STY_TEXT_EVEN ${num(Q.even, 'rows.even').toFixed(3)}f`, `#define STY_TEXT_MORE ${num(Q.more, 'rows.more')}`, `#define STY_NAME_FOUR ${num(Q.name_four, 'rows.name_four')}   /* a name of so many letters may stand in four lines */`);
   for (const k of ['page']) o.push(`#define STY_SCROLL_${k.toUpperCase()} ${num(S.scroll[k], 'scroll.' + k)}${Number.isInteger(S.scroll[k]) ? '' : 'f'}`);   // a text longer than its area
   for (const k of ['gap', 'step', 'least', 'tries']) o.push(`#define STY_CLEAR_${k.toUpperCase()} ${num(C[k], 'clear.' + k)}`);
   for (const k of ['move_px', 'tap_ms', 'through', 'dim', 'dim_speed', 'wide_speed']) o.push(`#define STY_SWAP_${k.toUpperCase()} ${num(W[k], 'story.swap.' + k)}`);

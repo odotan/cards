@@ -21,7 +21,7 @@ window.TEXT = {
     keep_holding: "Keep holding",
     let_go_now: "Let go now",
     other_coins: "Other coins",
-    addresses: "Coins",
+    addresses: "My coins",
     drop_to_remove: "Drop to remove",
     tap_coin_add: "Tap a coin to add it",
     drop_to_add: "Drop to add",

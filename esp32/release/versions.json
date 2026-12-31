@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.567",
+   "board": "big",
+   "file": "jonemo-big-v1.1.567.bin",
+   "sha256": "9d579ce967c86bf069a6cb8a817443f8b0980bc53b3d0345e9552e294f3e67d3",
+   "date": "2026-12-31",
+   "what": "Long names in up to four lines, My coins, the web bar clear of the browser's strip"
+ },
+ {
    "version": "1.1.566",
    "board": "big",
    "file": "jonemo-big-v1.1.566.bin",
    "sha256": "4c4d8ed50f50d7cbf7158556343107abc8c225b4302dd1acbd024f01e59d00ef",
    "date": "2026-12-31",
+   "signed": "2026-12-31T08:24:54Z",
    "what": "The install page takes VIEWE's 1.5 inch knob and Waveshare's 1.85B too. Speech sends less through the chip's memory line, so spoken words should come sooner."
  },
  {

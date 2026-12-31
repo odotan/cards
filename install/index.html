@@ -67,7 +67,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; max-heigh
 </main>
 <div id="ver"></div>
 <script>LANG.page();</script>
-<script>const PAGE_VERSION = 'v1.1.566'; window.UPDATE = { at: 'now.json', busy: () => true };   /* the version is put in from the app's own when it goes online; busy: set below */</script>
+<script>const PAGE_VERSION = 'v1.1.567'; window.UPDATE = { at: 'now.json', busy: () => true };   /* the version is put in from the app's own when it goes online; busy: set below */</script>
 <script src="../shared/menu.js"></script>
 <script src="../js/update.js"></script>
 <script type="module">
@@ -80,7 +80,7 @@ const BOARD = {
   big: { none: 'There is no software for the big puck here yet. Nothing was changed.', newest: '{version} for the big puck', is: 'A round touch screen about 5 cm across, with a card slot and a headphone jack.', art: art(150, 120, '<circle cx="68" cy="60" r="55"/><circle cx="68" cy="60" r="47" opacity=".5"/>' + face(68, 46, 8) + '<rect x="121" y="48" width="14" height="24" rx="5"/><path d="M135 60h14"/>') },
   small: { none: 'There is no software for the small puck here yet. Nothing was changed.', newest: '{version} for the small puck', is: 'A round touch screen about 3 cm across, with three small buttons beside it.', art: art(150, 120, '<circle cx="66" cy="60" r="40"/><circle cx="66" cy="60" r="33" opacity=".5"/>' + face(66, 51, 6) + '<circle cx="116" cy="36" r="5"/><circle cx="121" cy="60" r="5"/><circle cx="116" cy="84" r="5"/><rect x="54" y="102" width="24" height="12" rx="5"/>') },
   /* Other boards, chosen under the round screen. Their first software has no Wi-Fi in it, so it never looks for a newer one by itself */
-  viewe: { name: 'VIEWE 1.5 inch knob', none: 'There is no software for VIEWE\u2019s knob here yet. Nothing was changed.', newest: '{version} for VIEWE\u2019s knob', is: 'VIEWE\u2019s 1.5 inch knob, UEDX46460015-MD50ET: a round touch screen about 4 cm across, in a ring that turns.', art: art(150, 120, '<circle cx="75" cy="60" r="55"/><circle cx="75" cy="60" r="40" opacity=".5"/>' + face(75, 50, 7) + '<path d="M22 44a56 56 0 0 0 0 32M128 44a56 56 0 0 1 0 32" opacity=".5"/>') },
+  viewe: { name: 'VIEWE 1.5 inch knob', none: 'There is no software for VIEWE\u2019s knob here yet. Nothing was changed.', newest: '{version} for VIEWE\u2019s knob', is: 'The VIEWE knob UEDX46460015-MD50ET: a round touch screen about 4 cm across in a ring that turns.', art: art(150, 120, '<circle cx="75" cy="60" r="55"/><circle cx="75" cy="60" r="40" opacity=".5"/>' + face(75, 50, 7) + '<path d="M22 44a56 56 0 0 0 0 32M128 44a56 56 0 0 1 0 32" opacity=".5"/>') },
   waveshare: { name: 'Waveshare 1.85B', none: 'There is no software for Waveshare\u2019s board here yet. Nothing was changed.', newest: '{version} for Waveshare\u2019s 1.85B', is: 'Waveshare\u2019s ESP32-S3-Touch-LCD-1.85B: a round touch screen about 5 cm across.', art: art(150, 120, '<circle cx="75" cy="60" r="55"/><circle cx="75" cy="60" r="47" opacity=".5"/>' + face(75, 46, 8)) }
 };
 let want = '';                                              /* the board chosen under the round screen; none: a puck, told by its chip */

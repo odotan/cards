@@ -74,9 +74,10 @@
   }
 
   // ---------- words ----------
-  function breaks(name) {   // every way to set a name in one, two or three lines, the fewest lines first
+  function breaks(name) {   // every way to set a name in one, two or three lines, the fewest lines first; a long name in four as well, so that its longest word alone can say how wide it is (shared/styles.js rows.name_four)
     const W = window.WORDS, w = W.of(name), n = w.length, row = (a, b) => W.row(w.slice(a, b)), out = [[row(0, n)]];
-    for (let i = n - 1; i > 0; i--) out.push([row(0, i), row(i, n)]); for (let i = 1; i < n; i++) for (let j = i + 1; j < n; j++) out.push([row(0, i), row(i, j), row(j, n)]); return out;
+    for (let i = n - 1; i > 0; i--) out.push([row(0, i), row(i, n)]); for (let i = 1; i < n; i++) for (let j = i + 1; j < n; j++) out.push([row(0, i), row(i, j), row(j, n)]);
+    if (String(name).length >= window.SHARED_STYLES.rows.name_four) for (let i = 1; i < n; i++) for (let j = i + 1; j < n; j++) for (let k = j + 1; k < n; k++) out.push([row(0, i), row(i, j), row(j, k), row(k, n)]); return out;
   }
   /* No word lies on the shaded edge of its circle: it is as wide here as js/circle-dome.js draws it, from the same two numbers (shared/styles.js dome edge, edge_most). shade: the edge of a circle of radius r;
      holds: how big a circle has to be for words that reach so far from its middle */

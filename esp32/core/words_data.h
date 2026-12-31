@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: 980f33f4bce2d8dd2fdb3b2ee5b7f039729a69c249ff274b47cbe17254a3026a */
+/* SHA-256 of shared/words.js: f24f448a67692bb2c9defcdb9879e5f4233faf214b24403251bb6a5da7516f0e */
 #pragma once
 #define W_COMMON_BACK "Back"
 #define W_COMMON_NEXT "Next"
@@ -20,7 +20,7 @@
 #define W_COMMON_KEEP_HOLDING "Keep holding"
 #define W_COMMON_LET_GO_NOW "Let go now"
 #define W_COMMON_OTHER_COINS "Other coins"
-#define W_COMMON_ADDRESSES "Coins"
+#define W_COMMON_ADDRESSES "My coins"
 #define W_COMMON_DROP_TO_REMOVE "Drop to remove"
 #define W_COMMON_TAP_COIN_ADD "Tap a coin to add it"
 #define W_COMMON_DROP_TO_ADD "Drop to add"

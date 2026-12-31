@@ -284,10 +284,12 @@ static float ease_soft(float t) { t = LV_CLAMP(0.0f, t, 1.0f); return t * t * (3
 /* The words of a circle or a screen: their breaks, letters and place, as big and as near the middle as the room allows. */
 typedef struct { char text[300]; const lv_font_t *font; float x, y, w, h; } words_t;   /* x, y: their middle on the glass */
 static void words_size(words_t *q) { lv_point_t z; lv_text_get_size(&z, q->text, q->font, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE); q->w = z.x; q->h = z.y; }
-static int words_breaks(const char *name, char out[][64], int max) {   /* every way to set a name in one, two or three lines, the fewest lines first */
+#define WAYS 64
+static int words_breaks(const char *name, char out[][64], int max) {   /* every way to set a name in one, two or three lines, the fewest lines first; a long name in four as well, so that its longest word alone can say how wide it is (STY_NAME_FOUR) */
     int sp[8], ns = 0, n = 0; const int len = LV_MIN((int)strlen(name), 63); for (int i = 0; i < len && ns < 8; i++) if (name[i] == ' ') sp[ns++] = i;
     #define BREAK(...) do { if (n < max) { memcpy(out[n], name, len); out[n][len] = 0; const int at[] = { __VA_ARGS__ }; for (size_t q = 0; q < sizeof at / sizeof at[0]; q++) if (at[q] >= 0) out[n][at[q]] = '\n'; n++; } } while (0)
     BREAK(-1); for (int a = ns - 1; a >= 0; a--) BREAK(sp[a]); for (int a = 0; a < ns; a++) for (int b = a + 1; b < ns; b++) BREAK(sp[a], sp[b]);
+    if (len >= STY_NAME_FOUR) for (int a = 0; a < ns; a++) for (int b = a + 1; b < ns; b++) for (int c = b + 1; c < ns; c++) BREAK(sp[a], sp[b], sp[c]);
     #undef BREAK
     return n;
 }
@@ -297,7 +299,7 @@ static float words_hold(float far) { return LV_MIN(far / (1 - 2 * STY_EDGE), far
 static float corner_far(float dx, float dy, float w, float h) { const float x = fabsf(dx) + w / 2, y = fabsf(dy) + h / 2; return sqrtf(x * x + y * y); }
 /* The words of a circle that is only partly on the glass, or an arc: clear of its edge and of the glass's. bx, by, br: the circle; mx, my: where they stand best */
 static bool words_in(words_t *q, const char *name, const lv_font_t *const *step, int steps, float bx, float by, float br, float mx, float my, float reach, bool near_it) {
-    static EXT_RAM_BSS_ATTR char way[24][64]; const int ways = words_breaks(name, way, 24); float best = -1e9f, room = -1e9f;
+    static EXT_RAM_BSS_ATTR char way[WAYS][64]; const int ways = words_breaks(name, way, WAYS); float best = -1e9f, room = -1e9f;
     for (int k = 0; k < steps && room < 0; k++) for (int w = 0; w < ways; w++) {
         words_t t = { .font = step[k] }; memcpy(t.text, way[w], sizeof way[w]); words_size(&t);
         for (int i = -16; i <= 16; i++) for (int j = -16; j <= 16; j++) {
@@ -836,7 +838,7 @@ static void arc_place_words(void) {                         /* its words on it, 
     {
         static const lv_font_t *const step[] = { &lv_font_montserrat_18, &lv_font_montserrat_16 }; snprintf(arc.at.text, sizeof arc.at.text, "%s", arc.to.name);
         for (int k = pad ? 1 : 0; k < 2; k++) { arc.at.font = step[k]; words_size(&arc.at); if (arc.at.w <= room) break; }
-        if (arc.at.w > room && !pad) { static EXT_RAM_BSS_ATTR char way[24][64]; const int n = words_breaks(arc.to.name, way, 24); words_t t = arc.at; for (int i = 1; i < n; i++) { memcpy(t.text, way[i], sizeof way[i]); words_size(&t); if (t.h < 40 && t.w < arc.at.w) arc.at = t; } }
+        if (arc.at.w > room && !pad) { static EXT_RAM_BSS_ATTR char way[WAYS][64]; const int n = words_breaks(arc.to.name, way, WAYS); words_t t = arc.at; for (int i = 1; i < n; i++) { memcpy(t.text, way[i], sizeof way[i]); words_size(&t); if (t.h < 40 && t.w < arc.at.w) arc.at = t; } }
     }
     lv_obj_t *l = arc.word = lv_label_create(arc.o); lv_label_set_text(l, arc.at.text); lv_obj_set_style_text_font(l, arc.at.font, 0); lv_obj_set_style_text_color(l, arc.to.ink, 0); lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0); arc_word_put();
     arc_word_shows();
@@ -3419,9 +3421,9 @@ static float face_low(void) { return face_on(F_MOUTH) ? STY_FACE_BOTTOMS_MOUTH :
 static const uint8_t mm_sizes[7][7] = { { 60 }, { 60, 44 }, { 56, 42, 34 }, { 54, 40, 34, 28 }, { 52, 38, 32, 28, 25 }, { 50, 36, 31, 27, 24, 22 }, { 48, 35, 30, 27, 24, 22, 20 } };
 /* A name inside a circle of radius r px: in as few rows as fit, each of them clear of the edge; answers how big the circle has to be for it. r 0: the smallest there is */
 static float name_in(words_t *q, const char *name, const lv_font_t *f, float r) {
-    static EXT_RAM_BSS_ATTR char way[24][64]; const int ways = words_breaks(name, way, 24), lh = lv_font_get_line_height(f); float best = 1e9f;
+    static EXT_RAM_BSS_ATTR char way[WAYS][64]; const int ways = words_breaks(name, way, WAYS), lh = lv_font_get_line_height(f); float best = 1e9f;
     for (int k = 0; k < ways; k++) {
-        float w[3] = { 0 }; int rows = 0; for (const char *p = way[k]; rows < 3; ) { const char *e = strchr(p, '\n'); lv_point_t z; char t[64]; snprintf(t, sizeof t, "%.*s", e ? (int)(e - p) : 63, p); lv_text_get_size(&z, t, f, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE); w[rows++] = z.x; if (!e) break; p = e + 1; }
+        float w[4] = { 0 }; int rows = 0; for (const char *p = way[k]; rows < 4; ) { const char *e = strchr(p, '\n'); lv_point_t z; char t[64]; snprintf(t, sizeof t, "%.*s", e ? (int)(e - p) : 63, p); lv_text_get_size(&z, t, f, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE); w[rows++] = z.x; if (!e) break; p = e + 1; }
         float far = 0; for (int i = 0; i < rows; i++) far = LV_MAX(far, corner_far(0, (i - (rows - 1) / 2.0f) * lh, w[i], .72f * lh)); far = words_hold(far);
         if (far < best) { best = far; if (q) { q->font = f; memcpy(q->text, way[k], sizeof way[k]); } } if (r > 0 && best <= r) break;
     }
@@ -3506,7 +3508,7 @@ static bool head_there(int n, float w, float h, float air, float *x, float *y) {
 static bool head_fits(int n, const char *title, const char *foot) {
     lay.head.text[0] = lay.foot.text[0] = 0; lay.eye = 0; float x, y;
     if (!title) return true;
-    static const lv_font_t *const step[] = { &lv_font_montserrat_24, &lv_font_montserrat_20, &lv_font_montserrat_18 }; static EXT_RAM_BSS_ATTR char way[24][64]; const int ways = words_breaks(title, way, 24);
+    static const lv_font_t *const step[] = { &lv_font_montserrat_24, &lv_font_montserrat_20, &lv_font_montserrat_18 }; static EXT_RAM_BSS_ATTR char way[WAYS][64]; const int ways = words_breaks(title, way, WAYS);
     for (int w = 0; w < LV_MIN(ways, 4); w++) for (int f = 0; f < 3; f++) {
         words_t t = { .font = step[f] }; memcpy(t.text, way[w], sizeof way[w]); words_size(&t); words_t u = { 0 }; static const int wrap[3] = { 250, 210, 170 };
         for (int k = 0; k < (foot ? 3 : 1); k++) {

@@ -1,13 +1,13 @@
 /* circle-place.js: the bar under the round screen that moves it lower or higher in the window, on the web only. The circle goes with the
-   finger, and stays where it is let go; a tap takes it all the way down, and the next one back to the middle. While it moves, the page is only shown in another place; once it stands still,
-   js/circle.js lays it out there (moved). The sizes are shared/styles.js place, where it stands shared/settings.js view_down. js/circle.js calls window.CIRCLE_PLACE(api) once */
+   finger, and stays where it is let go, until the page is loaded again: then it is in the middle. A tap takes it all the way down, and the next one back to the middle. While it moves, the page is only shown in another place; once it stands still,
+   js/circle.js lays it out there (moved). The sizes are shared/styles.js place; how far it can go is shared/settings.js view_down. js/circle.js calls window.CIRCLE_PLACE(api) once */
 /* The bar lies on the floor of the room (js/circle-room.js), a little in front of the circle, and never touches it. It also brings the circle in: it falls from above the window onto the floor, bounces a few times, each time lower, and lies still */
 window.CIRCLE_PLACE = api => {
   'use strict';
   const P = window.SHARED_STYLES.place, cl = (v, a, b) => Math.max(a, Math.min(b, v)), px = v => v + 'px';
   let root, hit, bar, room = null, held = null, slide = null, fall = null, by = 0, much = 0;   // by: how far it is moved now from where it is laid out; much: how much of the bar shows
   const safe = side => root ? parseFloat(getComputedStyle(hit)['padding' + side]) || 0 : 0;   // what the phone keeps for itself at the top and the bottom
-  const gap = () => (api.high() - api.circle()) / 2, down = () => Math.max(0, gap() - safe('Bottom') - P.under_px - P.bar_px[1] - P.edge_px), up = () => Math.max(0, gap() - safe('Top') - P.edge_px);
+  const gap = () => (api.high() - api.circle()) / 2, down = () => Math.max(0, gap() - safe('Bottom') - P.under_px - P.foot_px), up = () => Math.max(0, gap() - safe('Top') - P.edge_px);
   const off = () => { const v = cl(api.get(), -100, 100) / 100; return Math.round(v * (v > 0 ? down() : up())); }, partOf = o => o > 0 ? Math.round(100 * o / (down() || 1)) : -Math.round(-100 * o / (up() || 1));
   function show(d, bar = d) { by = d; if (bar !== d) root.style.setProperty('--cz_bar', px(bar)); else root.style.removeProperty('--cz_bar'); if (d) root.style.setProperty('--cz_by', px(d)); else root.style.removeProperty('--cz_by'); root.classList.toggle('cz_moving', !!(d || bar)); paint(d, bar); }
   function paint(d = by, bar = d) { if (!room) return; const r = api.circle() / 2; room.paint({ wide: api.wide(), high: Math.ceil(api.high()), x: api.wide() / 2, ground: Math.round(api.high() / 2 + off() + r + bar), r: Math.round(r), up: Math.round(Math.max(0, bar - d)), colors: api.colors() }); }
@@ -21,6 +21,7 @@ window.CIRCLE_PLACE = api => {
     root = r; if (!api.framed) room = window.CIRCLE_ROOM(root); hit = document.createElement('div'); hit.id = 'cz_place'; hit.tabIndex = 0; hit.setAttribute('role', 'slider'); hit.setAttribute('aria-label', LANG(TEXT.pages.where_circle_stands)); hit.setAttribute('aria-orientation', 'vertical'); hit.setAttribute('aria-valuemin', -100); hit.setAttribute('aria-valuemax', 100); hit.setAttribute('aria-valuenow', api.get());
     bar = document.createElement('div'); hit.append(bar); root.append(hit);
     hit.addEventListener('pointerdown', e => { if (!api.ready() || held) return; land(); api.wakes(); e.preventDefault(); e.stopPropagation(); try { hit.setPointerCapture(e.pointerId); } catch (er) {} slide = null; held = { id: e.pointerId, y: e.clientY, from: off() + by, t: performance.now(), far: 0 }; });
+    hit.addEventListener('touchstart', e => e.preventDefault(), { passive: false });   // a phone's browser keeps nothing of a touch on the bar for itself
     hit.addEventListener('pointermove', e => { if (!held || e.pointerId !== held.id) return; const d = e.clientY - held.y; held.far = Math.max(held.far, Math.abs(d)); if (held.far > 4) show(cl(held.from + d, -up(), down()) - off()); api.awake(); });
     for (const t of ['pointerup', 'pointercancel']) hit.addEventListener(t, e => {
       if (!held || e.pointerId !== held.id) return; const q = held; held = null; const at = off() + by; if (q.far > 4) { rest(at); return; } if (t === 'pointercancel') return; go(at > down() * .9 ? 0 : down());   // a tap

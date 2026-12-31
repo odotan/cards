@@ -373,7 +373,7 @@ window.SHARED_MENU = {
     },
     {
      "id": "addresses",
-     "label": "Coins",
+     "label": "My coins",
      "look": [
       "Citrus",
       false
@@ -403,7 +403,7 @@ window.SHARED_MENU = {
    "items": [
     {
      "id": "addresses",
-     "label": "Coins",
+     "label": "My coins",
      "look": [
       "Citrus",
       false
@@ -429,7 +429,7 @@ window.SHARED_MENU = {
     },
     {
      "id": "watch_key",
-     "label": "Watch key",
+     "label": "Show my watch key to another device",
      "look": [
       "Sage",
       false
@@ -675,7 +675,7 @@ window.SHARED_MENU = {
     },
     {
      "id": "watch_key",
-     "label": "Watch key",
+     "label": "Show my watch key to another device",
      "look": [
       "Sage",
       false
@@ -686,7 +686,7 @@ window.SHARED_MENU = {
     },
     {
      "id": "addresses",
-     "label": "Coins",
+     "label": "My coins",
      "look": [
       "Citrus",
       false

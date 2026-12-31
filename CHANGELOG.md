@@ -2,6 +2,15 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.567 (2026-12-31)
+
+Long names take less room, two names changed, and the web app's bar keeps clear of the phone browser's own strip.
+
+- A name of 25 letters or more may stand in four lines, not three at most, so that its circle is no wider than its longest word asks for: rows.name_four in shared/styles.js, breaks() in js/circle-map.js and words_breaks() in main/ui.c. Shorter names are laid out as before.
+- "Watch key" on the wallet's page is "Show my watch key to another device". "Coins" is "My coins", and the page it opens has the same name.
+- Web app: the bar under the circle stops 62 px above the foot of the page (place.foot_px), where a phone's browser keeps the edge for its own toolbar and takes the first touch for itself. Its touch area no longer hands the start of a touch to the browser. Where the circle stands is not kept any more: every load starts in the middle.
+- jonemo.com/install: the sentences about the list of boards are in all ten languages.
+
 ## v1.1.566 (2026-12-31)
 
 The install page takes two more boards, and spoken words should come sooner.

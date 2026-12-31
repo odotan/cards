@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: a65b224bc89e07cc0ece6ef0def211e501f7bda7b1dbb863fcf7964b9d01431a */
+/* SHA-256 of shared/styles.js: 3a6f6c928c8f05fd7e627d4779c23dd08e4afd5b5666e60db9cf741a13b99f10 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -1091,6 +1091,7 @@
 #define STY_TEXT_EDGE 0.840f   /* no letter further out than this, in radii: the rounded edge begins at .85 */
 #define STY_TEXT_EVEN 0.220f
 #define STY_TEXT_MORE 2
+#define STY_NAME_FOUR 25   /* a name of so many letters may stand in four lines */
 #define STY_SCROLL_PAGE 0.75f
 #define STY_CLEAR_GAP 3
 #define STY_CLEAR_STEP 0.94
