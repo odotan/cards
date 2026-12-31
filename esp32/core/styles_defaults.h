@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: d6d249a37aad8bd3ffacf830f4688bc8f5b25bf5c5bfe9c61b2554bc880b41f3 */
+/* SHA-256 of shared/styles.js: 794ab5d81c6f5d7ab9603f7916b01137e78ec6c3f7accc1e77313f52e882e35f */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -701,8 +701,9 @@
 #define STY_CHECK_SHOW 5
 #define STY_CHECK_COLS 2
 #define STY_CHECK_X { -130, 18 }
-#define STY_CHECK_Y -32
-#define STY_CHECK_ROW 26.460f
+#define STY_CHECK_Y -20
+#define STY_CHECK_ROW 24.660f
+#define STY_CHECK_SHOWN_GAP 0
 #define STY_CHECK_TITLE_Y -64.800f   /* Settings > Avatar, from the middle of the glass */
 #define STY_CHECK_HIM_Y0 -165.600f
 #define STY_CHECK_HIM_Y1 -79.200f
@@ -988,7 +989,7 @@
 #define STY_BAR_HIGH 0.3200f
 #define STY_BAR_LOW 0.3000f
 /* the top of the first screen: the bar that rests, the sheet that shows itself once, and the arrow, main/ui.c */
-#define STY_TOP_HANG_EDGE 106.0000f
+#define STY_TOP_HANG_EDGE 44.0000f
 #define STY_TOP_HANG_AFTER_S 0.5000f
 #define STY_TOP_HANG_EVERY_S 4.5000f
 #define STY_TOP_HANG_IN_S 0.4500f

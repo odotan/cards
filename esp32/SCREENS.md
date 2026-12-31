@@ -57,7 +57,7 @@ Then what goes, and Hold for 5 sec: the ring fills under the finger, and empties
 stays. After the memory Jonemo starts again as new.
 
 ## Always on the puck, outside the menus
-- Eyes that follow the finger. The light goes down after the time at Dim (Settings > Screen > Backlight); ten seconds before that he falls asleep and his show plays; after the time at Off the screen is dark.
+- Eyes that follow the finger. The light goes down after the time at Dim (Settings > Display > Backlight); ten seconds before that he falls asleep and his show plays; after the time at Off the screen is dark.
 - Version label at the bottom of every screen.
 - Touch is one finger only (no pinch), no camera, no speaker (headphone jack only), SD card slot.
 

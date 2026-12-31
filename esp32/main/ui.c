@@ -482,8 +482,8 @@ typedef struct { lv_obj_t *s; float x, y, r; lv_color_t ink, bg; bool worn; } ey
 static eyes_t hv_at; static lv_obj_t *hv_worn;              /* where he was last on the page that is up, and whether with what he wears, for the way from there */
 static void eyes_leave(lv_obj_t *s), eyes_out_of(lv_obj_t *s, uint16_t *px, const eyes_t *e), eyes_come(lv_obj_t *s), eyes_move(void), eyes_land(void), eyes_paint(uint16_t *px, int stride, int x1, int y1, int x2, int y2), him_stays(void), him_glides(eyes_t from), him_goes(lv_obj_t *s, eyes_t from); static bool is_home(lv_obj_t *s); static eyes_t eyes_here(void), eyes_away(eyes_t e); static const eyes_t *eyes_from(void); static bool eyes_seen(lv_obj_t *s); static lv_obj_t *him_hides(lv_obj_t *s, int k);
 static bool film_goes(lv_obj_t *s); static void arrive(lv_obj_t *s); static float mt_had, mt_dim[4];   /* mt_had: how much of a pad shows in the arc that Back comes out of */
-static int set_guide = SET_DEF_GUIDE;                      /* Settings > Screensaver > Show tips */
-static int set_face = SET_DEF_SHOW_FACE; static bool face_off(void) { return !set_face; }   /* Settings > Screensaver > Show avatar. Off: he is nowhere, and what he tells stands without him */
+static int set_guide = SET_DEF_GUIDE;                      /* Settings > Avatar > Show tips */
+static int set_face = SET_DEF_SHOW_FACE; static bool face_off(void) { return !set_face; }   /* Settings > Avatar > Show avatar. Off: he is nowhere, and what he tells stands without him */
 static lv_obj_t *body_made, *foot_l, *foot_scr;            /* the page of text, and the line under a name, made last */
 static void body_gone(lv_event_t *e) { if (lv_event_get_target(e) == body_made) body_made = NULL; }   /* it went with its screen: show() must not read it again */
 static void guide_waits(lv_obj_t *s); static void guide_here(int id); static void guide_shut(void); static bool guide_on(void); static void guide_flip(lv_event_t *e); static bool gd_event(int line);
@@ -3460,7 +3460,7 @@ static const char *const FACE_KEY[F_N] = { "brow", "lash", "nose", "mouth", "tie
 static int face_set[F_N] = { SET_DEF_BROW, SET_DEF_LASH, SET_DEF_NOSE, SET_DEF_MOUTH, SET_DEF_TIE, SET_DEF_HEADPHONES, SET_DEF_HAT, SET_DEF_HAIR, SET_DEF_EARS };
 static bool him_talks, hv_bare;                                      /* as the guide he has a small mouth of his own */
 static lv_obj_t *him_for;                                   /* the screen he stands on, or is being put on */
-static lv_obj_t *whole_scr;                                 /* Settings > Screensaver: the one page that shows him as he is set. Everywhere else he is his two eyes, and all of him is for his show, the screensaver */
+static lv_obj_t *whole_scr;                                 /* Settings > Avatar: the one page that shows him as he is set. Everywhere else he is his two eyes, and all of him is for his show, the screensaver */
 static bool him_whole(void) { return whole_scr && him_for == whole_scr; }
 static bool face_on(int k) { return set_face && face_set[k] != 0 && him_whole() && !hv_bare && !(him_talks && k == F_MOUTH); }   /* hv_bare: the two eyes over a screen, and nothing else of him */
 static float face_top(void) { return face_on(F_BROW) ? STY_FACE_TOPS_BROW : face_on(F_LASH) ? STY_FACE_TOPS_LASH : STY_FACE_TOPS_EYE; }
@@ -5664,7 +5664,7 @@ static void screen_general(lv_event_t *e) {
 }
 static bool light_on(void), flat_on(void), hand_on(void); static void light_flip(lv_event_t *e), flat_flip(lv_event_t *e), hand_flip(lv_event_t *e);
 static void screen_screen(lv_event_t *e) {                  /* all about how it looks */
-    static const menu_do does[] = { { "flat", flat_flip, 0, flat_on }, { "light", light_flip, 0, light_on }, { "hand", hand_flip, 0, hand_on }, { "colors", screen_palettes, 0 }, { "timing", screen_timing, 0 }, { "rotation", screen_angle, 0 } };
+    static const menu_do does[] = { { "flat", flat_flip, 0, flat_on }, { "light", light_flip, 0, light_on }, { "hand", hand_flip, 0, hand_on }, { "colors", screen_palettes, 0 }, { "timing", screen_timing, 0 }, { "rotation", screen_angle, 0 }, { "guide", guide_flip, 0, guide_on } };
     static EXT_RAM_BSS_ATTR menu_item it[MM_MAX]; int n = menu_from("screen", does, MENU_N(does), it, MM_MAX - 1); it[n++] = menu_back(settings_back);
     lv_obj_t *s = new_screen(); page_is(s, screen_screen); marble_menu(s, menu_title("screen"), it, n, NULL); show(s);
 }
@@ -5855,7 +5855,7 @@ static void clock_zone_page(void (*next)(void)) {           /* one page for Sett
 }
 static void clock_ask(void (*next)(void)) { clock_zone_page(next); }
 static void screen_clock(lv_event_t *e) { clock_zone_page(NULL); }
-/* Settings > Screensaver: one page with a check box for each part, and he is at the top wearing what is checked, so each change shows on him at once
+/* Settings > Avatar: one page with a check box for each part, and he is at the top wearing what is checked, so each change shows on him at once
 . He starts with eyebrows and a mouth. The boxes and their words are shared/menu.js face. */
 typedef struct { const char *key, *label; } check_box; static const check_box face_box[MENU_CHECKS_FACE_N] = MENU_CHECKS_FACE;
 static void him_between(lv_obj_t *s);
@@ -5893,15 +5893,14 @@ static void fp_gone(lv_event_t *e) { if (lv_event_get_target(e) == fp.boxes) { f
 static bool show_face_on(void) { return set_face != 0; }
 static void face_shows(lv_obj_t *s) { him_between(s); lv_obj_update_flag(fp.boxes, LV_OBJ_FLAG_HIDDEN, face_off()); }   /* the boxes only while there is a face for them; what was chosen is kept */
 static void show_face_flip(lv_event_t *e) { click_play(); set_face = !set_face; setting_save_int("show_face", set_face); face_shows(lv_obj_get_screen(lv_event_get_target(e))); sign_again(fp.sign[0], set_caps != 0); }
-static void tips_flip(lv_event_t *e) { click_play(); guide_flip(e); sign_again(fp.sign[1], set_caps != 0); }
 static void screen_face(lv_event_t *e) {
-    static const menu_do does[] = { { "show_face", show_face_flip, 0, show_face_on }, { "guide", tips_flip, 0, guide_on },
+    static const menu_do does[] = { { "show_face", show_face_flip, 0, show_face_on },
 #if ROOMY
                                     { "avatar", screen_avatar, 0 },
 #endif
     };
     static EXT_RAM_BSS_ATTR menu_item it[4]; const int n = menu_from("face", does, MENU_N(does), it, 3); static const float at[2][2] = STY_CHECK_SWITCH, ball[3] = STY_CHECK_CIRCLE; const int side = cs.turned ? -1 : 1;
-    lv_obj_t *s = whole_scr = new_screen(), *p = fp.boxes = check_page(s); lv_obj_add_event_cb(p, fp_gone, LV_EVENT_DELETE, NULL); menu_heading(s, menu_title("face"), (int)lrintf(LCD_R + STY_CHECK_TITLE_Y));   /* the page is named for where all of him shows: his show, the screensaver. Everywhere else he is his eyes */
+    lv_obj_t *s = whole_scr = new_screen(), *p = fp.boxes = check_page(s); lv_obj_add_event_cb(p, fp_gone, LV_EVENT_DELETE, NULL); lv_obj_t *const name = menu_heading(s, menu_title("face"), (int)lrintf(LCD_R + STY_CHECK_TITLE_Y)), *const where = text(s, MENU_FACE_SHOWN, &lv_font_montserrat_14, 250); lv_obj_remove_flag(where, EVEN_ROWS); lv_obj_set_style_text_color(where, SOFT, 0); lv_obj_align(where, LV_ALIGN_TOP_MID, 0, line_under(name, STY_CHECK_SHOWN_GAP));   /* all of him is for his show; everywhere else he is his eyes */
     for (int i = 0; i < MENU_CHECKS_FACE_N; i++) { const int k = face_key(face_box[i].key); check_make(p, i, face_box[i].label, k < F_N && face_set[k], face_flip); }
     for (int i = 0, k = 0; i < n; i++) if (it[i].on) { const sign_what w = { .label = it[i].label, .caps = set_caps != 0, .on = it[i].on }; fp.sign[k] = sign_make(s, &w, LCD_R * (1 + at[k][0]), LCD_R * (1 + at[k][1]), LIGHT, NAVY); lv_obj_add_event_cb(fp.sign[k++], it[i].go, LV_EVENT_CLICKED, NULL); }
     else {                                                  /* Create avatar: a circle, so it opens a page */
@@ -6509,7 +6508,7 @@ static lv_obj_t *him_o, *him_c; static lv_timer_t *eye_timer;   /* he on this sc
 static int eye_r, eye_at; static lv_color_t eye_bg, eye_ink;  /* an eye's radius, the height of their middle; the two colours of the page he is on */
 static float lid_cover(float v) { return LV_CLAMP(0.0f, v, 1.0f); }
 static int him_x0 = LCD_R, him_r0, him_y0;                                  /* his size and height where he sits on this screen, while the bar is shut */
-/* The rest of him: eyebrows, eyelashes, a nose and a mouth, each on or off under Settings > Screensaver.
+/* The rest of him: eyebrows, eyelashes, a nose and a mouth, each on or off under Settings > Avatar.
    Lines with round ends, in radii of an eye from its middle, down being more; the numbers are shared/styles.js face and the drawing is the web app's
    js/circle-face.js. Two layers: under the eyes a thin edge in the page's own colour, which keeps him in sight over a marble, and over them the lines. */
 typedef struct { float px, py, pr, bl, br, tilt, mw, mc, mo, mx, wave; } face_pose;   /* shared/styles.js face says what each is */
@@ -6918,7 +6917,7 @@ static void hv_again(lv_obj_t *s) { if (s == lv_screen_active() && !fm.on) hv_pu
    Guide.c has the order of things, core/guide_data.h what he says, from the app's shared/guide.js, and guide_lv.c draws his words and his mouth. Here is what they
    need to know of the screens, and his eyes. A screen says with guide_here() which of his lines are its own. On a screen of circles he stands where its name is. What
    else is on a page waits for him: a code, a wheel or a story comes once he has spoken; a page of text goes down under him and comes up again.
-   Off (Settings > Screensaver > Show tips): every screen as it was without him. The place near the top is also where his eyes go to sleep. */
+   Off (Settings > Avatar > Show tips): every screen as it was without him. The place near the top is also where his eyes go to sleep. */
 static struct {
     lv_obj_t *scr; int id; bool map, open, done, waits, home, lent, pale; eyes_t own; uint32_t page, ink;   /* the screen that was made last and which it is, -1 for one where he is quiet; its own colours */
     lv_obj_t *body; int body_y, body_h; float low;          /* a page of text: where it stands, and how far down it is, 0 to 1 */

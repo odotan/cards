@@ -2,6 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.591 (2026-12-31)
+
+The page is named Avatar again, Screen is named Display and has Show tips, and two waits are shorter.
+
+- **Settings > Avatar** has its name back, and its line "Shown on the screensaver", exactly as in 1.1.589: the rename of 1.1.590 is undone.
+- **Display** is the new name of Settings > Screen, in the web app too.
+- **Show tips** is a switch on Settings > Display, in the web app too; it is not about the avatar. The Avatar page keeps Show avatar.
+- **Automatic update:** the countdown before a new version is put on is 20 seconds, not 30 (shared/settings.js upd_count). A swipe up still calls it off.
+- **First steps:** while he says to swipe down from the top, the sheet with Settings only looks in at the top edge, 44 px, where it came 106 px down and lay over his words (shared/styles.js top.hang.edge).
+
 ## v1.1.590 (2026-12-31)
 
 The clock is one time underneath, and Settings > Avatar is Settings > Screensaver.

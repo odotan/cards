@@ -1,6 +1,7 @@
 /* news_data.h - made by tools/news_data.mjs from the app's shared/news.js. Do not edit by hand. */
 #pragma once
 static const struct { const char *v, *line[3]; } NEWS[] = {
+    { "1.1.591", { "Avatar: the page has its name", "Screen is Display, with tips", "Auto update waits 20 seconds" } },
     { "1.1.590", { "GMT wheel moves the time", "Set Automatically: true time", "Avatar is now Screensaver" } },
     { "1.1.589", { "About: how much is used", "Signed: one line, no zone", "Why is Jonemo safe? in full" } },
     { "1.1.588", { "Screensaver wears your avatar", "Other pages: just his eyes", "Bulb on: the times read Never" } },
@@ -11,5 +12,4 @@ static const struct { const char *v, *line[3]; } NEWS[] = {
     { "1.1.583", { "First steps: the pull works", "First setup: set the clock", "Wi-Fi list: look again at right" } },
     { "1.1.582", { "Long texts: a pad under the keys" } },
     { "1.1.581", { "Web: the bar fades when unused" } },
-    { "1.1.580", { "Install page: install.jonemo.com" } },
 };

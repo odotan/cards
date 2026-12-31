@@ -91,7 +91,7 @@ window.SHARED_MENU = {
     { "name": "Dogecoin", "coin": "doge", "from": "media.io/color-palette/gold-color-palette: Gilded Ivory, Antique Brass, Sunlit Marigold, Slate Gold Corporate, Coastal Gold and Blue, Olive and Gold Accent", "was": ["#F6C177", "#26233A"], "pairs": [["#F5F0E6", "#3B2F2F"], ["#E0D2B2", "#6B4F3A"], ["#F7D67B", "#2D2A26"], ["#CAD2C5", "#2F3E46"], ["#E3F2FD", "#1D4E89"], ["#F1E7C8", "#3D4A2F"]] },
     { "name": "Stellar", "coin": "xlm", "from": "media.io/color-palette/black-yellow-color-palette: Taxi Stripe, Lemon Graphite, Honeyed Charcoal, Desert Bee, Cosmic Gold, Retro Arcade", "was": ["#EEE8D5", "#002B36"], "pairs": [["#FFF1A8", "#2B2B2B"], ["#E5E9F0", "#3C4048"], ["#CFA300", "#34363C"], ["#FFF3D6", "#4A3B2B"], ["#9AA3FF", "#1A1B22"], ["#FF4FD8", "#050508"]] }
   ],
-  "sets_note": "Settings > Screen > Colors. Every scheme is seven pairs, each a color and its inverse, listed by their numbers. A number is a place, the same in every scheme: 1 is Home and the space around it, and places says which number each color of order takes (Silver and Starlight take 2 and 3). Jonemo is the default one, with all nine. In a coin's, pairs holds 2 to 7, from the palettes named in from; 1 is the coin's own and stands in one place only, shared/styles.js coin_colours address, which its circle on Colors, its scheme and its address page all read; the circles of 2 to 7 are light or dark in turn. was: the pair the coin's palette began with when it had nine. were: the first of its seven pairs before they changed. Nord, Catppuccin, Solarized and Dracula are the open schemes of those names",
+  "sets_note": "Settings > Display > Colors. Every scheme is seven pairs, each a color and its inverse, listed by their numbers. A number is a place, the same in every scheme: 1 is Home and the space around it, and places says which number each color of order takes (Silver and Starlight take 2 and 3). Jonemo is the default one, with all nine. In a coin's, pairs holds 2 to 7, from the palettes named in from; 1 is the coin's own and stands in one place only, shared/styles.js coin_colours address, which its circle on Colors, its scheme and its address page all read; the circles of 2 to 7 are light or dark in turn. was: the pair the coin's palette began with when it had nine. were: the first of its seven pairs before they changed. Nord, Catppuccin, Solarized and Dracula are the open schemes of those names",
   "note": "The default palette, in this order. A look names a colour; with another palette picked in Colors, the colour at the same place in that palette is used. The base pair is the Home screen (dark) and the space around it (light)."
  },
  "app": {
@@ -130,7 +130,7 @@ window.SHARED_MENU = {
   "circles": "Circles open\na new screen", "tap": "Tap one to go on", "down": "Swipe down from the top\nfor Settings", "try": "Try it", "here": "These are your settings", "on": "Swipe up to go back"
  },
  "show": {
-  "about": "The words that a touch brings up over his show (js/circle-wake.js; on the puck main/wake.c). wake: how he wakes up, with a finger, once a tap has brought that line; wake_again: the same once a first swipe has. Neither comes without a finger. Nothing is said before the light goes down. rests and keeps stand under the bulb on Settings > Screen > Brightness: unlit, and lit, or the light never goes down. The web app has only wake and wake_again: the phone has its own light",
+  "about": "The words that a touch brings up over his show (js/circle-wake.js; on the puck main/wake.c). wake: how he wakes up, with a finger, once a tap has brought that line; wake_again: the same once a first swipe has. Neither comes without a finger. Nothing is said before the light goes down. rests and keeps stand under the bulb on Settings > Display > Brightness: unlit, and lit, or the light never goes down. The web app has only wake and wake_again: the phone has its own light",
   "wake": "Swipe up to unlock",
   "wake_again": "Swipe up again to unlock",
   "bulb_kept": "Screen stays on",
@@ -255,7 +255,7 @@ window.SHARED_MENU = {
    "advanced": "Advanced",
    "wallet_name": "Name",
    "watch_key": "Watch key",
-   "face": "Screensaver",
+   "face": "Avatar",
    "palettes": "Colors",
    "mycol": "My colors",
    "globe": "Color globe",
@@ -277,7 +277,7 @@ window.SHARED_MENU = {
    "card_lock": "Lock this copy?",
    "pin_new": "New PIN",
    "general": "General",
-   "screen": "Screen",
+   "screen": "Display",
    "about": "About",
    "extras": "Extras",
    "update": "Software update",
@@ -744,8 +744,8 @@ window.SHARED_MENU = {
    "items": [
     {"id": "general", "label": "General", "look": ["Starlight", false], "r": 58, "on": ["web", "puck"]},
     {"id": "security", "label": "Security", "look": ["Silver", true], "r": 56, "on": ["web", "puck"], "when": "open", "about": "web: only with a wallet open, since there is nothing on it before"},
-    {"id": "face", "label": "Screensaver", "look": ["Burgundy", false], "r": 52, "on": ["web", "puck"]},
-    {"id": "screen", "label": "Screen", "look": ["Glacier", true], "r": 54, "on": ["web", "puck"]},
+    {"id": "face", "label": "Avatar", "look": ["Burgundy", false], "r": 52, "on": ["web", "puck"]},
+    {"id": "screen", "label": "Display", "look": ["Glacier", true], "r": 54, "on": ["web", "puck"]},
     {"id": "wifi", "label": "Wi-Fi", "look": ["Citrus", false], "r": 48, "on": ["puck"], "about": "The network it joins to look for new versions and amounts; the web app has the phone's"},
     {"id": "extras", "label": "Extras", "look": ["Sage", true], "r": 52, "on": ["web", "puck"]}
    ]
@@ -761,7 +761,7 @@ window.SHARED_MENU = {
    ]
   },
   "screen": {
-   "title": "Screen",
+   "title": "Display",
    "about": "Everything about how it looks",
    "items": [
     {"id": "flat", "label": "Flat look", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "flat", "names": ["Off", "On"]}},
@@ -769,7 +769,8 @@ window.SHARED_MENU = {
     {"id": "hand", "label": "Mirror", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "hand", "names": ["Off", "On"]}, "about": "The circles stand the other way round, left and right"},
     {"id": "colors", "label": "Colors", "look": ["Citrus", false], "r": 62, "on": ["web", "puck"]},
     {"id": "timing", "label": "Brightness", "look": ["Glacier", false], "r": 60, "on": ["web", "puck"]},
-    {"id": "rotation", "label": "Rotation", "look": ["Lavender", true], "r": 56, "on": ["puck"]}
+    {"id": "rotation", "label": "Rotation", "look": ["Lavender", true], "r": 56, "on": ["puck"]},
+    {"id": "guide", "label": "Show tips", "look": ["Indigo", false], "on": ["web", "puck"], "toggle": { "key": "guide", "names": ["Off", "On"] }, "about": "He comes up and says what to do on each screen"}
    ]
   },
   "about": {
@@ -880,11 +881,11 @@ window.SHARED_MENU = {
    "words": { "button": "Reset", "hold": "Hold for {n} sec", "in": "Resetting in", "now": "Resetting", "cancel": "Press to cancel reset", "lose": "You will need your original words, or you will not be able to restore your coins.", "lose_more": "You will need the original words of every wallet, or you will not be able to restore your coins.", "lose_card": "The backup on the card will be deleted too. Without another copy of your words, you will not be able to restore your coins.", "done": "Erased", "restarts": "Restarting", "failed": "Not erased", "failed_card": "The SD card could not be erased. Check it is in properly and try again.", "failed_memory": "The device's memory could not be erased. Try again.", "card_done": "The SD card is empty now." }
   },
   "face": {
-   "title": "Screensaver",
-   "about": "Settings > Screensaver: he is at the top between two switches, so each change shows on him. Under them are check boxes, row by row in two columns, only while Show avatar is on; with it off his face is nowhere, and what was chosen is kept. Where each stands: shared/styles.js checks",
+   "title": "Avatar",
+   "shown": "Shown on the screensaver",
+   "about": "Settings > Avatar: he is at the top between two switches, so each change shows on him. Under them are check boxes, row by row in two columns, only while Show avatar is on; with it off his face is nowhere, and what was chosen is kept. Where each stands: shared/styles.js checks",
    "items": [
     { "id": "show_face", "label": "Show avatar", "look": ["Citrus", false], "on": ["web", "puck"], "toggle": { "key": "show_face", "names": ["Off", "On"] } },
-    { "id": "guide", "label": "Show tips", "look": ["Indigo", false], "on": ["web", "puck"], "toggle": { "key": "guide", "names": ["Off", "On"] }, "about": "He comes up and says what to do on each screen" },
     { "id": "avatar", "label": "Create avatar", "look": ["Sage", true], "on": ["web", "puck"] }
    ],
    "checks": [
@@ -1038,7 +1039,7 @@ window.SHARED_MENU = {
   },
   "palettes": {
    "title": "Colors",
-   "about": "Settings > Screen > Colors: the ready palettes (palette.sets), the one that is on bigger than the rest. Those named after a coin look as that coin does, its colors and logo and no name. Random puts on another of palette.schemes with each tap",
+   "about": "Settings > Display > Colors: the ready palettes (palette.sets), the one that is on bigger than the rest. Those named after a coin look as that coin does, its colors and logo and no name. Random puts on another of palette.schemes with each tap",
    "items": [
     {
      "id": "random",
@@ -1269,7 +1270,7 @@ window.SHARED_MENU = {
    "who": "Somebody new", "hint": "Swipe for a new one", "person": "Person", "move": "Moves", "random": "Random",
    "attrs": { "style": "Style", "size": "Size", "height": "Height", "build": "Build", "len": "Length", "apart": "Apart", "sleeve": "Sleeves", "color": "Color", "trim": "Trim" },
    "ends": { "size": ["small", "big"], "height": ["short", "tall"], "build": ["slim", "broad"], "len": ["short", "long"], "apart": ["close", "apart"], "sleeve": ["short", "long"] } },
-   "about": "Settings > Screensaver > Create avatar (task 27): the words on its screen. The names of the parts, their styles and the moves are data of their own, js/avatar-parts.js and js/avatar-moves.js, which the device's tables come from too"
+   "about": "Settings > Avatar > Create avatar (task 27): the words on its screen. The names of the parts, their styles and the moves are data of their own, js/avatar-parts.js and js/avatar-moves.js, which the device's tables come from too"
   },
   "swap": {
    "title": "Swap trays",
