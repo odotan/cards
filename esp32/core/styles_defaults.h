@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 12c10e8d7838dfaad58fd315edb5432d58f068843b3f76722c84557d16fc9309 */
+/* SHA-256 of shared/styles.js: c12296820e728eb07852ee27bf51274ba90420ef6bfab4b93d930edbcbe39ccc */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -804,13 +804,22 @@
 #define STY_BRIGHT_SAYS_Y 0.3700f
 #define STY_BRIGHT_BULB_R 0.2200f
 #define STY_BRIGHT_SIGN 1.5000f
-#define STY_CLOCK_FULL_X 0.6800f
 #define STY_CLOCK_HALF_X 0.2000f
-#define STY_CLOCK_ZONE_X 0.1300f
-#define STY_CLOCK_SETUP_DOWN 0.0450f
-#define STY_CLOCK_WHEEL_PX 32
+#define STY_CLOCK_WHEEL_WIDE 0.3000f
+#define STY_CLOCK_SWITCH 0.2400f
+#define STY_CLOCK_PAIR_GAP 0.1200f
+#define STY_CLOCK_DATE_Y 0.0000f
+#define STY_CLOCK_WHEEL_PX 28
 #define STY_CLOCK_TIME_FONT (&lv_font_montserrat_40)
-#define STY_CLOCK_PAIR_X { -0.4700f, 0.3300f }
+#define STY_CLOCK_WORDS_FONT (&lv_font_montserrat_16)
+#define STY_CLOCK_PAIR_BESIDE 0
+#define STY_CLOCK_DATE_FOOT 0
+#define STY_CLOCK_DATE_LINE 1
+#define STY_CLOCK_ROWS { -0.3450f, 0.3450f, 0.0000f, 0.6650f }
+#define STY_CLOCK_PAIR_X { -0.3700f, 0.3700f }
+#define STY_CLOCK_WHEELS_X { -0.5300f, -0.1900f, 0.5700f }
+#define STY_CLOCK_DATE_X { -0.4500f, -0.0200f, 0.4500f }
+#define STY_CLOCK_DATE_WIDE { 0.3000f, 0.3600f, 0.4600f }
 /* the first steps after the first setup */
 #define STY_SWIPES_WORDS_Y -0.1400f
 #define STY_SWIPES_LOW_Y 0.1500f
@@ -1146,6 +1155,7 @@
 #define STY_BULB_IN_S 0.0900f
 #define STY_BULB_OUT_S 0.1700f
 #define STY_BULB_LOCK_MS 380.0000f
+#define STY_BULB_SAYS_DOWN 36.0000f
 #define STY_BULB_ROOM0 -110.0000f
 #define STY_BULB_ROOM1 -136.0000f
 /* the keyboard, main/keyboard.c, in px of the 360 glass from its middle: shared/styles.js typing says what each is */

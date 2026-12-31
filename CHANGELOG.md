@@ -2,6 +2,18 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.587 (2026-12-31)
+
+Date & Time laid out anew, the seed switch turned round, and "device" where the texts said "puck".
+
+- **Date & Time:** Set Automatically stands on top, its words before its switch. With it on, the time and the date only show; off, the hour and the minute are two wheels side by side that turn up and down, with AM or PM after them. GMT and its number are a wheel in the same row, always set by hand. The time's row is in the middle of the screen, 24-hour and Summer time under it, each switch under what it changes, and the date below them: underlined while it can be set, and a tap on it opens day, month and year, three such wheels side by side. The area "Set the date" at the foot is gone. Every wheel rolls on when let go, and the 24-hour switch redraws the hour at once.
+- **Security: Save seed to device memory** takes the place of Forget on restart, turned round: off, a seed lives in working memory only and is gone at a restart or when the power goes. A stored setting keeps its meaning. The first setup asks it: "Keep your seed on the device after a restart?", Yes or No.
+- **The setup's questions** have two circles that are never of one size or shade: the one a page is for is bigger and on the right. Use Wi-Fi?: Stay offline. Update automatically?: Yes. Keep your seed?: No.
+- **"device", not "puck",** in every text on the device, in the web app and on the install page. The ten other languages have the new English lines and still their old wording.
+- **The gap between the eyes and a page's name** is wider, one number for every page.
+- **Screensaver:** a tap on the bulb says under it what it did: "Screen stays on" or "Screen will sleep".
+- **After an update:** more air between "Updated to" and "from".
+
 ## v1.1.586 (2026-12-31)
 
 Date & Time moves to General, and the first page of the puck teaches its two swipes in order.

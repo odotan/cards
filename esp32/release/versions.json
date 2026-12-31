@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.587",
+   "board": "big",
+   "file": "jonemo-big-v1.1.587.bin",
+   "sha256": "310d69f70d59a929670fd6cc27766d4dc82ed0c261be6c341252bf6a7010362d",
+   "date": "2026-12-31",
+   "what": "Date & Time with wheels side by side; Save seed to device memory; device in place of puck"
+ },
+ {
    "version": "1.1.586",
    "board": "big",
    "file": "jonemo-big-v1.1.586.bin",
    "sha256": "83a1be087c50cca70dd82b2e4b1c5e001f84c01e07e8c958f0eaccb740013f48",
    "date": "2026-12-31",
+   "signed": "2026-12-31T12:52:04Z",
    "what": "Date & Time in General with Set Automatically; the first page teaches its two swipes in order; Avatar"
  },
  {

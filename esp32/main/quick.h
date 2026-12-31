@@ -10,7 +10,7 @@ typedef struct {
     void (*ground)(lv_event_t *e, float dx, float edge);    /* the sheet itself, its lowest point there, hanging so far to the side */
     void (*all)(void);                                      /* all of it is down */
 } quick_api;
-enum { SAY_WAKE, SAYS };                                    /* the words of wake.c */
+enum { SAY_WAKE, SAY_BULB, SAYS };                          /* the words of wake.c, and what a tap on the bulb did */
 #define says_font(i) STY_WAKE_FONT
 void quick_make(lv_obj_t *on, lv_color_t sheet, lv_color_t ink, const quick_api *api);   /* when Home is made; it goes with it. ink: what is written on the sheet */
 bool quick_on(const lv_obj_t *s);                           /* it is made for this page */

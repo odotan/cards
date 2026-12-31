@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self' https://install.jonemo.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#1C2840">
 <title>Install Jonemo</title>
-<meta name="description" content="Plug the puck in, and this page puts the newest software on it.">
+<meta name="description" content="Plug the device in, and this page puts the newest software on it.">
 <link rel="icon" href="../images/favicon-32.png">
 <link rel="stylesheet" href="../lang/lang.css">
 <script src="../lang/lang.js"></script>
@@ -62,15 +62,15 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; max-heigh
 <label class="check"><input type="checkbox" id="check" role="switch"><span>Check connected device</span></label>
 <div data-lang-menu></div>
 <p class="new" id="new"></p>
-<p class="new">When an install on a puck has worked, this page counts it: the version, and big or small. Nothing about you.</p>
+<p class="new">When an install on a device has worked, this page counts it: the version, and big or small. Nothing about you.</p>
 <p class="new" id="count"></p>
 <details id="list"><summary>Every version</summary><div id="versions" lang="en" dir="ltr" translate="no"></div></details>
-<details><summary>What happened</summary><div><p>Looking at a puck restarts it. Its settings and a wallet kept on it stay.</p><button type="button" class="copy" id="copy">Copy</button><pre id="log" lang="en" dir="ltr" translate="no"></pre></div></details>
+<details><summary>What happened</summary><div><p>Looking at a device restarts it. Its settings and a wallet kept on it stay.</p><button type="button" class="copy" id="copy">Copy</button><pre id="log" lang="en" dir="ltr" translate="no"></pre></div></details>
 </div>
 </main>
 <div id="ver"></div>
 <script>LANG.page();</script>
-<script>const PAGE_VERSION = 'v1.1.586'; window.UPDATE = { at: 'now.json', busy: () => true };   /* the version is put in from the app's own when it goes online; busy: set below */</script>
+<script>const PAGE_VERSION = 'v1.1.587'; window.UPDATE = { at: 'now.json', busy: () => true };   /* the version is put in from the app's own when it goes online; busy: set below */</script>
 <script src="../shared/menu.js"></script>
 <script src="../js/update.js"></script>
 <script type="module">
@@ -80,8 +80,8 @@ const store = { all() { try { return JSON.parse(localStorage.getItem('jonemo.ins
 /* What each board looks like, and how to get one to listen by hand */
 const face = (x, y, r) => `<circle cx="${x - r * 1.4}" cy="${y}" r="${r}" fill="currentColor"/><circle cx="${x + r * 1.4}" cy="${y}" r="${r}" fill="currentColor"/>`, art = (w, h, s) => `<svg class="draw" viewBox="0 0 ${w} ${h}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">${s}</svg>`;
 const BOARD = {
-  big: { none: 'There is no software for the big puck here yet. Nothing was changed.', newest: '{version} for the big puck', is: 'A round touch screen about 5 cm across, with a card slot and a headphone jack.', art: art(150, 120, '<circle cx="68" cy="60" r="55"/><circle cx="68" cy="60" r="47" opacity=".5"/>' + face(68, 46, 8) + '<rect x="121" y="48" width="14" height="24" rx="5"/><path d="M135 60h14"/>') },
-  small: { none: 'There is no software for the small puck here yet. Nothing was changed.', newest: '{version} for the small puck', is: 'A round touch screen about 3 cm across, with three small buttons beside it.', art: art(150, 120, '<circle cx="66" cy="60" r="40"/><circle cx="66" cy="60" r="33" opacity=".5"/>' + face(66, 51, 6) + '<circle cx="116" cy="36" r="5"/><circle cx="121" cy="60" r="5"/><circle cx="116" cy="84" r="5"/><rect x="54" y="102" width="24" height="12" rx="5"/>') },
+  big: { none: 'There is no software for the big device here yet. Nothing was changed.', newest: '{version} for the big device', is: 'A round touch screen about 5 cm across, with a card slot and a headphone jack.', art: art(150, 120, '<circle cx="68" cy="60" r="55"/><circle cx="68" cy="60" r="47" opacity=".5"/>' + face(68, 46, 8) + '<rect x="121" y="48" width="14" height="24" rx="5"/><path d="M135 60h14"/>') },
+  small: { none: 'There is no software for the small device here yet. Nothing was changed.', newest: '{version} for the small device', is: 'A round touch screen about 3 cm across, with three small buttons beside it.', art: art(150, 120, '<circle cx="66" cy="60" r="40"/><circle cx="66" cy="60" r="33" opacity=".5"/>' + face(66, 51, 6) + '<circle cx="116" cy="36" r="5"/><circle cx="121" cy="60" r="5"/><circle cx="116" cy="84" r="5"/><rect x="54" y="102" width="24" height="12" rx="5"/>') },
   /* Other boards, chosen under the round screen. Their first software has no Wi-Fi in it, so it never looks for a newer one by itself */
   viewe: { name: 'VIEWE 1.5 inch knob', none: 'There is no software for VIEWE\u2019s knob here yet. Nothing was changed.', newest: '{version} for VIEWE\u2019s knob', is: 'The VIEWE knob UEDX46460015-MD50ET: a round touch screen about 4 cm across in a ring that turns.', art: art(150, 120, '<circle cx="75" cy="60" r="55"/><circle cx="75" cy="60" r="40" opacity=".5"/>' + face(75, 50, 7) + '<path d="M22 44a56 56 0 0 0 0 32M128 44a56 56 0 0 1 0 32" opacity=".5"/>') },
   waveshare: { name: 'Waveshare 1.85B', none: 'There is no software for Waveshare\u2019s board here yet. Nothing was changed.', newest: '{version} for Waveshare\u2019s 1.85B', is: 'Waveshare\u2019s ESP32-S3-Touch-LCD-1.85B: a round touch screen about 5 cm across.', art: art(150, 120, '<circle cx="75" cy="60" r="55"/><circle cx="75" cy="60" r="47" opacity=".5"/>' + face(75, 46, 8)) }
@@ -102,8 +102,8 @@ const STATES = {
   inuse: () => ['care', LANG('It\u2019s busy'), LANG('Another page or program is talking to it. Close that one, then press Install.'), [install()]],
   lost: () => ['care', LANG('It went away'), LANG('Nothing was changed on it. If its screen is dark, unplug it and plug it in again.'), [install(), copy()]],
   partway: () => ['care', LANG('It stopped halfway'), LANG('Plug it in again and press Install. Your wallet and settings are still on it.'), [install(), copy()]],
-  other: f => ['care', LANG('I don\u2019t know this one'), LANG(want ? 'It isn\u2019t the board that is chosen below. Nothing was changed.' : 'This page has software for the big puck, the small puck and the boards in the list below. Nothing was changed.') + start(f), [install('Another')]],
-  which: f => ['care', LANG('Which board is this?'), LANG('It runs Jonemo, but not the big puck\u2019s. Choose it in the list below, then press Install. Nothing was changed.') + start(f), [install()]],
+  other: f => ['care', LANG('I don\u2019t know this one'), LANG(want ? 'It isn\u2019t the board that is chosen below. Nothing was changed.' : 'This page has software for the big device, the small device and the boards in the list below. Nothing was changed.') + start(f), [install('Another')]],
+  which: f => ['care', LANG('Which board is this?'), LANG('It runs Jonemo, but not the big device\u2019s. Choose it in the list below, then press Install. Nothing was changed.') + start(f), [install()]],
   none: f => ['work', LANG('Not ready yet'), LANG(BOARD[f.board].none) + start(f)],
   notit: f => ['good', LANG('Left as it was'), LANG('Nothing was changed on it.') + start(f), [install('Another')]],
   nopick: () => ['work', LANG('Nothing was picked'), LANG('Not in the list? Some cables only charge: try another one.'), [install('Try again')]],

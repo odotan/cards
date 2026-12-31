@@ -50,7 +50,7 @@ static const char PAGE[] =
 "text-align:center;background:#C8D3EA;color:#1C2840;margin-top:12px;cursor:pointer}"
 "button:disabled{opacity:.5}input{display:none}progress{width:100%;height:14px;margin-top:12px}"
 "</style></head><body><main>"
-"<p><a href='/' style='color:#1C2840'>Jonemo</a></p><div class=card><h1>Software update</h1><p>This puck runs <b id=cur>v?</b>.</p>"
+"<p><a href='/' style='color:#1C2840'>Jonemo</a></p><div class=card><h1>Software update</h1><p>This device runs <b id=cur>v?</b>.</p>"
 "<p>Choose the new <b>jonemo-" RELEASE_BOARD "-v&hellip;.bin</b> file you downloaded. The same file as for USB works here.</p>"
 "<label class=f>Choose file<input id=f type=file accept='.bin'></label>"
 "<p id=info></p><button id=go disabled>Update</button><progress id=pr max=1 value=0 hidden></progress>"
@@ -62,12 +62,12 @@ static const char PAGE[] =
 "function app(u,o){return u[o+32]==0x32&&u[o+33]==0x54&&u[o+34]==0xCD&&u[o+35]==0xAB}"
 "f.onchange=async function(){out.textContent='';var a=new Uint8Array(await f.files[0].arrayBuffer()),o=-1;"
 "[0,0x10000,0x190000].forEach(x=>{if(o<0&&a.length>x+0x40&&app(a,x)&&str(a,x+80)=='puck')o=x});"
-"if(o<0){info.textContent='That is not a file for this puck.';go.disabled=true;return}"
+"if(o<0){info.textContent='That is not a file for this device.';go.disabled=true;return}"
 "buf=a.subarray(o);info.textContent='This file is '+str(a,o+48)+' ('+Math.round(buf.length/1024)+' KB).';go.disabled=false};"
 "go.onclick=function(){go.disabled=true;pr.hidden=false;out.textContent='Sending...';var x=new XMLHttpRequest();"
 "x.open('POST','/update');x.upload.onprogress=e=>{pr.value=e.loaded/e.total};"
-"x.onload=()=>{out.textContent=x.status==200?'Done. The puck is restarting with the new version.':'Not updated: '+x.responseText;"
-"if(x.status!=200)go.disabled=false};x.onerror=()=>{out.textContent='The connection to the puck dropped. Try again.';go.disabled=false};"
+"x.onload=()=>{out.textContent=x.status==200?'Done. The device is restarting with the new version.':'Not updated: '+x.responseText;"
+"if(x.status!=200)go.disabled=false};x.onerror=()=>{out.textContent='The connection to the device dropped. Try again.';go.disabled=false};"
 "x.send(buf)};"
 "</script></body></html>";
 
@@ -86,7 +86,7 @@ static esp_err_t home_get(httpd_req_t *r) {
     const esp_partition_t *run = esp_ota_get_running_partition();
     int64_t up = esp_timer_get_time() / 1000000;
     int n = snprintf(b, sizeof b,
-        "<div class=card><h1>Jonemo %s</h1><p>This network is on only while its screen is open on the puck.</p>"
+        "<div class=card><h1>Jonemo %s</h1><p>This network is on only while its screen is open on the device.</p>"
         "<table><tr><td>Running from</td><td>%s</td></tr>"
         "<tr><td>Screen setting</td><td>%d</td></tr><tr><td>Microphone</td><td>%s</td></tr>"
         "<tr><td>SD card</td><td>%s</td></tr><tr><td>Free memory</td><td>%u KB + %u KB PSRAM</td></tr>"
