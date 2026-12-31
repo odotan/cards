@@ -74,11 +74,11 @@ window.SHARED_GUIDE = {
   "let_go":   { "say": ["Hold it a bit longer", "to sign."], "when": "Hold to sign let go before the bar was full, twice", "mood": "huh" }
  },
  "tips": {
-  "home": { "create": ["Tap here to create", "a wallet."], "have": ["Or tap here if you", "already have a wallet."] },
+  "home": { "create": ["Tap here to create", "a seed phrase."], "have": ["Or tap here if you", "already have one."] },
   "home_open": { "wallet": ["Tap here for your wallet,", "its words and its keys."], "addresses": ["Tap here for addresses,", "to receive coins."] },
   "home_kept": { "sign": ["Tap here to sign", "a transaction."], "addresses": ["Tap here for addresses,", "to receive coins."], "watch_key": ["Tap here for a watch key,", "to link your phone."], "wipe": ["Tap here to wipe the device", "and clear your words."] },
   "wallet": { "addresses": ["Tap here for addresses,", "to receive coins."], "words": ["Tap here for your words,", "to check your paper."], "watch_key": ["Tap here for a watch key,", "for another screen."], "hidden": ["Tap here for a hidden", "wallet, a second one."], "passphrase": ["Tap here to add", "a passphrase."], "remove": ["Tap here to remove it", "from this page."] },
-  "create": { "on_puck": ["Tap here to make", "them on the device."], "on_phone": ["Tap here to make", "them on your phone."] },
+  "create": { "on_puck": ["Tap here to make", "them on this device."], "on_phone": ["Tap here to make", "them on your phone."] },
   "on_puck": { "any": ["Tap here for a story,", "or a text of your own."], "spin": ["Tap here to spin a seed,", "by swiping."], "mnem": ["Tap here for a mnemonic", "phrase, a list of words."] },
   "ways": { "any": ["Tap here for a story,", "or a text of your own."], "mnem": ["Tap here for a mnemonic", "phrase, a list of words."] },
   "on_phone": { "sound": ["Tap here to listen", "for a seed."], "type": ["Tap here to type", "the words."] },

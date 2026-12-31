@@ -95,7 +95,7 @@ window.SHARED_MENU = {
   "note": "The default palette, in this order. A look names a colour; with another palette picked in Colors, the colour at the same place in that palette is used. The base pair is the Home screen (dark) and the space around it (light)."
  },
  "app": {
-  "about": "Where the web app is (he bought jonemo.com, and johnemo.com, which forwards to it). The only place that says it: whatever names or links the app takes it from here. create: opens it at Create a wallet",
+  "about": "Where the web app is (he bought jonemo.com, and johnemo.com, which forwards to it). The only place that says it: whatever names or links the app takes it from here. create: opens it at Create a seed phrase",
   "address": "jonemo.com",
   "create": "#create",
   "phone": { "scan": "Scan this code", "bring": "Write it down, then bring it here", "sound": "Listen for seed", "type": "Type the words" }
@@ -104,7 +104,7 @@ window.SHARED_MENU = {
   "about": "Over and under every code: what to scan it with. One for the web app names the circle to press there, by its own name; the others say the phone's camera. in_app: the web app's scanner was shown the code of Jonemo's own Wi-Fi, which only a phone can join",
   "wifi": "Scan with your phone's camera\nand join. Then its page opens", "wifi_big": "Scan with your phone's camera\nto join Jonemo", "page": "Pick your Wi-Fi on the phone", "page_low": "No page there? Scan with the camera", "page_big": "Now scan this with the camera", "page_big_low": "or type 192.168.4.1", "again": "Scan with the camera to try again", "wifi_again": "Try again there, or scan with the camera",
   "in_app": "That is the device's Wi-Fi. Scan it with your phone's camera.",
-  "watch": "In the other Jonemo\ntap I have a wallet", "watch_low": "then Scan watch key",
+  "watch": "In the other Jonemo\ntap I have a seed phrase", "watch_low": "then Scan watch key",
   "signed": "In Jonemo on your phone\nselect Scan signed transaction", "signed_low": "Then tap Send it",
   "listen": "Scan its lock, then play", "listen_seed": "Scan, then play on your phone", "sound_test": "Scan its key, then play"
  },
@@ -239,8 +239,8 @@ window.SHARED_MENU = {
   "about_pages": "What Back's arc shows beside its arrow: where it leads. Home is the two eyes, every other page its name, never the word Back; the arc is in that page's own colour, or in its pair turned round where it would not show on this screen. A name with web or device as its key's page id is that build's screen; a page opened by a marble of this file has the marble's words",
   "pages": {
    "home": "Home",
-   "create": "Create a wallet",
-   "have": "I have a wallet",
+   "create": "Create a seed phrase",
+   "have": "I have a seed phrase",
    "settings": "Settings",
    "wallet": "Your wallet",
    "addresses": "My coins",
@@ -310,7 +310,7 @@ window.SHARED_MENU = {
    "puckpay": "Sign on the device",
    "puckseed": "Play to my device",
    "replace": "Start another",
-   "on_puck": "On the device",
+   "on_puck": "On this device",
    "on_phone": "On my phone",
    "letters": "Letters",
    "ready": "Sign a transaction",
@@ -331,7 +331,7 @@ window.SHARED_MENU = {
    "items": [
     {
      "id": "create",
-     "label": "Create a wallet",
+     "label": "Create a seed phrase",
      "look": [
       "Glacier",
       false
@@ -344,7 +344,7 @@ window.SHARED_MENU = {
     },
     {
      "id": "have",
-     "label": "I have a wallet",
+     "label": "I have a seed phrase",
      "look": [
       "Burgundy",
       false
@@ -525,15 +525,15 @@ window.SHARED_MENU = {
    ]
   },
   "create": {
-   "title": "Create a wallet",
-   "about": "Jonemo: where the seed is made. On the web it is made right there, so Create a wallet is the screen after this one",
+   "title": "Create a seed phrase",
+   "about": "Jonemo: where the seed is made. On the web it is made right there, so Create a seed phrase is the screen after this one",
    "items": [
-    { "id": "on_puck", "label": "On the device", "look": ["Deep Blue", false], "on": ["puck"] },
+    { "id": "on_puck", "label": "On this device", "look": ["Deep Blue", false], "on": ["puck"] },
     { "id": "on_phone", "label": "On my phone", "look": ["Burgundy", true], "on": ["puck"] }
    ]
   },
   "ways": {
-   "title": "Create a wallet",
+   "title": "Create a seed phrase",
    "about": "How the seed is made. On Jonemo its title is On Jonemo",
    "items": [
     { "id": "any", "label": "Any text", "look": ["Deep Blue", false], "r": 92, "on": ["web", "puck"] },
@@ -562,7 +562,7 @@ window.SHARED_MENU = {
    ]
   },
   "have": {
-   "title": "I have a wallet",
+   "title": "I have a seed phrase",
    "about": "What is on your paper",
    "items": [
     { "id": "type_text", "label": "Type my text", "look": ["Deep Blue", false], "on": ["puck"] },
@@ -599,14 +599,14 @@ window.SHARED_MENU = {
    "items": [
     {
      "id": "create",
-     "label": "Create a wallet",
+     "label": "Create a seed phrase",
      "look": ["Burgundy", false],
      "on": ["web", "puck"],
      "edge": 1.14
     },
     {
      "id": "have",
-     "label": "I have a wallet",
+     "label": "I have a seed phrase",
      "look": ["Burgundy", true],
      "on": ["web", "puck"],
      "edge": 1.14
@@ -830,7 +830,7 @@ window.SHARED_MENU = {
   },
   "card_wallets": {
    "title": "On this card",
-   "about": "Settings > Security > Backup, and I have a wallet > Load from SD: the copies on the SD card in the puck, each with its name and whether it is locked. Backup has a circle more, for the open wallet. A copy is never written over; each is a file of its own. most: so many are shown on one card",
+   "about": "Settings > Security > Backup, and I have a seed phrase > Load from SD: the copies on the SD card in the puck, each with its name and whether it is locked. Backup has a circle more, for the open wallet. A copy is never written over; each is a file of its own. most: so many are shown on one card",
    "items": [
     {"id": "card_add", "label": "Add this wallet", "look": ["Sage", false], "r": 58, "on": ["puck"]}
    ],

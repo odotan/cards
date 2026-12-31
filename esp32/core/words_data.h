@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: 9089a927d18f6f99d09ff1e6fb04dc8f360bd69653ab78e5acfb8403fda2a374 */
+/* SHA-256 of shared/words.js: c8ee6149d0f81fa39f333f54470dca0dc709a1a7e9100bf6c8fe139f71f97b38 */
 #pragma once
 #define W_COMMON_BACK "Back"
 #define W_COMMON_NEXT "Next"
@@ -28,7 +28,7 @@
 #define W_COMMON_COLOR_N_ALL "Color %d of %d"
 #define W_COMMON_ADD "Add"
 #define W_COMMON_TAKE_AWAY "Take away"
-#define W_COMMON_ON_PUCK "On the device"
+#define W_COMMON_ON_PUCK "On this device"
 #define W_COMMON_PART_N_ALL "Part %d of %d"
 #define W_COMMON_PLAY_IT_AGAIN "Play it again"
 #define W_COMMON_CHOOSE "Choose"
@@ -171,7 +171,7 @@
 #define W_SEED_KEPT_SEED_COULD_NOT_DELETED "The kept seed could not be deleted from the device."
 #define W_SEED_SEED_COULD_NOT_KEPT_INSIDE_2 "The seed could not be kept on the device."
 #define W_SEED_FORGET_ON_RESTART "Stop saving the seed?"
-#define W_SEED_KEEP_ASK "Keep your wallet on the device after a restart?"
+#define W_SEED_KEEP_ASK "Keep your seed phrase on the device after a restart?"
 #define W_SEED_TURN_OFF "Turn off"
 #define W_SEED_DELETES_SEED_KEPT_PUCK_WORKS "This deletes the seed kept on the device. It works until the device restarts or is unplugged. After that, your paper is the only copy."
 #define W_SEED_TURN_ON "Turn on"
@@ -329,7 +329,7 @@
 #define W_WALLET_QR_ISNT_PUCKS_LOCK "That QR isn't the device's lock."
 #define W_WALLET_THIS_WALLET "This wallet"
 #define W_WALLET_N_WORDS_PASSPHRASE "%d words and your passphrase"
-#define W_WALLET_PUCK_TAP_I_HAVE_WALLET_THEN "On the device, tap I have a wallet, then Listen for seed. It shows a lock code. Scan it, and only your device can read the sound."
+#define W_WALLET_PUCK_TAP_I_HAVE_WALLET_THEN "On the device, tap I have a seed phrase, then Listen for seed. It shows a lock code. Scan it, and only your device can read the sound."
 #define W_WALLET_GOT_LOCK_HOLD_PUCK_NEAR "Got the lock. Hold the device near the phone and play it."
 #define W_WALLET_PUCK_NOW_SHOWS_EIGHT_LETTERS "The device now shows eight letters and digits. They have to be the same as these:"
 #define W_WALLET_SLOW "Slow"

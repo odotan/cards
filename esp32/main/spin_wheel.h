@@ -35,3 +35,12 @@ static inline spin_says spin_step(spin_wheel *w, float dt, double t) {
     if (!w->thrown) { w->ang += (w->from - w->ang) * (1 - expf(-dt / STY_SPIN_BACK_S)); if (fabsf(w->from - w->ang) > .3f) return SPIN_GOES; w->ang = w->from; w->v = 0; w->turns = false; return SPIN_BACK; }
     w->ang += w->v * dt; const float s = w->v > 0 ? 1 : -1; w->v -= s * (fabsf(w->v) * STY_SPIN_DRAG + STY_SPIN_RUB) * dt; if (w->v * s > STY_SPIN_REST) return SPIN_GOES; w->v = 0; w->turns = w->thrown = false; return SPIN_STOPS;
 }
+/* How it is seen. A wheel that turns by most of a turn from one picture to the next looks as if it stood, or went back: so while it flies it is drawn slower, by step degrees a picture and fast a second at most, however fast it is. What
+   that leaves behind is caught up on the way down, while nobody can read a number yet, and where it stands is always where it really is */
+typedef struct { float off, ang, step; } spin_sight;         /* off: how far the drawn wheel is from the real one; ang: as it is drawn, step: by how much it turned since the last picture */
+static inline bool spin_seen(spin_sight *s, const spin_wheel *w, float dt) {   /* whether it still catches up */
+    const float v = w->turns || w->down ? w->v : 0, a = fabsf(v), most = fminf(STY_SPIN_SEEN_FAST, STY_SPIN_SEEN_STEP / fmaxf(dt, .008f)), from = .6f * most; float go = a;
+    if (!(w->down && w->with) && a > from) go = from + (most - from) * (1 - expf(-(a - from) / (most - from))); float to = (v < 0 ? -1 : 1) * go * dt; s->off = remainderf(s->off + to - v * dt, 360);
+    if (a < most) { const bool soon = w->down || !w->turns; float k = s->off * (1 - expf(-dt / (soon ? STY_SPIN_SEEN_SOON_S : STY_SPIN_SEEN_CATCH_S))); if (!soon) k = fmaxf(-.35f * fabsf(to), fminf(.35f * fabsf(to), k)); s->off -= k; to -= k; if (fabsf(s->off) < .05f) s->off = 0; }
+    s->ang = w->ang + s->off; s->step = to; return s->off != 0;
+}

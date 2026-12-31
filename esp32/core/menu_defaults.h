@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: b759bd7003e6367bc46c089247209c3e62098c4f304039dfb268a5e584b2abd9 */
+/* SHA-256 of shared/menu.js: bddf150b3dbbb719b7a434afb3015ad009e9e51889273745d8687656c6a64036 */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -21,14 +21,14 @@ static const uint8_t MENU_DEF_PLACE[MENU_PAL_N] = { 1, 2, 0, 3, 4, 5, 6, 7, 8 };
 static const uint8_t MENU_PAIR_PLACE[MENU_PAIRS] = { 1, 2, 0, 3, 4, 5, 6 };
 typedef struct { const char *id, *label; uint8_t ci, inv; const char *state[2]; const char *pick[4]; uint8_t pick_n, r; const char *why, *says[4]; float edge; bool arc; uint8_t sign; bool away, acts; } menu_look;      /* arc: it lies in the bottom arc, on a screen that has nothing to go back to; pick: the words of a picker, in its marble of radius r, and the line that stands there while it can not be chosen; ci: the place in the shared order; inv: the inverse look; state: a toggle's words for off and on, shown under its name */
 typedef struct { const char *key, *title; uint8_t n; const menu_look *items; bool alike; float inside; } menu_screen;
-static const menu_look MENU_I_home[] = { { "create", "Create a wallet", 0, 0 }, { "have", "I have a wallet", 1, 0 }, { "settings", "Settings", 2, 0, .arc = true } };
-static const menu_look MENU_I_create[] = { { "on_puck", "On the device", 2, 0 }, { "on_phone", "On my phone", 1, 1 } };
+static const menu_look MENU_I_home[] = { { "create", "Create a seed phrase", 0, 0 }, { "have", "I have a seed phrase", 1, 0 }, { "settings", "Settings", 2, 0, .arc = true } };
+static const menu_look MENU_I_create[] = { { "on_puck", "On this device", 2, 0 }, { "on_phone", "On my phone", 1, 1 } };
 static const menu_look MENU_I_ways[] = { { "any", "Any text", 2, 0 }, { "spin", "Spin a seed", 1, 0 }, { "mnem", "Mnemonic phrase", 5, 1 } };
 static const menu_look MENU_I_any[] = { { "story", "Generate a poem or story", 0, 0 }, { "type", "Enter my own", 3, 1 }, { "hidden", "Hidden wallet", 7, 0, .away = true } };
 static const menu_look MENU_I_count[] = { { "twelve", "12 words", 5, 0 }, { "twentyfour", "24 words", 1, 1 }, { "eighteen", "18 words", 4, 0 }, { "fifteen", "15 words", 6, 1 }, { "twentyone", "21 words", 3, 0 } };
 static const menu_look MENU_I_have[] = { { "type_text", "Type my text", 2, 0 }, { "type_words", "Type my words", 3, 0 }, { "watch", "Scan watch key", 1, 1, .away = true }, { "hidden", "Hidden wallet", 7, 0, .away = true }, { "sound", "Listen for seed", 5, 1 }, { "sd", "Load from SD", 4, 0 } };
 static const menu_look MENU_I_wallets[] = { { "copy_now", "Copy it now", 5, 0 }, { "delete_wallet", "Delete the open one", 1, 1 }, { "add_wallet", "Add another wallet", 0, 1 } };
-static const menu_look MENU_I_another[] = { { "create", "Create a wallet", 1, 0, .edge = 1.14f }, { "have", "I have a wallet", 1, 1, .edge = 1.14f } };
+static const menu_look MENU_I_another[] = { { "create", "Create a seed phrase", 1, 0, .edge = 1.14f }, { "have", "I have a seed phrase", 1, 1, .edge = 1.14f } };
 static const menu_look MENU_I_address[] = { { "send", "Send", 0, 0 }, { "copy", "Copy", 5, 0, .away = true, .acts = true }, { "share", "Share", 4, 0, .away = true, .acts = true }, { "key", "Other side", 1, 0 } };
 static const menu_look MENU_I_home_kept[] = { { "sign", "Sign a transaction from another device", 0, 0 }, { "watch_key", "Show my watch key to another device", 4, 0 }, { "addresses", "My coins", 5, 0 }, { "wipe", "Wipe the device", 1, 0 }, { "settings", "Settings", 2, 0, .arc = true } };
 static const menu_look MENU_I_settings[] = { { "general", "General", 8, 0 }, { "security", "Security", 7, 1 }, { "face", "Avatar", 1, 0 }, { "screen", "Display", 0, 1 }, { "wifi", "Wi-Fi", 5, 0 } };
@@ -50,7 +50,7 @@ static const menu_look MENU_I_advanced[] = { { "letters", "Capitals", 7, 1, { "O
 static const menu_look MENU_I_speech[] = { { "speak", "Speak", 7, 1 }, { "speech_check", "Speed check", 0, 1 } };
 static const menu_look MENU_I_extras[] = { { "swap", "Swap tray", 0, 0 }, { "recorder", "Voice recorder", 1, 1 }, { "line", "Line stories", 2, 0 }, { "game", "Game", 1, 0 }, { "ipod", "Music", 3, 0 }, { "practice", "Word list", 8, 0 }, { "sing", "Sing", 5, 0 }, { "video", "Video", 0, 1, .away = true }, { "sound", "Sound", 5, 1 } };
 static const menu_look MENU_I_recorder[] = { { "record", "Record", 1, 1 }, { "recordings", "Recordings", 0, 1, .edge = 1.22f } };
-static const menu_screen MENU_SCREENS[] = { { "home", "Jonemo", 3, MENU_I_home, true, 0.205f }, { "create", "Create a wallet", 2, MENU_I_create }, { "ways", "Create a wallet", 3, MENU_I_ways }, { "any", "Any text", 3, MENU_I_any }, { "count", "Mnemonic phrase", 5, MENU_I_count }, { "have", "I have a wallet", 6, MENU_I_have }, { "wallets", "Wallets", 3, MENU_I_wallets }, { "wallet_name", "Name", 0, NULL }, { "another", "Another wallet", 2, MENU_I_another }, { "address", "", 4, MENU_I_address }, { "home_kept", "Jonemo", 5, MENU_I_home_kept }, { "settings", "Settings", 5, MENU_I_settings, false, 0.420f }, { "general", "General", 6, MENU_I_general }, { "screen", "Display", 7, MENU_I_screen }, { "pin", "PIN code", 3, MENU_I_pin }, { "pin_copy", "Your copy", 4, MENU_I_pin_copy }, { "card_wallets", "On this card", 1, MENU_I_card_wallets }, { "card_wallet", "Copy", 2, MENU_I_card_wallet }, { "card_lock", "Lock this copy?", 3, MENU_I_card_lock }, { "reset", "Reset", 0, NULL }, { "face", "Avatar", 5, MENU_I_face }, { "seconds", "Seconds", 0, NULL }, { "parts", "Parts", 0, NULL }, { "clock", "Date & Time", 0, NULL }, { "timing", "Brightness", 0, NULL }, { "sound", "Sound", 4, MENU_I_sound }, { "security", "Security", 4, MENU_I_security }, { "update", "Software update", 4, MENU_I_update }, { "palettes", "Colors", 2, MENU_I_palettes }, { "advanced", "Advanced", 10, MENU_I_advanced }, { "speech", "Speech", 2, MENU_I_speech }, { "extras", "Extras", 9, MENU_I_extras }, { "recorder", "Voice recorder", 2, MENU_I_recorder }, { "keyboard", "Keyboard", 0, NULL }, { "sim", "Simulator", 0, NULL }, { "avatar", "Create avatar", 0, NULL }, { "swap", "Swap trays", 0, NULL } };
+static const menu_screen MENU_SCREENS[] = { { "home", "Jonemo", 3, MENU_I_home, true, 0.205f }, { "create", "Create a seed phrase", 2, MENU_I_create }, { "ways", "Create a seed phrase", 3, MENU_I_ways }, { "any", "Any text", 3, MENU_I_any }, { "count", "Mnemonic phrase", 5, MENU_I_count }, { "have", "I have a seed phrase", 6, MENU_I_have }, { "wallets", "Wallets", 3, MENU_I_wallets }, { "wallet_name", "Name", 0, NULL }, { "another", "Another wallet", 2, MENU_I_another }, { "address", "", 4, MENU_I_address }, { "home_kept", "Jonemo", 5, MENU_I_home_kept }, { "settings", "Settings", 5, MENU_I_settings, false, 0.420f }, { "general", "General", 6, MENU_I_general }, { "screen", "Display", 7, MENU_I_screen }, { "pin", "PIN code", 3, MENU_I_pin }, { "pin_copy", "Your copy", 4, MENU_I_pin_copy }, { "card_wallets", "On this card", 1, MENU_I_card_wallets }, { "card_wallet", "Copy", 2, MENU_I_card_wallet }, { "card_lock", "Lock this copy?", 3, MENU_I_card_lock }, { "reset", "Reset", 0, NULL }, { "face", "Avatar", 5, MENU_I_face }, { "seconds", "Seconds", 0, NULL }, { "parts", "Parts", 0, NULL }, { "clock", "Date & Time", 0, NULL }, { "timing", "Brightness", 0, NULL }, { "sound", "Sound", 4, MENU_I_sound }, { "security", "Security", 4, MENU_I_security }, { "update", "Software update", 4, MENU_I_update }, { "palettes", "Colors", 2, MENU_I_palettes }, { "advanced", "Advanced", 10, MENU_I_advanced }, { "speech", "Speech", 2, MENU_I_speech }, { "extras", "Extras", 9, MENU_I_extras }, { "recorder", "Voice recorder", 2, MENU_I_recorder }, { "keyboard", "Keyboard", 0, NULL }, { "sim", "Simulator", 0, NULL }, { "avatar", "Create avatar", 0, NULL }, { "swap", "Swap trays", 0, NULL } };
 #define MENU_SCREENS_N 37
 /* the screens without Back in the bottom arc and why: */
 /*   setup_clock: The first setup's clock: what is before it found out how the screen and the microphone are wired, and nobody goes back into that */
@@ -96,8 +96,8 @@ static const char *const MENU_SIM_NAMES[] = { "Gravity", "Bounce", "Glide", "Att
 #define MENU_SHOW_KEEPS "Keeping the lights on"
 /* what the bottom arc calls the page Back leads to */
 #define PAGE_HOME "Home"
-#define PAGE_CREATE "Create a wallet"
-#define PAGE_HAVE "I have a wallet"
+#define PAGE_CREATE "Create a seed phrase"
+#define PAGE_HAVE "I have a seed phrase"
 #define PAGE_SETTINGS "Settings"
 #define PAGE_WALLET "Your wallet"
 #define PAGE_ADDRESSES "My coins"
@@ -167,14 +167,14 @@ static const char *const MENU_SIM_NAMES[] = { "Gravity", "Bounce", "Glide", "Att
 #define PAGE_PUCKPAY "Sign on the device"
 #define PAGE_PUCKSEED "Play to my device"
 #define PAGE_REPLACE "Start another"
-#define PAGE_ON_PUCK "On the device"
+#define PAGE_ON_PUCK "On this device"
 #define PAGE_ON_PHONE "On my phone"
 #define PAGE_LETTERS "Letters"
 #define PAGE_READY "Sign a transaction"
 #define PAGE_PAPER "Write on paper"
 /* in the middle of something: the screensaver never moves their circles */
 #define MENU_MIDDLE_N 33
-static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a wallet", "I have a wallet", "On the device", "On my phone", "Any text", "Story", "Poem", "Your own text", "How many words?", "Your words", "Mnemonic phrase", "Letters", "Write on paper", "Hidden wallet", "Your order", "The story", "The order", "The story", "The order", "Passphrase", "Send", "Check it", "Sign on the device", "Play to my device", "Sign a transaction", "Start another", "Remove", "Private key", "Your copy", "Lock this copy?", "New PIN", "Reset", "Reset" };
+static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a seed phrase", "I have a seed phrase", "On this device", "On my phone", "Any text", "Story", "Poem", "Your own text", "How many words?", "Your words", "Mnemonic phrase", "Letters", "Write on paper", "Hidden wallet", "Your order", "The story", "The order", "The story", "The order", "Passphrase", "Send", "Check it", "Sign on the device", "Play to my device", "Sign a transaction", "Start another", "Remove", "Private key", "Your copy", "Lock this copy?", "New PIN", "Reset", "Reset" };
 #define MENU_SETTINGS_INSIDE 0.42f
 #define MENU_APP_ADDRESS "jonemo.com"
 #define MENU_APP_CREATE "https://jonemo.com/#create"
@@ -385,7 +385,7 @@ static const struct { uint16_t s; const char *name; } MENU_PIN_WAITS[] = { { 0, 
 #define MENU_CODE_AGAIN "Scan with the camera to try again"
 #define MENU_CODE_WIFI_AGAIN "Try again there, or scan with the camera"
 #define MENU_CODE_IN_APP "That is the device's Wi-Fi. Scan it with your phone's camera."
-#define MENU_CODE_WATCH "In the other Jonemo\ntap I have a wallet"
+#define MENU_CODE_WATCH "In the other Jonemo\ntap I have a seed phrase"
 #define MENU_CODE_WATCH_LOW "then Scan watch key"
 #define MENU_CODE_SIGNED "In Jonemo on your phone\nselect Scan signed transaction"
 #define MENU_CODE_SIGNED_LOW "Then tap Send it"

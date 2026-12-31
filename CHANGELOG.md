@@ -2,6 +2,13 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.615 (2026-12-31)
+
+Create a seed phrase, and a wheel that shows how it turns
+- "Create a wallet" is "Create a seed phrase", "I have a wallet" is "I have a seed phrase", and "On the device" beside "On my phone" is "On this device", on Jonemo and in the web app, in all its languages
+- Spin a seed: a swipe up over the ring turns it the other way and no longer goes back; back starts only at the home bar itself, at the very edge (shared/styles.js spin edge)
+- The flying wheel is drawn turning no faster than the eye can follow: 48 degrees from one picture to the next and 1,500 degrees a second at most (main/spin_wheel.h spin_seen). How it really turns, where it stops and what goes into the seed are as before, and on the way down the drawn wheel is where the real one is before a number can be read
+
 ## v1.1.614 (2026-12-31)
 
 The first page's circle bounces like a ball, and a reset asks for two taps in place of a hold

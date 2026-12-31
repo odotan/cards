@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: b869097f66f06345f2fc9cca0472299bfcb672336a7994bf0ef7d2e7b534e349 */
+/* SHA-256 of shared/styles.js: d530f8819f3dcc340cab558958d453db1cba53b7115cd2c7c58c47b5d8df54a9 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -870,6 +870,11 @@
 #define STY_SPIN_REST 8.0000f
 #define STY_SPIN_MOST 9000.0000f
 #define STY_SPIN_BACK_S 0.1400f
+#define STY_SPIN_SEEN_STEP 48.0000f
+#define STY_SPIN_SEEN_FAST 1500.0000f
+#define STY_SPIN_SEEN_CATCH_S 0.5000f
+#define STY_SPIN_SEEN_SOON_S 0.1200f
+#define STY_SPIN_EDGE 0.9000f
 #define STY_SPIN_BLUR0 150.0000f
 #define STY_SPIN_BLUR1 420.0000f
 #define STY_SPIN_LEAN0 16.0000f
@@ -878,7 +883,7 @@
 #define STY_SPIN_LOOK_LANES { 145.0f, 127.0f }
 #define STY_SPIN_LOOK_FONT (&lv_font_montserrat_16)
 #define STY_SPIN_LOOK_SHADE0 0.1000f
-#define STY_SPIN_LOOK_SHADE1 0.3000f
+#define STY_SPIN_LOOK_SHADE1 0.3600f
 #define STY_SPIN_LOOK_PEG_AT 166.0000f
 #define STY_SPIN_LOOK_PEG_R 2.6000f
 #define STY_SPIN_LOOK_PEG_INK 0.8000f

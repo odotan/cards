@@ -183,7 +183,7 @@
     const hold = onCode() ? getSet('qr_s') : 0, due = (key, on) => (!on || getSet(on) === 1) && getSet(key) > 0 && idle > Math.max(getSet(key), hold);
     const nap = due('sleep_s', 'dim_on'); asleep = nap ? 1 : 0; if (nap && !calm && showCan()) showStart();
   }
-  // v1.1.376: no marble is ever bigger than this, halfway between I have a wallet (72) and the old Create a wallet (92)
+  // v1.1.376: no marble is ever bigger than this, halfway between I have a seed phrase (72) and the old Create a seed phrase (92)
   const ST = window.SHARED_STYLES || {}, STM = ST.marble || {}, FASTER = ST.moves.faster, QUIET_INK = (ST.choice || {}).quiet_ink || .62, LID = Object.assign({ open_y: -1.25, side_y: .12, middle_y: .8, reach: 1.02, line: [.08, .19], line_end: .87, clear_from: .8, blink_down_ms: 160, blink_up_ms: 200, sleep_ms: 1500, wake_ms: 280 }, ST.eyelids || {}), PM = ST.story || { line_height: 1.3, gap: .85 };
   const MAX_R = STM.max_r || 82;
   const WE = ST.carousel;
@@ -1863,7 +1863,7 @@
     const m = opening, q = R / 180, L = balls.filter(b => !b.back && !b.eaten), one = (b, c) => { x.save(); toRim(cx, cy, R); if (GLOSS) { x.shadowColor = '#0a101e88'; x.shadowBlur = 14; x.shadowOffsetY = 7; } x.beginPath(); x.arc(cx + b.x * q, cy + b.y * q, b.r * q, 0, Math.PI * 2); fillBall(cx + b.x * q, cy + b.y * q, b.r * q, c); x.restore(); };
     m.balls.forEach((b, i) => { if (b.out && L[i]) one(b, (L[i].pair || L[i].shown)[0]); }); ringDraw(cx, cy, R, m.ring, m.turn); one(m.main, pairOf(tints[0])[1]);
   }
-  /* A link with #create opens the app at Create a wallet, Home under it (shared/menu.js app.create): the puck's On my phone shows it as a code */
+  /* A link with #create opens the app at Create a seed phrase, Home under it (shared/menu.js app.create): the puck's On my phone shows it as a code */
   function byLink() {
     if (location.hash !== MENU.app.create) return false; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
     const d = MENU.screens.home.items.find(i => i.id === 'create'), ci = lookIndex(d.look[0]); intro = 1; stack = ['home', 'create']; tints = [null, lookOf(pal()[ci % pal().length], !!d.look[1], ci)]; saved = []; show(); return true;

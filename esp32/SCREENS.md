@@ -8,18 +8,18 @@ tapped marble's colour.
 - Setup: screen turn (Rotation) and microphone level, once (screen_setup, screen_mic_setup).
 
 ## Home (eyes logo at the top, base blue)
-- With no seed: Create a wallet, I have a wallet, Settings.
+- With no seed: Create a seed phrase, I have a seed phrase, Settings.
 - With a seed: Sign a payment, Watch key, Addresses, Wipe the puck (only for a seed that isn't kept), Settings.
 - A swipe right goes to Settings.
 
-## Create a wallet
+## Create a seed phrase
 - On this puck:
   - Any text: Generate a poem or story (core/story.c and core/poem.c, as the app's), or Enter my own (keyboard or speech). Gives a 12-word seed, the same as the app.
   - Spin a seed: swipe to throw a wheel of 64 numbers, 22 spins for 12 words, 43 for 24.
   - Mnemonic phrase: new BIP-39 words from the puck's own randomness.
 - On my phone ("Make it in the app, write it down, then bring it here"): Listen for seed, Type the words.
 
-## I have a wallet ("Bring its seed from your paper")
+## I have a seed phrase ("Bring its seed from your paper")
 - Type my text, Type my words (count 12/24, then words), Listen for seed, Load from SD (only on the user's tap), Back.
 
 ## After a seed is made or brought

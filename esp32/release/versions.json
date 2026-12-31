@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.615",
+   "board": "big",
+   "file": "jonemo-big-v1.1.615.bin",
+   "sha256": "05ed8f0f6ee140378eab1bdd1e5694980623db9815c31bcc1162a64e04e299c0",
+   "date": "2026-12-31",
+   "what": "Jonemo 1.1.615: create a seed phrase, and a wheel that shows how it turns"
+ },
+ {
    "version": "1.1.614",
    "board": "big",
    "file": "jonemo-big-v1.1.614.bin",
    "sha256": "0a4e770dbdc437eac3a363edc27151ac00e7f2201cafcc3b971851d36776420f",
    "date": "2026-12-31",
+   "signed": "2026-12-31T20:24:08Z",
    "what": "Jonemo 1.1.614: a circle that bounces on the first page, and two of them to tap for a reset"
  },
  {
@@ -13,6 +22,7 @@
    "file": "jonemo-big-v1.1.614.bin",
    "sha256": "69ca7f9e59343672f0f74bc3482bc35270661a807f29e08f26bd3f48a930c0ea",
    "date": "2026-12-31",
+   "signed": "2026-12-31T20:24:08Z",
    "what": "Jonemo 1.1.614: a circle that bounces on the first page, and two of them to tap for a reset"
  },
  {
