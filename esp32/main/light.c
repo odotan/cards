@@ -1,4 +1,5 @@
 /* light.c - what every screen has in common, whatever draws on it (display.c, display_strips.c): its light, and the times of its frames. */
+#include <math.h>
 #include <string.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -43,9 +44,9 @@ static void set_duty(int percent) {
     ledc_set_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0, (uint32_t)percent * 8191 / 100);
     ledc_update_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0);
 }
-static void fade_duty(int percent, int ms) {              /* the chip's own fader: a smooth change, no work for us */
+static void fade_duty(float percent, int ms) {              /* the chip's own fader: a smooth change, no work for us */
     ledc_fade_stop(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0);
-    ledc_set_fade_with_time(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0, (uint32_t)percent * 8191 / 100, ms);
+    ledc_set_fade_with_time(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0, (uint32_t)(percent * 8191 / 100), ms);
     ledc_fade_start(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0, LEDC_FADE_NO_WAIT);
 }
 void display_backlight(int percent) { light = percent; if (!sleep_level && lit) set_duty(percent); }
@@ -55,7 +56,7 @@ void light_up(void) { vTaskDelay(pdMS_TO_TICKS(25)); lit = true; if (!sleep_leve
 void display_sleep(int level) {
     if (level == sleep_level) return;
     sleep_level = level;
-    int to = level == 0 ? light : level == 1 ? (light / 5 > 3 ? light / 5 : 3) : 0;
+    const float to = level == 0 ? light : level == 1 ? fmaxf(light / 5.0f, fminf(3, light * .6f)) : 0;   /* always darker than before */
     fade_duty(to, level == 0 ? 150 : 1500);             /* fades down over 1.5 s, back up quickly */
 }
 int display_sleeping(void) { return sleep_level; }

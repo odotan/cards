@@ -22,7 +22,7 @@
     const L = JSON.parse(decodeURIComponent(location.hash.slice(1))) || {}; for (const [k, v] of Object.entries(L.set || {})) if (/^[a-z_]{1,24}$/.test(k) && Number.isInteger(v) && Math.abs(v) < 1e5) mine.setItem(K + 'set.' + k, v);
     if (pair(L.base)) mine.setItem(K + 'base', JSON.stringify([L.base[0], L.base[1]])); if (Array.isArray(L.palette) && L.palette.length < 40 && L.palette.every(pair)) mine.setItem(K + 'palette', JSON.stringify(L.palette.map(p => [p[0], p[1]])));
   } catch (e) {}
-  for (const [k, v] of Object.entries({ guide: 0, view_size: 95, ...(what === 'live' ? {} : { sleep_s: 5, dim_on: 1 }) })) mine.setItem(K + 'set.' + k, v);   // he says nothing in a film, and the show is not waited for
+  for (const [k, v] of Object.entries({ guide: 0, view_size: 95, ...(what === 'live' ? {} : { saver_s: 20, saver_on: 1 }) })) mine.setItem(K + 'set.' + k, v);   // he says nothing in a film, and the show is not waited for
   if (what !== 'show') now.setItem(K + 'opened', '1');
   const looks = window.matchMedia; if (looks) window.matchMedia = q => /reduced-motion/.test(q) ? { matches: false, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} } : looks.call(window, q);   // the person filming chose to see it move
 

@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.624",
+   "board": "big",
+   "file": "jonemo-big-v1.1.624.bin",
+   "sha256": "70176bb41bc0482bb8c3dca259ae2b22e9e1416521862e686b060157321c6af2",
+   "date": "2026-12-31",
+   "what": "Screensaver with a time of its own and the clock within seconds, new check marks, Brightness as a wheel from 1%"
+ },
+ {
    "version": "1.1.623",
    "board": "big",
    "file": "jonemo-big-v1.1.623.bin",
    "sha256": "b84e11e01e4d79aea674dafc1dd99f203723378b92dfa2c1fb0eaf32f9fbee46",
    "date": "2026-12-31",
+   "signed": "2026-12-31T23:23:51Z",
    "what": "First setup asks where the seed phrase is kept, Spin a seed easier to read, Screensaver under Display, dates in columns, Glow off at first"
  },
  {

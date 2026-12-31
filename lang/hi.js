@@ -969,7 +969,7 @@ LANG.words({
 "What happened": "क्या हुआ",
 "Looking at a device restarts it. Its settings and a wallet kept on it stay.": "पक को देखने पर वह रीस्टार्ट होता है। उसकी सेटिंग्स और उसमें रखा वॉलेट बने रहते हैं।",
 "Plug the device in, and this page puts the newest software on it.": "पक का केबल लगाइए, और यह पेज उसमें सबसे नया सॉफ़्टवेयर डाल देगा।",
-"Sleep after": "इसके बाद सोए", "Turn off screen after": "इसके बाद स्क्रीन बंद",
+"Start after": "इसके बाद शुरू",
 "Turn off QR after": "इसके बाद QR बंद", "Glow": "चमक",
 "Never": "कभी नहीं",
 "Why is Jonemo safe?": "Jonemo सुरक्षित क्यों है?",

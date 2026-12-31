@@ -413,9 +413,9 @@ static void pin_watch(void) {                               /* from ui_poll */
     cc_watch();
     static uint32_t t, rest; const uint32_t now = lv_tick_get(), n = (now - t) / 1000; if (n && !pn.busy) { t += n * 1000; if (pn.on) pin_seconds(n); }
     if (pn.busy && !pin_work_busy() && !fm.on && !pull.on) pin_came();
-    const int rests_s = LV_MAX(he_naps() ? set_sleep_s : off_after(), code_holds()); const bool rests = eyes_asleep || show_rests(), off = sleep_stage >= 2 || (rests && (rest || sleep_stage || lv_display_get_inactive_time(NULL) >= 1000u * rests_s)); if (!off) rest = 0; else if (!rest) rest = now ? now : 1;   /* since when he rests: from when the light goes down, a little after the screensaver has come, or his eyes shut on a page where he can't play it; or the dark */
+    const int rests_s = locks_from(); const bool rests = eyes_asleep || show_rests() || sleep_stage, off = sleep_stage >= 2 || (rests && (rest || sleep_stage || lv_display_get_inactive_time(NULL) >= 1000u * rests_s)); if (!off) rest = 0; else if (!rest) rest = now ? now : 1;   /* since when he rests: from when the light goes down, a little after the screensaver has come, or his eyes shut on a page where he can't play it; or the dark */
     if (!pn.on || pn.locked || pn.busy || !have_seed || fm.on || pull.on || rec_busy()) return; for (int k = 0; k < SEEDS; k++) if (wal[k].on && !wal[k].kept) return;   /* one that is only here would be gone for good */
     const int32_t idle = (int32_t)lv_display_get_inactive_time(NULL), wait = setting_int("pin_wait", SET_DEF_PIN_WAIT) * 1000; int32_t left;   /* ms until it locks, if nobody touches it */
-    if (pin_making()) left = STY_PIN_MAKING_S * 1000 - idle; else if (off) left = LV_MAX(wait - (int32_t)(now - rest), show_starts() ? 1 : 0); else { left = STY_PIN_IDLE_S * 1000 - idle; if (rests_after() > 0 && idle < rests_s * 1000) left = LV_MIN(left, rests_s * 1000 - idle + wait); }
+    if (pin_making()) left = STY_PIN_MAKING_S * 1000 - idle; else if (off) left = LV_MAX(wait - (int32_t)(now - rest), show_starts() ? 1 : 0); else { left = STY_PIN_IDLE_S * 1000 - idle; if ((light_goes() || he_rests()) && idle < rests_s * 1000) left = LV_MIN(left, rests_s * 1000 - idle + wait); }
     if (left <= 0) pin_lock_now();
 }

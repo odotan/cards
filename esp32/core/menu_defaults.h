@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: 821902bca567ca475fd8a7e9543c70685a0b4d98ce7607e8e2249bb3bf385fce */
+/* SHA-256 of shared/menu.js: 2649274657a0beebb5418fbb32bf2a12cd44171e7680ad38b753fc2510ee928f */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -80,6 +80,10 @@ static const char *const MENU_SIM_NAMES[] = { "Gravity", "Bounce", "Glide", "Att
 #define MENU_SWIPES_TRY "Try it"
 #define MENU_SWIPES_HERE "These are your settings"
 #define MENU_SWIPES_ON "Swipe up to go back"
+#define MENU_FACE_UNSET "Set Date & Time first"
+#define MENU_FACE_AFTER "Start after"
+#define MENU_TIMING_LIGHT "Screen\nbrightness"
+#define MENU_TIMING_LIGHT_UNIT "%"
 #define MENU_TIMING_UNIT "seconds"
 #define MENU_TIMING_NEVER "Never"
 #define MENU_SHOW_WAKE "Swipe up to unlock"

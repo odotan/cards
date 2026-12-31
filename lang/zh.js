@@ -969,7 +969,7 @@ LANG.words({
 "What happened": "发生了什么",
 "Looking at a device restarts it. Its settings and a wallet kept on it stay.": "查看圆盘会让它重新启动。它的设置和保存在上面的钱包都会保留。",
 "Plug the device in, and this page puts the newest software on it.": "接上圆盘，这个页面就会给它装上最新的软件。",
-"Sleep after": "多久后休眠", "Turn off screen after": "多久后关闭屏幕",
+"Start after": "多久后开始",
 "Turn off QR after": "多久后关闭二维码", "Glow": "柔光",
 "Never": "从不",
 "Why is Jonemo safe?": "Jonemo 为什么安全？",

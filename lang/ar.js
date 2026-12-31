@@ -969,7 +969,7 @@ LANG.words({
 "What happened": "ما الذي حدث",
 "Looking at a device restarts it. Its settings and a wallet kept on it stay.": "فحص القرص يعيد تشغيله. تبقى إعداداته وأي محفظة محفوظة عليه.",
 "Plug the device in, and this page puts the newest software on it.": "وصّلوا القرص، فتضع هذه الصفحة أحدث برنامج عليه.",
-"Sleep after": "النوم بعد", "Turn off screen after": "إطفاء الشاشة بعد",
+"Start after": "البدء بعد",
 "Turn off QR after": "إطفاء رمز QR بعد", "Glow": "توهّج",
 "Never": "أبدًا",
 "Why is Jonemo safe?": "لماذا Jonemo آمن؟",

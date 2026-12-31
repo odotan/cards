@@ -969,7 +969,7 @@ LANG.words({
 "What happened": "Qué pasó",
 "Looking at a device restarts it. Its settings and a wallet kept on it stay.": "Mirar un puck lo reinicia. Sus ajustes y la billetera guardada en él se quedan.",
 "Plug the device in, and this page puts the newest software on it.": "Conecta el puck, y esta página le instala el software más nuevo.",
-"Sleep after": "Dormir tras", "Turn off screen after": "Apagar pantalla tras",
+"Start after": "Empezar tras",
 "Turn off QR after": "Apagar QR tras", "Glow": "Brillo suave",
 "Never": "Nunca",
 "Why is Jonemo safe?": "¿Por qué es seguro Jonemo?",

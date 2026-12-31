@@ -969,7 +969,7 @@ LANG.words({
 "What happened": "起きたこと",
 "Looking at a device restarts it. Its settings and a wallet kept on it stay.": "パックの中を見ると、パックは再起動します。設定と、中に保存したウォレットは残ります。",
 "Plug the device in, and this page puts the newest software on it.": "パックをつなぐと、このページが最新のソフトを入れます。",
-"Sleep after": "スリープまで", "Turn off screen after": "画面オフまで",
+"Start after": "開始まで",
 "Turn off QR after": "QRオフまで", "Glow": "光",
 "Never": "なし",
 "Why is Jonemo safe?": "Jonemoはなぜ安全？",

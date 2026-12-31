@@ -107,7 +107,7 @@
      slowly to the middle; a tap takes them back to their place and the rest fades in around them. The times are shared/styles.js show. On a screen without his eyes they fade in at its top */
   function showStart(from) {
     const t = (key, on) => on && getSet(on) !== 1 ? 0 : getSet(key), p = showPair(), sun = lightPage(p);   // sun: its page is light
-    const P = window.CIRCLE_SHOW({ pair: sun ? [p[1], p[0]] : [p[0], p[1]], day: sun, may: k => !HE.off() && getSet(k === 'hand' ? 'hands' : k) === 1, fall_s: getSet('fall_time') / 100, times: { sleep_s: t('sleep_s', 'dim_on'), sure_s: IN.sure_s, stay_s: IN.wake.stay_s }, fresh: freshCanvas }), S = P.show;
+    const P = window.CIRCLE_SHOW({ pair: sun ? [p[1], p[0]] : [p[0], p[1]], day: sun, may: k => !HE.off() && getSet(k === 'hand' ? 'hands' : k) === 1, fall_s: getSet('fall_time') / 100, times: { sleep_s: t('saver_s', 'saver_on'), sure_s: IN.sure_s, stay_s: IN.wake.stay_s }, fresh: freshCanvas }), S = P.show;
     const R = D / 2, mine = !!(cur.eyes || cur.mood), over = !mine && hv.at && hv.a > .5 && !hv.at.pair, av = HE.off() || getSet('av_who') ? avatarBy(false) : null, own = !av && (mine || over), at = over ? { x: W / 2 + hv.x * R / 180, y: H / 2 + hv.y * R / 180, e: hv.r * R / 180 } : mine ? him_spot(W / 2, H / 2 - R, HE.has()) : { x: W / 2, y: H / 2 - R + ST.face.eye_y * D / 360, e: ST.face.eye_px * D / 360 };
     play = { ...P, av, day: sun, own, over: !!over, at: { x: (at.x - W / 2) / R * 180, y: (at.y - H / 2) / R * 180, e: at.e / R * 180 }, t: 0, out: 0, f: 0, u: 0, rounds: 0, ground: null, ask: window.CIRCLE_WAKE({ light: P.light, words: MENU.show, end: showLeave }) };
     S.light(sun, true); S.rest(); P.light.idle = idle; if (from) { S.goTo(S.STAGES.findIndex(q => q[0] === from)); P.light.play(); } else S.begin();
@@ -136,10 +136,10 @@
   const avNow = { head: false, who: 0, clock: 0, y: 0, k: 1 }, AVATAR_PAIR = [window.AVATAR_DRAW.LIGHT, window.AVATAR_DRAW.DARK];
   function avatarBy(head, clock = clockOn(), who = HE.off() ? -1 : getSet('av_who')) { Object.assign(avNow, { head, who, clock: clock ? getSet('clock_kind') + 1 : 0 }); const a = AV.stage(); return { get pair() { return a.dark() ? [AVATAR_PAIR[1], AVATAR_PAIR[0]] : AVATAR_PAIR; }, step: dt => a.tick(dt), draw: (g, cx, cy, R, y = 0, k = 1) => { avNow.y = y; avNow.k = k; a.paint(g, cx, cy, R); } }; }
   // Jonemo's show and the clock take turns: so many seconds of the one, then of the other, which opens over him like a circle
-  const TURNS = [30, 20], OPENS = .7;
+  const TURNS = window.SHARED_STYLES.show.clock, OPENS = .7;
   function clockStep(raw) {
-    play.times = (play.times || 0) + raw; const d = new Date(), hour = window.HOUR_NEAR(d.getMinutes(), d.getSeconds()); if (!play.clock) { if (play.times < TURNS[0] && !hour) return; play.clock = avatarBy(false, true, 0); play.opens = play.times = 0; }
-    play.clock.step(raw); if (play.times < TURNS[1] || hour) play.opens = Math.min(1, play.opens + raw / OPENS); else if ((play.opens -= raw / OPENS) <= 0) { play.clock = null; play.times = 0; }
+    play.times = (play.times || 0) + raw; const d = new Date(), hour = window.HOUR_NEAR(d.getMinutes(), d.getSeconds()); if (!play.clock) { if (play.times < (play.timed ? TURNS.after_s : TURNS.first_s) && !hour) return; play.timed = true; play.clock = avatarBy(false, true, 0); play.opens = play.times = 0; }
+    play.clock.step(raw); if (play.times < TURNS.for_s || hour) play.opens = Math.min(1, play.opens + raw / OPENS); else if ((play.opens -= raw / OPENS) <= 0) { play.clock = null; play.times = 0; }
   }
   const tilted = (g, x, y, a, f) => { if (!a) { f(); return; } g.save(); g.translate(x, y); g.rotate(a); g.translate(-x, -y); f(); g.restore(); };   // turned round that point
   function clockDraw(cx, cy, R) { const [, y, k] = play.ask.room; x.save(); x.globalAlpha *= play.f; if (play.opens < 1) { x.beginPath(); x.arc(cx, cy, R * inOut(play.opens), 0, Math.PI * 2); x.clip(); } play.clock.draw(x, cx, cy, R, y, k); x.restore(); }
@@ -179,9 +179,9 @@
     if (play) { showStep(dt); if (play) return; }
     idle = SO.playing() || VR.busy() || touches.size ? 0 : idle + dt;    // playing to the puck counts as using it, and so does a finger held on the screen
     // v1.1.411: each time counts from the last touch on its own, in any order, the lowest first; while a QR code
-    // is on the screen none of them happens before QR's seconds (shared/settings.js sleep_s, qr_s). 0 is Off
+    // is on the screen none of them happens before QR's seconds (shared/settings.js saver_s, qr_s). 0 is Off
     const hold = onCode() ? getSet('qr_s') : 0, due = (key, on) => (!on || getSet(on) === 1) && getSet(key) > 0 && idle > Math.max(getSet(key), hold);
-    const nap = due('sleep_s', 'dim_on'); asleep = nap ? 1 : 0; if (nap && !calm && showCan()) showStart();
+    const nap = due('saver_s', 'saver_on'); asleep = nap ? 1 : 0; if (nap && !calm && showCan()) showStart();
   }
   // v1.1.376: no marble is ever bigger than this, halfway between I have a seed phrase (72) and the old Create a seed phrase (92)
   const ST = window.SHARED_STYLES || {}, STM = ST.marble || {}, FASTER = ST.moves.faster, QUIET_INK = (ST.choice || {}).quiet_ink || .62, LID = Object.assign({ open_y: -1.25, side_y: .12, middle_y: .8, reach: 1.02, line: [.08, .19], line_end: .87, clear_from: .8, blink_down_ms: 160, blink_up_ms: 200, sleep_ms: 1500, wake_ms: 280 }, ST.eyelids || {}), PM = ST.story || { line_height: 1.3, gap: .85 };
@@ -192,7 +192,7 @@
   const TM = MENU.screens.timing, TM_ROWS = TM.rows.filter(r => ours(r.key));
   const SECS = SH().sleep_s.steps, from = k => SECS.filter(v => v >= SH()[k].from), fitting = (k, v) => v > 0 ? from(k).find(q => q >= v) || SECS[SECS.length - 1] : 0;   // the seconds of each row: one list, each from its own lowest one; a time that is none of them is the next longer one
   const BIG = { ...WE.rows.big, y: WE.rows.big.y + WE.rows.big.step * (TM.rows.length - TM_ROWS.length) / 2 };   // fewer rows stay in the middle of the same place
-  const TIMING = TM_ROWS.map(r => ({ label: r.web_label || r.label, big: BIG, list: r.on_key ? [...from(r.key), 0] : from(r.key), get: () => r.on_key && getSet(r.on_key) !== 1 ? 0 : getSet(r.key), set: v => { if (r.on_key) putSet(r.on_key, v > 0 ? 1 : 0); if (v > 0) putSet(r.key, v); } }));
+  const secsRow = r => ({ label: r.label, big: BIG, list: r.on_key ? [...from(r.key), 0] : from(r.key), get: () => r.on_key && getSet(r.on_key) !== 1 ? 0 : getSet(r.key), set: v => { if (r.on_key) putSet(r.on_key, v > 0 ? 1 : 0); if (v > 0) putSet(r.key, v); } }), TIMING = TM_ROWS.map(secsRow), AFTER = { ...secsRow(MENU.screens.face.after), big: { ...WE.rows.big, y: ST.who.after_y * 180 / 195, step: 0 } };
   // times saved by an older version are carried over, once (shared/settings.js sleep_v)
   function timingCarry() {
     const K = 'phraseToSeed.set.', V = SH().sleep_v, at = { sleep_s: 0, off_s: 2, qr_s: 3 }; let had, v; try { had = k => localStorage.getItem(K + k); v = +had('sleep_v'); if (v >= V.default) return; } catch (e) { return; }
@@ -203,7 +203,7 @@
     }
     putSet('sleep_v', V.default);
   }
-  timingCarry(); try { const K = 'phraseToSeed.set.', q = localStorage.getItem(K + 'qr_on'); if (q === '0') putSet('qr_s', setDef('qr_s')); if (q !== null) localStorage.removeItem(K + 'qr_on'); } catch (e) {} for (const r of TM_ROWS) if (fitting(r.key, getSet(r.key)) !== getSet(r.key)) putSet(r.key, fitting(r.key, getSet(r.key)));
+  timingCarry(); try { const K = 'phraseToSeed.set.', on = localStorage.getItem(K + 'dim_on'), s = localStorage.getItem(K + 'sleep_s'); if (on !== null) putSet('saver_on', on === '0' ? 0 : 1); if (s !== null) putSet('saver_s', fitting('saver_s', +s)); for (const k of ['dim_on', 'sleep_s']) localStorage.removeItem(K + k); } catch (e) {} try { const K = 'phraseToSeed.set.', q = localStorage.getItem(K + 'qr_on'); if (q === '0') putSet('qr_s', setDef('qr_s')); if (q !== null) localStorage.removeItem(K + 'qr_on'); } catch (e) {} for (const r of TM_ROWS) if (fitting(r.key, getSet(r.key)) !== getSet(r.key)) putSet(r.key, fitting(r.key, getSet(r.key)));
   // Gravity is saved as the time a fall takes, in hundredths of a second, and shown as the pull that means: 1 is the default
   const pullText = v => { const g = (50 / v) ** 2; return g < .995 ? g.toFixed(2) : g < 9.95 ? g.toFixed(1) : String(Math.round(g)); };
   try { const K = 'phraseToSeed.set.', was = +localStorage.getItem(K + 'fall'); if (was && was !== 10 && localStorage.getItem(K + 'fall_time') === null) putSet('fall_time', Math.max(10, Math.min(160, was * 10))); localStorage.removeItem(K + 'fall'); } catch (e) {}
@@ -503,7 +503,7 @@
     extras: () => ({ map: true, title: menuTitle('extras'), balls: menuBalls('extras', { swap: { go: 'swaps' }, recorder: { go: 'recorder', pre: VR.load }, practice: { go: 'practice' }, ...Object.fromEntries(['game', 'sing', 'ipod', 'line'].map(id => [id, { go: id, pre: () => EX.enter(id) }])), video: { go: 'video' }, sound: { go: 'sound_test' } }) }),
     advanced: () => ({ map: true, title: menuTitle('advanced'), balls: menuBalls('advanced', { tapzoom: { note: '+' + tapStep() + '%', act: nextStep }, simulator: { go: 'sim' }, view_size: { go: 'size', note: getSet('view_size') + '%' }, extras: { go: 'extras' } }) }),   // what was only there to try things out
     size: () => ({ zoom: 1.25, title: tr(MENU.screens.advanced.items.find(i => i.id === 'view_size').label), size: true, paint: paintSize, balls: [] }),
-    face: () => ({ zoom: 1.25, title: menuTitle('face'), head: WO, stands: true, get eyes() { return !another(); }, get no_eyes() { return another(); }, get wheels() { return [...HE.off() ? [] : [WHO], ...clockOn() ? [KINDS] : []]; }, tick: dt => { if (!another()) return; headNow().step(dt); }, paint: (g, cx, cy, R) => { if (another()) { const [a, c, r] = clockOn() ? WO.head_up : WO.head; headNow().draw(g, cx + SIDE * a * R, cy + c * R, r * R); } if (clockOn()) timeDraw(g, cx, cy, R); },
+    face: () => ({ zoom: 1.25, title: menuTitle('face'), head: WO, stands: true, get eyes() { return !another(); }, get no_eyes() { return another(); }, get wheels() { return [AFTER, ...HE.off() ? [] : [WHO], ...clockOn() ? [KINDS] : []]; }, tick: dt => { if (!another()) return; headNow().step(dt); }, paint: (g, cx, cy, R) => { if (another()) { const [a, c, r] = clockOn() ? WO.head_up : WO.head; headNow().draw(g, cx + SIDE * a * R, cy + c * R, r * R); } if (clockOn()) timeDraw(g, cx, cy, R); },
       balls: ((n, m) => menuBalls('face', { parts: { go: 'parts' }, avatar: { go: 'avatar' }, seconds: { go: 'seconds' } }).filter(b => b.id !== 'seconds' || clockOn()).map(b => { if (b.acts) { const [a, c] = WO.switch[m++]; return { ...b, fix: [SIDE * a, c], rf: SN.r }; } const [a, c, r] = WO.circles[n], q = WO.shades[n++]; return { ...b, fix: [SIDE * a, c], rf: r, still: true, get pair() { const [page, ink] = pairOf(tints[stack.length - 1]); return [blend(page, ink, q), q < .4 ? ink : page]; } }; }))(0, 0) }),
     seconds: () => ({ zoom: 1.25, title: menuTitle('seconds'), head: WO, no_eyes: true, wheels: [SEC_WAYS], tick: dt => { secsNow().step(dt); }, paint: (g, cx, cy, R) => { const [a, c, r] = WO.seconds.clock; secsNow().draw(g, cx + SIDE * a * R, cy + c * R, r * R); }, balls: [] }),
     parts: () => ({ zoom: 1.25, title: menuTitle('parts'), head: CK, no_eyes: true, checks: PARTS, grab: grabCheck, balls: [] }),
@@ -717,7 +717,7 @@
   const visible = () => root && !root.classList.contains('cz_off');
   document.addEventListener('visibilitychange', () => stayLit()); addEventListener('pointerdown', () => stayLit(), true);
   // the bar under the circle that moves it down and up: js/circle-place.js
-  const FR = FRAMED ? window.CIRCLE_FRAMED({ circle: () => ({ x: W / 2, y: H / 2, d: D * (1 + 2 * ST.case.width) }), fall: () => { const { fall_s, spring, back, flat } = ST.place; return { fall_s, spring, back, flat }; }, after: () => getSet('sleep_s'),
+  const FR = FRAMED ? window.CIRCLE_FRAMED({ circle: () => ({ x: W / 2, y: H / 2, d: D * (1 + 2 * ST.case.width) }), fall: () => { const { fall_s, spring, back, flat } = ST.place; return { fall_s, spring, back, flat }; }, after: () => getSet('saver_s'),
     carry: () => MV.carried(), landed: () => MV.landed(), back: () => { if (play && !play.out) showEnd(); idle = 0; } }) : null;
   let viewDown = setDef('view_down'); const MV = window.CIRCLE_PLACE({ get: () => viewDown, set: v => { viewDown = v; },   /* where the circle stands is not kept: a page that loads has it in the middle */ circle: () => unit * getSet('view_size') / SH().view_size.default * (1 + 2 * ST.case.width), high: () => high, wide: () => W, moved: () => size(), calm: () => calm, awake: () => { idle = 0; },
     wakes: () => { if (opening) openEnd(); if (first) firstEnd(); hangEnd(); }, opens: () => !!(opening || first || ringOut || toOpen), ready: () => intro < 1 || !!opening || !!first || (!film || film.hang) && !arr && !opening && !ringOut && !play && !kb && !touches.size && intro >= 1 && !(cur && cur.size) && straight(), colors: () => [NAVY, BACK_C], say: t => say(t), canvas: () => cv, framed: FR });
@@ -1436,10 +1436,9 @@
     paintHits(); say(LANG(on ? TEXT.pages.name_on : TEXT.pages.name_off, { name: tr(c.label) }));
   }
   function drawChecks(INK) {
-    const [page] = pairOf(tints[stack.length - 1]), q1 = D / 360, b = CK.box * q1, a0 = x.globalAlpha; x.save(); x.textAlign = 'left'; x.textBaseline = 'middle'; x.lineCap = x.lineJoin = 'round';
+    const q1 = D / 360, b = CK.box * q1, a0 = x.globalAlpha; x.save(); x.textAlign = 'left'; x.textBaseline = 'middle'; x.lineCap = x.lineJoin = 'round';
     cur.checks.forEach((c, i) => { const q = checkAt(i), on = partOn(c, i); x.globalAlpha = a0 * (partThere(c, i) ? 1 : CK.off);
-      const X = LANG.rtl ? across(q.x) - b : q.x; x.beginPath(); x.roundRect(X, q.y - b / 2, b, b, CK.radius * q1); x.strokeStyle = x.fillStyle = INK; x.lineWidth = CK.line * q1; x.stroke();
-      if (on) { x.fill(); x.beginPath(); CK.mark.forEach(([u, v], j) => x[j ? 'lineTo' : 'moveTo'](X + b / 2 + u * b, q.y + v * b)); x.strokeStyle = page; x.lineWidth = CK.line * 1.25 * q1; x.stroke(); }
+      const X = LANG.rtl ? across(q.x) - b : q.x; x.save(); x.translate(X + b / 2, q.y); drawMark(+on, INK, x.globalAlpha, b, CK.line * q1); x.restore();
       if (atCheck === i + 1) { x.beginPath(); x.roundRect(LANG.rtl ? across(q.x + q.w - 12 * q1) : q.x - 6 * q1, q.y - q.h / 2, q.w - 6 * q1, q.h, 8 * q1); x.strokeStyle = INK; x.lineWidth = 2 * q1; x.stroke(); }
       const px = CK.label_px * q1 / k(); x.fillStyle = INK; x.font = font('500', px); { const t = tr(c.label); if (LANG.rtl) x.textAlign = 'right'; snug(t, px, q.w - b - (CK.gap + 6) * q1, '500'); x.fillText(t, across(q.x + b + CK.gap * q1), q.y); } }); x.restore();
   }
@@ -1644,11 +1643,13 @@
     const [w, h] = SN.switch, r = h / 2 - 3, long = 1 + .35 * Math.sin(Math.PI * Math.max(0, Math.min(1, go))); x.fillStyle = ink; x.beginPath(); x.roundRect(-w / 2, -h / 2, w, h, h / 2); x.globalAlpha = seen * (.25 + .75 * go); x.fill();
     x.globalAlpha = seen; x.beginPath(); x.ellipse(-w / 2 + 3 + r + (w - 6 - 2 * r) * go, 0, r * long, r, 0, 0, 7); x.fillStyle = go > .5 ? paper : ink; x.fill();
   }
-  // a check box as large as a switch is high, the one of the page Parts otherwise; go: how far it is checked
-  function drawBox(go, ink, paper, seen) {
-    const h = SN.switch[1], u = h / CK.box; x.beginPath(); x.roundRect(-h / 2, -h / 2, h, h, CK.radius * u); x.fillStyle = x.strokeStyle = ink; x.lineWidth = CK.line * u; x.lineCap = x.lineJoin = 'round'; x.globalAlpha = seen; x.stroke(); if (go <= 0) return; x.globalAlpha = seen * go; x.fill();
-    x.beginPath(); CK.mark.forEach(([a, b], i) => x[i ? 'lineTo' : 'moveTo'](a * h * go, b * h * go)); x.strokeStyle = paper; x.lineWidth = CK.line * 1.25 * u; x.stroke();
+  // a check mark, bold, around the middle, its outline alone while it is not chosen and filled when it is: nothing stands round it. side: how large, go: how far it is filled, line: its outline. mark_draw in main/signs.c
+  function drawMark(go, ink, seen, side, line) {
+    const [a, b, c] = CK.mark.map(q => q.map(v => v * side)), r = CK.bold * side / 2 - line / 2, one = Math.atan2(b[1] - a[1], b[0] - a[0]), two = Math.atan2(c[1] - b[1], c[0] - b[0]), H = Math.PI / 2, u = [Math.sin(one), -Math.cos(one)], v = [Math.sin(two), -Math.cos(two)], q = r / (1 + u[0] * v[0] + u[1] * v[1]);
+    x.beginPath(); x.moveTo(b[0] + (u[0] + v[0]) * q, b[1] + (u[1] + v[1]) * q); x.arc(c[0], c[1], r, two - H, two + H); x.arc(b[0], b[1], r, two + H, one + H); x.arc(a[0], a[1], r, one + H, one + 3 * H); x.closePath();
+    x.fillStyle = x.strokeStyle = ink; x.lineWidth = line; x.lineJoin = 'round'; x.globalAlpha = seen; x.stroke(); if (go > 0) { x.globalAlpha = seen * go; x.fill(); }
   }
+  const drawBox = (go, ink, paper, seen) => { const h = SN.switch[1]; drawMark(go, ink, seen, h, CK.line * h / CK.box); };
   // where each choice of a pick stands, from the middle of them all, and how wide its place is: numbers one step apart, whole words each as wide as it is (words: how high their letters are). choice_at in main/signs.c
   function pickSpots(p, u) {
     const l = p.names.map(q => tr(q)), out = []; if (!p.names.some(q => q.length > 4)) { const wide = PK.in_marble.step * k() / u; l.forEach((q, i) => out.push({ x: (i - (l.length - 1) / 2) * wide, wide })); return out; }

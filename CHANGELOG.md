@@ -2,6 +2,17 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.624 (2026-12-31)
+
+The screensaver has a time of its own, and brightness is a wheel that goes down to 1%
+- Settings > Display > Screensaver: Start after, 20 to 120 seconds or Never. It has nothing to do with the light any more: the screensaver comes at Dim screen and Turn off screen at Never too, which it did not before, and with the bulb on. A screen that goes dark waits until it has played for ten seconds
+- With Show clock on while the time isn't known, that page says what to do: Set Date & Time first
+- Brightness: Screen brightness is a wheel like the others, 1, 2, 3, 4, 5 and then in fives to 100%, and the light goes along while it turns. A value between two steps goes to the nearest one. A dimmed screen is always darker than before, at 1% too
+- Require PIN counts from the light going down or off as before, and where neither ever happens from the screensaver
+- The web app: Start after on Screensaver takes the place of Sleep after on Brightness
+- The clock comes about eight seconds into Jonemo's show; its first turn took over 30 seconds, and a screen that went dark before that never showed it. An avatar's or a clock's page has 12 seconds to come up, not 4, and a tip that still talks gives way to the screensaver
+- Every check box is now a bold check mark with nothing round it: an outline until it is chosen, then filled. On paper, always is filled and gray
+
 ## v1.1.623 (2026-12-31)
 
 The first setup asks where the seed phrase is kept, the wheel of Spin a seed is easier to read, and Screensaver is under Display

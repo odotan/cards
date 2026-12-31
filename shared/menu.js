@@ -884,9 +884,11 @@ window.SHARED_MENU = {
   },
   "face": {
    "title": "Screensaver",
+   "after": { "label": ["Start after"], "key": "saver_s", "on_key": "saver_on" },
    "who": ["Jonemo", "My avatar", "Random"],
    "kinds": ["Analog", "Digital", "Random"],
-   "about": "Settings > Display > Screensaver: who comes with the screensaver. With Show avatar on he stands in the middle, small, and beside him a wheel says who he is: Jonemo; the one made in Create avatar, which opens by itself when there is none yet; or somebody new each time the screensaver starts. With it off nobody comes, and what was chosen is kept. With Show clock on the time comes too, and a wheel on the other side says which clocks; the time stands under him, or alone in the middle. With both on they take turns. Seconds is there only with the clock. Where each stands: shared/styles.js checks",
+   "unset": "Set Date & Time first",
+   "about": "Settings > Display > Screensaver: unset: with Show clock on while Jonemo doesn't know the time. who comes with the screensaver, and after how many seconds (after), with the unit and Never of Brightness. With Show avatar on he stands in the middle, small, and beside him a wheel says who he is: Jonemo; the one made in Create avatar, which opens by itself when there is none yet; or somebody new each time the screensaver starts. With it off nobody comes, and what was chosen is kept. With Show clock on the time comes too, and a wheel on the other side says which clocks; the time stands under him, or alone in the middle. With both on they take turns. Seconds is there only with the clock. Where each stands: shared/styles.js checks",
    "items": [
     { "id": "show_face", "label": "Show avatar", "look": ["Citrus", false], "on": ["web", "puck"], "toggle": { "key": "show_face", "names": ["Off", "On"] } },
     { "id": "show_clock", "label": "Show clock", "look": ["Citrus", false], "on": ["web", "puck"], "toggle": { "key": "show_clock", "names": ["Off", "On"] } },
@@ -926,10 +928,11 @@ window.SHARED_MENU = {
   },
   "timing": {
    "title": "Brightness",
-   "about": "All of the light on one page. On Jonemo first how bright it is, and at the foot the bulb, which keeps it on (its words are show dims, off and keeps). Between them seconds after the last touch, a word or two to a row (label: on so many rows). sleep: the light goes down and he falls asleep, both at once; the web app has no light to go down, so there it is web_label. never: the last choice of those that have an on_key, after the longest time. Which setting each has: shared/settings.js",
+   "light": { "label": ["Screen", "brightness"], "unit": "%" },
+   "about": "All of the light on one page. On Jonemo first how bright it is, a row like the others (light), and at the foot the bulb, which keeps it on (its words are show dims, off and keeps). Between them seconds after the last touch, a word or two to a row (label: on so many rows). sleep: the light goes down; the web app has none that could. never: the last choice of those that have an on_key, after the longest time. Which setting each has: shared/settings.js",
    "rows": [
-    { "id": "sleep", "label": ["Dim screen", "after"], "web_label": ["Sleep", "after"], "key": "sleep_s", "on_key": "dim_on" },
-    { "id": "off", "label": ["Turn off", "screen after"], "key": "off_s", "on_key": "off_on" },
+    { "id": "sleep", "label": ["Dim screen", "after"], "key": "sleep_s", "on_key": "dim_on", "on": ["puck"] },
+    { "id": "off", "label": ["Turn off", "screen after"], "key": "off_s", "on_key": "off_on", "on": ["puck"] },
     { "id": "qr", "label": ["Turn off", "QR after"], "key": "qr_s" }
    ],
    "unit": "seconds",

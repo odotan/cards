@@ -12,14 +12,14 @@ o.push('/* settings_defaults.h - made by tools/settings_data.mjs from the app\'s
 o.push(`/* SHA-256 of shared/settings.js: ${sha} */`);
 o.push('#pragma once');
 // Names are up to 24 letters; NVS keys on the puck are 15 at most, so a longer name gets a short NVS key where it is saved
-for (const k of ['off_s', 'qr_s']) S[k].steps = S.sleep_s.steps.filter(v => v >= S[k].from);   // one list for all three rows, each from its own lowest one
+for (const k of ['saver_s', 'off_s', 'qr_s']) S[k].steps = S.sleep_s.steps.filter(v => v >= S[k].from);   // one list for all four rows, each from its own lowest one
 if (S.sleep_s.steps[0] !== S.sleep_s.from) throw new Error('sleep_s: its list starts at from');
-for (const k of ['sleep_s', 'off_s', 'qr_s']) if (!S[k].steps.includes(S[k].default)) throw new Error(k + ': its default is none of its steps');
+for (const k of ['sleep_s', 'saver_s', 'off_s', 'qr_s']) if (!S[k].steps.includes(S[k].default)) throw new Error(k + ': its default is none of its steps');
 for (const [k, v] of Object.entries(S)) {
   if (!/^[a-z_]{1,24}$/.test(k) || !Number.isFinite(v.default)) throw new Error('bad setting ' + k);
   o.push(`#define SET_DEF_${k.toUpperCase()} ${v.default}`);
   if (Number.isFinite(v.from)) o.push(`#define SET_LO_${k.toUpperCase()} ${v.from}`); if (Number.isFinite(v.step)) o.push(`#define SET_STEP_${k.toUpperCase()} ${v.step}`);
-  for (const [a, arr] of Object.entries(v)) if (Array.isArray(arr) && arr.every(Number.isFinite) && a !== 'values')
+  for (const [a, arr] of Object.entries(v)) if (Array.isArray(arr) && arr.every(Number.isFinite) && (a !== 'values' || k === 'brightness'))
     o.push(`#define SET_${k.toUpperCase()}_${a.toUpperCase()} { ${arr.map(x => x.toFixed(2) + 'f').join(', ')} }`);
 }
 o.push(`#define SET_RESETS ${Object.entries(S).filter(([, v]) => !v.stays && !v.web).map(([k]) => `"${k}"`).join(', ')}`);   // what goes when only the settings are reset (main/safe.c)

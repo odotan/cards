@@ -1,9 +1,9 @@
 /* settings_defaults.h - made by tools/settings_data.mjs from the app's shared/settings.js. Do not edit by hand. */
-/* SHA-256 of shared/settings.js: 33054f792a339b58612dc8dda25725e3ca918a7d8e2748a6bfbabac38eb225c7 */
+/* SHA-256 of shared/settings.js: 5ea0c94ffaa8dd573f110c0619eb7f47bca6d337bd1b9b9ca8c3087636ce788f */
 #pragma once
 #define SET_DEF_BRIGHTNESS 50
-#define SET_LO_BRIGHTNESS 5
-#define SET_STEP_BRIGHTNESS 5
+#define SET_LO_BRIGHTNESS 1
+#define SET_BRIGHTNESS_VALUES { 1.00f, 2.00f, 3.00f, 4.00f, 5.00f, 10.00f, 15.00f, 20.00f, 25.00f, 30.00f, 35.00f, 40.00f, 45.00f, 50.00f, 55.00f, 60.00f, 65.00f, 70.00f, 75.00f, 80.00f, 85.00f, 90.00f, 95.00f, 100.00f }
 #define SET_BRIGHTNESS_CATCH { 50.00f, 4.00f }
 #define SET_DEF_BULB 0
 #define SET_DEF_CAPS 0
@@ -65,7 +65,10 @@
 #define SET_DEF_UPD_LOOK 1
 #define SET_DEF_UPD_AUTO 0
 #define SET_DEF_UPD_COUNT 20
-#define SET_DEF_SAVER_S 10
+#define SET_DEF_SAVER_ON 1
+#define SET_DEF_SAVER_S 20
+#define SET_LO_SAVER_S 20
+#define SET_SAVER_S_STEPS { 20.00f, 30.00f, 60.00f, 90.00f, 120.00f }
 #define SET_DEF_OFF_ON 1
 #define SET_DEF_OFF_S 60
 #define SET_LO_OFF_S 30
@@ -77,6 +80,6 @@
 #define SET_SLEEP_V_WAS { 30.00f, 30.00f, 60.00f, 60.00f }
 #define SET_SLEEP_V_WAS_5 { 5.00f, 10.00f, 20.00f, 30.00f }
 #define SET_SLEEP_V_WAS_6 { 20.00f, 30.00f, 60.00f, 60.00f }
-#define SET_RESETS "brightness", "bulb", "caps", "keys_move", "bar_on", "bar_look", "bar_fades", "bar_glow", "flat", "guide", "light", "edge_size", "hand", "edge_gap", "edge_deep", "gap", "size", "attract", "reach", "circle_size", "brow", "lash", "nose", "mouth", "tie", "hair", "hat", "headphones", "ears", "hands", "av_who", "av_parts", "show_clock", "clock_kind", "clock_secs", "show_face", "inertia", "fall_time", "elastic", "tapzoom", "dim_on", "sleep_s", "saver_s", "off_on", "off_s", "qr_s"
+#define SET_RESETS "brightness", "bulb", "caps", "keys_move", "bar_on", "bar_look", "bar_fades", "bar_glow", "flat", "guide", "light", "edge_size", "hand", "edge_gap", "edge_deep", "gap", "size", "attract", "reach", "circle_size", "brow", "lash", "nose", "mouth", "tie", "hair", "hat", "headphones", "ears", "hands", "av_who", "av_parts", "show_clock", "clock_kind", "clock_secs", "show_face", "inertia", "fall_time", "elastic", "tapzoom", "dim_on", "sleep_s", "saver_on", "saver_s", "off_on", "off_s", "qr_s"
 #define SET_BASE_DARK 0x1C2840
 #define SET_BASE_LIGHT 0xC8D3EA

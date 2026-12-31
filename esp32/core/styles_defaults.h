@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 48c03e1b06c68149ef29866e357c28c6e0ff7a0c9bf1c89c5415637eb7a06f29 */
+/* SHA-256 of shared/styles.js: 5dd7a21bf6789616a73f846c297ae8bc7b2e941fbddce366cca2d8811fd12dce */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -711,19 +711,20 @@
 #define STY_CHECK_MS 180
 /* Settings > Display > Screensaver */
 #define STY_WHO_TITLE_Y -124.200f
-#define STY_WHO_HIM_Y0 -21.600f
-#define STY_WHO_HIM_Y1 72.000f
-#define STY_WHO_HIM_LOW 55.800f
+#define STY_WHO_AFTER_Y -0.165f
+#define STY_WHO_HIM_Y0 0.000f
+#define STY_WHO_HIM_Y1 79.200f
+#define STY_WHO_HIM_LOW 64.800f
 #define STY_WHO_HIM_E 14.000f
 #define STY_WHO_HIM_WIDE 42.000f
-#define STY_WHO_SWITCH { { -0.390f, -0.420f }, { 0.390f, -0.420f } }   /* in parts of the glass */
-#define STY_WHO_HEAD { 0.000f, 0.140f, 0.250f }
-#define STY_WHO_HEAD_UP { 0.000f, 0.100f, 0.210f }
-#define STY_WHO_WHEEL { -0.560f, 0.140f, 0.500f, 18.000f }
-#define STY_WHO_KINDS { 0.560f, 0.140f, 0.500f, 18.000f }
-#define STY_WHO_TIME_Y 72.000f
+#define STY_WHO_SWITCH { { -0.390f, -0.460f }, { 0.390f, -0.460f } }   /* in parts of the glass */
+#define STY_WHO_HEAD { 0.000f, 0.220f, 0.220f }
+#define STY_WHO_HEAD_UP { 0.000f, 0.180f, 0.180f }
+#define STY_WHO_WHEEL { -0.560f, 0.200f, 0.500f, 18.000f }
+#define STY_WHO_KINDS { 0.560f, 0.200f, 0.500f, 18.000f }
+#define STY_WHO_TIME_Y 79.200f
 #define STY_WHO_TIME_FONT (&lv_font_montserrat_16)
-#define STY_WHO_TIME_ALONE_Y 25.200f
+#define STY_WHO_TIME_ALONE_Y 36.000f
 #define STY_WHO_TIME_ALONE_FONT (&lv_font_montserrat_40)
 #define STY_WHO_SECS_WHEEL { -0.450f, 0.060f, 0.720f, 20.000f }
 #define STY_WHO_SECS_CLOCK { 0.360f, 0.060f, 0.440f }
@@ -829,12 +830,8 @@
 #define STY_BRIGHT_WORD_FONT &lv_font_montserrat_16
 /* Settings > Screen > Brightness */
 #define STY_BRIGHT_WORD_PX 16.0000f
-#define STY_BRIGHT_Y -0.3850f
-#define STY_BRIGHT_X -0.1700f
-#define STY_BRIGHT_LEN 0.8600f
-#define STY_BRIGHT_MUCH_X 0.4700f
-#define STY_BRIGHT_ROWS_Y -0.1750f
-#define STY_BRIGHT_STEP 0.2350f
+#define STY_BRIGHT_ROWS_Y -0.3650f
+#define STY_BRIGHT_STEP 0.2240f
 #define STY_BRIGHT_PX 30.0000f
 #define STY_BRIGHT_WHEEL_X 0.1000f
 #define STY_BRIGHT_WORDS_X -0.2000f
@@ -1002,15 +999,18 @@
 #define STY_ERASE_SAYS_FONT (&lv_font_montserrat_28)
 #define STY_ERASE_LEFT_FONT (&lv_font_montserrat_48)
 #define STY_ERASE_COUNT_LOSE_FONT (&lv_font_montserrat_18)
-#define STY_CHECK_BOX 16
-#define STY_CHECK_RADIUS 5
-#define STY_CHECK_LINE 2
-#define STY_CHECK_GAP 7
-#define STY_CHECK_MARK { { -0.270f, 0.020f }, { -0.080f, 0.210f }, { 0.280f, -0.190f } }
+#define STY_CHECK_BOX 19
+#define STY_CHECK_GAP 6
+#define STY_CHECK_LINE 1.400f
+#define STY_CHECK_BOLD 0.320f
+#define STY_CHECK_MARK { { -0.330f, 0.050f }, { -0.100f, 0.280f }, { 0.340f, -0.250f } }
 /* his show: how long the screen takes to fade round his eyes, they to come to the middle, and all to come back; and where its two switches stand, on the 360 glass from its middle */
 #define STY_SHOW_FADE_MS 1100
 #define STY_SHOW_MOVE_MS 2600
 #define STY_SHOW_BACK_MS 800
+#define STY_SHOW_CLOCK_FIRST_S 5.00f
+#define STY_SHOW_CLOCK_AFTER_S 30.00f
+#define STY_SHOW_CLOCK_FOR_S 20.00f
 #define STY_SHOW_SURE_S 1.00f   /* for so long after its start any touch ends it */
 /* he goes across the glass and bounces off its edge, main/bounce.c */
 #define STY_BOUNCE_SMALL 62.0000f

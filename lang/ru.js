@@ -969,7 +969,7 @@ LANG.words({
 "What happened": "Что произошло",
 "Looking at a device restarts it. Its settings and a wallet kept on it stay.": "Чтобы посмотреть на шайбу, её нужно перезапустить. Настройки и кошелёк, если он на ней есть, останутся.",
 "Plug the device in, and this page puts the newest software on it.": "Подключи шайбу, и эта страница поставит на неё самую новую программу.",
-"Sleep after": "Сон через", "Turn off screen after": "Выключить экран через",
+"Start after": "Начать через",
 "Turn off QR after": "Скрыть QR через", "Glow": "Свечение",
 "Never": "Никогда",
 "Why is Jonemo safe?": "Почему Jonemo безопасен?",
