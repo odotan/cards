@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: df8588085a19e17862c2c1ad4ee87711a6bcad83a6e07e1001e4a6ce5a214aeb */
+/* SHA-256 of shared/styles.js: 05cadb66dadc937c2b5a43e3710cac8684d45ffc16da6c5b37054c94e39a72eb */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -1199,7 +1199,7 @@
 #define STY_TYPING_HINT 0.55f
 #define STY_TYPING_NEAR 26.00f
 #define STY_TYPING_HELD 0.45f
-#define STY_TYPING_OFF_INK 0.10f
+#define STY_TYPING_OFF_INK 0.07f
 #define STY_TYPING_TOUCH 92.00f
 #define STY_TYPING_CHIP_H 32.00f
 #define STY_TYPING_CHIP_PAD 10.00f

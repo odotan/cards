@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: 0f4fd039ff58523d241280c2ea1021b30c2abec1daffcff3d740df6a1bfd20eb */
+/* SHA-256 of shared/words.js: 23114d7b3c97f22958837abb68be7abb96ea419c13095a54fdffcfb45f4ce984 */
 #pragma once
 #define W_COMMON_BACK "Back"
 #define W_COMMON_NEXT "Next"
@@ -191,6 +191,15 @@
 #define W_TYPING_COMPARE "Same on paper?"
 #define W_TYPING_TAP_CHANGE "Tap a word to change it"
 #define W_TYPING_WORD_WRONG "A word isn't right"
+#define W_TYPING_CHECK_WORDS "Check words"
+#define W_TYPING_GO_BACK "Go back?"
+#define W_TYPING_N_WORDS_DELETED "You entered %d of %d words. They will be deleted."
+#define W_TYPING_ONE_WORD_DELETED "You entered 1 of %d words. It will be deleted."
+#define W_TYPING_ALL_WORDS_DELETED "You entered all %d words. They will be deleted."
+#define W_TYPING_LETTERS_DELETED "The letters you entered will be deleted."
+#define W_TYPING_TEXT_DELETED "The text you entered will be deleted."
+#define W_TYPING_KEEP_TYPING "Keep typing"
+#define W_TYPING_DELETE "Delete"
 #define W_TYPING_TAP_WRONG_ONE "Tap the one that differs from your paper"
 #define W_TYPING_WRITE_EXACTLY "Write it down exactly like this"
 #define W_TYPING_YOUR_TEXT "Your text"

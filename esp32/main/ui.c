@@ -982,6 +982,7 @@ static void low_ready(bool on) {
     if (!lc.o) return; lc.on = on; const lv_color_t c = on ? LIGHT : lv_color_mix(LIGHT, NAVY, (uint8_t)(255 * STY_LOW_OFF)); dome_colours(lc.o, &(arc_to){ NULL, c, NAVY }); if (!on) lv_obj_set_style_bg_color(lc.o, c, LV_STATE_PRESSED);
     lv_obj_set_style_text_color(lc.l, on ? NAVY : lv_color_mix(LIGHT, c, (uint8_t)(255 * STY_LOW_OFF_WORD)), 0);
 }
+static void low_word(const char *word) { if (lc.o && strcmp(lv_label_get_text(lc.l), word)) lv_label_set_text(lc.l, word); }
 static void low_shade(lv_event_t *e) {                      /* its edge, darker toward the rim and never lighter than itself. Worked out in full colors and then dotted, or the screen's own few would tint it */
     static const float much[2][2] = STY_LOW_EDGE; static const uint8_t dots[4][4] = { { 0, 8, 2, 10 }, { 12, 4, 14, 6 }, { 3, 11, 1, 9 }, { 15, 7, 13, 5 } };
     lv_obj_t *const o = lv_event_get_target(e); lv_area_t a; lv_obj_get_coords(o, &a); lv_layer_t *l = lv_event_get_layer(e); const lv_area_t *c = &l->_clip_area, *b = &l->buf_area; if (l->color_format != LV_COLOR_FORMAT_RGB565) return;
@@ -2414,6 +2415,11 @@ static lv_obj_t *typed_page(const char *title, const char *low, lv_event_cb_t ba
     lv_obj_t *n = low ? text(s, low, &lv_font_montserrat_18, 280) : NULL; if (n) lv_obj_set_style_text_color(n, SOFT, 0); lv_obj_update_layout(s); const int top = lv_obj_get_y(t) + lv_obj_get_height(t) + 6, h = n ? lv_obj_get_height(n) : 0, end = LV_MIN(next ? LOW_AREA_TOP - 5 : DOME_TOP - 14, DOME_TOP - 8) - h;   /* low: a line over the arc, all of it clear of the arc where that is a pad; none on a page that is only read */
     lv_obj_set_size(l, 2 * LCD_R, end - 6 - top); lv_obj_set_pos(l, 0, top); if (n) { lv_obj_align(n, LV_ALIGN_TOP_MID, 0, end); pad_lift(n, PAD_LIFT); } if (next) low_next(s, W_COMMON_NEXT, next, back); else add_back(s, back); return s;
 }
+/* One page back from where something was typed: asked first, since nothing of it is kept. Back from the question is to go on typing */
+static void typed_leave(const char *says, lv_event_cb_t drop, lv_event_cb_t stay) {
+    lv_obj_t *s = new_screen(), *c = body_with(s, BODY_MAIN, MOOD_REST); headline(c, W_TYPING_GO_BACK, &lv_font_montserrat_24, 240); text(c, says, &lv_font_montserrat_18, 240);
+    round_choice(button(s, W_TYPING_DELETE, drop, LV_EVENT_CLICKED, true), false, true); round_choice(button(s, W_TYPING_KEEP_TYPING, stay, LV_EVENT_CLICKED, false), true, false); add_back(s, stay); show(s);
+}
 /* ---------- a mnemonic phrase: only letters that lead to a word, and the words that still fit ---------- */
 static int tw_count, tw_n, tw_fix = -1;                      /* tw_fix: that word alone is typed anew, from the page that shows them all */
 static char tw_words[300], tw_pre[12]; static lv_obj_t *tw_kb;
@@ -2439,14 +2445,21 @@ static void tw_at(int k) {                                   /* the place that i
     tw_fix = -1; tw_turned = false; snprintf(tw_pre, sizeof tw_pre, "%s", tw_kept); memzero(tw_kept, sizeof tw_kept);
 }
 static void tw_on(int k) { int to = tw_empty(k + 1, tw_n); if (to < 0 && tw_n < tw_count) to = tw_n; if (to < 0) to = tw_empty(0, tw_n); tw_at(to < 0 ? k : to); }   /* after place k: the next one without a word. With all of them there it stays: they can be looked through, and Next leads on */
+static void tw_add(const char *w) { const size_t l = strlen(tw_words); snprintf(tw_words + l, sizeof tw_words - l, "%s%s", l ? " " : "", w); tw_n++; }   /* behind those that are there */
+static bool tw_all(void) { char b[12]; const bool all = tw_n >= tw_count && tw_empty(0, tw_count) < 0 && tw_fix >= 0 && !strcmp(tw_word(tw_fix, b, sizeof b), tw_pre); memzero(b, sizeof b); return all; }   /* every place has its word, and the one that is typed is whole */
+static const char *tw_wrong(void) { return tw_all() && !mnemonic_check(tw_words) ? W_TYPING_WORD_WRONG : NULL; }   /* all of them, and they are no seed */
+static bool tw_stands(void) {                               /* a whole word in a place that has had its turn, or in the last one, goes in without a tap. It is still offered while longer ones begin like it and other places wait, as the way on */
+    uint16_t l[26]; const char *w[3]; char b[12]; const int n = tw_fits(tw_pre, l, w); if (!n || strcmp(w[0], tw_pre) || (tw_fix < 0 && tw_n < tw_count - 1)) return false;
+    if (tw_fix < 0) { tw_add(tw_pre); tw_fix = tw_n - 1; tw_turned = true; } else { const char *const had = tw_word(tw_fix, b, sizeof b); if (!had || strcmp(had, tw_pre)) tw_put(tw_fix, tw_pre); } memzero(b, sizeof b); return n == 1 || tw_all();
+}
 static void tw_add_word(const char *w) {
     char keep[12]; snprintf(keep, sizeof keep, "%s", w); tw_pre[0] = 0; click_play(); const int k = tw_fix >= 0 ? tw_fix : tw_n;
     if (tw_fix >= 0) { tw_put(k, keep); memzero(keep, sizeof keep); if (!tw_turned) { tw_fix = -1; tw_check(NULL); return; } }
-    else { const size_t l = strlen(tw_words); snprintf(tw_words + l, sizeof tw_words - l, "%s%s", l ? " " : "", keep); memzero(keep, sizeof keep); tw_n++; }
+    else { tw_add(keep); memzero(keep, sizeof keep); }
     tw_on(k); tw_keys();
 }
-static void tw_ready(bool on) {                              /* after every change. A row that was emptied stays empty; Next is pale until every place has its word */
-    if (tw_fix >= 0 && tw_turned && !tw_pre[0]) tw_put(tw_fix, TW_NONE); char b[12]; const bool all = tw_n >= tw_count && tw_empty(0, tw_count) < 0 && tw_fix >= 0 && !strcmp(tw_word(tw_fix, b, sizeof b), tw_pre); memzero(b, sizeof b); if (all != lc.on) low_ready(all);
+static void tw_ready(bool on) {                              /* after every change. A row that was emptied stays empty; Next is pale until every place has its word, and with a wrong one among them the same page is there to check them */
+    if (tw_fix >= 0 && tw_turned && !tw_pre[0]) tw_put(tw_fix, TW_NONE); const bool all = tw_all(); if (all != lc.on) low_ready(all); low_word(tw_wrong() ? W_TYPING_CHECK_WORDS : W_COMMON_NEXT);
 }
 static void tw_go(void) { if (tw_n < tw_count || tw_empty(0, tw_count) >= 0) return; tw_fix = -1; tw_turned = false; tw_pre[0] = 0; tw_check(NULL); }
 static const char *tw_had(int k) { static char b[12]; return k < 0 || k >= tw_n ? NULL : tw_word(k, b, sizeof b) ? b : ""; }
@@ -2455,19 +2468,23 @@ static void tw_turn(int k) { if (!tw_kb || k < 0 || k > tw_n || k >= tw_count ||
 static bool tw_practice;                                  /* from Settings: type words to try it; nothing is read, kept or saved */
 static struct { int8_t of; uint8_t at[26]; } tw_cols = { .of = -1 };   /* where each letter's column was left, in words from its first one, while one word is looked for: the next word starts at the top of them all. of: that word's place */
 static void tw_wipe(void) { memzero(&tw_cols, sizeof tw_cols); tw_cols.of = -1; memzero(tw_words, sizeof tw_words); memzero(tw_pre, sizeof tw_pre); tw_fix = -1; tw_n = 0; tw_turned = false; memzero(tw_kept, sizeof tw_kept); }
-static void tw_cancel(lv_event_t *e) {                       /* back to the place that comes next, or one page back: all of them, or how many words */
-    const int next = LV_MIN(tw_n, tw_count - 1); if (tw_fix >= 0 && !tw_turned) { tw_fix = -1; tw_pre[0] = 0; tw_check(NULL); return; } if (tw_fix >= 0 && tw_fix != next && tw_kb) { tw_at(next); tw_keys(); return; } tw_wipe(); screen_type_count(NULL);
+static void tw_drop(lv_event_t *e) { tw_wipe(); screen_type_count(NULL); }
+static void tw_stay(lv_event_t *e) { screen_type(); }
+static void tw_cancel(lv_event_t *e) {                       /* one page back: all of them, or how many words */
+    if (tw_fix >= 0 && !tw_turned) { tw_fix = -1; tw_pre[0] = 0; tw_check(NULL); return; }
+    int n = 0; char b[12]; for (int i = 0; i < tw_n; i++) n += tw_word(i, b, sizeof b) != NULL; memzero(b, sizeof b); if (!n && !tw_pre[0] && !tw_kept[0]) { tw_drop(NULL); return; }
+    char says[80]; if (!n) snprintf(says, sizeof says, "%s", W_TYPING_LETTERS_DELETED); else if (n >= tw_count) snprintf(says, sizeof says, W_TYPING_ALL_WORDS_DELETED, tw_count); else if (n == 1) snprintf(says, sizeof says, W_TYPING_ONE_WORD_DELETED, tw_count); else snprintf(says, sizeof says, W_TYPING_N_WORDS_DELETED, n, tw_count); typed_leave(says, tw_drop, tw_stay);
 }
 static void tw_kb_gone(lv_event_t *e) { if (lv_event_get_target(e) == tw_kb) tw_kb = NULL; }
 static void screen_type(void) {
-    tw_kb = type_page((keyboard){ .title = tw_title(), .hint = W_TYPING_FIRST_LETTERS, .text = tw_pre, .room = 9, .fits = tw_fits, .take = tw_add_word, .list = tw_open_list, .had = tw_had, .all = tw_count, .place = tw_place, .turn = tw_turn, .ready = tw_ready, .done = tw_go }, tw_cancel); if (tw_kb) lv_obj_add_event_cb(tw_kb, tw_kb_gone, LV_EVENT_DELETE, NULL);
+    tw_kb = type_page((keyboard){ .title = tw_title(), .hint = W_TYPING_FIRST_LETTERS, .text = tw_pre, .room = 9, .fits = tw_fits, .take = tw_add_word, .list = tw_open_list, .had = tw_had, .all = tw_count, .place = tw_place, .turn = tw_turn, .stands = tw_stands, .wrong = tw_wrong, .ready = tw_ready, .done = tw_go }, tw_cancel); if (tw_kb) lv_obj_add_event_cb(tw_kb, tw_kb_gone, LV_EVENT_DELETE, NULL);
     guide_here(GD_S_SCREEN_TYPE); show(lv_obj_get_screen(tw_kb));
 }
 #if SPEAKS
 /* The words of a mnemonic that are spoken go behind those that are there, or, where one is typed anew, only that one */
 static char tw_one[40];
 static int tw_many(const char *t) { int n = 0; while (*(t += strspn(t, " "))) { n++; t += strcspn(t, " "); } return n; }
-static void say_words_begin(void) { memzero(tw_one, sizeof tw_one); memzero(tw_pre, sizeof tw_pre); sa.k.fits = NULL; sa.k.take = NULL; sa.k.list = NULL; sa.k.had = NULL; sa.k.place = NULL; sa.k.turn = NULL; sa.k.ready = NULL; sa.k.done = NULL; sa.k.text = tw_fix >= 0 ? tw_one : tw_words; sa.k.room = tw_fix >= 0 ? sizeof tw_one : sizeof tw_words; sa.at = (int)strlen(sa.k.text); }
+static void say_words_begin(void) { memzero(tw_one, sizeof tw_one); memzero(tw_pre, sizeof tw_pre); sa.k.fits = NULL; sa.k.take = NULL; sa.k.list = NULL; sa.k.had = NULL; sa.k.place = NULL; sa.k.turn = NULL; sa.k.stands = NULL; sa.k.wrong = NULL; sa.k.ready = NULL; sa.k.done = NULL; sa.k.text = tw_fix >= 0 ? tw_one : tw_words; sa.k.room = tw_fix >= 0 ? sizeof tw_one : sizeof tw_words; sa.at = (int)strlen(sa.k.text); }
 static bool say_count(void) {                                /* so many are there now; true: that is all of them */
     if (tw_fix >= 0) return tw_one[0]; const int n = tw_many(tw_words); if (n != tw_n) { tw_n = LV_MIN(n, tw_count - 1); keyboard_hears(sa.o, tw_title()); } return n >= tw_count;
 }
@@ -4206,7 +4223,10 @@ static void story_show(void) {
 }
 /* Any text: type any words at all, a sentence or a story of your own; the seed comes from it the slow way, the same as the app, as a 12-word seed */
 static int ft_from;                                         /* 0 creating, 1 I have a wallet */
-static void ft_leave(lv_event_t *e) { story_wiped(); if (ft_from) screen_have(NULL); else screen_any_text(NULL); }
+static int ft_at;                                           /* where in the text the next letter goes, while it is asked */
+static void ft_drop(lv_event_t *e) { story_wiped(); if (ft_from) screen_have(NULL); else screen_any_text(NULL); }
+static void ft_stay(lv_event_t *e);
+static void ft_leave(lv_event_t *e) { if (!story_text[0]) { ft_drop(NULL); return; } ft_at = type_kb ? keyboard_where(type_kb) : (int)strlen(story_text); typed_leave(W_TYPING_TEXT_DELETED, ft_drop, ft_stay); }
 static void ft_makes(void) { story_words = 12; ft_typed_have = ft_from == 1; story_written(NULL); }
 static void ft_check(void);
 static void ft_shown(lv_event_t *e) { ft_check(); }
@@ -4222,6 +4242,7 @@ static void ft_check(void) {                                 /* all of it at onc
     lv_obj_t *l, *s = typed_page(ft_from ? W_TYPING_COMPARE : W_TYPING_WRITE_EXACTLY, NULL, ft_again, ft_go, &l); typed_text(l, story_text, ft_tap); show(s);
 }
 static lv_obj_t *ft_page(void) { return type_page((keyboard){ .title = W_TYPING_YOUR_TEXT, .hint = W_TYPING_TYPE_YOUR_TEXT, .text = story_text, .room = 1200, .least = 1, .plain = true, .done = ft_check }, ft_leave); }
+static void ft_stay(lv_event_t *e) { lv_obj_t *o = ft_page(); keyboard_at(o, ft_at); show(lv_obj_get_screen(o)); }
 static void screen_free_text(lv_event_t *e) { ft_from = menu_arg; story_wiped(); lv_obj_t *o = ft_page(); guide_here(GD_S_SCREEN_FREE_TEXT); show(lv_obj_get_screen(o)); }
 static void any_story(lv_event_t *e) { ft_typed_have = false; story_start(12); }
 static void screen_any_text(lv_event_t *e) {                 /* Create a wallet > On this puck > Any text */
@@ -7903,7 +7924,7 @@ static const char *back_said(void) { return sa.words ? PAGE_LETTERS : sa.k.title
 static arc_to arc_leads(lv_event_cb_t back, lv_color_t own) {
     const struct { lv_event_cb_t back; const char *name; const char *(*says)(void); } to[] = {   /* a Back that isn't here says nothing, and tests/host/render11/walk12.c fails on it */
 #if !UPDATER
-        { sp_cancel, PAGE_COUNT }, { tw_cancel, NULL, back_letters }, { tw_again_last, PAGE_LETTERS }, { ft_again, W_TYPING_YOUR_TEXT }, { pass_leave, PAGE_MNEM }, { words_cancel, PAGE_COUNT }, { screen_type_count, PAGE_COUNT }, { count_back, NULL, back_count }, { cancel_listen, NULL, back_listen }, { story_stop_making, NULL, back_making },
+        { sp_cancel, PAGE_COUNT }, { tw_cancel, NULL, back_letters }, { tw_again_last, PAGE_LETTERS }, { tw_stay, PAGE_LETTERS }, { ft_stay, W_TYPING_YOUR_TEXT }, { ft_again, W_TYPING_YOUR_TEXT }, { pass_leave, PAGE_MNEM }, { words_cancel, PAGE_COUNT }, { screen_type_count, PAGE_COUNT }, { count_back, NULL, back_count }, { cancel_listen, NULL, back_listen }, { story_stop_making, NULL, back_making },
         { story_back, PAGE_ANY }, { ft_leave, NULL, back_text }, { tw_list_back, PAGE_LETTERS }, { seed_drop, NULL, back_seed },
         { screen_create, PAGE_CREATE }, { screen_create_puck, PAGE_ON_PUCK }, { screen_create_phone, PAGE_ON_PHONE }, { screen_have, PAGE_HAVE }, { screen_any_text, PAGE_ANY },
         { screen_addresses, PAGE_ADDRESSES }, { pick_leave, PAGE_ADDRESSES }, { address_again, PAGE_ADDRESS }, { key_hide, PAGE_ADDRESS_BACK },

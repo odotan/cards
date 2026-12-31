@@ -1,6 +1,7 @@
 /* news_data.h - made by tools/news_data.mjs from the app's shared/news.js. Do not edit by hand. */
 #pragma once
 static const struct { const char *v, *line[3]; } NEWS[] = {
+    { "1.1.604", { "Seed words: the closest letter", "A wrong word shows at once", "Going back asks first" } },
     { "1.1.603", { "Date & Time: date under switch", "Seed words: only the letters", "that can come next stand out" } },
     { "1.1.602", { "Bottom bar: solid or see-through", "It fades after a few seconds", "Speech is under Sound" } },
     { "1.1.601", { "Seed words: Next at the bottom", "Advanced is in General", "Extras is in Advanced" } },
@@ -11,5 +12,4 @@ static const struct { const char *v, *line[3]; } NEWS[] = {
     { "1.1.596", { "Full: 1,199 characters" } },
     { "1.1.595", { "Own text: no passphrase step" } },
     { "1.1.594", { "Words fill in when only one fits", "X takes word after word", "Word list: a long wheel" } },
-    { "1.1.593", { "New: Signed and Updated dates", "About: Updated, under Signed" } },
 };

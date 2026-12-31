@@ -24,7 +24,7 @@ typedef struct {
     keyboard k; key keys[KEYS]; float cell[LETTERS][2], from_x[LETTERS][2], area[LETTERS][2], turn; int len, at, held; uint8_t layer, up, does; bool hidden, blink; int16_t last; int8_t pop; char pop_c; bool tip, full; uint32_t last_t, tip_t, wrong_t; lv_timer_t *fades;   /* last: the letter of a password that can still be read, since last_t, or -1; pop: the key whose letter pop_c still stands over the place the finger left; tip: it was said, at tip_t, full: or that no more fit; cell: the middle and the width of each letter's place, from_x: where it was, turn: how far it is on its way; area: from where to where a press counts for it; at: the next letter goes in front of that one; up: 1 for the next letter, 2 until it is tapped again */
     uint16_t row[ROWS + 1]; int rows, top; bool big;         /* where each row begins; top: the first one in sight; big: one line of the larger letters */
     float roll, roll0, from_y, speed; uint32_t roll_t; bool away; lv_timer_t *rolls;   /* a text with more rows than there is room for goes up and down under the finger: roll, the row at the top, also between two; away: it was moved, so it no longer follows the place of the next letter */
-    uint16_t next[LETTERS]; const char *words[3]; int fit; char says[40];   /* with fits: how many words go on with each letter, the words on the chips, how many fit */
+    uint16_t next[LETTERS]; const char *words[3]; int fit; char says[40]; bool own, note;   /* with fits: how many words go on with each letter, the words on the chips, how many fit; own: the first of them stands in its place and isn't offered, note: says is only said */
     float pad, wish, go_x, go_y;                             /* pad: how far the circle at the foot is pulled up over the keys, 0 to 1. Up there a finger on it moves the place of the next letter: wish, where in its row it wants to be, go_x, go_y: the way that didn't yet count */
     float from, pad_x, pad_y; int at0; bool moved; uint32_t up_t; lv_timer_t *again, *caret;
     int pick; bool turns;                                    /* with had: the place whose word stands in the middle while the rows over the keys turn (turns) */
@@ -72,7 +72,14 @@ static void aim(own *w) {
 static void place(own *w) {                                  /* the faces, where they are on their way */
     for (int j = 0, n = 0; j < 3; j++) for (int i = 0; i < ROW_N[j]; i++, n++) { const float t = w->turn, at = w->cell[n][0] * t + w->from_x[n][0] * (1 - t), wide = w->cell[n][1] * t + w->from_x[n][1] * (1 - t); w->keys[n].x = at; w->keys[n].w = LV_MAX(2.0f, wide - STY_TYPING_GAP_X); }
 }
+/* Where only some letters lead to a word, they have all the room of the keys between them: a press on one gives that one, and any other the closest in any direction, or of two about as close the likelier. None, once the finger has left the letters */
+static int closest(const own *w, float x, float y) {
+    if (y < STY_TYPING_ROW_Y - STY_TYPING_H / 2 - STY_TYPING_NEAR || y > FOOT[0] + STY_TYPING_NEAR) return NONE; int all = 0, got = NONE; float least = 1e6f; for (int i = 0; i < LETTERS; i++) all += w->next[i];
+    for (int i = 0; i < LETTERS; i++) if (leads(w, i)) { const float d = hypotf(LV_MAX(0.0f, fabsf(x - w->cell[i][0]) - w->cell[i][1] / 2), LV_MAX(0.0f, fabsf(y - w->keys[i].y) - STY_TYPING_H / 2)), far = d > 0 ? d + STY_TYPING_AIM_LEAN * (9 - chance(w, i, all)) : 0; if (far < least) { least = far; got = i; } }
+    return got;
+}
 static int nearest(const own *w, float x, float y, int from, int to) {
+    if (w->k.fits && from == 0 && to == LETTERS) return closest(w, x, y);
     int got = NONE; float least = STY_TYPING_NEAR; const int row = fabsf(y - STY_TYPING_ROW_Y - STY_TYPING_H) <= 1.5f * STY_TYPING_H ? (int)((y - STY_TYPING_ROW_Y) / STY_TYPING_H + .5f) : NONE;   /* row: the one of letters that it is in */
     for (int i = from; i < to; i++) {
         const key *q = &w->keys[i]; const bool letter = i < LETTERS; if (letter ? w->area[i][0] > 999 || (row != NONE && lrintf((q->y - STY_TYPING_ROW_Y) / STY_TYPING_H) != row) : q->w <= 0) continue;
@@ -115,11 +122,12 @@ static int letter_in(const own *w, int r, float x) {
 }
 static int letter_at(const own *w, float x, float y) { int r = w->top; for (int i = w->top; i < LV_MIN(w->rows, w->top + shown(w) + (w->roll > w->top)); i++) if (fabsf(y - row_y(w, i)) < fabsf(y - row_y(w, r))) r = i; return letter_in(w, r, x); }
 static int row_now(const own *w) { int r = w->rows - 1; while (r && w->row[r] > w->at) r--; return r; }   /* the one with the place of the next letter */
+static bool lists(const own *w) { return !w->len || w->fit - w->own > CHIPS; }   /* more than fit side by side: the way to all of them */
 static void look_up(own *w) {                                /* which words still fit, and the chips for them */
-    if (!w->k.fits) return; for (int i = 0; i < 3; i++) w->keys[K_CHIP + i].w = 0; memset(w->next, 0, sizeof w->next); w->fit = w->k.fits(w->k.text, w->next, w->words); const char *t[3]; memcpy(t, w->words, sizeof t); int n = w->fit;
-    if (!w->len) snprintf(w->says, sizeof w->says, "%s", W_TYPING_ALL_WORDS); else snprintf(w->says, sizeof w->says, W_TYPING_N_WORDS_FIT, n); if (!w->len || n > CHIPS) { t[0] = w->says; n = 1; }
+    if (!w->k.fits) return; for (int i = 0; i < 3; i++) w->keys[K_CHIP + i].w = 0; memset(w->next, 0, sizeof w->next); w->fit = w->k.fits(w->k.text, w->next, w->words); const char *t[3]; memcpy(t, w->words, sizeof t); int n = w->fit; w->note = false; if ((w->own = w->len && w->k.stands && w->k.stands())) { t[0] = t[1]; t[1] = t[2]; n--; }
+    if (!w->len) snprintf(w->says, sizeof w->says, "%s", W_TYPING_ALL_WORDS); else snprintf(w->says, sizeof w->says, W_TYPING_N_WORDS_FIT, w->fit); const char *const no = !n && w->k.wrong ? w->k.wrong() : NULL; if (no) { snprintf(w->says, sizeof w->says, "%s", no); w->note = true; } if (!w->len || n > CHIPS || no) { t[0] = w->says; n = 1; }
     float all = (n - 1) * STY_TYPING_CHIP_GAP, x; float each[3] = { 0 }; for (int i = 0; i < n; i++) all += each[i] = lv_text_get_width(t[i], strlen(t[i]), STY_TYPING_CHIP_FONT, 0) / SCALE + 2 * STY_TYPING_CHIP_PAD; const float less = LV_MAX(0.0f, all - STY_TYPING_CHIP_W) / LV_MAX(n, 1); x = LV_MIN(-LV_MIN(all, STY_TYPING_CHIP_W) / 2, STY_TYPING_CHIP_TO - LV_MIN(all, STY_TYPING_CHIP_W));   /* in the middle while there is room beside erase */
-    for (int i = 0; i < n; i++) { each[i] -= less; w->keys[K_CHIP + i] = (key){ x + each[i] / 2, STY_TYPING_FOOT_Y, each[i], STY_TYPING_CHIP_H, STY_TYPING_CHIP_H / 2 }; x += each[i] + STY_TYPING_CHIP_GAP; }
+    for (int i = 0; i < n; i++) { each[i] -= less; w->keys[K_CHIP + i] = (key){ x + each[i] / 2, STY_TYPING_FOOT_Y, each[i], STY_TYPING_CHIP_H, STY_TYPING_CHIP_H / 2 }; x += each[i] + STY_TYPING_CHIP_GAP; } if (w->note) w->keys[K_CHIP].w = 0;
 }
 static bool ready(const own *w) { return w->said ? true : w->k.fits ? w->len && w->fit && (w->fit == 1 || !strcmp(w->words[0], w->k.text)) : w->len >= w->k.least; }
 
@@ -256,8 +264,8 @@ static void draw(lv_event_t *e) {
     const key *const c = &w->keys[K_CLEAR], *const y = &w->keys[K_LOOK]; if (w->len) cross(l, c, ink, OPA(K_CLEAR)); else if (goes_up(w)) sign(l, SIGN_UP, c->x, c->y, STY_TYPING_SIDE_PX, ink, OPA(K_CLEAR)); else if (speaks_right(w)) sign(l, SIGN_SPEAK, c->x, c->y, STY_TYPING_SIDE_PX, ink, OPA(K_CLEAR));
     if (y->w > 0) sign(l, !w->k.hides ? SIGN_SPEAK : w->hidden ? SIGN_HIDE : SIGN_LOOK, y->x, y->y, STY_TYPING_SIDE_PX, ink, OPA(K_LOOK)); const key *r = &w->keys[K_ERASE]; sign(l, SIGN_ERASE, r->x, r->y, STY_TYPING_SIDE_PX, ink, OPA(K_ERASE));
     if (w->k.fits) for (int i = 0; i < 3; i++) {
-        const key *q = &w->keys[K_CHIP + i]; if (q->w <= 0) continue; const bool all = !w->len || w->fit > CHIPS;   /* a word, or the way to all of them */
-        box(l, q->x, q->y, q->w, q->h, q->r, ink, all ? (lv_opa_t)(255 * STY_TYPING_CHIP_PALE) : OPA(K_CHIP + i)); write(l, all ? w->says : w->words[i], STY_TYPING_CHIP_FONT, q->x, q->y, q->w + 8, LV_TEXT_ALIGN_CENTER, all ? ink : paper, all ? OPA(K_CHIP + i) : LV_OPA_COVER);
+        const key *q = &w->keys[K_CHIP + i]; if (!i && w->note) write(l, w->says, STY_TYPING_CHIP_FONT, q->x, q->y, STY_TYPING_CHIP_W, LV_TEXT_ALIGN_CENTER, ink, LV_OPA_COVER); if (q->w <= 0) continue; const bool all = lists(w);   /* a word, or the way to all of them */
+        box(l, q->x, q->y, q->w, q->h, q->r, ink, all ? (lv_opa_t)(255 * STY_TYPING_CHIP_PALE) : OPA(K_CHIP + i)); write(l, all ? w->says : w->words[i + w->own], STY_TYPING_CHIP_FONT, q->x, q->y, q->w + 8, LV_TEXT_ALIGN_CENTER, all ? ink : paper, all ? OPA(K_CHIP + i) : LV_OPA_COVER);
     } else {
         const key *s = &w->keys[K_SHIFT], *m = &w->keys[K_MORE], *b = &w->keys[K_SPACE]; const bool letters = w->layer == L_LETTERS, on = letters && w->up;
         write(l, MENU_KEYBOARD_SPACE, STY_TYPING_SPACE_FONT, b->x, b->y, b->w, LV_TEXT_ALIGN_CENTER, ink, OPA(K_SPACE)); if (!w->k.keyed) points(l, b, ink, OPA(K_SPACE));   /* a large text is moved in on the pad under the keys */
@@ -324,7 +332,7 @@ static void press(lv_obj_t *o, own *w, int i) {              /* what a key does 
     else if (i == K_GO) { keyboard_go(o); return; }
     else if (i == K_LOOK && !w->k.hides) { w->k.speak(); return; }
     else if (i == K_LOOK) { w->hidden = !w->hidden; w->top = 0; w->away = false; changed(o, w, true); return; }
-    else { if (!w->len || w->fit > CHIPS) w->k.list(); else w->k.take(w->words[i - K_CHIP]); return; }   /* a chip */
+    else { if (lists(w)) w->k.list(); else w->k.take(w->words[i - K_CHIP + w->own]); return; }   /* a chip */
     changed(o, w, w->layer != layer || w->up != up);
     if (i < K_SPACE && w->k.fits && w->k.take && w->fit == 1) w->k.take(w->words[0]);   /* only one word begins like that: it is taken at once */
 }

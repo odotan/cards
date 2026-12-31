@@ -22,6 +22,7 @@ typedef struct {
     int (*fits)(const char *typed, uint16_t next[26], const char *words[3]);   /* how many words fit; next: how many of them go on with that letter; words: the first three, one that is typed whole before the others */
     void (*take)(const char *word); void (*list)(void);        /* with fits: a word was picked; all of them are asked for */
     const char *(*had)(int k);           /* with fits: the word that was taken for place k, from 0, or NULL behind the last. The rows over the keys then show the places beside the one that is typed, and turn under a finger. ready is asked after every change, and done is what the page's button does */
+    bool (*stands)(void); const char *(*wrong)(void);        /* with had: the word that is typed whole stands in its place already, so it isn't offered; and what is said there, where nothing is to be offered, or NULL */
     int all, (*place)(void); void (*turn)(int k);            /* with had: how many places there are, the one that is typed now, and that it is to be k from here on, up to the first one without a word */
     void (*speak)(void);                                     /* the microphone beside the text was tapped; NULL: there is none */
 } keyboard;

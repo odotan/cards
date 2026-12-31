@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.604",
+   "board": "big",
+   "file": "jonemo-big-v1.1.604.bin",
+   "sha256": "c13b88110af267c423ea9ea37ff702009eef55009c259c3ac7f0346cb8981890",
+   "date": "2026-12-31",
+   "what": "Seed words: every tap types the closest letter that can come next; a wrong word shows on the typing page; going back asks first"
+ },
+ {
    "version": "1.1.603",
    "board": "big",
    "file": "jonemo-big-v1.1.603.bin",
    "sha256": "3474dbf87648497ffc59d2a72e5d18052a8ed5d9d9fd9f9d34bdd0b6e89210bc",
    "date": "2026-12-31",
+   "signed": "2026-12-31T16:41:47Z",
    "what": "Letters that can't come next almost vanish on the seed words keyboard; the date stands under Set Automatically"
  },
  {

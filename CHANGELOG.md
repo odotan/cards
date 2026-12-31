@@ -2,6 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.604 (2026-12-31)
+
+The keyboard for seed words.
+
+- **Every tap counts:** the whole area of the letters belongs to those that can come next. A tap types the closest of them, in any direction and at any distance, the rows above and below too, and of two about as close the likelier one. Until now a letter that no word has there gave its room only to its own row, and not far. A letter that can come next is always typed by a press on itself.
+- **The other letters** are fainter still, a trace.
+- **A whole word** that stands in its row is no longer offered over Next. While other rows wait, a short word that longer ones begin with still is, as the way on to the next row.
+- **A wrong word** is named on this page already: with every row filled and the words no seed, "A word isn't right" stands over the button, and the button is Check words, which leads to the page with all of them.
+- **Going back** asks first, and says how many words would be deleted: Keep typing or Delete. A text of one's own asks the same way. With nothing typed it goes back at once, and from any row, not by way of the last one.
+
 ## v1.1.603 (2026-12-31)
 
 - **Date & Time:** Set Automatically stands right under the page's name, and the date under it, over the time, since the switch sets both. In Settings and in the first setup alike.
