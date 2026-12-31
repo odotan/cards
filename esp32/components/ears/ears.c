@@ -181,13 +181,12 @@ static void rows_to(ears *e, sound *s, const int16_t *pcm, int n, int to2) {
             }
         }
         int8_t *const patch = e->quick; float (*const row2)[C] = e->patch_row, *const line = e->line;
-        for (int part = 0; part < 2; part++) {               /* ten places of the row at a time in the quick memory */
-            float step[10]; for (int f = 0; f < 10; f++) {
-                const float *in[9]; float top = 0; for (int i = 0; i < 9; i++) { const int k = 2 * t - 1 + i / 3, q = 2 * (10 * part + f) - 1 + i % 3; in[i] = k < 0 || k >= t1 || q < 0 || q >= BANDS / 2 ? NULL : s->c1[k % 3][q]; if (in[i] && s->top[k % 3][q] > top) top = s->top[k % 3][q]; }
-                int8_t *p = patch + 576 * f; const float by = top > 1e-30f ? 127 / top : 0; step[f] = top / 127; for (int i = 0; i < 9; i++) if (in[i]) for (int c = 0; c < C; c++) p[9 * c + i] = (int8_t)(int)(in[i][c] * by + .5f); else for (int c = 0; c < C; c++) p[9 * c + i] = 0;
-            }
-            for (int c = 0; c < C; c++) for (int f = 0; f < 10; f++) { const float y = e->conv2.bias[c] + ears_dot(e->conv2_w + 576 * c, patch + 576 * f, 576) * (e->conv2.scale[c] * step[f]); row2[10 * part + f][c] = y > 0 ? y : 0; }
+        float step[BANDS / 4];                               /* the whole row in the quick memory, so that the weights go through the cache once for it */
+        for (int at = 0; at < BANDS / 4; at++) {
+            const float *in[9]; float top = 0; for (int i = 0; i < 9; i++) { const int k = 2 * t - 1 + i / 3, q = 2 * at - 1 + i % 3; in[i] = k < 0 || k >= t1 || q < 0 || q >= BANDS / 2 ? NULL : s->c1[k % 3][q]; if (in[i] && s->top[k % 3][q] > top) top = s->top[k % 3][q]; }
+            int8_t *p = patch + 576 * at; const float by = top > 1e-30f ? 127 / top : 0; step[at] = top / 127; for (int i = 0; i < 9; i++) if (in[i]) for (int c = 0; c < C; c++) p[9 * c + i] = (int8_t)(int)(in[i][c] * by + .5f); else for (int c = 0; c < C; c++) p[9 * c + i] = 0;
         }
+        for (int c = 0; c < C; c++) for (int at = 0; at < BANDS / 4; at++) { const float y = e->conv2.bias[c] + ears_dot(e->conv2_w + 576 * c, patch + 576 * at, 576) * (e->conv2.scale[c] * step[at]); row2[at][c] = y > 0 ? y : 0; }
         for (int c = 0; c < C; c++) for (int f = 0; f < BANDS / 4; f++) line[BANDS / 4 * c + f] = row2[f][c]; e->step[t - from] = round8(line, wide, flat + (t - from) * wide);
     }
     float *y = e->rows + from * D; times8(e, &e->front, flat, to2 - from, y, D); const float root = sqrtf(D); for (int i = 0; i < (to2 - from) * D; i++) y[i] *= root; s->rows = to2;
@@ -223,36 +222,43 @@ static void p_ask(const job *j, int i, int8_t *quick) {      /* what each frame 
         int8_t v[PART]; pad(big + f * 3 * D + D + h * PART, NULL, c_->keys[h][from + f], &c_->key_s[h][from + f]); c_->val_s[h][from + f] = round8(big + f * 3 * D + 2 * D + h * PART, PART, v); for (int c = 0; c < PART; c++) c_->vals[h][c][from + f] = v[c];
     }
 }
+/* One head for some frames: what a head looks at stays in the chip's cache from one frame to the next, and whoever is free goes on with the same head */
+#define SOME_LOOK 8
 static void p_attend(const job *j, int i, int8_t *quick) {   /* these frames look at all of them */
-    THESE; (void)x; const __typeof__(e->kept[0]) *const c_ = &e->kept[j->k]; const int t = j->all, from = e->held + lo, t16 = (t + 15) & ~15; const float root = 1 / sqrtf(PART), *const big = e->big + lo * 3 * D;
+    ears *const e = j->e; const block *const b = &e->blocks[j->k]; const int per = (j->t + SOME_LOOK - 1) / SOME_LOOK, h = i / per, lo = i % per * SOME_LOOK, m = j->t - lo < SOME_LOOK ? j->t - lo : SOME_LOOK; float *const mid = e->mid + lo * D;
+    const __typeof__(e->kept[0]) *const c_ = &e->kept[j->k]; const int t = j->all, from = e->held + lo, t16 = (t + 15) & ~15; const float root = 1 / sqrtf(PART), *const big = e->big + lo * 3 * D;
     int8_t *const qu = quick, *const qv = quick + PART16, *const much = quick + 2 * PART16; float score[FRAMES]; int32_t near[FRAMES], far_[FRAMES];
-    for (int h = 0; h < HEADS; h++) for (int f = 0; f < m; f++) {
+    for (int f = 0; f < m; f++) {
         const int at = FRAMES - 1 - from - f; const float *q = big + f * 3 * D + h * PART; float su, sv, top = -1e30f; memset(quick, 0, 2 * PART16); pad(q, b->u + h * PART, qu, &su); pad(q, b->v + h * PART, qv, &sv); su *= root; sv *= root;
         const float *kb = c_->key_s[h], *db = c_->dist_s[h] + at; ears_rows48(qu, c_->keys[h][0], t, near); ears_rows48(qv, c_->dist[h][at], t, far_); for (int n = 0; n < t; n++) { const float s = near[n] * su * kb[n] + far_[n] * sv * db[n]; score[n] = s; if (s > top) top = s; }
         float all = 0, most = 0; for (int n = 0; n < t; n++) { const float a = score[n] < top - 16 ? 0 : expo(score[n] - top); all += a; score[n] = a * c_->val_s[h][n]; if (score[n] > most) most = score[n]; }
         float *o = mid + f * D + h * PART; if (most <= 0) { memset(o, 0, sizeof(float) * PART); continue; } const float by = 127 / most; memset(much + t, 0, t16 - t); for (int n = 0; n < t; n++) much[n] = (int8_t)(int)(score[n] * by + .5f);
         const float back = most / (127 * all); for (int c = 0; c < PART; c++) o[c] = ears_dot(much, c_->vals[h][c], t16) * back;
     }
-    ready(e, e->mid, lo, m, D);
 }
+static void p_attended(const job *j, int i, int8_t *quick) { THESE; (void)x; (void)mid; ready(e, e->mid, lo, m, D); }
 static void p_beside(const job *j, int i, int8_t *quick) { THESE; for (int c = 0; c < m * D; c++) x[c] += mid[c]; begin(e, &b->in_conv, lo, m); }
 static void p_gate(const job *j, int i, int8_t *quick) { THESE; (void)x; for (int f = 0; f < m; f++) { const float *g = e->big + (lo + f) * 2 * D; float *o = mid + f * D; for (int c = 0; c < D; c++) o[c] = g[c] * sigma(e, g[D + c]); } }
+/* Sixteen places of every frame at a time: the taps go through the cache once for all frames, and so does what they meet */
+enum { BLEND = 16 };
+_Static_assert((FRAMES + 2 * SIDE) * sizeof(float) <= QUICK, "one place over all frames fits the quick memory");
+_Static_assert(576 * (BANDS / 4) <= EARS_FAST, "a row of the second convolution fits the quick memory");
 static void p_blend(const job *j, int i, int8_t *quick) {    /* what stands beside each other in time; into big */
-    THESE; (void)x; (void)mid; const float (*const side)[D] = (const void *)e->kept[j->k].side; float *const line = (float *)quick;
-    for (int c = 0; c < D; c++) {
-        for (int f = lo - SIDE, n = 0; f < lo + m + SIDE; f++) line[n++] = f < 0 ? side[SIDE + f][c] : f < j->t ? e->mid[f * D + c] : 0;
-        const float *w = b->tap + c * TAPS; for (int f = 0; f < m; f++) { float s = b->tap_bias[c]; for (int n = 0; n < TAPS; n++) s += w[n] * line[f + n]; e->big[(lo + f) * D + c] = s * sigma(e, s); }
+    ears *const e = j->e; const block *const b = &e->blocks[j->k]; const int t = j->t; const float (*const side)[D] = (const void *)e->kept[j->k].side; float *const line = (float *)quick;
+    for (int c = i * BLEND; c < (i + 1) * BLEND && c < D; c++) {
+        int n = 0; for (int f = -SIDE; f < t + SIDE; f++) line[n++] = f < 0 ? side[SIDE + f][c] : f < t ? e->mid[f * D + c] : 0;
+        const float *w = b->tap + c * TAPS; const float bias = b->tap_bias[c]; for (int f = 0; f < t; f++) { float s = bias; for (int n_ = 0; n_ < TAPS; n_++) s += w[n_] * line[f + n_]; e->big[f * D + c] = s * sigma(e, s); }
     }
-    ready(e, e->big, lo, m, D);
 }
+static void p_blended(const job *j, int i, int8_t *quick) { THESE; (void)x; (void)mid; (void)b; ready(e, e->big, lo, m, D); }
 static void p_second(const job *j, int i, int8_t *quick) { THESE; for (int c = 0; c < m * D; c++) x[c] += mid[c]; begin(e, &b->in_b, lo, m); }
 static void p_last(const job *j, int i, int8_t *quick) { THESE; for (int c = 0; c < m * D; c++) x[c] += .5f * mid[c]; normal(&b->out, x, m, x); if (j->k + 1 < BLOCKS) begin(e, &b[1].in_a, lo, m); }   /* and what the next one begins with */
 static void whole_block(ears *e, int k, int t, int all, int stay) {   /* t frames are worked out, the last ones of all; stay of them for good */
     const block *const b = &e->blocks[k]; __typeof__(e->kept[0]) *const c = &e->kept[k]; if (!k) frames(e, p_first, k, t, all);
     times4(e, &b->a1, t, e->big, true); frames(e, p_even, k, t, all); times4(e, &b->a2, t, e->mid, false); frames(e, p_look, k, t, all);
     times4(e, &b->qkv, t, e->big, false); frames(e, p_ask, k, t, all); for (int h = 0; h < HEADS; h++) for (int n = 0; n < PART; n++) memset(c->vals[h][n] + all, 0, ((all + 15) & ~15) - all);
-    frames(e, p_attend, k, t, all); times4(e, &b->merge, t, e->mid, false); frames(e, p_beside, k, t, all); times4(e, &b->glu, t, e->big, false); frames(e, p_gate, k, t, all);
-    if (!e->held) memset(c->side, 0, sizeof c->side); frames(e, p_blend, k, t, all);
+    share(e, (job){ .part = p_attend, .k = k, .t = t, .all = all, .parts = HEADS * ((t + SOME_LOOK - 1) / SOME_LOOK) }); frames(e, p_attended, k, t, all); times4(e, &b->merge, t, e->mid, false); frames(e, p_beside, k, t, all); times4(e, &b->glu, t, e->big, false); frames(e, p_gate, k, t, all);
+    if (!e->held) memset(c->side, 0, sizeof c->side); share(e, (job){ .part = p_blend, .k = k, .t = t, .all = all, .parts = (D + BLEND - 1) / BLEND }); frames(e, p_blended, k, t, all);
     if (stay >= SIDE) memcpy(c->side, e->mid + (stay - SIDE) * D, sizeof c->side); else { memmove(c->side, c->side[stay], sizeof c->side[0] * (SIDE - stay)); memcpy(c->side[SIDE - stay], e->mid, sizeof c->side[0] * stay); }
     times4(e, &b->last, t, e->mid, false); frames(e, p_second, k, t, all); times4(e, &b->b1, t, e->big, true); frames(e, p_even, k, t, all); times4(e, &b->b2, t, e->mid, false); frames(e, p_last, k, t, all);
 }

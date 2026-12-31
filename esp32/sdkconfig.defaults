@@ -75,3 +75,5 @@ CONFIG_LV_USE_DEMO_WIDGETS=n
 CONFIG_LV_DEF_REFR_PERIOD=15
 # Twice the cache for code (32 KB): drawing runs through far more than 16 KB of it, and every miss is a wait for the flash
 CONFIG_ESP32S3_INSTRUCTION_CACHE_32KB=y
+# The outside memory and the flash come to the chip 64 bytes at a time, not 32: reading speech sends megabytes through that line for every look, and each fetch has its own wait
+CONFIG_ESP32S3_DATA_CACHE_LINE_64B=y

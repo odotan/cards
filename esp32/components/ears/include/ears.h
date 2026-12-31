@@ -6,7 +6,7 @@
 #include <stdint.h>
 #define EARS_HZ 16000
 #define EARS_MOST (640 * 160)                               /* so many numbers there is room for, 6.4 seconds: a longer speech slides on */
-#define EARS_FAST 11264                                     /* bytes of quick memory it wants for itself, on a multiple of 16 */
+#define EARS_FAST 11520                                     /* bytes of quick memory it wants for itself, on a multiple of 16 */
 typedef struct ears ears;
 size_t ears_room(void);                                     /* bytes of ordinary memory it wants, on a multiple of 16 */
 /* model, lm: the two files as they are, each on a multiple of 16; lm may be NULL. NULL: not these files */

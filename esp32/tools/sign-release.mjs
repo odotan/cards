@@ -1,4 +1,4 @@
-// node tools/sign-release.mjs PUCK_FOLDER: signs a new version that waits in release/next-big.json or next-small.json with the key in the environment (PUCK_SIGN_KEY), as core/release.c reads it,
+// node tools/sign-release.mjs PUCK_FOLDER: signs a new version that waits in release/next-big.json, next-small.json or another board's next-NAME.json with the key in the environment (PUCK_SIGN_KEY), as core/release.c reads it,
 // and only then makes it the newest one, latest-big.json or latest-small.json. So no Jonemo and no page ever sees one that isn't signed.
 // Runs on GitHub (.github/workflows/sign-puck.yml). It never prints the key. It signs only a file that is there, whole, and the one its notes say it is.
 import { createHash, createPrivateKey, createPublicKey, sign, verify } from 'crypto'; import { existsSync, readFileSync, unlinkSync, writeFileSync } from 'fs';
@@ -9,7 +9,7 @@ const key = (process.env.PUCK_SIGN_KEY || '').trim().match(/^PRIVATE_only_for_Gi
 if (!key) stop('The secret PUCK_SIGN_KEY is missing, or it is not the private key from the page (it starts with PRIVATE_only_for_GitHub_).');
 const secret = createPrivateKey({ key: Buffer.concat([Buffer.from('302e020100300506032b657004220420', 'hex'), Buffer.from(key[1], 'hex')]), format: 'der', type: 'pkcs8' }), open = createPublicKey(secret);
 if (!open.export({ type: 'spki', format: 'der' }).subarray(-32).equals(pub)) stop('The secret PUCK_SIGN_KEY does not belong to the public key in core/release_key.h.');
-for (const board of ['big', 'small']) {
+for (const board of ['big', 'small', 'viewe', 'waveshare']) {   // the last two: other boards, which only the install page asks about
   const note = 'release/next-' + board + '.json', newest = 'release/latest-' + board + '.json'; if (!existsSync(at + note)) continue; const r = JSON.parse(read(note)), wrong = w => stop(note + ': ' + w);
   if (r.board !== board || !/^\d+\.\d+\.\d+$/.test(r.version) || r.file !== 'jonemo-' + board + '-v' + r.version + '.bin' || !/^[0-9a-f]{64}$/.test(r.sha256)) wrong('not as it should be.');
   const sha = createHash('sha256').update(read('release/' + r.file)).digest('hex'), beside = read('release/' + r.file + '.sha256').toString().split(/\s/)[0]; if (sha !== r.sha256 || sha !== beside) wrong(r.file + ' is not the one its notes say it is.');

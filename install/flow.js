@@ -5,8 +5,11 @@
 /* The public half of the key that signs our versions; the same bytes as puck-firmware/core/release_key.h */
 export const KEY = '6c1fe44956b93f4b620fd08ef8a1cffe68342a7cf481d53c2329a6be04952da1';
 export const BOARDS = {
-  big: { chip: 'ESP32-S3', id: 9, flash: 16, dog: [0x60008098, 0x6000809C, 0x600080B0] },   /* dog: the watchdog's two settings and its lock (rtc_cntl_reg.h) */
-  small: { chip: 'ESP32-C3', id: 5, flash: 4, dog: [0x60008090, 0x60008094, 0x600080A8] }
+  big: { chip: 'ESP32-S3', id: 9, flash: 16, settings: 0xC10000, dog: [0x60008098, 0x6000809C, 0x600080B0] },   /* dog: the watchdog's two settings and its lock (rtc_cntl_reg.h); settings: where its software keeps them */
+  small: { chip: 'ESP32-C3', id: 5, flash: 4, dog: [0x60008090, 0x60008094, 0x600080A8] },
+  /* pick: other boards with the same chip as a puck. Nothing on them says which one it is, so they are never taken by themselves: somebody chooses one on the page, and is asked whether it is the one in the picture */
+  viewe: { chip: 'ESP32-S3', id: 9, flash: 8, settings: 0x610000, pick: true, dog: [0x60008098, 0x6000809C, 0x600080B0] },
+  waveshare: { chip: 'ESP32-S3', id: 9, flash: 16, settings: 0x610000, pick: true, dog: [0x60008098, 0x6000809C, 0x600080B0] }
 };
 const APPS = ['puck', 'jonemo'], UPDATER = 'jonemo-updater';   /* what our software calls itself in its own description; the small one has a second program that only updates the first (esp32/partitions.4mb.csv) */
 
@@ -125,20 +128,24 @@ export function installer(on) {
   }
   const end = async (c, version) => { if (!c || c.ended) return true; c.ended = true; const ok = await within(9000, 'Restart', restart(c)).catch(() => false); c.runs = !!version && ok && await runs(c.line, version).catch(() => false); await let_go(c); return ok; };
   /* how: 'install' (pressed), 'again' (pressed on a board that has the newest), 'self' (a board that this page may talk to was plugged in) */
-  async function run(port, how) {
+  async function run(port, how, want) {                     /* want: a board that was chosen on the page; without one it is the puck that has this chip */
     if (busy) return; busy = true; let wrote = false, board = null, c = null; now = { since: Date.now(), facts: { how } }; const gone = () => port.connected === false;
-    const over = async (state, f = {}) => { const starts = await end(c, state === 'done' && f.version); if (state === 'done') { if (c.runs) { on.log('It runs ' + f.version); try { if (on.installed) on.installed(board, f.version); } catch (e) {} } else on.log('Not counted: it didn\u2019t say that it runs ' + f.version); } on.show(state, { board, how, ...f, starts }); };
+    const over = async (state, f = {}) => { const starts = await end(c, state === 'done' && f.version); if (state === 'done') { if (c.runs) { on.log('It runs ' + f.version); try { if (on.installed && !BOARDS[board].pick) on.installed(board, f.version); } catch (e) {} } else on.log('Not counted: it didn\u2019t say that it runs ' + f.version); } on.show(state, { board, how, ...f, starts }); };
     try {
       tell('connect', 0, 'reading'); let at;
       for (let go = 1; ; go++) {                            /* what runs on it, with one more try from the start */
         try {
-          c = await connect(port); const chip = c.loader.chip.CHIP_NAME; board = Object.keys(BOARDS).find(b => BOARDS[b].chip === chip); if (!board || c.loader.secureDownloadMode) throw new Stop('other', chip); c.board = board;
-          at = await within(limits.read, 'Reading', (async () => { tell('read'); const mac = await c.loader.chip.readMac(c.loader), size = parseInt(await c.loader.detectFlashSize()) || 0; if (size < BOARDS[board].flash) throw new Stop('other', chip + ', ' + size + ' MB'); return { mac, ...await running(c.loader, p => tell('read', p)) }; })()); break;
+          c = await connect(port); const chip = c.loader.chip.CHIP_NAME, fits = Object.keys(BOARDS).filter(b => BOARDS[b].chip === chip); board = want && fits.includes(want) ? want : fits.find(b => !BOARDS[b].pick); if (!board || want && board !== want || c.loader.secureDownloadMode) throw new Stop('other', chip); c.board = board;
+          at = await within(limits.read, 'Reading', (async () => {
+            tell('read'); const mac = await c.loader.chip.readMac(c.loader), size = parseInt(await c.loader.detectFlashSize()) || 0, kept = on.store.get(mac); if (!want && fits.includes(kept)) board = c.board = kept;   /* this browser put another board's software on this very one */
+            if (size < BOARDS[board].flash) throw new Stop('other', chip + ', ' + size + ' MB'); return { mac, fits, ...await running(c.loader, p => tell('read', p)) }; })()); break;
         } catch (e) { if (c) { on.log('Stopped at "' + STEPS[now.step] + '": ' + (e.more || e.message)); if (!(e instanceof Stop)) await let_go(c); } if (go > 1 || gone() || e instanceof Stop && e.why !== 'boot') throw e; on.log('Once more, from the start'); now.step = ''; c = null; await wait(700); }
       }
+      /* It runs our software, laid out as another board's is: not this one's, whatever the chip says. Somebody has to choose it */
+      if (at.app && !want && on.store.get(at.mac) !== board && BOARDS[board].settings && !at.settings.includes(BOARDS[board].settings) && at.fits.some(b => at.settings.includes(BOARDS[b].settings))) return await over('which');
       now.facts.board = board; now.facts.has = at.app || ''; tell('look'); const j = await latest(board); on.log(at.app ? 'It runs ' + at.app : 'It does not run our software'); if (!j) return await over('none');
-      if (at.app && how !== 'again' && !newer(j.version, at.app)) { on.store.set(at.mac, board, at.app); return await over('latest', { version: at.app }); }
-      if (!at.app && on.store.get(at.mac) !== board && !await on.ask(board)) return await over('notit');
+      if (at.app && how !== 'again' && !newer(j.version, at.app) && (!BOARDS[board].pick || on.store.get(at.mac) === board)) { on.store.set(at.mac, board, at.app); return await over('latest', { version: at.app }); }   /* a chosen board: only one that this browser itself put it on is known to have it */
+      if ((!at.app || BOARDS[board].pick) && on.store.get(at.mac) !== board && !await on.ask(board)) return await over('notit');   /* a chosen board is always asked about once: another board's software would leave it dark */
       now.facts.version = j.version; tell('fetch', 0, 'loading'); const f = await file(board, j); if (at.app && at.settings.some(s => s < f.u.length)) return await over('older', { more: at.app });
       for (let go = 1; ; go++) {
         try {

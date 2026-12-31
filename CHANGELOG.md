@@ -2,6 +2,22 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.566 (2026-12-31)
+
+The install page takes two more boards, and spoken words should come sooner.
+
+**jonemo.com/install**
+
+- Under the round screen there is a list of boards. "Big or small puck" is as before: the page tells them apart by their chip. New in the list are VIEWE's 1.5 inch knob (UEDX46460015-MD50ET) and Waveshare's ESP32-S3-Touch-LCD-1.85B, each with its own file, version 1.1.560, signed like a puck's. These first versions have no Wi-Fi in them, so they never update by themselves.
+- A chosen board is always asked about once, with its picture and name, before anything is written: its chip is the same as the big puck's, and nothing on a board says which one it is. A board that runs Jonemo laid out as another board's is never updated by itself: the page asks which board it is.
+- The page can't save what is on a board before it writes. It says so when one of the new boards is chosen.
+- For a chosen board the browser's list shows every port, since such a board may speak through a chip of another maker.
+
+**Speech**, on the puck
+
+- What limits the reading of speech is not the sums but the line to the outside memory and the flash: with both cores at work it was only a fifth quicker than with one. So less goes through that line now. Each head of the attention goes over all new frames before the next one, the taps beside each other in time take sixteen places of every frame at once, and the second convolution has its weights pass once for a row, not twice. On a computer set to the chip's cache, a sixth less is fetched for the same clip, and every word is the same as before.
+- The chip fetches 64 bytes at a time from the outside memory and the flash, not 32 (sdkconfig.defaults).
+
 ## v1.1.565 (2026-12-31)
 
 Names for wallets, the language page back, and a few faults of 1.1.564.

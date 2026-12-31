@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.566",
+   "board": "big",
+   "file": "jonemo-big-v1.1.566.bin",
+   "sha256": "4c4d8ed50f50d7cbf7158556343107abc8c225b4302dd1acbd024f01e59d00ef",
+   "date": "2026-12-31",
+   "what": "The install page takes VIEWE's 1.5 inch knob and Waveshare's 1.85B too. Speech sends less through the chip's memory line, so spoken words should come sooner."
+ },
+ {
    "version": "1.1.565",
    "board": "big",
    "file": "jonemo-big-v1.1.565.bin",
    "sha256": "4acf1961b0753a42be7bb0bd4f858bc2bea4ceb95c0ea265eb3009d9dd8c75ab",
    "date": "2026-12-31",
+   "signed": "2026-12-31T07:54:30Z",
    "what": "Wallets have names of their own, he no longer crosses Settings, the check asks better questions"
  },
  {
@@ -13,6 +22,7 @@
    "file": "jonemo-big-v1.1.565.bin",
    "sha256": "108e3eb96c09439b9466fc6c96960398c524a9dc4b88932f0a970fc7560df364",
    "date": "2026-12-31",
+   "signed": "2026-12-31T07:54:30Z",
    "what": "Wallets have names of their own, he no longer crosses Settings, the check asks better questions"
  },
  {
