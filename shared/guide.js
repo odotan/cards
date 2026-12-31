@@ -35,7 +35,7 @@ window.SHARED_GUIDE = {
   "count_paper": { "say": ["Count the words", "on your paper."], "look": ["you", "circles"], "then": "circles" },
   "spin":     { "say": ["Swipe around to spin it.", "Every stop counts."], "look": ["page", "you"], "then": "page", "stay": 1.6, "before": true },
   "words":    { "say": ["Write these words", "on paper, in order."], "look": ["page", "you"], "then": "page", "stay": 1.6, "before": true },
-  "number":   { "say": ["Write this number", "by your words."], "look": ["page", "you"], "then": "page", "stay": 1.6, "before": true },
+  "number":   { "say": ["Write this number", "down too."], "look": ["page", "you"], "then": "page", "stay": 1.6, "before": true },
   "letters":  { "say": ["Type the first letters,", "then tap your word."], "look": ["page", "page"], "then": "page", "stay": 1.6, "before": true },
   "play_seed":{ "say": ["Scan the code, then", "press Play over there."], "look": ["you", "you"], "then": "you", "stay": 1.6, "before": true },
   "wallet":   { "say": ["This is your wallet.", "Pick any circle."], "look": ["you", "circles"], "then": "circles" },

@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: d530f8819f3dcc340cab558958d453db1cba53b7115cd2c7c58c47b5d8df54a9 */
+/* SHA-256 of shared/styles.js: a8e52376eb23cbef343b0e5d531f613cf0623e138be9661f6462c3549e6df1c8 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -334,6 +334,7 @@
 #define STY_CAR_TALL_LIKE 0.870f
 #define STY_CAR_R 51   /* 0.2823 of the circle's radius */
 #define STY_MAP_LEAST 0.2670f
+#define STY_MAP_LEADS 1.1000f
 #define STY_MAP_WORDS_LEAST 0.2200f
 #define STY_MAP_ALIKE_MOST 0.3110f   /* the biggest of the circles under rows of switches, in radii of the glass */
 #define STY_MAP_ALIKE_STEP 0.1430f   /* and each next one is so much smaller: no two the same */
@@ -1023,6 +1024,11 @@
 #define STY_WAKE_FAR 72.0000f
 #define STY_WAKE_TWICE_MS 400.0000f
 #define STY_WAKE_FONT (&lv_font_montserrat_18)
+/* the page with the words, and the end of the setup */
+#define STY_WORDS_SECRET_X 70
+#define STY_WORDS_SECRET_W 116
+#define STY_WORDS_SECRET_DOWN 0
+#define STY_SET_SHOWS_MS 2600
 /* the home bar, main/plain.h home_bar_rows */
 #define STY_BAR_R 0.9300f
 #define STY_BAR_HALF 0.2500f
@@ -1031,11 +1037,16 @@
 #define STY_BAR_TOUCH_HALF 0.6000f
 #define STY_BAR_TOUCH_TOP 0.8450f
 #define STY_BAR_DROP_FROM 1.0200f
-#define STY_BAR_SHOW_S 3.0000f
+#define STY_BAR_LIGHT_LINE 0.0140f
+#define STY_BAR_LIGHT_HALO 0.0650f
+#define STY_BAR_LIGHT_GLOW 0.4500f
+#define STY_BAR_LIGHT_INK 0.9500f
+#define STY_BAR_SHOW_S 1.0000f
+#define STY_BAR_TOP_S 3.0000f
 #define STY_BAR_FADE_S 0.6200f
 #define STY_BAR_BACK_S 0.1200f
-#define STY_BAR_OUT_S 0.3500f
-#define STY_BAR_SEEN 0.6000f
+#define STY_BAR_OUT_S 1.5000f
+#define STY_BAR_SEEN 0.8000f
 #define STY_BAR_SINKS 0.1300f
 #define STY_BAR_RISE_MS 420.0000f
 #define STY_BAR_DROP 0.0120f

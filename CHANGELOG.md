@@ -2,6 +2,17 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.616 (2026-12-31)
+
+The way from Create a seed phrase to Home is shorter, and Home shows the next step
+- Spin a seed: a finger put on the running wheel stops it in the same picture, and the number under the pointer counts. A swipe lets it run on as before
+- The setup ends once the words are written down and checked: All set, and then Home. The watch key and signing both start from Home
+- Home with a seed: the biggest circle lies on the right and is the next step. For a seed made here that is the watch key until it was shown once, and then signing. For a seed brought here it is signing
+- The home bar, where it is see-through, is a light now and no thing: a thin line with a soft halo, no edge and no shade. It shows for one second and goes out softly in one and a half, on Jonemo and in the web app. The solid one looks as before
+- The page with the words says "Keep these words secret." further from the sign for others; the check asks "Written down? Then what is word 3?"
+- One way to be sure of everything that can't be undone: skipping the check, going on without a copy and erasing a copy on the card have the two bouncing circles of Reset in place of a hold
+- The number of a seed is shown only where nothing else tells a typo: with a passphrase, and for a seed from a text of one's own, a story or a poem. It says what it is for. Seed words check themselves and go straight on
+
 ## v1.1.615 (2026-12-31)
 
 Create a seed phrase, and a wheel that shows how it turns

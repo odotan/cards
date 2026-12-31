@@ -299,7 +299,7 @@
     if (woken) { for (const b of balls) if (loose(b)) b.sleep = false; settled = 0; }
   }
   const onStripe = (a, c) => { const x = (a - W / 2) / (D / 2), y = (c - H / 2) / (D / 2), d = Math.hypot(x, y); return y > 0 && d < 1 && d >= HB.r - HB.own[0] && Math.abs(Math.atan2(x, y)) <= HB.half + HB.own[1]; };   // its own place, whatever lies there
-  function barRests(raw) { const told = upTold(); hb.lit = Math.max(0, Math.min(1, hb.lit + (told ? raw : -raw) * 1000 / RB.back_ms)); if (film || arr || told) hb.t = 0; hb.t += raw; hb.much = Math.max(0, Math.min(1, hb.much + (hb.t < RB.show_s || stack.length > 1 && !getSet('bar_fades') ? raw * 1000 / HB.rise_ms : -raw * 1000 / (stack.length > 1 ? RB.out_ms : RB.fade_ms)))); barFloor(); }
+  function barRests(raw) { const told = upTold(); hb.lit = Math.max(0, Math.min(1, hb.lit + (told ? raw : -raw) * 1000 / RB.back_ms)); if (film || arr || told) hb.t = 0; hb.t += raw; hb.much = Math.max(0, Math.min(1, hb.much + (hb.t < (stack.length > 1 ? RB.show_s : RB.top_s) || stack.length > 1 && !getSet('bar_fades') ? raw * 1000 / HB.rise_ms : -raw * 1000 / (stack.length > 1 ? RB.out_ms : RB.fade_ms)))); barFloor(); }
   const pulledOnce = () => { try { return !!localStorage.getItem('phraseToSeed.pulled'); } catch (e) { return false; } };
   function topBar(cx, cy, R) {
     if (first || opening || top1.due) return; x.save(); toRim(cx, cy, R);
@@ -319,9 +319,16 @@
   }
   /* The home bar: shared/styles.js home_bar. A screen reader still has Back, and says where it goes */
   const HB = ST.home_bar;
+  // see-through it is no thing but a light: a thin line and its soft halo
+  function barLight(cx, cy, R, ink, off, way) {
+    const L = HB.light, up = (way > 0 ? 1 : hb.up) * (1 - off), seen = way > 0 ? MAP.soft(film || arr ? 1 : hb.much) * MAP.lerp(RB.seen, 1, hb.lit) : 1; if (up <= 0 || seen <= 0) return; const r = (HB.r + (1 - up) * HB.sinks) * R, a0 = x.globalAlpha, n = 7;
+    x.save(); x.lineCap = 'round'; x.strokeStyle = ink; x.beginPath(); x.arc(cx, cy, r, Math.PI / 2 - HB.half, Math.PI / 2 + HB.half); let had = 0;
+    for (let i = 1; i <= n; i++) { const a = L.glow * (i / n) ** 2; x.globalAlpha = a0 * seen * (a - had) / (1 - had); had = a; x.lineWidth = 2 * L.halo * R * (1 - (i - .5) / n); x.stroke(); }
+    x.globalAlpha = a0 * seen * L.ink; x.lineWidth = L.line * R; x.stroke(); x.restore(); x.globalAlpha = a0;
+  }
   // a thing that lies there, as solid as a circle: the light on its upper edge, its own shade on the lower one, and its shadow on the page. off: how far out it is besides; way: -1 upside down, at the top
   function homeBar(cx, cy, R, [page, ink], off = 0, way = 1) {
-    const up = (way > 0 ? 1 : hb.up) * (1 - off), seen = way > 0 ? MAP.soft(film || arr ? 1 : hb.much) * (getSet('bar_look') ? MAP.lerp(RB.seen, 1, hb.lit) : 1) : 1; if (up <= 0 || seen <= 0) return; const w = HB.line * R, r = (HB.r + (1 - up) * HB.sinks) * R, c = blend(page, ink, HB.ink + hb.lit * (1 - HB.ink)), arc = (at, wide, color, a) => { x.globalAlpha = a0 * a; x.strokeStyle = color; x.lineWidth = wide; x.beginPath(); x.arc(cx, cy, at, Math.PI / 2 - HB.half, Math.PI / 2 + HB.half); x.stroke(); }, was = x.globalAlpha, a0 = was * seen, S = HB.solid;
+    if (getSet('bar_look')) { barLight(cx, cy, R, ink, off, way); return; } const up = (way > 0 ? 1 : hb.up) * (1 - off), seen = way > 0 ? MAP.soft(film || arr ? 1 : hb.much) * (getSet('bar_look') ? MAP.lerp(RB.seen, 1, hb.lit) : 1) : 1; if (up <= 0 || seen <= 0) return; const w = HB.line * R, r = (HB.r + (1 - up) * HB.sinks) * R, c = blend(page, ink, HB.ink + hb.lit * (1 - HB.ink)), arc = (at, wide, color, a) => { x.globalAlpha = a0 * a; x.strokeStyle = color; x.lineWidth = wide; x.beginPath(); x.arc(cx, cy, at, Math.PI / 2 - HB.half, Math.PI / 2 + HB.half); x.stroke(); }, was = x.globalAlpha, a0 = was * seen, S = HB.solid;
     x.save(); x.lineCap = 'round'; if (GLOSS) { x.translate(0, way * S.drop * R); arc(r, w * S.wide, '#0a101e', S.dark / 2); arc(r, w, '#0a101e', S.dark); x.translate(0, -way * S.drop * R); } arc(r, w, c, 1);
     if (GLOSS) { x.beginPath(); arc(r + way * w * S.at, w * S.line, blend(c, '#000000', S.low), 1); arc(r - way * w * S.at, w * S.line, blend(c, '#ffffff', S.high), 1); arc(r, w * S.line, c, .55); } x.restore(); x.globalAlpha = was;
   }

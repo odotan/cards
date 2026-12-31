@@ -202,16 +202,15 @@ static void copy_back(lv_event_t *e) { memzero(new_words, sizeof new_words); wor
 static void copy_again(lv_event_t *e) { copy_back(e); }     /* from a page about a wrong word: a way of its own, or it would count as the page it came from */
 static void copy_leave(lv_event_t *e) { const lv_event_cb_t to = cp.back; copy_end(); to(NULL); }
 static void copy_good(void) { if (cp.all) { copy_lacks_set(cp.k, false); cp.k++; copy_next(); return; } void (*const then)(void) = cp.then; copy_end(); then(); }
-/* A page with something that can't be undone: what it is, what it costs, and a button to hold */
-static struct { lv_obj_t *s; lv_timer_t *t; uint32_t last; hold_t hold; void (*then)(void); } sk;
-static void hold_page_gone(lv_event_t *e) { if (lv_event_get_target(e) != sk.s) return; lv_timer_delete(sk.t); memset(&sk, 0, sizeof sk); }
-static void hold_page_tick(lv_timer_t *t) {
-    const float dt = LV_MIN(.05f, lv_tick_elaps(sk.last) / 1000.0f); sk.last = lv_tick_get(); if (fm.on || pull.on || lv_screen_active() != sk.s) { hold_stops(&sk.hold); return; } if (sk.hold.held) lv_display_trigger_activity(NULL);
-    if (hold_runs(&sk.hold, dt)) { lv_timer_pause(t); sk.then(); }
+/* A page with something that can't be undone: what it is, what it costs, and the two circles that are both to be tapped. how: the line that says so */
+static struct { lv_obj_t *s; lv_timer_t *t; uint32_t last; both_t two; void (*then)(void); } sk;
+static void sure_gone(lv_event_t *e) { if (lv_event_get_target(e) != sk.s) return; lv_timer_delete(sk.t); memset(&sk, 0, sizeof sk); }
+static void sure_tick(lv_timer_t *t) {
+    const float dt = LV_MIN(.05f, lv_tick_elaps(sk.last) / 1000.0f); sk.last = lv_tick_get(); if (fm.on || pull.on || lv_screen_active() != sk.s) return; if (both_runs(&sk.two, dt)) { lv_timer_pause(t); sk.then(); }
 }
-static void hold_page(const char *title, const char *says, void (*then)(void), lv_event_cb_t back) {
-    lv_obj_t *s = new_screen(), *c = body_with(s, HOLD_BODY, MOOD_CALM); keep_awake = true; lv_obj_set_style_pad_row(c, 5, 0); text(c, title, &lv_font_montserrat_20, 270); text(c, says, &lv_font_montserrat_18, 250);
-    if (sk.t) lv_timer_delete(sk.t); hold_button(s, &sk.hold, c); sk.s = s; sk.then = then; sk.last = lv_tick_get(); sk.t = lv_timer_create(hold_page_tick, 16, NULL); lv_obj_add_event_cb(s, hold_page_gone, LV_EVENT_DELETE, NULL); add_back(s, back); show(s);
+static void sure_page(const char *title, const char *says, const char *how, void (*then)(void), lv_event_cb_t back) {
+    lv_obj_t *s = new_screen(), *c = body_with(s, HOLD_BODY, MOOD_CALM); keep_awake = true; lv_obj_set_style_pad_row(c, 5, 0); text(c, title, &lv_font_montserrat_20, 270); text(c, says, &lv_font_montserrat_18, 250); text(c, how, &lv_font_montserrat_18, 270);
+    if (sk.t) lv_timer_delete(sk.t); both_make(s, &sk.two, c); sk.s = s; sk.then = then; sk.last = lv_tick_get(); sk.t = lv_timer_create(sure_tick, 16, NULL); lv_obj_add_event_cb(s, sure_gone, LV_EVENT_DELETE, NULL); add_back(s, back); show(s);
 }
 /* The test of what was written down: three words out of it, each to be picked from three that all stand in it. One part for a text and for the words of a mnemonic. In a text only a word that stands there once is asked about, so that one answer is right */
 #define QZ_MOST 560
@@ -253,7 +252,7 @@ static void quiz_pick(lv_event_t *e) {
 }
 static void quiz_skips(void) { void (*const then)(void) = qz.skip; quiz_wiped(); then(); }
 static void quiz_again(lv_event_t *e) { quiz_page(); }
-static void quiz_skip(lv_event_t *e) { hold_page(MENU_COPY_TEST_SKIP, MENU_COPY_TEST_SKIP_SAYS, quiz_skips, quiz_again); }
+static void quiz_skip(lv_event_t *e) { sure_page(MENU_COPY_TEST_SKIP, MENU_COPY_TEST_SKIP_SAYS, MENU_COPY_BOTH, quiz_skips, quiz_again); }
 static void quiz_page(void) {
     static EXT_RAM_BSS_ATTR menu_item it[STY_PIN_WORDS + 2]; const int i = qz.at[qz.asked]; int n = 0; memset(qz.one, 0, sizeof qz.one); qz.right = (int)pin_below(STY_PIN_WORDS);
     char other[STY_PIN_WORDS][28]; for (int k = 0; k < STY_PIN_WORDS - 1; k++) { const int j = quiz_any(quiz_other, k); snprintf(qz.one[k], sizeof qz.one[k], "%s", j < 0 ? "" : quiz_word(j)); snprintf(other[k], sizeof other[k], "%s", qz.one[k]); }
@@ -297,7 +296,7 @@ static void copy_card(lv_event_t *e) {
 static void card_put(void) { copy_card(NULL); }
 /* Skip for now: without a copy */
 static void skip_done(void) { if (cp.all) { copy_lacks_set(cp.k, true); cp.k++; copy_next(); return; } void (*const then)(void) = cp.then; copy_end(); copy_skipped = true; then(); }
-static void copy_skip(lv_event_t *e) { char says[140]; snprintf(says, sizeof says, cp.all && wal_several() ? MENU_COPY_SKIP_SAYS_OF : MENU_COPY_SKIP_SAYS, wal_name(cp.k)); hold_page(MENU_COPY_SKIP, says, skip_done, copy_back); }
+static void copy_skip(lv_event_t *e) { char says[140]; snprintf(says, sizeof says, cp.all && wal_several() ? MENU_COPY_SKIP_SAYS_OF : MENU_COPY_SKIP_SAYS, wal_name(cp.k)); sure_page(MENU_COPY_SKIP, says, MENU_COPY_BOTH, skip_done, copy_back); }
 static void copy_page(void) {
     const menu_do does[] = { { "copy_paper", copy_paper, 0 }, { "copy_card", copy_card, 0 }, { "copy_show", cp.text ? NULL : copy_show, 0 }, { "copy_skip", cp.late ? NULL : copy_skip, 0 } }; static EXT_RAM_BSS_ATTR menu_item it[5]; int n = menu_from("pin_copy", does, MENU_N(does), it, 4); it[n++] = menu_back(copy_leave);
     int o = snprintf(cp.sub, sizeof cp.sub, cp.all && wal_several() ? MENU_COPY_SUB_OF : MENU_COPY_SUB, wal_name(cp.k)); if (cp.pass[0] && o < (int)sizeof cp.sub) snprintf(cp.sub + o, sizeof cp.sub - (size_t)o, " %s", MENU_COPY_WITH_PASS);

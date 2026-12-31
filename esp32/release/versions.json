@@ -1,10 +1,27 @@
 [
  {
+   "version": "1.1.616",
+   "board": "big",
+   "file": "jonemo-big-v1.1.616.bin",
+   "sha256": "466a5d85b53fcc36ee56aeec3ed1f934294285476983128aa42dc769ca2fd24b",
+   "date": "2026-12-31",
+   "what": "Jonemo 1.1.616: a shorter way through Create a seed phrase, and Home shows the next step"
+ },
+ {
+   "version": "1.1.616",
+   "board": "big",
+   "file": "jonemo-big-v1.1.616.bin",
+   "sha256": "d410f7b4eb26f87c4013a27f89dc1420c0ee5fe9701b2969349d6a1b3735a806",
+   "date": "2026-12-31",
+   "what": "Jonemo 1.1.616: a shorter way through Create a seed phrase"
+ },
+ {
    "version": "1.1.615",
    "board": "big",
    "file": "jonemo-big-v1.1.615.bin",
    "sha256": "05ed8f0f6ee140378eab1bdd1e5694980623db9815c31bcc1162a64e04e299c0",
    "date": "2026-12-31",
+   "signed": "2026-12-31T20:30:02Z",
    "what": "Jonemo 1.1.615: create a seed phrase, and a wheel that shows how it turns"
  },
  {

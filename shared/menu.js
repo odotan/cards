@@ -678,18 +678,9 @@ window.SHARED_MENU = {
   "home_kept": {
    "title": "Jonemo",
    "about": "Puck: Home while a seed is kept on the puck",
+   "leads": true,
+   "leads_note": "The first is the next step, so it is the biggest and lies on the right: the watch key, and once that was out, sign",
    "items": [
-    {
-     "id": "sign",
-     "label": "Sign a transaction from another device",
-     "look": [
-      "Glacier",
-      false
-     ],
-     "on": [
-      "puck"
-     ]
-    },
     {
      "id": "watch_key",
      "label": "Show my watch key to another device",
@@ -702,10 +693,10 @@ window.SHARED_MENU = {
      ]
     },
     {
-     "id": "addresses",
-     "label": "My coins",
+     "id": "sign",
+     "label": "Sign a transaction from another device",
      "look": [
-      "Citrus",
+      "Glacier",
       false
      ],
      "on": [
@@ -717,6 +708,17 @@ window.SHARED_MENU = {
      "label": "Wipe the device",
      "look": [
       "Burgundy",
+      false
+     ],
+     "on": [
+      "puck"
+     ]
+    },
+    {
+     "id": "addresses",
+     "label": "My coins",
+     "look": [
+      "Citrus",
       false
      ],
      "on": [
@@ -813,7 +815,7 @@ window.SHARED_MENU = {
   },
   "pin_copy": {
    "title": "Your copy",
-   "about": "Before a PIN goes on, and before another wallet goes behind it: the tenth wrong PIN erases all of them, so each should be on paper or on an SD card first. Skip for now goes on without one, by the hold of shared/styles.js erase; that wallet is named under Wallets, with Copy it now, until there is one. A wallet that came from the card in the puck is not asked about",
+   "about": "Before a PIN goes on, and before another wallet goes behind it: the tenth wrong PIN erases all of them, so each should be on paper or on an SD card first. Skip for now goes on without one, by the two circles of shared/styles.js roam; that wallet is named under Wallets, with Copy it now, until there is one. A wallet that came from the card in the puck is not asked about",
    "items": [
     {"id": "copy_paper", "label": "On paper", "look": ["Glacier", false], "r": 70, "on": ["puck"]},
     {"id": "copy_card", "label": "SD card", "look": ["Sage", false], "r": 58, "on": ["puck"]},
@@ -821,7 +823,7 @@ window.SHARED_MENU = {
     {"id": "copy_skip", "label": "Skip for now", "look": ["Indigo", true], "r": 58, "on": ["puck"]}
    ],
    "words": {
-    "sub": "10 wrong PINs erase the seed from this device. Where would you like to keep a copy?", "sub_of": "10 wrong PINs erase the wallets from this device. Where would you like to keep a copy of {name}?", "asks": "Which is word {n}?", "asks_text": "Fill in the blank:\n\"{word} _____\"", "test": "Quick check", "skips": "Skip the check", "acts": " skip continue ok okay cancel ignore next back done yes no enter exit close open save send start stop delete remove erase reset confirm accept agree approve return select undo retry repeat update finish forget hold wait tap swipe press push pull go ", "test_skip": "Go on without the check?", "test_skip_says": "One wrong word on paper opens another wallet, not this one.", "text": "Your text", "text_says": "Write it exactly like this", "with_pass": "Its passphrase has to be there too.",
+    "sub": "10 wrong PINs erase the seed from this device. Where would you like to keep a copy?", "sub_of": "10 wrong PINs erase the wallets from this device. Where would you like to keep a copy of {name}?", "asks": "Then what is word {n}?", "asks_text": "Fill in the blank:\n\"{word} _____\"", "test": "Written down?", "skips": "Skip the check", "acts": " skip continue ok okay cancel ignore next back done yes no enter exit close open save send start stop delete remove erase reset confirm accept agree approve return select undo retry repeat update finish forget hold wait tap swipe press push pull go ", "both": "To go on, tap both circles.", "test_skip": "Go on without the check?", "test_skip_says": "One wrong word on your paper, and your coins are gone.", "text": "Your text", "text_says": "Write it exactly like this", "with_pass": "Its passphrase has to be there too.",
     "wrong": "Not that word", "wrong_says": "Compare your paper once more. Then there are three new questions.", "right": "Your copy is good", "right_says": "It brings {name} back if anything happens to the device.",
     "skip": "Go on without a copy?", "skip_says": "If the device gets lost, breaks or is erased, your coins are gone for good.", "skip_says_of": "If the device gets lost, breaks or is erased, the coins in {name} are gone for good.", "none": "{name} has no copy yet", "none_short": "No copy yet",
     "card_none": "No SD card", "card_none_says": "Put one in, and it goes on by itself.", "card_wait_in": "Waiting for an SD card", "card_wait_other": "Waiting for another card", "card_wait_out": "Waiting for the card to come out", "card_other": "This card is full", "card_other_says": "It already holds {n} wallets. Use another one.",
@@ -848,7 +850,7 @@ window.SHARED_MENU = {
    ],
    "words": {
     "password": "Its password", "password_wrong": "Not that password", "pin": "Its PIN", "pin_wrong": "Not that PIN", "opening": "Opening the copy", "same": "This copy is good", "same_says": "It holds the wallet that is open now.",
-    "broken": "Can't open it", "broken_says": "This copy is damaged, or a newer Jonemo wrote it.", "erase_ask": "Erase {name}?", "erase_says": "Only this copy on the card goes. The device and your paper stay as they are.", "erased_not": "Not erased", "erased_not_says": "The card may be locked. Look at the small switch on its side."
+    "broken": "Can't open it", "broken_says": "This copy is damaged, or a newer Jonemo wrote it.", "erase_ask": "Erase {name}?", "erase_says": "Only this copy on the card goes. The device and your paper stay as they are.", "erase_both": "To erase it, tap both circles.", "erased_not": "Not erased", "erased_not_says": "The card may be locked. Look at the small switch on its side."
    }
   },
   "card_lock": {

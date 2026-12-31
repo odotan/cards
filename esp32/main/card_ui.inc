@@ -51,7 +51,7 @@ static void load_from_card(lv_event_t *e) { cc.adds = false; cc_list(); }
 
 /* ---- one of them ---- */
 static void cc_erased(void) { if (!sd_check() || !card_copy_wipe(&cc.c[cc.at])) { cc_note(MOOD_CARE, MENU_CARD_IN_ERASED_NOT, MENU_CARD_IN_ERASED_NOT_SAYS, cc_list_again); return; } cc_list_again(NULL); }
-static void cc_erase(lv_event_t *e) { char t[60]; snprintf(t, sizeof t, MENU_CARD_IN_ERASE_ASK, cc_name(&cc.c[cc.at])); hold_page(t, MENU_CARD_IN_ERASE_SAYS, cc_erased, cc_one_again); }
+static void cc_erase(lv_event_t *e) { char t[60]; snprintf(t, sizeof t, MENU_CARD_IN_ERASE_ASK, cc_name(&cc.c[cc.at])); sure_page(t, MENU_CARD_IN_ERASE_SAYS, MENU_CARD_IN_ERASE_BOTH, cc_erased, cc_one_again); }
 static void cc_one(lv_event_t *e) {
     static const char *const is[] = { MENU_CARD_SUB_OPEN, MENU_CARD_SUB_PIN, MENU_CARD_SUB_PASSWORD, MENU_CARD_SUB_BROKEN }; const card_copy *const c = &cc.c[cc.at]; char day[40]; cc_day(day, sizeof day, c->day); snprintf(cc.sub, sizeof cc.sub, "%s%s%s", is[c->lock], day[0] ? ", " : "", day);
     const menu_do does[] = { { "card_open", c->lock == COPY_BROKEN ? NULL : cc_open }, { "card_erase", cc_erase } }; static EXT_RAM_BSS_ATTR menu_item it[3]; int n = menu_from("card_wallet", does, 2, it, 2); it[n++] = menu_back(cc_list_again);
