@@ -21,6 +21,7 @@ void clock_set(const struct tm *t);                         /* by hand */
 int clock_first(void);                                      /* the year this software was made: no clock is earlier */
 #define CLOCK_LAST 2037                                     /* the last whole year that fits where the time is saved */
 bool clock_known(void);
+bool clock_sure(void);                                     /* a server has said what time it is since the power came on */
 int64_t clock_moved(void);                                  /* by how many seconds all settings of it since the power came on moved it, for what was named by it before (main/recorder.c) */
 void clock_set_http(const char *date);                      /* from a web server's answer: "Sat, 26 Dec 2026 15:20:11 GMT" */
 void clock_keep(bool now);                                  /* saves it now and then, or now: the flash is written seldom */

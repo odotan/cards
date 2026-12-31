@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 5b985f1b728072de99860b11cc028fac8a67cd18904c79d74de51da1b923e43c */
+/* SHA-256 of shared/styles.js: bf12f61d30e9ca90a51cedc9a5f36646f93019993fd77b0581ffb160eb94f4a4 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -761,14 +761,14 @@
 #define STY_JOIN_FONT (&lv_font_montserrat_18)
 #define STY_JOIN_TITLE_Y -0.5870f
 #define STY_JOIN_Y 0.0110f
-#define STY_JOIN_AGAIN_X 0.1500f
+#define STY_JOIN_AGAIN_X 0.8100f
 #define STY_JOIN_HIGH 1.2000f
 #define STY_JOIN_STEP 18.0000f
 #define STY_JOIN_BESIDE 0.5000f
 #define STY_JOIN_MAG 1.3000f
 #define STY_JOIN_WIDE 1.5000f
 #define STY_JOIN_BAND 0.4890f
-#define STY_JOIN_AGAIN_Y -0.5870f
+#define STY_JOIN_AGAIN_Y 0.0110f
 #define STY_JOIN_AGAIN_R 0.1560f
 #define STY_JOIN_AGAIN_PX 26.0000f
 #define STY_ITSELF_SIGN_Y -0.6700f
@@ -810,6 +810,7 @@
 #define STY_CLOCK_WORDS_X -0.0780f
 #define STY_CLOCK_WHEEL_X 0.2890f
 #define STY_CLOCK_SUMMER_Y 0.2900f
+#define STY_CLOCK_SETUP_DOWN 0.0450f
 #define STY_CLOCK_WHEEL_PX 32
 #define STY_CLOCK_TIME_FONT (&lv_font_montserrat_48)
 #define STY_CLOCK_DATE_FONT (&lv_font_montserrat_18)

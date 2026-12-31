@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: 84f84c4ce7c2ee1a53454b3cdab72bb7ffd3239ae25a054637b65cb21369c847 */
+/* SHA-256 of shared/menu.js: 31253bd904808aee0bc005bf8e4b71bdada2df653d2c3137d755221462dbe04d */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -53,6 +53,8 @@ static const menu_look MENU_I_recorder[] = { { "record", "Record", 1, 1 }, { "re
 static const menu_screen MENU_SCREENS[] = { { "home", "Jonemo", 3, MENU_I_home, true, 0.205f }, { "create", "Create a wallet", 2, MENU_I_create }, { "ways", "Create a wallet", 3, MENU_I_ways }, { "any", "Any text", 3, MENU_I_any }, { "count", "Mnemonic phrase", 5, MENU_I_count }, { "have", "I have a wallet", 6, MENU_I_have }, { "wallets", "Wallets", 3, MENU_I_wallets }, { "wallet_name", "Name", 0, NULL }, { "another", "Another wallet", 2, MENU_I_another }, { "address", "", 4, MENU_I_address }, { "home_kept", "Jonemo", 5, MENU_I_home_kept }, { "settings", "Settings", 6, MENU_I_settings, false, 0.420f }, { "general", "General", 4, MENU_I_general }, { "screen", "Screen", 6, MENU_I_screen }, { "pin", "PIN code", 3, MENU_I_pin }, { "pin_copy", "Your copy", 4, MENU_I_pin_copy }, { "card_wallets", "On this card", 1, MENU_I_card_wallets }, { "card_wallet", "Copy", 2, MENU_I_card_wallet }, { "card_lock", "Lock this copy?", 3, MENU_I_card_lock }, { "reset", "Reset", 0, NULL }, { "face", "Face", 3, MENU_I_face }, { "clock", "Clock", 0, NULL }, { "timing", "Brightness", 0, NULL }, { "sound", "Sound", 3, MENU_I_sound }, { "security", "Security", 4, MENU_I_security }, { "update", "Software update", 4, MENU_I_update }, { "palettes", "Colors", 2, MENU_I_palettes }, { "advanced", "Advanced", 8, MENU_I_advanced }, { "speech", "Speech", 2, MENU_I_speech }, { "extras", "Extras", 11, MENU_I_extras }, { "recorder", "Voice recorder", 2, MENU_I_recorder }, { "keyboard", "Keyboard", 0, NULL }, { "sim", "Simulator", 0, NULL }, { "avatar", "Create avatar", 0, NULL }, { "swap", "Swap trays", 0, NULL } };
 #define MENU_SCREENS_N 35
 /* the screens without Back in the bottom arc and why: */
+/*   setup_clock: The first setup's clock: what is before it found out how the screen and the microphone are wired, and nobody goes back into that */
+/*   setup_mic: The first setup's microphone: the page before it found out how the screen is wired */
 /*   home: Home: nothing is behind it. It said Welcome there until 1.1.421;  */
 /*   splash: The opening: it goes on to Home by itself */
 /*   screen_setup: First start: the puck needs to know which screen setting shows a picture before anything else can be seen */
@@ -63,8 +65,8 @@ static const menu_screen MENU_SCREENS[] = { { "home", "Jonemo", 3, MENU_I_home, 
 /*   sing: The game needs the whole glass: a long press goes back to Extras, as its pop-up says */
 /*   ipod: The wheel needs the whole glass:  A long press goes back to Extras, as its pop-up says; MENU goes back too */
 /*   line: His line runs from rim to rim and the words of the poem stand under it: a long press goes back to Extras, as its pop-up says */
-#define MENU_NO_BACK_N 10
-static const char *const MENU_NO_BACK[MENU_NO_BACK_N] = { "home", "splash", "screen_setup", "steps", "lock", "restarting", "game", "sing", "ipod", "line" };
+#define MENU_NO_BACK_N 12
+static const char *const MENU_NO_BACK[MENU_NO_BACK_N] = { "setup_clock", "setup_mic", "home", "splash", "screen_setup", "steps", "lock", "restarting", "game", "sing", "ipod", "line" };
 #define MENU_GAME_POPUP "Long press to exit"
 #define MENU_KEYBOARD_SPACE "space"
 enum { MENU_SIM_GRAVITY, MENU_SIM_BOUNCE, MENU_SIM_GLIDE, MENU_SIM_ATTRACT, MENU_SIM_REACH, MENU_SIM_GAP, MENU_SIM_SIZE, MENU_SIM_EDGE_SIZE, MENU_SIM_EDGE_DEEP, MENU_SIM_EDGE_GAP, MENU_SIM_N };
@@ -74,11 +76,10 @@ static const char *const MENU_SIM_NAMES[] = { "Gravity", "Bounce", "Glide", "Att
 #define MENU_SIM_RESET "Defaults"
 #define MENU_SWIPES_CIRCLES "Circles open\na new screen"
 #define MENU_SWIPES_TAP "Tap one to go on"
-#define MENU_SWIPES_UP "Swipe up from the\nbottom to go back"
 #define MENU_SWIPES_DOWN "Swipe down from the top\nfor Settings"
 #define MENU_SWIPES_TRY "Try it"
 #define MENU_SWIPES_HERE "These are your settings"
-#define MENU_SWIPES_ON "Swipe up to go on"
+#define MENU_SWIPES_ON "Swipe up to go back"
 #define MENU_TIMING_UNIT "seconds"
 #define MENU_TIMING_NEVER "Never"
 #define MENU_SHOW_WAKE "Swipe up to unlock"
@@ -523,5 +524,5 @@ static const char *const MENU_MONTHS_WHOLE[12] = { "January", "February", "March
 #define MENU_CLOCK_ZONE "Time zone GMT"
 #define MENU_CLOCK_SUMMER "Summer time"
 #define MENU_CLOCK_HAND "Set by hand"
-#define MENU_CLOCK_LATER "Wi-Fi sets the time"
+#define MENU_CLOCK_DATE "Date"
 static const char *const MENU_TIMING_WORDS[3] = { "Dim", "Screen off", "QR on" };

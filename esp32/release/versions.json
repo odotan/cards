@@ -1,10 +1,27 @@
 [
  {
+   "version": "1.1.583",
+   "board": "big",
+   "file": "jonemo-big-v1.1.583.bin",
+   "sha256": "e9c1cf29f1f4567950db938d6228bb3060da041e0fe3b10ed7dc8985d172577d",
+   "date": "2026-12-31",
+   "what": "a fix for the first steps, which stopped at the pull from the top; the first setup's clock sets the time"
+ },
+ {
+   "version": "1.1.583",
+   "board": "big",
+   "file": "jonemo-big-v1.1.583.bin",
+   "sha256": "2a8be5abd582964b39ae5ac30ac81238ddd0e604ef38de53d01438eaf8e7b944",
+   "date": "2026-12-31",
+   "what": "a fix for the first steps, which stopped at the pull from the top; the first setup's clock sets the time"
+ },
+ {
    "version": "1.1.582",
    "board": "big",
    "file": "jonemo-big-v1.1.582.bin",
    "sha256": "0ae2c1e83795bceab662e3190da1f1d7c4c090acfb31a23ea4823715aa4ca689",
    "date": "2026-12-31",
+   "signed": "2026-12-31T11:55:30Z",
    "what": "a typing page for large texts: the area at the foot is the pad, Next is a key"
  },
  {

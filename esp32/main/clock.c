@@ -40,6 +40,7 @@ void clock_soon(int s, struct tm *t) { clock_shows(secs() + s, t); }
 int64_t clock_built(void) { return built(); }
 int clock_first(void) { struct tm t; const time_t b = (time_t)built(); gmtime_r(&b, &t); return t.tm_year + 1900; }
 bool clock_known(void) { return known; }
+bool clock_sure(void) { return sure; }
 int64_t clock_moved(void) { return moved; }
 void clock_keep(bool now) { const int64_t s = secs(); if (s - kept < (now ? 60 : KEEP_S)) return; kept = s; setting_save_int("clock", (int)s); }
 static int near_zone(int64_t s) { int i = 0; for (int k = 1; k < clock_zones_n; k++) if (llabs(s - clock_zones[k] * 60) < llabs(s - clock_zones[i] * 60)) i = k; return i; }

@@ -2,6 +2,17 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.583 (2026-12-31)
+
+A fault in the puck's first steps, their order, and the first setup's clock.
+
+- **Fixed: the first steps stopped at the pull from the top.** The page that asks for it had the pull switched off together with the way back, so nothing led on and the puck stayed there, after a restart too. The pull opens Settings there again.
+- **The first steps in a new order.** After the circle comes the pull from the top, and the swipe up is shown only once Settings is open: These are your settings, Swipe up to go back. The page that taught the swipe up before there was anything to go back from is gone.
+- **The first setup's clock page sets the time.** The hour and the minute are rows to turn, above the time zone and summer time, each the same carousel. Where there is no Wi-Fi, the page that follows asks only for the date.
+- **No way back into the tests.** The clock page and the microphone page of the first setup have no home bar: the pages before them found out how the screen and the microphone are wired. From the Wi-Fi question on, each page leads one back as before.
+- **Connect to Wi-Fi:** the sign that looks again stands at the right edge beside the middle name, where the glass is widest, and no longer beside the title.
+- The tip about moving in the text shows only on the page of a large text, not where a password or a name is typed.
+
 ## v1.1.582 (2026-12-31)
 
 A typing page made for large texts: Your text, and the text that is spoken.

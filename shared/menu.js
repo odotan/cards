@@ -126,8 +126,8 @@ window.SHARED_MENU = {
   "none": ["settings", "type", "letters", "paper", "hidorder", "hidtype", "hidopen", "passphrase", "send", "scan", "sound_test", "puckseed", "recording", "sendcheck", "puckpay", "payqr", "watchkey", "key", "calm", "globe", "mycol", "lines", "circle", "soft", "swap", "swap_slot", "swap_people", "sim", "keyboard", "size", "practice", "carry", "reset_ask"]
  },
  "swipes": {
-  "about": "The first steps, after the first setup of Jonemo, a page each: circles, the way back, and what comes from the top. Each goes on by what it teaches: a tap on the circle, the swipe up, and Settings pulled down. Over Settings the lesson stays, here and on: its circles are quiet until the swipe up, which leads on. The guide says both swipes again where they are used first (shared/guide.js pull, back)",
-  "circles": "Circles open\na new screen", "tap": "Tap one to go on", "up": "Swipe up from the\nbottom to go back", "down": "Swipe down from the top\nfor Settings", "try": "Try it", "here": "These are your settings", "on": "Swipe up to go on"
+  "about": "The first steps, after the first setup of Jonemo, circles, then what comes from the top. Each goes on by what it teaches: a tap on the circle, and Settings pulled down. Over Settings the lesson stays, here and on: its circles are quiet until the swipe up, the way back, which leads on. The guide says both swipes again where they are used first (shared/guide.js pull, back)",
+  "circles": "Circles open\na new screen", "tap": "Tap one to go on", "down": "Swipe down from the top\nfor Settings", "try": "Try it", "here": "These are your settings", "on": "Swipe up to go back"
  },
  "show": {
   "about": "The words that a touch brings up over his show (js/circle-wake.js; on the puck main/wake.c). wake: how he wakes up, with a finger, once a tap has brought that line; wake_again: the same once a first swipe has. Neither comes without a finger. Nothing is said before the light goes down. rests and keeps stand under the bulb on Settings > Screen > Brightness: unlit, and lit, or the light never goes down. The web app has only wake and wake_again: the phone has its own light",
@@ -143,6 +143,20 @@ window.SHARED_MENU = {
   },
   "rule": "Every screen has Back in its bottom arc, one screen back. The only screens without one are in no_back, each with its reason. The puck adds a Back to any screen that has neither, and its walk test (tests/host/render11/walk12.c) fails on one.",
   "no_back": [
+   {
+    "id": "setup_clock",
+    "on": [
+     "puck"
+    ],
+    "why": "The first setup's clock: what is before it found out how the screen and the microphone are wired, and nobody goes back into that"
+   },
+   {
+    "id": "setup_mic",
+    "on": [
+     "puck"
+    ],
+    "why": "The first setup's microphone: the page before it found out how the screen is wired"
+   },
    {
     "id": "home",
     "on": [
@@ -877,8 +891,8 @@ window.SHARED_MENU = {
   },
   "clock": {
    "title": "Clock",
-   "about": "The puck's time of day. The time and the date, the time zone, a carousel, and summer time, a switch: an hour more. Then Set by hand: five rows, each a carousel. The puck has no battery, so after a time without power it starts from the later of the time it saved last and the hour its software was made (main/clock.c). At the first setup the same page stands with Next in place of Back, and the rows come only where there is no Wi-Fi",
-   "zone": "Time zone GMT", "summer": "Summer time", "hand": "Set by hand", "later": "Wi-Fi sets the time",
+   "about": "The puck's time of day. The time and the date, the time zone, a carousel, and summer time, a switch: an hour more. Then Set by hand: five rows, each a carousel. The puck has no battery, so after a time without power it starts from the later of the time it saved last and the hour its software was made (main/clock.c). At the first setup the page has a row for the hour and one for the minute in place of the time and the date, and Next with no way back; where there is no Wi-Fi a page with the three rows of the date follows",
+   "zone": "Time zone GMT", "summer": "Summer time", "hand": "Set by hand", "date": "Date",
    "rows": [
     { "id": "year", "label": ["Year"] },
     { "id": "month", "label": ["Month"], "names": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], "whole": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] },
