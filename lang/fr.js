@@ -924,6 +924,7 @@ LANG.words({
 "Moonwalk": "Moonwalk",
 "High kicks": "Levers de jambe",
 "Hip swing": "Déhanché",
+"Prance": "Sautillés",
 "Run": "Courir",
 "Breakdance": "Breakdance",
 "Roundhouse kick": "Coup tournant",

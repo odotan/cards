@@ -924,6 +924,7 @@ LANG.words({
 "Moonwalk": "太空步",
 "High kicks": "高踢腿",
 "Hip swing": "扭胯",
+"Prance": "欢跳",
 "Run": "跑步",
 "Breakdance": "霹雳舞",
 "Roundhouse kick": "回旋踢",

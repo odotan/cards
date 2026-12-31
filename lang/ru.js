@@ -924,6 +924,7 @@ LANG.words({
 "Moonwalk": "Лунная походка",
 "High kicks": "Махи ногами",
 "Hip swing": "Качать бёдрами",
+"Prance": "Вприпрыжку",
 "Run": "Бежать",
 "Breakdance": "Брейк-данс",
 "Roundhouse kick": "Вертушка",

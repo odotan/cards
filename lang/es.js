@@ -924,6 +924,7 @@ LANG.words({
 "Moonwalk": "Moonwalk",
 "High kicks": "Patadas altas",
 "Hip swing": "Caderas",
+"Prance": "Brincos",
 "Run": "Correr",
 "Breakdance": "Breakdance",
 "Roundhouse kick": "Giro y patada",

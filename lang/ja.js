@@ -924,6 +924,7 @@ LANG.words({
 "Moonwalk": "ムーンウォーク",
 "High kicks": "ハイキック",
 "Hip swing": "腰ふり",
+"Prance": "スキップ",
 "Run": "走る",
 "Breakdance": "ブレイクダンス",
 "Roundhouse kick": "回し蹴り",

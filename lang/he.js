@@ -924,6 +924,7 @@ LANG.words({
 "Moonwalk": "הליכת ירח",
 "High kicks": "בעיטות גבוהות",
 "Hip swing": "נענוע ירכיים",
+"Prance": "דילוגים",
 "Run": "ריצה",
 "Breakdance": "ברייקדאנס",
 "Roundhouse kick": "בעיטת סיבוב",

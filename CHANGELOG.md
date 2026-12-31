@@ -2,6 +2,10 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.598 (2026-12-31)
+
+- Create avatar has a new dance, Prance: springing from one foot to the other with the knees lifted high.
+
 ## v1.1.597 (2026-12-31)
 
 Typing the words of a seed on the device: going back to a word that is already there.

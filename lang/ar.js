@@ -924,6 +924,7 @@ LANG.words({
 "Moonwalk": "مشية القمر",
 "High kicks": "ركلات عالية",
 "Hip swing": "هز الخصر",
+"Prance": "تبختر",
 "Run": "جري",
 "Breakdance": "بريك دانس",
 "Roundhouse kick": "ركلة دائرية",

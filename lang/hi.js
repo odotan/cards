@@ -924,6 +924,7 @@ LANG.words({
 "Moonwalk": "मूनवॉक",
 "High kicks": "ऊँची किक",
 "Hip swing": "कमर मटकाना",
+"Prance": "उछल-कूद",
 "Run": "दौड़ना",
 "Breakdance": "ब्रेकडांस",
 "Roundhouse kick": "राउंडहाउस किक",
