@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: 00c84cae45a9572b5b356e1f42ceb1ea69f42df54d45d5f9f735c955f260095e */
+/* SHA-256 of shared/words.js: 06c6a87703e7a206ef91eb567c713f9a5d0ac89bb7aafc3650a452ff59ec911b */
 #pragma once
 #define W_COMMON_BACK "Back"
 #define W_COMMON_NEXT "Next"
@@ -138,7 +138,7 @@
 #define W_MAKING_MAKING_THE_SEED "Making the seed"
 #define W_MAKING_SLOW_PURPOSE_EVERY_GUESS_AT "Slow on purpose, so every guess at your text is slow too"
 #define W_MAKING_ANOTHER "Another"
-#define W_MAKING_WRITTEN_DOWN "Written down"
+#define W_MAKING_ITS_WRITTEN "It's written"
 #define W_MAKING_TAP_WORD_CHANGE "Tap a word\nto change it"
 #define W_MAKING_TAP_AGAIN_OR_ROLL "Tap again for a random\none, or swipe on it"
 #define W_MAKING_GIVES_12_WORD_SEED_SAME_AS_APP "Gives a 12-word seed, the same as the app"

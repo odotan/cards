@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 31667be7155c29f654f2ff1dd298d2436eeff5c3c4d25b665a10df0c149acb94 */
+/* SHA-256 of shared/styles.js: c2e1b1a86e7e2a8d6626127211ff6222e1b79d4e12695dc59385140f21a87e19 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -282,10 +282,15 @@
 #define STY_CAR_SEEN_DEG 80.000f
 #define STY_CAR_END_SIZE 0.300f
 #define STY_CAR_SIZE_CURVE 3.000f
-#define STY_CAR_SHADE 5.764f
-#define STY_CAR_SHADE_PIC 2.300f
-#define STY_CAR_DEEP 0.500f
+#define STY_CAR_SHADE 1.800f
+#define STY_CAR_SHADE_PIC 1.300f
+#define STY_CAR_DEEP 0.300f
 #define STY_CAR_UNIT_INK 0.800f
+#define STY_CAR_MANY_SHADE 5.764f   /* where many stand close together, the ones beside the middle fade as they did */
+#define STY_CAR_MANY_DEEP 0.500f
+#define STY_CAR_NUDGE_BY 0.320f   /* once, wait_s after its page came, a carousel turns by so much of an item and back within s */
+#define STY_CAR_NUDGE_WAIT_S 0.900f
+#define STY_CAR_NUDGE_S 0.900f
 #define STY_BIG_PX 38
 #define STY_BIG_LEAD (-6)
 #define STY_BIG_FONT &lv_font_montserrat_28
@@ -299,8 +304,8 @@
 #define STY_ROWS_WORDS_X -36
 #define STY_ROWS_FIRST_Y -100
 #define STY_ROWS_STEP_Y 58
-#define STY_ROWS_FIVE_Y -102
-#define STY_ROWS_FIVE_STEP 46
+#define STY_ROWS_FIVE_Y -80
+#define STY_ROWS_FIVE_STEP 43
 #define STY_CAR_WORDS_RIGHT 59
 #define STY_CAR_PIC 32
 #define STY_CAR_SEAM_W 1.98f
@@ -752,7 +757,7 @@
 #define STY_PIN_ACT_PX 44.0f
 /* Connect to Wi-Fi, the page after it, and the page of a new version */
 #define STY_JOIN_FONT (&lv_font_montserrat_18)
-#define STY_JOIN_TITLE_Y -0.6200f
+#define STY_JOIN_TITLE_Y -0.5870f
 #define STY_JOIN_Y 0.0110f
 #define STY_JOIN_AGAIN_X 0.1500f
 #define STY_JOIN_HIGH 1.2000f
@@ -761,7 +766,7 @@
 #define STY_JOIN_MAG 1.3000f
 #define STY_JOIN_WIDE 1.5000f
 #define STY_JOIN_BAND 0.4890f
-#define STY_JOIN_AGAIN_Y -0.6200f
+#define STY_JOIN_AGAIN_Y -0.5870f
 #define STY_JOIN_AGAIN_R 0.1560f
 #define STY_JOIN_AGAIN_PX 26.0000f
 #define STY_ITSELF_SIGN_Y -0.6700f
@@ -893,10 +898,10 @@
 #define STY_TRY_DRIFT_Y 16
 #define STY_TRY_PACE_X 0.9000f
 #define STY_TRY_PACE_Y 1.3700f
-#define STY_TRY_EYES_Y -136
-#define STY_TRY_NAME_Y -116
-#define STY_TRY_ASK_Y -92
-#define STY_TRY_SAYS_Y -52
+#define STY_TRY_EYES_Y -138
+#define STY_TRY_NAME_Y -112
+#define STY_TRY_ASK_Y -89
+#define STY_TRY_SAYS_Y -50
 /* Settings > General > Reset: seconds, and parts of the glass from its middle */
 #define STY_ERASE_HOLD_S 5.0000f
 #define STY_ERASE_COUNT_S 10.0000f

@@ -9,7 +9,7 @@
    its circle only gets a little smaller: another color just then would show it to whoever looks on. Six digits are checked with the sixth. For any other length there is an OK,
    gray until enough is typed, and there is always one that takes the last digit back, gray while there is none. Those two don't fall: they stand low in the middle, always there. */
 static struct {
-    lv_obj_t *s, *title, *dots, *low, *ring, *ball[PIN_KEYS]; lv_timer_t *t; uint32_t t0, last; int n, held, deals; pin_kind kind; bool grid, lies; lv_point_t p0;
+    lv_obj_t *s, *title, *dots, *low, *ring, *ball[PIN_KEYS]; lv_timer_t *t; uint32_t t0, last; int n, held, deals; pin_kind kind; bool lies; lv_point_t p0;
     float part, over, r[PIN_KEYS], x[PIN_KEYS], y[PIN_KEYS], seen[PIN_KEYS]; uint8_t is[PIN_KEYS]; int keys, least, most, places; float lit[2]; circle_fall fall; lv_obj_t *does; bool counts, acts; void (*typed)(void); uint32_t again; char text[PIN_MOST + 1];
 } pd;   /* again: when the one that takes a digit back, held, takes the next; held: the one under a finger, or -1; deals: how many bad piles there were; lies: all lie still, and may be typed; part, over: how much of the ring shows, and how long the work takes; seen: how big each is just now, of its size; least: with so many digits there is something for the OK to do; most: and no more than that; places: so many empty ones are shown; lit: how far those two are from gray; counts: the words under the dots say how many there are; acts: those words can be pressed; does: what is being done with the PIN */
 static float pd_at(float y) { return LCD_R + y * LCD_F; }
@@ -19,8 +19,7 @@ static void pd_low_at(void) { if (!pd.low) return; lv_obj_update_layout(pd.low);
 static void pd_says(const char *t);
 static void pd_counts(void) {                               /* the dots, and for a new PIN how many digits there are */
     if (!pd.dots) return; lv_obj_invalidate(pd.dots); if (!pd.counts) return; char w[40];
-    if (!pd.n) snprintf(w, sizeof w, pd.grid ? MENU_PIN_LEAST_SHORT : MENU_PIN_LEAST, pd.least); else if (pd.n < pd.least) snprintf(w, sizeof w, MENU_PIN_SOME, pd.n, pd.least); else snprintf(w, sizeof w, pd.n == PIN_NEW_MOST ? pd.grid ? MENU_PIN_MOST_SHORT : MENU_PIN_MOST_THERE : pd.grid ? MENU_PIN_HAVE_SHORT : MENU_PIN_HAVE, pd.n);
-    if (pd.grid) { pd_says(pd.n ? w : MENU_PIN_NEW); return; }   /* the grid stands there: they take the title's place */
+    if (!pd.n) snprintf(w, sizeof w, MENU_PIN_LEAST, pd.least); else if (pd.n < pd.least) snprintf(w, sizeof w, MENU_PIN_SOME, pd.n, pd.least); else snprintf(w, sizeof w, pd.n == PIN_NEW_MOST ? MENU_PIN_MOST_THERE : MENU_PIN_HAVE, pd.n);
     if (strcmp(lv_label_get_text(pd.low), w)) { lv_label_set_text(pd.low, w); pd_low_at(); }
 }
 static void pd_empty(void) { memzero(pd.text, sizeof pd.text); pd.n = 0; pd_counts(); }
@@ -64,7 +63,7 @@ static void pd_lights(int i) {                              /* its color: OK and
     static const uint32_t act[2][2] = { STY_PIN_ERASE_LOOK, STY_PIN_OK_LOOK }; const int k = pd.is[i]; const uint8_t m = k < PIN_ERASE ? 0 : (uint8_t)(255 * pd.lit[k - PIN_ERASE]); const uint32_t *const w = act[k == PIN_OK];
     const lv_color_t c = k < PIN_ERASE ? pd_shade(k) : lv_color_mix(lv_color_hex(w[0]), round_light(0), m); lv_obj_set_style_bg_color(pd.ball[i], c, 0); lv_obj_set_style_bg_color(pd.ball[i], c, LV_STATE_PRESSED); lv_obj_set_style_text_color(lv_obj_get_child(pd.ball[i], 0), k < PIN_ERASE ? pd_ink(k) : lv_color_mix(lv_color_hex(w[1]), NAVY, m), 0);
 }
-static void pd_rows(void) {
+static void pd_rows(void) {                                 /* only when the falling could not be worked out, so that a PIN can still be typed */
     pd.keys = pd.kind == PIN_SIX ? PIN_KEYS - 1 : PIN_KEYS;
     for (int i = 0; i < pd.keys; i++) { pd.is[i] = (uint8_t)i; pd.r[i] = STY_PIN_GRID_R; const int row = i == 0 || i >= PIN_ERASE ? 3 : (i - 1) / 3; pd.x[i] = i == PIN_OK ? -STY_PIN_GRID_X : i == PIN_ERASE ? STY_PIN_GRID_X : i ? ((i - 1) % 3 - 1) * STY_PIN_GRID_X : 0; pd.y[i] = STY_PIN_GRID_Y + row * STY_PIN_GRID_STEP; }
     pd.lies = true;
@@ -91,8 +90,7 @@ static void pd_tick(lv_timer_t *t) {
     if (pn.busy) { pd.part += (1 - pd.part) * LV_MIN(1.0f, dt / pd.over); lv_arc_set_value(pd.ring, (int)(1000 * pd.part)); }   /* how long it takes isn't known to the second: it slows down towards the end, and never stands still */
 }
 static void pd_again(const char *title) {                   /* the numbers anew, and nothing typed */
-    pd_says(title); pd_empty(); pd_drops(); if (pd.does) lv_obj_delete(pd.does); pd.does = NULL; pd.lies = false; pd.held = -1; pd.deals = 0; pd.part = 0; lv_obj_add_flag(pd.ring, LV_OBJ_FLAG_HIDDEN); pd.lit[0] = pd.lit[1] = 0; pd.grid = setting_int("pin_grid", SET_DEF_PIN_GRID) != 0; for (int i = 0; i < PIN_KEYS; i++) lv_obj_add_flag(pd.ball[i], LV_OBJ_FLAG_HIDDEN); if (pd.low) { lv_obj_update_flag(pd.low, LV_OBJ_FLAG_HIDDEN, pd.grid && !pd.acts); pd_low_at(); }
-    if (pd.grid) { pd_rows(); pd_shows(); pd_counts(); }
+    pd_says(title); pd_empty(); pd_drops(); if (pd.does) lv_obj_delete(pd.does); pd.does = NULL; pd.lies = false; pd.held = -1; pd.deals = 0; pd.part = 0; lv_obj_add_flag(pd.ring, LV_OBJ_FLAG_HIDDEN); pd.lit[0] = pd.lit[1] = 0; for (int i = 0; i < PIN_KEYS; i++) lv_obj_add_flag(pd.ball[i], LV_OBJ_FLAG_HIDDEN); if (pd.low) { lv_obj_remove_flag(pd.low, LV_OBJ_FLAG_HIDDEN); pd_low_at(); }
 }
 static void pd_works(float seconds, const char *what) {     /* the numbers go, and in their place stands what is being done with the PIN */
     pd.over = seconds / 2.3f; pd.part = 0; lv_arc_set_value(pd.ring, 0); lv_obj_remove_flag(pd.ring, LV_OBJ_FLAG_HIDDEN); lv_obj_move_foreground(pd.ring); if (pd.low) lv_obj_add_flag(pd.low, LV_OBJ_FLAG_HIDDEN);
@@ -238,6 +236,11 @@ static bool quiz_other(int i, int with) { if (qz.w[i].is == qz.w[qz.at[qz.asked]
 static int quiz_any(bool (*can)(int, int), int with) { int n = 0, k; for (int i = 0; i < qz.n; i++) n += can(i, with); if (!n) return -1; k = (int)pin_below((uint32_t)n); for (int i = 0; i < qz.n; i++) if (can(i, with) && !k--) return i; return -1; }
 static bool quiz_new(int i, int with) { for (int k = 0; k < with; k++) if (qz.at[k] == i) return false; return quiz_asks(i); }
 static const char *quiz_word(int i) { static char b[28]; snprintf(b, sizeof b, "%.*s", qz.w[i].len, qz.text + qz.w[i].at); return b; }
+#define QZ_RUN 3
+static const char *quiz_run(int i) {                        /* what the question quotes: the words before word i, up to QZ_RUN of its row, as they are written; the last of them stands nowhere else in the text, so neither does the run */
+    static char b[48]; int a = i - 1; for (int k = 1; k < QZ_RUN && a > 0 && qz.w[a].row && qz.w[i - 1].at + qz.w[i - 1].len - qz.w[a - 1].at < (int)sizeof b; k++) a--;
+    snprintf(b, sizeof b, "%.*s", qz.w[i - 1].at + qz.w[i - 1].len - qz.w[a].at, qz.text + qz.w[a].at); return b;
+}
 static void quiz_page(void);
 static void quiz_back(lv_event_t *e) { const lv_event_cb_t to = qz.back; quiz_wiped(); to(NULL); }
 static void quiz_wrong(lv_event_t *e) { quiz_back(e); }      /* the text once more, and then new questions */
@@ -253,7 +256,7 @@ static void quiz_page(void) {
     char other[STY_PIN_WORDS][28]; for (int k = 0; k < STY_PIN_WORDS - 1; k++) { const int j = quiz_any(quiz_other, k); snprintf(qz.one[k], sizeof qz.one[k], "%s", j < 0 ? "" : quiz_word(j)); snprintf(other[k], sizeof other[k], "%s", qz.one[k]); }
     for (int k = 0, o = 0; k < STY_PIN_WORDS; k++) { snprintf(qz.one[k], sizeof qz.one[k], "%s", k == qz.right ? quiz_word(i) : other[o++]); it[n++] = (menu_item){ qz.one[k], quiz_pick, k, .r = (uint8_t)lrintf(STY_PIN_WORD_R * LCD_F) }; }
     memzero(other, sizeof other); if (qz.skip) it[n++] = (menu_item){ MENU_COPY_SKIPS, quiz_skip, 0, .r = (uint8_t)lrintf(STY_PIN_SKIP_R * LCD_F) }; it[n++] = menu_back(quiz_back);
-    if (qz.words) snprintf(qz.says, sizeof qz.says, MENU_COPY_ASKS, i + 1); else snprintf(qz.says, sizeof qz.says, MENU_COPY_ASKS_TEXT, quiz_word(i - 1));
+    if (qz.words) snprintf(qz.says, sizeof qz.says, MENU_COPY_ASKS, i + 1); else snprintf(qz.says, sizeof qz.says, MENU_COPY_ASKS_TEXT, quiz_run(i));
     lv_obj_t *s = new_screen(); mm_called = PAGE_PIN_COPY; marble_menu(s, MENU_COPY_TEST, it, n, qz.says); show(s);
 }
 /* words: it is a mnemonic. then: once all is right; skip: without the test, or NULL; back: the page that shows it */
@@ -365,8 +368,6 @@ static void screen_pin_wait(lv_event_t *e) {
     lv_obj_t *t = text(s, he_naps() ? MENU_PIN_WAIT : MENU_PIN_WAIT_DARK, &lv_font_montserrat_18, 260); lv_obj_set_style_text_color(t, SOFT, 0); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 86); t = waits.says = text(s, MENU_PIN_ALWAYS, &lv_font_montserrat_18, 250); lv_obj_set_style_text_color(t, SOFT, 0); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, STY_PIN_WAIT_SAYS_Y);
     waits.ok = round_of(s, MENU_PIN_OK, pin_wait_ok, LV_EVENT_CLICKED, OK_R); add_back(s, screen_pin); lv_obj_add_flag(waits.ok, LV_OBJ_FLAG_HIDDEN); show_here(s, screen_pin_wait); show(s);
 }
-static bool pin_grid_on(void) { return setting_int("pin_grid", SET_DEF_PIN_GRID) != 0; }
-static void pin_grid_flip(lv_event_t *e) { setting_save_int("pin_grid", !pin_grid_on()); }
 static void screen_pin(lv_event_t *e) {
     if (pn.unread) { note_ok(MOOD_CARE, MENU_PIN_UNREAD, MENU_PIN_UNREAD_SAYS, screen_set_seed); return; } if (forget_on()) { note_ok(MOOD_HUH, menu_title("pin"), MENU_PIN_NONE_KEPT, screen_set_seed); return; }
     if (!pn.on) {

@@ -779,7 +779,7 @@ window.SHARED_MENU = {
     "why": "It keeps out whoever picks the puck up. Someone with a computer can still get in.", "set": "Set a PIN",
     "none_kept": "Forget on restart is on, so no seed is kept here and there is nothing to lock.",
     "first": "Would you like to set up a PIN code?", "first_no": "Not now",
-    "yours": "Your PIN", "locked": "Locked", "new": "New PIN", "again": "Confirm your PIN", "again_says": "Enter the same PIN again", "differ": "Not the same.\nNew PIN", "forgot": "Forgot your PIN?", "ok": "OK", "least": "Type at least {n} digits", "least_short": "At least {n} digits", "some": "{n} of at least {n}", "have": "{n} digits.\nTap OK, or add more", "have_short": "{n} digits, then OK", "most_there": "{n} digits, that's the most", "most_short": "{n} digits, the most", "hardens": "Hardening your PIN", "checks": "Checking your PIN",
+    "yours": "Your PIN", "locked": "Locked", "new": "New PIN", "again": "Confirm your PIN", "again_says": "Enter the same PIN again", "differ": "Not the same.\nNew PIN", "forgot": "Forgot your PIN?", "ok": "OK", "least": "Type at least {n} digits", "some": "{n} of at least {n}", "have": "{n} digits.\nTap OK, or add more", "most_there": "{n} digits, that's the most", "hardens": "Hardening your PIN", "checks": "Checking your PIN",
     "easy": "Easy to guess", "easy_says": "This is one of the first that anyone tries.", "easy_no": "Pick another", "easy_yes": "Use it",
     "done": "Your PIN is on", "done_says": "If you forget it, the puck can only be reset, and only your written words bring the seed back.", "changed": "New PIN set", "changed_says": "If you forget it, the puck can only be reset, and only your written words bring the seed back.",
     "failed": "Not changed", "failed_says": "Jonemo could not write it down. Everything is as it was. Try again.",
@@ -802,7 +802,7 @@ window.SHARED_MENU = {
     {"id": "copy_skip", "label": "Skip for now", "look": ["Indigo", true], "r": 58, "on": ["puck"]}
    ],
    "words": {
-    "sub": "10 wrong PINs erase the seed from this puck. Where would you like to keep a copy?", "sub_of": "10 wrong PINs erase the wallets from this puck. Where would you like to keep a copy of {name}?", "asks": "Which is word {n}?", "asks_text": "Which word comes after \"{word}\"?", "test": "Quick check", "skips": "Skip", "test_skip": "Go on without the check?", "test_skip_says": "One wrong word on paper opens another wallet, not this one.", "text": "Your text", "text_says": "Write it exactly like this", "with_pass": "Its passphrase has to be there too.",
+    "sub": "10 wrong PINs erase the seed from this puck. Where would you like to keep a copy?", "sub_of": "10 wrong PINs erase the wallets from this puck. Where would you like to keep a copy of {name}?", "asks": "Which is word {n}?", "asks_text": "What comes after \"{word}\"?", "test": "Quick check", "skips": "Skip", "test_skip": "Go on without the check?", "test_skip_says": "One wrong word on paper opens another wallet, not this one.", "text": "Your text", "text_says": "Write it exactly like this", "with_pass": "Its passphrase has to be there too.",
     "wrong": "Not that word", "wrong_says": "Compare your paper once more. Then there are three new questions.", "right": "Your copy is good", "right_says": "It brings {name} back if anything happens to the puck.",
     "skip": "Go on without a copy?", "skip_says": "If the puck gets lost, breaks or is erased, your coins are gone for good.", "skip_says_of": "If the puck gets lost, breaks or is erased, the coins in {name} are gone for good.", "none": "{name} has no copy yet", "none_short": "No copy yet",
     "card_none": "No SD card", "card_none_says": "Put one in, and it goes on by itself.", "card_wait_in": "Waiting for an SD card", "card_wait_other": "Waiting for another card", "card_wait_out": "Waiting for the card to come out", "card_other": "This card is full", "card_other_says": "It already holds {n} wallets. Use another one.",
@@ -939,10 +939,9 @@ window.SHARED_MENU = {
   },
   "security": {
    "title": "Security",
-   "about": "What keeps the wallet safe. The PIN code is only on Jonemo: the web app keeps no seed, so there is nothing for it to lock. pin says On or Off under its name; pin_grid is there only with a PIN on",
+   "about": "What keeps the wallet safe. The PIN code is only on Jonemo: the web app keeps no seed, so there is nothing for it to lock. pin says On or Off under its name",
    "items": [
     {"id": "pin", "label": "PIN code", "look": ["Glacier", false], "r": 60, "on": ["puck"]},
-    {"id": "pin_grid", "label": "Number grid", "look": ["Silver", true], "on": ["puck"], "toggle": {"key": "pin_grid", "names": ["Off", "On"]}, "about": "The numbers of the PIN stand still in rows, as on a phone, in place of falling"},
     {"id": "backup", "label": "Backup", "look": ["Glacier", true], "r": 60, "on": ["puck"], "about": "The copies of wallets on the SD card: screens.card_wallets"},
     {"id": "forget", "label": "Forget on restart", "look": ["Citrus", false], "on": ["puck"], "toggle": {"key": "forget", "names": ["Off", "On"], "asks": "Turning it on deletes the seed kept on the puck, so with one kept it asks first"}},
     {"id": "add_wallet", "label": "Add another wallet", "look": ["Lavender", false], "r": 60, "on": ["web", "puck"], "when": "open", "about": "One wallet is the usual way, and only here can there be more: with two or more this circle is Wallets. when: only with a wallet open"}

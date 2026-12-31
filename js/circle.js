@@ -585,7 +585,7 @@
   const SW = window.CIRCLE_SWAP({ theme: () => { const t = theme(); return t ? [t.paper, t.ink] : [NAVY, BACK_C]; }, pal: () => pal(), turned: q => turned(q), dome: () => domeOf(), title: id => menuTitle(id), circle: () => ({ cx: W / 2, cy: H / 2, R: D / 2 }), coinPair: id => CW.coinPair(id),   // the swap tray (task 20), samples only
     logo: (g, id, a, c, px, ink) => CW.drawIcon(g, CW.icon(id), a, c, px, ink), open: (n, pair) => goFrom(n, pair), sync: () => { if (cur && !film) sync(); }, later: f => setTimeout(f, 0), awake: () => { idle = 0; }, calm: () => calm, coinOut: b => coinOut(b), said: t => say(t),
     carousel: CAR, gravity, elastic, eased: v => eased(v), rest_drag: ST.motion.rest_drag }); Object.assign(S, SW.screens);
-  const LG = window.CIRCLE_LANGUAGE({ ...PART, holds: () => !!txt() && !/^CARDS:VIEW1:/i.test(txt()) || MW.probe.L.length > 1, from: () => goFrom('language', lookIn('general', 'language')) }); Object.assign(S, LG.screens);   // which language
+  const LG = window.CIRCLE_LANGUAGE({ ...PART, lowArea, holds: () => !!txt() && !/^CARDS:VIEW1:/i.test(txt()) || MW.probe.L.length > 1, from: () => goFrom('language', lookIn('general', 'language')) }); Object.assign(S, LG.screens);   // which language
   const RS = window.CIRCLE_RESET({ ...PART, pairNow: () => { const t = theme(); return t ? [t.paper, t.ink] : [NAVY, BACK_C]; }, calm: () => calm, erase: eraseAll, also: () => VR.too(), toggle: (X, Y, size, go, ink, paper) => { const a = x.globalAlpha; x.save(); x.translate(X, Y); x.scale(size, size); drawSwitch(go, ink, paper, a); x.restore(); x.globalAlpha = a; } }); Object.assign(S, RS.screens);   // what goes, held, and the countdown
   const VR = window.CIRCLE_RECORDER(PART); Object.assign(S, VR.screens);   // the voice recorder
   const FM = window.CIRCLE_FILM(PART), STUDIO = window.FILM_STUDIO; Object.assign(S, FM.screens);   // Make a video (task 33)
@@ -1645,10 +1645,10 @@
     if (list.some(b => b.back && !b.go)) barOver(cx, cy, R, seen);
     if (dropping) x.restore();
   }
-  function drawArea(b, cx, cy, R) {
+  function drawArea(b, cx, cy, R) {   // b.says: a word of its own that changes while the page is open
     const [paper, ink] = b.pair || b.shown || pal()[(b.ci !== undefined ? b.ci : b.c || 0) % pal().length], v = domeOf(), edge = LA.edge_px / 180 * R; x.save(); toRim(cx, cy, R); x.beginPath(); x.arc(b.x, b.y, b.r, 0, Math.PI * 2); x.fillStyle = b === down ? blend(paper, ink, .16) : paper; x.fill();
     if (v) { const g = x.createRadialGradient(b.x, b.y, b.r - edge, b.x, b.y, b.r), deep = hx(paper)[1] > hx(ink)[1] ? ink : '#000000'; g.addColorStop(0, deep + '00'); g.addColorStop(.5, deep + hex2(255 * LA.edge[0])); g.addColorStop(1, deep + hex2(255 * LA.edge[1])); x.fillStyle = g; x.beginPath(); x.arc(b.x, b.y, b.r + .5, 0, Math.PI * 2); x.fill(); }
-    caps(false); x.font = font('600', LA.px); x.fillStyle = ink; x.textAlign = 'center'; x.textBaseline = 'middle'; const t = tr(b.label); snug(t, LA.px, 1.05 * R); x.fillText(t, b.x, b.y - b.r + (LA.button_word_y - LA.button_top) * R); x.restore(); x.globalAlpha = 1;
+    caps(false); x.font = font('600', LA.px); x.fillStyle = ink; x.textAlign = 'center'; x.textBaseline = 'middle'; const t = b.says ? b.says() : nameIs(b); snug(t, LA.px, 1.05 * R); x.fillText(t, b.x, b.y - b.r + (LA.button_word_y - LA.button_top) * R); x.restore(); x.globalAlpha = 1;
   }
   function barOver(cx, cy, R, seen) {   // it lies in front of a circle that is still on its way off it
     const back = balls.find(b => b.back), a0 = x.globalAlpha; x.save(); toRim(cx, cy, R); x.globalAlpha = a0 * seen; homeBar(cx, cy, R, cur.live_color ? [theme().paper, theme().ink] : balls.some(b => b.area) ? [...pairOf(tints[stack.length - 1])].reverse() : pairOf(tints[stack.length - 1]), back && back.near || 0); x.restore(); x.globalAlpha = a0;

@@ -1,4 +1,4 @@
-/* circle-language.js: Settings > General > Language, on the web only: the languages of lang/lang.js on the one carousel, each by its own name, and a sign that opens the page in the one in front.
+/* circle-language.js: Settings > General > Language, on the web only: the languages of lang/lang.js on the one carousel, each by its own name, and the area at the bottom, with its word in the language in front, opens the page in that one.
    A small globe in the window's corner leads here too as long as there is no wallet, for whoever can't read the circles. The page loads again for another language, and what is open is in its memory alone:
    with a wallet open it asks first, as before an update. Shared menus are the device's too, so the circle in General is put in from here. js/circle.js calls window.CIRCLE_LANGUAGE(api) once. */
 window.CIRCLE_LANGUAGE = api => {
@@ -9,10 +9,11 @@ window.CIRCLE_LANGUAGE = api => {
   const names = api.carousel.make({ up: true, tall: true, runs: true, loop: true, wt: '600', wide: () => C.wide * api.circle().R, n: () => ALL.length, at: () => at, item: i => ({ text: ALL[i][1] }), turned: (i, done) => { at = i; if (done) api.said(ALL[i][1]); } }), Y = R => C.y * R;
   function grab(a, b) { const { cx, cy, R } = api.circle(), y = cy + Y(R); if (!names.near(a - cx, b - y)) return null; const g = names.grab(a - cx, b - y); return { move: (q, c) => g.move(q - cx, c - y), up: (q, c, lost) => g.up(lost) }; }
   addEventListener('keydown', e => { if (api.screen() !== 'language' || !api.up()) return; const d = { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (d) { e.preventDefault(); names.turn(d); } });
+  const CHOOSE = { en: 'Choose', es: 'Elegir', pt: 'Escolher', fr: 'Choisir', de: 'Auswählen', ru: 'Выбрать', he: 'בחירה', ar: 'اختيار', hi: 'चुनें', zh: '选择', ja: '選ぶ' };   // the area's word, in the language that stands in front: only that one's words are loaded, so these few are here
   function use() { if (at === here()) api.back(); else if (api.holds()) api.go('newlanguage'); else LANG.change(ALL[at][0]); }
   return {
     screens: {
-      language: () => ({ zoom: 1.5, title: LANG(TEXT.language.language), wheelBox: [C.y, .6], paint: (x, cx, cy, R) => names.draw(x, cx, cy + Y(R)), grab, turns: R => ({ y: names.wheel(R) }), balls: [api.act(TEXT.common.choose, 'check', window.SHARED_STYLES.sign_at.page, use)] }),
+      language: () => ({ zoom: 1.5, title: LANG(TEXT.language.language), wheelBox: [C.y, .6], paint: (x, cx, cy, R) => names.draw(x, cx, cy + Y(R)), grab, turns: R => ({ y: names.wheel(R) }), balls: [{ ...api.lowArea(TEXT.common.choose), pair: ['#1C2840', '#C8D3EA'], says: () => CHOOSE[ALL[at][0]] || LANG(TEXT.common.choose), act: use }] }),
       newlanguage: () => ({ zoom: 1.35, title: LANG(TEXT.language.change_the_language), mood: 'calm', sub: LANG(TEXT.language.page_opens_again_language, { language: ALL[at][1] }), balls: [{ label: TEXT.language.change_it, r: 58, c: 0, act: () => LANG.change(ALL[at][0]) }] }),
     },
     make(root) {

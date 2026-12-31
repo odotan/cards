@@ -9,6 +9,13 @@ window.CIRCLE_PLACE = api => {
   const safe = side => root ? parseFloat(getComputedStyle(hit)['padding' + side]) || 0 : 0;   // what the phone keeps for itself at the top and the bottom
   const gap = () => (api.high() - api.circle()) / 2, down = () => Math.max(0, gap() - safe('Bottom') - P.under_px - P.foot_px), up = () => Math.max(0, gap() - safe('Top') - P.edge_px);
   const off = () => { const v = cl(api.get(), -100, 100) / 100; return Math.round(v * (v > 0 ? down() : up())); }, partOf = o => o > 0 ? Math.round(100 * o / (down() || 1)) : -Math.round(-100 * o / (up() || 1));
+  /* jonemo.com/?bar=1: what the bar measures and what each touch on it reports, written in the window's corner, for a phone whose browser can't be looked into from outside */
+  const SEEN = /[?&]bar=1(&|$)/.test(location.search); let seen = null, said = [], moves = 0;
+  function tell(what) {
+    if (!SEEN || !root) return; if (!seen) { seen = document.createElement('pre'); Object.assign(seen.style, { position: 'fixed', left: '4px', top: '4px', zIndex: 99, margin: 0, padding: '4px 6px', font: '11px/1.3 ui-monospace, Menlo, monospace', background: '#1C2840', color: '#C8D3EA', pointerEvents: 'none', whiteSpace: 'pre' }); root.append(seen); }
+    if (what) said = [...said, what].slice(-7); const v = window.visualViewport;
+    seen.textContent = `window ${innerWidth}x${innerHeight} seen ${v ? Math.round(v.height) + ' at ' + Math.round(v.offsetTop) : '-'} screen ${screen.height}\ncircle ${Math.round(api.circle())} room ${Math.round(gap())} kept ${safe('Top')}/${safe('Bottom')}\ndown ${Math.round(down())} up ${Math.round(up())} at ${off()} by ${Math.round(by)}\n` + said.join('\n');
+  }
   function show(d, bar = d) { by = d; if (bar !== d) root.style.setProperty('--cz_bar', px(bar)); else root.style.removeProperty('--cz_bar'); if (d) root.style.setProperty('--cz_by', px(d)); else root.style.removeProperty('--cz_by'); root.classList.toggle('cz_moving', !!(d || bar)); paint(d, bar); }
   function paint(d = by, bar = d) { if (!room) return; const r = api.circle() / 2; room.paint({ wide: api.wide(), high: Math.ceil(api.high()), x: api.wide() / 2, ground: Math.round(api.high() / 2 + off() + r + bar), r: Math.round(r), up: Math.round(Math.max(0, bar - d)), colors: api.colors() }); }
   function rest(at) { const was = off(), v = partOf(at); show(0); api.set(v); if (off() !== was) api.moved(); hit.setAttribute('aria-valuenow', v); place(); }   // here it stays
@@ -20,11 +27,12 @@ window.CIRCLE_PLACE = api => {
   function make(r) {
     root = r; if (!api.framed) room = window.CIRCLE_ROOM(root); hit = document.createElement('div'); hit.id = 'cz_place'; hit.tabIndex = 0; hit.setAttribute('role', 'slider'); hit.setAttribute('aria-label', LANG(TEXT.pages.where_circle_stands)); hit.setAttribute('aria-orientation', 'vertical'); hit.setAttribute('aria-valuemin', -100); hit.setAttribute('aria-valuemax', 100); hit.setAttribute('aria-valuenow', api.get());
     bar = document.createElement('div'); hit.append(bar); root.append(hit);
-    hit.addEventListener('pointerdown', e => { if (!api.ready() || held) return; land(); api.wakes(); e.preventDefault(); e.stopPropagation(); try { hit.setPointerCapture(e.pointerId); } catch (er) {} slide = null; held = { id: e.pointerId, y: e.clientY, from: off() + by, t: performance.now(), far: 0 }; });
+    if (SEEN) { addEventListener('pointerdown', e => tell(`touch y${Math.round(e.clientY)} on ${e.target.id || e.target.tagName}`), true); addEventListener('resize', () => tell('resize')); tell(); }
+    hit.addEventListener('pointerdown', e => { moves = 0; tell(`bar down y${Math.round(e.clientY)} ${e.pointerType} ready${+!!api.ready()} held${+!!held}`); if (!api.ready() || held) return; land(); api.wakes(); e.preventDefault(); e.stopPropagation(); try { hit.setPointerCapture(e.pointerId); } catch (er) {} slide = null; held = { id: e.pointerId, y: e.clientY, from: off() + by, t: performance.now(), far: 0 }; });
     hit.addEventListener('touchstart', e => e.preventDefault(), { passive: false });   // a phone's browser keeps nothing of a touch on the bar for itself
-    hit.addEventListener('pointermove', e => { if (!held || e.pointerId !== held.id) return; const d = e.clientY - held.y; held.far = Math.max(held.far, Math.abs(d)); if (held.far > 4) show(cl(held.from + d, -up(), down()) - off()); api.awake(); });
+    hit.addEventListener('pointermove', e => { moves++; if (!held || e.pointerId !== held.id) return; const d = e.clientY - held.y; held.far = Math.max(held.far, Math.abs(d)); if (held.far > 4) show(cl(held.from + d, -up(), down()) - off()); api.awake(); });
     for (const t of ['pointerup', 'pointercancel']) hit.addEventListener(t, e => {
-      if (!held || e.pointerId !== held.id) return; const q = held; held = null; const at = off() + by; if (q.far > 4) { rest(at); return; } if (t === 'pointercancel') return; go(at > down() * .9 ? 0 : down());   // a tap
+      if (!held || e.pointerId !== held.id) return; const q = held; held = null; const at = off() + by; tell(`${t} far${Math.round(q.far)} moves${moves} to ${Math.round(at)}`); if (q.far > 4) { rest(at); return; } if (t === 'pointercancel') return; go(at > down() * .9 ? 0 : down());   // a tap
     });
     hit.addEventListener('keydown', e => { const d = { ArrowDown: 10, ArrowUp: -10, End: 200, Home: -200 }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); const o = off(), v = cl(partOf(o) + d, -100, 100); api.set(v); if (off() !== o) api.moved(); hit.setAttribute('aria-valuenow', v); place(); });
   }

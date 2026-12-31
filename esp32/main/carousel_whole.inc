@@ -7,7 +7,7 @@ static struct { int r; float like; fix *size, *ink, *pic; int32_t *edge; } turn_
 static bool turn_of(int r, float like) {
     if (turn_.r == r && turn_.like == like) return true; heap_caps_free(turn_.size); turn_.r = 0; const int A = 2 * r; turn_.size = heap_caps_malloc((4 * A + 1) * sizeof(fix), OUTSIDE_MEM); if (!turn_.size) return false;
     turn_.ink = turn_.size + A; turn_.pic = turn_.ink + A; turn_.edge = turn_.pic + A; turn_.r = r; turn_.like = like;
-    for (int p = 0; p < A; p++) { const float a = asinf((p + 0.5f) / r - 1) * like; turn_.size[p] = fix_of(size_at(a)); turn_.ink[p] = fix_of(ink_at(a, false)); turn_.pic[p] = fix_of(ink_at(a, true)); }
+    for (int p = 0; p < A; p++) { const float a = asinf((p + 0.5f) / r - 1) * like; turn_.size[p] = fix_of(size_at(a)); turn_.ink[p] = fix_of(ink_at(a, false, like < 1)); turn_.pic[p] = fix_of(ink_at(a, true, false)); }
     for (int p = 0; p <= A; p++) turn_.edge[p] = (int32_t)lrintf(asinf(LV_CLAMP(-1.0f, p / (float)r - 1, 1.0f)) * (1 << NEAR));
     return true;
 }

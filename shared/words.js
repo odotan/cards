@@ -149,7 +149,7 @@ window.TEXT = {
     making_the_seed: "Making the seed",
     slow_purpose_every_guess_at: "Slow on purpose, so every guess at your text is slow too",
     another: "Another",
-    written_down: "Written down",
+    its_written: "It’s written",
     tap_word_change: "Tap a word\nto change it",
     tap_again_or_roll: "Tap again for a random\none, or swipe on it",
     gives_12_word_seed_same_as_app: "Gives a 12-word seed, the same as the app",

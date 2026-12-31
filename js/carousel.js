@@ -5,8 +5,8 @@ window.CAROUSEL = function (api) {
   'use strict';
   const C = window.SHARED_STYLES.carousel, RAD = Math.PI / 180, { k, font } = api;   // lengths in parts of the radius are of a circle 390 wide, 195, times k()
   const size = a => 1 - (1 - C.end_size) * Math.pow(Math.min(1, Math.abs(a) / RAD / C.seen_deg), C.size_curve);
-  const deep = a => { const m = Math.max(0, Math.min(1, (Math.abs(Math.sin(a)) / Math.sin(C.seen_deg * RAD) - 1 + C.deep) / C.deep)); return Math.pow(1 - m, 1 + 4 * C.deep * C.deep + C.shade / 6); };   // down to nothing at the sides
-  const ink = (a, pic) => Math.pow(Math.max(0, Math.cos(a)), pic ? C.shade_pic : C.shade) * deep(a);   // less and less from the middle on
+  const deep = (a, D) => { const m = Math.max(0, Math.min(1, (Math.abs(Math.sin(a)) / Math.sin(C.seen_deg * RAD) - 1 + D.deep) / D.deep)); return Math.pow(1 - m, 1 + 4 * D.deep * D.deep + D.shade / 6); };   // down to nothing at the sides
+  const ink = (a, pic, D = C) => Math.pow(Math.max(0, Math.cos(a)), pic ? C.shade_pic : D.shade) * deep(a, D);   // less and less from the middle on
   const out = D => D.like || 1;   // five and tall: an item turned so far is as big and as dark as one of the three turned so much less
   const kind = s => s.tall ? C.tall : s.five ? C.five : C, big = s => (s.px || 28) / 28, radius = s => kind(s).radius * big(s) * 195 * k();
 
@@ -27,7 +27,7 @@ window.CAROUSEL = function (api) {
      word, up; five: five in view, for a long list of words to look through; tall: five or six on a much bigger drum, on a screen that has the room; three otherwise; px: the writing's height on the puck's 360, and all of the wheel with it, 28 where it says nothing; wt: the writing's weight;
      ink(): its colour, where that isn't the screen's. at() of what it answers: where it stands, between two items too; lean(v): moved by something else, v items */
   function make(spec) {
-    const cv = document.createElement('canvas'), wt = spec.wt || '500', up = !!spec.up, D = kind(spec), Z = big(spec), finger = () => D.finger * Z * k(); let off = 0, v = 0, held = false, drawn = '';   // off: how far the one in front is past its place, in items
+    const cv = document.createElement('canvas'), wt = spec.wt || '500', up = !!spec.up, D = kind(spec), Z = big(spec), finger = () => D.finger * Z * k(); let off = 0, v = 0, held = false, drawn = '', seen = 0, last = 0;   // off: how far the one in front is past its place, in items
     const step = (i, d) => { const n = spec.n(); i += d; return spec.loop ? (i % n + n) % n : Math.max(0, Math.min(n - 1, i)); };
     const goes = () => !!spec.seam && spec.loop, long = i => { const q = spec.item(step(i, 0)), f = faceOf(q, wt, spec.ink ? spec.ink() : api.theme().ink, Z); return Math.min(C.room * Z, (f.wide || f.width) / k() / api.dpr()); };   // how long an item in front is, px of 390
     function apart(i) {                                    // beside each other, two that would touch stand further apart, and so do the last and the first of a round one: how far that moves item i, in degrees
@@ -47,8 +47,14 @@ window.CAROUSEL = function (api) {
     function nearer(f, fit, by, rr) {                      // a narrow one beside the one in front, by items away, stands closer: so many degrees
       if (D.like) return 0; const px = k() * api.dpr() * Z, len = f.pic ? up ? f.height : f.width : up ? C.even[1] * px : f.wide; return Math.max(-1, Math.min(1, by)) * Math.max(0, C.even[0] * px - len * fit) / 2 * size(C.step_deg * RAD) / rr / RAD;
     }
+    function nudged() {                                    // how far it leans by itself just now: once, a while after its page came, so that one sees that it turns
+      const now = performance.now(), N = C.nudge; if (now - last > 400) seen = 0; else seen += Math.min(.05, (now - last) / 1000); last = now; if (held || v || Math.abs(off) > .002) seen = 1e3;
+      const t = (seen - N.wait_s) / N.s; return spec.five || spec.n() < 2 || t <= 0 || t >= 1 || api.calm && api.calm() ? 0 : (spec.loop || spec.at() < spec.n() - 1 ? -1 : 1) * N.by * Math.sin(Math.PI * t) * (1.35 - .7 * t);
+    }
     function draw(x, cx, cy) {
-      step_();
+      step_(); const by = nudged(); off += by; drawAt(x, cx, cy); off -= by;
+    }
+    function drawAt(x, cx, cy) {
       const pen = spec.ink ? spec.ink() : api.theme().ink, dpr = api.dpr(), r = radius(spec), rr = Math.round(r * dpr), wide = up ? spec.wide() : 0, hh = Math.round((up ? wide / 2 : C.px * Z * .7 * k()) * dpr), like = out(D), room = C.room * Z * k() * dpr, items = [];
       let had = null;                                      // the end of the one before, in degrees
       for (let d = -3; d <= 3; d++) {
@@ -64,7 +70,7 @@ window.CAROUSEL = function (api) {
           const len = up ? f.height : f.width, a0 = deg * RAD, small = size(a0 * like) * fit, reach = len / 2 * small / rr, from = Math.max(-end, a0 - reach), to = Math.min(end, a0 + reach); if (from >= to) continue;
           const at = p => Math.max(0, Math.min(len, (Math.asin(Math.max(-1, Math.min(1, p / rr - 1))) - a0) * rr / small + len / 2));
           for (let p = Math.max(0, Math.floor(rr + rr * Math.sin(from))), e = Math.min(2 * rr, Math.ceil(rr + rr * Math.sin(to))); p < e; p++) {
-            const a = Math.asin((p + .5) / rr - 1), s0 = at(p), s1 = at(p + 1), z = size(a * like) * fit; if (s1 - s0 < .01) continue; g.globalAlpha = ink(a * like, f.pic);
+            const a = Math.asin((p + .5) / rr - 1), s0 = at(p), s1 = at(p + 1), z = size(a * like) * fit; if (s1 - s0 < .01) continue; g.globalAlpha = ink(a * like, f.pic, D);
             if (up) g.drawImage(f, 0, s0, f.width, s1 - s0, hh - f.width / 2 * z, p, f.width * z, 1); else g.drawImage(f, s0, 0, s1 - s0, f.height, p, hh - f.height / 2 * z, 1, f.height * z);
           }
         }

@@ -1,4 +1,4 @@
-const VERSION = 10;                                          /* of this counter: one more with each change; its page says it too */
+const VERSION = 11;                                          /* of this counter: one more with each change; its page says it too */
 /* count.jonemo.com: how many times Jonemo's software was installed, all versions on the big and the small puck together. Never who installed it. Two ways lead here:
    by cable, from jonemo.com/install, once it runs the new version (POST /installed); over Wi-Fi, from the Jonemo itself, right before it restarts into the new version (POST /updated).
    A Cloudflare Worker with one D1 database, bound as DB. No library. What it is told: { version, board }. What it keeps: a number for each version, board, way and day, and of the newest 50 installs the version, board, way and minute (UTC); its page shows the sum,
@@ -62,7 +62,7 @@ async function count(request, env, url, way) {
 
 /* The page with the count */
 const spoken = day => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' }).format(new Date(day + 'T00:00:00Z'));
-const time = at => at ? `${spoken(at.slice(0, 10))}, ${at.slice(11, 16)}` : '\u2013';
+const time = at => at ? `<time datetime="${at.slice(0, 16)}Z">${spoken(at.slice(0, 10))}, ${at.slice(11, 16)}</time>` : '\u2013';   /* written in UTC; the open page puts each one into the reader's own time zone (LIVE) */
 const newer = (a, b) => { const p = a.split('.'), q = b.split('.'); for (let i = 0; i < 3; i++) if (p[i] !== q[i]) return q[i] - p[i]; return 0; };
 function rows(latest, out) {                                 /* one for each version that is signed or was installed; latest has the newest install first */
   const all = new Map((out || []).map(e => [e.version, { signed: e.signed, file: /^[\w.-]+\.bin$/.test(e.file) ? e.file : '' }]));
@@ -80,19 +80,23 @@ main { max-width: 460px; margin: 0 auto; padding: 36px 20px 60px } h1 { font-siz
 a { color: inherit } table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; text-align: left } td, th { padding: 7px 0; white-space: nowrap } th { font-size: 13px; font-weight: 600; opacity: .8 } td:last-child, th:last-child { text-align: right }
 .how { font-size: 14px; opacity: .8; margin-top: 28px }
 </style></head><body><main>
-<h1>Jonemo installs</h1><p>${n ? `The last one was on ${spoken(last)} (UTC).` : 'None yet. The first one shows up here.'}</p>
+<h1>Jonemo installs</h1><p>${n ? `The last one was on ${latest.length ? time(latest[0].at) : spoken(last)}.` : 'None yet. The first one shows up here.'}</p>
 <div class="all${n > 9999 ? ' long' : ''}">${n}</div>
-${latest.length || out ? `<table><thead><tr><th>Version</th><th>Installed</th><th>Signed</th><th>GitHub</th></tr></thead><tbody>${rows(latest, out)}</tbody></table><p class="how">Versions for the big puck, each with its last install and when GitHub signed it, in UTC.</p>` : ''}
+${latest.length || out ? `<table><thead><tr><th>Version</th><th>Installed</th><th>Signed</th><th>GitHub</th></tr></thead><tbody>${rows(latest, out)}</tbody></table><p class="how">Versions for the big puck, each with its last install and when GitHub signed it. Times are <span class="zone">in UTC</span>.</p>` : ''}
 ${out ? '' : '<p class="how">The versions on GitHub can\u2019t be read right now.</p>'}
 <p class="how">The number is every version, on the big and the small puck together, by cable and over Wi-Fi. Only the last ${KEPT} are kept one by one, each with its version, big or small, cable or Wi-Fi, and its time. Nothing is kept about who installed it, so a made-up report can't always be told from a real one. Counter version ${VERSION}.</p>
 </main><script src="/live.js?${VERSION}"></script></body></html>`;
 }
 /* The open page keeps itself new, every 15 seconds and when somebody comes back to it; not while nobody sees it, since each look is one of the free plan's requests */
-const LIVE = `const look = async () => {
-  if (document.hidden) return;
-  try { const r = await fetch('/', { cache: 'no-store' }); if (r.ok) document.querySelector('main').replaceWith(new DOMParser().parseFromString(await r.text(), 'text/html').querySelector('main')); } catch (e) {}
+const LIVE = `const local = () => {
+  for (const t of document.querySelectorAll('time')) { const d = new Date(t.dateTime); if (!isNaN(d)) t.textContent = d.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+  for (const z of document.querySelectorAll('.zone')) z.textContent = 'in your time zone';
 };
-setInterval(look, 15000); document.addEventListener('visibilitychange', look);
+const look = async () => {
+  if (document.hidden) return;
+  try { const r = await fetch('/', { cache: 'no-store' }); if (r.ok) { document.querySelector('main').replaceWith(new DOMParser().parseFromString(await r.text(), 'text/html').querySelector('main')); local(); } } catch (e) {}
+};
+local(); setInterval(look, 15000); document.addEventListener('visibilitychange', look);
 `;
 const PAGE = { 'content-type': 'text/html; charset=utf-8', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'", 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-robots-tag': 'noindex' };
 async function counts(env, url, ctx) {

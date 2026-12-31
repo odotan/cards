@@ -613,7 +613,10 @@ static void round_scroll(lv_event_t *e) { round_scroll_now(lv_event_get_current_
 #define QUIET lv_color_mix(LIGHT, NAVY, 30)                /* the base's light colour, a little of it in the navy */
 #define PILL_Y 224                                 /* a second choice, above the bottom action */
 #define BODY_MAIN (STY_DOME_TOP - 94)                               /* words above one main round button that rests on the bottom arc end here */
-#define BODY_TOP 52
+#ifndef EYES_GAP
+#define EYES_GAP 6                                          /* more air between his eyes and what stands under them, on every page */
+#endif
+#define BODY_TOP (52 + EYES_GAP)
 
 /* The text of a screen, between BODY_TOP and bottom: it scrolls if it has to, kept inside the circle. */
 static lv_obj_t *body(lv_obj_t *parent, int bottom) {
@@ -1745,16 +1748,15 @@ static void wipe_label(lv_event_t *e);
 static void word_cols(lv_obj_t *s, const char *words, int y0, int y1, lv_event_cb_t tap) {
     static const lv_font_t *const step[] = { &lv_font_montserrat_24, &lv_font_montserrat_22, &lv_font_montserrat_20, &lv_font_montserrat_18, &lv_font_montserrat_16, &lv_font_montserrat_14 }; enum { STEPS = 6, MOST = 24 };
     static EXT_RAM_BSS_ATTR char all[300]; snprintf(all, sizeof all, "%s", words); const char *w[MOST]; int n = 0; char *save; for (char *t = strtok_r(all, " ", &save); t && n < MOST; t = strtok_r(NULL, " ", &save)) w[n++] = t;
-    const int side = n <= 12 ? (n + 1) / 2 : n == 24 ? 7 : n == 21 ? 6 : n / 3, mid = n <= 12 ? 0 : n - 2 * side, in[3] = { side, mid ? mid : n - side, mid ? side : 0 }, cols = mid ? 3 : 2, rows = LV_MAX(side, mid); float high = 0; int wide[3], num = 0, gap = 0, k = 0;
-    const int from = mid > side ? (int)lrintf(LV_CLAMP(0.0f, (LCD_R - y0) * (float)rows / (y1 - y0) - side / 2.0f, (float)(rows - side))) : 0;   /* the side ones stand where the glass is widest */
+    const int cols = n <= 12 ? 2 : 3, rows = (n + cols - 1) / cols; float high = 0; int wide[3], num = 0, gap = 0, k = 0;   /* numbered across: 1 2 3 in the first row, then the next row */
     for (; k < STEPS; k++) {
         const int lh = lv_font_get_line_height(step[k]); high = LV_MIN((float)(y1 - y0) / rows, lh * 1.3f); if (high < lh - 2 && k < STEPS - 1) continue; gap = lh * 2 / 3; num = text_w(n > 9 ? "24" : "9", &lv_font_montserrat_14) + 5; int total = (cols - 1) * gap;
-        for (int c = 0, i = 0; c < cols; c++) { wide[c] = 0; for (int r = 0; r < in[c]; r++, i++) wide[c] = LV_MAX(wide[c], text_w(w[i], step[k])); total += wide[c] + num; }
-        const float top = (y0 + y1) / 2.0f - high * rows / 2 + high * (mid ? from : 0) + 3, low = top + high * side - 6, d = LV_MAX(LCD_R - top, low - LCD_R), at = .86f * LCD_R; if (d < at && total <= 2 * sqrtf(at * at - d * d)) break;
+        for (int c = 0; c < cols; c++) { wide[c] = 0; for (int i = c; i < n; i += cols) wide[c] = LV_MAX(wide[c], text_w(w[i], step[k])); total += wide[c] + num; }
+        const float top = (y0 + y1) / 2.0f - high * rows / 2 + 3, low = top + high * rows - 6, d = LV_MAX(LCD_R - top, low - LCD_R), at = .86f * LCD_R; if (d < at && total <= 2 * sqrtf(at * at - d * d)) break;
     }
     k = LV_MIN(k, STEPS - 1); int x = 0; for (int c = 0; c < cols; c++) x += wide[c] + num; x = LCD_R - (x + (cols - 1) * gap) / 2; const float y = (y0 + y1) / 2.0f - high * rows / 2;
-    for (int c = 0, i = 0; c < cols; x += wide[c] + num + gap, c++) for (int r = 0; r < in[c]; r++, i++) {
-        lv_obj_t *const o = lv_obj_create(s); lv_obj_remove_style_all(o); lv_obj_remove_flag(o, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE); lv_obj_set_size(o, wide[c] + num, (int)high); lv_obj_set_pos(o, x, (int)lrintf(y + high * (r + (mid && c != 1 ? from : 0))));
+    for (int c = 0; c < cols; x += wide[c] + num + gap, c++) for (int r = 0, i = c; i < n; r++, i += cols) {
+        lv_obj_t *const o = lv_obj_create(s); lv_obj_remove_style_all(o); lv_obj_remove_flag(o, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE); lv_obj_set_size(o, wide[c] + num, (int)high); lv_obj_set_pos(o, x, (int)lrintf(y + high * r));
         if (tap) { lv_obj_add_flag(o, LV_OBJ_FLAG_CLICKABLE); lv_obj_set_ext_click_area(o, gap / 2); lv_obj_add_event_cb(o, tap, LV_EVENT_CLICKED, (void *)(intptr_t)i); }
         lv_obj_t *const a = lv_label_create(o), *const b = lv_label_create(o); lv_label_set_text_fmt(a, "%d", i + 1); lv_obj_set_style_text_font(a, &lv_font_montserrat_14, 0); lv_obj_set_style_text_color(a, lv_color_mix(LIGHT, NAVY, 150), 0); lv_obj_set_width(a, num - 5); lv_obj_set_style_text_align(a, LV_TEXT_ALIGN_RIGHT, 0); lv_obj_align(a, LV_ALIGN_LEFT_MID, 0, k < 4 ? 1 : 0);
         lv_label_set_text(b, w[i]); lv_obj_set_style_text_font(b, step[k], 0); lv_obj_set_style_text_color(b, LIGHT, 0); lv_obj_align(b, LV_ALIGN_LEFT_MID, num, 0); lv_obj_add_event_cb(b, wipe_label, LV_EVENT_DELETE, NULL);
@@ -1763,11 +1765,11 @@ static void word_cols(lv_obj_t *s, const char *words, int y0, int y1, lv_event_c
 }
 static void screen_words(void) {
     lv_obj_t *s = new_screen(); lv_obj_t *t = headline(s, W_SEED_WRITE_ON_PAPER, &lv_font_montserrat_18, 220);
-    lv_obj_set_style_text_letter_space(t, set_caps ? 2 : 0, 0); lv_obj_set_style_text_color(t, SOFT, 0); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 55);
+    lv_obj_set_style_text_letter_space(t, set_caps ? 2 : 0, 0); lv_obj_set_style_text_color(t, SOFT, 0); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 55 + EYES_GAP);
     const bool others = !words_back && count_mode == 1;   /* then the line has its place beside that sign */
     lv_obj_t *n = text(s, W_SEED_ANYONE_WHO_SEES_THESE_WORDS, &lv_font_montserrat_16, others ? STY_STORY_HINT_W : 230); lv_obj_set_style_text_color(n, MUTED, 0); if (others) lv_obj_remove_flag(n, EVEN_ROWS); lv_obj_update_layout(n); int low = LOW_AREA_TOP - 5 - lv_obj_get_height(n); lv_obj_align(n, LV_ALIGN_TOP_MID, others ? STY_STORY_HINT_X - LCD_R : 0, low);
     if (words_back && words_pass && *words_pass) { lv_obj_t *pl = text(s, words_pass, &lv_font_montserrat_18, 260); lv_obj_add_event_cb(pl, wipe_label, LV_EVENT_DELETE, NULL); lv_obj_update_layout(pl); low -= lv_obj_get_height(pl) + 2; lv_obj_align(pl, LV_ALIGN_TOP_MID, 0, low); }
-    word_cols(s, new_words, 78, others ? LV_MIN(low, LCD_R + 62) - 3 : low - 3, NULL);
+    word_cols(s, new_words, 78 + EYES_GAP, others ? LV_MIN(low, LCD_R + 62) - 3 : low - 3, NULL);
     low_next(s, W_COMMON_NEXT, words_back ? words_on : words_saved, words_back ? words_back : words_cancel);   /* as on the other seed screens: no Cancel */
     if (others) { static const float at[2] = STY_SIGN_AT_STORY; act_sign(s, W_MAKING_ANOTHER, SIGN_AGAIN, words_again, LCD_R * (1 + at[0]), LCD_R * (1 + at[1]), 0); }   /* others, as many */
     guide_here(GD_S_SCREEN_WORDS); show(s);
@@ -2085,7 +2087,7 @@ static void nw_list(void) {
         for (const char *q = nw.seen[i].name; *q && o < sizeof nw.shown - 80; q++) { if ((*q & 0xC0) == 0x80) continue; nw.shown[o++] = *q < 32 || *q > 126 ? '?' : *q; } nw.shown[o++] = '\n'; }
     snprintf(nw.shown + o, sizeof nw.shown - o, "%s\n%s", W_WIFI_ANOTHER_ONE, W_WIFI_ON_MY_PHONE);
     lv_obj_t *s = new_screen(); sheet_none(s); const int more = (int)lrintf(STY_JOIN_AGAIN_X * LCD_R), wide = text_w(W_WIFI_CONNECT_TO, STY_JOIN_FONT) / 2; lv_obj_t *const h = headline(s, W_WIFI_CONNECT_TO, STY_JOIN_FONT, 240); lv_obj_remove_flag(h, EVEN_ROWS); lv_obj_align(h, LV_ALIGN_CENTER, -more / 2, (int)lrintf(STY_JOIN_TITLE_Y * LCD_R));   /* the title and its sign, together in the middle */
-    nw.list = carousel_make(s, LCD_R, LCD_R + (int)lrintf(STY_JOIN_Y * LCD_R), &(carousel){ .up = true, .high = (int)lrintf(STY_JOIN_HIGH * LCD_R), .step_deg = STY_JOIN_STEP, .beside = STY_JOIN_BESIDE, .band = true, .mag = STY_JOIN_MAG, .runs = true, .wide = (int)lrintf(STY_JOIN_WIDE * LCD_R), .ink = LIGHT, .lines = "" }, 0); carousel_fill(nw.list, nw.shown, 0); arc_turns(1, nw.list, aw_car, aw_car_to);
+    nw.list = carousel_make(s, LCD_R, LCD_R + (int)lrintf(STY_JOIN_Y * LCD_R), &(carousel){ .up = true, .high = (int)lrintf(STY_JOIN_HIGH * LCD_R), .step_deg = STY_JOIN_STEP, .beside = STY_JOIN_BESIDE, .mag = STY_JOIN_MAG, .runs = true, .wide = (int)lrintf(STY_JOIN_WIDE * LCD_R), .ink = LIGHT, .lines = "" }, 0); carousel_fill(nw.list, nw.shown, 0); arc_turns(1, nw.list, aw_car, aw_car_to);
     lv_obj_t *const b = lv_obj_create(s); const int R = (int)lrintf(STY_JOIN_AGAIN_R * LCD_R); lv_obj_remove_style_all(b); lv_obj_set_size(b, 2 * R, 2 * R); lv_obj_set_pos(b, LCD_R + more / 2 + wide - R, LCD_R + (int)lrintf(STY_JOIN_AGAIN_Y * LCD_R) - R); lv_obj_add_flag(b, LV_OBJ_FLAG_CLICKABLE); lv_obj_add_event_cb(b, nw_again, LV_EVENT_CLICKED, NULL); lv_obj_add_event_cb(b, nw_sign, LV_EVENT_DRAW_MAIN, NULL); round_pulls(b);   /* the sign alone, with a circle's room for the finger */
     low_next(s, W_COMMON_NEXT, nw_pick, nw_leave); show(s);
 }
@@ -2384,7 +2386,7 @@ static void typed_text(lv_obj_t *l, const char *is, lv_event_cb_t tap) {   /* a 
     char *const b = strdup(is); if (!b) return; if (!tap) for (char *q = b; (q = strstr(q, "  "));) *q++ = '\n'; (lv_label_set_text)(t, b); drop_text(&(char *){ b }); lv_obj_add_flag(t, EVEN_ROWS); if (tap) { lv_obj_add_flag(t, LV_OBJ_FLAG_CLICKABLE); lv_obj_add_event_cb(t, tap, LV_EVENT_CLICKED, NULL); } lv_obj_add_event_cb(t, wipe_label, LV_EVENT_DELETE, NULL); lv_obj_update_layout(l); const int free = lv_obj_get_height(l) - lv_obj_get_height(t); lv_obj_set_style_pad_top(l, free > 0 ? free / 2 : 4, 0); soft_edges(l);
 }
 static lv_obj_t *typed_page(const char *title, const char *low, lv_event_cb_t back, lv_event_cb_t next, lv_obj_t **in) {
-    lv_obj_t *s = new_screen(); pad_room(); lv_obj_t *t = headline(s, title, &lv_font_montserrat_18, 220); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 55);
+    lv_obj_t *s = new_screen(); pad_room(); lv_obj_t *t = headline(s, title, &lv_font_montserrat_18, 220); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 55 + EYES_GAP);
     lv_obj_t *l = *in = lv_obj_create(s); lv_obj_remove_style_all(l); lv_obj_set_scroll_dir(l, LV_DIR_VER); lv_obj_set_scrollbar_mode(l, LV_SCROLLBAR_MODE_OFF); lv_obj_set_flex_flow(l, LV_FLEX_FLOW_COLUMN); lv_obj_set_flex_align(l, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
     lv_obj_t *n = text(s, low, &lv_font_montserrat_18, 220); lv_obj_set_style_text_color(n, SOFT, 0); lv_obj_update_layout(s); const int top = lv_obj_get_y(t) + lv_obj_get_height(t) + 6, h = lv_obj_get_height(n), end = (next ? LOW_AREA_TOP - 5 : DOME_TOP - 14) - h;
     lv_obj_set_size(l, 2 * LCD_R, end - 6 - top); lv_obj_set_pos(l, 0, top); lv_obj_align(n, LV_ALIGN_TOP_MID, 0, end); pad_lift(n, PAD_LIFT); if (next) low_next(s, W_COMMON_NEXT, next, back); else add_back(s, back); return s;
@@ -3395,9 +3397,9 @@ static const char *menu_title(const char *key) {           /* the screen's title
 #define MENU_N(a) ((int)(sizeof (a) / sizeof (a)[0]))
 #define MENU_TITLE_SINKS 13
 #define MENU_TITLE_EDGE 1.04f                               /* its corners may come so much nearer to the edge than a text's */
-#define PAGE_NAME_TOP 58                                    /* where the name of every page begins, under his eyes */
-#define PAGE_NAME_LOW 98                                    /* and where he stands under something that comes in from above */
-#define MENU_TITLE_Y 68                                     /* a menu title's middle line, from the top of the glass */
+#define PAGE_NAME_TOP (58 + EYES_GAP)                                    /* where the name of every page begins, under his eyes */
+#define PAGE_NAME_LOW (98 + EYES_GAP)                                    /* and where he stands under something that comes in from above */
+#define MENU_TITLE_Y (68 + EYES_GAP)                                     /* a menu title's middle line, from the top of the glass */
 /* Where a page's title stands in one row, clear of the shaded edge: a bit lower than y first, then in smaller letters */
 static int title_at(const char *title, int gap, int y, const lv_font_t **f) {
     static const lv_font_t *const steps[] = { &lv_font_montserrat_20, &lv_font_montserrat_18, &lv_font_montserrat_16 };
@@ -4109,7 +4111,7 @@ static void story_done(lv_event_t *e) { quiz(story_text, false, story_right, sto
 static void story_show(void) {
     static const uint32_t own[2] = STY_STORY_PAIR, other[2] = STY_STORY_OTHER; const bool violet = STY_STORY_OWN && pal_is_default(); if (violet) { scr_bg = own[set_light]; scr_ink = own[!set_light]; }   /* two colors of its own */
     lv_obj_t *s = new_screen(); if (!pk.stays) pk.k = -1; pk.stays = false; pk.l = NULL;
-    lv_obj_t *const name = headline(s, back_story(), &lv_font_montserrat_16, 160); lv_obj_set_style_text_color(name, SOFT, 0); lv_obj_align(name, LV_ALIGN_TOP_MID, 0, 55);   /* Poem or Story, under his eyes */
+    lv_obj_t *const name = headline(s, back_story(), &lv_font_montserrat_16, 160); lv_obj_set_style_text_color(name, SOFT, 0); lv_obj_align(name, LV_ALIGN_TOP_MID, 0, 55 + EYES_GAP);   /* Poem or Story, under his eyes */
     story_box = lv_obj_create(s);                            /* the story, scrolling between the heading and the buttons */
     lv_obj_set_size(story_box, 2 * LCD_R, 168); lv_obj_align(story_box, LV_ALIGN_TOP_MID, 0, 75);   /* the whole width: lines reach to the rim */
     lv_obj_set_style_bg_opa(story_box, LV_OPA_TRANSP, 0); lv_obj_set_style_border_width(story_box, 0, 0);
@@ -4141,7 +4143,7 @@ static void story_show(void) {
     pe_hint = text(s, pk.l ? W_MAKING_TAP_AGAIN_OR_ROLL : W_MAKING_TAP_WORD_CHANGE, &lv_font_montserrat_16, STY_STORY_HINT_W); lv_obj_remove_flag(pe_hint, EVEN_ROWS); lv_obj_set_style_text_line_space(pe_hint, 0, 0);
     lv_obj_set_height(pe_hint, 2 * lv_font_get_line_height(&lv_font_montserrat_16)); lv_obj_set_style_text_color(pe_hint, MUTED, 0); lv_obj_set_pos(pe_hint, STY_STORY_HINT_X - STY_STORY_HINT_W / 2, STY_STORY_HINT_Y);   /* beside the sign, over the next step */
     lv_obj_add_event_cb(pe_hint, lw_null_cb, LV_EVENT_DELETE, &pe_hint);
-    low_next(s, W_MAKING_WRITTEN_DOWN, story_done, story_back);
+    low_next(s, W_MAKING_ITS_WRITTEN, story_done, story_back);
     guide_here(GD_S_SCREEN_STORY); show(s);
 }
 /* Any text: type any words at all, a sentence or a story of your own; the seed comes from it the slow way, the same as the app, as a 12-word seed */
@@ -5485,13 +5487,12 @@ static void screen_wallets(lv_event_t *e) {
     for (int k = 0; k < SEEDS; k++) if (wal[k].on) { static char name[SEEDS][WAL_NAME]; snprintf(name[k], sizeof name[k], "%s", wal_name(k)); if (k == wal_at) open = n; it[n++] = (menu_item){ name[k], wal_tap, k, .look = (uint8_t)(1 + MENU_MANY_LOOKS[k % MENU_N(MENU_MANY_LOOKS)]), .inv = k != wal_at, .here = k != wal_at, .r = 58 }; }
     n += menu_from("wallets", does, 3, it + n, 3); if (lacks >= 0) snprintf(none, sizeof none, MENU_COPY_NONE, wal_name(lacks)); it[n++] = menu_back(screen_set_seed); lv_obj_t *s = new_screen(); page_is(s, screen_wallets); marble_menu(s, menu_title("wallets"), it, n, lacks >= 0 ? none : NULL); mm_note(open, MENU_MANY_OPEN); show(s);
 }
-static void screen_pin(lv_event_t *e), pin_grid_flip(lv_event_t *e), pin_holds(lv_obj_t *s), asks_again(lv_event_t *e); static bool pin_grid_on(void);
+static void screen_pin(lv_event_t *e), pin_holds(lv_obj_t *s), asks_again(lv_event_t *e);
 static void screen_security_wallets(lv_event_t *e) {}      /* stands for one of the two, see below */
 static void screen_set_seed(lv_event_t *e) {
-    static const menu_do does[] = { { "pin", screen_pin, 0 }, { "pin_grid", pin_grid_flip, 0, pin_grid_on }, { "backup", screen_export, 0 }, { "forget", forget_flip, 0, forget_on, forget_asks }, { "add_wallet", screen_security_wallets } };
+    static const menu_do does[] = { { "pin", screen_pin, 0 }, { "backup", screen_export, 0 }, { "forget", forget_flip, 0, forget_on, forget_asks }, { "add_wallet", screen_security_wallets } };
     static EXT_RAM_BSS_ATTR menu_item it[MM_MAX]; int n = menu_from("security", does, MENU_N(does), it, MM_MAX - 1); it[n++] = menu_back(settings_back); wal_adding = false;
     for (int i = 0; i < n; i++) if (it[i].go == screen_security_wallets) { if (!have_seed) { memmove(&it[i], &it[i + 1], (size_t)(--n - i) * sizeof *it); break; } it[i].go = wal_paged() ? screen_wallets : screen_another; if (wal_paged()) it[i].label = menu_title("wallets"); }
-    if (!pn.on) for (int i = 0; i < n; i++) if (it[i].go == pin_grid_flip) { memmove(&it[i], &it[i + 1], (size_t)(--n - i) * sizeof *it); break; }
     lv_obj_t *s = new_screen(); page_is(s, screen_set_seed); marble_menu(s, menu_title("security"), it, n, NULL); for (int i = 0; i < n; i++) if (it[i].go == screen_pin) mm_note(i, pn.on ? MENU_PIN_ON : MENU_PIN_OFF); else if (it[i].go == screen_wallets && copy_lacking() >= 0) mm_note(i, MENU_COPY_NONE_SHORT); show(s);
 }
 static void screen_set_extras(lv_event_t *e);
@@ -6297,7 +6298,7 @@ static lv_obj_t *step_label(lv_obj_t *s, const char *where) {
     lv_obj_t *l = headline(s, where, &lv_font_montserrat_18, 200);
     lv_obj_set_style_text_letter_space(l, set_caps ? 2 : 0, 0);
     lv_obj_set_style_text_color(l, SOFT, 0);
-    lv_obj_align(l, LV_ALIGN_TOP_MID, 0, 54);              /* his eyes stand over it, below the shine at the edge */
+    lv_obj_align(l, LV_ALIGN_TOP_MID, 0, 54 + EYES_GAP);   /* his eyes stand over it, below the shine at the edge */
     foot_l = l; foot_scr = s;                              /* it makes way while he speaks, as the line under a name does */
     return l;
 }
@@ -6649,7 +6650,7 @@ static void home_logo(lv_obj_t *s, int cx, int cy) {        /* cy: the eyes' mid
     him_make(s, cx, him_y0, him_r0);
 }
 /* His face over a screen's title, in that mood; answers where the words can start. */
-static int him_over(lv_obj_t *s, int mood) { home_logo(s, LCD_R, (int)STY_FACE_EYE_Y); face_mood = mood; return (int)lrintf(him_y0 + face_low() * him_r0) + 2; }
+static int him_over(lv_obj_t *s, int mood) { home_logo(s, LCD_R, (int)STY_FACE_EYE_Y); face_mood = mood; return (int)lrintf(him_y0 + face_low() * him_r0) + 2 + EYES_GAP; }
 
 /* ---------------- the bar he stretches out into ----------------
    His face and a few words in one pill, from
@@ -7414,7 +7415,7 @@ static void news_seen(lv_event_t *e) { setting_save_int("ver_seen", (int)release
 static void news_page(void) {
     char from[16], b[48]; release_words(upd_was, from, sizeof from); lv_obj_t *s = news_s = new_screen(), *l; lv_obj_add_event_cb(s, news_gone, LV_EVENT_DELETE, NULL); const char *say[3]; int n = 0;
     for (int k = 0; k < 3; k++) for (int i = 0; i < (int)(sizeof NEWS / sizeof *NEWS) && n < 3; i++) if (NEWS[i].line[k] && release_newer(NEWS[i].v, from) && !release_newer(NEWS[i].v, PUCK_VERSION)) say[n++] = NEWS[i].line[k];
-    snprintf(b, sizeof b, W_UPDATE_UPDATED_TO, PUCK_VERSION); lv_obj_align(headline(s, b, &lv_font_montserrat_20, 240), LV_ALIGN_TOP_MID, 0, 56); snprintf(b, sizeof b, W_UPDATE_UPDATED_FROM, from); l = text(s, b, &lv_font_montserrat_18, 240); lv_obj_set_style_text_color(l, SOFT, 0); lv_obj_align(l, LV_ALIGN_TOP_MID, 0, 81);
+    snprintf(b, sizeof b, W_UPDATE_UPDATED_TO, PUCK_VERSION); lv_obj_align(headline(s, b, &lv_font_montserrat_20, 240), LV_ALIGN_TOP_MID, 0, 56 + EYES_GAP); snprintf(b, sizeof b, W_UPDATE_UPDATED_FROM, from); l = text(s, b, &lv_font_montserrat_18, 240); lv_obj_set_style_text_color(l, SOFT, 0); lv_obj_align(l, LV_ALIGN_TOP_MID, 0, 81);
     const int top = 113 + 12 * (3 - n); lv_obj_align(headline(s, W_UPDATE_WHATS_NEW, &lv_font_montserrat_20, 240), LV_ALIGN_TOP_MID, 0, top);
     int wide = 0; for (int k = 0; k < n; k++) wide = LV_MAX(wide, (int)text_w(say[k], &lv_font_montserrat_18)); const int left = LCD_R - (NEWS_IN + wide) / 2;   /* a list: a dot before each, and all of them begin at one edge */
     for (int k = 0; k < n; k++) {

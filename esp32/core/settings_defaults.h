@@ -1,5 +1,5 @@
 /* settings_defaults.h - made by tools/settings_data.mjs from the app's shared/settings.js. Do not edit by hand. */
-/* SHA-256 of shared/settings.js: 3646627989230e79bea66914c6188a5df66f3bc1ccf3da5ade68bc7953597345 */
+/* SHA-256 of shared/settings.js: d11bbef3ed0ce3d4b93b6bc61ccc7cb69340c50d6885516a208ffa6b63310bc3 */
 #pragma once
 #define SET_DEF_BRIGHTNESS 50
 #define SET_LO_BRIGHTNESS 5
@@ -48,7 +48,6 @@
 #define SET_DEF_COINS 65535
 #define SET_DEF_TAPZOOM 100
 #define SET_DEF_PIN_WAIT 30
-#define SET_DEF_PIN_GRID 0
 #define SET_DEF_DIM_ON 1
 #define SET_DEF_SLEEP_S 30
 #define SET_LO_SLEEP_S 20

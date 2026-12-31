@@ -2,6 +2,20 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.571 (2026-12-31)
+
+Lists that are bigger in the middle and nudge, words numbered across, more air under the eyes, and the count page in the reader's own time.
+
+- **Turning lists.** The one in front is the biggest, the ones beside it get smaller and paler, and nothing else marks it: no band behind the Wi-Fi names, no lines, no arrows. Once, a moment after its page has come, a list leans a little to the side and back, so that one sees that it turns; a finger on it calls that off. Where many stand close together (the five rows of the clock by hand) they fade as before. On the puck and in the web app, from shared/styles.js carousel (shade, deep, nudge).
+- **The words of a mnemonic are numbered across**: 1 2 3 in the first row, then the next row; twelve words stand in two columns, more in three.
+- **It's written** is the word on the area under a story, in place of Written down.
+- **The paper test quotes a few words**, in quotation marks, and asks what comes after them: up to three that stand before the answer in its row. The last of them stands nowhere else in the text, so the run doesn't either.
+- **The PIN's numbers only fall.** Settings > Security > Number grid is gone. Rows are left for one case alone: when the pile can't be worked out sixteen times in a row, so that a PIN can still be typed.
+- **More air under his eyes** on every page of the puck, 6 px, and the same in the web app (page_name). The clock set by hand has its five rows lower, clear of the page's name; since 1.1.564 the name stood in the first row.
+- **Language, in the web app**: the pick is made on the area at the bottom, and its word is in the language that stands in front on the wheel.
+- **count.jonemo.com** shows every time in the reader's own time zone, the last install with its time too (counter version 11). It has been reloading itself every 15 seconds while it is in view, and still does.
+- **jonemo.com/?bar=1** writes in the window's corner what the bar under the circle measures and what each touch on it reports, for a phone whose browser can't be looked into from outside.
+
 ## v1.1.570 (2026-12-31)
 
 The screen test on the puck is one page with a circle to hold.
