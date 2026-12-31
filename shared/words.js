@@ -213,7 +213,7 @@ window.TEXT = {
     type_passphrase: "Exactly as you wrote it",
     change_passphrase: "Change passphrase",
     practice_done: "Practice done",
-    at_most: "{n} at most",
+    full: "Full: {count} characters",
     slide_to_move: "Hold space to move in the text",
     pad_to_move: "Swipe under the keys to move",
     seed_typed: "Seed typed"

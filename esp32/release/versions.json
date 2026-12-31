@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.596",
+   "board": "big",
+   "file": "jonemo-big-v1.1.596.bin",
+   "sha256": "0c08643682374905023a51230fa2368aaa14dfdd2ebacad2316ae9485d83d8c6",
+   "date": "2026-12-31",
+   "what": "A full text field says so in plain words"
+ },
+ {
    "version": "1.1.595",
    "board": "big",
    "file": "jonemo-big-v1.1.595.bin",
    "sha256": "8b31a85a85fbe9fddca19abcf29b17796294f0fadff121975640481ea4b9038a",
    "date": "2026-12-31",
+   "signed": "2026-12-31T14:53:22Z",
    "what": "A wallet from a text of one's own no longer offers a passphrase before it is kept"
  },
  {
