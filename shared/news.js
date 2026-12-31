@@ -1,6 +1,7 @@
 /* news.js: what is new, in the words of somebody who uses it: one to three short lines for each version, each one something that is different now for whoever holds it, never a fact about the program, the newest first, the ten last ones. After an update Jonemo shows those of every version that came since the one before
    (main/ui.c news_page; tools/news_data.mjs makes core/news_data.h of them). CHANGELOG.md has all of it. */
 window.NEWS = [
+  { v: "1.1.579", lines: ["Wrong Wi-Fi password: type on"] },
   { v: "1.1.578", lines: ["Wi-Fi question: plain answers"] },
   { v: "1.1.577", lines: ["Hold space, move, let go"] },
   { v: "1.1.576", lines: ["Paper test: Skip the check"] },
@@ -11,5 +12,4 @@ window.NEWS = [
   { v: "1.1.571", lines: ["Lists lean once: they turn", "Words are numbered across", "More air under his eyes"] },
   { v: "1.1.570", lines: ["Screen test: hold the circle"] },
   { v: "1.1.569", lines: ["Updates come in separate pieces", "My coins: a drawer at the top", "The way back always shows"] },
-  { v: "1.1.568", lines: ["An update that fails says why", "Cancel update, said plainly", "Error pages: tap to go back"] },
 ];

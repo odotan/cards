@@ -34,6 +34,7 @@ bool keyboard_hears(lv_obj_t *o, const char *title);          /* title: over it;
 #define KEYBOARD_TAIL 320
 /* What came since the last time: words that stay, which go into the text where its caret stood, and all of those that may still change, paler behind them. false: the text has no more room */
 bool keyboard_heard(lv_obj_t *o, const char *sure, const char *unsure);
+void keyboard_wrong(lv_obj_t *o, const char *what);          /* what was typed was not it: the text swings from side to side, and what says so stands in the title's place for a while */
 void keyboard_says(lv_obj_t *o, const char *what);           /* in the title's place for a while; NULL: that no more letters fit */
 int keyboard_where(lv_obj_t *o);                             /* in front of which letter the next one goes */
 void keyboard_at(lv_obj_t *o, int letter);                   /* the next one goes in front of that letter */

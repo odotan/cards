@@ -2,6 +2,11 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.579 (2026-12-31)
+
+- **A wrong Wi-Fi password leads back to the password by itself**, as on a phone. The page that said so used to stay until it was swiped away, which the first set-up has not taught yet. Now the password page is back at once, what was typed is still there and swings from side to side, and "Wrong password" stands over it for a few seconds: a missing letter can just be added.
+- **Web app: the bar under the circle goes nearly to the foot of the window**, 18 px from it, was 40, and the circle follows.
+
 ## v1.1.578 (2026-12-31)
 
 - **The first set-up's Wi-Fi question has its own two answers:** "Use Wi-Fi" and "Stay offline". Since 1.1.568 the second one read "Cancel update", a word that belongs to the update page and had been borrowed here when it still said "Not now". "Cancel update" now shows on the update pages only.

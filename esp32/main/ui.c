@@ -2068,6 +2068,7 @@ static void screen_net_new(lv_event_t *e) { upd_open(true); }
 /* Which Wi-Fi to join: the ones round here in a list, and the password on the keyboard. The phone's page is the last line of the list, for a name that these letters can't write */
 static struct { lv_obj_t *wait, *list; lv_timer_t *t; net_seen_t seen[20]; int n; bool own, open; char name[33], pass[65], shown[20 * 40]; } nw;   /* own: the name was typed too; open: it has no password; shown: the names as the list has them */
 static void nw_open(void), nw_join(void), nw_type_pass(void);
+static lv_obj_t *type_kb;
 static void nw_end(void) { if (nw.t) lv_timer_delete(nw.t); nw.t = NULL; nw.wait = nw.list = NULL; }
 static void nw_leave(lv_event_t *e) { nw_end(); net_ask_stop(); memzero(nw.pass, sizeof nw.pass); upd_home(NULL); }
 static void nw_again(lv_event_t *e) { nw_open(); }
@@ -2097,7 +2098,8 @@ static void nw_tick(lv_timer_t *t) {
     if (film_runs() || net_asked() == NET_ASK_BUSY) return; const net_ask_state a = net_asked();
     if (a == NET_ASK_SEEN) { nw.n = net_ask_seen(nw.seen, 20); nw_list(); }
     else if (a == NET_ASK_JOINED) { nw_end(); memzero(nw.pass, sizeof nw.pass); net_is_on(); }
-    else if (a == NET_ASK_WRONG) nw_failed(nw.name, W_WIFI_PASSWORD_WAS_NOT_RIGHT, nw_retype); else if (a == NET_ASK_NO_SUCH) nw_failed(nw.name, W_WIFI_NETWORK_NOT_REACH, nw.own ? nw_retype : nw_to_list); else if (a == NET_ASK_NO_ANSWER) nw_failed(nw.name, W_WIFI_NETWORK_DID_NOT_ANSWER, nw.open ? nw_to_list : nw_retype);
+    else if (a == NET_ASK_WRONG) { nw_end(); nw_type_pass(); if (type_kb) keyboard_wrong(type_kb, W_WIFI_WRONG_PASSWORD); }   /* as a phone does: back at the password, which is still there, to add what was missing */
+    else if (a == NET_ASK_NO_SUCH) nw_failed(nw.name, W_WIFI_NETWORK_NOT_REACH, nw.own ? nw_retype : nw_to_list); else if (a == NET_ASK_NO_ANSWER) nw_failed(nw.name, W_WIFI_NETWORK_DID_NOT_ANSWER, nw.open ? nw_to_list : nw_retype);
     else if (a == NET_ASK_FAULT) nw_failed(W_WIFI_WI_FI_DID_NOT_START, net_fault() ? net_fault() : W_WIFI_UNPLUG_PUCK_PLUG_AGAIN_TRY, upd_home);
 }
 static void nw_join(void) { static char say[64]; nw_end(); snprintf(say, sizeof say, W_WIFI_JOINING_NAME, nw.name); nw_waits(say, nw_leave); net_ask_join(nw.name, nw.open ? "" : nw.pass); nw.t = lv_timer_create(nw_tick, 200, NULL); }

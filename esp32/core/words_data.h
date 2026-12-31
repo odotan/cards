@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: d51574b3143475f9869c0efb3e4a50647381cd5bb3c7c3ebf825eee21abb427e */
+/* SHA-256 of shared/words.js: cbe5c01d975962ee5ef5c126375897213d1585f3b38965204d00fd52ea016729 */
 #pragma once
 #define W_COMMON_BACK "Back"
 #define W_COMMON_NEXT "Next"
@@ -605,6 +605,7 @@
 #define W_WIFI_FILE_FAILED_CHECK "The file failed its check"
 #define W_WIFI_COULD_NOT_SWITCH_NEW_VERSION "Could not switch to the new version."
 #define W_WIFI_PASSWORD_WAS_NOT_RIGHT "The password was not right."
+#define W_WIFI_WRONG_PASSWORD "Wrong password"
 #define W_WIFI_NETWORK_NOT_REACH "That network is not in reach."
 #define W_WIFI_NETWORK_DID_NOT_ANSWER "The network did not answer."
 #define W_WIFI_JONEMO_BUSY_TRY_AGAIN "Jonemo is busy. Try again."

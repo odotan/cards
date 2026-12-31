@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 6888eeacba9b1bbe1593f70e0799cc4b798abe173701c39b8b120c90cc3fd2c3 */
+/* SHA-256 of shared/styles.js: 6208861c4054935231bd1c47c1bdd5e9c0343033d5b9e35f51ecdfe3824bcd07 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -1204,6 +1204,7 @@
 #define STY_TYPING_POP_FADE_MS 100
 #define STY_TYPING_POP_FONT (&lv_font_montserrat_40)
 #define STY_TYPING_TIP { 3, 4000 }
+#define STY_TYPING_WRONG { 9, 480, 3 }
 #define STY_TYPING_W { 30.22f, 36.00f, 37.00f }
 #define STY_TYPING_ROW_X { 0.00f, 0.00f, 21.00f }
 #define STY_TYPING_FOOT { 68.00f, 94.00f }

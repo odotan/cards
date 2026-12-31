@@ -1,2 +1,2 @@
-#define PUCK_VERSION "1.1.578"
-#define PUCK_BUILT "2026-12-31 11:04"   /* when this version was made, UTC: the clock starts no earlier (main/clock.c) */
+#define PUCK_VERSION "1.1.579"
+#define PUCK_BUILT "2026-12-31 11:15"   /* when this version was made, UTC: the clock starts no earlier (main/clock.c) */

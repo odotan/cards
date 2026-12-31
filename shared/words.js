@@ -656,6 +656,7 @@ window.TEXT = {
     file_failed_check: "The file failed its check",
     could_not_switch_new_version: "Could not switch to the new version.",
     password_was_not_right: "The password was not right.",
+    wrong_password: "Wrong password",
     network_not_reach: "That network is not in reach.",
     network_did_not_answer: "The network did not answer.",
     jonemo_busy_try_again: "Jonemo is busy. Try again.",
