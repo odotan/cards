@@ -23,6 +23,7 @@
     try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {}
     if (!ok) { const ta = document.createElement('textarea'); ta.value = text; document.body.append(ta); ta.select(); try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); }
     if (ok && b) { const was = b.innerHTML; b.innerHTML = ICON.check; setTimeout(() => { b.innerHTML = was; }, 1200); }
+    return ok;
   }
 
   /* ---------- the camera, shared by every scanner (v1.0.261) ----------

@@ -272,19 +272,21 @@
   const snug = (t, px, room, wt = '600') => { if (LANG.now !== 'en') { const w = x.measureText(t).width; if (w > room) x.font = font(wt, Math.max(9, px * room / w)); } };   // a translated word that is longer than its place is a little smaller
   const arcRoom = R => 2 * Math.sqrt(Math.max(0, R * R - (.8667 * R + 8 * k()) ** 2)) - 24 * k();
   /* The top of the first screen: a bar that says that something comes from there, and an arrow while he says so. shared/styles.js home_top */
-  const HT = ST.home_top, RB = ST.home_bar.rests, hb = { t: 0, much: 1, lit: 0, up: 1, soft: 1 }, top1 = { at: 0, sign: 0, said: false, due: false };   // hb: seconds since the last touch or since the page came, and how much of the home bar shows, and how far it is lit, while he explains the swipe up; at: seconds since the arrow came, sign: how much of that shows; said: he has said it since the page was opened; due: the sheet is to show itself
+  const HT = ST.home_top, RB = ST.home_bar.rests, hb = { t: 0, much: 1, lit: 0, up: 1 }, top1 = { at: 0, sign: 0, said: false, due: false };   // hb: seconds since the last touch or since the page came, and how much of its way in the home bar has come, and how far it is lit, while he explains the swipe up; at: seconds since the arrow came, sign: how much of that shows; said: he has said it since the page was opened; due: the sheet is to show itself
   const upTold = () => stack.length > 1 && gdHere() && GD.says === 'back' && !['off', 'idle', 'down'].includes(GD.phase);
-  /* While the home bar rests it is no floor: the circles that lay on it fall to the foot of the glass, and it lifts them again as it comes back. shared/styles.js home_bar sinks, rise_ms */
-  function barFloor(raw) {
-    const to = hb.much > 0 ? 1 : 0, was = hb.up; if (film || arr) { hb.up = hb.soft = 1; return; } hb.soft += Math.max(-1, Math.min(1, to - hb.soft)) * Math.min(1, raw * 9); if (was === to || !floored()) return;
-    hb.up = to ? Math.min(1, was + raw * 1000 / HB.rise_ms) : 0; for (const b of balls) if (loose(b)) b.sleep = false; settled = 0;
+  /* The home bar slides: while it rests it is out past the rim, and what lay on it rides down with it to the foot of the glass; as it comes back it lifts what lies there. up: how far in it is, for the eye and for the circles alike.
+     shared/styles.js home_bar sinks, rise_ms, rests.fade_ms */
+  function barFloor() {
+    const was = hb.up; hb.up = film || arr ? 1 : MAP.soft(hb.much); if (film || arr || !floored()) return; let woken = Math.abs(hb.up - was) > 1e-4;
+    if (!woken) for (const b of balls) if (b.sleep && loose(b) && !b.eaten) { const q = MAP.floor((b.x - W / 2) / (D / 2), (b.y - H / 2) / (D / 2), b.r / (D / 2), cur.map ? lay.gap : MAP.LOOK.gap, hb.up); if (q && q.deep > .008) woken = true; }   // one that lay there before the bar did, as on a page that is back again
+    if (woken) { for (const b of balls) if (loose(b)) b.sleep = false; settled = 0; }
   }
   const onStripe = (a, c) => { const x = (a - W / 2) / (D / 2), y = (c - H / 2) / (D / 2), d = Math.hypot(x, y); return y > 0 && d < 1 && d >= HB.r - HB.own[0] && Math.abs(Math.atan2(x, y)) <= HB.half + HB.own[1]; };   // its own place, whatever lies there
-  function barRests(raw) { const told = upTold(); hb.lit = Math.max(0, Math.min(1, hb.lit + (told ? raw : -raw) * 1000 / RB.back_ms)); if (film || arr || told) hb.t = 0; hb.t += raw; hb.much = Math.max(0, Math.min(1, hb.much + (hb.t < RB.show_s || !RB.bottom && stack.length > 1 ? raw * 1000 / RB.back_ms : -raw * 1000 / RB.fade_ms))); barFloor(raw); }
+  function barRests(raw) { const told = upTold(); hb.lit = Math.max(0, Math.min(1, hb.lit + (told ? raw : -raw) * 1000 / RB.back_ms)); if (film || arr || told) hb.t = 0; hb.t += raw; hb.much = Math.max(0, Math.min(1, hb.much + (hb.t < RB.show_s || !RB.bottom && stack.length > 1 ? raw * 1000 / HB.rise_ms : -raw * 1000 / RB.fade_ms))); barFloor(); }
   const pulledOnce = () => { try { return !!localStorage.getItem('phraseToSeed.pulled'); } catch (e) { return false; } };
   function topBar(cx, cy, R) {
     if (first || opening || top1.due) return; x.save(); toRim(cx, cy, R);
-    x.translate(cx, cy); x.scale(1, -1); homeBar(0, 0, R, pairOf(tints[0])[1], hb.much); x.restore();
+    x.translate(cx, cy); x.scale(1, -1); homeBar(0, 0, R, pairOf(tints[0]), 0, -1); x.restore();
   }
   function topStep(raw) {
     barRests(raw); if (first || opening || top1.due) hb.t = hb.much = 0; if (!onward() || film) { top1.at = top1.sign = 0; return; }
@@ -296,11 +298,14 @@
   }
   /* The home bar: shared/styles.js home_bar. A screen reader still has Back, and says where it goes */
   const HB = ST.home_bar;
-  function homeBar(cx, cy, R, ink, much) {
-    if (much <= 0) return; const a0 = x.globalAlpha; x.globalAlpha = a0 * HB.ink * much; x.strokeStyle = ink; x.lineWidth = HB.line * R; x.lineCap = 'round'; x.beginPath(); x.arc(cx, cy, HB.r * R, Math.PI / 2 - HB.half, Math.PI / 2 + HB.half); x.stroke(); x.globalAlpha = a0;
+  // a thing that lies there, as solid as a circle: the light on its upper edge, its own shade on the lower one, and its shadow on the page. off: how far out it is besides; way: -1 upside down, at the top
+  function homeBar(cx, cy, R, [page, ink], off = 0, way = 1) {
+    const up = hb.up * (1 - off); if (up <= 0) return; const w = HB.line * R, r = (HB.r + (1 - up) * HB.sinks) * R, c = blend(page, ink, HB.ink + hb.lit * (1 - HB.ink)), arc = (at, wide, color, a) => { x.globalAlpha = a0 * a; x.strokeStyle = color; x.lineWidth = wide; x.beginPath(); x.arc(cx, cy, at, Math.PI / 2 - HB.half, Math.PI / 2 + HB.half); x.stroke(); }, a0 = x.globalAlpha, S = HB.solid;
+    x.save(); x.lineCap = 'round'; if (GLOSS) { x.translate(0, way * S.drop * R); arc(r, w * S.wide, '#0a101e', S.dark / 2); arc(r, w, '#0a101e', S.dark); x.translate(0, -way * S.drop * R); } arc(r, w, c, 1);
+    if (GLOSS) { x.beginPath(); arc(r + way * w * S.at, w * S.line, blend(c, '#000000', S.low), 1); arc(r - way * w * S.at, w * S.line, blend(c, '#ffffff', S.high), 1); arc(r, w * S.line, c, .55); } x.restore(); x.globalAlpha = a0;
   }
   function drawArc(b, cx, cy, R) {
-    if (b.go) { topBar(cx, cy, R); return; } const h = b.near || 0; x.save(); toRim(cx, cy, R); homeBar(cx, cy, R, cur.live_color ? theme().ink : pairOf(tints[stack.length - 1])[1], (1 - h) * hb.much * (1 + hb.lit * (1 / HB.ink - 1)));
+    if (b.go) { topBar(cx, cy, R); return; } const h = b.near || 0; x.save(); toRim(cx, cy, R); homeBar(cx, cy, R, cur.live_color ? [theme().paper, theme().ink] : pairOf(tints[stack.length - 1]), h);
     if (h > 0) {   // a coin is held that can be let go here
       const [fill, on] = arcPair(), r = ARC.r * R, y = cy + MAP.lerp(HB.drop_from, ARC.top - ARC.nearer, h) * R + r; same = true; if (GLOSS && !busy()) { x.shadowColor = '#0a101e66'; x.shadowBlur = 14; x.shadowOffsetY = -2; }
       x.beginPath(); x.arc(cx, y, r, 0, Math.PI * 2); x.fillStyle = arcFill(cx, y, r, fill); x.fill(); x.shadowColor = 'transparent'; overArc(cx, y, r, fill); inArc(cur.hole.word, cx, y - r + (1 - ARC.top) / 2 * R, on, h); same = false;
@@ -477,7 +482,7 @@
     about: () => AB.screens.about(() => menuBalls('about', { verify: { go: 'verify' }, offline: { go: 'offline' }, site: { act: () => { location.href = 'https://aftpeople.net/' + LANG.now + '/jonemo'; } } })),
     create: () => ({ map: true, title: menuTitle('ways'), sub: LANG(TEXT.pages.on_this_phone), balls: menuBalls('ways', { any: { note: TEXT.pages.story_or_own_words, go: 'any' }, mnem: { go: 'mnem' } }) }),
     any: () => ({ map: true, title: menuTitle('any'), sub: LANG(TEXT.pages.make_story_or_type_own_words), balls: menuBalls('any', { story: { go: 'story', pre: () => { CP.swap.free(); clearBox(); gen(); } }, type: { go: 'type', pre: clearBox }, hidden: { go: 'hidden', pre: () => HW.open() } }) }),
-    story: () => ({ ...theStory(), title: LANG(TEXT.pages.your_story), tapWord: n => CP.swap.tap(n), foot: LANG(TEXT.pages.tap_word_another_roll_up_or), balls: [
+    story: () => ({ ...theStory(), title: LANG(TEXT.pages.your_story), tapWord: n => CP.swap.tap(n), get count() { return CP.swap.hint(); }, set count(v) {}, balls: [
       { label: TEXT.pages.use_this_story, r: PM.use_r, c: 0, look: storyBalls.use, from: .6, go: 'wallet' },
       act(TEXT.pages.another_story, 'again', ST.sign_at.words[0], () => { CP.swap.free(); gen(); RO.reset(); redraw(); }), copyWords(txt)] }),
     type: () => ({ zoom: 2, title: LANG(TEXT.common.your_words), sub: LANG(TEXT.pages.any_text_works_each_change), editor: true, balls: [
@@ -520,7 +525,7 @@
     hx: c => hx(c), mix: (a, b, t) => mix(a, b, t), font: (w, p) => font(w, p), k: () => k(), balance: (t, m) => balance(t, m), txt, dt: () => lastDt, theme: () => theme() || { paper: NAVY, ink: BACK_C },
     soft: () => { const t = theme(); return t || day ? mix(hx(t ? t.paper : NAVY), hx(t ? t.ink : BACK_C), .7) : '#a3afc9'; }, circle: () => ({ cx: W / 2, cy: H / 2, R: D / 2 }), screen: () => stack[stack.length - 1], under: () => stack[stack.length - 2], up: () => visible(),
     wordAt: (a, c) => wordAt(a, c), calm: () => calm, letGo: () => { custom = null; }, storyView: () => cur && cur.tapWord && cur.split ? { px: cur.px, split: cur.split } : null,
-    lines: () => { if (!cur || !cur.tapWord) return; const q = theStory(), f = atWord; cur.lines = q.lines; cur.count = q.count; paintHits(); if (f) { const e = hits.querySelector('[data-word="' + (f - 1) + '"]'); if (e) e.focus(); } },
+    lines: () => { if (!cur || !cur.tapWord) return; const q = theStory(), f = atWord; cur.lines = q.lines; paintHits(); if (f) { const e = hits.querySelector('[data-word="' + (f - 1) + '"]'); if (e) e.focus(); } },
     open: n => { const t = theme(); goFrom(n, t ? [t.paper, t.ink] : [NAVY, BACK_C]); }, back: () => goBack(), dropUnder: n => { dropped = stack.splice(-1 - n, n); tints.splice(-1 - n, n); saved.splice(stack.length - 1, n); }, said: t => say(t),
     wrap: (t, m) => wrap(t, m), rows: (...a) => rowsAt(...a), even: (t, m) => even(t, m), menuLabel: id => tr(MENU.bottom_arc.pages[id]), redraw: () => sync(), tick: (l, i) => tick(l, i), icons: () => (window.WALLET_UI || {}).icons || {}, edge: () => W / 2, carousel: CAR,
     note: (l, t) => { const b = balls.find(q => q.label === l); if (b) b.note = t; }, focus: end => { const f = fields[0] && fields[0].el; if (f) { f.focus({ preventScroll: true }); if (end) f.setSelectionRange(f.value.length, f.value.length); } }, typed: () => ed.value, setBox: v => setBox(v), clear: () => { if (window.APP_CLEAR) window.APP_CLEAR(); HW.clear(); }, go: (n, l) => into(n, l), copyWords: l => copyWords(l), act: (...a) => act(...a), sign: id => CW.sign(id), face: (l, i) => { const b = balls.find(q => q.label === l); if (b) b.icon = CW.sign(i); }, PM, scanFor: f => { scanPre(); scanTo = f; },
@@ -537,7 +542,7 @@
     if (cur.checks) return { y: { at: roll.y / R, lo: 0, hi: rollMax() / R, page: .4, to: (a, done) => { roll.held = !done; roll.v = 0; roll.y = a * R; } } }; return null;
   }
   const arcName = o => ({ y: (1 + ARC.top) / 2, px: p => MAP.lerp(p, Math.min(p, AWS.name_px), MAP.soft(o)) });   // between the arrows the name of the page before is a little smaller
-  const arcRest = () => AW.shows(ofArc()) ? AW.base() : AW.rest(ofArc(), !!cur.turns), fixAt = b => b.fix[1] + (b.plain && cur.lines ? arcRest() - AW.LOW : 0) - (b.plain ? 0 : AWS.room * AW.big), floored = () => balls.some(b => b.back && !b.go), fixY = b => { const y = fixAt(b); return b.acts || b.plain || b.bare || !(b.r > 0) || !floored() ? y : Math.min(y, Math.max(y - .2, MAP.restAt(b.fix[0], 2 * b.r / D, hb.soft))); };   // what has a place of its own over the arc makes room for it
+  const arcRest = () => AW.shows(ofArc()) ? AW.base() : AW.rest(ofArc(), !!cur.turns), fixAt = b => b.fix[1] + (b.plain && cur.lines ? arcRest() - AW.LOW : 0) - (b.plain ? 0 : AWS.room * AW.big), floored = () => balls.some(b => b.back && !b.go), fixY = b => { const y = fixAt(b); return b.acts || b.plain || b.bare || !(b.r > 0) || !floored() ? y : Math.min(y, Math.max(y - .2, MAP.restAt(b.fix[0], 2 * b.r / D, hb.up))); };   // what has a place of its own over the arc makes room for it
   const arcRestAt = () => cur.bare ? ARC.gone : AW.rest(ofArc(), !!cur.turns);   // bare: a page with no arc, which needs the whole glass; the arc goes out past the edge
   const arcAt = () => { ARC.top = arcRestAt(); };   // a screen's arc has its height from the start
   const TIP = window.SHARED_GUIDE.lines.pad, padTip = { t: 0, much: 0, told: false };   // the first pad ever seen says what it is for, in place of the page's name
@@ -680,7 +685,7 @@
   // the bar under the circle that moves it down and up: js/circle-place.js
   const FR = FRAMED ? window.CIRCLE_FRAMED({ circle: () => ({ x: W / 2, y: H / 2, d: D * (1 + 2 * ST.case.width) }), fall: () => { const { fall_s, spring, back, flat } = ST.place; return { fall_s, spring, back, flat }; }, after: () => getSet('sleep_s'),
     carry: () => MV.carried(), landed: () => MV.landed(), back: () => { if (play && !play.out) showEnd(); idle = 0; } }) : null;
-  const MV = window.CIRCLE_PLACE({ get: () => getSet('view_down'), set: v => putSet('view_down', v), circle: () => unit * getSet('view_size') / SH().view_size.default, high: () => high, wide: () => W, moved: () => size(), calm: () => calm, awake: () => { idle = 0; },
+  const MV = window.CIRCLE_PLACE({ get: () => getSet('view_down'), set: v => putSet('view_down', v), circle: () => unit * getSet('view_size') / SH().view_size.default * (1 + 2 * ST.case.width), high: () => high, wide: () => W, moved: () => size(), calm: () => calm, awake: () => { idle = 0; },
     ready: () => !film && !arr && !opening && !ringOut && !play && !kb && !touches.size && intro >= 1 && !(cur && cur.size) && straight(), colors: () => [NAVY, BACK_C], say: t => say(t), canvas: () => cv, framed: FR });
   // v1.1.401: on the cards page too, it is the arc of the circle's own size
   // The canvas has every dot of the screen, and always a whole number of them; fewer only while things move on a phone that is too slow for them all (shared/styles.js sharp), and never with a QR code there
@@ -986,7 +991,7 @@
       };
       const dx = b.x - cx, dy = b.y - cy, d = Math.hypot(dx, dy) || .01;
       if (!b.out && d > lim && (b.in || dy > -R / 3)) { const nx = dx / d, ny = dy / d; hit(nx, ny, () => { b.x = cx + nx * lim; b.y = cy + ny * lim; }); }
-      if (onBar && !b.out && b.in) { const q = MAP.floor((b.x - cx) / R, (b.y - cy) / R, b.r / R, barGap, hb.up); if (q) hit(-q.ux, -q.uy, () => { b.x += q.ux * q.deep * R; b.y += q.uy * q.deep * R; }); }   // the home bar is a floor
+      if (onBar && !b.out && b.in) { const q = MAP.floor((b.x - cx) / R, (b.y - cy) / R, b.r / R, barGap, hb.up); if (q) hit(-q.ux, -q.uy, () => { const o = Math.min(q.deep, 1.2 * h) * R; b.x += q.ux * o; b.y += q.uy * o; }); }   // the home bar is a floor; one that it comes up under is lifted, never thrown off it
       if (!b.out && Math.abs(b.x - cx) > side) { const s = b.x < cx ? -1 : 1; hit(s, 0, () => { b.x = cx + s * side; }); }
       if (d < lim) { b.in = true; if (b.out && Math.abs(dx) < side) b.out = false; }
     }
@@ -1337,7 +1342,7 @@
   /* The big circle, ten times the round screen, which stands still behind it: the page's own light color, plain, with a line round it in the dark one, or it could not be seen. Nothing from the round screen is ever drawn on it */
   function drawOuter(R, scale) {
     const r = R * OUTER_X, w = OUTER_LINE * k() / scale; if (FRAMED || r * scale < 2) return;
-    x.beginPath(); x.arc(W / 2, H / 2, r, 0, Math.PI * 2); x.fillStyle = BACK_C; x.fill(); x.beginPath(); x.arc(W / 2, H / 2, r - w / 2, 0, Math.PI * 2); x.lineWidth = w; x.strokeStyle = NAVY; x.stroke();
+    x.beginPath(); x.arc(W / 2, H / 2, r - w / 2, 0, Math.PI * 2); x.lineWidth = w; x.strokeStyle = NAVY; x.stroke();
   }
   function lookStep(dt, cx, cy) {
     look.next -= dt; look.nextBlink -= dt; if (film && film.hang) { const L = HT.hang.look; look.ptr = null; look.tx = film.hang.side * L[0]; look.ty = L[1]; look.next = .3; }
@@ -1488,7 +1493,7 @@
     x.beginPath(); x.arc(W / 2, H / 2, R + w / 2 - .5, 0, Math.PI * 2); x.lineWidth = w + 1; x.strokeStyle = NAVY; x.stroke(); drawTurn(); askDraw(W / 2, H / 2, R);   // the color of Home's own face, in dark mode and out of it
   }
   function draw() {
-    fit(); x.setTransform(DPR, 0, 0, DPR, 0, 0); if (FRAMED) x.clearRect(0, 0, W, Math.max(H, high)); else { x.fillStyle = BACK_C; x.fillRect(0, 0, W, Math.max(H, high)); }
+    fit(); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.clearRect(0, 0, W, Math.max(H, high));   // behind it is the room, js/circle-room.js
     const cx = W / 2, cy = H / 2, R = D / 2;
     // v1.0.345: no version line over the circle; it is only in General > About
     const Z = rest(), gone = film && (film.run && film.run.to === film.from ? 0 : film.uz === Z && !film.pan[0] && !film.pan[1] ? 0 : Math.abs(film.z - film.start)), z = 1 - gone, q = film ? Z * Math.pow(film.uz / Z, z) : uz, px = film ? film.pan[0] * z : panX, py = film ? film.pan[1] * z : panY;   // a view that was zoomed or moved comes back straight on the way
@@ -1545,20 +1550,26 @@
     if (film && onSheet && !play) return; if ((cur.eyes && (!film || onSheet) || cur.mood) && !(play && play.own)) { if (!film) { const q = him_spot(cx, cy - R, HE.has()); Object.assign(hv, { id: null, at: null, x: (q.x - cx) * 180 / R, y: (q.y - cy) * 180 / R, r: q.e * 180 / R, a: HE.off() ? 0 : 1 }); } x.globalAlpha = a; eyes(cx, cy - R); x.globalAlpha = 1; }   // while the show comes or goes, he is the show's
     else if (!film && x === pen) { hvStep(); if (hv.a && !play) hvDraw(cx, cy, R, hv.x, hv.y, hv.r, hv.a * a, hv.at && hv.at.pair); }
   }
+  /* Round the marked word a plate: that one can be changed. shared/styles.js story.swap.mark */
+  function pickMark(l, before, m, mk, cx, Y, px, ink, live) {
+    const w = l.split(/\s+/).filter(Boolean), i = Math.max(0, mk.first - before), j = Math.min(m, mk.first + mk.tok - before); if (j <= i) return; const M = ST.story.swap.mark, u = k(), a0 = x.globalAlpha; x.save(); x.font = font('600', px);
+    const all = x.measureText(l).width, x0 = cx - all / 2 + x.measureText(w.slice(0, i).join(' ') + (i ? ' ' : '')).width, wide = live && CP.swap.wide() || x.measureText(w.slice(i, j).join(' ')).width, mid = live && CP.swap.wide() ? cx + CP.swap.mid() : x0 + wide / 2, hw = wide / 2 + M.side * px * u, hh = M.half * px * u; x.fillStyle = x.strokeStyle = ink; x.globalAlpha = a0 * M.fill; x.beginPath(); x.roundRect(mid - hw, Y - hh, 2 * hw, 2 * hh, hh * M.round); x.fill(); x.globalAlpha = a0 * M.line; x.lineWidth = M.line_px * u; x.stroke();
+    x.restore();
+  }
   /* The story, in an area of its own between its name and the circles: as big as fits, and longer than that it scrolls (js/circle-scroll.js). Under the name
-     how many lines it has on paper, a wrapped one counted once; under the last one a short line, and then what a tap does. Rows of a wrapped line tight, a gap between real lines. */
+     how many lines it has on paper, a wrapped one counted once, or, where a word can be changed, how. Nothing stands under the last one that could be read as a part of it. Rows of a wrapped line tight, a gap between real lines. */
   function drawLines(cx, cy, R, top, ink, soft) {
     x.fillStyle = soft; x.font = font('500', ST.texts.say_px); if (cur.count) x.fillText(cur.count, cx, top + PM.count_y * k() + headOf().push);
-    const T = top + PM.top * k() + headOf().push, low = cy + PM.low * R, wide = Math.min(W - 40, R * 1.6, 2 * ROWS.half(T + PM.px[0] * .7 * k() - cy, highOf(PM.px[0]), R)); let rows, foot, h, px, split; const SW = cur.tapWord && CP.swap;   // no wider than the round screen is at its first row
+    const T = top + PM.top * k() + headOf().push, low = cy + PM.low * R, wide = Math.min(W - 40, R * 1.6, 2 * ROWS.half(T + PM.px[0] * .7 * k() - cy, highOf(PM.px[0]), R)); let rows, h, px, split; const SW = cur.tapWord && CP.swap;   // no wider than the round screen is at its first row
    
     const laid = p => { px = p; x.font = font('600', px); rows = []; h = px * .7 * k(); split = []; for (const line of cur.lines) { if (!line.trim()) { h += px * PM.gap * k(); split.push([]); continue; } const own = SW && SW.kept(split.length, line) || balance(line, wide); split.push(own.map(l => l.split(/\s+/).filter(Boolean).length)); for (const l of own) { rows.push([l, h]); h += px * PM.line_height * k(); } h += px * PM.gap * k(); }
-      h += 2 * k(); const mark = h; h += 24 * k(); x.font = font('500', ST.texts.say_px); foot = (cur.foot ? even(cur.foot, Math.min(W - 48, R * 1.35)) : []).map((l, i) => [l, h + i * sayRow()]); h += Math.max(0, foot.length - 1) * sayRow() + 12 * k(); return mark; };
-    let mark, B = low; const from = SW && SW.px() || PM.px[0], fits = ok => { for (let p = from; p >= PM.px[1] - .01; p -= .5) { mark = laid(p); if (ok()) return true; } return false; };   // as big as leaves room for all of it; if not, as big as shows all its rows, with only the lines about it further down
-    if (!fits(() => h <= B - T) && !fits(() => rows[rows.length - 1][1] <= B - T - ST.scroll.fade * k())) { mark = laid(PM.px[0]); if (AWS.on) B += (AWS.top - AW.LOW) * R; }   // too long for its room: it scrolls under a finger; with a pad in the arc, the arc is taller
+      h += 4 * k(); };
+    let B = low; const from = SW && SW.px() || PM.px[0], fits = ok => { for (let p = from; p >= PM.px[1] - .01; p -= .5) { laid(p); if (ok()) return true; } return false; };   // as big as leaves room for all of it; if not, as big as shows all its rows, with only the lines about it further down
+    if (!fits(() => h <= B - T) && !fits(() => rows[rows.length - 1][1] <= B - T - ST.scroll.fade * k())) { laid(PM.px[0]); if (AWS.on) B += (AWS.top - AW.LOW) * R; }   // too long for its room: it scrolls under a finger; with a pad in the arc, the arc is taller
     const at = RO.lay(cx, T, B, h), a0 = x.globalAlpha; cur.px = px; cur.split = split; cur.rows = []; if (SW) SW.step(); let nth = 0, live = null; if (toWord && atWord) { let n = 0; for (const [l, q] of rows) { n += l.split(/\s+/).filter(Boolean).length; if (n >= atWord) { RO.show(q - px * 1.4 * k(), q + px * 1.4 * k()); break; } } toWord = false; }
-    x.font = font('600', px); for (const [l, q] of rows) { const Y = at + q, a = RO.seen(Y); cur.rows.push([l, Y]); const m = SW ? l.split(/\s+/).filter(Boolean).length : 0, mine = SW && SW.inRow(nth, m), before = nth; nth += m; if (a < .02 || Y < T - 2 || Y > B + 2) continue; if (mine) { live = [l, before, Y, a]; continue; } x.globalAlpha = a0 * a * (SW ? SW.dim() : 1); x.fillStyle = ink; x.fillText(l, cx, Y, 1.04 * wide); if (atWord) underline(l, cx, Y, ink); }
+    const mk = SW && SW.marked(); x.font = font('600', px); for (const [l, q] of rows) { const Y = at + q, a = RO.seen(Y); cur.rows.push([l, Y]); const m = SW ? l.split(/\s+/).filter(Boolean).length : 0, mine = SW && SW.inRow(nth, m), before = nth; nth += m; if (a < .02 || Y < T - 2 || Y > B + 2) continue; if (mk) { x.globalAlpha = a0 * a; pickMark(l, before, m, mk, cx, Y, px, ink, mine); } if (mine) { live = [l, before, Y, a]; continue; } x.globalAlpha = a0 * a * (SW ? SW.dim() : 1); x.fillStyle = ink; x.fillText(l, cx, Y, 1.04 * wide); if (atWord) underline(l, cx, Y, ink); }
     if (live) { x.globalAlpha = a0 * live[3]; SW.drawRow(x, live[0], live[1], cx, live[2], px, ink, 1.04 * wide); }
-    x.globalAlpha = a0; if (cur.count || RO.max) RO.end(x, at + mark, soft); x.fillStyle = soft; x.font = font('500', ST.texts.say_px); for (const [l, q] of foot) { const Y = at + q, a = RO.seen(Y); if (a < .02 || Y > B + 2 || Y < T - 2) continue; x.globalAlpha = a0 * a; x.fillText(l, cx, Y); } x.globalAlpha = a0;
+    x.globalAlpha = a0;
   }
   // v1.1.432: the words alone, one space between them, wherever they are listed
   // v1.1.440: the icon alone, in the page's own ink, straight on the page; it doesn't move, and the finger's room round it is wider than it
@@ -1620,14 +1631,11 @@
       if (b.tells !== undefined) x.globalAlpha = seen * b.tells; if (b.icon) face(b, r, ink); else { if (rim) { x.save(); toRim(cx, cy, R); } label(b, r, ink); if (rim) x.restore(); }
       if (b.eaten) x.restore(); if (popT) x.restore();
     }
-    if (list.some(b => b.back && !b.go)) barOver(cx, cy, R, list.filter(b => !b.back && !b.acts && !b.plain && !b.bare && !b.eaten && b.pop === undefined), seen);
+    if (list.some(b => b.back && !b.go)) barOver(cx, cy, R, seen);
     if (dropping) x.restore();
   }
-  function barOver(cx, cy, R, list, seen) {   // where the home bar passes over a circle it is in whichever of the page's two colors stands out there
-    const back = balls.find(b => b.back), much = seen * (1 - (back && back.near || 0)) * hb.much * (1 + hb.lit * (1 / HB.ink - 1)), light = c => { const [r, g, b] = hx(c); return .299 * r + .587 * g + .114 * b; }, two = cur.live_color ? [theme().paper, theme().ink] : pairOf(tints[stack.length - 1]);
-    for (const b of list) if (b.y + b.r > cy + (HB.r * Math.cos(HB.half) - HB.line) * R && Math.abs(b.x - cx) < b.r + Math.sin(HB.half) * R) {
-      const on = light((b.pair || b.shown || pal()[(b.ci !== undefined ? b.ci : b.c || 0) % pal().length])[0]), [p, i] = two; x.save(); x.beginPath(); x.arc(b.x, b.y, b.r, 0, Math.PI * 2); x.clip(); toRim(cx, cy, R); homeBar(cx, cy, R, Math.abs(light(i) - on) >= Math.abs(light(p) - on) ? i : p, much); x.restore();
-    }
+  function barOver(cx, cy, R, seen) {   // it lies in front of a circle that is still on its way off it
+    const back = balls.find(b => b.back), a0 = x.globalAlpha; x.save(); toRim(cx, cy, R); x.globalAlpha = a0 * seen; homeBar(cx, cy, R, cur.live_color ? [theme().paper, theme().ink] : pairOf(tints[stack.length - 1]), back && back.near || 0); x.restore(); x.globalAlpha = a0;
   }
   function drawLast(cx, cy, R, a) {
     const top = cy - R; if (upNow() || GD.busy) { const p = pairOf(tints[stack.length - 1]); if (gdHere()) { GD.drawWords(x, cx, cy, R / 180, p[1], n => '600 ' + n + SANS, gdCircles()); const h = GD.hand(); if (h) { x.save(); x.translate(cx, cy); x.scale(R / 180, R / 180); window.HIS_HAND.pointing(x, h, p[1], p[0]); x.restore(); } } }

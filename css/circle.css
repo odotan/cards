@@ -101,6 +101,7 @@ html.cz_on, html.cz_on body { overflow: hidden; }
 #cz_film .f_key:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 8px; }
 /* The bar under the circle that moves it lower or higher (js/circle-place.js). While it moves, all that belongs to the circle is shown that much lower */
 #cz_place { position: absolute; z-index: 5; box-sizing: border-box; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); touch-action: none; cursor: ns-resize; outline-offset: -4px; }
-#cz_place div { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); opacity: 0; }
-#cz_app.cz_moving > :not(#cz_ver):not(#cz_lang):not(#cz_size) { translate: 0 var(--cz_by, 0px); }
+#cz_place div { position: absolute; left: 50%; top: 0; transform: translateX(-50%); opacity: 0; background: linear-gradient(color-mix(in srgb, currentColor 70%, #ffffff), currentColor 45%, color-mix(in srgb, currentColor 75%, #000000)); }
+#cz_room { position: absolute; z-index: -1; left: 0; top: 0; pointer-events: none; }
+#cz_app.cz_moving > :not(#cz_ver):not(#cz_lang):not(#cz_size):not(#cz_room) { translate: 0 var(--cz_by, 0px); }
 #cz_app.cz_moving > #cz_place:not(#cz_ver):not(#cz_lang):not(#cz_size) { translate: 0 var(--cz_bar, var(--cz_by, 0px)); }   /* while the circle falls in, the bar is where it lands */

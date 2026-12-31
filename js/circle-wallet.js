@@ -61,9 +61,9 @@ window.CIRCLE_WALLET = function (api) {
   const now = { coin: 'btc', get i() { return left[this.coin] || 0; }, set i(v) { left[this.coin] = v; } }, left = {};   // the address in front; left: where each coin was left
   const car = { sheets: new Map(), fine: null, said: '', half: 0, side: false };   // half: half the row of the one in front, px; side: the page under a finger goes sideways
   const shown = () => {                                    // the coins under Addresses, in the coin list's order; a bit each, as on the puck
-    const all = coins(); if (A() && A().kind() === 'watch') return all; const bits = api.getSet('coins') | 0; return all.filter((c, i) => bits >> i & 1);
+    const bits = api.getSet('coins') | 0; return coins().filter(c => bits >> bitOf(c.id) & 1);
   };
-  const keep = list => api.putSet('coins', coins().reduce((b, c, i) => b | (list.some(q => q.id === c.id) ? 1 << i : 0), 0));
+  const bitOf = id => (window.APP_COINS || coins()).findIndex(c => c.id === id), keep = list => api.putSet('coins', coins().reduce((b, c) => list.some(q => q.id === c.id) ? b | 1 << bitOf(c.id) : b & ~(1 << bitOf(c.id)), api.getSet('coins') | 0));   // a watch key has some of the coins only: the others stay as they were
   const page = api.carousel.leaf(i => i >= 0 && i < many()), side = api.carousel.leaf(i => goes() || (i >= 0 && i < line().length), () => goes() ? line().length : 0);   // under a finger: the address, and the coin
   const many = () => A() && A().kind() === 'key' ? 1 : 10000;   // a single pasted key has one address on each coin
   const addr = p => A().address(coinOf(p.coin), p.i), pairFor = id => api.turned((CC[id] || CC.btc).address), pairNow = () => pairFor(now.coin);
@@ -280,35 +280,43 @@ window.CIRCLE_WALLET = function (api) {
   const eyePair = () => api.lookIn('address', 'key');   // the question and the warnings are in the eye's own colors
   const ring = (x, cx, cy, R, much, ink) => { const G = K.ring, a = x.globalAlpha; x.save(); x.strokeStyle = ink; x.lineWidth = G.w * R; x.lineCap = 'round'; x.globalAlpha = a * G.track; x.beginPath(); x.arc(cx, cy, G.r * R, 0, 7); x.stroke(); if (much > 0) { x.globalAlpha = a; x.beginPath(); x.arc(cx, cy, G.r * R, -Math.PI / 2, (2 * Math.min(.9999, much) - .5) * Math.PI); x.stroke(); } x.restore(); };
   const leftOf = s => Math.max(0, (hideAt - performance.now()) / 1000 / s);
+  const signX = i => canShare() ? (i ? 1 : -1) * K.signs[0] : 0;
   function paintKey(x, cx, cy, R) {
-    if (performance.now() > hideAt && api.here()) { hideAt = Infinity; closeKey(1); return; } if (!secret) return; const ink = api.pairNow()[1], t = secret.text, Q = { ...K, ...(t.length >= K.long.from ? K.long : {}), ...(t.length >= K.longest.from ? K.longest : {}) }, code = window.CODES.make(t, 'L'), u = x.getTransform(), c = Math.max(1, Math.floor(Q.code * R * u.a / code.n)) / u.a, o = code.n * c / 2;
-    twoRows(x, LANG(TEXT.addresses.coin_n_private_key, { coin: coinOf(now.coin).name, n: now.i + 1 }), [secret.path, secret.kind].filter(Boolean).join(', '), cx, cy, R, K.name_y, K.px, K.path_y, K.px, ink, K.ring.r - .9 * K.ring.w);
+    if (performance.now() > hideAt && api.here()) { hideAt = Infinity; closeKey(1); return; } if (!secret) return; giveStep(); const ink = api.pairNow()[1];
+    if (give.how) { const i = give.how === 'copy' ? 0 : 1; H.ring(x, cx + signX(i) * R, cy + K.signs[1] * R, R, give.ready ? 1 : give.part, ink, K.give_r); if (!give.ready) { paintGive(x, cx, cy, R, ink); ring(x, cx, cy, R, leftOf(K.show_s), ink); return; } }
+    const t = secret.text, said = performance.now() - done.t < K.said_s * 1000, Q = { ...K, ...(t.length >= K.long.from ? K.long : {}), ...(t.length >= K.longest.from ? K.longest : {}) }, code = window.CODES.make(t, 'L'), u = x.getTransform(), c = Math.max(1, Math.floor(Q.code * R * u.a / code.n)) / u.a, o = code.n * c / 2;
+    twoRows(x, said ? done.a : give.ready ? LANG(GIVES[give.ready].tap) : LANG(TEXT.addresses.coin_n_private_key, { coin: coinOf(now.coin).name, n: now.i + 1 }), said ? done.b : give.ready ? '' : [secret.path, secret.kind].filter(Boolean).join(', '), cx, cy, R, K.name_y, K.px, K.path_y, K.px, ink, K.ring.r - .9 * K.ring.w);
     x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = ink; window.CODES.squares(x, code, Math.round(u.e + (cx - o) * u.a), Math.round(u.f + (cy + Q.code_y * R - o) * u.a), c * u.a); x.restore();
     x.fillStyle = ink; x.textAlign = 'center'; x.font = MONO(Q.text_px * R); t.match(new RegExp('.{1,' + Q.per + '}', 'g')).forEach((l, i) => x.fillText(l, cx, cy + (Q.text_y + i * Q.line) * R)); ring(x, cx, cy, R, leftOf(K.show_s), ink);
   }
   const wipe = () => { if (secret) window.CODES.forget(secret.text); secret = null; };
-  document.addEventListener('visibilitychange', () => { if (document.hidden && secret) { hideAt = 0; if (!give.busy) wipe(); } });   // another app or tab in front: the key is gone when this one comes back
+  document.addEventListener('visibilitychange', () => { if (document.hidden && secret && !give.busy) { hideAt = 0; wipe(); } });   // another app or tab in front: the key is gone when this one comes back
   function closeKey(under) { api.dropUnder(under); api.back(); }   // to the page's other side, not to the question
-  /* Copy and Share of the key: a page that says what that means, with a circle to hold (js/circle-hold.js). Browsers allow both only from a finger that lifts, so it is done as it lets go. With no finger on it the page goes by itself, and the time stands still while one is */
-  const give = { how: 'copy', part: 0, held: false, last: 0, says: '', goes: false, busy: false }, HL = ST.erase.hold, H = window.CIRCLE_HOLD, canShare = () => !!navigator.share;
-  const GIVES = { copy: { title: TEXT.wallet.copying_is_dangerous, why: TEXT.wallet.copying_why, hold: TEXT.wallet.hold_to_copy, act: t => UI().copyText(t), done: TEXT.common.copied }, share: { title: TEXT.wallet.sharing_is_dangerous, why: TEXT.wallet.sharing_why, hold: TEXT.wallet.hold_to_share, act: t => navigator.share({ text: t }), done: TEXT.wallet.shared } };
-  function openGive(how, label) { if (!secret) return; Object.assign(give, { how, part: 0, held: false, last: performance.now(), says: '', goes: true }); hideAt = performance.now() + K.warn_s * 1000 + 600; api.into('keygive', label); }   // goes: the key stays in memory for that page
+  /* Copy and Share of the key, on its own page: their sign is held (js/circle-hold.js), and while it is, what that means stands in place of the key. It is done as the finger lifts; a browser that doesn't
+     take that from so long a press (iOS) is given a tap on the same sign after it. The time stands still while one is held */
+  const give = { how: '', part: 0, held: false, last: 0, says: '', ready: '', busy: false, at: null }, H = window.CIRCLE_HOLD, canShare = () => !!navigator.share;
+  const GIVES = { copy: { title: TEXT.wallet.copying_is_dangerous, why: TEXT.wallet.copying_why, hold: TEXT.wallet.hold_to_copy, tap: TEXT.wallet.now_tap_copy, act: async t => { if (!await UI().copyText(t)) throw new Error(); }, done: TEXT.common.copied }, share: { title: TEXT.wallet.sharing_is_dangerous, why: TEXT.wallet.sharing_why, hold: TEXT.wallet.hold_to_share, tap: TEXT.wallet.now_tap_share, act: t => navigator.share({ text: t }), done: TEXT.wallet.shared } };
+  const giveOff = () => Object.assign(give, { how: '', part: 0, held: false, says: '', ready: '' }), giveSays = (a, b) => { done = { a, b, t: performance.now() + 500 }; api.said(a + '. ' + b); };
   async function giveIt() {
-    const q = GIVES[give.how], t = secret && secret.text; if (!t) return; give.part = 0; give.held = false; give.busy = true; let ok = true;
-    try { await q.act(t); if (give.how === 'copy') clearLater(); } catch (e) { give.busy = false; if (e && e.name === 'AbortError') { hideAt = performance.now() + K.warn_s * 1000; return; } ok = false; }
-    give.busy = false; done = { a: LANG(ok ? q.done : TEXT.wallet.not_done), b: ok ? LANG(TEXT.wallet.delete_after_use) : '', t: performance.now() + 500 }; api.said(done.a + '. ' + done.b); hideAt = 0;
+    const q = GIVES[give.how], how = give.how, t = secret && secret.text, tapped = give.ready === how; if (!t) return; giveOff(); give.busy = true; hideAt = performance.now() + K.show_s * 1000;
+    try { await q.act(t); if (how === 'copy') clearLater(); giveSays(LANG(q.done), LANG(TEXT.wallet.delete_after_use)); }
+    catch (e) { if (e && e.name === 'AbortError') { } else if (tapped) giveSays(LANG(TEXT.wallet.not_done), ''); else { Object.assign(give, { how, ready: how }); api.said(LANG(q.tap)); } } give.busy = false;
   }
-  function paintGive(x, cx, cy, R) {
-    const n = performance.now(), dt = Math.min(.05, (n - give.last) / 1000), ink = api.pairNow()[1], q = GIVES[give.how]; give.last = n; if (secret) give.part = H.grown(give.part, give.held, dt); if (give.held || give.part > 0) { hideAt += dt * 1000; api.awake(); }
-    const says = H.says(x, cx, cy, R, give.part, give.held, ink, api.font); if (says !== give.says) { give.says = says; if (says) api.said(says); if (says && give.part >= 1) window.CLICK.play(); }
-    H.ring(x, cx, cy + HL.y * R, R, give.part, ink); ring(x, cx, cy, R, leftOf(K.warn_s), ink); if (n > hideAt && api.here()) { hideAt = Infinity; closeKey(2); }
+  function giveStep() {                                    // once a frame, before the key is drawn
+    const n = performance.now(), dt = Math.min(.05, (n - give.last) / 1000); give.last = n; if (!secret || give.ready) return; const was = give.part; give.part = H.grown(was, give.held, dt); if (give.held || give.part > 0) { hideAt += dt * 1000; api.awake(); } else give.how = '';
   }
-  const early = () => { give.held = false; if (give.part >= 1) give.part = .99; };
-  function holds() {                                       // a finger on its circle; slid off it, it is called off
-    give.held = true; const on = (a, b) => { const { cx, cy, R } = api.circle(); return H.on(a, b, cx, cy + HL.y * R, R); };
-    return { move(a, b) { if (!on(a, b)) early(); }, up(a, b, lost) { if (give.held && give.part >= 1 && !lost && on(a, b)) giveIt(); else early(); } };
+  function paintGive(x, cx, cy, R, ink) {
+    const q = GIVES[give.how], says = H.says(x, cx, cy, R, give.part, true, ink, api.font); if (says !== give.says) { give.says = says; if (says) api.said(says); if (says && give.part >= 1) window.CLICK.play(); }
+    twoRows(x, LANG(q.title), '', cx, cy, R, K.name_y, K.px, K.path_y, K.px, ink, K.ring.r - .9 * K.ring.w); lines(x, LANG(q.why), cx, cy + K.why_y * R, 1.4 * R, ST.texts.say_px, ink, '500');
   }
-  const giveKey = () => { if (give.part >= 1) giveIt(); else give.held = !give.held; };   // from the keyboard one press starts it, and another, once it is full, does it
+  function holds(how, X) {                                 // a finger on its sign; slid off it, it is called off
+    const on = (a, b) => { const { cx, cy, R } = api.circle(); return Math.hypot(a - cx - X * R, b - cy - K.signs[1] * R) < K.near * R; }, t0 = performance.now();
+    if (give.busy) return { move() {}, up() {} }; if (give.ready !== how) { giveOff(); Object.assign(give, { how, held: true }); }
+    return { move(a, b) { if (!on(a, b)) give.held = false; }, up(a, b, lost) {
+      if (give.ready === how) { if (!lost && on(a, b)) giveIt(); return; } const full = give.held && give.part >= 1; give.held = false; if (full && !lost && on(a, b)) { giveIt(); return; }
+      if (give.part >= 1) give.part = .99; if (performance.now() - t0 < 400) giveSays(LANG(GIVES[how].hold), ''); } };
+  }
+  function giveKey(how) { if (give.ready === how || give.how === how && give.part >= 1) giveIt(); else { const on = !(give.how === how && give.held); if (give.how !== how) giveOff(); Object.assign(give, { how, held: on }); } }   // from the keyboard one press starts it, and another, once it is full, does it
   /* What was copied is taken out of the clipboard again after a minute, once, where the browser lets a page do that by itself; the others only at the next touch. Not after ten minutes: something else may be in it by then */
   let clears = 0;
   function clearLater() {
@@ -335,9 +343,9 @@ window.CIRCLE_WALLET = function (api) {
   const S = {
     wallet: () => ({ map: true, title: title('wallet'), name: api.many().several() ? api.many().name() : '', says: () => { if (!kind()) api.says(-.42 * api.circle().R, LANG(TEXT.wallet.working_out_addresses), 'work'); }, live: walletLive, sub: kind() ? (kind() === 'words' && UI().passphrase() ? LANG(TEXT.wallet.with_your_passphrase) : '') : '', balls: walletBalls() }),
     // Every coin from the start; one held brings the circle above nearer, and let go over it, it goes there. shared/styles.js coins has the words
-    addresses: () => { const l = shown(), more = kind() !== 'watch', pair = api.pairNow(); return { map: true, title: l.length ? LANG(TEXT.common.addresses) : '', paint: l.length ? null : (x, cx, cy, R) => inside(x, cx, cy, R, TEXT.addresses.tap_other_coins_add_some.split('\n'), 0, CO.words_px),
-      hole: more ? { up: true, word: TEXT.common.drop_to_remove, take: id => keep(shown().filter(c => c.id !== id)) } : null,
-      balls: l.map(c => coinBall(c, { go: 'address', into: pairFor(c.id), pre: () => { now.coin = c.id; page.stop(); side.stop(); tops.still(); car.low = null; } })).concat(more ? [{ label: TEXT.common.other_coins, r: 0, above: true, go: 'addcoins', pair: [pair[1], pair[0]], pre: () => { read = 0; } }] : []) }; },
+    addresses: () => { const l = shown(), pair = api.pairNow(); return { map: true, title: l.length ? LANG(TEXT.common.addresses) : '', paint: l.length ? null : (x, cx, cy, R) => inside(x, cx, cy, R, TEXT.addresses.tap_other_coins_add_some.split('\n'), 0, CO.words_px),
+      hole: { up: true, word: TEXT.common.drop_to_remove, take: id => keep(shown().filter(c => c.id !== id)) },
+      balls: l.map(c => coinBall(c, { go: 'address', into: pairFor(c.id), pre: () => { now.coin = c.id; page.stop(); side.stop(); tops.still(); car.low = null; } })).concat([{ label: TEXT.common.other_coins, r: 0, above: true, go: 'addcoins', pair: [pair[1], pair[0]], pre: () => { read = 0; } }]) }; },
     addcoins: () => ({ map: true, title: '', hole: { up: false, word: TEXT.common.drop_to_add, take: id => keep(shown().concat(coins().filter(c => c.id === id))) },
       paint: (x, cx, cy, R) => { if (others().length) { read = 0; inside(x, cx, cy, R, [TEXT.common.tap_coin_add], CO.line_y, CO.line_px); return; }
         inside(x, cx, cy, R, TEXT.addresses.youve_added_all_coins.split('\n'), 0, CO.words_px); if (!read && api.free()) read = performance.now(); if (read && performance.now() - read > CO.read_ms && api.free()) { read = Infinity; api.back(); } },
@@ -347,13 +355,12 @@ window.CIRCLE_WALLET = function (api) {
         ...(b.go === 'send' ? { dim: () => sends() ? 1 : C.marbles.off, ...(sends() ? {} : { go: undefined, act: () => say(LANG(TEXT.wallet.only_receiving), true) }) } : {}) })) }; },
     [BACK]: () => ({ zoom: 1.1, title: '', code: true, paint: paintBack, balls: [...(hasKey() ? [{ label: TEXT.common.show_key, rf: B.both.show_r, fix: B.both.show, still: true, pair: api.pairNow().slice().reverse(), into: eyePair(), go: 'keyask' }] : []), { ...menu('address', { send: {}, copy: {}, share: {}, key: {} }).find(b => b.id === 'key'), icon: EYE, rf: B.eye_r, fix: hasKey() ? B.both.eye : B.eye, still: true, go: undefined, act: () => api.back() }] }),
     keyask: () => ({ zoom: 1.2, title: LANG(TEXT.common.show_private_key), mood: 'care', sub: LANG(TEXT.common.anyone_who_sees_key_can_take), balls: [
-      { label: TEXT.common.show_key, r: 64, c: 1, go: 'key', into: backPair(), pre: () => { secret = A().secret(coinOf(now.coin), now.i); give.goes = false; hideAt = performance.now() + K.show_s * 1000 + 600; } }] }),
-    key: () => ({ zoom: 1.15, title: '', code: true, paint: paintKey, backAct: () => closeKey(1), backOver: 1, leave: () => { if (!give.goes) wipe(); }, balls: ['copy', 'share'].filter(id => id === 'copy' || canShare()).map((id, i, all) => { const label = menu('address', { send: {}, copy: {}, share: {}, key: {} }).find(b => b.id === id).label; return { label, icon: ICON(id), bare: true, rf: C.marbles.r, fix: [all.length > 1 ? (i ? 1 : -1) * K.signs[0] : 0, K.signs[1]], pair: api.pairNow(), into: eyePair(), act: () => openGive(id, label) }; }) }),
-    keygive: () => { const q = GIVES[give.how]; return { zoom: 1.2, get title() { return give.held ? '' : LANG(q.title); }, mood: 'care', get sub() { return give.held ? '' : LANG(q.why); }, paint: paintGive, backAct: () => closeKey(2), backOver: 2, leave: () => { give.goes = give.held = false; wipe(); }, balls: [{ label: q.hold, rf: HL.r, fix: [0, HL.y], still: true, pair: api.pairNow().slice().reverse(), dial: { grab: holds }, act: giveKey }] }; },
+      { label: TEXT.common.show_key, r: 64, c: 1, go: 'key', into: backPair(), pre: () => { secret = A().secret(coinOf(now.coin), now.i); giveOff(); done.t = -1e9; hideAt = performance.now() + K.show_s * 1000 + 600; } }] }),
+    key: () => ({ zoom: 1.15, title: '', code: true, no_eyes: true, paint: paintKey, backAct: () => closeKey(1), backOver: 1, leave: () => { giveOff(); wipe(); }, balls: ['copy', 'share'].filter(id => id === 'copy' || canShare()).map((id, i) => ({ label: GIVES[id].hold, icon: ICON(id), bare: true, still: true, rf: C.marbles.r, fix: [signX(i), K.signs[1]], pair: api.pairNow(), dial: { grab: () => holds(id, signX(i)) }, act: () => giveKey(id) })) }),
     watchkey: () => ({ fills: true, zoom: 1.35, title: title('watch_key_web') || LANG(TEXT.common.watch_key), sub: LANG(TEXT.wallet.scan_online_device_can_never), code: true, paint: paintWatch, balls: [
       api.act(TEXT.common.copy, 'copy', ST.sign_at.under_code, async () => { if (watch) { await UI().copyText(watch); api.tick(TEXT.common.copy, SIGN('check')); } }, { bare: true })] }),
-    mywords: () => { const w = A().words().split(/\s+/), t = api.txt(), same = t.toLowerCase().split(/\s+/).join(' ') === w.join(' '); return same ? S.bipwords() : { zoom: 1.6, title: LANG(TEXT.common.your_words), lines: t.split('\n'), count: (n => WORDS.many(n, TEXT.common.n_line, TEXT.common.n_lines))(t.split('\n').filter(l => l.trim()).length), foot: api.hid().also() ? LANG(TEXT.wallet.written_paper_exactly_like, { also: tr(api.hid().also()) }) : LANG(TEXT.wallet.written_paper_exactly_like_2), balls: [{ label: TEXT.wallet.bip39_words, r: 52, c: 2, go: 'bipwords' }] }; },
-    bipwords: () => { const w = A().words().split(/\s+/); return { zoom: 1.6, title: LANG(TEXT.common.n_words, { n: w.length }), grid: w, foot: LANG(UI().passphrase() ? TEXT.wallet.these_words_passphrase_open : TEXT.wallet.these_words_open_wallet_other), balls: [api.copyWords(w.join(' '))] }; },
+    mywords: () => { const w = A().words().split(/\s+/), t = api.txt(), same = t.toLowerCase().split(/\s+/).join(' ') === w.join(' '); return same ? S.bipwords() : { zoom: 1.6, title: LANG(TEXT.common.your_words), lines: t.split('\n'), count: api.hid().also() ? LANG(TEXT.wallet.opens_with_also, { also: tr(api.hid().also()) }) : (n => WORDS.many(n, TEXT.common.n_line, TEXT.common.n_lines))(t.split('\n').filter(l => l.trim()).length), balls: [{ label: LANG(TEXT.wallet.its_n_words, { n: w.length }), r: 52, c: 2, go: 'bipwords' }] }; },
+    bipwords: () => { const w = A().words().split(/\s+/); return { zoom: 1.6, title: LANG(TEXT.common.n_words, { n: w.length }), grid: w, foot: (own => LANG(own ? TEXT.wallet.made_from_yours : UI().passphrase() ? TEXT.wallet.these_words_passphrase_open : TEXT.wallet.these_words_open_wallet_other, { n: w.length }))(api.txt().toLowerCase().split(/\s+/).filter(Boolean).join(' ') !== w.join(' ')), balls: [api.copyWords(w.join(' '))] }; },
     remove: () => ({ zoom: 1.3, title: kind() === 'watch' ? LANG(TEXT.wallet.forget_watch_key) : api.many().several() ? LANG(TEXT.wallet.remove_name, { name: api.many().name() }) : LANG(TEXT.wallet.remove_this_wallet), mood: 'care', sub: LANG(kind() === 'watch' ? TEXT.wallet.page_stops_showing_addresses : TEXT.wallet.goes_from_page_phrase_words), balls: [
       { label: kind() === 'watch' ? TEXT.wallet.forget_it : TEXT.wallet.remove_it, r: 62, c: 1, act: () => { const w = kind() === 'watch'; if (window.APP_CLEAR) window.APP_CLEAR(); api.hid().clear(); if (UI().forgetWatchKey && w) UI().forgetWatchKey(); if (api.many().several()) api.many().remove(); api.home(LANG(w ? TEXT.wallet.watch_key_forgotten : TEXT.wallet.wallet_removed)); } }] }),
     send: () => { const id = form.from.coin, unit = UI().pay.unit(id); return { zoom: 1.45, title: LANG(TEXT.wallet.send_coin, { coin: unit }), sub: LANG(TEXT.wallet.from_n, { n: form.from.i + 1 }) + '  ' + short(addr(form.from), 7) + (UI().balances.seen(addr(form.from)) ? ', ' + UI().balances.text(id, UI().balances.seen(addr(form.from))) : ''), paint: paintSend,

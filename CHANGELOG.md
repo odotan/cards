@@ -2,6 +2,41 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.561 (2026-12-31)
+
+The line at the bottom and at the top is a solid thing that slides in and out, a story scrolls without a word changing, a private key is copied and shared from its own page, and the web app's circle stands in a room.
+
+**The line at the bottom and at the top**, in the web app and on the puck
+
+- **It lies there like something you could pick up:** light on its upper edge, its own shade below, a shadow on the page. It is one part, drawn from the same numbers in both (shared/styles.js home_bar solid; homeBar in js/circle.js, home_bar_rows in main/ui.c).
+- **It slides out past the rim and back in, and never fades.** What lies on it rides down with it; as it comes back it lifts what lies there. A circle that was already lying where it comes in is pushed up, not covered.
+
+**Your story**, in the web app and on the puck
+
+- **A swipe always scrolls.** A tap marks a word with a plate round it, and only the marked word changes: tap it again for another, or roll it up or down. Until now a swipe that began on a word changed it.
+- **Nothing stands under the story** that could be read as a part of it.
+- **What it can and can't do is said once,** with its words: the text makes the 12 words, and they can't bring the text back.
+- On the puck, a word that turns in a long story leaves the other rows where they were.
+
+**Private key**, in the web app
+
+- **Copy and Share work again, and are held on the page of the key itself.** They needed a page of their own, and a phone that doesn't take a copy from so long a press did nothing. The ring now fills round the sign, what it means stands there meanwhile, and such a phone says "Now tap it to copy".
+
+**Coins**, in the web app
+
+- With a watch key too, a coin thrown to the top is removed, and Other coins brings it back.
+
+**First steps**, in the web app and on the puck
+
+- After "Swipe down for settings", he also says that a swipe up from below goes back.
+
+**The web app's circle**
+
+- **It stands in a room:** a floor, a wall, light from above, and a shadow that gets darker and smaller as the circle comes down on it (js/circle-room.js).
+- **It rests on the bar under it.** It used to end up a little above it.
+
+**The cap** has its logo where it was before 1.1.532.
+
 ## v1.1.560 (2026-12-30)
 
 His pointing hands move like real ones, everywhere he points at a circle.

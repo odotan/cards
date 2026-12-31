@@ -1,23 +1,24 @@
 /* circle-place.js: the bar under the round screen that moves it lower or higher in the window, on the web only. The circle goes with the
    finger, and stays where it is let go; a tap takes it all the way down, and the next one back to the middle. While it moves, the page is only shown in another place; once it stands still,
    js/circle.js lays it out there (moved). The sizes are shared/styles.js place, where it stands shared/settings.js view_down. js/circle.js calls window.CIRCLE_PLACE(api) once */
-/* It also brings the circle in: it falls from above the window onto the bar, which gives under it and throws it up again, until both are still */
+/* The bar is a thing that stands on the floor of the room (js/circle-room.js), and the circle rests on it. It also brings the circle in: it falls from above the window onto the bar, bounces a few times, each time lower, and lies still */
 window.CIRCLE_PLACE = api => {
   'use strict';
   const P = window.SHARED_STYLES.place, cl = (v, a, b) => Math.max(a, Math.min(b, v)), px = v => v + 'px';
-  let root, hit, bar, held = null, slide = null, fall = null, by = 0, much = 0;   // by: how far it is moved now from where it is laid out; much: how much of the bar shows
+  let root, hit, bar, room = null, held = null, slide = null, fall = null, by = 0, much = 0;   // by: how far it is moved now from where it is laid out; much: how much of the bar shows
   const safe = side => root ? parseFloat(getComputedStyle(hit)['padding' + side]) || 0 : 0;   // what the phone keeps for itself at the top and the bottom
-  const gap = () => (api.high() - api.circle()) / 2, down = () => Math.max(0, gap() - safe('Bottom') - P.under_px - P.bar_px[1] - P.edge_px), up = () => Math.max(0, gap() - safe('Top') - P.edge_px);
+  const gap = () => (api.high() - api.circle()) / 2, down = () => Math.max(0, gap() - safe('Bottom') - P.bar_px[1] - P.edge_px), up = () => Math.max(0, gap() - safe('Top') - P.edge_px);
   const off = () => { const v = cl(api.get(), -100, 100) / 100; return Math.round(v * (v > 0 ? down() : up())); }, partOf = o => o > 0 ? Math.round(100 * o / (down() || 1)) : -Math.round(-100 * o / (up() || 1));
-  function show(d, bar = d) { by = d; if (bar !== d) root.style.setProperty('--cz_bar', px(bar)); else root.style.removeProperty('--cz_bar'); if (d) root.style.setProperty('--cz_by', px(d)); else root.style.removeProperty('--cz_by'); root.classList.toggle('cz_moving', !!(d || bar)); }
+  function show(d, bar = d) { by = d; if (bar !== d) root.style.setProperty('--cz_bar', px(bar)); else root.style.removeProperty('--cz_bar'); if (d) root.style.setProperty('--cz_by', px(d)); else root.style.removeProperty('--cz_by'); root.classList.toggle('cz_moving', !!(d || bar)); paint(d, bar); }
+  function paint(d = by, bar = d) { if (!room) return; const r = api.circle() / 2; room.paint({ wide: api.wide(), high: Math.ceil(api.high()), x: api.wide() / 2, ground: Math.round(api.high() / 2 + off() + r + P.bar_px[1] + bar), r: Math.round(r), up: Math.round(Math.max(0, bar - d)), colors: api.colors() }); }
   function rest(at) { const was = off(), v = partOf(at); show(0); api.set(v); if (off() !== was) api.moved(); hit.setAttribute('aria-valuenow', v); place(); }   // here it stays
   function go(to) { if (api.calm()) { rest(to); return; } const o = off(); slide = { from: o + by, to, t: 0 }; }
   function place() {   // under the circle, where that is laid out
-    if (!hit) return; const [w, h] = P.bar_px, [W, H] = P.tap_px, y = api.high() / 2 + off() + api.circle() / 2 + P.under_px, [ink] = api.colors();
-    hit.style.left = px(api.wide() / 2 - W / 2); hit.style.top = px(y + h / 2 - H / 2); hit.style.width = px(W); hit.style.height = px(H); bar.style.width = px(w); bar.style.height = px(h); bar.style.borderRadius = px(h / 2); bar.style.background = ink; hit.dataset.none = down() < 12 ? '1' : '';
+    if (!hit) return; const [w, h] = P.bar_px, [W, H] = P.tap_px, y = api.high() / 2 + off() + api.circle() / 2, [ink] = api.colors();
+    hit.style.left = px(api.wide() / 2 - W / 2); hit.style.top = px(y); hit.style.width = px(W); hit.style.height = px(H); bar.style.width = px(w); bar.style.height = px(h); bar.style.borderRadius = px(h / 2); bar.style.color = ink; paint(); hit.dataset.none = down() < 12 ? '1' : '';
   }
   function make(r) {
-    root = r; hit = document.createElement('div'); hit.id = 'cz_place'; hit.tabIndex = 0; hit.setAttribute('role', 'slider'); hit.setAttribute('aria-label', LANG(TEXT.pages.where_circle_stands)); hit.setAttribute('aria-orientation', 'vertical'); hit.setAttribute('aria-valuemin', -100); hit.setAttribute('aria-valuemax', 100); hit.setAttribute('aria-valuenow', api.get());
+    root = r; if (!api.framed) room = window.CIRCLE_ROOM(root); hit = document.createElement('div'); hit.id = 'cz_place'; hit.tabIndex = 0; hit.setAttribute('role', 'slider'); hit.setAttribute('aria-label', LANG(TEXT.pages.where_circle_stands)); hit.setAttribute('aria-orientation', 'vertical'); hit.setAttribute('aria-valuemin', -100); hit.setAttribute('aria-valuemax', 100); hit.setAttribute('aria-valuenow', api.get());
     bar = document.createElement('div'); hit.append(bar); root.append(hit);
     hit.addEventListener('pointerdown', e => { if (!api.ready() || held) return; land(); e.preventDefault(); e.stopPropagation(); try { hit.setPointerCapture(e.pointerId); } catch (er) {} slide = null; held = { id: e.pointerId, y: e.clientY, from: off() + by, t: performance.now(), far: 0 }; });
     hit.addEventListener('pointermove', e => { if (!held || e.pointerId !== held.id) return; const d = e.clientY - held.y; held.far = Math.max(held.far, Math.abs(d)); if (held.far > 4) show(cl(held.from + d, -up(), down()) - off()); api.awake(); });
@@ -28,25 +29,22 @@ window.CIRCLE_PLACE = api => {
   }
   // in a frame on another page that frame's edge would cut him, so the same fall and bounces show as his size: from nothing up to full, never past it. Unless that page carries the frame (js/circle-framed.js):
   // it is asked first, for ask_s, and then he lies still in the frame until it says that he has landed, or for carry_s
-  const shows = f => api.framed ? grown(Math.max(0, Math.min(1, 1 + f.s / f.h))) : (show(f.s, f.b), squeeze(f.s > 0 ? Math.min(.05, f.s / api.circle() * P.flat) : 0));
+  const shows = f => api.framed ? grown(Math.max(0, Math.min(1, 1 + f.s / f.h))) : (show(f.s, 0), squeeze(f.k));
   function grown(k) { const c = api.canvas(); c.style.scale = k < 1 ? k.toFixed(4) : ''; c.style.transformOrigin = k < 1 ? '50% ' + (api.high() / 2 + off()) + 'px' : ''; }
-  /* s: how far the circle is under its place, below 0 over it; b: the bar the same. In the air it only falls; on the bar the two go down together as on a spring, and it leaves with back of its speed */
-  function drop() { if (!root || api.calm()) return false; const h = api.high() / 2 + off() + api.circle() / 2 + P.under_px; fall = { h, out: api.framed ? 'ask' : '', t: 0, s: -h, v: 0, b: 0, w: 0, hits: 0, g: 2 * h / P.fall_s ** 2 }; shows(fall); if (api.framed) api.framed.drop(); return true; }
+  /* s: how far the circle is under its place, below 0 over it; v: its speed; k: how flat it is now. It falls, and leaves the bar with back of its speed */
+  function drop() { if (!root || api.calm()) return false; const h = api.high() / 2 + off() + api.circle() / 2; fall = { h, out: api.framed ? 'ask' : '', t: 0, s: -h, v: 0, k: 0, hits: 0, g: 2 * h / P.fall_s ** 2 }; shows(fall); if (api.framed) api.framed.drop(); return true; }
   function carried() { if (fall && fall.out === 'ask') { fall.out = 'away'; fall.t = 0; grown(1); } }
   function landed() { if (fall && fall.out === 'away') land(); }
   function land() { if (!fall) return; fall = null; squeeze(0); show(0); }
   function squeeze(k) { const c = api.canvas(); c.style.scale = k ? (1 + k).toFixed(4) + ' ' + (1 - k).toFixed(4) : ''; c.style.transformOrigin = k ? '50% ' + (api.high() / 2 + off() + api.circle() / 2) + 'px' : ''; }   // a ball gets a little flat where it hits
   function falls(dt) {
-    const f = fall, W = P.spring; if (f.out) { f.t += dt; if (f.t >= (f.out === 'ask' ? P.ask_s : P.carry_s)) { if (f.out === 'ask') f.out = ''; else land(); } return; }
-    for (let i = 0; i < 8; i++) { const h = dt / 8;
-      if (f.s < 0 || f.v < 0 && f.s <= f.b - .01) { f.v += f.g * h; f.w += (-W * W * f.b - 1.1 * W * f.w) * h; f.b += f.w * h; f.s += f.v * h; if (f.s >= f.b && f.v > 0) { f.hits++; f.s = f.b; f.v *= f.hits > 1 ? P.back : 1; } }
-      else { const v0 = f.v; f.v += -W * W * f.s * h; f.s += f.v * h; f.b = f.s; f.w = f.v; if (v0 < 0 && f.s <= 0) { f.v *= P.back; if (Math.abs(f.v) < f.g * .06) { land(); return; } } }
-    }
+    const f = fall; if (f.out) { f.t += dt; if (f.t >= (f.out === 'ask' ? P.ask_s : P.carry_s)) { if (f.out === 'ask') f.out = ''; else land(); } return; }
+    f.k *= Math.exp(-dt * P.round); for (let i = 0; i < 8; i++) { const h = dt / 8; f.v += f.g * h; f.s += f.v * h; if (f.s < 0) continue; f.s = 0; f.hits++; f.k = Math.max(f.k, P.flat * f.v / (f.g * P.fall_s)); f.v *= -P.back; if (-f.v < f.g * .045) { land(); return; } }
     shows(f);
   }
   function step(raw) {   // once a frame
     if (!hit) return; if (fall) falls(Math.min(.033, raw)); if (slide) { slide.t = Math.min(1, slide.t + raw * 1000 / P.move_ms); const e = 1 - Math.pow(1 - slide.t, 3); show(slide.from + (slide.to - slide.from) * e - off()); if (slide.t >= 1) { const to = slide.to; slide = null; rest(to); } }
     const there = !hit.dataset.none && (held || slide || fall || api.ready()), want = !there ? 0 : held || slide || fall ? 1 : P.quiet; much += (want - much) * Math.min(1, raw * 10); if (Math.abs(want - much) < .01) much = want; const o = much.toFixed(2); if (bar.style.opacity !== o) bar.style.opacity = o; hit.style.pointerEvents = there ? '' : 'none';
   }
-  return { make, off, place, step, drop, land, carried, landed, get hits() { return fall ? fall.hits : 9; }, get at() { return fall && [fall.s, fall.b]; }, get busy() { return !!(held || slide || fall); } };
+  return { make, off, place, step, drop, land, carried, landed, get hits() { return fall ? fall.hits : 9; }, get at() { return fall && [fall.s, 0]; }, paint: () => paint(), get room() { return room && room.canvas; }, get busy() { return !!(held || slide || fall); } };
 };

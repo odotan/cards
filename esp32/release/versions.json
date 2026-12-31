@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.561",
+   "board": "big",
+   "file": "jonemo-big-v1.1.561.bin",
+   "sha256": "67ed1a3dd1bcbe7075c7f40ad752335328f1e785f8bfc1fb05ed2305ee43a6bc",
+   "date": "2026-12-31",
+   "what": "The line at the bottom is a solid thing that slides away and back, a story scrolls without a word changing, and the first steps say how to go back"
+ },
+ {
    "version": "1.1.560",
    "board": "big",
    "file": "jonemo-big-v1.1.560.bin",
    "sha256": "eb904b9762a5c54d893e01a76712a4affe7b044c76eb428042dc9320abb933f7",
    "date": "2026-12-30",
+   "signed": "2026-12-30T10:18:49Z",
    "what": "The pointing hands move like real ones"
  },
  {
