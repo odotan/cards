@@ -33,7 +33,7 @@
 #define NEWER_AT "https://raw.githubusercontent.com/ODOTAN/cards/main/esp32/release/"   /* straight from main: the signature is there at once, and not only once the site is built again */
 #endif
 #ifndef COUNT_AT
-#define COUNT_AT "https://count.jonemo.com/updated"         /* install-counter/worker.js in the web app's folder */
+#define COUNT_AT "https://install.jonemo.com/updated"        /* install-counter/worker.js in the web app's folder */
 #endif
 #define COUNT_TRIES 10
 #define KEPT_S 20                                           /* longer than the last countdown (ui.c) */

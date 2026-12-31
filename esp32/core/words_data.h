@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: cbe5c01d975962ee5ef5c126375897213d1585f3b38965204d00fd52ea016729 */
+/* SHA-256 of shared/words.js: 7f26e5285c3f6505c054328c22e0615ef15fccb5cfa8cbe66c5a648b7f846799 */
 #pragma once
 #define W_COMMON_BACK "Back"
 #define W_COMMON_NEXT "Next"
@@ -636,7 +636,7 @@
 #define W_UPDATE_NOT_THIS_TIME "Not this time"
 #define W_UPDATE_NEW_VERSION_ISNT_READY_YET "The new version isn't ready yet. Jonemo looks again later."
 #define W_UPDATE_LOOKING_NEW_VERSION "Looking for a new version"
-#define W_UPDATE_PUT_NEWEST_VERSION_OVER_CABLE "Put the newest version on over the cable once, at jonemo.com/install."
+#define W_UPDATE_PUT_NEWEST_VERSION_OVER_CABLE "Put the newest version on over the cable once, at install.jonemo.com."
 #define W_UPDATE_NEW_VERSION_DID_NOT_COME_WHOLE "The new version did not come whole."
 #define W_UPDATE_NEW_VERSION_DID_NOT_START "The new version did not start."
 #define W_UPDATE_GITHUB_DID_NOT_ANSWER "GitHub did not answer."

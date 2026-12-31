@@ -1,6 +1,7 @@
 /* news_data.h - made by tools/news_data.mjs from the app's shared/news.js. Do not edit by hand. */
 #pragma once
 static const struct { const char *v, *line[3]; } NEWS[] = {
+    { "1.1.580", { "Install page: install.jonemo.com" } },
     { "1.1.579", { "Wrong Wi-Fi password: type on" } },
     { "1.1.578", { "Wi-Fi question: plain answers" } },
     { "1.1.577", { "Hold space, move, let go" } },
@@ -11,5 +12,4 @@ static const struct { const char *v, *line[3]; } NEWS[] = {
     { "1.1.572", { "New wallets get two-word names", "Check now is a normal size" } },
     { "1.1.571", { "Lists lean once: they turn", "Words are numbered across", "More air under his eyes" } },
     { "1.1.570", { "Screen test: hold the circle" } },
-    { "1.1.569", { "Updates come in separate pieces", "My coins: a drawer at the top", "The way back always shows" } },
 };

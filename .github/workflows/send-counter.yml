@@ -1,4 +1,4 @@
-# Puts install-counter/worker.js on Cloudflare, as the Worker behind count.jonemo.com, each time it changes on main. Only its code: the database and the address it has there stay as they are.
+# Puts install-counter/worker.js on Cloudflare, as the Worker behind install.jonemo.com, each time it changes on main. Only its code: the database and the address it has there stay as they are.
 # Only for what is on main, never for a pull request or a fork. It uses no actions of anyone else, and has no rights in this repository.
 # Its two secrets are in the environment "counter", which only this job names and only main may use: CLOUDFLARE_TOKEN, which can change this one Worker and nothing else, and CLOUDFLARE_ACCOUNT, the account's ID.
 name: Send the install counter to Cloudflare
@@ -32,10 +32,10 @@ jobs:
           printf 'Authorization: Bearer %s' "$TOKEN" | curl -sS --max-time 60 -X PUT "$API/accounts/$ACCOUNT/workers/scripts/jonemo-count/content" -H @- -F 'metadata={"main_module":"worker.js"};type=application/json' -F 'worker.js=@install-counter/worker.js;filename=worker.js;type=application/javascript+module' -o answer.json
           jq -e '.success' answer.json > /dev/null || { jq -c '.errors' answer.json; exit 1; }
           echo "SENT=yes" >> "$GITHUB_ENV"
-      - name: See that the page says so
+      - name: See that it says so
         if: env.SENT == 'yes'
         env:
-          PAGE: https://count.jonemo.com/
+          PAGE: https://install.jonemo.com/version
         run: |
-          for i in $(seq 20); do sleep 5; curl -sS --max-time 10 "$PAGE" | grep -q "Counter version $V\." && { echo "count.jonemo.com has version $V"; exit 0; }; done
-          echo "::error::Sent, but count.jonemo.com doesn't say version $V yet"; exit 1
+          for i in $(seq 20); do sleep 5; curl -sS --max-time 10 "$PAGE" | grep -q "Counter version $V\." && { echo "install.jonemo.com has version $V"; exit 0; }; done
+          echo "::error::Sent, but install.jonemo.com doesn't say version $V yet"; exit 1

@@ -1,6 +1,6 @@
 // node worker.mjs (needs miniflare, 4.20260730.0 used; 5 takes other options): worker.js in Cloudflare's own runtime with a real D1, and a made-up jonemo.com
 import { Miniflare } from 'miniflare'; import fs from 'fs'; import { fileURLToPath } from 'url';
-const code = fs.readFileSync(fileURLToPath(new URL('../worker.js', import.meta.url)), 'utf8'), SITE = 'https://jonemo.com', AT = 'https://count.jonemo.com/';
+const code = fs.readFileSync(fileURLToPath(new URL('../worker.js', import.meta.url)), 'utf8'), SITE = 'https://jonemo.com', AT = 'https://install.jonemo.com/';
 const list = []; for (let i = 9; i >= 0; i--) for (const board of ['big', 'small']) if (board === 'big' || i % 2) list.push({ version: '1.1.' + (470 + i), board, ...(i < 9 && i > 2 ? { signed: '2026-12-29T0' + i + ':15:42Z' } : {}) });   /* the newest isn't in the list with its time yet, the first ones never were signed */
 let top = { board: 'big', version: '1.1.479', signed: '2026-12-30T08:32:18Z' };
 let web = 'ok', asked = 0, bad = 0; const say = (what, got, want) => { const ok = JSON.stringify(got) === JSON.stringify(want); if (!ok) bad++; console.log(ok ? 'ok ' : 'BAD', what, ok ? '' : JSON.stringify(got) + ' | wanted ' + JSON.stringify(want)); };

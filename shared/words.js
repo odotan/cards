@@ -689,7 +689,7 @@ window.TEXT = {
     not_this_time: "Not this time",
     new_version_isnt_ready_yet: "The new version isn’t ready yet. Jonemo looks again later.",
     looking_new_version: "Looking for a new version",
-    put_newest_version_over_cable: "Put the newest version on over the cable once, at jonemo.com/install.",
+    put_newest_version_over_cable: "Put the newest version on over the cable once, at install.jonemo.com.",
     new_version_did_not_come_whole: "The new version did not come whole.",
     new_version_did_not_start: "The new version did not start.",
     github_did_not_answer: "GitHub did not answer.",

@@ -1,11 +1,11 @@
 # Install counter (#30)
 
-Counts how many times Jonemo's software was installed, all versions on the big and the small puck together: by cable from jonemo.com/install, and over Wi-Fi by Jonemo itself. Never who installed it. count.jonemo.com shows the count and one table of the versions for the big puck, newest first: when each was last installed, when it was signed, and a link to its file on GitHub, all in UTC. An open page keeps itself new.
+Counts how many times Jonemo's software was installed, all versions on the big and the small puck together: by cable from the install page, and over Wi-Fi by Jonemo itself. Never who installed it. The install page at install.jonemo.com shows the count, and for each version of the big puck when it was last installed, in the reader's own time zone; it reads the numbers again every 15 seconds.
 
-## Two addresses (since counter version 12)
+## Its address (since counter version 13)
 
 - **install.jonemo.com** is the install page with the count on it. The Worker passes the page and its files on as jonemo.com has them (the page's own folder, install/, is the root there; images, lang, js, shared, esp32 and css keep their paths) and gives the numbers as `/counts.json`: how many, and of the last 50 the version, big or small, and the minute. The page shows them itself. To have the Worker answer there, the address is added once in Cloudflare: Workers & Pages, jonemo-count, Settings, Domains & Routes, Add, Custom domain.
-- **count.jonemo.com** is where every puck reports (`POST /updated`), so it keeps answering for good. Its own page, and jonemo.com/install, lead to install.jonemo.com once that address answers `/version`, and stay as they are until then.
+- The puck reports an update there too (`POST /updated`), and the page an install over the cable (`POST /installed`). Opened at any other address, the Worker sends on to install.jonemo.com; jonemo.com/install leads there as well.
 
 
 - `worker.js`: the counter and its page. One Cloudflare Worker, one D1 database, no library.
@@ -23,10 +23,10 @@ On a computer, signed in to Cloudflare:
 2. **Workers & Pages** > **Create application** > **Start with Hello World!** > **Get started**. Name: `jonemo-count`. **Deploy**.
 3. Open that Worker > **Edit code**. Delete what is there, paste all of `worker.js`, **Deploy** (or **Save**, then deploy it).
 4. The Worker's **Settings** > **Bindings** > **Add binding** > **D1 database**. Variable name: `DB`. Database: `jonemo-count`. **Add binding**.
-5. The Worker's **Domains** tab > **Add a custom domain** > **Add domain**. Search for `jonemo.com` alone, press its arrow, type `count` as the subdomain (never leave it empty: that is the app's own address), **Add domain**. Don't press **Onboard domain**. Cloudflare makes the DNS record itself.
+5. The Worker's **Domains** tab > **Add a custom domain** > **Add domain**. Search for `jonemo.com` alone, press its arrow, type `install` as the subdomain (never leave it empty: that is the app's own address), **Add domain**. Don't press **Onboard domain**. Cloudflare makes the DNS record itself.
 6. The Worker's **Settings** > **Observability** > **Logs**: turn the whole switch off, and deploy if it asks.
 
-Open count.jonemo.com: "None yet" means it works. "The database isn't connected yet" means step 4 is missing. The name in step 5 can take a few minutes.
+Open install.jonemo.com/counts.json: numbers mean it works; no answer means step 4, the database, is missing. The name in step 5 can take a few minutes.
 
 Step 6 is what makes "nothing about you" true. Cloudflare turns logs on for every new Worker, and they can hold the visitor's address and browser for up to 7 days.
 
@@ -79,7 +79,7 @@ See `port/device.md`.
 - It counts installs, not devices or people. "Install again" counts again.
 - **Made-up reports:** anyone can write a program that claims to be the page, and since nothing about the sender is kept, the counter can't always tell. Against that: only our page's origin for cable and no page at all for Wi-Fi (stops other web pages, not programs), only exactly those two values, only one of the five newest versions really out for that board (read from jonemo.com's own versions.json), and at most 300 a day for each version, board and way. So a flood can spoil a day's number by at most that, and fill nothing up. It is a good guess, not proof.
 - Over the free plan's 100,000 requests a day, Cloudflare stops answering until midnight UTC. Installs go on, uncounted.
-- Anyone who opens count.jonemo.com sees the count and the last ten. Search engines are asked to leave it out.
+- Anyone can read the count and the last installs (`/counts.json`): a version, big or small, and a minute, nothing else.
 - The list says what was installed, not on which Jonemo. While only one is in use, its newest line for that board is the version on it, apart from the cases below.
 - Installs from before counter version 8 are in the count but not in the list: their time was never kept.
 - **Not counted:** a file loaded by hand (Update software > From a file) or flashed by another tool, an update on a puck where looking for new versions is set to Never, one whose restart came before the counter answered, and one on a puck that stays off the Wi-Fi afterwards when the counter refused it, as in the first minutes after a release.

@@ -1,10 +1,27 @@
 [
  {
+   "version": "1.1.580",
+   "board": "big",
+   "file": "jonemo-big-v1.1.580.bin",
+   "sha256": "7e05bf655ae84d6ed5e0149022072f9bccfbc0605b488b3f28ffd0e78b6cbce9",
+   "date": "2026-12-31",
+   "what": "one address for installing and for the count: install.jonemo.com"
+ },
+ {
+   "version": "1.1.580",
+   "board": "big",
+   "file": "jonemo-big-v1.1.580.bin",
+   "sha256": "437e3add1d7067de00745321d71e93a06f672e255e92bef10ceb0a8d268cd99f",
+   "date": "2026-12-31",
+   "what": "count.jonemo.com leads to install.jonemo.com, where the count stands on the install page"
+ },
+ {
    "version": "1.1.579",
    "board": "big",
    "file": "jonemo-big-v1.1.579.bin",
    "sha256": "91656a7c7938030278278fd92775a2430631ff4f22cb2e14a473a14abfb3d8f9",
    "date": "2026-12-31",
+   "signed": "2026-12-31T11:17:33Z",
    "what": "a wrong Wi-Fi password leads back to the password, which is still there"
  },
  {

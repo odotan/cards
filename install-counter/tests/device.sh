@@ -50,7 +50,7 @@ static void fresh(int tried) { n_mem = 0; sent = 0; answer = 204; wifi = 0; gith
 int main(void) {
     const int me = (int)release_number(PUCK_VERSION); char want[80]; snprintf(want, sizeof want, "{\"version\":\"1.1.500\",\"board\":\"%s\"}", RELEASE_BOARD);
     fresh(me); newer_started(); say("the new version stays, before anything is sent", kept == 1 && !sent); newer_start(NEWER_LOOK); say("sent at the first look after an update over Wi-Fi", sent == 1); say("only version and board", !strcmp(got.body, want) && !strcmp(got.heads, "Content-Type")); puts(got.body);
-    say("to the counter, no redirects, at most 5 s", !strcmp(got.url, "https://count.jonemo.com/updated") && !got.redirects && got.timeout == 5000); say("the look says what it says", newer()->state == NEWER_LATEST && !newer_busy() && !on);
+    say("to the counter, no redirects, at most 5 s", !strcmp(got.url, "https://install.jonemo.com/updated") && !got.redirects && got.timeout == 5000); say("the look says what it says", newer()->state == NEWER_LATEST && !newer_busy() && !on);
     newer_start(NEWER_LOOK); newer_started(); newer_start(NEWER_LOOK); say("once for each version", sent == 1);
     fresh(0); newer_started(); newer_start(NEWER_LOOK); say("put on with a cable: the page tells it, not the device", !sent);
     fresh(me - 1); newer_started(); newer_start(NEWER_LOOK); say("an update that was left again: the old version runs, nothing is sent", !sent && setting_int("upd_tried", 0) == me - 1);

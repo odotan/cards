@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.580 (2026-12-31)
+
+One address for installing and for the count: install.jonemo.com.
+
+- **The puck reports an update to install.jonemo.com**, and so does the install page for an install over the cable; the page reads the count there too. The older address of the counter is used by nothing any more.
+- **The counter has no page of its own any more** (counter version 13): the count stands on the install page. Opened at any other address it sends on to install.jonemo.com.
+- The puck's line about putting a version on over the cable names install.jonemo.com.
+
 ## v1.1.579 (2026-12-31)
 
 - **A wrong Wi-Fi password leads back to the password by itself**, as on a phone. The page that said so used to stay until it was swiped away, which the first set-up has not taught yet. Now the password page is back at once, what was typed is still there and swings from side to side, and "Wrong password" stands over it for a few seconds: a missing letter can just be added.
