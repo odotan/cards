@@ -13,7 +13,6 @@ LANG.words({
 "New colors": "ألوان جديدة",
 "Press to cancel reset": "اضغط لإلغاء إعادة الضبط",
 "Swipe up to unlock": "اسحب للأعلى للفتح",
-"Swipe up again to unlock": "اسحب للأعلى مرة أخرى للفتح",
 "PIN code": "رمز PIN",
 "Require PIN": "طلب PIN",
 "Your copy": "نسختك",

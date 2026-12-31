@@ -13,7 +13,6 @@ LANG.words({
 "New colors": "Новые цвета",
 "Press to cancel reset": "Нажми для отмены",
 "Swipe up to unlock": "Проведи вверх, чтобы открыть",
-"Swipe up again to unlock": "Проведи вверх ещё раз, чтобы открыть",
 "PIN code": "PIN-код",
 "Require PIN": "Запрашивать PIN",
 "Your copy": "Твоя копия",

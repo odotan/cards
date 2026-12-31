@@ -6,6 +6,10 @@ void js_canvas_drop(void);                                               /* the 
 void js_canvas_begin(void);                                                /* a fresh list, before the script's paint. There are two: the one before can still be drawn meanwhile */
 const JsList *js_canvas_list(void);                                        /* the newest */
 void js_canvas_play(const JsList *l, uint16_t *picture, int w, int h);     /* draws it; from one place at a time, on any core */
+typedef struct { int x0, y0, x1, y1; } JsBox; JsBox js_canvas_new(void);   /* where the picture that was drawn last differs from the one drawn before it, whichever each was drawn on; empty: x0 >= x1 */
+void js_canvas_spoiled(const uint16_t *picture);                           /* something else was drawn on it since: next time it is drawn whole */
+extern bool js_canvas_all;                                                 /* for the tests: draw everything, always */
+extern const int16_t *js_canvas_from, *js_canvas_to;                       /* of each row, from where to where it is drawn now: whoever draws letters keeps to it */
 void js_canvas_free(void);
 #define JS_CANVAS_GROUND 0x1C2841                                          /* this one color, a step beside the base blue, is the page itself where the device has one to give: its points come from js_canvas_ground, as wide and high as the picture. What hides something by painting the page over it leaves no mark so */
 extern const uint16_t *js_canvas_ground;

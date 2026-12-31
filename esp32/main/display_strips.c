@@ -152,10 +152,11 @@ static void put_together(lv_display_t *d) {
     for (int i = 1; i < n; i++) for (int j = i; j && KEY(a[j]) < KEY(a[j - 1]); j--) { const lv_area_t t = a[j]; a[j] = a[j - 1]; a[j - 1] = t; }
     d->inv_p = (uint32_t)n;
 }
-void display_paint(display_painter f) {                     /* a picture past LVGL, in the same strips */
+void display_paint(display_painter f) { display_paint_rows(f, 0, LCD_H - 1); }
+void display_paint_rows(display_painter f, int y1, int y2) {   /* a picture past LVGL, in the same strips */
     frame_start();
     for (int i = 0; i < BANDS; i++) {
-        const int a = (backwards() ? BANDS - 1 - i : i) * STRIP_LINES, b = LV_MIN(LCD_H, a + STRIP_LINES) - 1;
+        const int a = (backwards() ? BANDS - 1 - i : i) * STRIP_LINES, b = LV_MIN(LCD_H, a + STRIP_LINES) - 1; if (!upright() && (b < y1 || a > y2)) continue;
         if (upright()) { f(draw_px, b - a + 1, a, 0, b, LCD_H - 1); strip_out(a, 0, b, LCD_H - 1, draw_px, b - a + 1); } else { f(draw_px, LCD_W, 0, a, LCD_W - 1, b); strip_out(0, a, LCD_W - 1, b, draw_px, LCD_W); }
     }
     frame_end(); lit_now();

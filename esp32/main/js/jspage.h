@@ -18,7 +18,10 @@ void jspage_room(float y, float k);                          /* and any time: ho
 int jspage_has(void);                                        /* a bit for each part the avatar he made has at all, as the last "stage" saw it */
 void jspage_finger(int what, float x, float y);              /* 0 down, 1 on its way, 2 up; in points */
 const uint16_t *jspage_picture(bool *fresh);                 /* the newest one, whole until the next call; NULL: none yet. fresh: it wasn't there the last time */
+bool jspage_new(int box[4]);                                 /* where the picture that jspage_picture gave last differs from the one it gave before: x1, y1, x2, y2. false: nowhere */
 bool jspage_full(void);                                      /* it had to give up: there is no memory for it */
+typedef struct { float script, draw, every; } jspage_pace;    /* ms a picture, smoothed over about twenty: the script, the drawing, and from one picture on the glass to the next */
+void jspage_took(jspage_pace *p);                            /* of the page that is open, or was last */
 void jspage_keep(void);                                      /* writes down what the page wants kept, if there is something new; from the interface's own task, now and then */
 void jspage_close(void);                                     /* the page is left: what it wants kept is written, and all its memory is free again */
 #ifdef __cplusplus

@@ -13,7 +13,6 @@ LANG.words({
 "New colors": "Nouvelles couleurs",
 "Press to cancel reset": "Touche pour annuler",
 "Swipe up to unlock": "Glisse vers le haut pour déverrouiller",
-"Swipe up again to unlock": "Glisse encore vers le haut pour déverrouiller",
 "PIN code": "Code PIN",
 "Require PIN": "Demander le PIN",
 "Your copy": "Ta copie",

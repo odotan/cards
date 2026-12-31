@@ -13,7 +13,6 @@ LANG.words({
 "New colors": "新しい色",
 "Press to cancel reset": "押すとリセットを中止",
 "Swipe up to unlock": "上にスワイプして解除",
-"Swipe up again to unlock": "もう一度上にスワイプして解除",
 "PIN code": "PINコード",
 "Require PIN": "PINを要求",
 "Your copy": "あなたの控え",

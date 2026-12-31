@@ -1,6 +1,6 @@
 /* about.inc, part of ui.c: Settings > General > About, as in the web app (js/circle-about.js): what is known about this puck, a line each, and under them one row, Why is Jonemo safe?, which opens its text right there and closes it again.
    Closed, all of it stands in the middle of its room; what is longer scrolls. Words: shared/menu.js about, shared/reading.js; sizes: shared/styles.js about */
-#define ABO_FACTS 8
+#define ABO_FACTS 10
 #define ABO_ROWS 60
 static struct {
     lv_obj_t *s, *box, *title, *fact[ABO_FACTS], *name, *sign, *hit, *line[ABO_ROWS]; lv_timer_t *t; float line_y[ABO_ROWS]; int facts, lines, card, row_h; bool open; float much, row_y, end_y; char card_says[48];
@@ -67,6 +67,9 @@ static void screen_about(lv_event_t *e) {
     if (board_asks()) abo_fact(board_about(b, sizeof b));
     static const char *const kind[MOTION_KINDS] = { NULL, W_PAGES_MENUS, W_PAGES_GAME, W_PAGES_SING };   /* how smooth the newest motion was, while the frame rate shows */
     for (int k = 1; fps_on() && k < MOTION_KINDS; k++) { frame_times m; if (display_motion_times(k, &m) && m.frame_us) { snprintf(b, sizeof b, W_ABOUT_KIND_FPS_MS_MOST, kind[k], (int)(1000000 / m.frame_us), (int)((m.frame_us + 500) / 1000), (int)((m.worst_us + 500) / 1000)); abo_fact(b); } }
+#if ROOMY
+    { jspage_pace p; jspage_took(&p); if (p.every > 0) { snprintf(b, sizeof b, "%s: " W_ABOUT_FPS_MS, menu_title("face"), (int)lrintf(1000 / p.every), (int)lrintf(p.script + p.draw)); abo_fact(b); } }   /* the avatar or the clock that was on the glass last */
+#endif
     if ((w = crash_last())) abo_fact(w);
 #if CONFIG_PUCK_DEV_UPDATE
     if ((w = net_fault())) abo_fact(w);

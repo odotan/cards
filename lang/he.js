@@ -13,7 +13,6 @@ LANG.words({
 "New colors": "צבעים חדשים",
 "Press to cancel reset": "לחצו לביטול האיפוס",
 "Swipe up to unlock": "החליקו למעלה לפתיחה",
-"Swipe up again to unlock": "החליקו שוב למעלה לפתיחה",
 "PIN code": "קוד PIN",
 "Require PIN": "דרישת PIN",
 "Your copy": "העותק שלכם",

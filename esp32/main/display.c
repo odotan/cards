@@ -168,9 +168,9 @@ static void put_piece(int x1, int y1, int x2, int y2, const uint16_t *px, rect_t
    of LVGL's memory, and puts it in the frame. */
 #define BAND (STRIP_LINES / 2)
 #define BANDS (LCD_H / BAND)
-static display_painter painter; static int band_next = BANDS;
+static display_painter painter; static int band_next = BANDS, band_end = BANDS;
 static void bands(uint16_t *px) {
-    for (int k; (k = __atomic_fetch_add(&band_next, 1, __ATOMIC_ACQ_REL)) < BANDS;) {
+    for (int k; (k = __atomic_fetch_add(&band_next, 1, __ATOMIC_ACQ_REL)) < GET(band_end);) {
         const int y1 = k * BAND, y2 = y1 + BAND - 1;
         if (way == ANY_ANGLE) { painter(frame + y1 * LCD_W, LCD_W, 0, y1, LCD_W - 1, y2); continue; }
         rect_t r; lands(0, y1, LCD_W - 1, y2, &r); painter(px, LCD_W, 0, y1, LCD_W - 1, y2); turn_piece(frame, 0, y1, LCD_W - 1, y2, px, &r);
@@ -233,6 +233,13 @@ static void flush(lv_display_t *disp, const lv_area_t *a, uint8_t *px) {
 void display_paint(display_painter f) {
     frame_start(); copied(); behind = false; painter = f; SET(band_next, 0); help(other_bands); bands(draw_px); take(helped, "second core");
     if (way == STRAIGHT) { next_n = 0; put_next(0, 0, LCD_W - 1, LCD_H - 1); post(true); } else { post_turned(&all); have_dirty = false; }
+    frame_end();
+}
+
+void display_paint_rows(display_painter f, int y1, int y2) {
+    const int a = y1 / BAND, b = y2 / BAND + 1; if ((b - a) * BAND > LCD_H * 2 / 3) { display_paint(f); return; }   /* nearly all of it: the whole glass is less work, as nothing is copied after it */
+    frame_start(); if (way == STRAIGHT) frame_ready(); else copied(); painter = f; SET(band_end, b); SET(band_next, a); help(other_bands); bands(draw_px); take(helped, "second core"); SET(band_next, BANDS); SET(band_end, BANDS);
+    if (way == STRAIGHT) { rect_t r; lands(0, a * BAND, LCD_W - 1, b * BAND - 1, &r); next_n = 0; put_next(r.x1, r.y1, r.x2, r.y2); post(false); } else { const lv_area_t t = { 0, a * BAND, LCD_W - 1, b * BAND - 1 }; post_turned(&t); }
     frame_end();
 }
 

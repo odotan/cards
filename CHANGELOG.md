@@ -2,6 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.618 (2026-12-31)
+
+The avatar and the clocks run steadier and quicker, and the first swipe up counts
+- Of each picture of the avatar or a clock only what changed since the last one is drawn, and only those rows go to the glass. Checked against whole pictures: no point differs. Standing still or under a finger that is 30 to 40 of 100 points, a clock 2 to 7
+- Measured on a desk computer, the same pages before and after: Create avatar takes about a quarter less work for a picture, a clock a twentieth of what it was
+- Create avatar: while a finger slides, he stands still and only the part that changes moves. The row at the top lies on the page with a shaded edge and a shadow, like the row of coins, and with Moves it stays four seconds after a touch
+- Screensaver: a swipe up leads back the first time, whether the glass is lit, dimmed or dark, and he no longer waves before the page is there. A tap still only brings the words. The web app does the same
+- The Avatar page takes the head it showed before off the page when another one is picked, and a clock on the screensaver no longer opens over a page that is still running
+- About has a line for the avatar or the clock that was on the glass last: pictures a second, and the work for one of them in ms
+
 ## v1.1.617 (2026-12-31)
 
 The restarts with an avatar or a clock on the screen are gone

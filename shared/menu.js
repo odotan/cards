@@ -130,9 +130,8 @@ window.SHARED_MENU = {
   "circles": "Circles open\na new screen", "tap": "Tap one to go on", "down": "Swipe down from the top\nfor Settings", "try": "Try it", "here": "These are your settings", "on": "Swipe up to go back"
  },
  "show": {
-  "about": "The words that a touch brings up over his show (js/circle-wake.js; on the puck main/wake.c). wake: how he wakes up, with a finger, once a tap has brought that line; wake_again: the same once a first swipe has. Neither comes without a finger. Nothing is said before the light goes down. rests and keeps stand under the bulb on Settings > Display > Brightness: unlit, and lit, or the light never goes down. The web app has only wake and wake_again: the phone has its own light",
+  "about": "The words that a touch brings up over his show (js/circle-wake.js; on the puck main/wake.c). wake: how he wakes up, with a finger, once a tap has brought that line. It never comes without a finger. Nothing is said before the light goes down. rests and keeps stand under the bulb on Settings > Display > Brightness: unlit, and lit, or the light never goes down. The web app has only wake: the phone has its own light",
   "wake": "Swipe up to unlock",
-  "wake_again": "Swipe up again to unlock",
   "bulb_kept": "Screen stays on",
   "bulb_sleeps": "Screen will sleep",
   "rests": "The light goes down by itself", "keeps": "Keeping the lights on"

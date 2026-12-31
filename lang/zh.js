@@ -13,7 +13,6 @@ LANG.words({
 "New colors": "新颜色",
 "Press to cancel reset": "按下可取消重置",
 "Swipe up to unlock": "上滑解锁",
-"Swipe up again to unlock": "再次上滑解锁",
 "PIN code": "PIN 码",
 "Require PIN": "要求 PIN",
 "Your copy": "你的副本",

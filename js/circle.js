@@ -115,8 +115,8 @@
   }
   const showEnd = () => { if (play && !play.out) { play.show.land(); play.out = 1e-6; play.f0 = play.f; play.u0 = play.u; } idle = asleep = 0; };
   const showAt = e => { const [a, c] = e && e.clientX !== undefined ? toWorld(e.clientX - cv.getBoundingClientRect().left, e.clientY - cv.getBoundingClientRect().top) : [W / 2, H / 2], u = 360 / D; return [(a - W / 2) * u, (c - H / 2) * u, a, c]; };
-  // A finger ends his show by the rules of js/circle-wake.js, or Escape does, and the screen he came over is there again. On Home he wakes up when it had been dark, tired after a long time, as on Jonemo
-  function showLeave() { const { show, light } = play; if (!play.av && !play.waking && light.slept && stack.length === 1) { play.waking = true; light.offer = false; show.wake(light.slept >= 60); } else showEnd(); }
+  // A finger ends his show by the rules of js/circle-wake.js, or Escape does, and the screen he came over is there again, at once
+  function showLeave() { showEnd(); }
   function showStep(raw) {
     const { show, light, ask } = play; if (film && !play.out || !visible() || !cur) { play = null; return; }
     if (play.out) { play.out += raw; const s = play.out / (IN.back_ms / 1000); play.u = play.u0 * (1 - inOut(s / .7)); play.f = play.f0 * (1 - inOut((s - .35) / .65)); if (s >= 1) { const v = show.pose; if (play.own && v.px !== undefined) { look.x = look.tx = him.p.px = v.px; look.y = look.ty = him.p.py = v.py; } play = null; return; } }

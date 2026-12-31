@@ -27,7 +27,7 @@ extern "C" void ui_spare(void); extern size_t js_leaves;
 #define LEAVES (400 * 1024)                                                 /* so much it never takes: the page it is on, the glass and the radio need memory too */
 #define ROOM_ (3500 * 1024)                                                 /* it does with less, but then not at its best */
 extern const JsPart js_avatar; static const JsPart *const PARTS[] = { &js_avatar };
-static JsHold page; static int side; static uint16_t *pics[3]; static volatile int back_, ready_, front_; static volatile bool fresh_, any; static bool on, stage_;
+static JsHold page; static int side; static uint16_t *pics[3]; static JsBox boxes[3]; static volatile int back_, ready_, front_; static volatile bool fresh_, any; static bool on, stage_;
 
 /* ---- the words: LVGL's letters, the size next under the one asked for ---- */
 static const lv_font_t *font_of(float px) { static const lv_font_t *const f[] = { &lv_font_montserrat_12, &lv_font_montserrat_14, &lv_font_montserrat_16, &lv_font_montserrat_18, &lv_font_montserrat_20, &lv_font_montserrat_22, &lv_font_montserrat_24, &lv_font_montserrat_28 }; static const uint8_t s[] = { 12, 14, 16, 18, 20, 22, 24, 28 }; int i = 7; while (i && s[i] > px + .5f) i--; return f[i]; }
@@ -39,7 +39,7 @@ static void write_(uint16_t *pic, int W, int H, const char *s, float x, float y,
     const int n = (int)strlen(s); if (!n || !pic || alpha < .02f) return; const lv_font_t *const f = font_of(px); auto *q = words, *old = words; for (; q < words + 24; q++) { if (q->f == f && !strncmp(q->t, s, sizeof q->t - 1)) break; if (!q->f || q->used < old->used) old = q->f || old->f ? q : old; }
     if (q == words + 24) { q = old; if (q->f) heap_caps_free(q->w.a); q->f = NULL; if (!film_mask(&q->w, s, n, f)) return; q->f = f; snprintf(q->t, sizeof q->t, "%s", s); } q->used = ++uses;
     const int w = q->w.w, h = q->w.h, x0 = (int)lroundf(x - (align == 1 ? w / 2.f : align == 2 ? w : 0)), y0 = (int)lroundf(y - (middle ? h / 2.f : h - f->base_line)); const uint32_t c = ((argb >> 8 & 0xF800) | (argb >> 5 & 0x7E0) | (argb >> 3 & 0x1F)) & 0xFFFF, wide = (c | c << 16) & 0x07E0F81Fu; const int al = (int)(alpha * 256);
-    for (int r = 0; r < h; r++) { const int Y = y0 + r; if (Y < 0 || Y >= H) continue; for (int k = 0; k < w; k++) { const int a = q->w.a[r * w + k] * al >> 8, X = x0 + k; if (a < 6 || X < 0 || X >= W) continue; uint16_t *o = pic + Y * W + X; uint32_t d = (*o | (uint32_t)*o << 16) & 0x07E0F81Fu; d = (d + ((wide - d) * ((a + 4) >> 3) >> 5)) & 0x07E0F81Fu; *o = (uint16_t)(d | d >> 16); } }
+    for (int r = 0; r < h; r++) { const int Y = y0 + r; if (Y < 0 || Y >= H) continue; const int lo = LV_MAX(0, js_canvas_from[Y]), hi = LV_MIN(W, js_canvas_to[Y]); for (int k = LV_MAX(0, lo - x0); k < w && x0 + k < hi; k++) { const int a = q->w.a[r * w + k] * al >> 8, X = x0 + k; if (a < 6) continue; uint16_t *o = pic + Y * W + X; uint32_t d = (*o | (uint32_t)*o << 16) & 0x07E0F81Fu; d = (d + ((wide - d) * ((a + 4) >> 3) >> 5)) & 0x07E0F81Fu; *o = (uint16_t)(d | d >> 16); } }
 }
 
 /* ---- what it keeps: in the flash, one line for each page. Only the interface's task writes it, as the script's own stack is in the outside memory, which is away while the flash is written ---- */
@@ -126,8 +126,18 @@ static bool begin(const char *file, const char *name) { js_full_on = true; if (s
 static bool again(const char *file, const char *name, void (*still)(void)) {   /* it had no memory left in the middle of a picture. What he made is kept, so the page starts over with all its memory free; only when that doesn't help it gives up */
     js_bad("the page starts again"); still(); ride_off(); js_close(); js_canvas_drop(); return ++full_ < 4 && begin(file, name);
 }
-static bool one_picture(float dt) { js_full_on = true; if (setjmp(js_full)) return false; picture(dt); return true; }
-static void draw_it(const JsList *l) { js_canvas_play(l, pics[back_], side, side); if (rd.now.measure) ride_measure(pics[back_]); else if (rd.now.bent) ride_bend(pics[back_]); }
+/* how long a picture takes: the script and the drawing apart, in ms, smoothed; and how many came to the glass in a second. About shows them, since only the device itself can say */
+#ifdef ESP_PLATFORM
+static inline int64_t us_(void) { return esp_timer_get_time(); }
+#else
+#include <time.h>
+static inline int64_t us_(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec * 1000000LL + t.tv_nsec / 1000; }
+#endif
+static jspage_pace pace_; static void smooth_(float *o, int64_t us) { if (stage_ && st.head) return; const float ms = us / 1000.f; *o += (ms - *o) * (*o ? .05f : 1); }
+static int64_t came_; static void came(void) { const int64_t now = us_(); if (came_ && now - came_ < 500000) smooth_(&pace_.every, now - came_); came_ = now; }
+void jspage_took(jspage_pace *p) { *p = pace_; }
+static bool one_picture(float dt) { js_full_on = true; if (setjmp(js_full)) return false; const int64_t t = us_(); picture(dt); smooth_(&pace_.script, us_() - t); return true; }
+static bool bent_; static void draw_it(const JsList *l) { const int64_t t = us_(); js_canvas_play(l, pics[back_], side, side); const bool was_bent = bent_; bent_ = false; if (rd.now.measure) ride_measure(pics[back_]); else if (rd.now.bent) { ride_bend(pics[back_]); js_canvas_spoiled(pics[back_]); bent_ = true; } boxes[back_] = bent_ || was_bent ? (JsBox){ 0, 0, side, side } : js_canvas_new(); smooth_(&pace_.draw, us_() - t); }
 
 #ifdef ESP_PLATFORM
 static portMUX_TYPE swap_ = portMUX_INITIALIZER_UNLOCKED; static SemaphoreHandle_t idle, work; static const JsList *volatile job; static volatile bool quit, on_script, on_draw; static const char *file_, *name_;
@@ -153,7 +163,7 @@ static void memory_free(void) { ride_off(); js_close(); js_canvas_free(); words_
 bool jspage_open(const char *file, const char *name, int s) {
     if (on) jspage_close(); side = s; stage_ = !strcmp(name, "stage"); js_canvas_ground = stage_ ? st.ground : NULL; js_leaves = LEAVES;
     if (heap_caps_get_free_size(MALLOC_CAP_SPIRAM) < ROOM_) ui_spare();     /* pictures that are only kept to be quick */
-    back_ = 0; ready_ = 1; front_ = 2; fresh_ = any = false; h_in = h_out = 0; news = gone_ = false; full_ = 0; for (auto &p : pics) if (!(p = (uint16_t *)BIG(s * s * 2))) { memory_free(); return false; } on = true; { char k[16]; store_key(file, k, sizeof k); store_find(k, kept, sizeof kept); }
+    back_ = 0; ready_ = 1; front_ = 2; fresh_ = any = false; h_in = h_out = 0; news = gone_ = false; full_ = 0; came_ = 0; if (!(stage_ && st.head)) pace_ = {}; for (auto &p : pics) if (!(p = (uint16_t *)BIG(s * s * 2))) { memory_free(); return false; } on = true; { char k[16]; store_key(file, k, sizeof k); store_find(k, kept, sizeof kept); }
 #ifdef ESP_PLATFORM
     if (!idle) { idle = xSemaphoreCreateBinary(); work = xSemaphoreCreateBinary(); } xSemaphoreTake(idle, 0); xSemaphoreTake(work, 0); xSemaphoreGive(idle); quit = false; job = NULL; file_ = file; name_ = name; on_script = on_draw = true; const uint32_t where = MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT;
     if (xTaskCreatePinnedToCoreWithCaps(draw_task, "page draws", 8192, NULL, 1, &t_draw, 0, where) != pdPASS) { memory_free(); return false; }
@@ -167,12 +177,13 @@ void jspage_finger(int what, float x, float y) { if (!on) return; if (what == 1 
 const uint16_t *jspage_picture(bool *fresh) {
     if (!on) { *fresh = false; return NULL; }
 #ifdef ESP_PLATFORM
-    portENTER_CRITICAL(&swap_); const bool f = fresh_; if (f) { const int t = front_; front_ = ready_; ready_ = t; fresh_ = false; } portEXIT_CRITICAL(&swap_); *fresh = f;
+    portENTER_CRITICAL(&swap_); const bool f = fresh_; if (f) { const int t = front_; front_ = ready_; ready_ = t; fresh_ = false; } portEXIT_CRITICAL(&swap_); *fresh = f; if (f) came();
 #else
-    static uint32_t was; const uint32_t now = lv_tick_get(); if (any && now == was) { *fresh = false; return pics[front_]; } if (gone_) { *fresh = false; return any ? pics[front_] : NULL; } if (!one_picture(any ? LV_MIN(now - was, 60u) / 1000.f : 0)) { gone_ = !again(file_, name_, drawn); *fresh = false; return any ? pics[front_] : NULL; } was = now; if (lv_tick_get() - since_ > 5000) full_ = 0; ride_now(); draw_it(js_canvas_list()); const int t = back_; back_ = front_; front_ = t; any = *fresh = true;
+    static uint32_t was; const uint32_t now = lv_tick_get(); if (any && now == was) { *fresh = false; return pics[front_]; } if (gone_) { *fresh = false; return any ? pics[front_] : NULL; } if (!one_picture(any ? LV_MIN(now - was, 60u) / 1000.f : 0)) { gone_ = !again(file_, name_, drawn); *fresh = false; return any ? pics[front_] : NULL; } was = now; if (lv_tick_get() - since_ > 5000) full_ = 0; ride_now(); draw_it(js_canvas_list()); const int t = back_; back_ = front_; front_ = t; any = *fresh = true; came();
 #endif
     return any ? pics[front_] : NULL;
 }
+bool jspage_new(int box[4]) { const JsBox b = on ? boxes[front_] : (JsBox){ 0, 0, 0, 0 }; box[0] = b.x0; box[1] = b.y0; box[2] = b.x1 - 1; box[3] = b.y1 - 1; return b.x0 < b.x1 && b.y0 < b.y1; }
 bool jspage_full(void) { return on && gone_; }
 void jspage_close(void) {
     if (!on) return;

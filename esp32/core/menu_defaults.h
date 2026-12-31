@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: bf816b4136ebb739bcc2b08170e91bcac28229cac8644259ac7a3a1869d1392f */
+/* SHA-256 of shared/menu.js: 92fcf00c469ce6cd87304d5ebb60183bb0121b9816a8328cd574b4b84359e9c7 */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -91,7 +91,6 @@ static const char *const MENU_SIM_NAMES[] = { "Gravity", "Bounce", "Glide", "Att
 #define MENU_SECONDS_N 5
 #define MENU_SHOW_BULB_KEPT "Screen stays on"
 #define MENU_SHOW_BULB_SLEEPS "Screen will sleep"
-#define MENU_SHOW_WAKE_AGAIN "Swipe up again to unlock"
 #define MENU_SHOW_RESTS "The light goes down by itself"
 #define MENU_SHOW_KEEPS "Keeping the lights on"
 /* what the bottom arc calls the page Back leads to */
