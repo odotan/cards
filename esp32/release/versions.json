@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.577",
+   "board": "big",
+   "file": "jonemo-big-v1.1.577.bin",
+   "sha256": "0eedf1db0d613fe31f61a5c0ac7defc1a836992d8ed483f1dcb27a649f32bef9",
+   "date": "2026-12-31",
+   "what": "the pad over the keys is there while the space bar is held and gone when it is let go"
+ },
+ {
    "version": "1.1.576",
    "board": "big",
    "file": "jonemo-big-v1.1.576.bin",
    "sha256": "1d837aa0dfbb72a6aefe89e8dcf6f1a06adf48fee41d4426a9db1a8ce3a15b98",
    "date": "2026-12-31",
+   "signed": "2026-12-31T10:51:18Z",
    "what": "the install page at install.jonemo.com with the count on it, the web bar easier to take, the paper test without command words"
  },
  {
@@ -13,6 +22,7 @@
    "file": "jonemo-big-v1.1.576.bin",
    "sha256": "8fed1f01b5c8452288c6bee5599b788d3471d552dc367c6b7c39695630976489",
    "date": "2026-12-31",
+   "signed": "2026-12-31T10:51:18Z",
    "what": "the install page at install.jonemo.com with the count on it, the web bar easier to take, Skip the check"
  },
  {

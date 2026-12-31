@@ -2,6 +2,13 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.577 (2026-12-31)
+
+The pad over the keys works as on a phone: there while the space bar is held, gone when it is let go.
+
+- **Hold the space bar, move, let go.** Held still for 0.45 s, the keys give way to the pad; the finger, still down, moves the place of the next letter in every direction, faster the faster it goes; lifted, the keys are back. 1.1.575 brought the pad up by a hold too, but left it up, with a curved line at its edge to close it by. That line is gone: the area at the foot never has anything on it but its word.
+- **Install page: the numbers are read again every 15 seconds** while the page shows, was every minute. The page itself loads its new version when one is out, as jonemo.com does, never in the middle of an install.
+
 ## v1.1.576 (2026-12-31)
 
 The install page gets an address of its own with the count on it, and the web app's bar is easier to take.

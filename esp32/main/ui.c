@@ -2310,14 +2310,13 @@ static void kp_touch(lv_event_t *e) {
     }
     const uint8_t did = kp.does; kp.does = TP_NOTHING; if (did == TP_PULLS) kp_to(kp.up + STY_TYPING_PAD_FLICK * (ms > 90 ? 0 : kp.v / 2) > .5f); else if (did == TP_WAITS && kp.up && c == LV_EVENT_RELEASED && kp_grip(p)) kp_to(false);   /* a tap on its line brings the keys back too */
 }
-static void kp_draw(lv_event_t *e) {                        /* up over the keys it is a pad and nothing else: the curved line to bring it down by, as every arc that can be pulled has one, and where the finger can go. At rest it has neither */
-    if (!kp.can || kp.up <= 0) return; static const float grip[3] = STY_TYPING_PAD_GRIP, at[3] = STY_TYPING_PAD_SIGNS, is[3] = STY_TYPING_PAD_SIGN; lv_layer_t *const l = lv_event_get_layer(e); lv_area_t a; lv_obj_get_coords(lc.o, &a); const float S = LCD_R / 180.0f, R = (a.x2 - a.x1 + 1) / 2.0f, r = R - grip[2] * S; const lv_color_t ink = lv_obj_get_style_text_color(lc.l, 0);
-    lv_draw_arc_dsc_t d; lv_draw_arc_dsc_init(&d); d.color = ink; d.opa = (lv_opa_t)(255 * STY_TYPING_PAD_GRIP_INK * LV_MIN(1.0f, kp.up / .4f)); d.width = (int)lrintf(grip[1] * S); d.rounded = 1; d.center.x = (int)lrintf(a.x1 + R); d.center.y = (int)lrintf(a.y1 + R); d.radius = (uint16_t)lrintf(r); const float half = asinf(LV_MIN(1.0f, grip[0] * S / 2 / r)) * 180 / 3.14159265f; d.start_angle = 270 - half; d.end_angle = 270 + half; lv_draw_arc(l, &d);
+static void kp_draw(lv_event_t *e) {                        /* up over the keys, for as long as the space bar is held, it is a pad and nothing else: it shows where the finger can go. It has no line: letting go brings the keys back */
+    if (!kp.can || kp.up <= 0) return; static const float at[3] = STY_TYPING_PAD_SIGNS, is[3] = STY_TYPING_PAD_SIGN; lv_layer_t *const l = lv_event_get_layer(e); lv_area_t a; lv_obj_get_coords(lc.o, &a); const float S = LCD_R / 180.0f; const lv_color_t ink = lv_obj_get_style_text_color(lc.l, 0);
     const float on = (kp.up - .4f) / .6f; if (on <= 0) return; lv_draw_line_dsc_t q; lv_draw_line_dsc_init(&q); q.color = ink; q.opa = (lv_opa_t)(255 * on * is[2]); q.width = (int)lrintf(is[1] * S); q.round_start = q.round_end = 1; const float z = is[0] * S;
     for (int i = 0; i < 4; i++) { const int ux = i == 0 ? 1 : i == 1 ? -1 : 0, uy = i == 2 ? 1 : i == 3 ? -1 : 0; const float x = LCD_R + ux * at[0] * S, Y = a.y1 + at[2] * S + uy * at[1] * S; for (int s = -1; s <= 1; s += 2) { q.p1.x = x + ux * z * .5f; q.p1.y = Y + uy * z * .5f; q.p2.x = x - ux * z * .5f + s * uy * z; q.p2.y = Y - uy * z * .5f + s * ux * z; lv_draw_line(l, &q); } }
 }
 static void kp_can(bool on) { if (!lc.o || kp.can == on) return; kp.can = on; lv_obj_invalidate(lc.o); }
-static void kp_held(void) { if (lc.o && kp.can && !kp.up) kp_to(true); }
+static void kp_held(bool on) { if (lc.o && kp.can) kp_to(on); }
 static lv_obj_t *type_page(keyboard k, lv_event_cb_t back) {
     lv_obj_t *s = new_screen(); page_ground(s, true); sheet_none(s); k.moves = keys_move_on(); k.ink = LIGHT; k.paper = NAVY; k.ready = low_ready; k.pulls = k.fits ? NULL : kp_can; k.holds = k.fits ? NULL : kp_held; if (!setting_int("slid", 0)) { k.slid = type_slid; if (guide_on()) k.tip = W_TYPING_SLIDE_TO_MOVE; }
     low_circle(s, k.word ? k.word : W_COMMON_NEXT, type_go); if (!k.fits) { static const lv_event_code_t when[4] = { LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }; for (int i = 0; i < 4; i++) lv_obj_add_event_cb(lc.o, kp_touch, when[i], NULL); lv_obj_add_event_cb(lc.o, kp_draw, LV_EVENT_DRAW_MAIN, NULL); }
