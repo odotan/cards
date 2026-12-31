@@ -2,6 +2,15 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.597 (2026-12-31)
+
+Typing the words of a seed on the device: going back to a word that is already there.
+
+- The area at the foot is the pad, as where a text of one's own is typed, with arrows up and down. A finger that moves on it brings it up over the keys, and the words that are there stand large, each with its number. The finger goes up and down through them, on the pad or on the words themselves. The X beside the word in the middle empties that place and it is typed anew; a tap on the pad brings the keys back.
+- The rows over the keys show the place that is typed with its number, and the word before it. They turn under a finger: the word that comes to the middle stands there to keep, with a tap on it under the keys, or to change. After that it goes on with the next new word, and what was typed of that one is still there.
+- "Next" is no longer on that area: a word is taken by its chip under the keys, or by itself when only one fits.
+- Settings > Extras > Advanced > Pad list, to try both: on, the pad comes up with the large list; off, the keys stay and the pad turns the rows over them.
+
 ## v1.1.596 (2026-12-31)
 
 - A text field that is full says so in plain words, as in "Full: 1,199 characters", in place of "1199 at most".

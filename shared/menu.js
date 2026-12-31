@@ -1078,6 +1078,7 @@ window.SHARED_MENU = {
     {"id": "letters", "label": "Capitals", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "caps", "names": ["Off", "On"]}},
     {"id": "tapzoom", "kind": "step", "label": "Double-tap zoom", "look": ["Citrus", true], "on": ["web"]},
     {"id": "keys_move", "label": "Moving keys", "look": ["Silver", true], "on": ["puck"], "toggle": {"key": "keys_move", "names": ["Off", "On"]}, "about": "On the keyboard the key that is likelier next is easier to hit. Off: only the place where it can be pressed grows. On: the key itself gets wider"},
+    {"id": "pad_lifts", "label": "Pad list", "look": ["Silver", true], "on": ["puck"], "toggle": {"key": "pad_lifts", "names": ["Off", "On"]}, "about": "Where the words of a seed are typed, the area at the foot goes through the words that are there. On: it comes up over the keys and shows them large. Off: the keys stay, and the words turn in the rows over them"},
     {"id": "fps", "label": "Frame rate", "look": ["Silver", false], "on": ["puck"], "toggle": {"names": ["Off", "On"]}},
     {"id": "view_size", "label": "Size on screen", "look": ["Glacier", true], "r": 54, "on": ["web"]},
     {"id": "simulator", "label": "Simulator", "look": ["Lavender", false], "r": 58, "on": ["web", "puck"], "about": "Every setting of how the circles move and lie, on one screen"},
