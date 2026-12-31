@@ -1,10 +1,27 @@
 [
  {
+   "version": "1.1.607",
+   "board": "big",
+   "file": "jonemo-big-v1.1.607.bin",
+   "sha256": "033d33e942b926aeb1c272da3899869740efe8d702fb4230fafbd30dbceaf8bc",
+   "date": "2026-12-31",
+   "what": "Settings > Avatar: Show clock, five clocks on the screensaver with the avatar, and how they show the seconds"
+ },
+ {
+   "version": "1.1.607",
+   "board": "big",
+   "file": "jonemo-big-v1.1.607.bin",
+   "sha256": "965a80b4c395b70547cb6bbfa09fd9e61edd4133bbd0437f64404dc0b0eddcd0",
+   "date": "2026-12-31",
+   "what": "Settings > Avatar: Show clock, five clocks on the screensaver with the avatar, and how they show the seconds"
+ },
+ {
    "version": "1.1.606",
    "board": "big",
    "file": "jonemo-big-v1.1.606.bin",
    "sha256": "4db059631ed7a8036e13828c07baab34212ee059712e0c9a2aee9530cb945a27",
    "date": "2026-12-31",
+   "signed": "2026-12-31T17:22:12Z",
    "what": "Settings > Avatar: Jonemo, My avatar or Random on the screensaver, and one page for all parts"
  },
  {

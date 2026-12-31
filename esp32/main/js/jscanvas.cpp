@@ -61,13 +61,16 @@ static inline void part(float x0, float x1, float h) {                     /* a 
     acc[i + 1] += s * (1.5f - (x0 - i)) - a; for (int k = i + 2; k < j; k++) acc[k] += s; float g = x1 - j, b = .5f * s * g * g, all = a + (s * (1.5f - (x0 - i)) - a) + s * (j - i - 2); acc[j] += h - all - b; acc[j + 1] += b;
 }
 static inline uint16_t blend(uint16_t d, uint32_t c, int a) { uint32_t x = (d | (uint32_t)d << 16) & 0x07E0F81Fu; a = (a + 4) >> 3; return (uint16_t)((x = (x + (((c - x) * a) >> 5)) & 0x07E0F81Fu) | x >> 16); }
-typedef struct { const uint8_t *cl; uint8_t *mask; uint16_t *o; uint32_t wide; uint16_t col; float alpha; } Ink;
+const uint16_t *js_canvas_ground;
+static inline uint32_t wide_(uint16_t c) { return (c | (uint32_t)c << 16) & 0x07E0F81Fu; }
+typedef struct { const uint8_t *cl; const uint16_t *g; uint8_t *mask; uint16_t *o; uint32_t wide; uint16_t col; float alpha; } Ink;
 static inline void dot(const Ink *k, int x, float c) {
     c = fabsf(c); if (c < .004f) return; if (c > 1) c = 1; if (k->cl) c = c * k->cl[x] / 255.f; if (k->mask) { k->mask[x] = (uint8_t)(c * 255); return; }
-    const int a = (int)(c * k->alpha * 256 + .5f); if (a >= 252) k->o[x] = k->col; else if (a > 3) k->o[x] = blend(k->o[x], k->wide, a);
+    const int a = (int)(c * k->alpha * 256 + .5f); if (k->g) { if (a > 3) k->o[x] = a >= 252 ? k->g[x] : blend(k->o[x], wide_(k->g[x]), a); return; } if (a >= 252) k->o[x] = k->col; else if (a > 3) k->o[x] = blend(k->o[x], k->wide, a);
 }
 static inline void run(const Ink *k, int x, int e, float c) {               /* covered the same from x up to e: the inside of a shape, and most of what is painted */
     if (k->cl || k->mask) { for (; x < e; x++) dot(k, x, c); return; } c = fabsf(c); if (c < .004f) return; if (c > 1) c = 1; const int a = (int)(c * k->alpha * 256 + .5f); uint16_t *o = k->o + x, *z = k->o + e;
+    if (k->g) { if (a >= 252) { if (e > x) memcpy(o, k->g + x, (size_t)(e - x) * 2); } else for (; a > 3 && x < e; x++) k->o[x] = blend(k->o[x], wide_(k->g[x]), a); return; }
     if (a >= 252) { if (((uintptr_t)o & 2) && o < z) *o++ = k->col; const uint32_t two = k->col | (uint32_t)k->col << 16; for (; o + 1 < z; o += 2) *(uint32_t *)o = two; if (o < z) *o = k->col; } else if (a > 3) for (; o < z; o++) *o = blend(*o, k->wide, a);
 }
 static void paint(uint32_t argb, uint8_t *mask) {                          /* all edges at hand, in one colour; or into a mask */
@@ -81,7 +84,7 @@ static void paint(uint32_t argb, uint8_t *mask) {                          /* al
             const Edge *e = &ed[act[i].e]; const float a = mx(e->y0, (float)y), b = mn(e->y1, (float)(y + 1)); if (b <= a) continue; const float x0 = e->x0 + (a - e->y0) * e->k, x1 = e->x0 + (b - e->y0) * e->k; part(x0, x1, (b - a) * e->up);
             auto q = act[i]; const float l = mn(x0, x1), h = mx(x0, x1); q.a = (int16_t)(l <= 0 ? 0 : l >= W ? W : (int)l); q.b = (int16_t)((h <= 0 ? 0 : h >= W ? W : (int)h) + 2); int j = k++; while (j && act[j - 1].a > q.a) { act[j] = act[j - 1]; j--; } act[j] = q;
         }
-        na = k; in.cl = st.clip ? st.clip + (y - st.cy0) * (st.cx1 - st.cx0) - st.cx0 : NULL; in.mask = mask ? mask + y * W : NULL; in.o = pic + y * W; float s = 0;
+        na = k; in.cl = st.clip ? st.clip + (y - st.cy0) * (st.cx1 - st.cx0) - st.cx0 : NULL; in.g = js_canvas_ground && !mask && (argb & 0xFFFFFF) == JS_CANVAS_GROUND ? js_canvas_ground + y * W : NULL; in.mask = mask ? mask + y * W : NULL; in.o = pic + y * W; float s = 0;
         for (int i = 0; i < na;) {
             int x = act[i].a, e = act[i].b; for (i++; i < na && act[i].a <= e; i++) if (act[i].b > e) e = act[i].b;
             for (; x < e; x++) { s += acc[x]; acc[x] = 0; if (x >= st.cx0 && x < st.cx1) dot(&in, x, s); } if (i < na) run(&in, x < st.cx0 ? st.cx0 : x, act[i].a < st.cx1 ? act[i].a : st.cx1, s); else if (fabsf(s) > .01f) run(&in, x < st.cx0 ? st.cx0 : x, st.cx1, s);

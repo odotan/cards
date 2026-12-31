@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: d1af3342fd325d343a194b397e1b7aa88a97564bcc15632e09d966cdab964e3a */
+/* SHA-256 of shared/menu.js: b3171f2574751058ff4da816c8a0efe018ece04baa5182a5c489b92c217af9da */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -39,7 +39,7 @@ static const menu_look MENU_I_pin_copy[] = { { "copy_paper", "On paper", 0, 0 },
 static const menu_look MENU_I_card_wallets[] = { { "card_add", "Add this wallet", 4, 0 } };
 static const menu_look MENU_I_card_wallet[] = { { "card_open", "Open it", 1, 0 }, { "card_erase", "Erase it", 6, 0 } };
 static const menu_look MENU_I_card_lock[] = { { "lock_password", "Password", 1, 0 }, { "lock_pin", "PIN", 3, 0 }, { "lock_open", "Not locked", 5, 0 } };
-static const menu_look MENU_I_face[] = { { "show_face", "Show avatar", 5, 0, { "Off", "On" }, .acts = true }, { "parts", "Parts", 3, 0 }, { "avatar", "Create avatar", 4, 1 } };
+static const menu_look MENU_I_face[] = { { "show_face", "Show avatar", 5, 0, { "Off", "On" }, .acts = true }, { "show_clock", "Show clock", 5, 0, { "Off", "On" }, .acts = true }, { "parts", "Parts", 3, 0 }, { "avatar", "Create avatar", 4, 1 }, { "seconds", "Seconds", 6, 0 } };
 #define MENU_CHECKS_PARTS { { "hair", "", "Hair" }, { "brow", "lash", "Eyebrows" }, { "nose", "", "Nose" }, { "mouth", "", "Mouth" }, { "", "", "Beard" }, { "", "", "Cheeks" }, { "ears", "", "Ears" }, { "", "", "Glasses" }, { "headphones", "", "Headphones" }, { "hat", "", "Hat" }, { "", "", "Shirt" }, { "tie", "", "Neck" }, { "hands", "", "Hands" }, { "", "", "Pants" }, { "", "", "Shoes" }, { "", "", "Holding" } }   /* a page of check boxes: each box's setting and its words */
 #define MENU_CHECKS_PARTS_N 16
 static const menu_look MENU_I_sound[] = { { "microphone", "Microphone", 0, 0 }, { "sound_test_puck", "Sound test", 4, 1 }, { "setup_again", "Set up again", 5, 0 }, { "speech", "Speech", 7, 1 } };
@@ -50,8 +50,8 @@ static const menu_look MENU_I_advanced[] = { { "letters", "Capitals", 7, 1, { "O
 static const menu_look MENU_I_speech[] = { { "speak", "Speak", 7, 1 }, { "speech_check", "Speed check", 0, 1 } };
 static const menu_look MENU_I_extras[] = { { "swap", "Swap tray", 0, 0 }, { "recorder", "Voice recorder", 1, 1 }, { "line", "Line stories", 2, 0 }, { "game", "Game", 1, 0 }, { "ipod", "Music", 3, 0 }, { "practice", "Word list", 8, 0 }, { "sing", "Sing", 5, 0 }, { "video", "Video", 0, 1, .away = true }, { "sound", "Sound", 5, 1 } };
 static const menu_look MENU_I_recorder[] = { { "record", "Record", 1, 1 }, { "recordings", "Recordings", 0, 1, .edge = 1.22f } };
-static const menu_screen MENU_SCREENS[] = { { "home", "Jonemo", 3, MENU_I_home, true, 0.205f }, { "create", "Create a wallet", 2, MENU_I_create }, { "ways", "Create a wallet", 3, MENU_I_ways }, { "any", "Any text", 3, MENU_I_any }, { "count", "Mnemonic phrase", 5, MENU_I_count }, { "have", "I have a wallet", 6, MENU_I_have }, { "wallets", "Wallets", 3, MENU_I_wallets }, { "wallet_name", "Name", 0, NULL }, { "another", "Another wallet", 2, MENU_I_another }, { "address", "", 4, MENU_I_address }, { "home_kept", "Jonemo", 5, MENU_I_home_kept }, { "settings", "Settings", 5, MENU_I_settings, false, 0.420f }, { "general", "General", 6, MENU_I_general }, { "screen", "Display", 7, MENU_I_screen }, { "pin", "PIN code", 3, MENU_I_pin }, { "pin_copy", "Your copy", 4, MENU_I_pin_copy }, { "card_wallets", "On this card", 1, MENU_I_card_wallets }, { "card_wallet", "Copy", 2, MENU_I_card_wallet }, { "card_lock", "Lock this copy?", 3, MENU_I_card_lock }, { "reset", "Reset", 0, NULL }, { "face", "Avatar", 3, MENU_I_face }, { "parts", "Parts", 0, NULL }, { "clock", "Date & Time", 0, NULL }, { "timing", "Brightness", 0, NULL }, { "sound", "Sound", 4, MENU_I_sound }, { "security", "Security", 4, MENU_I_security }, { "update", "Software update", 4, MENU_I_update }, { "palettes", "Colors", 2, MENU_I_palettes }, { "advanced", "Advanced", 10, MENU_I_advanced }, { "speech", "Speech", 2, MENU_I_speech }, { "extras", "Extras", 9, MENU_I_extras }, { "recorder", "Voice recorder", 2, MENU_I_recorder }, { "keyboard", "Keyboard", 0, NULL }, { "sim", "Simulator", 0, NULL }, { "avatar", "Create avatar", 0, NULL }, { "swap", "Swap trays", 0, NULL } };
-#define MENU_SCREENS_N 36
+static const menu_screen MENU_SCREENS[] = { { "home", "Jonemo", 3, MENU_I_home, true, 0.205f }, { "create", "Create a wallet", 2, MENU_I_create }, { "ways", "Create a wallet", 3, MENU_I_ways }, { "any", "Any text", 3, MENU_I_any }, { "count", "Mnemonic phrase", 5, MENU_I_count }, { "have", "I have a wallet", 6, MENU_I_have }, { "wallets", "Wallets", 3, MENU_I_wallets }, { "wallet_name", "Name", 0, NULL }, { "another", "Another wallet", 2, MENU_I_another }, { "address", "", 4, MENU_I_address }, { "home_kept", "Jonemo", 5, MENU_I_home_kept }, { "settings", "Settings", 5, MENU_I_settings, false, 0.420f }, { "general", "General", 6, MENU_I_general }, { "screen", "Display", 7, MENU_I_screen }, { "pin", "PIN code", 3, MENU_I_pin }, { "pin_copy", "Your copy", 4, MENU_I_pin_copy }, { "card_wallets", "On this card", 1, MENU_I_card_wallets }, { "card_wallet", "Copy", 2, MENU_I_card_wallet }, { "card_lock", "Lock this copy?", 3, MENU_I_card_lock }, { "reset", "Reset", 0, NULL }, { "face", "Avatar", 5, MENU_I_face }, { "seconds", "Seconds", 0, NULL }, { "parts", "Parts", 0, NULL }, { "clock", "Date & Time", 0, NULL }, { "timing", "Brightness", 0, NULL }, { "sound", "Sound", 4, MENU_I_sound }, { "security", "Security", 4, MENU_I_security }, { "update", "Software update", 4, MENU_I_update }, { "palettes", "Colors", 2, MENU_I_palettes }, { "advanced", "Advanced", 10, MENU_I_advanced }, { "speech", "Speech", 2, MENU_I_speech }, { "extras", "Extras", 9, MENU_I_extras }, { "recorder", "Voice recorder", 2, MENU_I_recorder }, { "keyboard", "Keyboard", 0, NULL }, { "sim", "Simulator", 0, NULL }, { "avatar", "Create avatar", 0, NULL }, { "swap", "Swap trays", 0, NULL } };
+#define MENU_SCREENS_N 37
 /* the screens without Back in the bottom arc and why: */
 /*   setup_clock: The first setup's clock: what is before it found out how the screen and the microphone are wired, and nobody goes back into that */
 /*   setup_mic: The first setup's microphone: the page before it found out how the screen is wired */
@@ -85,6 +85,10 @@ static const char *const MENU_SIM_NAMES[] = { "Gravity", "Bounce", "Glide", "Att
 #define MENU_SHOW_WAKE "Swipe up to unlock"
 #define MENU_FACE_WHO { "Jonemo", "My avatar", "Random" }
 #define MENU_FACE_WHO_N 3
+#define MENU_FACE_KINDS { "Analog", "Digital", "Random" }
+#define MENU_FACE_KINDS_N 3
+#define MENU_SECONDS { "None", "Jumping ball", "Gliding ball", "Filling circle", "Line" }
+#define MENU_SECONDS_N 5
 #define MENU_SHOW_BULB_KEPT "Screen stays on"
 #define MENU_SHOW_BULB_SLEEPS "Screen will sleep"
 #define MENU_SHOW_WAKE_AGAIN "Swipe up again to unlock"

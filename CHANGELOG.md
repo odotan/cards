@@ -2,6 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.607 (2026-12-31)
+
+The screensaver shows the time, with five clocks.
+
+- **Show clock** is a switch of its own beside Show avatar, in Settings > Avatar. With both on, the show and the clock take turns: the clock opens over it like a circle, stands for about twenty seconds, and closes again. With Show avatar off the clock is there alone. The page shows the time under the avatar.
+- **Which clocks:** Analog, Digital or Random, on a second wheel. There are five: his two hands show the time, a plain clock with his eyes in the middle, two balls that go round, digits as large as the glass, and one where he juggles the digits. Each comes with Jonemo, one's own avatar or somebody new.
+- **The full hour:** shortly before it the clock comes, and he juggles until all four digits have turned over in the air.
+- **Seconds** is a page of its own, with a live clock beside the wheel: None, Jumping ball, Gliding ball, Filling circle or Line.
+- The digits go to 12 or 24 as in Date & Time, in the web app as the browser has it. Hands always go round in 12. On the device the clock needs a time that is set.
+
 ## v1.1.606 (2026-12-31)
 
 Settings > Avatar says who comes with the screensaver, and what he has on moved to a page of its own.

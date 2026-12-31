@@ -707,9 +707,12 @@ window.SHARED_STYLES = {
   "note": "Settings > Avatar > Parts. title_y: its name's middle, title_px: its letters in the web app; x: each column's left edge and y the first row's middle, from the circle's middle; row: from one row to the next; all in parts of the circle's radius. The boxes go row by row, and all of them fit. box, radius, line and gap in px; checked is filled with the ink, its mark in the screen's own colour, the mark's points in parts of the box from its middle. off: how much of a box shows that the chosen one has no part for; ms: how fast the boxes come and go"
  },
  "who": {
-  "title_y": -0.69, "title_px": 23, "switch": [[0, -0.42]], "him": { "y": [-0.12, 0.4], "eye_px": 14, "wide_px": 42 }, "head": [0, 0.14, 0.25], "wheel": [-0.56, 0.14, 0.5, 18], "circles": [[-0.25, 0.72, 0.165], [0.172, 0.69, 0.205]], "shades": [0.55, 1],
-  "note": "Settings > Avatar, in parts of the circle's radius from its middle. title_y: its name's middle, title_px: its letters in the web app; switch: the middles of its switches; him: between which heights Jonemo stands with all he has on, the biggest his eyes get and half as wide as he may be, px of the 360 screen; head: another avatar's head on its own light round page, x, y and radius; wheel: who it is, x, y, how wide and the px of its words; circles: Parts and Create avatar, each x, y and radius; shades: how much of the base light blue each has in it, the rest is the base dark blue"
+  "title_y": -0.69, "title_px": 23, "switch": [[-0.39, -0.42], [0.39, -0.42]], "him": { "y": [-0.12, 0.4], "low": 0.31, "eye_px": 14, "wide_px": 42 }, "head": [0, 0.14, 0.25], "head_up": [0, 0.1, 0.21], "wheel": [-0.56, 0.14, 0.5, 18], "kinds": [0.56, 0.14, 0.5, 18],
+  "time": { "y": 0.4, "px": 18, "alone_y": 0.14, "alone_px": 44 }, "circles": [[-0.25, 0.72, 0.165], [0.172, 0.69, 0.205], [-0.556, 0.518, 0.192]], "shades": [0.55, 1, 0.24],
+  "seconds": { "wheel": [-0.45, 0.06, 0.72, 20], "clock": [0.36, 0.06, 0.44] },
+  "note": "Settings > Avatar, in parts of the circle's radius from its middle. title_y: its name's middle, title_px: its letters in the web app; switch: the middles of its switches; him: between which heights Jonemo stands with all he has on, down to low only while the time stands under him, the biggest his eyes get and half as wide as he may be, px of the 360 screen; head: another avatar's head on its own light round page, x, y and radius, head_up with the time under it; wheel: who it is, kinds: which clocks, each x, y, how wide and the px of its words; time: how high the time stands and its px, under him or alone; circles: Parts, Create avatar and Seconds, each x, y and radius; shades: how much of the base light blue each has in it, the rest is the base dark blue. seconds: the page Seconds, its wheel and its clock, x, y and radius"
  },
+
  "eyelids": {
   "open_y": -1.25,
   "side_y": 0.12,

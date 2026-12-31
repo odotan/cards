@@ -884,12 +884,21 @@ window.SHARED_MENU = {
   "face": {
    "title": "Avatar",
    "who": ["Jonemo", "My avatar", "Random"],
-   "about": "Settings > Avatar: who comes with the screensaver. With Show avatar on he stands in the middle, small, and beside him a wheel says who he is: Jonemo; the one made in Create avatar, which opens by itself when there is none yet; or somebody new each time the screensaver starts. With it off nobody comes, and what was chosen is kept. Where each stands: shared/styles.js checks",
+   "kinds": ["Analog", "Digital", "Random"],
+   "about": "Settings > Avatar: who comes with the screensaver. With Show avatar on he stands in the middle, small, and beside him a wheel says who he is: Jonemo; the one made in Create avatar, which opens by itself when there is none yet; or somebody new each time the screensaver starts. With it off nobody comes, and what was chosen is kept. With Show clock on the time comes too, and a wheel on the other side says which clocks; the time stands under him, or alone in the middle. With both on they take turns. Seconds is there only with the clock. Where each stands: shared/styles.js checks",
    "items": [
     { "id": "show_face", "label": "Show avatar", "look": ["Citrus", false], "on": ["web", "puck"], "toggle": { "key": "show_face", "names": ["Off", "On"] } },
+    { "id": "show_clock", "label": "Show clock", "look": ["Citrus", false], "on": ["web", "puck"], "toggle": { "key": "show_clock", "names": ["Off", "On"] } },
     { "id": "parts", "label": "Parts", "look": ["Lavender", false], "on": ["web", "puck"] },
-    { "id": "avatar", "label": "Create avatar", "look": ["Sage", true], "on": ["web", "puck"] }
+    { "id": "avatar", "label": "Create avatar", "look": ["Sage", true], "on": ["web", "puck"] },
+    { "id": "seconds", "label": "Seconds", "look": ["Indigo", false], "on": ["web", "puck"] }
    ]
+  },
+  "seconds": {
+   "title": "Seconds",
+   "ways": [{ "label": "None" }, { "label": "Jumping ball" }, { "label": "Gliding ball" }, { "label": "Filling circle" }, { "label": "Line" }],
+   "about": "Settings > Avatar > Seconds: how the clocks show the seconds, on a wheel beside a clock that goes",
+   "items": []
   },
   "parts": {
    "title": "Parts",

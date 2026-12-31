@@ -890,6 +890,7 @@ LANG.words({
 "Flippers": "Pés de pato",
 "Ballet shoes": "Sapatilhas",
 "Bunny slippers": "Pantufa coelho",
+"Show clock": "Mostrar relógio", "Seconds": "Segundos", "Jumping ball": "Bola que pula", "Gliding ball": "Bola que desliza", "Filling circle": "Círculo que enche", "Line": "Linha", "Analog": "Analógico", "Digital": "Digital",
 "Holding": "Na mão", "Parts": "Partes", "My avatar": "Meu avatar",
 "Balloon": "Balão",
 "Microphone": "Microfone",

@@ -1,5 +1,5 @@
 /* settings_defaults.h - made by tools/settings_data.mjs from the app's shared/settings.js. Do not edit by hand. */
-/* SHA-256 of shared/settings.js: 2b33489b6002a2f2ba187504721e31ef4c7a0579731e8290d77c78acb071e206 */
+/* SHA-256 of shared/settings.js: 3487b33316863889e55750f5f036f3b419cb7e6ca12312269033ada6fded5653 */
 #pragma once
 #define SET_DEF_BRIGHTNESS 50
 #define SET_LO_BRIGHTNESS 5
@@ -45,6 +45,9 @@
 #define SET_DEF_HANDS 1
 #define SET_DEF_AV_WHO 0
 #define SET_DEF_AV_PARTS 65535
+#define SET_DEF_SHOW_CLOCK 0
+#define SET_DEF_CLOCK_KIND 0
+#define SET_DEF_CLOCK_SECS 0
 #define SET_DEF_SHOW_FACE 1
 #define SET_DEF_INERTIA 1
 #define SET_INERTIA_DRAG { 7.00f, 5.00f, 3.20f, 2.10f, 1.30f }

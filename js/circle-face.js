@@ -32,7 +32,7 @@ window.CIRCLE_FACE = api => {
   const light = c => { const v = parseInt(c.slice(1), 16); return (v >> 16) * .3 + (v >> 8 & 255) * .59 + (v & 255) * .11; };
   /* His lashes, as asked. A lash is a round brush along a
      curve, in radii of an eye (shared/styles.js face.lash). It grows from the lid's edge, so it goes down with it */
-  const curve = (p, n) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n, v = 1 - t; return [0, 1].map(m => p[0][m] * v * v + 2 * p[1][m] * v * t + p[2][m] * t * t); });
+  const curve = (p, n) => { const l = []; for (let i = 0; i <= n; i++) { const t = i / n, v = 1 - t; l.push([0, 1].map(m => p[0][m] * v * v + 2 * p[1][m] * v * t + p[2][m] * t * t)); } return l; };
   function lashes(x, at, e, u, shut, lidY, grow) { const LASH = F.lash;   // grow: how much of them is out; at(u, v): a point from the eye's middle; u: which side is outward; shut: 0 to 1; lidY(q): the lid's edge
     // they stand up on the lid for as long as his eye is open at all; when it falls shut they draw in and come out again downwards, never lying across the edge
     const s = Math.max(0, Math.min(1, (shut - LASH.turn[0]) / (LASH.turn[1] - LASH.turn[0]))), down = s > .5, k = Math.abs(2 * s - 1) * Math.max(0, grow); if (k < .08) return;
@@ -51,7 +51,7 @@ window.CIRCLE_FACE = api => {
   function mouth(x, cx, cy, e, p, ink, back, w = F.mouth.w) {
     const T = [], B = [], wave = p.wave || 0, tm = p.tm || 0;
     for (let i = 0; i <= 28; i++) { const t = i / 14 - 1, b = p.mc * F.mouth.bend * (.5 - t * t) + wave * Math.sin(t * 8 + tm * 9) * (1 - t * t) * (.6 + .4 * Math.sin(tm * 5.3)), o = p.mo * Math.sqrt(1 - t * t), X = cx + (t * p.mw + p.mx) * e; T.push([X, cy + (b - o * F.mouth.open_up) * e]); B.unshift([X, cy + (b + o) * e]); }
-    x.save(); x.lineCap = x.lineJoin = 'round'; x.beginPath(); T.forEach((q, i) => x[i ? 'lineTo' : 'moveTo'](...q)); if (p.mo > .02) { B.forEach(q => x.lineTo(...q)); x.closePath(); x.fillStyle = back; x.fill(); } x.lineWidth = w * e; x.strokeStyle = ink; x.stroke(); x.restore();
+    x.save(); x.lineCap = x.lineJoin = 'round'; x.beginPath(); T.forEach((q, i) => { if (i) x.lineTo(...q); else x.moveTo(...q); }); if (p.mo > .02) { B.forEach(q => x.lineTo(...q)); x.closePath(); x.fillStyle = back; x.fill(); } x.lineWidth = w * e; x.strokeStyle = ink; x.stroke(); x.restore();
   }
   /* cx, cy: between the eyes; e: an eye's radius; ink: the page's ink, dark: the page's own colour; back: the page's own fill there, for the lids and for the thin
      line that keeps his edge in sight over a marble of a like colour */
@@ -101,7 +101,7 @@ window.CIRCLE_FACE = api => {
   function meter(x, cx, y, k, a, part, p, q, text, font, ink, dark, back) {
     const u = k * 390 / 360, w = MT.w * u, h = MT.h * u, e = Math.min(MT.eyes_px, MT.eyes_room / span(q)) * u, by = y - (MT.eyes_y - MT.y - MT.eyes_px + MT.h / 2 + MT.gap + MT.word_px) / 2 * u, a0 = x.globalAlpha, pill = l => { x.beginPath(); x.roundRect(cx - w / 2, by - h / 2, l, h, h / 2); x.fill(); };
     x.save(); x.fillStyle = ink; x.globalAlpha = a0 * a * MT.track; pill(w); x.globalAlpha = a0 * a; if (part > 0) pill(Math.max(h, w * cl(part)));
-    if ('letterSpacing' in x) x.letterSpacing = '0px'; x.font = font(MT.word_px * 390 / 360); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, cx, by + (MT.h / 2 + MT.gap + MT.word_px * .6) * u);
+    x.letterSpacing = '0px'; x.font = font(MT.word_px * 390 / 360); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, cx, by + (MT.h / 2 + MT.gap + MT.word_px * .6) * u);
     draw(x, cx, by + (MT.eyes_y - MT.y) * u - (bottom(q) - top(q)) / 2 * e, e, p, q, ink, dark, back); x.restore();
   }
   const meterHigh = k => (MT.h / 2 + MT.gap + MT.word_px + MT.y - MT.eyes_y + MT.eyes_px) * k * 390 / 360;
@@ -115,7 +115,7 @@ window.CIRCLE_FACE = api => {
     x.save(); x.lineCap = x.lineJoin = 'round';
     for (const l of CL.layers) { if (!all.includes(l.part) || l.part === 'hair' && grow < .03) continue; const flip = l.pts.map(([u, v, w]) => [-u, v, w]);
       for (const pts of l.form === 'whole' ? [l.pts.concat(flip.reverse())] : l.form === 'pair' ? [l.pts, flip] : [l.pts]) {
-        x.globalAlpha = l.tone === 'half' ? shown * CL.half : shown; x.fillStyle = x.strokeStyle = tone[l.tone]; x.beginPath(); pts.map(q => at(q, l.part === 'hair')).forEach((r, i) => x[i ? 'lineTo' : 'moveTo'](...r));
+        x.globalAlpha = l.tone === 'half' ? shown * CL.half : shown; x.fillStyle = x.strokeStyle = tone[l.tone]; x.beginPath(); pts.map(q => at(q, l.part === 'hair')).forEach((r, i) => { if (i) x.lineTo(...r); else x.moveTo(...r); });
         if (l.kind === 'line') { x.lineWidth = l.w * e; x.stroke(); continue; }
         x.closePath(); x.fill(); if (l.edge) { x.strokeStyle = tone[l.edge]; x.lineWidth = CL.edge * e; x.stroke(); }
       } }

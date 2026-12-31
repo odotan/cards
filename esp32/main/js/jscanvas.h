@@ -7,6 +7,8 @@ void js_canvas_begin(void);                                                /* a 
 const JsList *js_canvas_list(void);                                        /* the newest */
 void js_canvas_play(const JsList *l, uint16_t *picture, int w, int h);     /* draws it; from one place at a time, on any core */
 void js_canvas_free(void);
+#define JS_CANVAS_GROUND 0x1C2841                                          /* this one color, a step beside the base blue, is the page itself where the device has one to give: its points come from js_canvas_ground, as wide and high as the picture. What hides something by painting the page over it leaves no mark so */
+extern const uint16_t *js_canvas_ground;
 extern int js_canvas_shapes;                                               /* how many shapes the last one had */
 /* the words, from whoever has the letters: x and y as the canvas means them; align: 0 left, 1 middle, 2 right */
 typedef void (*js_canvas_text_t)(uint16_t *pic, int w, int h, const char *s, float x, float y, float px, int weight, int align, int middle, uint32_t argb, float alpha); extern js_canvas_text_t js_canvas_text;

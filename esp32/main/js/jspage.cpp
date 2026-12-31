@@ -7,6 +7,7 @@
 extern "C" {
 #include "lvgl.h"
 #include "film.h"
+#include "clock.h"
 }
 #include "esp_heap_caps.h"
 #ifdef ESP_PLATFORM
@@ -22,7 +23,7 @@ extern "C" void ui_spare(void); extern size_t js_leaves;
 #define LEAVES (400 * 1024)                                                 /* only his head: the rest of its page needs memory too */
 #define ROOM_ (3500 * 1024)                                                 /* it does with less, but then not at its best */
 extern const JsPart js_avatar; static const JsPart *const PARTS[] = { &js_avatar };
-static JsHold page; static int side; static uint16_t *pics[3]; static volatile int back_, ready_, front_; static volatile bool fresh_, any; static bool on;
+static JsHold page; static int side; static uint16_t *pics[3]; static volatile int back_, ready_, front_; static volatile bool fresh_, any; static bool on, stage_;
 
 /* ---- the words: LVGL's letters, the size next under the one asked for ---- */
 static const lv_font_t *font_of(float px) { static const lv_font_t *const f[] = { &lv_font_montserrat_12, &lv_font_montserrat_14, &lv_font_montserrat_16, &lv_font_montserrat_18, &lv_font_montserrat_20, &lv_font_montserrat_22, &lv_font_montserrat_24, &lv_font_montserrat_28 }; static const uint8_t s[] = { 12, 14, 16, 18, 20, 22, 24, 28 }; int i = 7; while (i && s[i] > px + .5f) i--; return f[i]; }
@@ -52,12 +53,15 @@ static void store_key(const char *file, char *o, size_t n) { const char *d = str
 bool jspage_kept(const char *file) { char k[16], v[sizeof kept]; store_key(file, k, sizeof k); return store_find(k, v, sizeof v); }
 
 /* ---- the script ---- */
-static struct { int who, parts, has; bool head; volatile float y, k; } st = { 0, 0xFFFF, 0xFFFF, false, 0, 1 };   /* what the page asks of the device: jspage_stage, jspage_room */
-static V a_who(V *, int, const V *) { return N(st.who); } static V a_parts(V *, int, const V *) { return N(st.parts); } static V a_head(V *, int, const V *) { return N(st.head); } static V a_y(V *, int, const V *) { return N(st.y); } static V a_k(V *, int, const V *) { return N(st.k); }
-static V a_has(V *, int n, const V *a) { if (n) st.has = (int)num(a[0]); return UNDEF; }
-void jspage_stage(int who, int parts, bool head) { st.who = who; st.parts = parts; st.head = head; st.y = 0; st.k = 1; }
-void jspage_room(float y, float k) { st.y = y; st.k = k; }
-int jspage_has(void) { return st.has; }
+static jspage_who st = { 0, 0xFFFF }; static int has_ = 0xFFFF; static volatile float room_y, room_k = 1; static struct tm now_;   /* what the page asks of the device: jspage_stage, jspage_room, the time */
+#define ASKS(name, v) static V a_##name(V *, int, const V *) { return N(v); }
+ASKS(who, st.who) ASKS(parts, st.parts) ASKS(head, st.head) ASKS(clock, st.clock) ASKS(seconds, st.seconds) ASKS(half, clock_half()) ASKS(room_y, room_y) ASKS(room_k, room_k) ASKS(hour, now_.tm_hour) ASKS(minute, now_.tm_min) ASKS(second, LV_MIN(now_.tm_sec, 59))
+static V a_has(V *, int n, const V *a) { if (n) has_ = (int)num(a[0]); return UNDEF; }
+static V a_on(V *, int n, const V *a) { return N(n && a[0].t == T_STR && st.on && st.on(a[0].s->c)); }
+static const struct { const char *name; V (*f)(V *, int, const V *); } ASKED[] = { { "who", a_who }, { "parts", a_parts }, { "head", a_head }, { "clock", a_clock }, { "seconds", a_seconds }, { "half", a_half }, { "room_y", a_room_y }, { "room_k", a_room_k }, { "hour", a_hour }, { "minute", a_minute }, { "second", a_second }, { "has", a_has }, { "on", a_on } };
+void jspage_stage(const jspage_who *w) { st = *w; room_y = 0; room_k = 1; }
+void jspage_room(float y, float k) { room_y = y; room_k = k; }
+int jspage_has(void) { return has_; }
 static struct { float x, y; int what; } hand[16]; static volatile unsigned h_in, h_out; static JsHold grip;
 static V js(V o, const char *k, int n, const V *a) { uint8_t c = 255; return js_call(js_get_slow(o, js_str(k), &c), n, a); }
 static V circle(V *, int, const V *) { V o = js_objlit(NULL, NULL, 0); js_put(o, js_str("cx"), N(side / 2.f)); js_put(o, js_str("cy"), N(side / 2.f)); js_put(o, js_str("R"), N(side / 2.f)); return o; }
@@ -65,12 +69,12 @@ static void fingers(void) {
     while (h_out != h_in) { const auto h = hand[h_out % 16]; h_out = h_out + 1; V a[2] = { N(h.x), N(h.y) }; if (h.what == 0) grip.v = js(page.v, "grab", 2, a); else if (grip.v.t == T_OBJ) { if (h.what == 1) js(grip.v, "move", 2, a); else { js(grip.v, "up", 0, NULL); grip.v = UNDEF; } } }
 }
 static void picture(float dt) {                                            /* one picture of it, asked for and written down */
-    fingers(); V d = N(dt); js(page.v, "tick", 1, &d); js_canvas_begin(); V a[4] = { js_canvas(), N(side / 2.f), N(side / 2.f), N(side / 2.f) }; js(page.v, "paint", 4, a); js_frame();
+    fingers(); clock_now(&now_); V d = N(dt); js(page.v, "tick", 1, &d); js_canvas_begin(); V a[4] = { js_canvas(), N(side / 2.f), N(side / 2.f), N(side / 2.f) }; js(page.v, "paint", 4, a); js_frame();
 }
 static volatile int full_; static volatile bool gone_;                     /* how often in a row there was no memory left for it; it has given up */
 static bool begin_(const char *file, const char *name) {
-    if (!js_open(PARTS, 1)) return false; js_canvas_width = width_of; js_canvas_text = write_; page.v = grip.v = UNDEF; js_hold(&page); js_hold(&grip);
-    V api = js_objlit(NULL, NULL, 0); js_put(api, js_str("circle"), js_fn(circle, NULL, 0)); js_put(api, js_str("who"), js_fn(a_who, NULL, 0)); js_put(api, js_str("parts"), js_fn(a_parts, NULL, 0)); js_put(api, js_str("head"), js_fn(a_head, NULL, 0)); js_put(api, js_str("room_y"), js_fn(a_y, NULL, 0)); js_put(api, js_str("room_k"), js_fn(a_k, NULL, 0)); js_put(api, js_str("has"), js_fn(a_has, NULL, 0)); uint8_t c = 255; V all = js(js_global("window"), file, 1, &api), sc = js_get_slow(all, js_str("screens"), &c); page.v = js(sc, name, 0, NULL); js_frame(); return page.v.t == T_OBJ;
+    if (!js_open(PARTS, 1)) return false; clock_now(&now_); js_canvas_width = width_of; js_canvas_text = write_; page.v = grip.v = UNDEF; js_hold(&page); js_hold(&grip);
+    V api = js_objlit(NULL, NULL, 0); js_put(api, js_str("circle"), js_fn(circle, NULL, 0)); for (const auto &q : ASKED) js_put(api, js_str(q.name), js_fn(q.f, NULL, 0)); uint8_t c = 255; V all = js(js_global("window"), file, 1, &api), sc = js_get_slow(all, js_str("screens"), &c); page.v = js(sc, name, 0, NULL); js_frame(); return page.v.t == T_OBJ;
 }
 static bool begin(const char *file, const char *name) { js_full_on = true; if (setjmp(js_full)) { js_close(); js_canvas_drop(); return false; } return begin_(file, name); }
 static bool again(const char *file, const char *name, void (*still)(void)) {   /* it had no memory left in the middle of a picture. What he made is kept, so the page starts over with all its memory free; only when that doesn't help it gives up */
@@ -101,7 +105,7 @@ static const char *file_, *name_; static uint32_t since_; static void drawn(void
 #endif
 static void memory_free(void) { js_close(); js_canvas_free(); words_free(); for (auto &p : pics) { heap_caps_free(p); p = NULL; } on = false; }
 bool jspage_open(const char *file, const char *name, int s) {
-    if (on) jspage_close(); side = s; js_leaves = st.head && !strcmp(name, "stage") ? LEAVES : 0;
+    if (on) jspage_close(); side = s; stage_ = !strcmp(name, "stage"); js_canvas_ground = stage_ ? st.ground : NULL; js_leaves = st.head && stage_ ? LEAVES : 0;
     if (heap_caps_get_free_size(MALLOC_CAP_SPIRAM) < ROOM_) ui_spare();     /* pictures that are only kept to be quick */
     back_ = 0; ready_ = 1; front_ = 2; fresh_ = any = false; h_in = h_out = 0; news = gone_ = false; full_ = 0; for (auto &p : pics) if (!(p = (uint16_t *)BIG(s * s * 2))) { memory_free(); return false; } on = true; { char k[16]; store_key(file, k, sizeof k); store_find(k, kept, sizeof kept); }
 #ifdef ESP_PLATFORM

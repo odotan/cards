@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 37652eb47062a48ba313710996589e316fcfe9cbdb19a70633ae32c3b694426e */
+/* SHA-256 of shared/styles.js: e63474bd4e841a2764594e03ccdfc8026e84b3c06fc7998a11cfd2fe6cc7a71b */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -710,13 +710,22 @@
 #define STY_WHO_TITLE_Y -124.200f
 #define STY_WHO_HIM_Y0 -21.600f
 #define STY_WHO_HIM_Y1 72.000f
+#define STY_WHO_HIM_LOW 55.800f
 #define STY_WHO_HIM_E 14.000f
 #define STY_WHO_HIM_WIDE 42.000f
-#define STY_WHO_SWITCH { { 0.000f, -0.420f } }   /* in parts of the glass */
+#define STY_WHO_SWITCH { { -0.390f, -0.420f }, { 0.390f, -0.420f } }   /* in parts of the glass */
 #define STY_WHO_HEAD { 0.000f, 0.140f, 0.250f }
+#define STY_WHO_HEAD_UP { 0.000f, 0.100f, 0.210f }
 #define STY_WHO_WHEEL { -0.560f, 0.140f, 0.500f, 18.000f }
-#define STY_WHO_CIRCLES { { -0.250f, 0.720f, 0.165f }, { 0.172f, 0.690f, 0.205f } }
-#define STY_WHO_SHADES { 0.550f, 1.000f }
+#define STY_WHO_KINDS { 0.560f, 0.140f, 0.500f, 18.000f }
+#define STY_WHO_TIME_Y 72.000f
+#define STY_WHO_TIME_FONT (&lv_font_montserrat_16)
+#define STY_WHO_TIME_ALONE_Y 25.200f
+#define STY_WHO_TIME_ALONE_FONT (&lv_font_montserrat_40)
+#define STY_WHO_SECS_WHEEL { -0.450f, 0.060f, 0.720f, 20.000f }
+#define STY_WHO_SECS_CLOCK { 0.360f, 0.060f, 0.440f }
+#define STY_WHO_CIRCLES { { -0.250f, 0.720f, 0.165f }, { 0.172f, 0.690f, 0.205f }, { -0.556f, 0.518f, 0.192f } }
+#define STY_WHO_SHADES { 0.550f, 1.000f, 0.240f }
 /* the PIN: parts of the glass from its middle */
 #define STY_PIN_LEAST 0.1500f
 #define STY_PIN_MOST 0.1650f

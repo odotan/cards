@@ -9,7 +9,11 @@ window.CIRCLE_AVATAR = api => {
     paint: (x, cx, cy, R) => { x.save(); x.translate(cx - R, cy - R); x.scale(R / 180, R / 180); open().paint(x); x.restore(); },
     grab: (x, y) => { open().press(at(x, y)); return { move: (p, q) => A.drag(at(p, q)), up: () => { A.end(); keep(); } }; },
     tick: dt => { open().step(dt); return true; }, leave: () => { if (A) { A.end(); keep(); } } });
-  // Him by himself, for the screensaver and the small picture on Settings > Avatar (js/avatar-stage.js): who, parts, head and where he stands are the app's or the device's to say, and it hears which parts his own avatar has
-  const stage = () => { const own = kept() || window.AVATAR_PARTS.MAN(); api.has(window.AVATAR_HAS(own)); const S = window.AVATAR_STAGE({ avatar: own, who: api.who(), parts: api.parts(), head: api.head() }); return { tick: dt => { S.step(dt); return true; }, paint: (x, cx, cy, R) => { x.save(); x.translate(cx - R, cy - R); x.scale(R / 180, R / 180); S.paint(x, api.room_y(), api.room_k()); x.restore(); }, leave: () => {} }; };
+  /* Whoever was chosen on Settings > Avatar by himself, and the clock, for the screensaver and the small picture there (js/avatar-stage.js). What was chosen, the time, which of his parts Jonemo has on and where it all stands are the app's or the device's to say, and it hears which parts his own avatar has */
+  const stage = () => {
+    const own = kept() || window.AVATAR_PARTS.MAN(), FACE = window.CIRCLE_FACE({ on: q => api.on(q), off: () => false }); api.has(window.AVATAR_HAS(own));
+    const S = window.AVATAR_STAGE({ avatar: own, who: api.who(), parts: api.parts(), head: api.head(), clock: api.clock(), seconds: api.seconds(), half: api.half(), hour: () => api.hour(), minute: () => api.minute(), second: () => api.second(), FACE, glass: api.glass });
+    return { tick: dt => { S.step(dt); return true; }, paint: (x, cx, cy, R) => { x.save(); x.translate(cx - R, cy - R); x.scale(R / 180, R / 180); S.paint(x, api.room_y(), api.room_k()); x.restore(); }, leave: () => {}, dark: () => S.dark() };
+  };
   return { screens: { avatar: page, stage }, stage, made: () => !!kept(), code: () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }, has: () => window.AVATAR_HAS(kept() || window.AVATAR_PARTS.MAN()), probe: () => A };
 };

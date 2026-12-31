@@ -51,7 +51,7 @@
   const capsOn = () => getSet('caps') === 1;
   // v1.1.403: a marble marked toggle in
   // shared/menu.js flips on a tap and shows its state under its name; here is only what a change does besides being saved
-  const TOGGLED = { show_face: () => { hv.id = null; if (cur && cur.stands) redraw(); }, flat: setFlat, light: on => setLight(on), guide: on => { if (on) { top1.said = false; try { localStorage.removeItem('phraseToSeed.pulled'); } catch (e) {} } } };
+  const TOGGLED = { show_face: () => { hv.id = null; if (cur && cur.stands) redraw(); }, show_clock: () => { if (cur && cur.stands) redraw(); }, flat: setFlat, light: on => setLight(on), guide: on => { if (on) { top1.said = false; try { localStorage.removeItem('phraseToSeed.pulled'); } catch (e) {} } } };
   let himWhole = () => false; const HE = window.CIRCLE_FACE({ on: key => getSet(key) === 1 && himWhole(), off: () => getSet('show_face') !== 1 });   // all of him only on Settings > Avatar, where he is set; everywhere else his two eyes, and all of him is for his show
   // v1.1.424: he starts with eyebrows and a mouth. Until then only what changed was saved and all the rest was off: someone who has been on
   // the Face page keeps what he had, and from now on all of it is saved with any change. v1.1.425: one Mouth, on or off; the Smile there was, a 2, is on
@@ -94,7 +94,7 @@
      headphones on, so he dances right away. Never over a screen in the middle of something (shared/menu.js middle), a code, the camera, or words being typed */
   let play = null;
   const canvas = () => document.createElement('canvas'), stage = canvas(), MIDDLE = new Set(MENU.middle.pages), IN = window.SHARED_STYLES.show, inOut = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
-  const showCan = () => window.CIRCLE_SHOW && !HE.off() && !film && !arr && !drag && !custom && zt >= 1 && him.open < .01 && cur && !cur.fields && !cur.editor && !cur.size && !onCode() && !MIDDLE.has(stack[stack.length - 1]) && !balls.some(b => b.g);
+  const clockOn = () => getSet('show_clock') === 1, showCan = () => window.CIRCLE_SHOW && (!HE.off() || clockOn()) && !film && !arr && !drag && !custom && zt >= 1 && him.open < .01 && cur && !cur.fields && !cur.editor && !cur.size && !onCode() && !MIDDLE.has(stack[stack.length - 1]) && !balls.some(b => b.g);
   /* The web app never dims or darkens the screen itself, and asks the phone not to either while it is in front, but for his show, when the phone goes by its own time. A phone may take that back, as when the page was hidden, so it is asked again when the page comes back and on a touch */
   let lock = null, asking = false;
   function stayLit() {
@@ -107,8 +107,8 @@
      slowly to the middle; a tap takes them back to their place and the rest fades in around them. The times are shared/styles.js show. On a screen without his eyes they fade in at its top */
   function showStart(from) {
     const t = (key, on) => on && getSet(on) !== 1 ? 0 : getSet(key), p = showPair(), sun = lightPage(p);   // sun: its page is light
-    const P = window.CIRCLE_SHOW({ pair: sun ? [p[1], p[0]] : [p[0], p[1]], day: sun, may: k => getSet('show_face') === 1 && getSet(k === 'hand' ? 'hands' : k) === 1, fall_s: getSet('fall_time') / 100, times: { sleep_s: t('sleep_s', 'dim_on'), sure_s: IN.sure_s, stay_s: IN.wake.stay_s } }), S = P.show;
-    const R = D / 2, mine = !!(cur.eyes || cur.mood), over = !mine && hv.at && hv.a > .5 && !hv.at.pair, av = getSet('av_who') ? avatarBy(false) : null, own = !av && (mine || over), at = over ? { x: W / 2 + hv.x * R / 180, y: H / 2 + hv.y * R / 180, e: hv.r * R / 180 } : mine ? him_spot(W / 2, H / 2 - R, HE.has()) : { x: W / 2, y: H / 2 - R + ST.face.eye_y * D / 360, e: ST.face.eye_px * D / 360 };
+    const P = window.CIRCLE_SHOW({ pair: sun ? [p[1], p[0]] : [p[0], p[1]], day: sun, may: k => !HE.off() && getSet(k === 'hand' ? 'hands' : k) === 1, fall_s: getSet('fall_time') / 100, times: { sleep_s: t('sleep_s', 'dim_on'), sure_s: IN.sure_s, stay_s: IN.wake.stay_s } }), S = P.show;
+    const R = D / 2, mine = !!(cur.eyes || cur.mood), over = !mine && hv.at && hv.a > .5 && !hv.at.pair, av = HE.off() || getSet('av_who') ? avatarBy(false) : null, own = !av && (mine || over), at = over ? { x: W / 2 + hv.x * R / 180, y: H / 2 + hv.y * R / 180, e: hv.r * R / 180 } : mine ? him_spot(W / 2, H / 2 - R, HE.has()) : { x: W / 2, y: H / 2 - R + ST.face.eye_y * D / 360, e: ST.face.eye_px * D / 360 };
     play = { ...P, av, day: sun, own, over: !!over, at: { x: (at.x - W / 2) / R * 180, y: (at.y - H / 2) / R * 180, e: at.e / R * 180 }, t: 0, out: 0, f: 0, u: 0, rounds: 0, ground: null, ask: window.CIRCLE_WAKE({ light: P.light, words: MENU.show, end: showLeave }) };
     S.light(sun, true); S.rest(); P.light.idle = idle; if (from) { S.goTo(S.STAGES.findIndex(q => q[0] === from)); P.light.play(); } else S.begin();
     S.settled(); S.step(1 / 60); const v = mine ? him.p : HE.REST; S.take({ px: mine ? him.p.px : look.x, py: mine ? him.p.py : look.y, pr: v.pr });
@@ -121,7 +121,7 @@
     const { show, light, ask } = play; if (film && !play.out || !visible() || !cur) { play = null; return; }
     if (play.out) { play.out += raw; const s = play.out / (IN.back_ms / 1000); play.u = play.u0 * (1 - inOut(s / .7)); play.f = play.f0 * (1 - inOut((s - .35) / .65)); if (s >= 1) { const v = show.pose; if (play.own && v.px !== undefined) { look.x = look.tx = him.p.px = v.px; look.y = look.ty = him.p.py = v.py; } play = null; return; } }
     else { play.t += raw; play.f = calm ? 1 : inOut(play.t * 1000 / IN.fade_ms); play.u = calm ? 1 : inOut((play.t * 1000 - IN.fade_ms) / IN.move_ms); }
-    light.tick(raw); if (light.level < 2) show.step(Math.min(.05, raw)); if (play.av) play.av.step(raw); if (show.rounds !== play.rounds) { play.rounds = show.rounds; light.ended(); } if (!play.out) ask.step(Math.min(.05, raw));
+    light.tick(raw); if (light.level < 2 && !(play.clock && !play.out)) show.step(Math.min(.05, raw)); if (play.av) play.av.step(raw); else if (clockOn() && play.f >= 1 && play.u >= 1 && !play.waking) clockStep(raw); if (show.rounds !== play.rounds) { play.rounds = show.rounds; light.ended(); } if (!play.out) ask.step(Math.min(.05, raw));
     if (!play.out && (play.waking ? !show.waking : !light.playing && light.level < 2)) { showEnd(); return; } asleep = 0;
   }
   function showGround(n) {   // the page alone, as this screen has it, with nothing on it
@@ -132,8 +132,15 @@
   // too, and the top of the screen shone white round his hat
   const cutsOut = g => { if (g.cuts) return g; g.cuts = true; for (const [m, how] of [['fill', 'fillStyle'], ['fillRect', 'fillStyle'], ['stroke', 'strokeStyle']]) { const f = g[m].bind(g); g[m] = (...a) => { if (typeof g[how] !== 'object') { f(...a); return; } const was = g.globalCompositeOperation; g.globalCompositeOperation = 'destination-out'; f(...a); g.globalCompositeOperation = was; }; } return g; };
   /* Another avatar than Jonemo (Settings > Avatar), alive, on his own light page: js/avatar-stage.js. head: only his head, for the small picture there; else all of him, for the screensaver */
-  const avNow = { head: false, y: 0, k: 1 }, AVATAR_PAIR = [window.AVATAR_DRAW.LIGHT, window.AVATAR_DRAW.DARK];
-  function avatarBy(head) { avNow.head = head; const a = AV.stage(); return { pair: AVATAR_PAIR, step: dt => a.tick(dt), draw: (g, cx, cy, R, y = 0, k = 1) => { avNow.y = y; avNow.k = k; a.paint(g, cx, cy, R); } }; }
+  const avNow = { head: false, who: 0, clock: 0, y: 0, k: 1 }, AVATAR_PAIR = [window.AVATAR_DRAW.LIGHT, window.AVATAR_DRAW.DARK];
+  function avatarBy(head, clock = clockOn(), who = HE.off() ? -1 : getSet('av_who')) { Object.assign(avNow, { head, who, clock: clock ? getSet('clock_kind') + 1 : 0 }); const a = AV.stage(); return { get pair() { return a.dark() ? [AVATAR_PAIR[1], AVATAR_PAIR[0]] : AVATAR_PAIR; }, step: dt => a.tick(dt), draw: (g, cx, cy, R, y = 0, k = 1) => { avNow.y = y; avNow.k = k; a.paint(g, cx, cy, R); } }; }
+  // Jonemo's show and the clock take turns: so many seconds of the one, then of the other, which opens over him like a circle
+  const TURNS = [30, 20], OPENS = .7;
+  function clockStep(raw) {
+    play.times = (play.times || 0) + raw; const d = new Date(), hour = window.HOUR_NEAR(d.getMinutes(), d.getSeconds()); if (!play.clock) { if (play.times < TURNS[0] && !hour) return; play.clock = avatarBy(false, true, 0); play.opens = play.times = 0; }
+    play.clock.step(raw); if (play.times < TURNS[1] || hour) play.opens = Math.min(1, play.opens + raw / OPENS); else if ((play.opens -= raw / OPENS) <= 0) { play.clock = null; play.times = 0; }
+  }
+  function clockDraw(cx, cy, R) { const [, y, k] = play.ask.room; x.save(); x.globalAlpha *= play.f; if (play.opens < 1) { x.beginPath(); x.arc(cx, cy, R * inOut(play.opens), 0, Math.PI * 2); x.clip(); } play.clock.draw(x, cx, cy, R, y, k); x.restore(); }
   function showDraw(cx, cy, R) {   // over the screen: the page fades in, then he on it
     if (play.av) { const a0 = x.globalAlpha, [, ay, ak] = play.ask.room; if (play.f < 1) { const c = stage, n = Math.max(1, Math.min(2048, Math.round(2 * R * DPR * uz))), g = c.getContext('2d'); if (c.width !== n) c.width = c.height = n; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, n, n); play.av.draw(g, n / 2, n / 2, n / 2, ay, ak); x.globalAlpha = a0 * play.f; x.drawImage(c, cx - R, cy - R, 2 * R, 2 * R); x.globalAlpha = a0; } else play.av.draw(x, cx, cy, R, ay, ak); return; }
     const n = Math.max(1, Math.min(2048, Math.round(2 * R * DPR * uz))), S = play.show, [dark, ink] = showPair(), here = pairOf(tints[stack.length - 1]), a0 = x.globalAlpha, u = play.u, was = play.at, now = S.eye, e = MAP.lerp(was.e, now[2], u), X = MAP.lerp(was.x, now[0], u), Y = MAP.lerp(was.y, now[1], u), k0 = e / now[2], [ax, ay, ak] = play.ask.room;   // room: where he is while something is up over him
@@ -146,7 +153,7 @@
     if (u < 1 || play.f < 1) { const q = R / 180; const px = cx + (X * ak + ax) * q, py = cy + (Y * ak + ay) * q, r = e * ak * q, pen = blend(here[1], ink, play.f), page = blend(here[0], dark, play.f), P = { ...HE.REST, ...S.pose }; x.globalAlpha = play.own ? 1 : play.f; HE.draw(x, px, py, r, P, {}, pen, page, circGrad);   // his eyes never fade: they are the same ones all the way, and go from this page's colors to the show's
       if (play.own && play.f < 1) { const h = play.over ? {} : HE.has(), on = play.over ? [] : HE.wears(), v = { ...HE.REST, lid: P.lid, lidR: P.lidR, px: P.px, py: P.py, pr: P.pr }; const g = stage.getContext('2d'), m = n / (2 * R);
         if (on.length || Object.values(h).some(Boolean)) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, n, n); g.setTransform(m, 0, 0, m, (R - cx) * m, (R - cy) * m); if (on.length) HE.dressed(g, px, py, r, on, pen, page, circGrad, h, v); HE.draw(g, px, py, r, v, h, pen, page, circGrad); x.globalAlpha = 1 - play.f; x.drawImage(stage, cx - R, cy - R, 2 * R, 2 * R); } } }   // and all else he has on this page goes with them, all of him as one, as it fades
-    x.globalAlpha = a0;
+    x.globalAlpha = a0; if (play.clock) clockDraw(cx, cy, R);
   }
   function askDraw(cx, cy, R) {   // over all else: what a touch brought up
     if (!play) return; const a0 = x.globalAlpha; caps(false); x.globalAlpha = play.f; play.ask.draw(x, cx, cy, R, showPair()[1], (w, px) => w + ' ' + px + SANS); x.globalAlpha = a0;
@@ -487,8 +494,9 @@
     extras: () => ({ map: true, title: menuTitle('extras'), balls: menuBalls('extras', { swap: { go: 'swaps' }, recorder: { go: 'recorder', pre: VR.load }, practice: { go: 'practice' }, ...Object.fromEntries(['game', 'sing', 'ipod', 'line'].map(id => [id, { go: id, pre: () => EX.enter(id) }])), video: { go: 'video' }, sound: { go: 'sound_test' } }) }),
     advanced: () => ({ map: true, title: menuTitle('advanced'), balls: menuBalls('advanced', { tapzoom: { note: '+' + tapStep() + '%', act: nextStep }, simulator: { go: 'sim' }, view_size: { go: 'size', note: getSet('view_size') + '%' }, extras: { go: 'extras' } }) }),   // what was only there to try things out
     size: () => ({ zoom: 1.25, title: tr(MENU.screens.advanced.items.find(i => i.id === 'view_size').label), size: true, paint: paintSize, balls: [] }),
-    face: () => ({ zoom: 1.25, title: menuTitle('face'), head: WO, stands: true, get eyes() { return !another(); }, get no_eyes() { return another(); }, get wheels() { return HE.off() ? null : [WHO]; }, tick: dt => { if (!another()) return; headNow().step(dt); }, paint: (g, cx, cy, R) => { if (another()) { const [a, c, r] = WO.head; headNow().draw(g, cx + SIDE * a * R, cy + c * R, r * R); } },
-      balls: (n => menuBalls('face', { parts: { go: 'parts' }, avatar: { go: 'avatar' } }).map(b => { if (b.acts) return { ...b, fix: [SIDE * WO.switch[0][0], WO.switch[0][1]], rf: SN.r }; const [a, c, r] = WO.circles[n], q = WO.shades[n++]; return { ...b, fix: [SIDE * a, c], rf: r, still: true, get pair() { const [page, ink] = pairOf(tints[stack.length - 1]); return [blend(page, ink, q), page]; } }; }))(0) }),
+    face: () => ({ zoom: 1.25, title: menuTitle('face'), head: WO, stands: true, get eyes() { return !another(); }, get no_eyes() { return another(); }, get wheels() { return [...HE.off() ? [] : [WHO], ...clockOn() ? [KINDS] : []]; }, tick: dt => { if (!another()) return; headNow().step(dt); }, paint: (g, cx, cy, R) => { if (another()) { const [a, c, r] = clockOn() ? WO.head_up : WO.head; headNow().draw(g, cx + SIDE * a * R, cy + c * R, r * R); } if (clockOn()) timeDraw(g, cx, cy, R); },
+      balls: ((n, m) => menuBalls('face', { parts: { go: 'parts' }, avatar: { go: 'avatar' }, seconds: { go: 'seconds' } }).filter(b => b.id !== 'seconds' || clockOn()).map(b => { if (b.acts) { const [a, c] = WO.switch[m++]; return { ...b, fix: [SIDE * a, c], rf: SN.r }; } const [a, c, r] = WO.circles[n], q = WO.shades[n++]; return { ...b, fix: [SIDE * a, c], rf: r, still: true, get pair() { const [page, ink] = pairOf(tints[stack.length - 1]); return [blend(page, ink, q), q < .4 ? ink : page]; } }; }))(0, 0) }),
+    seconds: () => ({ zoom: 1.25, title: menuTitle('seconds'), head: WO, no_eyes: true, wheels: [SEC_WAYS], tick: dt => { secsNow().step(dt); }, paint: (g, cx, cy, R) => { const [a, c, r] = WO.seconds.clock; secsNow().draw(g, cx + SIDE * a * R, cy + c * R, r * R); }, balls: [] }),
     parts: () => ({ zoom: 1.25, title: menuTitle('parts'), head: CK, no_eyes: true, checks: PARTS, grab: grabCheck, balls: [] }),
     // v1.1.401: how the marbles move under a finger has its own place, out of Display
     // v1.1.394: Brightness is the puck's wheel screen, and the sleep sounds are gone
@@ -587,7 +595,7 @@
       attract: part('attract', 'toss'), reach: part('reach', 'toss'), gap: part('gap'), size: part('size'), edge_size: part('edge_size'), edge_deep: part('edge_deep'), edge_gap: part('edge_gap') },
     balls: (names, wide) => { const n = wide() ? 6 : 4; return names.slice(0, n + 2).map((label, i) => ({ label, c: [1, 3, 4, 5, 6, 2, 7, 0][i], inv: i % 2 > 0, r: 60 - 5 * i, ...(i >= n ? { r: 60, edge: .9 } : {}), act: () => {} })); } }); Object.assign(S, SM.screens);
   const lookIn = (screen, id) => { const d = MENU.screens[screen].items.find(i => i.id === id), ci = lookIndex(d.look[0]); return lookOf(pal()[ci % pal().length], !!d.look[1], ci); };
-  const AV = window.CIRCLE_AVATAR({ circle: () => ({ cx: W / 2, cy: H / 2, R: D / 2 }), who: () => getSet('av_who'), parts: () => getSet('av_parts'), head: () => avNow.head, room_y: () => avNow.y, room_k: () => avNow.k, has: () => {} }); Object.assign(S, { avatar: () => { const s = AV.screens.avatar(); return { ...s, paint: (g, ...more) => spoken(g, () => s.paint(g, ...more)) }; } });   // the avatar maker (task 27)
+  const AV = window.CIRCLE_AVATAR({ circle: () => ({ cx: W / 2, cy: H / 2, R: D / 2 }), who: () => avNow.who, parts: () => getSet('av_parts'), head: () => avNow.head, clock: () => avNow.clock, seconds: () => getSet('clock_secs'), half: () => HALF, hour: () => new Date().getHours(), minute: () => new Date().getMinutes(), second: () => new Date().getSeconds(), on: q => getSet(q) === 1, glass: g => { if (domeOf()) window.CIRCLE_DOME.lay(g, 180, 180, 180, AVATAR_PAIR[1], domeOf()); }, room_y: () => avNow.y, room_k: () => avNow.k, has: () => {} }); Object.assign(S, { avatar: () => { const s = AV.screens.avatar(); return { ...s, paint: (g, ...more) => spoken(g, () => s.paint(g, ...more)) }; } });   // the avatar maker (task 27)
   /* Its scripts are the device's too and stay as they are, so what it writes is translated on its way to the canvas. No other page goes through here */
   function spoken(g, f) {
     if (LANG.now === 'en') { f(); return; } const wide = g.measureText.bind(g), write = g.fillText.bind(g), say = t => { const m = /^(\D+) (\d+)$/.exec(t); return m ? LANG(m[1] + ' {n}', { n: +m[2] }) : tr(t); };
@@ -729,7 +737,7 @@
   // v1.0.337: a screen opened from a circle is that circle, grown: it takes its color and ink
   let tints = [null], saved = [], age = 0;
   function startAt(name) { const d = name && MENU.screens.home_open.items.find(i => i.id === name); stack = ['home']; tints = [null]; saved = []; if (name) { stack.push(name); const ci = d ? lookIndex(d.look[0]) : 0; tints.push(d ? lookOf(pal()[ci % pal().length], !!d.look[1], ci) : null); } show(); }   // Home, or straight to a page under it
-  function go(name, c) { wentBack = false; peeks.of = null; toRest(); if (c === undefined || c === null) c = lastPress; if (name === 'parts') c = tints[stack.length - 1]; c = pageTint(name, c); saved[stack.length - 1] = { D, tint: tints[stack.length - 1], balls: balls.map(b => ({ label: b.label, x: b.x, y: b.y, r: b.r, c: b.ci !== undefined ? b.ci : b.c, pair: b.pair || b.shown, back: b.back, go: b.go, arg: b.arg, icon: b.icon, tick: b.tick, inv: b.inv })) }; stack.push(name); tints[stack.length - 1] = c === undefined ? null : c; show(); }
+  function go(name, c) { wentBack = false; peeks.of = null; toRest(); if (c === undefined || c === null) c = lastPress; if (name === 'parts' || name === 'seconds') c = tints[stack.length - 1]; c = pageTint(name, c); saved[stack.length - 1] = { D, tint: tints[stack.length - 1], balls: balls.map(b => ({ label: b.label, x: b.x, y: b.y, r: b.r, c: b.ci !== undefined ? b.ci : b.c, pair: b.pair || b.shown, back: b.back, go: b.go, arg: b.arg, icon: b.icon, tick: b.tick, inv: b.inv })) }; stack.push(name); tints[stack.length - 1] = c === undefined ? null : c; show(); }
   const isDoor = (b, name) => b.leads === name || b.go === name && (b.arg === undefined || !CW || b.arg === CW.door(name));   // the circle a screen came out of; the coins' circles all open the address screen
   let dropped = [], homeAt = -1e9;   // the screens that this Back passes by; when the last Back came to its end
   const tooSoon = b => !!b.back && !!b.go && performance.now() - homeAt < ARC.wait_ms;   // one Back too many opens nothing: Home's arc waits a moment
@@ -1389,7 +1397,7 @@
   }
   const sayRow = () => ST.texts.say_px * ST.texts.row * k();
   const him_k = () => cur.stands ? D / 360 : k();   // on the Face page he is as big as on the puck, for the circle's size
-  const him_at = h => cur.stands ? HE.between(h, him_k(), WO.him) : HE.place(h, him_k(), stack.length === 1);   // he wears his things on the first screen and on the Face page
+  const him_at = h => cur.stands ? HE.between(h, him_k(), { ...WO.him, y: [WO.him.y[0], clockOn() ? WO.him.low : WO.him.y[1]] }) : HE.place(h, him_k(), stack.length === 1);   // he wears his things on the first screen and on the Face page
   function him_spot(cx, top, h) { if (cur.map && lay && lay.head) { const [X, Y, r] = lifted(lay.head.x * 180, lay.head.y * 180, lay.head.e * 180), q = D / 360; return { x: cx + X * q, y: top + D / 2 + Y * q, e: r * q }; } const q = him_at(h); return { x: cx, y: top + q.y, e: q.e }; }   // on Home in the middle of his circles, elsewhere over the title
   function clothes(cx, top) {   // v1.1.416: behind the marbles; put away while the bar is open
     const on = HE.wears(); if (!on.length || him.open > .5 || play && play.own) return; const h = HE.has(), at = him_spot(cx, top, h), [dark, ink] = himPair || pairOf(tints[stack.length - 1]), a0 = x.globalAlpha;
@@ -1398,7 +1406,12 @@
   // Settings > Avatar: who comes with the screensaver. shared/styles.js who
   const WO = window.SHARED_STYLES.who, PARTS = MENU.screens.parts.checks, another = () => !HE.off() && getSet('av_who') > 0; let headLive = null;
   const WHO = { label: [], unit: '', list: MENU.screens.face.who.map((_, i) => i), get: () => getSet('av_who'), set: v => { putSet('av_who', v); redraw(); }, show: v => MENU.screens.face.who[v], done: v => { say(tr(MENU.screens.face.who[v])); if (v === 1 && !AV.made()) into('avatar'); }, up: true, px: WO.wheel[3], spot: WO.wheel, wide: WO.wheel[2] };   // My avatar with none made yet: he makes one now
-  function headNow() { const id = getSet('av_who') + ' ' + getSet('av_parts') + ' ' + AV.code(); if (!headLive || headLive.id !== id) headLive = { id, ...avatarBy(true) }; return headLive; }
+  const picks = (key, names, spot, done) => ({ label: [], unit: '', list: names.map((_, i) => i), get: () => getSet(key), set: v => putSet(key, v), show: v => names[v], done: v => say(tr(names[v])), up: true, px: spot[3], spot, wide: spot[2] });
+  const KINDS = picks('clock_kind', MENU.screens.face.kinds, WO.kinds), SEC_WAYS = picks('clock_secs', MENU.screens.seconds.ways.map(w => w.label), WO.seconds.wheel);   // which clocks, and how they show the seconds
+  const live = (id, make) => { if (!headLive || headLive.id !== id) headLive = { id, one: make() }; return headLive.one; };
+  const headNow = () => live(getSet('av_who') + ' ' + getSet('av_parts') + ' ' + AV.code(), () => avatarBy(true, false)), secsNow = () => live('seconds ' + getSet('clock_secs'), () => avatarBy(true, true));
+  const HALF = !!new Intl.DateTimeFormat([], { hour: 'numeric' }).resolvedOptions().hour12;   // the hours go to 12, as where this browser is
+  function timeDraw(g, cx, cy, R) { const d = new Date(), h = d.getHours(), T = WO.time, off = HE.off(); g.fillStyle = pairOf(tints[stack.length - 1])[1]; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = font('500', (off ? T.alone_px : T.px) * D / 360 / k()); g.fillText((HALF ? h % 12 || 12 : String(h).padStart(2, '0')) + ':' + String(d.getMinutes()).padStart(2, '0'), cx, cy + (off ? T.alone_y : T.y) * R); }
   // Its page Parts, check boxes: shared/styles.js checks, shared/menu.js parts. Jonemo has a setting for each; the others one number with a bit for each
   const CK = window.SHARED_STYLES.checks, partBit = i => Math.floor(getSet('av_parts') / 2 ** i) % 2 === 1;
   const partThere = (c, i) => { const w = getSet('av_who'); return w === 0 ? !!c.key : w === 1 ? Math.floor(AV.has() / 2 ** i) % 2 === 1 : true; }, partOn = (c, i) => partThere(c, i) && (getSet('av_who') ? partBit(i) : getSet(c.key) === 1);

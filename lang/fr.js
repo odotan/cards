@@ -890,6 +890,7 @@ LANG.words({
 "Flippers": "Palmes",
 "Ballet shoes": "Ballerines",
 "Bunny slippers": "Lapins",
+"Show clock": "Afficher l'horloge", "Seconds": "Secondes", "Jumping ball": "Balle qui saute", "Gliding ball": "Balle qui glisse", "Filling circle": "Cercle qui se remplit", "Line": "Trait", "Analog": "Analogique", "Digital": "Numérique",
 "Holding": "Dans la main", "Parts": "Éléments", "My avatar": "Mon avatar",
 "Balloon": "Ballon",
 "Microphone": "Micro",
