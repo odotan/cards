@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 411a24e7c63994145155582e60bb608258fd7e2fed7295bf99fa9c58cb2afc2c */
+/* SHA-256 of shared/styles.js: b869097f66f06345f2fc9cca0472299bfcb672336a7994bf0ef7d2e7b534e349 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -923,17 +923,25 @@
 #define STY_TRY_R 46
 #define STY_TRY_RING_OUT 5
 #define STY_TRY_RING_W 6
-#define STY_TRY_EDGE 9
-#define STY_TRY_AT_X 0
-#define STY_TRY_AT_Y 86
-#define STY_TRY_DRIFT_X 70
-#define STY_TRY_DRIFT_Y 22
-#define STY_TRY_PACE_X 1.5000f
-#define STY_TRY_PACE_Y 2.3000f
-#define STY_TRY_EYES_Y -138
-#define STY_TRY_NAME_Y -112
-#define STY_TRY_ASK_Y -89
-#define STY_TRY_SAYS_Y -50
+#define STY_TRY_AT_X 70
+#define STY_TRY_AT_Y 50
+#define STY_TRY_SAYS_Y -76
+#define STY_TRY_LOW 160
+/* circles that bounce across the glass, main/roam.c: px of the 360 glass, seconds, radians */
+#define STY_ROAM_SPEED0 150.0000f
+#define STY_ROAM_SPEED1 260.0000f
+#define STY_ROAM_CALM 0.5000f
+#define STY_ROAM_TURN 0.5500f
+#define STY_ROAM_WIDEST 1.1500f
+#define STY_ROAM_RIM 165.0000f
+#define STY_ROAM_GAP 3.0000f
+#define STY_ROAM_AWAY 110.0000f
+#define STY_ROAM_BOTH_LOW 152.0000f
+#define STY_ROAM_BOTH_STAYS_S 5.0000f
+#define STY_ROAM_BOTH_SLACK 10.0000f
+#define STY_ROAM_BOTH_CHECK 1.4000f
+#define STY_ROAM_BOTH_R { 44, 34 }
+#define STY_ROAM_BOTH_AT { { 62, 84 }, { -66, 96 } }
 /* Settings > General > Reset: seconds, and parts of the glass from its middle */
 #define STY_ERASE_HOLD_S 5.0000f
 #define STY_ERASE_COUNT_S 10.0000f

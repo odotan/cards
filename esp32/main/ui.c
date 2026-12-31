@@ -104,6 +104,7 @@
 #define PAL_MAX 10
 #include "slider.h"
 #include "keyboard.h"
+#include "roam.h"
 #include "scroll_text.h"
 #if CONFIG_PUCK_DEV_UPDATE && CONFIG_IDF_TARGET_ESP32S3
 #include "speech_get.h"
@@ -2135,7 +2136,7 @@ static void speech_back(lv_event_t *e); static bool speech_over(void);
 static bool speech_packed(void) { return false; }
 #endif
 #define NV_NOW_R 42                                        /* Update now, px */
-static struct { lv_obj_t *s, *ring, *title, *ver, *what, *num, *got, *size, *time, *hint, *yes, *no, *now, *auto_; lv_timer_t *t; int page, shown; bool over, alone, itself, full; float left, pace, slow; uint32_t last, pace_t, from_t; int pace_got, from_got, pace_n, step, says_b, pace_k, seen; bool coded; uint32_t seen_t; char known[16]; lv_event_cb_t back; } nv;   /* itself: nobody asked for it; alone: and nobody has touched it yet; full: it woke the screen, and has all of its light until then, so that it is seen; left: seconds of the countdown; pace: bytes a second, evened out, slow: over about ten seconds; from: when and where the download was first seen; step: the time that is said to be left, 1 to LEFT_N steps of LEFT_S seconds, then minutes, 0 while it isn't known */
+static struct { lv_obj_t *s, *ring, *title, *ver, *what, *num, *got, *size, *time, *hint, *yes, *no, *now, *auto_; lv_timer_t *t; int page, shown; bool over, alone, itself, full; float left, pace, slow, even; uint32_t last, pace_t, from_t, even_t; int even_from, pace_got, from_got, pace_n, step, says_b, pace_k, seen; bool coded; uint32_t seen_t; char known[16]; lv_event_cb_t back; } nv;   /* itself: nobody asked for it; alone: and nobody has touched it yet; full: it woke the screen, and has all of its light until then, so that it is seen; left: seconds of the countdown; pace: bytes a second, evened out, slow: over about ten seconds; even: how far the page says it is, from even_from at even_t on; from: when and where the download was first seen; step: the time that is said to be left, 1 to LEFT_N steps of LEFT_S seconds, then minutes, 0 while it isn't known */
 static void nv_open(void); static void nv_no(const char *msg); static void upd_failed(void);
 #define NV_CRAWLS 20000                                     /* bytes a second: under it the page shows the numbers */
 static void nv_gone(lv_event_t *e) { if (lv_event_get_target(e) != nv.s) return; if (nv.t) lv_timer_delete(nv.t); nv.t = NULL; nv.s = nv.ring = nv.title = nv.ver = nv.what = nv.num = nv.got = nv.size = nv.time = nv.hint = nv.yes = nv.no = nv.now = nv.auto_ = NULL; }
@@ -2202,7 +2203,15 @@ static void nv_goes(void) {                                /* Restarting */
 static void nv_lit(int at) {                       /* from the start of a download to the restart the light stays on, and he doesn't start his show; not when nothing has come for a minute, or the screen would be lit all night */
     if (at != nv.seen || !nv.seen_t) { nv.seen = at; nv.seen_t = lv_tick_get() | 1; } if (nv.page != NV_OFFER && lv_tick_elaps(nv.seen_t) < 60000) lv_display_trigger_activity(NULL);
 }
-static void nv_part(int got, int total) { char b[12]; const float part = total ? (float)got / total : 0; lv_arc_set_value(nv.ring, (int)(1000 * part)); snprintf(b, sizeof b, "%d%%", (int)(100 * part)); nv_says(nv.num, b); if (total) nv_pace(got); nv_size(got, total); }   /* the ring round the screen, the per cent, how much, how fast and how long still */
+/* A file comes half a megabyte at a time, and nothing comes while that is written. So what the page says goes on at the average pace there was, a bit faster or slower by how far it is off from what is really done: never back,
+   and it waits when nothing more is done */
+#define EVEN_BY (256 * 1024.0f)
+static int nv_even(int got, int total) {
+    const uint32_t now = lv_tick_get(); static uint32_t was; const float dt = LV_MIN(.5f, (now - was) / 1000.0f), done = newer_done(got); was = now; if (total <= 0) { nv.even_t = 0; return got; }
+    if (!nv.even_t || got + 2 * EVEN_BY < nv.even) { nv.even_t = now | 1; nv.even = nv.even_from = (int)done; } const float s = LV_MAX(1.0f, (now - nv.even_t) / 1000.0f), pace = (done - nv.even_from) / s;
+    nv.even = LV_MIN((float)total, nv.even + pace * dt * LV_CLAMP(0.0f, 1 + (done - nv.even) / EVEN_BY, 3.0f)); return (int)nv.even;
+}
+static void nv_part(int got, int total) { char b[12]; got = nv_even(got, total); const float part = total ? (float)got / total : 0; lv_arc_set_value(nv.ring, (int)(1000 * part)); snprintf(b, sizeof b, "%d%%", (int)(100 * part)); nv_says(nv.num, b); if (total) nv_pace(got); nv_size(got, total); }   /* the ring round the screen, the per cent, how much, how fast and how long still */
 static void nv_tick(lv_timer_t *t) {
     const float dt = lv_tick_elaps(nv.last) / 1000.0f; nv.last = lv_tick_get(); if (nv.over || film_runs() || lv_screen_active() != nv.s) return;
 #if SPEAKS
@@ -6123,7 +6132,7 @@ static void screen_advanced(lv_event_t *e) {
     it[n++] = menu_back(screen_general); lv_obj_t *s = new_screen(); page_is(s, screen_advanced); marble_menu(s, menu_title("advanced"), it, n, NULL); show(s);
 }
 /* ---------------- Settings > General > Reset, and a wallet's own Delete ----------------
-   Switches for what goes, and one button; then a page that says what that means, with a button to hold until its ring is full; then a countdown that can be called off. Nothing is erased
+   Switches for what goes, and one button; then a page that says what that means, with two circles that bounce about, both to be tapped; then a countdown that can be called off. Nothing is erased
    before it is over, so a power cut until then changes nothing. Words and rows: shared/menu.js reset, numbers: shared/styles.js erase. The web app's is js/circle-reset.js.
    The kept seed is overwritten with the whole of the settings' memory. An SD card moves its blocks about inside, so an old copy may still sit in its chips: for full certainty, keep the card safe or destroy it. */
 static void forget_keys(void) {
@@ -6171,15 +6180,20 @@ static lv_obj_t *rs_button(lv_obj_t *s, float y, float r, const char *word) {   
    how much longer, in place of the page's text (hide); and once the ring is full, that it may be let go. What it is for starts when the finger has lifted: a lift can press nothing on what comes next */
 #define HOLD_OUT (STY_ERASE_HOLD_R + STY_ERASE_RING_OUT)
 #define HOLD_BODY ((int)(LCD_R * (1 + STY_ERASE_HOLD_Y - HOLD_OUT - STY_ERASE_RING_W)))   /* a page's words end over it */
-typedef struct { lv_obj_t *ring, *btn, *hide, *says, *left; float part, t; bool held, full, let, over; int shown; lv_point_t by; } hold_t;   /* full: only the lift is missing; let: it came; over: it was held, the button is the page's own again; shown: the seconds that stand there, 0 none, -1 let go; t, by: it drifts until a finger is on it, as the first page's circle does, so that nothing presses it by chance */
-static lv_point_t drift_by(float t) { return (lv_point_t){ (int)lrintf(STY_TRY_DRIFT_X * sinf(STY_TRY_PACE_X * t)), (int)lrintf(STY_TRY_DRIFT_Y * sinf(STY_TRY_PACE_Y * t + 1)) }; }
+typedef struct { lv_obj_t *ring, *btn, *hide, *says, *left; float part, top; bool held, full, let, over; int shown; roam_ball b; } hold_t;   /* full: only the lift is missing; let: it came; over: it was held, the button is the page's own again; shown: the seconds that stand there, 0 none, -1 let go; b: it bounces about under the words, down from top, until a finger is on it, so that nothing presses it by chance */
+#define GLASS_PX (LCD_R / 180.0f)                           /* one px of the 360 glass */
+static float words_end(lv_obj_t *c) {                       /* how low the words in it go, in px of the 360 glass from its middle */
+    lv_obj_update_layout(c); int y = 0; for (uint32_t i = 0; i < lv_obj_get_child_count(c); i++) { lv_obj_t *const o = lv_obj_get_child(c, i); if (lv_obj_has_flag(o, LV_OBJ_FLAG_HIDDEN)) continue; lv_area_t a; lv_obj_get_coords(o, &a); y = LV_MAX(y, a.y2 + 1); } return (y - LCD_R) / GLASS_PX;
+}
+static void roam_shows(lv_obj_t *o, const roam_ball *b) { lv_obj_set_pos(o, LCD_R + (int)lrintf(b->x * GLASS_PX) - lv_obj_get_style_width(o, 0) / 2, LCD_R + (int)lrintf(b->y * GLASS_PX) - lv_obj_get_style_height(o, 0) / 2); }   /* its middle there */
 static void hold_press(lv_event_t *e) {
     hold_t *const h = lv_event_get_user_data(e); if (h->over) return; const lv_event_code_t c = lv_event_get_code(e); lv_point_t p; lv_indev_get_point(lv_indev_active(), &p);
-    const bool on = hypotf(p.x - LCD_R - h->by.x, p.y - LCD_R * (1 + STY_ERASE_HOLD_Y) - h->by.y) < HOLD_OUT * LCD_R; if (c == LV_EVENT_PRESSED) { h->held = true; return; } if (c == LV_EVENT_PRESSING && (on || !h->held)) return;
+    const bool on = hypotf(p.x - LCD_R - h->b.x * GLASS_PX, p.y - LCD_R - h->b.y * GLASS_PX) < HOLD_OUT * LCD_R; if (c == LV_EVENT_PRESSED) { h->held = true; return; } if (c == LV_EVENT_PRESSING && (on || !h->held)) return;
     if (h->full && on && c == LV_EVENT_RELEASED) h->let = true; h->held = h->full = false;   /* slid off it: called off */
 }
+static lv_obj_t *hold_ring(lv_obj_t *s) { return fill_ring(s, LCD_R, LCD_R + (int)lrintf(STY_ERASE_HOLD_Y * LCD_R), HOLD_OUT * LCD_R, STY_ERASE_RING_W * LCD_R, 270, 360, lv_color_mix(LIGHT, NAVY, (uint8_t)(255 * STY_ERASE_RING_TRACK))); }
 static void hold_button(lv_obj_t *s, hold_t *h, lv_obj_t *hide) {
-    memset(h, 0, sizeof *h); h->hide = hide; h->ring = fill_ring(s, LCD_R, LCD_R + (int)lrintf(STY_ERASE_HOLD_Y * LCD_R), HOLD_OUT * LCD_R, STY_ERASE_RING_W * LCD_R, 270, 360, lv_color_mix(LIGHT, NAVY, (uint8_t)(255 * STY_ERASE_RING_TRACK)));
+    memset(h, 0, sizeof *h); h->hide = hide; h->ring = hold_ring(s);
     char t[24]; snprintf(t, sizeof t, MENU_RESET_HOLD, (int)STY_ERASE_HOLD_S); { char *q = strpbrk(t, "0123456789"); if (q && q > t) q[-1] = '\n'; }   /* the number stays with its unit */
     h->says = text(s, "", STY_ERASE_SAYS_FONT, 300); h->left = text(s, "", STY_ERASE_LEFT_FONT, 200); lv_obj_add_flag(h->says, LV_OBJ_FLAG_HIDDEN); lv_obj_add_flag(h->left, LV_OBJ_FLAG_HIDDEN); lv_obj_align(h->left, LV_ALIGN_CENTER, 0, (int)lrintf(STY_ERASE_LEFT_Y * LCD_R));
     h->btn = rs_button(s, STY_ERASE_HOLD_Y, STY_ERASE_HOLD_R, t); static const lv_event_code_t on[] = { LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }; for (int i = 0; i < 4; i++) lv_obj_add_event_cb(h->btn, hold_press, on[i], h);
@@ -6191,12 +6205,36 @@ static void hold_says(hold_t *h) {
 }
 static bool hold_runs(hold_t *h, float dt) {                /* whether it was held to the end and let go, once */
     if (h->over) return false; if (h->let) { h->over = true; hold_says(h); lv_obj_add_flag(h->hide, LV_OBJ_FLAG_HIDDEN); return true; }
-    if (!h->held && !h->full) { h->t += dt; h->by = drift_by(h->t); h->by.y = -LV_ABS(h->by.y); for (int i = 0; i < 2; i++) { lv_obj_t *const o = i ? h->ring : h->btn; lv_obj_set_style_translate_x(o, h->by.x, 0); lv_obj_set_style_translate_y(o, h->by.y, 0); } }   /* never lower than it stands: the home bar is there */
+    if (!h->b.r) { const float r = 180 * (HOLD_OUT + STY_ERASE_RING_W), low = 180 * STY_ERASE_HOLD_Y + r; h->top = LV_MIN(words_end(h->hide) + 4, low - 2 * r - 14); roam_put(&h->b, 0, low - r, r, STY_ROAM_CALM); }   /* never lower than it stands: the home bar is there */
+    if (!h->held && !h->full) { roam_step(&h->b, 1, dt, h->top, 180 * STY_ERASE_HOLD_Y + h->b.r); roam_shows(h->btn, &h->b); roam_shows(h->ring, &h->b); }
     if (!h->full) { h->part = LV_CLAMP(0.0f, h->part + (h->held ? dt / STY_ERASE_HOLD_S : -dt / STY_ERASE_EMPTY_S), 1.0f); lv_arc_set_value(h->ring, (int)(1000 * h->part)); if (h->held && h->part >= 1) { h->full = true; click_play(); } }
     hold_says(h); return false;
 }
 static void hold_stops(hold_t *h) { if (!h->over) { h->held = h->full = h->let = false; hold_says(h); } }   /* something else is on the screen */
-static hold_t rs_hold;
+/* Two circles that bounce about, and both are to be tapped: for what is lost for good. A tapped one stands still with a check mark; when the second takes too long, the first starts again */
+typedef struct { lv_obj_t *o[2], *hide; roam_ball b[2]; float left, top; int got; bool over; } both_t;   /* got: the ones that are tapped; left: how long the first still counts */
+static const float BOTH_R[2] = STY_ROAM_BOTH_R;
+static void both_sign(lv_event_t *e) { const both_t *q = lv_event_get_user_data(e); lv_obj_t *const o = lv_event_get_target(e); const int i = o == q->o[1]; lv_area_t a; lv_obj_get_coords(o, &a); if (q->got >> i & 1) sign_draw(lv_event_get_layer(e), SIGN_CHECK, (a.x1 + a.x2 + 1) / 2.0f, (a.y1 + a.y2 + 1) / 2.0f, STY_ROAM_BOTH_CHECK * BOTH_R[i] / BOTH_R[0] * GLASS_PX, i ? LIGHT : NAVY, LV_OPA_COVER); }
+static void both_shows(both_t *q) { for (int i = 0; i < 2; i++) { lv_obj_update_flag(lv_obj_get_child(q->o[i], 0), LV_OBJ_FLAG_HIDDEN, q->got >> i & 1); lv_obj_invalidate(q->o[i]); } }
+static void both_press(lv_event_t *e) {
+    both_t *const q = lv_event_get_user_data(e); const int i = lv_event_get_target(e) == q->o[1]; const lv_event_code_t c = lv_event_get_code(e); if (q->over || q->got >> i & 1) return; q->b[i].still = c == LV_EVENT_PRESSED; if (c != LV_EVENT_CLICKED) return;
+    click_play(); q->b[i].still = true; q->got |= 1 << i; q->left = STY_ROAM_BOTH_STAYS_S; both_shows(q);
+}
+static void both_make(lv_obj_t *s, both_t *q, lv_obj_t *hide) {   /* hide: the page's words, which they stay under */
+    static const float at[2][2] = STY_ROAM_BOTH_AT; memset(q, 0, sizeof *q); q->hide = hide;
+    for (int i = 0; i < 2; i++) {
+        lv_obj_t *const o = q->o[i] = act_base(s, (int)lrintf(BOTH_R[i] * GLASS_PX), NULL, LV_EVENT_CLICKED, i); static const lv_event_code_t on[] = { LV_EVENT_PRESSED, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST, LV_EVENT_CLICKED }; for (int k = 0; k < 4; k++) lv_obj_add_event_cb(o, both_press, on[k], q);
+        lv_obj_add_event_cb(o, arc_shade, LV_EVENT_DRAW_MAIN, NULL); lv_obj_add_event_cb(o, both_sign, LV_EVENT_DRAW_POST, q); lv_obj_set_ext_click_area(o, (int)(STY_ROAM_BOTH_SLACK * GLASS_PX));
+        lv_obj_t *const l = lv_label_create(o); lv_label_set_text(l, MENU_RESET_TAP); lv_obj_set_style_text_font(l, i ? &lv_font_montserrat_18 : &lv_font_montserrat_20, 0); lv_obj_set_style_text_color(l, i ? LIGHT : NAVY, 0); lv_obj_center(l);
+        roam_put(&q->b[i], at[i][0], at[i][1], BOTH_R[i], STY_ROAM_CALM); roam_shows(o, &q->b[i]);
+    }
+}
+static bool both_runs(both_t *q, float dt) {                 /* whether both were tapped, once */
+    if (q->over) return false; if (q->got == 3) { q->over = true; for (int i = 0; i < 2; i++) lv_obj_add_flag(q->o[i], LV_OBJ_FLAG_HIDDEN); lv_obj_add_flag(q->hide, LV_OBJ_FLAG_HIDDEN); return true; }
+    if (!q->top) q->top = LV_MIN(words_end(q->hide) + 4, STY_ROAM_BOTH_LOW - 2 * BOTH_R[0] - 4); if (q->got && (q->left -= dt) <= 0) { for (int i = 0; i < 2; i++) if (q->got >> i & 1) q->b[i].still = false; q->got = 0; both_shows(q); }
+    roam_step(q->b, 2, dt, q->top, STY_ROAM_BOTH_LOW); for (int i = 0; i < 2; i++) if (!q->b[i].still) roam_shows(q->o[i], &q->b[i]); return false;
+}
+static both_t rs_both; static lv_obj_t *rs_ring;            /* rs_ring: round Press to cancel reset, once it counts */
 static void rs_ask(void);
 static void rs_pre(lv_event_t *e) { if (rs.what) came_note(e); else lv_event_stop_processing(e); }   /* dim: it does nothing */
 static void rs_back(lv_event_t *e);
@@ -6231,13 +6269,12 @@ static const char *rs_lose(void) {                          /* what is lost for 
     const bool seed = have_seed || kept_there(-1); return rs.what == RS_SEED || (rs.what & RS_MEMORY && seed) ? rs.what != RS_SEED && wal_several() ? MENU_RESET_LOSE_MORE : MENU_RESET_LOSE : rs.what & RS_CARD && rs.copy ? MENU_RESET_LOSE_CARD : "";
 }
 static void rs_tick(lv_timer_t *t) {
-    const float dt = rs_dt(); if (rs.over) return; if (film_runs() || lv_screen_active() != rs.s) { rs.pressed = false; hold_stops(&rs_hold); return; } lv_display_trigger_activity(NULL);   /* lit all the while */
+    const float dt = rs_dt(); if (rs.over) return; if (film_runs() || lv_screen_active() != rs.s) { rs.pressed = false; return; } lv_display_trigger_activity(NULL);   /* lit all the while */
     if (!rs.counts) {
-        if (!hold_runs(&rs_hold, dt)) return;
-        rs.counts = true; rs.left = STY_ERASE_COUNT_S; lv_obj_remove_flag(rs.in, LV_OBJ_FLAG_HIDDEN); lv_obj_remove_flag(rs.lose, LV_OBJ_FLAG_HIDDEN); lv_label_set_text(rs.lose, rs_lose());
-        lv_obj_t *l = lv_obj_get_child(rs.btn, 0); lv_label_set_text(l, MENU_RESET_CANCEL); round_words(l, (int)(STY_ERASE_HOLD_R * LCD_R)); lv_obj_center(l);
+        if (!both_runs(&rs_both, dt)) return;
+        rs.counts = true; rs.left = STY_ERASE_COUNT_S; lv_obj_remove_flag(rs.in, LV_OBJ_FLAG_HIDDEN); lv_obj_remove_flag(rs.lose, LV_OBJ_FLAG_HIDDEN); lv_label_set_text(rs.lose, rs_lose()); lv_obj_remove_flag(rs.btn, LV_OBJ_FLAG_HIDDEN); lv_obj_remove_flag(rs_ring, LV_OBJ_FLAG_HIDDEN);
     } else rs.left -= dt;
-    const int n = LV_MAX(0, (int)ceilf(rs.left)); lv_arc_set_value(rs_hold.ring, (int)(1000 * LV_MAX(0.0f, rs.left / STY_ERASE_COUNT_S))); if (n && n != rs.shown) { rs.shown = n; lv_label_set_text_fmt(rs.in, MENU_RESET_IN " %d", n); }
+    const int n = LV_MAX(0, (int)ceilf(rs.left)); lv_arc_set_value(rs_ring, (int)(1000 * LV_MAX(0.0f, rs.left / STY_ERASE_COUNT_S))); if (n && n != rs.shown) { rs.shown = n; lv_label_set_text_fmt(rs.in, MENU_RESET_IN " %d", n); }
     if (rs.left <= 0) { rs.over = true; rs_erase(); }
 }
 static void rs_press(lv_event_t *e) {
@@ -6249,7 +6286,7 @@ static void rs_ask(void) {
     snprintf(say, sizeof say, k == RS_SEED ? MENU_RESET_SEED_SAYS : k == RS_CARD ? MENU_RESET_CARD_SAYS : k == RS_MEMORY ? !seed ? MENU_RESET_MEMORY_BARE : more ? MENU_RESET_MEMORY_MORE : MENU_RESET_MEMORY_SAYS : !seed ? MENU_RESET_BOTH_BARE : more ? MENU_RESET_BOTH_MORE : MENU_RESET_BOTH_SAYS, k == RS_CARD ? rec_too() : "");
     lv_obj_t *s = new_screen(); sheet_none(s); keep_awake = true; lv_obj_t *c = rs.c = body_with(s, HOLD_BODY, MOOD_CALM); lv_obj_set_style_pad_row(c, 5, 0);
     text(c, k == RS_SEED ? ask : k == RS_CARD ? MENU_RESET_CARD_ASK : k == RS_MEMORY ? MENU_RESET_MEMORY_ASK : MENU_RESET_BOTH_ASK, &lv_font_montserrat_20, 270); text(c, say, &lv_font_montserrat_16, 270);
-    hold_button(s, &rs_hold, c); rs.btn = rs_hold.btn; static const lv_event_code_t on[] = { LV_EVENT_PRESSED, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }; for (int i = 0; i < 3; i++) lv_obj_add_event_cb(rs.btn, rs_press, on[i], NULL);
+    text(c, k == RS_SEED ? MENU_RESET_SEED_BOTH : MENU_RESET_BOTH, &lv_font_montserrat_18, 270); rs_ring = hold_ring(s); lv_obj_add_flag(rs_ring, LV_OBJ_FLAG_HIDDEN); rs.btn = rs_button(s, STY_ERASE_HOLD_Y, STY_ERASE_HOLD_R, MENU_RESET_CANCEL); lv_obj_add_flag(rs.btn, LV_OBJ_FLAG_HIDDEN); both_make(s, &rs_both, c); static const lv_event_code_t on[] = { LV_EVENT_PRESSED, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }; for (int i = 0; i < 3; i++) lv_obj_add_event_cb(rs.btn, rs_press, on[i], NULL);
     rs.in = text(s, "", STY_ERASE_COUNT_FONT, 300); lv_obj_align(rs.in, LV_ALIGN_TOP_MID, 0, (int)lrintf((1 + STY_ERASE_COUNT_Y) * LCD_R) - lv_font_get_line_height(STY_ERASE_COUNT_FONT) / 2); lv_obj_add_flag(rs.in, LV_OBJ_FLAG_HIDDEN);
     rs.lose = text(s, "", STY_ERASE_COUNT_LOSE_FONT, (int)(STY_ERASE_COUNT_LOSE_W * LCD_R)); lv_obj_align(rs.lose, LV_ALIGN_TOP_MID, 0, (int)lrintf((1 + STY_ERASE_COUNT_LOSE_Y) * LCD_R) - lv_font_get_line_height(STY_ERASE_COUNT_LOSE_FONT) / 2); lv_obj_add_flag(rs.lose, LV_OBJ_FLAG_HIDDEN);
     rs.copy = k & RS_CARD && card_copies_any(); rs.left = 0; rs.shown = 0; rs.counts = rs.pressed = rs.over = false; add_back(s, rs_back); rs_page(s, rs_tick); show(s);   /* he is quiet here: the page says it all */
@@ -7375,7 +7412,7 @@ static void screen_wheel(lv_event_t *e) {
 
 /* ---------------- first-start setup: pick the screen settings and the microphone by sight ---------------- */
 
-static lv_obj_t *version_label, *mic_btn[2], *count_ring; static uint32_t count_t0;
+static lv_obj_t *mic_btn[2]; static uint32_t count_t0;
 static lv_timer_t *setup_timer;
 static int try_screen = 1, countdown, try_mic = 1;
 
@@ -7408,10 +7445,10 @@ static void stop_setup_timer(void) { if (setup_timer) { lv_timer_delete(setup_ti
 static void screen_mic_setup(void), screen_setup(void);
 
 #define TRY_MS (STY_TRY_SHOW_S * 1000)                       /* a screen setting shows this long, then the other one */
-/* The first page of all. One of the two settings is sharp and the other may be blurred, and nobody knows which, so both show the same page: round the edge of the glass a ring as thick as can be seen on a blurred one
-   empties until the other setting comes. The one circle drifts, and only holding it keeps the setting that shows: a tap out of fright on the blurred one settles nothing. While it is held it stands still and the other
+/* The first page of all. One of the two settings is sharp and the other may be blurred, and nobody knows which, so both show the same page, and its words say when the other setting comes.
+   The one circle bounces about, starts at another place with each setting, and only holding it keeps the one that shows: a tap out of fright on the blurred one settles nothing. While it is held it stands still and the other
    setting waits; what comes next starts when the finger has lifted, so that the lift presses nothing there. */
-static struct { lv_obj_t *says, *btn, *ring; float part, t; bool held, full; int shown; uint32_t last; } ty;
+static struct { lv_obj_t *says, *btn, *ring; float part, top; roam_ball b; bool held, full; int shown; uint32_t last; } ty;
 static void screen_chosen(void) {
     stop_setup_timer();
     setting_save_screen(try_screen);
@@ -7423,16 +7460,13 @@ static void try_words(int left) {
     const int n = ty.full ? -2 : ty.held ? -1 : left; if (n == ty.shown) return; ty.shown = n; if (n < 0) { lv_label_set_text(ty.says, n < -1 ? W_COMMON_LET_GO_NOW : W_COMMON_KEEP_HOLDING); return; }
     char b[160]; snprintf(b, sizeof b, W_SETUP_CANT_READ, left); lv_label_set_text(ty.says, b);
 }
-static void try_at(void) {
-    const lv_point_t by = drift_by(ty.t); const int x = LCD_R + STY_TRY_AT_X + by.x, y = LCD_R + STY_TRY_AT_Y + by.y, out = STY_TRY_R + STY_TRY_RING_OUT + (STY_TRY_RING_W + 1) / 2;
-    lv_obj_set_pos(ty.btn, x - STY_TRY_R, y - STY_TRY_R); lv_obj_set_pos(ty.ring, x - out, y - out);
-}
+static void try_at(void) { roam_shows(ty.btn, &ty.b); roam_shows(ty.ring, &ty.b); }
 static void screen_tick(lv_timer_t *t) {
     const uint32_t ms = LV_MIN(lv_tick_elaps(ty.last), 100u); ty.last = lv_tick_get(); const float dt = ms / 1000.0f;
-    if (ty.held) count_t0 += ms; else { ty.t += dt; try_at(); }   /* held: it stands still, and the setting that shows stays */
+    if (ty.held) count_t0 += ms; else { roam_step(&ty.b, 1, dt, ty.top, STY_TRY_LOW); try_at(); }   /* held: it stands still, and the setting that shows stays */
     if (!ty.full) { ty.part = LV_CLAMP(0.0f, ty.part + (ty.held ? dt / STY_TRY_HOLD_S : -dt / STY_ERASE_EMPTY_S), 1.0f); lv_arc_set_value(ty.ring, (int)(1000 * ty.part)); if (ty.held && ty.part >= 1) { ty.full = true; click_play(); } }
-    if (lv_tick_elaps(count_t0) >= TRY_MS) { try_screen = try_screen == 1 ? 2 : 1; display_panel_init(try_screen); count_t0 = lv_tick_get(); }   /* the other start-up settings */
-    const uint32_t gone = LV_MIN(lv_tick_elaps(count_t0), TRY_MS); lv_arc_set_value(count_ring, (int)(TRY_MS - gone)); try_words((int)(TRY_MS - gone + 999) / 1000);
+    if (lv_tick_elaps(count_t0) >= TRY_MS) { try_screen = try_screen == 1 ? 2 : 1; display_panel_init(try_screen); count_t0 = lv_tick_get(); roam_away(&ty.b, ty.top, STY_TRY_LOW); try_at(); }   /* the other start-up settings */
+    const uint32_t gone = LV_MIN(lv_tick_elaps(count_t0), TRY_MS); try_words((int)(TRY_MS - gone + 999) / 1000);
 }
 static void try_press(lv_event_t *e) {
     const lv_event_code_t c = lv_event_get_code(e); if (c == LV_EVENT_PRESSED) { ty.held = true; return; } lv_point_t p; lv_indev_get_point(lv_indev_active(), &p); lv_area_t a; lv_obj_get_coords(ty.btn, &a);
@@ -7441,17 +7475,13 @@ static void try_press(lv_event_t *e) {
 }
 static void screen_setup(void) {
     lv_obj_t *s = new_screen(); no_back(s, "screen_setup"); memset(&ty, 0, sizeof ty); ty.shown = -9; ty.last = count_t0 = lv_tick_get();
-    him_unclothe(); him_off(); face_mood = MOOD_REST; face_now = pose_of(MOOD_REST); him_x0 = LCD_R; him_y0 = LCD_R + STY_TRY_EYES_Y; him_r0 = 15; him_make(s, him_x0, him_y0, him_r0);
-    count_ring = lv_arc_create(s); lv_obj_set_size(count_ring, 2 * LCD_R - 8, 2 * LCD_R - 8); lv_obj_center(count_ring); lv_arc_set_rotation(count_ring, 270); lv_arc_set_bg_angles(count_ring, 0, 360); lv_arc_set_range(count_ring, 0, TRY_MS); lv_arc_set_value(count_ring, TRY_MS);
-    lv_obj_remove_style(count_ring, NULL, LV_PART_KNOB); lv_obj_remove_flag(count_ring, LV_OBJ_FLAG_CLICKABLE);
-    for (int k = 0; k < 2; k++) { const lv_part_t p = k ? LV_PART_INDICATOR : LV_PART_MAIN; lv_obj_set_style_arc_width(count_ring, STY_TRY_EDGE, p); lv_obj_set_style_arc_color(count_ring, LIGHT, p); lv_obj_set_style_arc_opa(count_ring, k ? LV_OPA_COVER : (lv_opa_t)(255 * STY_METER_TRACK), p); }   /* the progress bar's look, bent round */
-    version_label = text(s, W_SETUP_SCREEN_TEST, &lv_font_montserrat_18, 220); lv_obj_set_style_text_color(version_label, SOFT, 0); lv_obj_align(version_label, LV_ALIGN_TOP_MID, 0, LCD_R + STY_TRY_NAME_Y);
-    lv_obj_align(headline(s, W_SETUP_CAN_READ, &lv_font_montserrat_28, 270), LV_ALIGN_TOP_MID, 0, LCD_R + STY_TRY_ASK_Y); ty.says = text(s, "", &lv_font_montserrat_20, 276); lv_obj_align(ty.says, LV_ALIGN_TOP_MID, 0, LCD_R + STY_TRY_SAYS_Y);
+    menu_heading(s, W_SETUP_CAN_READ); ty.says = text(s, "", &lv_font_montserrat_20, 276); lv_obj_align(ty.says, LV_ALIGN_TOP_MID, 0, LCD_R + (int)(STY_TRY_SAYS_Y * GLASS_PX)); try_words(STY_TRY_SHOW_S);
+    lv_obj_update_layout(s); { lv_area_t a; lv_obj_get_coords(ty.says, &a); ty.top = (a.y2 + 1 - LCD_R) / GLASS_PX + 6; } roam_put(&ty.b, try_screen == 1 ? STY_TRY_AT_X : -STY_TRY_AT_X, STY_TRY_AT_Y, STY_TRY_R + STY_TRY_RING_OUT + STY_TRY_RING_W, 1);
     ty.ring = fill_ring(s, 0, 0, STY_TRY_R + STY_TRY_RING_OUT, STY_TRY_RING_W, 270, 360, lv_color_mix(LIGHT, NAVY, (uint8_t)(255 * STY_ERASE_RING_TRACK)));
     ty.btn = act_base(s, STY_TRY_R, NULL, LV_EVENT_CLICKED, false); lv_obj_remove_flag(ty.btn, LV_OBJ_FLAG_EVENT_BUBBLE); lv_obj_add_event_cb(ty.btn, arc_shade, LV_EVENT_DRAW_MAIN, NULL);
     static const lv_event_code_t on[] = { LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }; for (int i = 0; i < 4; i++) lv_obj_add_event_cb(ty.btn, try_press, on[i], NULL);
     lv_obj_t *const w = lv_label_create(ty.btn); lv_obj_set_style_text_color(w, NAVY, 0); lv_obj_set_style_text_font(w, &lv_font_montserrat_16, 0); lv_obj_set_style_text_align(w, LV_TEXT_ALIGN_CENTER, 0); lv_label_set_text(w, W_SETUP_HOLD_IF_READABLE); lv_obj_center(w);
-    try_at(); show(s); screen_tick(NULL); setup_timer = lv_timer_create(screen_tick, 33, NULL);
+    try_at(); show(s); screen_tick(NULL); setup_timer = lv_timer_create(screen_tick, 16, NULL);
 }
 
 static int mic_string(int16_t *o) { static int n; if (mic_monitor_read(o) >= 0) n++; return n; }

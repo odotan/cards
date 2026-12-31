@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: 70f580fd9dc2a62f86ef1e94e0aa755fff28aa62b658bf63169638cde4430ddd */
+/* SHA-256 of shared/words.js: 9089a927d18f6f99d09ff1e6fb04dc8f360bd69653ab78e5acfb8403fda2a374 */
 #pragma once
 #define W_COMMON_BACK "Back"
 #define W_COMMON_NEXT "Next"
@@ -675,7 +675,6 @@
 #define W_UPDATE_WI_FI_DID_NOT_ANSWER "Your Wi-Fi did not answer."
 #define W_UPDATE_ALMOST_READY_TRY_AGAIN_MINUTE "It is almost ready. Try again in a minute."
 #define W_UPDATE_NEW_VERSION_NOT_SIGNED_BY_US "The new version is not signed by us, so Jonemo left it."
-#define W_SETUP_SCREEN_TEST "Screen test"
 #define W_SETUP_CAN_READ "Can you read this?"
 #define W_SETUP_HOLD_IF_READABLE "Hold if\nreadable"
 #define W_SETUP_CANT_READ "If not, just wait.\nIt switches in %d s."

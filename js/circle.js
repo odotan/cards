@@ -548,7 +548,7 @@
   const theStory = () => { const lines = txt().split('\n'), n = lines.filter(l => l.trim()).length; return { zoom: 2.2, lines, count: WORDS.many(n, TEXT.common.n_line, TEXT.common.n_lines) }; };   // the story as it is shown wherever it is to be read
   const PART = { headEnd: () => headOf().end,
     story: () => theStory(),
-    hx: c => hx(c), mix: (a, b, t) => mix(a, b, t), font: (w, p) => font(w, p), k: () => k(), balance: (t, m) => balance(t, m), txt, dt: () => lastDt, theme: () => theme() || { paper: NAVY, ink: BACK_C },
+    hx: c => hx(c), mix: (a, b, t) => mix(a, b, t), blend: (a, b, t) => blend(a, b, t), font: (w, p) => font(w, p), k: () => k(), balance: (t, m) => balance(t, m), txt, dt: () => lastDt, theme: () => theme() || { paper: NAVY, ink: BACK_C },
     soft: () => { const t = theme(); return t || day ? mix(hx(t ? t.paper : NAVY), hx(t ? t.ink : BACK_C), .7) : '#a3afc9'; }, circle: () => ({ cx: W / 2, cy: H / 2, R: D / 2 }), screen: () => stack[stack.length - 1], under: () => stack[stack.length - 2], up: () => visible(),
     wordAt: (a, c) => wordAt(a, c), calm: () => calm, letGo: () => { custom = null; }, storyView: () => cur && cur.tapWord && cur.split ? { px: cur.px, split: cur.split } : null,
     lines: () => { if (!cur || !cur.tapWord) return; const q = theStory(), f = atWord; cur.lines = q.lines; paintHits(); if (f) { const e = hits.querySelector('[data-word="' + (f - 1) + '"]'); if (e) e.focus(); } },
@@ -607,7 +607,7 @@
     logo: (g, id, a, c, px, ink) => CW.drawIcon(g, CW.icon(id), a, c, px, ink), open: (n, pair) => goFrom(n, pair), sync: () => { if (cur && !film) sync(); }, later: f => setTimeout(f, 0), awake: () => { idle = 0; }, calm: () => calm, coinOut: b => coinOut(b), said: t => say(t),
     carousel: CAR, gravity, elastic, eased: v => eased(v), rest_drag: ST.motion.rest_drag }); Object.assign(S, SW.screens);
   const LG = window.CIRCLE_LANGUAGE({ ...PART, lowArea, holds: () => !!txt() && !/^CARDS:VIEW1:/i.test(txt()) || MW.probe.L.length > 1, from: () => goFrom('language', lookIn('general', 'language')) }); Object.assign(S, LG.screens);   // which language
-  const RS = window.CIRCLE_RESET({ ...PART, pairNow: () => { const t = theme(); return t ? [t.paper, t.ink] : [NAVY, BACK_C]; }, calm: () => calm, erase: eraseAll, also: () => VR.too(), toggle: (X, Y, size, go, ink, paper) => { const a = x.globalAlpha; x.save(); x.translate(X, Y); x.scale(size, size); drawSwitch(go, ink, paper, a); x.restore(); x.globalAlpha = a; } }); Object.assign(S, RS.screens);   // what goes, held, and the countdown
+  const RS = window.CIRCLE_RESET({ ...PART, sign: n => CW.sign(n), pairNow: () => { const t = theme(); return t ? [t.paper, t.ink] : [NAVY, BACK_C]; }, calm: () => calm, erase: eraseAll, also: () => VR.too(), toggle: (X, Y, size, go, ink, paper) => { const a = x.globalAlpha; x.save(); x.translate(X, Y); x.scale(size, size); drawSwitch(go, ink, paper, a); x.restore(); x.globalAlpha = a; } }); Object.assign(S, RS.screens);   // what goes, held, and the countdown
   const VR = window.CIRCLE_RECORDER(PART); Object.assign(S, VR.screens);   // the voice recorder
   const FM = window.CIRCLE_FILM(PART), STUDIO = window.FILM_STUDIO; Object.assign(S, FM.screens);   // Make a video (task 33)
   if (STUDIO) STUDIO.pages(S, () => ({ zoom: 1.35, title: tr(MENU.screens.video.words.not_here), sub: tr(MENU.screens.video.words.not_here_say), mood: 'good', balls: [] }));   // this is the Jonemo that is filmed: it has no page with words, keys or addresses on it

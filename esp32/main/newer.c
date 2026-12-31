@@ -129,18 +129,22 @@ static const char *look(release_t *r) {                     /* NULL: it is known
    alone, asked for as just those bytes, so that the line is closed when they are here and nothing more is under way; then that half megabyte is cleared, in the flash's own blocks of 64 KB, and written; then the next piece on a
    new line. A line left open and unread for those seconds went on only when the other side asked again, which could take long, and what it sent in between was lost (so it was until 1.1.568).
    Where the time goes is kept for Advanced: waiting for the line, clearing, writing */
-static uint32_t took[NEWER_TIMES]; static int took_kb;
+static uint32_t took[NEWER_TIMES]; static int took_kb; static volatile int written;   /* written: how far it is in the flash, counted as got is */
 int64_t newer_spent(newer_time k, int64_t since) { const int64_t t = esp_timer_get_time(); took[k] += (uint32_t)(t - since); return t; }
 static void times_begin(void) { memset(took, 0, sizeof took); took_kb = 0; }
 static void times_keep(void) {
     static const char *const KEY[NEWER_TIMES] = { "upd_ms_f", "upd_ms_c", "upd_ms_w" }; if (took_kb < 256) return; for (int k = 0; k < NEWER_TIMES; k++) setting_save_int(KEY[k], (int)(took[k] / 1000)); setting_save_int("upd_kb", took_kb);
     ESP_LOGI(TAG, "%d KB: %u ms fetching, %u clearing, %u writing", took_kb, (unsigned)(took[0] / 1000), (unsigned)(took[1] / 1000), (unsigned)(took[2] / 1000));
 }
+float newer_done(int got) {
+    float t[NEWER_TIMES]; if (took_kb >= 1024) for (int k = 0; k < NEWER_TIMES; k++) t[k] = (float)took[k]; else { static float was[NEWER_TIMES]; if (!was[0]) { was[0] = (float)setting_int("upd_ms_f", 0); was[1] = (float)setting_int("upd_ms_c", 0); was[2] = (float)setting_int("upd_ms_w", 0); if (was[0] < 1) { was[0] = 3; was[1] = was[2] = 1; } } memcpy(t, was, sizeof t); }   /* until enough has come, as it went the last time */
+    const float comes = t[0] / (t[0] + t[1] + t[2]); const int put = written; return comes * got + (1 - comes) * (put < got ? put : got);
+}
 /* Bytes from to to of a file, to 0: all of it, size 0: not known before. take gets them in order, in pieces of a block of the flash (without outside memory, of a page of it), at counted from from. sized: says what is wrong with
    the size, or NULL. got: how far it is, counted on */
 static const char *pour(const char *file, int size, int from, int to, int most, bool (*take)(const uint8_t *b, int at, int n, void *arg), const char *(*sized)(int64_t size), void *arg, volatile int *got) {
     int room = CHUNK; uint8_t *b = NULL; while (!b && room >= BLOCK) { if (!(b = OUTSIDE(room))) room /= 2; } if (!b) b = malloc(room = 4096); if (!b) return W_COMMON_NOT_ENOUGH_MEMORY;
-    dg.room_kb = room / 1024; const bool cut = room >= 4 * BLOCK; const int piece = room < BLOCK ? room : BLOCK, base = got ? *got : 0;   /* cut: a line for each buffer of it; with small buffers that would be too many lines */ const char *bad = NULL; esp_http_client_handle_t h = NULL; int at = from, have = 0, tries = 0;
+    dg.room_kb = room / 1024; const bool cut = room >= 4 * BLOCK; const int piece = room < BLOCK ? room : BLOCK, base = got ? *got : 0;   /* cut: a line for each buffer of it; with small buffers that would be too many lines */ const char *bad = NULL; esp_http_client_handle_t h = NULL; int at = from, have = 0, tries = 0; written = base;
     while (!bad && (!to || at < to)) {
         if (stop) { bad = W_UPDATE_STOPPED; break; } int64_t t0 = esp_timer_get_time();
         if (!h) {                                           /* from the start, or on from where the line broke */
@@ -151,7 +155,7 @@ static const char *pour(const char *file, int size, int from, int to, int most, 
         const int all = to - at < room ? to - at : room, left = all - have, k = esp_http_client_read(h, (char *)b + have, left < 16384 ? left : 16384); if (k <= 0) { dg.what = 3; dg.n = k < 0 ? -k : errno; dg_line(); end(h); h = NULL; newer_spent(NEWER_FETCHING, t0); continue; }
         have += k; tries = 1; if (got) *got = base + at - from + have; if (have < all) { newer_spent(NEWER_FETCHING, t0); vTaskDelay(1); continue; }   /* the screen gets its turn */
         if (at + have == to || cut) { end(h); h = NULL; tries = 0; } else if (room >= BLOCK || (at - from) % BLOCK == 0) vTaskDelay(pdMS_TO_TICKS(QUIET_MS)); newer_spent(NEWER_FETCHING, t0);
-        for (int p = 0; p < have && !bad; p += piece) { if (!take(b + p, at - from + p, have - p < piece ? have - p : piece, arg)) bad = W_UPDATE_JONEMO_COULD_NOT_WRITE; vTaskDelay(1); } at += have; took_kb += have / 1024; have = 0;
+        for (int p = 0; p < have && !bad; p += piece) { if (!take(b + p, at - from + p, have - p < piece ? have - p : piece, arg)) bad = W_UPDATE_JONEMO_COULD_NOT_WRITE; written = base + at - from + (p + piece < have ? p + piece : have); vTaskDelay(1); } at += have; took_kb += have / 1024; have = 0;
     }
     if (h) end(h); free(b); return bad;
 }

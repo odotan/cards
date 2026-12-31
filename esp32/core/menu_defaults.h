@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: 7f46204c39f5e679dc0616c5beb4b171b577ead17bcefe036f781bd7ff0dbf79 */
+/* SHA-256 of shared/menu.js: b759bd7003e6367bc46c089247209c3e62098c4f304039dfb268a5e584b2abd9 */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -184,8 +184,8 @@ static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a wallet", "I ha
 #define MENU_PHONE_TYPE "Type the words"
 /* Settings > General > Reset, and a wallet's own Delete */
 #define MENU_RESET_MEMORY_LABEL "The device's memory"
-#define MENU_RESET_MEMORY_ASK "Erase the device's memory?"
-#define MENU_RESET_MEMORY_SAYS "Your settings and your seed will be deleted. Only your paper or a copy on a card brings the seed back."
+#define MENU_RESET_MEMORY_ASK "Erase the memory?"
+#define MENU_RESET_MEMORY_SAYS "Your settings and seed will be deleted. Only your paper or a copy on a card brings the seed back."
 #define MENU_RESET_MEMORY_MORE "Your settings and every seed will be deleted. Only your paper or copies on a card bring them back."
 #define MENU_RESET_MEMORY_BARE "Your settings will be deleted. No seed is on the device."
 #define MENU_RESET_CARD_LABEL "The SD card"
@@ -198,8 +198,11 @@ static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a wallet", "I ha
 #define MENU_RESET_BOTH_BARE "Everything on both will be deleted, even a seed on the card."
 #define MENU_RESET_SEED_ASK "Delete %s?"
 #define MENU_RESET_SEED_SAYS "Its seed will be deleted from the device. Only your paper or a copy on a card brings it back."
+#define MENU_RESET_SEED_BOTH "To delete, tap both circles."
 #define MENU_RESET_BUTTON "Reset"
 #define MENU_RESET_HOLD "Hold for %d sec"
+#define MENU_RESET_TAP "Tap"
+#define MENU_RESET_BOTH "To reset, tap both circles."
 #define MENU_RESET_IN "Resetting in"
 #define MENU_RESET_NOW "Resetting"
 #define MENU_RESET_CANCEL "Press to cancel reset"

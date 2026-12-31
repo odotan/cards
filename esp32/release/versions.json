@@ -1,10 +1,27 @@
 [
  {
+   "version": "1.1.614",
+   "board": "big",
+   "file": "jonemo-big-v1.1.614.bin",
+   "sha256": "0a4e770dbdc437eac3a363edc27151ac00e7f2201cafcc3b971851d36776420f",
+   "date": "2026-12-31",
+   "what": "Jonemo 1.1.614: a circle that bounces on the first page, and two of them to tap for a reset"
+ },
+ {
+   "version": "1.1.614",
+   "board": "big",
+   "file": "jonemo-big-v1.1.614.bin",
+   "sha256": "69ca7f9e59343672f0f74bc3482bc35270661a807f29e08f26bd3f48a930c0ea",
+   "date": "2026-12-31",
+   "what": "Jonemo 1.1.614: a circle that bounces on the first page, and two of them to tap for a reset"
+ },
+ {
    "version": "1.1.613",
    "board": "big",
    "file": "jonemo-big-v1.1.613.bin",
    "sha256": "9c021273dff981a98f513745c5a9706cb08801cd9119ad75169389be30473dc7",
    "date": "2026-12-31",
+   "signed": "2026-12-31T20:14:13Z",
    "what": "Jonemo 1.1.613: long texts turn like a scroll, every line the same width"
  },
  {
@@ -13,6 +30,7 @@
    "file": "jonemo-big-v1.1.613.bin",
    "sha256": "dedd0c300531461dd907f3796dead090f28c1379f5fb4d6fad6b899948c024c2",
    "date": "2026-12-31",
+   "signed": "2026-12-31T20:14:13Z",
    "what": "Jonemo 1.1.613: long texts turn like a scroll, every line the same width"
  },
  {

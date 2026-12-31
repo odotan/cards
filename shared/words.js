@@ -730,7 +730,6 @@ window.TEXT = {
     new_version_not_signed_by_us: "The new version is not signed by us, so Jonemo left it."
   },
   setup: {
-    screen_test: "Screen test",
     can_read: "Can you read this?",
     hold_if_readable: "Hold if\nreadable",
     cant_read: "If not, just wait.\nIt switches in {n} s.",

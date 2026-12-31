@@ -2,6 +2,15 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.614 (2026-12-31)
+
+The first page's circle bounces like a ball, and a reset asks for two taps in place of a hold
+- Can you read this? looks like every other page: its name at the usual place, the glass's edge and its shade, no ring that runs down; the words say when the other setting comes
+- Its circle goes straight on and bounces off the edge and the words, each time another way and at another pace, and it turns up somewhere else with each of the two settings. Holding it still keeps the setting that shows
+- Reset, in the web app too, and a wallet's Delete: two circles of two sizes and shades bounce about, and both are to be tapped. A tapped one stands still with a check mark; without the second tap within 5 seconds it starts again. The countdown that can be called off stays
+- One piece moves them all: main/roam.c on Jonemo, js/roam.js in the web app, numbers in shared/styles.js roam. The circle on the pages that are still held, the SD card, the copy and the quick check, moves by it too
+- An update's progress goes on evenly. The file still comes half a megabyte at a time, but what has come and what is written are now counted together, each by the time it takes, and the page moves at the average pace, never back
+
 ## v1.1.613 (2026-12-31)
 
 Long texts turn like a scroll, while typing and on the page to read them, on Jonemo and in the web app
