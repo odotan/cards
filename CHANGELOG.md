@@ -2,6 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.600 (2026-12-31)
+
+Pages with Next at the foot, one place for every page's name, and the word list.
+
+- **Next:** on Date & Time in the first setup the date lay behind Next. The date now stands right under the page's name, in Settings too, and everything on the page ends above the button. The page that shows all the seed words once more lost its line "Tap a word to change it", whose second half was behind Next. A tap on a word still opens it to type anew.
+- **Your own text:** the page after Next is there to read. It has only the text and the button, and a tap on a word still leads back to the keyboard.
+- **One header:** the name of a menu page stands at one height and in one size on every page, with circles, switches or wheels. Before, pages with switches and Brightness had it closer to the eyes.
+- **Word list:** each letter keeps the place where it was left, so going from B to C and back shows the same word of B again. The next word of the seed starts at the top of every letter. Words get blurred toward the left and right edges, until one only sees that something stands there.
+- **After a PIN is set:** "If you forget it, you have to reset the device. Then only your backup can restore your coins." The first setup asks whether to keep your wallet on the device after a restart, not your seed.
+
 ## v1.1.599 (2026-12-31)
 
 The device ran out of memory after a while of use. The names of the Wi-Fi networks and the list of seed words then came up empty, and some circles showed only their name.

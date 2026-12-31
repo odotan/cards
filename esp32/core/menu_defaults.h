@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: 882b9a1d12560123868295835546a1c6b82ccc8a7bb77d3da4338e87e7482b60 */
+/* SHA-256 of shared/menu.js: 417693e49cbed933c09046392962c8e2af05e2affd2278012ff7136616ac07fa */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -238,9 +238,9 @@ static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a wallet", "I ha
 #define MENU_PIN_EASY_NO "Pick another"
 #define MENU_PIN_EASY_YES "Use it"
 #define MENU_PIN_DONE "Your PIN is on"
-#define MENU_PIN_DONE_SAYS "If you forget it, the device can only be reset, and only your written words bring the seed back."
+#define MENU_PIN_DONE_SAYS "If you forget it, you have to reset the device. Then only your backup can restore your coins."
 #define MENU_PIN_CHANGED "New PIN set"
-#define MENU_PIN_CHANGED_SAYS "If you forget it, the device can only be reset, and only your written words bring the seed back."
+#define MENU_PIN_CHANGED_SAYS "If you forget it, you have to reset the device. Then only your backup can restore your coins."
 #define MENU_PIN_FAILED "Not changed"
 #define MENU_PIN_FAILED_SAYS "Jonemo could not write it down. Everything is as it was. Try again."
 #define MENU_PIN_WRONG "Not that one"

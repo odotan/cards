@@ -9,6 +9,7 @@ typedef struct {
     bool bare;                                              /* only its turning: its screen draws the items, where rolls says it stands */
     float (*side)(void *ctx);                               /* bare: how far from the middle a tap has to be to bring the one beside it, pixels */
     int high; float step_deg, beside, mag; bool band;       /* one of its own height: so high, so many degrees from one to the next, beside: the ink of those next to the one in front, which is mag times as big and, with band, has a shade behind it */
+    float soft[2];                                          /* the writing gets blurred toward the sides of the glass: from so far from its middle, in radii, until so far, where one only sees that something stands there. 0, 0: sharp everywhere */
     bool taps;                                              /* a tap on the one in front brings the next */
     bool five, tall;                                        /* five in view, for a long list of words to look through; tall: five or six, on a wheel over twice as high; three otherwise */
     int px;                                                 /* the writing's height where it stands in a text, and all of the wheel with it; 0: the usual */

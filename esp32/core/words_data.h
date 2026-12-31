@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: 31c7d2c1da41c180f277093b92c9c90e79b4ad18105b778fcb65ca60e94a9f5b */
+/* SHA-256 of shared/words.js: de560f85709324505b8df4aae499e1bc5960b9abcead0f5ee5bfee0f2e423ec2 */
 #pragma once
 #define W_COMMON_BACK "Back"
 #define W_COMMON_NEXT "Next"
@@ -171,7 +171,7 @@
 #define W_SEED_KEPT_SEED_COULD_NOT_DELETED "The kept seed could not be deleted from the device."
 #define W_SEED_SEED_COULD_NOT_KEPT_INSIDE_2 "The seed could not be kept on the device."
 #define W_SEED_FORGET_ON_RESTART "Stop saving the seed?"
-#define W_SEED_KEEP_ASK "Keep your seed on the device after a restart?"
+#define W_SEED_KEEP_ASK "Keep your wallet on the device after a restart?"
 #define W_SEED_TURN_OFF "Turn off"
 #define W_SEED_DELETES_SEED_KEPT_PUCK_WORKS "This deletes the seed kept on the device. It works until the device restarts or is unplugged. After that, your paper is the only copy."
 #define W_SEED_TURN_ON "Turn on"

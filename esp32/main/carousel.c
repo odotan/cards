@@ -23,7 +23,7 @@ typedef struct { char t[40]; bool big; const void *pic; int w, h; float full; ui
 #endif
 } face;   /* an item, flat: how much of each pixel it covers; full: its size in front, against that */
 static face faces[FACES]; static uint32_t face_n;
-typedef struct { carousel c; float said, z, like; int r, finger; float step; int at, off, last, moved, side; float rest; uint8_t *px; int w, h; lv_obj_t *cv; float pos, v; uint32_t t; bool held, lost; lv_timer_t *run, *nudge; uint32_t n0; bool nudged;
+typedef struct { carousel c; float said, z, like; int r, finger; float step; int at, off, last, moved, side; float rest; uint8_t *px; int w, h; lv_obj_t *cv; float pos, v; uint32_t t; bool held, lost, soft_old; uint8_t *half_px, *quarter_px; /* soft: px at half and at a quarter of its size, blurred; soft_old: px changed since */ lv_timer_t *run, *nudge; uint32_t n0; bool nudged;
 #if WHOLE
     uint16_t *row; uint8_t *half; uint32_t room;            /* up: where each row starts in px, and half of how wide it is; room: how much there is */
 #endif
@@ -93,6 +93,40 @@ static void lay(wheel *q, const face *f, float deg) {       /* one item on it, t
     }
 }
 #endif
+#if !WHOLE
+/* Blurred toward the sides of the glass. What is on it is kept at half and at a quarter of its size too, each a little smeared, and every pixel is mixed from the two of the three that are nearest to how blurred it has to be where it stands now.
+   So a list that slides sideways gets blurred on its way with nothing drawn anew, and the two small ones take a third of the room of the sharp one. They are made only once it stands to the side */
+static void smear(uint8_t *p, int w, int h) {               /* 1 2 1, along and then down */
+    for (int y = 0; y < h; y++) { uint8_t *o = p + y * w; int a = 0, b = o[0]; for (int x = 0; x < w; x++) { const int c = x + 1 < w ? o[x + 1] : 0; o[x] = (uint8_t)((a + 2 * b + c + 2) >> 2); a = b; b = c; } }
+    for (int x = 0; x < w; x++) { uint8_t *o = p + x; int a = 0, b = o[0]; for (int y = 0; y < h; y++) { const int c = y + 1 < h ? o[(y + 1) * w] : 0; o[y * w] = (uint8_t)((a + 2 * b + c + 2) >> 2); a = b; b = c; } }
+}
+static void half_of(const uint8_t *s, int w, int h, uint8_t *d) { const int W = w / 2, H = h / 2; for (int y = 0; y < H; y++) { const uint8_t *a = s + 2 * y * w, *b = a + w; for (int x = 0; x < W; x++, a += 2, b += 2) *d++ = (uint8_t)((a[0] + a[1] + b[0] + b[1] + 2) >> 2); } }
+static bool soft_ready(wheel *q) {
+    const int W = q->w / 2, H = q->h / 2, w = W / 2, h = H / 2; if (!q->half_px && !(q->half_px = ui_room(W * H + w * h))) return false; q->quarter_px = q->half_px + W * H; if (!q->soft_old) return true;
+    half_of(q->px, q->w, q->h, q->half_px); half_of(q->half_px, W, H, q->quarter_px); smear(q->half_px, W, H); smear(q->quarter_px, w, h); smear(q->quarter_px, w, h); q->soft_old = false; return true;
+}
+static void row_of(const uint8_t *s, int w, int h, int y, int by, uint8_t *o) {   /* one row of a small one, between its own two rows, for row y of the glass's size */
+    const int at = 2 * y + 1 - by, i = at < 0 ? 0 : at / (2 * by), k = at < 0 ? 0 : at % (2 * by); const uint8_t *a = s + LV_MIN(i, h - 1) * w, *b = s + LV_MIN(i + 1, h - 1) * w; for (int x = 0; x < w; x++) o[x] = (uint8_t)((a[x] * (2 * by - k) + b[x] * k) / (2 * by)); o[w] = 0;
+}
+static void soft_ink(lv_event_t *e) {
+    static const uint8_t D[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 }; wheel *q = lv_event_get_user_data(e); lv_layer_t *l = lv_event_get_layer(e); if (l->color_format != LV_COLOR_FORMAT_RGB565 || !q->px) return;
+    lv_area_t a; lv_obj_get_coords(q->cv, &a); const lv_area_t *c = &l->_clip_area, *b = &l->buf_area; const int stride = l->draw_buf->header.stride / 2, x1 = LV_MAX(c->x1, a.x1), x2 = LV_MIN(c->x2, a.x2), W = q->w / 2, w = W / 2; if (x1 > x2) return;
+    const float R = lv_display_get_horizontal_resolution(NULL) / 2.0f; const bool soft = LV_ABS(a.x1 + q->w / 2 - (int)R) > 3 && soft_ready(q); uint16_t much[q->w]; for (int x = x1; x <= x2; x++) much[x - a.x1] = soft ? (uint16_t)(256 * LV_CLAMP(0.0f, (fabsf(x + .5f - R) / R - q->c.soft[0]) / (q->c.soft[1] - q->c.soft[0]), 1.0f)) : 0;
+    const uint16_t own = lv_color_to_u16(q->c.ink); const int ir = own >> 11, ig = own >> 5 & 63, ib = own & 31; uint8_t half[W + 1], quarter[w + 1];
+    for (int y = LV_MAX(c->y1, a.y1); y <= LV_MIN(c->y2, a.y2); y++) {
+        const int r = y - a.y1; const uint8_t *const s = q->px + r * q->w; uint16_t *const d = (uint16_t *)l->draw_buf->data + (y - b->y1) * stride - b->x1; if (soft) { row_of(q->half_px, W, q->h / 2, r, 2, half); row_of(q->quarter_px, w, q->h / 4, r, 4, quarter); }
+        for (int x = x1; x <= x2; x++) {
+            const int i = x - a.x1, m = much[i]; int v = s[i];
+            if (m) {
+                const int h2 = LV_MAX(0, 2 * i - 1), h4 = LV_MAX(0, 2 * i - 3), i2 = LV_MIN(h2 / 4, W - 1), i4 = LV_MIN(h4 / 8, w - 1), v2 = half[i2] + (half[i2 + 1] - half[i2]) * (h2 % 4) / 4;
+                if (m <= 128) v += (v2 - v) * m / 128; else v = v2 + (quarter[i4] + (quarter[i4 + 1] - quarter[i4]) * (h4 % 8) / 8 - v2) * (m - 128) / 128;
+            }
+            if (v < 2) continue; v += v >> 7; const int was = d[x], wr = was >> 11, wg = was >> 5 & 63, wb = was & 31, dot = D[(y & 3) * 4 + (x & 3)] * 16 + 8;   /* each of the three colors by itself and dotted: faint ink would get a tint of green */
+            d[x] = (uint16_t)((wr * 256 + (ir - wr) * v + dot) >> 8 << 11 | (wg * 256 + (ig - wg) * v + dot) >> 8 << 5 | (wb * 256 + (ib - wb) * v + dot) >> 8);
+        }
+    }
+}
+#endif
 static int step(const wheel *q, int i, int d) { i += d; if (q->c.loop) return (i % q->c.n + q->c.n) % q->c.n; return LV_CLAMP(0, i, q->c.n - 1); }
 static void line_of(const char *s, int i, char *b, size_t size) {
     while (i-- > 0 && s) { s = strchr(s, '\n'); if (s) s++; }
@@ -153,7 +187,7 @@ static void paint(wheel *q) {
         { const float far = fabsf(by), u = LV_MIN(1.0f, far); dim_now = q->c.beside > 0 ? 1 + (q->c.beside - 1) * u * u * (3 - 2 * u) - .02f * LV_MAX(0.0f, far - 1) : 1; mag_now = q->c.mag > 1 ? (1 + (q->c.mag - 1) * (1 - u * u * (3 - 2 * u))) / q->c.mag : 1; } lay(q, f, deg); dim_now = mag_now = 1;
     }
         #endif
-    lv_obj_invalidate(q->cv);
+    q->soft_old = true; lv_obj_invalidate(q->cv);
 }
 static void pull(wheel *q, int by) {                        /* by pixels: each whole item it passes comes to the front */
     q->off += by;
@@ -203,7 +237,7 @@ static void touch(lv_event_t *e) { lv_point_t p; lv_indev_get_point(lv_indev_act
 void carousel_touch(lv_obj_t *o, lv_event_code_t c, lv_point_t p) { touched(o, lv_obj_get_user_data(o), c, p); }
 static int wheels;                                          /* how many there are now */
 static void gone(lv_event_t *e) {
-    wheel *q = lv_event_get_user_data(e); stop(q); heap_caps_free(q->px);
+    wheel *q = lv_event_get_user_data(e); stop(q); heap_caps_free(q->px); heap_caps_free(q->half_px);
     #if WHOLE
     heap_caps_free(q->row);
     #endif
@@ -236,7 +270,8 @@ lv_obj_t *carousel_make(lv_obj_t *parent, int cx, int cy, const carousel *c, int
          q->cv = lv_obj_create(o); lv_obj_remove_style_all(q->cv); lv_obj_set_size(q->cv, q->w, q->h); lv_obj_add_event_cb(q->cv, ink_on, LV_EVENT_DRAW_MAIN, q);
     #else
     if (q->px) {
-        q->cv = lv_canvas_create(o); lv_canvas_set_buffer(q->cv, q->px, q->w, q->h, LV_COLOR_FORMAT_A8);
+        if (c->soft[1] > 0) { q->cv = lv_obj_create(o); lv_obj_remove_style_all(q->cv); lv_obj_set_size(q->cv, q->w, q->h); lv_obj_add_event_cb(q->cv, soft_ink, LV_EVENT_DRAW_MAIN, q); }
+        else { q->cv = lv_canvas_create(o); lv_canvas_set_buffer(q->cv, q->px, q->w, q->h, LV_COLOR_FORMAT_A8); }
     #endif
         lv_obj_set_style_image_recolor(q->cv, q->c.ink, 0); lv_obj_set_pos(q->cv, more, 0); lv_obj_remove_flag(q->cv, LV_OBJ_FLAG_CLICKABLE);
     }

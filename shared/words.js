@@ -184,7 +184,7 @@ window.TEXT = {
     kept_seed_could_not_deleted: "The kept seed could not be deleted from the device.",
     seed_could_not_kept_inside_2: "The seed could not be kept on the device.",
     forget_on_restart: "Stop saving the seed?",
-    keep_ask: "Keep your seed on the device after a restart?",
+    keep_ask: "Keep your wallet on the device after a restart?",
     turn_off: "Turn off",
     deletes_seed_kept_puck_works: "This deletes the seed kept on the device. It works until the device restarts or is unplugged. After that, your paper is the only copy.",
     turn_on: "Turn on",

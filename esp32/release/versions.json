@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.600",
+   "board": "big",
+   "file": "jonemo-big-v1.1.600.bin",
+   "sha256": "56fc96dee4943389f701ad23352803669cd949dd700e00e29ba7ef80ec08c83c",
+   "date": "2026-12-31",
+   "what": "Nothing hides behind Next any more, every page's name has one place, and in the word list each letter keeps its place while the words blur toward the edges."
+ },
+ {
    "version": "1.1.599",
    "board": "big",
    "file": "jonemo-big-v1.1.599.bin",
    "sha256": "2b18106360ef760c18666bcbbf2cb286564e1713a6f095061e07bbd33e001ee7",
    "date": "2026-12-31",
+   "signed": "2026-12-31T16:00:08Z",
    "what": "Lists and circles stay complete after long use: the circles' ready pictures no longer use up the memory"
  },
  {

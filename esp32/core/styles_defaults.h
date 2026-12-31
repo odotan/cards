@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: be2ee5e63c86827fd9f1620100c6e8885e903c92de0eaf11beee6484b45ad9ad */
+/* SHA-256 of shared/styles.js: ac768474883690ae26b9bf5b63285ac6f755ae1cbb8c322959b8f3959c3b9248 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -797,18 +797,17 @@
 #define STY_LINES_WHEN_FONT &lv_font_montserrat_16
 #define STY_BRIGHT_NEVER_FONT &lv_font_montserrat_28
 /* Settings > Screen > Brightness */
-#define STY_BRIGHT_TITLE_Y -0.6400f
-#define STY_BRIGHT_Y -0.4550f
+#define STY_BRIGHT_Y -0.3850f
 #define STY_BRIGHT_X -0.1700f
 #define STY_BRIGHT_LEN 0.8600f
 #define STY_BRIGHT_MUCH_X 0.4700f
-#define STY_BRIGHT_ROWS_Y -0.2700f
-#define STY_BRIGHT_STEP 0.2440f
+#define STY_BRIGHT_ROWS_Y -0.2000f
+#define STY_BRIGHT_STEP 0.2250f
 #define STY_BRIGHT_PX 30.0000f
 #define STY_BRIGHT_WHEEL_X 0.1000f
 #define STY_BRIGHT_WORDS_X -0.2000f
 #define STY_BRIGHT_UNIT_X 0.2600f
-#define STY_BRIGHT_SAYS_Y 0.3700f
+#define STY_BRIGHT_SAYS_Y 0.3850f
 #define STY_BRIGHT_BULB_R 0.2000f
 #define STY_BRIGHT_BULB_Y 0.7000f
 #define STY_BRIGHT_NEVER_PX 28.0000f
@@ -824,7 +823,7 @@
 #define STY_CLOCK_PAIR_BESIDE 0
 #define STY_CLOCK_DATE_FOOT 0
 #define STY_CLOCK_DATE_LINE 1
-#define STY_CLOCK_ROWS { -0.3450f, 0.3450f, 0.0000f, 0.7000f }
+#define STY_CLOCK_ROWS { -0.2150f, 0.4300f, 0.1000f, -0.3550f }
 #define STY_CLOCK_PAIR_X { -0.3700f, 0.3700f }
 #define STY_CLOCK_WHEELS_X { -0.5300f, -0.1900f, 0.5700f }
 #define STY_CLOCK_DATE_X { -0.4500f, -0.0200f, 0.4500f }
@@ -1235,6 +1234,7 @@
 #define STY_TYPING_CLEAR { 113.00f, -84.00f, 18.00f, 18.00f }
 #define STY_TYPING_CLEAR_X { 6.00f, 1.60f }
 #define STY_TYPING_MORE_SIZE { 12.00f, 18.50f, 1.90f, 0.80f }
+#define STY_TYPING_LIST_SOFT { 0.35f, 0.62f }
 #define STY_TYPING_CARET { 2.00f, 24.00f, 3.00f }
 #define STY_TYPING_ARROW { 66.00f, 4.00f, 2.00f }
 #define STY_TYPING_ROWS_Y { -124.00f, -101.00f, -79.00f }
