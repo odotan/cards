@@ -9,8 +9,9 @@ typedef struct {
     lv_color_t ink, paper;
     const char *word;                                        /* on the circle that goes on */
     void (*ready)(bool on);                                  /* that circle has something to do now, or not any more */
-    void (*pulls)(bool on);                                  /* there is a text to move about in, or not any more: that circle can be pulled up over the keys, or it can't. NULL: never */
-    const char *tip; void (*slid)(void);                     /* tip: that a finger along the space bar moves the place, or NULL. slid: it did, for the first time; NULL: it had before, so the bar needs no arrows */
+    void (*pulls)(bool on);                                  /* there is a text to move about in, or not any more: the pad can come up over the keys, or it can't. NULL: never */
+    void (*holds)(void);                                     /* the space bar was held, as on a phone: the page brings the pad up. NULL: nothing happens */
+    const char *tip; void (*slid)(void);                     /* tip: that the space bar, held or slid along, moves the place, or NULL. slid: it did, for the first time; NULL: it had before, so the bar needs no arrows */
     char *text; size_t room;                                 /* the page's own place for what is typed, room with its end. It starts with what stands there, and it stays when the page goes: wiping it is the page's */
     int least;                                               /* letters before the circle does something; 0: none at all will do too */
     bool hides;                                              /* a password: dots, until its eye is tapped */

@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.575 (2026-12-31)
+
+The area at the foot of a page is a button and nothing else, and the words of a seed always stand three to a row.
+
+- **A button is only a button.** On every typing page the area at the foot carries its word (Next, Connect, OK, Done) and does that; it has no line on it any more and can't be pulled up. Until now the same area was the button and, pulled up by a line at its upper edge, the pad that moves the place of the next letter.
+- **The pad comes by holding the space bar**, as on a phone: held still for 0.45 s (shared/styles.js typing.pad.hold_ms), the pad rises over the keys and works as before, a finger on it moves the place in every direction. Up there it is only a pad, with a curved line at its upper edge, like every arc that can be pulled: a tap on the line or a pull down brings the keys back. A short tap on the space bar is a space, a finger along it moves the place in its row, as before. The tip on a first typing page says "Hold space to move in the text".
+- **Seed words: three columns, always.** Twelve words stand in four rows of three, numbered across, as twenty-four stand in eight; two columns could be read downwards. The letters are as large as the rows allow.
+
 ## v1.1.574 (2026-12-31)
 
 Two wordings on the puck.

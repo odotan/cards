@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: 41e343cbe4f095e2aee52a03c50d6b8e6a76398b5288dcfe3972817ea605d58c */
+/* SHA-256 of shared/words.js: 5ea640d014eb654ef780e3491a04fd7255c8d1abf71ff2bba6c7d583ce8fa66e */
 #pragma once
 #define W_COMMON_BACK "Back"
 #define W_COMMON_NEXT "Next"
@@ -197,7 +197,7 @@
 #define W_TYPING_CHANGE_PASSPHRASE "Change passphrase"
 #define W_TYPING_PRACTICE_DONE "Practice done"
 #define W_TYPING_AT_MOST "%d at most"
-#define W_TYPING_SLIDE_TO_MOVE "Slide space to move"
+#define W_TYPING_SLIDE_TO_MOVE "Hold space to move in the text"
 #define W_TYPING_SEED_TYPED "Seed typed"
 #define W_SPIN_SPIN_N_ALL "Spin %d of %d"
 #define W_SPIN_SWIPE_AGAIN "Swipe again"

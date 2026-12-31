@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.575",
+   "board": "big",
+   "file": "jonemo-big-v1.1.575.bin",
+   "sha256": "ba4db2438f847a60249b820d6782e56fcf3a1099f97d7671907c6a53d71400c4",
+   "date": "2026-12-31",
+   "what": "the area at the foot is only a button, the pad comes by holding the space bar, seed words three to a row"
+ },
+ {
    "version": "1.1.574",
    "board": "big",
    "file": "jonemo-big-v1.1.574.bin",
    "sha256": "7708eeea4fad64d7ab7b791d9583577c055b3446c60094e4ed27f79798fa4875",
    "date": "2026-12-31",
+   "signed": "2026-12-31T10:33:39Z",
    "what": "the paper test says fill in the blank, the coin drawer's words stand in its middle"
  },
  {
@@ -13,6 +22,7 @@
    "file": "jonemo-big-v1.1.574.bin",
    "sha256": "1410a757038edd1c9ef9a4941371525e872bac3f82d9c728d038666887580fe5",
    "date": "2026-12-31",
+   "signed": "2026-12-31T10:33:39Z",
    "what": "the paper test says fill in the blank, the coin drawer's words stand in its middle"
  },
  {

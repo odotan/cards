@@ -212,7 +212,7 @@ window.TEXT = {
     change_passphrase: "Change passphrase",
     practice_done: "Practice done",
     at_most: "{n} at most",
-    slide_to_move: "Slide space to move",
+    slide_to_move: "Hold space to move in the text",
     seed_typed: "Seed typed"
   },
   spin: {

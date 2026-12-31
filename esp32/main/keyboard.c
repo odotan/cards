@@ -327,6 +327,9 @@ static void touch(lv_event_t *e) {
         w->does = T_NOTHING; if (w->moved) { w->roll_t = lv_tick_get(); if (!w->rolls) w->rolls = lv_timer_create(roll_tick, 16, o); } else if (!lost && !w->said) caret_to(o, w, letter_at(w, x, y)); return;
     }
     if (w->does == T_TEXT) { if (c == LV_EVENT_PRESSING) caret_to(o, w, letter_at(w, x, y)); else w->does = T_NOTHING; return; }
+    if (w->does == T_SPACE && !w->moved && !lost && c == LV_EVENT_PRESSING && w->k.holds && lv_tick_elaps(w->roll_t) >= STY_TYPING_PAD_HOLD_MS) {   /* held still: the pad, for every direction */
+        void (*const up)(void) = w->k.holds; w->tip_t = 0; if (w->k.slid) { w->k.slid(); w->k.slid = NULL; old_text(o); } hold(o, w, NONE); w->does = T_NOTHING; up(); return;
+    }
     if (w->does == T_SPACE && w->len && !lost) { if (!w->moved && fabsf(x - w->from) > slide[0]) { w->moved = true; w->tip_t = 0; if (w->k.slid) { w->k.slid(); w->k.slid = NULL; old_text(o); } } if (w->moved) caret_to(o, w, w->at0 + (int)lrintf((x - w->from) / slide[1])); }
     const int now = lost || w->moved ? NONE : w->does == T_LETTERS ? nearest(w, x, y, 0, LETTERS) : nearest(w, x, y, first, first + 1); if (c == LV_EVENT_PRESSING) { hold(o, w, w->moved ? K_SPACE : now); if (now == NONE) again_stop(w); return; }
     again_stop(w); w->does = T_NOTHING; hold(o, w, NONE); if (now != NONE && now != K_ERASE) press(o, w, now);
