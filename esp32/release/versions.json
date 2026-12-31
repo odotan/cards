@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.605",
+   "board": "big",
+   "file": "jonemo-big-v1.1.605.bin",
+   "sha256": "4f06a526b2b8e29bab22135d31ca3c7682d5169f9085e583e1112547974929c2",
+   "date": "2026-12-31",
+   "what": "A word tapped on the page that shows one's own text comes back picked at the keyboard"
+ },
+ {
    "version": "1.1.604",
    "board": "big",
    "file": "jonemo-big-v1.1.604.bin",
    "sha256": "c13b88110af267c423ea9ea37ff702009eef55009c259c3ac7f0346cb8981890",
    "date": "2026-12-31",
+   "signed": "2026-12-31T16:50:42Z",
    "what": "Seed words: every tap types the closest letter that can come next; a wrong word shows on the typing page; going back asks first"
  },
  {

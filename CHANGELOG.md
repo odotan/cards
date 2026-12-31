@@ -2,6 +2,10 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.605 (2026-12-31)
+
+- **A text of one's own:** a word that is tapped on the page that shows the whole text comes back picked at the keyboard, with its two colors the other way round. What is typed or spoken next takes its place, and erase takes it away. A tap elsewhere, or moving the place of the next letter, only lets go of it. A comma or a full stop beside the word stays where it is.
+
 ## v1.1.604 (2026-12-31)
 
 The keyboard for seed words.

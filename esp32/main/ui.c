@@ -2287,7 +2287,7 @@ static bool guide_on(void); static lv_obj_t *type_kb; static void type_gone(lv_e
 static void type_slid(void) { setting_save_int("slid", 1); }
 #if SPEAKS
 static struct { keyboard k; lv_event_cb_t back; } on_page;       /* the page where something is typed now */
-static struct { keyboard k; lv_event_cb_t back; bool words; int at; lv_obj_t *o; lv_timer_t *t; const char *note; } sa;   /* the page that words are spoken into: what it types, where its Back leads, where its caret is; o: the keyboard that hears; note: what to say on the way back; words: those of a mnemonic, and nothing else, are listened for */
+static struct { keyboard k; lv_event_cb_t back; bool words; int from, at; lv_obj_t *o; lv_timer_t *t; const char *note; } sa;   /* the page that words are spoken into: what it types, where its Back leads, where its caret is, and from where a word is picked; o: the keyboard that hears; note: what to say on the way back; words: those of a mnemonic, and nothing else, are listened for */
 static void say_tap(void); static void say_back(lv_event_t *e);
 #endif
 static void type_go(lv_event_t *e) {
@@ -2353,7 +2353,7 @@ static lv_obj_t *type_page(keyboard k, lv_event_cb_t back) {
    Done, or a minute of quiet, leads back, with the caret behind the last word; a swipe up does so at once, with what stands there. For a mnemonic only its 2,048 words are listened for, it ends by itself with the last one, and all of them are shown to compare before anything opens */
 static const char SAY_FULL[] = "";                           /* a note: the text has no more room */
 static void say_words(const char *note); static bool say_count(void); static const char *tw_title(void);
-static void say_page(void) { if (sa.words) { const char *const n = sa.note; sa.note = NULL; say_words(n); return; } lv_obj_t *const o = type_page(sa.k, sa.back); if (!o) return; keyboard_at(o, sa.at); if (sa.note) keyboard_says(o, sa.note == SAY_FULL ? NULL : sa.note); sa.note = NULL; show(lv_obj_get_screen(o)); }
+static void say_page(void) { if (sa.words) { const char *const n = sa.note; sa.note = NULL; say_words(n); return; } lv_obj_t *const o = type_page(sa.k, sa.back); if (!o) return; keyboard_pick(o, sa.from, sa.at); if (sa.note) keyboard_says(o, sa.note == SAY_FULL ? NULL : sa.note); sa.note = NULL; show(lv_obj_get_screen(o)); }
 static void say_clears(lv_timer_t *t) { const hear_state s = hear_now(); if (s == HEAR_LISTENS || s == HEAR_ENDS) return; if (!sa.o) hear_close(); lv_timer_delete(t); }   /* its memory comes back once its tasks are gone */
 static void say_drops(void) { hear_drop(); lv_timer_create(say_clears, 50, NULL); }
 static void say_ends(void) { lv_timer_delete(sa.t); sa.t = NULL; sa.o = NULL; say_drops(); }
@@ -2363,15 +2363,15 @@ static bool say_take(bool all) {                             /* all: what isn't 
     while (room && hear_take(sure, sizeof sure, tail, sizeof tail)) { room = keyboard_heard(sa.o, sure, tail); strcpy(last, tail); if (!sure[0]) break; }
     if (all) { if (room && last[0]) room = keyboard_heard(sa.o, last, ""); memzero(last, sizeof last); } memzero(sure, sizeof sure); memzero(tail, sizeof tail); return room;
 }
-static void say_over(const char *note) { say_take(true); sa.at = keyboard_where(sa.o); sa.note = note; say_ends(); say_page(); }   /* back to the keys */
+static void say_over(const char *note) { say_take(true); sa.at = keyboard_where(sa.o); sa.from = keyboard_from(sa.o); sa.note = note; say_ends(); say_page(); }   /* back to the keys */
 static void say_back(lv_event_t *e) { if (sa.o) say_over(NULL); }
 static void say_tick(lv_timer_t *t) {
     if (!sa.o || film_runs()) return; const bool room = say_take(false); const hear_state s = hear_now(); if (sa.words && say_count()) { say_over(NULL); return; } if (!room) { say_over(SAY_FULL); return; } if (s == HEAR_LISTENS) { lv_display_trigger_activity(NULL); return; }
-    if (s == HEAR_ENDS) { keyboard_hears(sa.o, W_WIFI_ONE_MOMENT); low_ready(false); return; } say_over(s == HEAR_NO_MIC ? W_LISTEN_NO_MICROPHONE : keyboard_where(sa.o) == sa.at ? W_SPEECH_NOTHING_HEARD : NULL);
+    if (s == HEAR_ENDS) { keyboard_hears(sa.o, W_WIFI_ONE_MOMENT); low_ready(false); return; } say_over(s == HEAR_NO_MIC ? W_LISTEN_NO_MICROPHONE : keyboard_where(sa.o) == sa.at && keyboard_from(sa.o) == sa.from ? W_SPEECH_NOTHING_HEARD : NULL);
 }
 static void say_starts(void) {
     keyboard k = sa.k; k.word = W_SPEECH_DONE; k.hides = false; lv_obj_t *o = NULL; if (newer_online()) newer_stop(); ui_spare(); hear_single(setting_int("hear_one", 0) == (int)release_number(PUCK_VERSION)); if (!hear_start(setting_mic() ? setting_mic() : 1, sa.words ? BIP39_WORDLIST_ENGLISH : NULL, BIP39_WORD_COUNT)) sa.note = hear_now() == HEAR_NO_MIC ? W_LISTEN_NO_MICROPHONE : W_COMMON_NOT_ENOUGH_MEMORY;
-    else if (!(o = type_page(k, say_back))) { say_drops(); return; } else { keyboard_at(o, sa.at); if (!keyboard_hears(o, sa.words ? tw_title() : W_SPEECH_LISTENING)) { say_drops(); sa.note = W_COMMON_NOT_ENOUGH_MEMORY; } } if (sa.note) { say_page(); return; }
+    else if (!(o = type_page(k, say_back))) { say_drops(); return; } else { keyboard_pick(o, sa.from, sa.at); if (!keyboard_hears(o, sa.words ? tw_title() : W_SPEECH_LISTENING)) { say_drops(); sa.note = W_COMMON_NOT_ENOUGH_MEMORY; } } if (sa.note) { say_page(); return; }
     sa.o = o; sa.t = lv_timer_create(say_tick, 50, NULL); lv_obj_add_event_cb(o, say_gone, LV_EVENT_DELETE, NULL); lv_obj_t *const s = lv_obj_get_screen(o); keep_awake = true; low_ready(true); live_wave(s, LIGHT, hear_string, STY_TYPING_HEAR_WAVE_W, STY_TYPING_HEAR_WAVE_Y, STY_TYPING_HEAR_WAVE_H); lv_timer_set_period(lw.t, 60); show(s);   /* half as often as elsewhere: reading the words needs the time */
 }
 /* The files it needs (speech_get.h): looked at once in every version, and got over the Wi-Fi at home the first time */
@@ -2399,7 +2399,7 @@ static void speech_offer(void) {
 }
 static void say_words_begin(void);
 static void say_tap(void) {
-    sa.k = on_page.k; sa.back = on_page.back; sa.at = keyboard_where(type_kb); sa.words = on_page.k.fits != NULL; if (sa.words) say_words_begin();
+    sa.k = on_page.k; sa.back = on_page.back; sa.at = keyboard_where(type_kb); sa.from = keyboard_from(type_kb); sa.words = on_page.k.fits != NULL; if (sa.words) say_words_begin();
     sg.came = false; if (speech_there()) say_starts(); else { speech_look(); speech_waits(); }
 }
 #endif
@@ -2484,7 +2484,7 @@ static void screen_type(void) {
 /* The words of a mnemonic that are spoken go behind those that are there, or, where one is typed anew, only that one */
 static char tw_one[40];
 static int tw_many(const char *t) { int n = 0; while (*(t += strspn(t, " "))) { n++; t += strcspn(t, " "); } return n; }
-static void say_words_begin(void) { memzero(tw_one, sizeof tw_one); memzero(tw_pre, sizeof tw_pre); sa.k.fits = NULL; sa.k.take = NULL; sa.k.list = NULL; sa.k.had = NULL; sa.k.place = NULL; sa.k.turn = NULL; sa.k.stands = NULL; sa.k.wrong = NULL; sa.k.ready = NULL; sa.k.done = NULL; sa.k.text = tw_fix >= 0 ? tw_one : tw_words; sa.k.room = tw_fix >= 0 ? sizeof tw_one : sizeof tw_words; sa.at = (int)strlen(sa.k.text); }
+static void say_words_begin(void) { memzero(tw_one, sizeof tw_one); memzero(tw_pre, sizeof tw_pre); sa.k.fits = NULL; sa.k.take = NULL; sa.k.list = NULL; sa.k.had = NULL; sa.k.place = NULL; sa.k.turn = NULL; sa.k.stands = NULL; sa.k.wrong = NULL; sa.k.ready = NULL; sa.k.done = NULL; sa.k.text = tw_fix >= 0 ? tw_one : tw_words; sa.k.room = tw_fix >= 0 ? sizeof tw_one : sizeof tw_words; sa.from = sa.at = (int)strlen(sa.k.text); }
 static bool say_count(void) {                                /* so many are there now; true: that is all of them */
     if (tw_fix >= 0) return tw_one[0]; const int n = tw_many(tw_words); if (n != tw_n) { tw_n = LV_MIN(n, tw_count - 1); keyboard_hears(sa.o, tw_title()); } return n >= tw_count;
 }
@@ -4233,9 +4233,11 @@ static void ft_shown(lv_event_t *e) { ft_check(); }
 static void ft_go(lv_event_t *e) { if (ft_from == 1) ft_makes(); else quiz(story_text, false, ft_makes, ft_makes, ft_shown); }
 static lv_obj_t *ft_page(void);
 static void ft_again(lv_event_t *e) { show(lv_obj_get_screen(ft_page())); }
-static void ft_tap(lv_event_t *e) {                          /* a word on the page that shows all of it: back to the keyboard, behind that word */
-    lv_obj_t *l = lv_event_get_target(e); lv_point_t p; lv_indev_get_point(lv_indev_active(), &p); lv_area_t a; lv_obj_get_coords(l, &a); p.x -= a.x1; p.y -= a.y1; int at = (int)lv_label_get_letter_on(l, &p, false); while (story_text[at] && story_text[at] != ' ') at++;
-    lv_obj_t *o = ft_page(); keyboard_at(o, at); show(lv_obj_get_screen(o));
+static void ft_tap(lv_event_t *e) {                          /* a word on the page that shows all of it: back to the keyboard, where that word is picked, without the signs beside it */
+    lv_obj_t *l = lv_event_get_target(e); lv_point_t p; lv_indev_get_point(lv_indev_active(), &p); lv_area_t a; lv_obj_get_coords(l, &a); p.x -= a.x1; p.y -= a.y1; const char *const t = story_text; int from = LV_MIN((int)lv_label_get_letter_on(l, &p, false), (int)strlen(t)), to;
+    while (from && (!t[from] || isspace((unsigned char)t[from]))) from--; while (from && !isspace((unsigned char)t[from - 1])) from--; for (to = from; t[to] && !isspace((unsigned char)t[to]);) to++;
+    int a1 = from, b1 = to; while (a1 < b1 && ispunct((unsigned char)t[a1])) a1++; while (b1 > a1 && ispunct((unsigned char)t[b1 - 1])) b1--; if (a1 < b1) { from = a1; to = b1; }
+    lv_obj_t *o = ft_page(); keyboard_pick(o, from, to); show(lv_obj_get_screen(o));
 }
 static void ft_check(void) {                                 /* all of it at once: one other letter is another wallet */
     size_t n = strlen(story_text); while (n && story_text[n - 1] == ' ') story_text[--n] = 0; if (!n) return;

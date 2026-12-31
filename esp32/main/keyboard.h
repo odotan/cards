@@ -41,3 +41,5 @@ void keyboard_wrong(lv_obj_t *o, const char *what);          /* what was typed w
 void keyboard_says(lv_obj_t *o, const char *what);           /* in the title's place for a while; NULL: that no more letters fit */
 int keyboard_where(lv_obj_t *o);                             /* in front of which letter the next one goes */
 void keyboard_at(lv_obj_t *o, int letter);                   /* the next one goes in front of that letter */
+void keyboard_pick(lv_obj_t *o, int from, int to);           /* the word from one letter to another is picked: what is typed or spoken next takes its place, erase takes it away, and a tap or a finger that moves the place only lets go of it */
+int keyboard_from(lv_obj_t *o);                              /* where the picked word begins, or keyboard_where without one */

@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 05cadb66dadc937c2b5a43e3710cac8684d45ffc16da6c5b37054c94e39a72eb */
+/* SHA-256 of shared/styles.js: 2ba33242316ed570071ea479c8e09660fef881902ac8b6963bb0e12230bdd9e2 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -1240,6 +1240,7 @@
 #define STY_TYPING_MORE_SIZE { 12.00f, 18.50f, 1.90f, 0.80f }
 #define STY_TYPING_LIST_SOFT { 0.35f, 0.62f }
 #define STY_TYPING_CARET { 2.00f, 24.00f, 3.00f }
+#define STY_TYPING_PICKED { 3.00f, 0.00f, 5.00f }
 #define STY_TYPING_ARROW { 66.00f, 4.00f, 2.00f }
 #define STY_TYPING_ROWS_Y { -124.00f, -101.00f, -79.00f }
 #define STY_TYPING_ONE_Y { -118.00f, -84.00f }
