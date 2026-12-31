@@ -9,6 +9,7 @@
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <errno.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "esp_http_client.h"
@@ -20,6 +21,7 @@
 #include "esp_timer.h"
 #include "esp_app_desc.h"
 #include "esp_system.h"
+#include "esp_wifi.h"
 #include "esp_log.h"
 #include "sha2.h"
 #include "amounts.h"
@@ -40,7 +42,7 @@
 #define APP_AT RELEASE_APP_SMALL                            /* before it is what only a cable writes */
 #define TRIES 24                                            /* the version before is gone by then */
 #else
-#define TRIES 8
+#define TRIES 12
 #define APP_AT RELEASE_APP_BIG
 #endif
 #define CORE (portNUM_PROCESSORS - 1)
@@ -61,6 +63,14 @@ static volatile bool stop, busy, sums; static volatile int next; static portMUX_
 #define SUMS_WAIT_MS 15000                                  /* so long the line stays for one more address */
 #endif
 static const esp_partition_t *slot;
+/* For whoever has to find out why a version didn't come or wasn't changed over to: under the reason stand the Wi-Fi's strength (dBm, without its minus), the least of the chip's own memory that was ever free and its
+   largest free piece now, KB, the piece of outside memory the file went through, KB, how often the line was opened, what stopped it last (1: it didn't open, 2: another answer, 3: nothing more came, 9: no memory for the task that changes over) with its number,
+   and what the change over answered */
+static struct { int dbm, room_kb, opens, what, n; } dg;
+static void dg_line(void) { wifi_ap_record_t ap; if (esp_wifi_sta_get_ap_info(&ap) == ESP_OK) dg.dbm = -ap.rssi; }
+static void say_why(const char *bad, int err) {
+    snprintf(st.msg, sizeof st.msg, "%s\n%d.%d.%d.%d.%d.%d-%d.%X", bad, dg.dbm, (int)(heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL) / 1024), (int)(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL) / 1024), dg.room_kb, dg.opens, dg.what, dg.n, (unsigned)err & 0xFFFF);
+}
 #if UPDATER
 const newer_t *newer(void) {                                /* it begins with what the main program knew */
     static bool read; if (read) return &st; read = true; st.held = newer_dirty(); const int n = setting_int("away_ver", 0); if (n) release_words(n, st.version, sizeof st.version); return &st;
@@ -89,7 +99,7 @@ void newer_stop(void) { if (st.held) return; next = 0; stop = true; }
 static esp_err_t on_http(esp_http_client_event_t *e) { if (e->event_id == HTTP_EVENT_ON_HEADER && !strcasecmp(e->header_key, "Date")) clock_set_http(e->header_value); return ESP_OK; }   /* the right time comes with it */
 static esp_http_client_handle_t get(const char *file, int from) {
     char u[128]; snprintf(u, sizeof u, NEWER_AT "%s", file);
-    const esp_http_client_config_t c = { .url = u, .crt_bundle_attach = esp_crt_bundle_attach, .timeout_ms = 15000, .buffer_size = 4096, .user_agent = "Jonemo", .disable_auto_redirect = true, .event_handler = on_http };
+    const esp_http_client_config_t c = { .url = u, .crt_bundle_attach = esp_crt_bundle_attach, .timeout_ms = 10000, .buffer_size = 4096, .user_agent = "Jonemo", .disable_auto_redirect = true, .event_handler = on_http };
     esp_http_client_handle_t h = esp_http_client_init(&c); if (!h) return NULL; if (from) { char r[32]; snprintf(r, sizeof r, "bytes=%d-", from); esp_http_client_set_header(h, "Range", r); }
     if (esp_http_client_open(h, 0) != ESP_OK) { esp_http_client_cleanup(h); return NULL; } return h;
 }
@@ -105,8 +115,12 @@ static void signed_note(const release_t *r, bool runs) {
 int64_t newer_signed(void) { const int n = (int)release_number(newer_have()); return !n ? 0 : setting_int("sign_ver", 0) == n ? setting_int("sign_at", 0) : setting_int("sign_ver2", 0) == n ? setting_int("sign_at2", 0) : 0; }
 
 static const char *look(release_t *r) {                     /* NULL: it is known now; else what went wrong, for the screen */
-    esp_http_client_handle_t h = get("latest-" RELEASE_BOARD ".json", 0); if (!h) return W_UPDATE_GITHUB_DID_NOT_ANSWER; char b[1024]; int n = 0, k; esp_http_client_fetch_headers(h);
-    if (esp_http_client_get_status_code(h) == 200) while (n < (int)sizeof b - 1 && (k = esp_http_client_read(h, b + n, sizeof b - 1 - n)) > 0) n += k; end(h); b[n] = 0;
+    char b[1024]; int n = 0, k;
+    for (int t = 0; t < 3 && !n && !stop; t++) {            /* a line that doesn't open at once is tried again before anybody is told */
+        if (t) vTaskDelay(pdMS_TO_TICKS(1200)); esp_http_client_handle_t h = get("latest-" RELEASE_BOARD ".json", 0); if (!h) continue; esp_http_client_fetch_headers(h);
+        if (esp_http_client_get_status_code(h) == 200) while (n < (int)sizeof b - 1 && (k = esp_http_client_read(h, b + n, sizeof b - 1 - n)) > 0) n += k; end(h);
+    }
+    b[n] = 0;
     return !n ? W_UPDATE_GITHUB_DID_NOT_ANSWER : release_read(b, r) ? NULL : W_UPDATE_GITHUB_GAVE_ANSWER_JONEMO_DOES;
 }
 /* How a file comes and goes into the flash. While a piece of flash is cleared or written nothing else runs on the chip, the Wi-Fi neither: whatever arrives just then is lost, and whoever sends it takes that for a bad line and
@@ -124,15 +138,15 @@ static void times_keep(void) {
    the size, or NULL. got: how far it is, counted on */
 static const char *pour(const char *file, int size, int from, int to, int most, bool (*take)(const uint8_t *b, int at, int n, void *arg), const char *(*sized)(int64_t size), void *arg, volatile int *got) {
     int room = CHUNK; uint8_t *b = NULL; while (!b && room >= BLOCK) { if (!(b = OUTSIDE(room))) room /= 2; } if (!b) b = malloc(room = 4096); if (!b) return W_COMMON_NOT_ENOUGH_MEMORY;
-    const int piece = room < BLOCK ? room : BLOCK, base = got ? *got : 0; const char *bad = NULL; esp_http_client_handle_t h = NULL; int at = from, have = 0, tries = 0;
+    dg.room_kb = room / 1024; const int piece = room < BLOCK ? room : BLOCK, base = got ? *got : 0; const char *bad = NULL; esp_http_client_handle_t h = NULL; int at = from, have = 0, tries = 0;
     while (!bad && (!to || at < to)) {
         if (stop) { bad = W_UPDATE_STOPPED; break; } int64_t t0 = esp_timer_get_time();
         if (!h) {                                           /* from the start, or on from where the line broke */
-            if (tries++ >= most) { bad = W_UPDATE_CONNECTION_DROPPED_TOO_OFTEN; break; } if (tries > 1) vTaskDelay(pdMS_TO_TICKS(1500)); if (tries > 3 && tries % 4 == 0) { net_off(); net_join(NULL, NULL, 20000); } const int on = at + have; if (!(h = get(file, on))) { newer_spent(NEWER_FETCHING, t0); continue; }
-            const int64_t len = esp_http_client_fetch_headers(h); const int code = esp_http_client_get_status_code(h); if (code != (on ? 206 : 200) || len <= 0) { end(h); h = NULL; if (code == 404) bad = W_UPDATE_NEW_VERSION_NOT_THERE_YET; newer_spent(NEWER_FETCHING, t0); continue; }
+            if (tries++ >= most) { bad = W_UPDATE_CONNECTION_DROPPED_TOO_OFTEN; break; } if (tries > 1) vTaskDelay(pdMS_TO_TICKS(1500)); if (tries > 2 && tries % 3 == 0) { net_off(); net_join(NULL, NULL, 20000); } const int on = at + have; dg.opens++; if (!(h = get(file, on))) { dg.what = 1; dg.n = errno; dg_line(); newer_spent(NEWER_FETCHING, t0); continue; }
+            const int64_t len = esp_http_client_fetch_headers(h); const int code = esp_http_client_get_status_code(h); dg_line(); if (code != (on ? 206 : 200) || len <= 0) { dg.what = 2; dg.n = code; end(h); h = NULL; if (code == 404) bad = W_UPDATE_NEW_VERSION_NOT_THERE_YET; newer_spent(NEWER_FETCHING, t0); continue; }
             if (!size) { if (sized && (bad = sized(len))) break; size = (int)len; } else if (on + len != size) { bad = W_UPDATE_NEW_VERSION_CHANGED_WAY; break; } if (!to) to = size;
         }
-        const int all = to - at < room ? to - at : room, left = all - have, k = esp_http_client_read(h, (char *)b + have, left < 16384 ? left : 16384); if (k <= 0) { end(h); h = NULL; newer_spent(NEWER_FETCHING, t0); continue; }
+        const int all = to - at < room ? to - at : room, left = all - have, k = esp_http_client_read(h, (char *)b + have, left < 16384 ? left : 16384); if (k <= 0) { dg.what = 3; dg.n = k < 0 ? -k : errno; dg_line(); end(h); h = NULL; newer_spent(NEWER_FETCHING, t0); continue; }
         have += k; tries = 1; if (got) *got = base + at - from + have; if (have < all) { newer_spent(NEWER_FETCHING, t0); vTaskDelay(1); continue; }   /* the screen gets its turn */
         if (at + have == to) { end(h); h = NULL; } else if (room >= BLOCK || (at - from) % BLOCK == 0) vTaskDelay(pdMS_TO_TICKS(QUIET_MS)); newer_spent(NEWER_FETCHING, t0);
         for (int p = 0; p < have && !bad; p += piece) { if (!take(b + p, at - from + p, have - p < piece ? have - p : piece, arg)) bad = W_UPDATE_JONEMO_COULD_NOT_WRITE; vTaskDelay(1); } at += have; took_kb += have / 1024; have = 0;
@@ -192,7 +206,7 @@ static void keep_line(const char *version) {
     if (line == LINE_TELL) { setting_save_int("upd_said", n); if (!told(version, 2500)) setting_save_int("upd_said", 0); } line = LINE_OFF;
 }
 static void look_up(newer_how how) {
-    const char *bad = NULL; static release_t r; newer_state to = NEWER_FAILED; const net_result j = net_join(NULL, NULL, 20000);
+    const char *bad = NULL; static release_t r; newer_state to = NEWER_FAILED; memset(&dg, 0, sizeof dg); const net_result j = net_join(NULL, NULL, 20000);
     if (j != NET_JOINED) bad = j == NET_WRONG_PASSWORD ? W_UPDATE_WI_FIS_PASSWORD_HAS_CHANGED : j == NET_NO_SUCH ? W_UPDATE_WI_FI_NOT_REACH : W_UPDATE_WI_FI_DID_NOT_ANSWER;
     else if (!(bad = look(&r))) {
         strlcpy(st.version, r.version, sizeof st.version);
@@ -201,7 +215,7 @@ static void look_up(newer_how how) {
         else if (!release_ours(&r)) { if (release_key_there() && r.no_sig) { to = NEWER_SOON; strlcpy(st.msg, W_UPDATE_ALMOST_READY_TRY_AGAIN_MINUTE, sizeof st.msg); } else if (release_key_there()) bad = W_UPDATE_NEW_VERSION_NOT_SIGNED_BY_US; else to = NEWER_FOUND; }
         else if (how == NEWER_LOOK) to = NEWER_FOUND; else { st.state = NEWER_LOADING; if (!(bad = load(&r))) { to = NEWER_READY; signed_note(&r, false); } }
     }
-    if (j == NET_JOINED && !stop && to != NEWER_READY) amounts_ask(&stop, 0); if (!bad && !stop) { count(); if (to == NEWER_READY) keep_line(r.version); } net_off(); if (bad) strlcpy(st.msg, bad, sizeof st.msg); ESP_LOGI(TAG, "%s %s, %d of %d", st.version, bad ? bad : "ok", st.got, st.total); st.state = stop && to != NEWER_READY ? NEWER_IDLE : to;
+    if (j == NET_JOINED && !stop && to != NEWER_READY) amounts_ask(&stop, 0); if (!bad && !stop) { count(); if (to == NEWER_READY) keep_line(r.version); } net_off(); if (bad && dg.opens) say_why(bad, 0); else if (bad) strlcpy(st.msg, bad, sizeof st.msg); ESP_LOGI(TAG, "%s %s, %d of %d", st.version, bad ? bad : "ok", st.got, st.total); st.state = stop && to != NEWER_READY ? NEWER_IDLE : to;
 }
 static void task(void *arg) {
     newer_how how = (newer_how)(intptr_t)arg; if (how == NEWER_SUMS) { if (net_join(NULL, NULL, 20000) == NET_JOINED) amounts_ask(&stop, SUMS_WAIT_MS); else amounts_drop(); net_off(); }
@@ -221,11 +235,13 @@ bool newer_start(newer_how how) {
     stop = false; busy = true;
     if (xTaskCreatePinnedToCore(task, "newer", 12288, (void *)(intptr_t)how, 1, NULL, CORE) == pdPASS) return true; busy = sums = false; if (how < NEWER_SUMS) st.state = NEWER_IDLE; return false;
 }
+/* The change over checks the new version once more and notes it as the next to start. Tried three times; and where there is no memory for a task of its own it is done by whoever asked, who waits for it */
 static void leave(void *arg) {
-    const TickType_t t0 = xTaskGetTickCount(); if (esp_ota_set_boot_partition(slot) == ESP_OK) { if (line == LINE_KEPT) { line = LINE_TELL; for (int i = 0; i < 60 && line == LINE_TELL; i++) vTaskDelay(pdMS_TO_TICKS(50)); } while (xTaskGetTickCount() - t0 < pdMS_TO_TICKS(SAYS_MS)) vTaskDelay(pdMS_TO_TICKS(50)); esp_restart(); }
-    strlcpy(st.msg, W_UPDATE_JONEMO_COULD_NOT_CHANGE_OVER, sizeof st.msg); st.state = NEWER_FAILED; vTaskDelete(NULL);
+    const TickType_t t0 = xTaskGetTickCount(); esp_err_t e = ESP_FAIL; for (int i = 0; i < 3 && (e = esp_ota_set_boot_partition(slot)) != ESP_OK; i++) vTaskDelay(pdMS_TO_TICKS(300));
+    if (e == ESP_OK) { if (line == LINE_KEPT) { line = LINE_TELL; for (int i = 0; i < 60 && line == LINE_TELL; i++) vTaskDelay(pdMS_TO_TICKS(50)); } while (xTaskGetTickCount() - t0 < pdMS_TO_TICKS(SAYS_MS)) vTaskDelay(pdMS_TO_TICKS(50)); esp_restart(); }
+    dg_line(); say_why(W_UPDATE_JONEMO_COULD_NOT_CHANGE_OVER, e); st.state = NEWER_FAILED; if (arg) vTaskDelete(NULL);
 }
 bool newer_switch(void) {
-    if (st.state != NEWER_READY || !slot) return false; tried((int)release_number(st.version));
-    return xTaskCreatePinnedToCore(leave, "leave", 8192, NULL, 1, NULL, CORE) == pdPASS;
+    if (st.state != NEWER_READY || !slot) { strlcpy(st.msg, W_UPDATE_JONEMO_COULD_NOT_CHANGE_OVER, sizeof st.msg); return false; } tried((int)release_number(st.version));
+    if (xTaskCreatePinnedToCore(leave, "leave", 8192, (void *)1, 1, NULL, CORE) == pdPASS) return true; dg.what = 9; leave(NULL); return false;
 }

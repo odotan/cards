@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: f24f448a67692bb2c9defcdb9879e5f4233faf214b24403251bb6a5da7516f0e */
+/* SHA-256 of shared/words.js: beb2be88f25145c5b8b7a54442b96d5a72ed7a97da0021196d3f91cd3581d368 */
 #pragma once
 #define W_COMMON_BACK "Back"
 #define W_COMMON_NEXT "Next"
@@ -67,7 +67,7 @@
 #define W_SPEECH_CHECK_BOTH "Both %d, %d"
 #define W_SPEECH_CHECK_DRAWS "Drawing %d, %d"
 #define W_SPEECH_CHECK_LINES "Flash over %d wires"
-#define W_SPEECH_VERSION_WAITS "A new version of Jonemo waits to be installed. Take that first."
+#define W_SPEECH_VERSION_WAITS "An update of Jonemo is ready. Take that first."
 #define W_PAGES_NEW_COLORS "New colors"
 #define W_PAGES_ROTATION "Rotation"
 #define W_PAGES_ONLINE ", online"
@@ -574,12 +574,11 @@
 #define W_WIFI_UPDATES_OFF "Updates are off"
 #define W_WIFI_UPDATES_NEED_WI_FI "They come over Wi-Fi, and the puck isn't on one yet."
 #define W_WIFI_ASK "Use Wi-Fi?"
-#define W_WIFI_ASK_WHAT "It brings new versions and amounts. Jonemo works without it too."
+#define W_WIFI_ASK_WHAT "It brings new versions and lets the puck pay by itself. Or keep the puck offline, beside an online device."
 #define W_WIFI_ASK_YES "Yes"
 #define W_WIFI_ASK_NO "No"
 #define W_WIFI_CONNECTED "Connected"
-#define W_WIFI_ASK_ITSELF "Install new versions automatically?"
-#define W_WIFI_ONLY_NEW_VERSIONS_WHAT "For new versions and the amounts on your addresses."
+#define W_WIFI_ASK_ITSELF "Update automatically?"
 #define W_WIFI_FORGET "Forget"
 #define W_WIFI_CHANGE "Change"
 #define W_WIFI_RECEIVING_JONEMO_VERSION_N "Receiving Jonemo %s\n%d%%"

@@ -5,13 +5,14 @@
 #include "spin_ring.h"
 #include "boards.h"
 #include "esp_heap_caps.h"
+#include "esp_attr.h"
 #include "styles_defaults.h"
 #define G 180
 #define TURN 1024                                            /* steps once round the strip */
 #define IN ((int)STY_SPIN_LOOK_IN)
 #define ROWS (G - IN + 1)                                   /* 64 at most, six bits of where */
 _Static_assert(G - STY_SPIN_LOOK_IN + 1 < 64, "the ring is too deep"); static uint16_t *sums, *where;                               /* sums: row by row from the inside, all of its dots up to here added up, over 65536 left out; where: each dot of the glass, its row times TURN and its step */
-static uint8_t digit[10][24 * 24]; static int dig_w[10], dig_h;
+static EXT_RAM_BSS_ATTR uint8_t digit[10][24 * 24]; static int dig_w[10], dig_h;
 static void digits(void) {
     const lv_font_t *const f = STY_SPIN_LOOK_FONT; dig_h = LV_MIN(24, lv_font_get_line_height(f)); uint16_t *const b = heap_caps_malloc(24 * 24 * 2, OUTSIDE_MEM); memset(digit, 0, sizeof digit); if (!b) return;
     for (int i = 0; i < 10; i++) {

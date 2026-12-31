@@ -12,7 +12,7 @@ typedef enum { NEWER_IDLE, NEWER_LOOKING, NEWER_LATEST, NEWER_FOUND, NEWER_LOADI
 #define NEWER_AGAIN_MS 60000
 #endif
 #define NEWER_AGAINS 15
-typedef struct { volatile newer_state state; volatile int got, total; char version[24]; char msg[80]; volatile bool held; } newer_t;   /* held: the program it takes the place of is gone already, so it can't be called off any more (only where there is no room for two) */
+typedef struct { volatile newer_state state; volatile int got, total; char version[24]; char msg[128]; volatile bool held; } newer_t;   /* held: the program it takes the place of is gone already, so it can't be called off any more (only where there is no room for two) */
 const newer_t *newer(void);
 typedef enum { NEWER_FETCHING, NEWER_CLEARING, NEWER_WRITING, NEWER_TIMES } newer_time;   /* where the time of the last download went, a new version or the speech files: the settings upd_ms_f, upd_ms_c and upd_ms_w, ms, for upd_kb */
 bool newer_busy(void);                                      /* it is on the network or writing now, for a new version */

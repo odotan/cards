@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.568",
+   "board": "big",
+   "file": "jonemo-big-v1.1.568.bin",
+   "sha256": "36bed6a5d5fe0fef9c3c29a1939b8da38feec2c38f7fbb796bc0d8596b093415",
+   "date": "2026-12-31",
+   "what": "Updates: more tries, a code that says why one failed, plainer words"
+ },
+ {
    "version": "1.1.567",
    "board": "big",
    "file": "jonemo-big-v1.1.567.bin",
    "sha256": "9d579ce967c86bf069a6cb8a817443f8b0980bc53b3d0345e9552e294f3e67d3",
    "date": "2026-12-31",
+   "signed": "2026-12-31T08:42:45Z",
    "what": "Long names in up to four lines, My coins, the web bar clear of the browser's strip"
  },
  {

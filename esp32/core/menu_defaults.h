@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: 6b9f1ce3db94589d835a691198ae91828d04311eba31136e9fbca46887792d72 */
+/* SHA-256 of shared/menu.js: 2b808506208c35b9252e977214b81e89d44cd908ce74dcb249fbfa8e381cd2e6 */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -481,11 +481,12 @@ static const uint8_t MENU_REC_TINTS[8] = { 5, 3, 4, 0, 8, 7, 6, 1 };
 #define MENU_UPD_VERSION "Version"
 #define MENU_UPD_LOADING "Downloading"
 #define MENU_UPD_LOADED "Downloaded"
-#define MENU_UPD_INSTALLS "Installing in"
+#define MENU_UPD_INSTALLS "Updating in"
 #define MENU_UPD_RESTARTS "Restarting"
 #define MENU_UPD_OF "of"
 #define MENU_UPD_MB "MB"
 #define MENU_UPD_SPEED_KB "@ %d KB/s"
+#define MENU_UPD_SPEED_B "@ %d B/s"
 #define MENU_UPD_TIME_LEFT "about %s remaining"
 #define MENU_UPD_MINUTE "minute"
 #define MENU_UPD_MINUTES "minutes"
@@ -498,10 +499,10 @@ static const uint8_t MENU_REC_TINTS[8] = { 5, 3, 4, 0, 8, 7, 6, 1 };
 #define MENU_UPD_STOP_OFFER "Update later?"
 #define MENU_UPD_KEEP "Keep updating"
 #define MENU_UPD_NOW "Update now"
-#define MENU_UPD_CANCEL "Not now"
+#define MENU_UPD_CANCEL "Cancel update"
 #define MENU_UPD_LATER "Later"
 #define MENU_UPD_SKIP "Skip this version"
-#define MENU_UPD_INSTALL "Install"
+#define MENU_UPD_INSTALL "Update"
 #define MENU_UPD_CLOSES "It closes your open wallet"
 #define MENU_UPD_ITSELF "Auto update"
 #define MENU_LINE_NEXT "Tap for another story"

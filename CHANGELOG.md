@@ -2,6 +2,21 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.568 (2026-12-31)
+
+Updates over Wi-Fi: more tries, a code that says why one failed, and plainer words.
+
+**What was seen**: on one puck a download stood still and ended with "The connection dropped too often", and one that had come whole ended with "Jonemo could not change over". After a reset the same puck on the same Wi-Fi took the next version at about 490 KB a second. GitHub gives the file out at full speed, also from its middle. Why the puck stalled is not known yet, so this version finds out and is harder to stop.
+
+- **A code under the reason** when an update fails, six numbers with dots: the Wi-Fi's strength (dBm, without the minus), the least of the chip's own memory that was ever free and its largest free piece now (KB), the piece of outside memory the file went through (KB), how often the line was opened, and what stopped it last with its number (1: the line didn't open, 2: GitHub answered something else, 3: nothing more came, 9: no memory for the task that changes over); after them what the change over answered (main/newer.c).
+- **The change over** is tried three times, and where there is no memory for a task of its own it is done at once by the page itself.
+- **The download** gives up on a silent line after 10 seconds, not 15, joins the Wi-Fi anew after every third try in a row that brought nothing, and has 12 such tries, not 8. A look for a new version tries three times before it says that GitHub did not answer.
+- **The speed** is in bytes a second under 1 KB, 0 too. Until now the page never showed less than 1 KB a second, also when nothing came at all.
+- **More of the chip's own memory is free**: the picture behind every page and the digits of the spinning ring lie in the outside memory now, 17 KB together. The Wi-Fi and the tasks of an update take theirs from the chip's own, of which about 50 KB are free on a puck at rest.
+- **Words**: "Updating in" and "Update", never "Installing in" or "Install"; "Update automatically?". On "Cancel the update?" the answer that cancels is "Cancel update", not "Not now", and the page has no way back: one of its three answers.
+- **A page that only says something**, like "Not this time": its bar at the bottom stays, and a tap anywhere goes back too.
+- **Wi-Fi**: "Your Wi-Fi" no longer has the line about new versions and amounts under the network's name. "Use Wi-Fi?" says: "It brings new versions and lets the puck pay by itself. Or keep the puck offline, beside an online device."
+
 ## v1.1.567 (2026-12-31)
 
 Long names take less room, two names changed, and the web app's bar keeps clear of the phone browser's own strip.
