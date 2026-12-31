@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: 2ac9a645d389cf1cdbf276c07485382d9a28d223084541340c9c926f86379712 */
+/* SHA-256 of shared/menu.js: 14dd833ac97b26503d8f0da850c2cc7dec006551e822c913a3a344c04a611200 */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -521,8 +521,9 @@ static const pod_list POD_LISTS[] = { { "Jonemo", 6, POD_TOP, NULL }, { "Music",
 static const char *const MENU_CLOCK_WORDS[5] = { "Year", "Month", "Day", "Hour", "Minute" };
 static const char *const MENU_MONTHS[12] = { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" };
 static const char *const MENU_MONTHS_WHOLE[12] = { "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" };
-#define MENU_CLOCK_ZONE "Time zone GMT"
+#define MENU_CLOCK_GMT "GMT"
 #define MENU_CLOCK_SUMMER "Summer time"
+#define MENU_CLOCK_FULL "24-hour"
 #define MENU_CLOCK_HAND "Set by hand"
 #define MENU_CLOCK_DATE "Date"
 static const char *const MENU_TIMING_WORDS[3] = { "Dim", "Screen off", "QR on" };

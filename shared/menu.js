@@ -891,8 +891,8 @@ window.SHARED_MENU = {
   },
   "clock": {
    "title": "Clock",
-   "about": "The puck's time of day. The time and the date, the time zone, a carousel, and summer time, a switch: an hour more. Then Set by hand: five rows, each a carousel. The puck has no battery, so after a time without power it starts from the later of the time it saved last and the hour its software was made (main/clock.c). At the first setup the page has a row for the hour and one for the minute in place of the time and the date, and Next with no way back; where there is no Wi-Fi a page with the three rows of the date follows",
-   "zone": "Time zone GMT", "summer": "Summer time", "hand": "Set by hand", "date": "Date",
+   "about": "The puck's time of day. The time and the date, the time zone, a carousel whose every choice says GMT and how far from it, and two switches: summer time, an hour more, and 24-hour, without which the hours go to 12 with AM and PM wherever a time of day stands. Then Set by hand: five rows, each a carousel. The puck has no battery, so after a time without power it starts from the later of the time it saved last and the hour its software was made (main/clock.c). At the first setup the page has a row for the hour and one for the minute in place of the time and the date, and Next with no way back; where there is no Wi-Fi a page with the three rows of the date follows",
+   "gmt": "GMT", "summer": "Summer time", "full": "24-hour", "hand": "Set by hand", "date": "Date",
    "rows": [
     { "id": "year", "label": ["Year"] },
     { "id": "month", "label": ["Month"], "names": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], "whole": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] },

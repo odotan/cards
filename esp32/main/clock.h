@@ -21,6 +21,10 @@ void clock_set(const struct tm *t);                         /* by hand */
 int clock_first(void);                                      /* the year this software was made: no clock is earlier */
 #define CLOCK_LAST 2037                                     /* the last whole year that fits where the time is saved */
 bool clock_known(void);
+bool clock_half(void);                                     /* 12 hours with AM and PM, where it is off 24 */
+void clock_half_to(bool on);
+int clock_hour(char *b, size_t n, int hour);               /* an hour as a wheel has it then: "14", or "2", with AM or PM beside the wheel */
+int clock_hm(char *b, size_t n, const struct tm *t);       /* a time of day: "14:07", or "2:07 PM" */
 bool clock_sure(void);                                     /* a server has said what time it is since the power came on */
 int64_t clock_moved(void);                                  /* by how many seconds all settings of it since the power came on moved it, for what was named by it before (main/recorder.c) */
 void clock_set_http(const char *date);                      /* from a web server's answer: "Sat, 26 Dec 2026 15:20:11 GMT" */

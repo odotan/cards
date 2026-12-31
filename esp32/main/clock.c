@@ -15,7 +15,7 @@
 #define KEEP_S 1800                                         /* between two saves */
 static int64_t at0, us0, kept, moved; static bool known, sure, by_hand;   /* it was at0 when the chip had run for us0; sure: a server has said what UTC is since the power came on; by_hand: it was set before one had */
 static int off;                                             /* seconds from UTC, or OFF_NONE */
-static bool summer;
+static bool summer, half;                                  /* half: the hours go to 12 twice a day, with AM and PM */
 const int16_t clock_zones[] = { -720, -660, -600, -570, -540, -480, -420, -360, -300, -240, -210, -180, -120, -60, 0, 60, 120, 180, 210, 240, 270, 300, 330, 345, 360, 390, 420, 480, 525, 540, 570, 600, 630, 660, 720, 765, 780, 840 }; const int clock_zones_n = sizeof clock_zones / sizeof *clock_zones;
 static int shows(void) { return off == OFF_NONE ? 0 : off; }
 
@@ -32,7 +32,7 @@ static int64_t built(void) {
 }
 void clock_start(void) {
     setenv("TZ", "UTC0", 1); tzset(); const int64_t b = built(); kept = setting_int("clock", 0); is_now(kept > b ? kept : b); moved = 0; known = sure = by_hand = false;
-    off = setting_int("clock_off", OFF_MISSING); if (off == OFF_MISSING) { off = kept > 0 ? OFF_BEFORE : OFF_NONE; setting_save_int("clock_off", off); } summer = setting_int("clock_sum", 0) != 0;
+    off = setting_int("clock_off", OFF_MISSING); if (off == OFF_MISSING) { off = kept > 0 ? OFF_BEFORE : OFF_NONE; setting_save_int("clock_off", off); } summer = setting_int("clock_sum", 0) != 0; half = setting_int("clock_12", 0) != 0;
 }
 void clock_shows(int64_t utc, struct tm *t) { const time_t s = (time_t)(utc + shows()); gmtime_r(&s, t); }
 void clock_now(struct tm *t) { clock_shows(secs(), t); }
@@ -41,6 +41,10 @@ int64_t clock_built(void) { return built(); }
 int clock_first(void) { struct tm t; const time_t b = (time_t)built(); gmtime_r(&b, &t); return t.tm_year + 1900; }
 bool clock_known(void) { return known; }
 bool clock_sure(void) { return sure; }
+bool clock_half(void) { return half; }
+void clock_half_to(bool on) { half = on; setting_save_int("clock_12", on); }
+int clock_hour(char *b, size_t n, int hour) { return half ? snprintf(b, n, "%d", hour % 12 ? hour % 12 : 12) : snprintf(b, n, "%02d", hour); }
+int clock_hm(char *b, size_t n, const struct tm *t) { return half ? snprintf(b, n, "%d:%02d %s", t->tm_hour % 12 ? t->tm_hour % 12 : 12, t->tm_min, t->tm_hour < 12 ? "AM" : "PM") : snprintf(b, n, "%d:%02d", t->tm_hour, t->tm_min); }
 int64_t clock_moved(void) { return moved; }
 void clock_keep(bool now) { const int64_t s = secs(); if (s - kept < (now ? 60 : KEEP_S)) return; kept = s; setting_save_int("clock", (int)s); }
 static int near_zone(int64_t s) { int i = 0; for (int k = 1; k < clock_zones_n; k++) if (llabs(s - clock_zones[k] * 60) < llabs(s - clock_zones[i] * 60)) i = k; return i; }

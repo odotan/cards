@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.585 (2026-12-31)
+
+The reset's button moves, and the clock page is laid out anew.
+
+- **Reset: the button to hold drifts about** until a finger is on it, as the circle on the first page of all does, so that nothing presses it by chance. A finger stops it and the seconds count; letting go early empties the ring and it drifts again.
+- **Clock: every row in the middle.** The time zone reads GMT and its number, with no other words. A new switch, 24-hour, stands beside the hour at the first setup and beside Summer time on Settings > Clock; with it off the hours go to 12 with AM and PM, on the clock pages, on About, on Software update and in the recorder.
+- **Use Wi-Fi?** says less: what Wi-Fi is for, a little air, and that offline, synced with an online device, the wallet stays cold. The home bar no longer lies under its two circles; the swipe up still leads back.
+
 ## v1.1.584 (2026-12-31)
 
 The opening of the web app, in a new order.

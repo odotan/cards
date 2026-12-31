@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: bf12f61d30e9ca90a51cedc9a5f36646f93019993fd77b0581ffb160eb94f4a4 */
+/* SHA-256 of shared/styles.js: 652660e3740c7c16bd92aafac75cb48ebb9e000f78be57aa2c086fd2dcb7037f */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -807,9 +807,11 @@
 #define STY_CLOCK_TIME_Y -0.3780f
 #define STY_CLOCK_DATE_Y -0.1780f
 #define STY_CLOCK_ZONE_Y 0.0500f
-#define STY_CLOCK_WORDS_X -0.0780f
-#define STY_CLOCK_WHEEL_X 0.2890f
 #define STY_CLOCK_SUMMER_Y 0.2900f
+#define STY_CLOCK_PAIR_X 0.3400f
+#define STY_CLOCK_FULL_X 0.6800f
+#define STY_CLOCK_HALF_X 0.2000f
+#define STY_CLOCK_ZONE_X 0.1300f
 #define STY_CLOCK_SETUP_DOWN 0.0450f
 #define STY_CLOCK_WHEEL_PX 32
 #define STY_CLOCK_TIME_FONT (&lv_font_montserrat_48)

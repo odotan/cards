@@ -8,7 +8,7 @@
 enum { LOOK_GLACIER, LOOK_BURGUNDY, LOOK_LAVENDER = 3 };    /* places in the shared order of colours */
 static void rec_pair(int place, bool inv, uint32_t to[2]) { const uint32_t *c = mm_place(place); to[0] = c[inv ^ set_light]; to[1] = c[!inv ^ set_light]; }
 static void rec_page_pair(int place, bool inv) { uint32_t c[2]; rec_pair(place, inv, c); scr_bg = c[0]; scr_ink = c[1]; }
-static void rec_time(char *b, size_t n, const struct tm *t) { snprintf(b, n, "%d:%02d", t->tm_hour, t->tm_min); }
+static void rec_time(char *b, size_t n, const struct tm *t) { clock_hm(b, n, t); }
 static void rec_day(char *b, size_t n, const struct tm *t) { struct tm d; clock_now(&d); if (d.tm_year == t->tm_year && d.tm_mon == t->tm_mon && d.tm_mday == t->tm_mday) snprintf(b, n, "%s", MENU_REC_TODAY); else snprintf(b, n, "%s %d", MENU_MONTHS[t->tm_mon % 12], t->tm_mday); }
 static void rec_long(char *b, size_t n, uint32_t s) { if (s < 3600) snprintf(b, n, "%u:%02u", (unsigned)s / 60, (unsigned)s % 60); else snprintf(b, n, "%u:%02u:%02u", (unsigned)s / 3600, (unsigned)s / 60 % 60, (unsigned)s % 60); }
 #define RP(v) ((int)lrintf(LCD_R + (v) * LCD_R))            /* a place on the glass, from radii */

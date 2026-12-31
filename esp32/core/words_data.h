@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: 1e894e0b7a444128c123a4010a061036f515e8856edad708f948f41362707bab */
+/* SHA-256 of shared/words.js: 54fabd81c4cdca725ea5d0889f6a76592840069d4b27bea7dd688566e54526a7 */
 #pragma once
 #define W_COMMON_BACK "Back"
 #define W_COMMON_NEXT "Next"
@@ -576,7 +576,8 @@
 #define W_WIFI_UPDATES_OFF "Updates are off"
 #define W_WIFI_UPDATES_NEED_WI_FI "They come over Wi-Fi, and the puck isn't on one yet."
 #define W_WIFI_ASK "Use Wi-Fi?"
-#define W_WIFI_ASK_WHAT "It brings new versions and lets the puck pay by itself. Or keep the puck offline, beside an online device."
+#define W_WIFI_ASK_WIFI "Wi-Fi lets the puck check for new versions and send transactions."
+#define W_WIFI_ASK_COLD "Keep it offline, synced with an online device, and the wallet stays cold."
 #define W_WIFI_ASK_USE "Use Wi-Fi"
 #define W_WIFI_ASK_OFFLINE "Stay offline"
 #define W_WIFI_ASK_YES "Yes"
