@@ -2,6 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.572 (2026-12-31)
+
+A new wallet gets a name of two words, the install page asks before it talks to a device, and two circles are no longer oversized.
+
+- **Wallet names.** A new wallet is named with a word for how something is and a word for a thing, each taken at random, as in Fluffy accordion: 63 first words in shared/names.js (SHARED_NAME_KINDS) beside the 212 things. Never the same pair twice on one puck or card, nothing of it comes from the seed, and none of the words is a seed word. On the puck and in the web app.
+- **The install page talks to a device by itself only when asked.** A switch under the list, Check connected device, off whenever the page opens. Off, the page leaves a plugged-in device alone, also when a new version is out; turned off, it lets go of the port. Install, pressed, works as before. Until now an open page updated a puck it knew by itself.
+- **The install page's list is headed Select device**, since not every device is a puck. The line that began with Newest is gone: each device in the list has its version on a line, and under it when it was signed, in the reader's own time zone. Every version, opened, shows that time as well.
+- **Software update, on the puck**: Check now and From a file are as big as circles elsewhere. Circles under rows of switches were sized to fill the glass together, which made two of them very big; none is now bigger than 48 px across the radius (shared/styles.js map.alike_most). Security is the same.
+- **Turning lists**: the ones beside the middle fade out before the edge of their window, so none looks cut off (carousel.deep).
+
 ## v1.1.571 (2026-12-31)
 
 Lists that are bigger in the middle and nudge, words numbered across, more air under the eyes, and the count page in the reader's own time.

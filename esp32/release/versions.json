@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.572",
+   "board": "big",
+   "file": "jonemo-big-v1.1.572.bin",
+   "sha256": "00413bb043eee99d2e35ac319ba67b683118504eb8ed0a18e9ff868e08678851",
+   "date": "2026-12-31",
+   "what": "two-word wallet names, install page asks before it talks to a device, circles on Software update at the usual size"
+ },
+ {
    "version": "1.1.571",
    "board": "big",
    "file": "jonemo-big-v1.1.571.bin",
    "sha256": "8c24d7c7880e6c8c8704b5190155503e9c148ff7413cba43e155522650817bd7",
    "date": "2026-12-31",
+   "signed": "2026-12-31T09:57:05Z",
    "what": "lists bigger in the middle with a nudge, words numbered across, more air under the eyes, count page in local time"
  },
  {

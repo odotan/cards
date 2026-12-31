@@ -1,6 +1,7 @@
 /* news_data.h - made by tools/news_data.mjs from the app's shared/news.js. Do not edit by hand. */
 #pragma once
 static const struct { const char *v, *line[3]; } NEWS[] = {
+    { "1.1.572", { "New wallets get two-word names", "Check now is a normal size" } },
     { "1.1.571", { "Lists lean once: they turn", "Words are numbered across", "More air under his eyes" } },
     { "1.1.570", { "Screen test: hold the circle" } },
     { "1.1.569", { "Updates come in separate pieces", "My coins: a drawer at the top", "The way back always shows" } },
@@ -11,5 +12,4 @@ static const struct { const char *v, *line[3]; } NEWS[] = {
     { "1.1.564", { "Spin a seed: a wheel that flies", "Eyes and names in one place", "Next, OK: the area below" } },
     { "1.1.563", { "Poems again, beside the stories", "No page has to be scrolled", "Reset asks in fewer words" } },
     { "1.1.562", { "Several wallets on one SD card", "Lock a copy with a password" } },
-    { "1.1.561", { "Stories: a swipe only scrolls", "Tap a word, then change it", "The line below slides away" } },
 };

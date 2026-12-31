@@ -1,4 +1,5 @@
-/* names.js: the names that new wallets get, on the web app and on Jonemo: one plain word for a thing, taken at random, never the same twice in one place. It only tells one wallet from another and has nothing to do with its seed.
+/* names.js: the names that new wallets get, on the web app and on Jonemo: a word for how something is and a plain word for a thing, both taken at random, as in Fluffy accordion, never the same pair twice in one place.
+   SHARED_NAME_KINDS has the first words, 8 letters at most, SHARED_NAMES the things. It only tells one wallet from another and has nothing to do with its seed.
    So that nobody takes it for a word of a seed or for a hint, none of them is one of the 2,048 words of BIP39, and none is a person, a place, a brand, a color, or a word about money, safety or how good something is.
    js/circle-many.js and main/ui.c wal_named take from it, tools/names_data.mjs copies it to the puck and stops at a word that breaks this. Letters: 10 at most, so that it fits a circle. */
 window.SHARED_NAMES = [
@@ -19,4 +20,11 @@ window.SHARED_NAMES = [
   "Tassel", "Teacup", "Teapot", "Teaspoon", "Telescope", "Thimble", "Thistle", "Tinsel", "Toaster", "Toboggan", "Toffee", "Toothbrush", "Tram",
   "Trampoline", "Treehouse", "Trellis", "Tricycle", "Trolley", "Trowel", "Tugboat", "Tulip", "Turnip", "Typewriter", "Ukulele", "Unicycle", "Waffle",
   "Wardrobe", "Whisk", "Whistle", "Windmill", "Xylophone", "Yogurt", "Zipper", "Zucchini"
+];
+window.SHARED_NAME_KINDS = [
+  "Bashful", "Bouncy", "Breezy", "Bubbly", "Cheerful", "Chirpy", "Colorful", "Cozy", "Curly", "Dancing", "Dapper", "Dreamy", "Dusty",
+  "Fizzy", "Floppy", "Fluffy", "Frosty", "Fuzzy", "Giggly", "Glowing", "Hasty", "Humming", "Jazzy", "Jolly", "Jumpy", "Leafy", "Lively", "Mellow",
+  "Minty", "Misty", "Mossy", "Nimble", "Peppy", "Perky", "Plucky", "Quirky", "Rolling", "Rosy", "Rustic", "Salty", "Sandy", "Silky",
+  "Singing", "Sleepy", "Smiling", "Snoozing", "Snowy", "Snug", "Sparkly", "Speckled", "Spicy", "Spotted", "Squeaky", "Striped", "Toasty",
+  "Tumbling", "Twirling", "Velvety", "Wiggly", "Wobbly", "Woolly", "Zesty", "Zippy"
 ];

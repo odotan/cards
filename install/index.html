@@ -39,12 +39,13 @@ button { font: inherit; font-weight: 600; border: 0; cursor: pointer; color: var
 summary { cursor: pointer; font-weight: 600; padding: 12px } details > div { text-align: start }
 .v { padding: 10px 0; border-top: 1px solid #C8D3EA30 } .v a { color: inherit; font-weight: 600 } .v span { opacity: .75; font-size: 14px } .v p { margin: 2px 0 0; font-size: 15px }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; max-height: 260px; overflow: auto }
-.new { margin: 14px 0 0; font-size: 15px; opacity: .8 }
+.new { margin: 14px 0 0; font-size: 15px; opacity: .8 } .new span, .new small { display: block } .new small { font-size: 13px; opacity: .8; margin: 0 0 8px }
 /* the page's own number, as in the app (css/circle.css #cz_ver) */
 #ver { position: fixed; right: calc(10px + env(safe-area-inset-right, 0px)); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); font: 600 12px/1 -apple-system, system-ui, sans-serif; color: var(--blue); background: var(--light); border-radius: 9px; padding: 4px 7px; letter-spacing: .02em }
 .copy { display: grid; place-content: center; width: fit-content; min-width: 4.8em; aspect-ratio: 1; margin: 0 auto; padding: .6em; border-radius: 50%; color: var(--blue); background: var(--light); box-shadow: inset 0 -.5em 1em #0000001c, inset 0 .35em .7em #ffffff30 }
 /* the menu for the language (lang/lang.css), in the base pair */
 .lang { --lang-ink: var(--light); --lang-line: #C8D3EA59; --lang-round: 9em; --lang-height: 42px } .lang option { color: var(--blue); background: var(--light) } .board { margin: 0 0 12px }
+.check { display: inline-flex; align-items: center; gap: 10px; height: 42px; padding: 0 18px; margin: 0 0 12px; border: 1px solid #C8D3EA59; border-radius: 9em; font-weight: 600; cursor: pointer } .check input { appearance: none; -webkit-appearance: none; flex: none; width: 38px; height: 22px; margin: 0; border-radius: 11px; background: #C8D3EA40; position: relative; cursor: pointer; transition: background .15s } .check input::after { content: ''; position: absolute; left: 2px; top: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--light); transition: translate .15s } .check input:checked { background: var(--light) } .check input:checked::after { translate: 16px 0; background: var(--blue) } .check input:disabled { opacity: .5 }
 [hidden] { display: none !important }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important } }
 </style>
@@ -57,7 +58,8 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; max-heigh
 <div class="round" id="round"></div>
 </div>
 <div class="below">
-<label class="lang board"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/></svg><select id="board" aria-label="Board"></select></label>
+<label class="lang board"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/></svg><select id="board" aria-label="Select device"></select></label>
+<label class="check"><input type="checkbox" id="check" role="switch"><span>Check connected device</span></label>
 <div data-lang-menu></div>
 <p class="new" id="new"></p>
 <p class="new">When an install on a puck has worked, this page counts it: the version, and big or small. Nothing about you.</p>
@@ -67,7 +69,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; max-heigh
 </main>
 <div id="ver"></div>
 <script>LANG.page();</script>
-<script>const PAGE_VERSION = 'v1.1.571'; window.UPDATE = { at: 'now.json', busy: () => true };   /* the version is put in from the app's own when it goes online; busy: set below */</script>
+<script>const PAGE_VERSION = 'v1.1.572'; window.UPDATE = { at: 'now.json', busy: () => true };   /* the version is put in from the app's own when it goes online; busy: set below */</script>
 <script src="../shared/menu.js"></script>
 <script src="../js/update.js"></script>
 <script type="module">
@@ -136,21 +138,25 @@ addEventListener('beforeunload', e => { if (state === 'writing') e.preventDefaul
 const copied = async b => { const was = b.textContent; await navigator.clipboard.writeText('jonemo.com/install ' + PAGE_VERSION + ', ' + navigator.userAgent + '\n' + $('log').textContent); b.textContent = LANG('Copied'); setTimeout(() => { b.textContent = was; }, 1500); }; $('copy').onclick = e => copied(e.target);
 /* Nothing starts by itself only to look, since looking stops what runs on it. By itself only when it is known to be behind: this browser put
    a version on it, it is the only one plugged in, and a newer one is out. Once for each version */
-let tried = '', asked = 0; async function self(out) { if (!out || it.calm() || state === 'confirm' || document.hidden) return; const on = store.last(); if (want || !on || !out[on.board] || !newer(out[on.board], on.version) || tried === out[on.board]) return; const p = (await navigator.serial.getPorts()).filter(ours); if (p.length !== 1 || it.calm()) return; if (Date.now() - asked < 30000) return; asked = Date.now(); let j = null; try { j = await (await fetch(AT + 'latest-' + on.board + '.json?t=' + asked, { cache: 'no-store' })).json(); } catch (e) {} if (!j || j.version !== out[on.board] || !j.sig || it.calm()) return;   /* not signed yet: he isn't stopped for that */
+/* The page talks to a device by itself only while the switch under the list is on, and that is off whenever the page opens; turned off, it lets go of the port. Install, pressed, works either way */
+let tried = '', asked = 0, checks = false; async function self(out) { if (!checks || !out || it.calm() || state === 'confirm' || document.hidden) return; const on = store.last(); if (want || !on || !out[on.board] || !newer(out[on.board], on.version) || tried === out[on.board]) return; const p = (await navigator.serial.getPorts()).filter(ours); if (p.length !== 1 || it.calm()) return; if (Date.now() - asked < 30000) return; asked = Date.now(); let j = null; try { j = await (await fetch(AT + 'latest-' + on.board + '.json?t=' + asked, { cache: 'no-store' })).json(); } catch (e) {} if (!j || j.version !== out[on.board] || !j.sig || it.calm()) return;   /* not signed yet: he isn't stopped for that */
   tried = out[on.board]; last = p[0]; it.run(p[0], 'self'); }
-const news = o => { $('new').textContent = LANG('Newest: {list}', { list: Object.keys(BOARD).filter(b => o[b]).map(b => LANG(BOARD[b].newest, { version: o[b] })).join(', ') }); }; $('ver').textContent = PAGE_VERSION.slice(1); fetch('now.json?check=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(o => { out = o; news(o); if (state === 'ready') show('ready'); }).catch(() => {});
-for (const [k, t] of [['', LANG('Big or small puck')], ...Object.keys(BOARD).filter(b => BOARDS[b].pick).map(b => [b, BOARD[b].name])]) $('board').add(new Option(t, k)); $('board').onchange = () => { if (it.busy()) { $('board').value = want; return; } want = $('board').value; show('ready'); };
+/* what is out for each device in the list, and under each when it was signed, in the reader's own time zone; from the files the devices themselves ask for */
+const when = t => { const d = new Date(t); return isNaN(d) ? '' : d.toLocaleString(document.documentElement.lang || [], { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); };
+const news = () => Promise.all(Object.keys(BOARD).filter(b => b !== 'small').map(b => fetch('../esp32/release/latest-' + b + '.json?check=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null))).then(all => { const el = $('new'); el.textContent = ''; for (const f of all) if (f && BOARD[f.board] && /^[\d.]+$/.test(f.version)) { const v = document.createElement('span'), t = document.createElement('small'); v.textContent = LANG(BOARD[f.board].newest, { version: f.version }); t.textContent = when(f.signed); t.translate = false; el.append(v, t); } }); $('ver').textContent = PAGE_VERSION.slice(1); news(); fetch('now.json?check=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(o => { out = o; if (state === 'ready') show('ready'); }).catch(() => {});
+for (const [k, t] of [['', LANG('Select device')], ...Object.keys(BOARD).filter(b => BOARDS[b].pick).map(b => [b, BOARD[b].name])]) $('board').add(new Option(t, k)); $('board').onchange = () => { if (it.busy()) { $('board').value = want; return; } want = $('board').value; show('ready'); };
 let out = null; const look = /^#look-(\w+)$/.exec(location.hash);          /* one of the states, to look at: it does nothing */
 if (look && STATES[look[1]]) show(look[1], { board: 'big', version: '1.2.3', part: .43, step: { loading: 'fetch', writing: 'write' }[look[1]] || 'connect', bytes: 1e6, all: 2.4e6, starts: true, how: '', yes() {} });
 else if (!navigator.serial) show('browser');
 else { show('ready'); navigator.serial.addEventListener('connect', () => setTimeout(() => self(out), 1500)); window.UPDATE.told = o => { out = o; news(o); self(o); }; addEventListener('pagehide', () => it.release()); }
+$('check').onchange = async () => { if (it.busy()) { $('check').checked = checks; return; } checks = $('check').checked; if (!checks) { it.release(); return; } if (!navigator.serial) return; tried = ''; asked = 0; const p = (await navigator.serial.getPorts()).filter(ours); if (checks && p.length === 1 && !it.busy()) { last = p[0]; it.run(p[0], 'self'); } };
 const pickLanguage = LANG.change; LANG.change = code => { if (!it.busy()) pickLanguage(code); };   /* another language loads the page again: never in the middle of an install */
 window.UPDATE.busy = () => it.busy() || !!look || !['ready', 'latest', 'done', 'none', 'notit', 'nopick', 'browser'].includes(state) || state !== 'ready' && Date.now() - shown < 30000;   /* never in the middle of something, nor over an answer that nobody has read yet */
 $('list').addEventListener('toggle', async () => {
   if (!$('list').open || $('versions').childElementCount) return;
   try {
     for (const e of await (await fetch(AT + 'versions.json?t=' + Date.now(), { cache: 'no-store' })).json()) {
-      if (!/^\d+\.\d+\.\d+$/.test(e.version) || e.file !== (e.board ? 'jonemo-' + e.board + '-v' : 'puck-v') + e.version + '.bin') continue; const row = document.createElement('div'), a = document.createElement('a'), s = document.createElement('span'), p = document.createElement('p'); row.className = 'v'; a.href = AT + e.file; a.textContent = e.version; s.textContent = ' ' + (e.board === 'small' ? 'small, ' : '') + (e.date || ''); p.textContent = e.what || ''; row.append(a, s, p); $('versions').append(row);
+      if (!/^\d+\.\d+\.\d+$/.test(e.version) || e.file !== (e.board ? 'jonemo-' + e.board + '-v' : 'puck-v') + e.version + '.bin') continue; const row = document.createElement('div'), a = document.createElement('a'), s = document.createElement('span'), p = document.createElement('p'); row.className = 'v'; a.href = AT + e.file; a.textContent = e.version; s.textContent = ' ' + (e.board === 'small' ? 'small, ' : '') + (e.signed && when(e.signed) || e.date || '');   /* signed: when, in the reader's own time zone; the oldest ones have only their day */ p.textContent = e.what || ''; row.append(a, s, p); $('versions').append(row);
     }
   } catch (e) { $('versions').textContent = LANG('GitHub didn\u2019t answer.'); }
 });

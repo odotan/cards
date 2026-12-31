@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: c2e1b1a86e7e2a8d6626127211ff6222e1b79d4e12695dc59385140f21a87e19 */
+/* SHA-256 of shared/styles.js: fe21e14a58a19b62cbf93d75d98ebe84b62423fd8d25678a6154d897536845fb */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -284,7 +284,7 @@
 #define STY_CAR_SIZE_CURVE 3.000f
 #define STY_CAR_SHADE 1.800f
 #define STY_CAR_SHADE_PIC 1.300f
-#define STY_CAR_DEEP 0.300f
+#define STY_CAR_DEEP 0.550f
 #define STY_CAR_UNIT_INK 0.800f
 #define STY_CAR_MANY_SHADE 5.764f   /* where many stand close together, the ones beside the middle fade as they did */
 #define STY_CAR_MANY_DEEP 0.500f
@@ -335,6 +335,7 @@
 #define STY_CAR_R 51   /* 0.2823 of the circle's radius */
 #define STY_MAP_LEAST 0.2670f
 #define STY_MAP_WORDS_LEAST 0.2200f
+#define STY_MAP_ALIKE_MOST 0.2670f   /* the circles under rows of switches are all alike, and none is bigger than this: two of them alone would else fill the glass */
 #define STY_ARC_R 1.3900f
 #define STY_ARC_TOP 0.7200f
 #define STY_MAP_BOUNCE 0.2500f

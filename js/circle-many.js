@@ -13,7 +13,8 @@ window.CIRCLE_MANY = api => {
   /* ---------- the wallets ---------- */
   const least = (n, taken) => { for (let i = 0; ; i++) if (!taken.includes(i % n) || i >= n) return i % n; };   // the first one that nobody has
   const tr = window.WORDS.say, opened = () => LANG(TEXT.pages.name_is_open, { name: now().name });
-  function made() { const N = window.SHARED_NAMES.filter(n => !L.some(w => w.name === n)); return { name: N[crypto.getRandomValues(new Uint32Array(1))[0] % N.length], look: least(S.looks.length, L.map(w => w.look)), text: '', hid: null, pass: '' }; }
+  function named() { const any = l => l[crypto.getRandomValues(new Uint32Array(1))[0] % l.length]; for (let i = 0; ; i++) { const n = any(window.SHARED_NAME_KINDS) + ' ' + any(window.SHARED_NAMES).toLowerCase(); if (i > 60 || !L.some(w => w.name === n)) return n; } }   // how it is and what it is, each at random, as in Fluffy accordion
+  function made() { return { name: named(), look: least(S.looks.length, L.map(w => w.look)), text: '', hid: null, pass: '' }; }
   const take = () => Object.assign(now(), { text: api.txt(), hid: H().keep(), pass: P().get() });      // what is open, as it is now
   function put(w) { api.clear(); H().put(w.hid); P().set(w.pass); api.setBox(w.text); }                 // open this one
   function begin() { if (!L.length) L.push(made()); if (!q.adding) take(); q.adding = true; api.clear(); }

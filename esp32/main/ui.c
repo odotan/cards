@@ -1194,7 +1194,9 @@ static const char *wal_name(int k) { static char b[2][WAL_NAME]; static int i; i
 static void wal_named(int k, const char *n) { char key[] = "wname0"; key[5] += k; snprintf(wal_names[k], WAL_NAME, "%s", n); if (n[0]) setting_save_text(key, wal_names[k]); else setting_erase(key); }
 static bool wal_has_name(const char *n, int but) { for (int k = 0; k < SEEDS; k++) if (k != but && wal[k].on && !strcasecmp(wal_name(k), n)) return true; return false; }
 static const char *wal_coming(void) {                       /* one that neither a wallet here nor a copy on the card has */
-    for (uint32_t i = 0, at = esp_random(); !wal_next[0] && i < NAMES_N; i++) { const char *const n = NAMES[(at + i) % NAMES_N]; if (!wal_has_name(n, -1) && !card_has_name(n)) snprintf(wal_next, WAL_NAME, "%s", n); }
+    for (int i = 0; !wal_next[0] && i < 64; i++) {           /* how it is and what it is, each at random, as in Fluffy accordion: nothing of it comes from the seed */
+        char n[WAL_NAME]; const char *const what = NAMES[esp_random() % NAMES_N]; snprintf(n, sizeof n, "%s %c%s", NAME_KINDS[esp_random() % NAME_KINDS_N], tolower((unsigned char)what[0]), what + 1); if (!wal_has_name(n, -1) && !card_has_name(n)) snprintf(wal_next, WAL_NAME, "%s", n);
+    }
     return wal_next;
 }
 static void wal_open_is(int k) { wal_at = k; if (setting_int("wal_at", 0) != k) setting_save_int("wal_at", k); }
@@ -3482,7 +3484,7 @@ static void mm_radii(const menu_item *items, int n, float *out) {   /* the ones 
         if ((items[i].icon || items[i].drops) && !items[i].r) { out[i] = LV_MIN(STY_COINS_BASE, sqrtf(STY_COINS_SHARE / coins)) * (1 + (STY_COINS_BIGGEST - 1) * (coins > 1 ? 1 - coin / (coins - 1.0f) : 1)) * LCD_R * fill; if (items[i].icon) out[i] = LV_MAX(out[i], COIN_LEAST); coin++; continue; }   /* coins: as much of the glass together, however many; the first the biggest */
         if (is_sign(&items[i]) || in_arc(&items[i]) || items[i].arc || items[i].edge) { out[i] = 0; continue; }
         if (items == sim_items) { out[i] = LV_MAX((int)lrintf(LV_MIN((60 - 5 * j) * sqrtf(mm_share(items) * open * LCD_R * LCD_R / area), STY_MARBLE_MAX_R) * fill), mm_least(&items[i])); j++; continue; }   /* the Simulator's are nearly alike, so that each setting shows on all of them */
-        int r = LV_MIN((int)lrintf((alike ? 40 : MM_SIZE(m, j++)) * grow * fill), (int)(STY_MARBLE_MAX_R * fill));   /* None bigger than halfway between I have a wallet and the old Create a wallet */
+        int r = LV_MIN((int)lrintf((alike ? 40 : MM_SIZE(m, j++)) * grow * fill), (int)((alike ? STY_MAP_ALIKE_MOST * LCD_R : STY_MARBLE_MAX_R) * fill));   /* None bigger than halfway between I have a wallet and the old Create a wallet */
         r = LV_MIN(r, prev); prev = r; r = LV_MAX(r, mm_least(&items[i])); out[i] = items[i].r ? LV_MAX(items[i].r, mm_least(&items[i])) : r;
     }
 }
