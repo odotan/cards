@@ -971,7 +971,7 @@ static lv_obj_t *side_circle(lv_obj_t *s, bool left, bool small, float at, const
 }
 /* The circle that comes up from the bottom edge and does what a page is for, over the arc's place: faded until there is something for it to do. The home bar comes on top of it, so add_back() after it */
 static struct { lv_obj_t *o, *l; bool on; } lc; static bool low_there(void) { return lc.o != NULL; }
-static struct { bool can, was; float up, up0, v; uint8_t does; lv_point_t p0, p; uint32_t t; } kp;   /* that circle on a page where something is typed: the finger can pull it up over the keys, by up, 0 to 1. does: what the finger does, was: it did more than tap */
+static struct { bool can, was, pads; float up, up0, v; uint8_t does; lv_point_t p0, p; uint32_t t; } kp;   /* that circle on a page where something is typed: it comes up over the keys, by up, 0 to 1, while the space bar is held. does: what the finger does, was: it did more than tap. pads: the page of a large text, where it is the pad all the time and no button */
 static void low_gone(lv_event_t *e) { if (lv_event_get_target(e) == lc.o) { lc.o = NULL; memset(&kp, 0, sizeof kp); } }
 static void low_pre(lv_event_t *e) { if (lc.on && !kp.was) came_note(e); else lv_event_stop_processing(e); }
 static void low_ready(bool on) {
@@ -2287,6 +2287,7 @@ static void hv_drawn(lv_obj_t *o, lv_event_cb_t adds), hv_add(float x1, float y1
 static void type_drawn(lv_event_t *e) { hv_add(0, LCD_R + STY_HOVER_TYPING, 2 * LCD_R, 2 * LCD_R); }
 /* The circle at the foot pulled up over the keys: all of it is then for the finger, which moves the place of the next letter in every direction. Down again, the keys are back */
 enum { TP_WAITS, TP_NOTHING, TP_PULLS, TP_SWIPES };
+static bool pull_runs(void);                                /* a swipe has taken hold of the page: the way back, or a sheet */
 static void kp_set(float up) {
     if (!lc.o || !type_kb) return; kp.up = up; const float r = mixf(STY_LOW_R * LCD_R, STY_TYPING_PAD_R * LCD_R / 180, up), top = LCD_R + STY_LOW_TOP * LCD_R - STY_TYPING_PAD_UP * LCD_R / 180 * up; const int R = (int)lrintf(r);
     lv_obj_set_size(lc.o, 2 * R, 2 * R); lv_obj_set_pos(lc.o, LCD_R - R, (int)lrintf(top)); lv_obj_set_style_text_opa(lc.l, (lv_opa_t)(255 * LV_CLAMP(0.0f, 1 - up / .6f, 1.0f)), 0); lv_obj_invalidate(lc.o);
@@ -2299,11 +2300,13 @@ static void kp_to(bool up) {
 static bool kp_grip(lv_point_t p) { lv_area_t a; lv_obj_get_coords(lc.o, &a); const float r = (a.x2 - a.x1 + 1) / 2.0f; return r - hypotf(p.x - (a.x1 + r), p.y - (a.y1 + r)) < STY_TYPING_PAD_NEAR * LCD_R / 180; }   /* its upper edge, with the line to pull it by */
 static void kp_touch(lv_event_t *e) {
     static const float fast[3] = STY_TYPING_PAD_FAST; const lv_event_code_t c = lv_event_get_code(e); lv_indev_t *const in = lv_indev_active(); if (!in || !type_kb) return; lv_point_t p; lv_indev_get_point(in, &p); const float S = LCD_R / 180.0f, dx = p.x - kp.p0.x, dy = p.y - kp.p0.y;
-    if (c == LV_EVENT_PRESSED) { lv_anim_delete(lc.o, kp_goes); kp.was = kp.up > 0; kp.p0 = kp.p = p; kp.up0 = kp.up; kp.v = 0; kp.t = lv_tick_get(); kp.does = !kp.can || !kp.up ? TP_NOTHING : kp.up < 1 ? TP_PULLS : TP_WAITS;   /* at rest it is a button and nothing else: the pad comes by the space bar, held */ if (kp.up > 0) lv_obj_remove_state(lc.o, LV_STATE_PRESSED); return; }
+    if (c == LV_EVENT_PRESSED) { lv_anim_delete(lc.o, kp_goes); kp.was = kp.up > 0 || kp.pads; kp.p0 = kp.p = p; kp.up0 = kp.up; kp.v = 0; kp.t = lv_tick_get(); kp.does = !kp.can || (!kp.up && !kp.pads) ? TP_NOTHING : kp.up > 0 && kp.up < 1 ? TP_PULLS : TP_WAITS;   /* at rest it is a button and nothing else: the pad comes by the space bar, held. On the page of a large text it is the pad already */ if (kp.was) lv_obj_remove_state(lc.o, LV_STATE_PRESSED); return; }
     if (kp.does == TP_NOTHING) return; const uint32_t ms = lv_tick_elaps(kp.t);
     if (c == LV_EVENT_PRESSING) {
         if (kp.does == TP_WAITS) {
-            if (hypotf(dx, dy) < STY_TYPING_PAD_FROM * S) return; const bool pulls = kp.up ? dy > fabsf(dx) && kp_grip(kp.p0) : -dy > fabsf(dx); if (!kp.up && !pulls) { kp.does = TP_NOTHING; return; }
+            if (hypotf(dx, dy) < STY_TYPING_PAD_FROM * S) return;
+            if (!kp.up) { if (pull_runs()) { kp.does = TP_NOTHING; return; } kp.does = TP_SWIPES; kp.p0 = kp.p = p; kp.t = lv_tick_get(); keyboard_swipe_from(type_kb); if (!setting_int("slid", 0)) type_slid(); return; }   /* the pad of a large text: the finger moves the place of the next letter in every direction. The way back starts on the home bar, as on every page */
+            const bool pulls = kp.up ? dy > fabsf(dx) && kp_grip(kp.p0) : -dy > fabsf(dx); if (!kp.up && !pulls) { kp.does = TP_NOTHING; return; }
             kp.does = pulls ? TP_PULLS : TP_SWIPES; kp.was = true; kp.p0 = kp.p = p; kp.t = lv_tick_get(); if (!pulls) keyboard_swipe_from(type_kb); lv_obj_remove_state(lc.o, LV_STATE_PRESSED); return;
         }
         if (!ms) return; lv_display_trigger_activity(NULL); const float mx = (p.x - kp.p.x) / S, my = (p.y - kp.p.y) / S; kp.p = p; kp.t = lv_tick_get();
@@ -2312,16 +2315,24 @@ static void kp_touch(lv_event_t *e) {
     }
     const uint8_t did = kp.does; kp.does = TP_NOTHING; if (did == TP_PULLS) kp_to(kp.up + STY_TYPING_PAD_FLICK * (ms > 90 ? 0 : kp.v / 2) > .5f); else if (did == TP_WAITS && kp.up && c == LV_EVENT_RELEASED && kp_grip(p)) kp_to(false);   /* a tap on its line brings the keys back too */
 }
-static void kp_draw(lv_event_t *e) {                        /* up over the keys, for as long as the space bar is held, it is a pad and nothing else: it shows where the finger can go. It has no line: letting go brings the keys back */
-    if (!kp.can || kp.up <= 0) return; static const float at[3] = STY_TYPING_PAD_SIGNS, is[3] = STY_TYPING_PAD_SIGN; lv_layer_t *const l = lv_event_get_layer(e); lv_area_t a; lv_obj_get_coords(lc.o, &a); const float S = LCD_R / 180.0f; const lv_color_t ink = lv_obj_get_style_text_color(lc.l, 0);
-    const float on = (kp.up - .4f) / .6f; if (on <= 0) return; lv_draw_line_dsc_t q; lv_draw_line_dsc_init(&q); q.color = ink; q.opa = (lv_opa_t)(255 * on * is[2]); q.width = (int)lrintf(is[1] * S); q.round_start = q.round_end = 1; const float z = is[0] * S;
-    for (int i = 0; i < 4; i++) { const int ux = i == 0 ? 1 : i == 1 ? -1 : 0, uy = i == 2 ? 1 : i == 3 ? -1 : 0; const float x = LCD_R + ux * at[0] * S, Y = a.y1 + at[2] * S + uy * at[1] * S; for (int s = -1; s <= 1; s += 2) { q.p1.x = x + ux * z * .5f; q.p1.y = Y + uy * z * .5f; q.p2.x = x - ux * z * .5f + s * uy * z; q.p2.y = Y - uy * z * .5f + s * ux * z; lv_draw_line(l, &q); } }
+static void kp_signs(lv_layer_t *l, float y, float dx, float dy, float z, float wide, lv_color_t ink, lv_opa_t opa) {   /* the four ways the finger can go, round a middle at y */
+    lv_draw_line_dsc_t q; lv_draw_line_dsc_init(&q); q.color = ink; q.opa = opa; q.width = (int)lrintf(wide); q.round_start = q.round_end = 1;
+    for (int i = 0; i < 4; i++) { const int ux = i == 0 ? 1 : i == 1 ? -1 : 0, uy = i == 2 ? 1 : i == 3 ? -1 : 0; const float x = LCD_R + ux * dx, Y = y + uy * dy; for (int s = -1; s <= 1; s += 2) { q.p1.x = x + ux * z * .5f; q.p1.y = Y + uy * z * .5f; q.p2.x = x - ux * z * .5f + s * uy * z; q.p2.y = Y - uy * z * .5f + s * ux * z; lv_draw_line(l, &q); } }
+}
+static void kp_draw(lv_event_t *e) {                        /* up over the keys, for as long as the space bar is held, it is a pad and nothing else: it shows where the finger can go. It has no line: letting go brings the keys back. On the page of a large text it shows the same four ways at rest, smaller */
+    static const float at[3] = STY_TYPING_PAD_SIGNS, is[3] = STY_TYPING_PAD_SIGN, rest[5] = STY_TYPING_PAD_REST; lv_layer_t *const l = lv_event_get_layer(e); lv_area_t a; lv_obj_get_coords(lc.o, &a); const float S = LCD_R / 180.0f, on = (kp.up - .4f) / .6f, low = 1 - kp.up / .4f; const lv_color_t ink = lv_obj_get_style_text_color(lc.l, 0);
+    if (kp.pads && low > 0) kp_signs(l, a.y1 + rest[2] * S, rest[0] * S, rest[1] * S, rest[3] * S, is[1] * S * .8f, ink, (lv_opa_t)(255 * low * is[2] * (kp.can ? 1 : rest[4])));
+    if (kp.can && on > 0) kp_signs(l, a.y1 + at[2] * S, at[0] * S, at[1] * S, is[0] * S, is[1] * S, ink, (lv_opa_t)(255 * on * is[2]));
 }
 static void kp_can(bool on) { if (!lc.o || kp.can == on) return; kp.can = on; lv_obj_invalidate(lc.o); }
 static void kp_held(bool on) { if (lc.o && kp.can) kp_to(on); }
 static lv_obj_t *type_page(keyboard k, lv_event_cb_t back) {
-    lv_obj_t *s = new_screen(); page_ground(s, true); sheet_none(s); k.moves = keys_move_on(); k.ink = LIGHT; k.paper = NAVY; k.ready = low_ready; k.pulls = k.fits ? NULL : kp_can; k.holds = k.fits ? NULL : kp_held; if (!setting_int("slid", 0)) { k.slid = type_slid; if (guide_on()) k.tip = W_TYPING_SLIDE_TO_MOVE; }
-    low_circle(s, k.word ? k.word : W_COMMON_NEXT, type_go); if (!k.fits) { static const lv_event_code_t when[4] = { LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }; for (int i = 0; i < 4; i++) lv_obj_add_event_cb(lc.o, kp_touch, when[i], NULL); lv_obj_add_event_cb(lc.o, kp_draw, LV_EVENT_DRAW_MAIN, NULL); }
+    k.keyed = k.plain && !k.fits;                            /* a large text: the area at the foot is its pad, and the page's word is a key */
+#if SPEAKS
+    if (back == say_back) k.keyed = false;                   /* while it is spoken the keys are away, and the area ends it */
+#endif
+    lv_obj_t *s = new_screen(); page_ground(s, true); sheet_none(s); k.moves = keys_move_on(); k.ink = LIGHT; k.paper = NAVY; k.ready = k.keyed ? NULL : low_ready; k.pulls = k.fits ? NULL : kp_can; k.holds = k.fits ? NULL : kp_held; if (!setting_int("slid", 0)) { k.slid = type_slid; if (guide_on()) k.tip = k.keyed ? W_TYPING_PAD_TO_MOVE : W_TYPING_SLIDE_TO_MOVE; }
+    low_circle(s, k.keyed ? "" : k.word ? k.word : W_COMMON_NEXT, type_go); kp.pads = k.keyed; if (!k.fits) { static const lv_event_code_t when[4] = { LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }; for (int i = 0; i < 4; i++) lv_obj_add_event_cb(lc.o, kp_touch, when[i], NULL); lv_obj_add_event_cb(lc.o, kp_draw, LV_EVENT_DRAW_MAIN, NULL); }
 #if SPEAKS
     if (board_has(HAS_MIC) && !net_mine()) { k.speak = say_tap; if (k.plain) k.hint = W_SPEECH_TYPE_OR_SPEAK; } if (back != say_back) { on_page.k = k; on_page.back = back; }   /* net_mine: the Wi-Fi is being set up for just that */
 #endif
@@ -2851,6 +2862,7 @@ static void arrive(lv_obj_t *s) {
 static struct { bool on, no, own, high; float most; lv_point_t p0; float y0, e0, p, v, pv; uint32_t t, t0; } pull;   /* high: down from the top, e0 being where the sheet's edge was; p: how far it is pushed, most: the furthest it was; v: its pace, pv: the finger's own, ways a second; own: from the arc, or so low */
 static bool pull_back(lv_obj_t *o, float uy);               /* is that a push up, on a page that has a way back? */
 static void pull_go(int k);                                 /* opens circle k, as its tap does; -1: Back */
+static bool pull_runs(void) { return pull.on; }
 static float pull_first(void) { return pull.p0.y > LCD_R + STY_MAP_F_LOW * LCD_R ? LV_MIN(STY_MAP_F_START * LCD_R, STY_MAP_F_ARC_PX) : STY_MAP_F_START * LCD_R; }   /* so far a finger goes before it means something */
 static struct { bool on; lv_obj_t *o; lv_timer_t *t; } low;   /* on: it may still become one of these */
 static void low_tick(lv_timer_t *t);

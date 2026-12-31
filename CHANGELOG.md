@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.582 (2026-12-31)
+
+A typing page made for large texts: Your text, and the text that is spoken.
+
+- **The area at the foot is the pad, all the time.** A finger on it moves the place of the next letter in every direction, faster the faster it goes; four small arrows show it. A tap on it does nothing. The way back is still a swipe up from the home bar.
+- **The page's word is a key.** Next, or Done, stands in the last row beside a shorter space bar, filled, and pale until there is something to go on with.
+- Holding the space bar still brings the large pad up over the keys. Pages for a short entry, a password, a name, a seed word, are as they were: there the area is a button and nothing else.
+
 ## v1.1.581 (2026-12-31)
 
 - **Web app: the bar under the circle is not there all the time.** It shows when the page has loaded, with its little move, and fades away 4 seconds after it was last used. A touch in the room under the circle brings it back for as long again; a touch where it lies does too, and a swipe from there moves the circle at once. A touch on the circle neither shows nor hides it: before, the bar went away for a moment with every one.

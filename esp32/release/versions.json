@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.582",
+   "board": "big",
+   "file": "jonemo-big-v1.1.582.bin",
+   "sha256": "0ae2c1e83795bceab662e3190da1f1d7c4c090acfb31a23ea4823715aa4ca689",
+   "date": "2026-12-31",
+   "what": "a typing page for large texts: the area at the foot is the pad, Next is a key"
+ },
+ {
    "version": "1.1.581",
    "board": "big",
    "file": "jonemo-big-v1.1.581.bin",
    "sha256": "40567de0aadf343fb5f28b99dea65805aaa31be795c45905109e23cd05433e1f",
    "date": "2026-12-31",
+   "signed": "2026-12-31T11:34:26Z",
    "what": "web app: the bar under the circle fades away when it isn't used; pages look for news once a minute"
  },
  {
@@ -13,6 +22,7 @@
    "file": "jonemo-big-v1.1.581.bin",
    "sha256": "40567de0aadf343fb5f28b99dea65805aaa31be795c45905109e23cd05433e1f",
    "date": "2026-12-31",
+   "signed": "2026-12-31T11:34:26Z",
    "what": "web app: the bar under the circle fades away when it isn't used"
  },
  {

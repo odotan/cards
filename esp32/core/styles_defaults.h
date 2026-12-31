@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: f10411174a3df5843056e0041fec82a520a99ac71e53d7c0b3310aa890b08550 */
+/* SHA-256 of shared/styles.js: 5b985f1b728072de99860b11cc028fac8a67cd18904c79d74de51da1b923e43c */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -1243,6 +1243,8 @@
 #define STY_TYPING_PAD_GRIP { 56.00f, 4.00f, 9.00f }
 #define STY_TYPING_PAD_SIGNS { 52.00f, 44.00f, 82.00f }
 #define STY_TYPING_PAD_SIGN { 6.00f, 2.20f, 0.75f }
+#define STY_TYPING_PAD_REST { 22.00f, 11.00f, 28.00f, 4.50f, 0.40f }
+#define STY_TYPING_GO { 56.00f, 66.00f, 28.00f, 14.00f, -42.00f, 96.00f }
 #define STY_TYPING_HEAR_TITLE_Y -118.00f
 #define STY_TYPING_HEAR_Y -84.00f
 #define STY_TYPING_HEAR_STEP 26.00f

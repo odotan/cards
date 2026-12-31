@@ -213,6 +213,7 @@ window.TEXT = {
     practice_done: "Practice done",
     at_most: "{n} at most",
     slide_to_move: "Hold space to move in the text",
+    pad_to_move: "Swipe under the keys to move",
     seed_typed: "Seed typed"
   },
   spin: {

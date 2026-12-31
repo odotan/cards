@@ -16,6 +16,7 @@ typedef struct {
     int least;                                               /* letters before the circle does something; 0: none at all will do too */
     bool hides;                                              /* a password: dots, until its eye is tapped */
     void (*done)(void);                                      /* the circle was tapped */
+    bool keyed;                                              /* a large text: the page's act is a key in the last row, with its word, because the area at the foot is the pad all the time */
     bool plain;                                              /* words of a language: the letter that is likelier next is easier to hit. Never for a password */
     bool moves;                                              /* and the keys themselves get wider and narrower */
     int (*fits)(const char *typed, uint16_t next[26], const char *words[3]);   /* how many words fit; next: how many of them go on with that letter; words: the first three, one that is typed whole before the others */
