@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.611 (2026-12-31)
+
+One's own avatar and Random's go across the glass on the screensaver too.
+
+- **After a dance, a prance and a jump** the picture comes close to the head, which gets small, sets out and bounces off the edge like Jonemo. Then all of the avatar is back and goes on with the next dance.
+- **The edge** is touched by whatever is really there, a bun, a hat or a shoulder, and that part gives like rubber. The eyes shut at the bump and look where the head goes.
+- The clock waits until the avatar is back, and at the full hour the way across is cut short.
+
 ## v1.1.610 (2026-12-31)
 
 On the screensaver Jonemo goes across the glass now and bounces off its edge.

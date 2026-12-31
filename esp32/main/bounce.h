@@ -10,4 +10,5 @@ void bounce_end(void); void bounce_off(void);                /* a touch: he come
 bool bounce_on(void); const bounce_place *bounce_at(void); float bounce_mid(void), bounce_far(void);   /* far: how far he goes from his middle now, at most */
 float bounce_since(void); void bounce_toward(float o[2]);    /* since the last bump; where he goes, as he sees it, turned as he is */
 /* The dent: every point of the glass asks where on him it comes from. bounce_ready: once before a picture; false: there is none, he is drawn as he is. bounce_from: X, Y a point of the glass, o: from his middle, undented; how much of it is there, 0 past the edge; then only reads */
+void bounce_in(float o[2]);                                  /* so far inwards he has to be drawn, so that none of him is past the edge */
 bool bounce_ready(void); float bounce_from(float X, float Y, float o[2]);

@@ -5,10 +5,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 extern "C" {
 #include "lvgl.h"
 #include "film.h"
+#include "bounce.h"
 #include "clock.h"
+#include "esp_random.h"
 }
 #include "esp_heap_caps.h"
 #ifdef ESP_PLATFORM
@@ -62,10 +65,46 @@ bool jspage_eyes(jspage_look *e) {
 /* ---- the script ---- */
 static jspage_who st = { 0, 0xFFFF }; static int has_ = 0xFFFF; static volatile float room_y, room_k = 1; static struct tm now_;   /* what the page asks of the device: jspage_stage, jspage_room, the time */
 #define ASKS(name, v) static V a_##name(V *, int, const V *) { return N(v); }
-ASKS(who, st.who) ASKS(parts, st.parts) ASKS(head, st.head) ASKS(clock, st.clock) ASKS(seconds, st.seconds) ASKS(half, clock_half()) ASKS(room_y, room_y) ASKS(room_k, room_k) ASKS(hour, now_.tm_hour) ASKS(minute, now_.tm_min) ASKS(second, LV_MIN(now_.tm_sec, 59))
+ASKS(who, st.who) ASKS(parts, st.parts) ASKS(head, st.head) ASKS(clock, st.clock) ASKS(seconds, st.seconds) ASKS(half, clock_half())  ASKS(hour, now_.tm_hour) ASKS(minute, now_.tm_min) ASKS(second, LV_MIN(now_.tm_sec, 59))
 static V a_has(V *, int n, const V *a) { if (n) has_ = (int)num(a[0]); return UNDEF; }
 static V a_on(V *, int n, const V *a) { return N(n && a[0].t == T_STR && st.on && st.on(a[0].s->c)); }
-static const struct { const char *name; V (*f)(V *, int, const V *); } ASKED[] = { { "who", a_who }, { "parts", a_parts }, { "head", a_head }, { "clock", a_clock }, { "seconds", a_seconds }, { "half", a_half }, { "room_y", a_room_y }, { "room_k", a_room_k }, { "hour", a_hour }, { "minute", a_minute }, { "second", a_second }, { "has", a_has }, { "on", a_on } };
+/* An avatar on his way across the glass (js/avatar-stage.js, bounce.c). measure: the next picture has only his head, as it stands in the middle, and his outline is taken from it; bent, y, k: does the picture that is drawn now need its dent, and where its middle is and how big it is */
+#define BOX 240
+static struct { volatile int phase; volatile bool known; float reach[BOUNCE_N], mid; uint16_t *box; float y, k; struct { bool measure, bent; float y, k, in[2]; bounce_place at; float far; } now; } rd;   /* phase: 0 none, 1 to be measured, 2 on his way */
+static float dice(void) { return esp_random() / 4294967296.0f; }
+static V a_bounce_go(V *, int, const V *) { bounce_off(); rd.known = false; rd.phase = 1; return UNDEF; }
+static V a_bounce_step(V *, int n, const V *a) { if (rd.phase == 1 && rd.known) { rd.known = false; rd.phase = bounce_start(rd.reach, rd.mid, dice) ? 2 : 0; } if (rd.phase == 2 && n) { const float dt = num(a[0]); for (int i = 0; i < 6; i++) bounce_step(dt / 6); if (!bounce_on()) rd.phase = 0; } return UNDEF; }
+static V a_bounce_end(V *, int, const V *) { if (rd.phase == 2) bounce_end(); return UNDEF; }
+static float ride_in(int i) { float o[2] = { 0, 0 }; if (rd.phase == 2 && bounce_far() * room_k < BOX / 2 - 3) bounce_in(o); return o[i]; }
+static float ride_to(int i) { float o[2] = { 0, 0 }; if (rd.phase == 2) bounce_toward(o); return o[i]; }
+static const bounce_place *ride_at(void) { static const bounce_place none = { 0, 0, 0, 1 }; return rd.phase == 2 ? bounce_at() : &none; }
+ASKS(bounce_on, rd.phase > 0) ASKS(bounce_x, ride_at()->x + ride_in(0)) ASKS(bounce_y, ride_at()->y + ride_in(1)) ASKS(bounce_a, ride_at()->a) ASKS(bounce_k, ride_at()->k) ASKS(bounce_mid, rd.phase == 2 ? bounce_mid() : 0) ASKS(bounce_u, ride_to(0)) ASKS(bounce_v, ride_to(1)) ASKS(bounce_since, rd.phase == 2 ? bounce_since() : 9)
+static float room_put(float *o, float v) { *o = v; return v; }
+ASKS(room_y, room_put(&rd.y, room_y)) ASKS(room_k, room_put(&rd.k, room_k))
+static void ride_off(void) { if (rd.phase == 2) bounce_off(); rd.phase = 0; rd.known = false; rd.now.measure = rd.now.bent = false; heap_caps_free(rd.box); rd.box = NULL; }
+static void ride_now(void) {                                               /* what the picture that was just made needs; while nobody draws */
+    rd.now.measure = rd.phase == 1 && !rd.known; rd.now.y = rd.y; rd.now.k = rd.k; rd.now.bent = rd.phase == 2 && bounce_ready(); if (!rd.now.bent) return;
+    bounce_in(rd.now.in); rd.now.at = *bounce_at(); rd.now.far = bounce_far(); if (rd.now.far * rd.now.k >= BOX / 2 - 3 || !(rd.box || (rd.box = (uint16_t *)BIG(BOX * BOX * 2)))) rd.now.bent = false;
+}
+static inline uint32_t apart(uint16_t c) { return (c | (uint32_t)c << 16) & 0x07E0F81Fu; }
+static inline uint32_t between(uint32_t a, uint32_t b, uint32_t m) { return (a + ((b - a) * m >> 5)) & 0x07E0F81Fu; }   // m: how much of b, 0 to 32
+static void ride_measure(const uint16_t *p) {
+    const uint16_t flat = p[side / 2 * side + 5]; const float cy = side / 2.f + rd.now.y; float top = 1e6f, low = -1e6f; for (float &r : rd.reach) r = 4;
+    for (int pass = 0; pass < 2; pass++) { for (int y = 0; y < side; y++) for (int x = 0; x < side; x++) { const float X = (x + .5f - side / 2.f) / rd.now.k, Y = (y + .5f - cy) / rd.now.k; if (X * X + Y * Y > 160 * 160) continue; const uint16_t c = p[y * side + x]; if (abs((c >> 5 & 63) - (flat >> 5 & 63)) < 4 && abs((c >> 11) - (flat >> 11)) < 3 && abs((c & 31) - (flat & 31)) < 3) continue;
+            if (!pass) { top = LV_MIN(top, Y); low = LV_MAX(low, Y); continue; } const float v = Y - rd.mid; const int i = ((int)lroundf(atan2f(v, X) / 6.2831853f * BOUNCE_N) + BOUNCE_N) % BOUNCE_N; rd.reach[i] = LV_MAX(rd.reach[i], sqrtf(X * X + v * v)); }
+        if (low < top) { rd.mid = 0; break; } if (!pass) rd.mid = (top + low) / 2; }
+    __sync_synchronize(); rd.known = true;
+}
+static void ride_bend(uint16_t *p) {                                       /* he was drawn a little further in, without the dent: every point round him asks where on him it comes from */
+    const float k = rd.now.k, h = side / 2.f, cx = h + rd.now.at.x * k, cy = h + rd.now.y + rd.now.at.y * k, sx = cx + rd.now.in[0] * k, sy = cy + rd.now.in[1] * k, far = rd.now.far * k + 4, more = LV_MAX(fabsf(rd.now.in[0]), fabsf(rd.now.in[1])) * k; const int bx = (int)lroundf(sx) - BOX / 2, by = (int)lroundf(sy) - BOX / 2; const uint16_t flat = p[(int)(h - (cy > h ? h - 6 : 6 - h)) * side + side / 2];
+    for (int y = 0; y < BOX; y++) for (int x = 0; x < BOX; x++) { const int X = x + bx, Y = y + by; rd.box[y * BOX + x] = X >= 0 && Y >= 0 && X < side && Y < side ? p[Y * side + X] : flat; }
+    for (int y = LV_MAX(0, (int)(cy - far - more)); y <= LV_MIN(side - 1, (int)(cy + far + more)); y++) for (int x = LV_MAX(0, (int)(cx - far - more)); x <= LV_MIN(side - 1, (int)(cx + far + more)); x++) {
+        const float X = x + .5f - h, Y = y + .5f - h; if (X * X + Y * Y > (h - 1) * (h - 1)) continue; float o[2]; const float rim = bounce_from(X / k, (Y - rd.now.y) / k, o); if (rim <= 0) { p[y * side + x] = flat; continue; }
+        const float u = o[0] * k + sx - bx - .5f, v = o[1] * k + sy - by - .5f; if (u < 0 || v < 0 || u >= BOX - 1 || v >= BOX - 1) { p[y * side + x] = flat; continue; } const int i = (int)u, j = (int)v; const uint32_t a = (uint32_t)((u - i) * 32), b = (uint32_t)((v - j) * 32); const uint16_t *const q = rd.box + j * BOX + i;
+        uint32_t c = between(between(apart(q[0]), apart(q[1]), a), between(apart(q[BOX]), apart(q[BOX + 1]), a), b); if (rim < 1) c = between(apart(flat), c, (uint32_t)(rim * 32)); p[y * side + x] = (uint16_t)(c | c >> 16);
+    }
+}
+static const struct { const char *name; V (*f)(V *, int, const V *); } ASKED[] = { { "who", a_who }, { "parts", a_parts }, { "head", a_head }, { "clock", a_clock }, { "seconds", a_seconds }, { "half", a_half }, { "room_y", a_room_y }, { "room_k", a_room_k }, { "hour", a_hour }, { "minute", a_minute }, { "second", a_second }, { "has", a_has }, { "on", a_on }, { "bounce_go", a_bounce_go }, { "bounce_step", a_bounce_step }, { "bounce_end", a_bounce_end }, { "bounce_on", a_bounce_on }, { "bounce_x", a_bounce_x }, { "bounce_y", a_bounce_y }, { "bounce_a", a_bounce_a }, { "bounce_k", a_bounce_k }, { "bounce_mid", a_bounce_mid }, { "bounce_u", a_bounce_u }, { "bounce_v", a_bounce_v }, { "bounce_since", a_bounce_since } };
 void jspage_stage(const jspage_who *w) { st = *w; room_y = 0; room_k = 1; }
 void jspage_room(float y, float k) { room_y = y; room_k = k; }
 int jspage_has(void) { return has_; }
@@ -85,10 +124,10 @@ static bool begin_(const char *file, const char *name) {
 }
 static bool begin(const char *file, const char *name) { js_full_on = true; if (setjmp(js_full)) { js_close(); js_canvas_drop(); return false; } return begin_(file, name); }
 static bool again(const char *file, const char *name, void (*still)(void)) {   /* it had no memory left in the middle of a picture. What he made is kept, so the page starts over with all its memory free; only when that doesn't help it gives up */
-    js_bad("the page starts again"); still(); js_close(); js_canvas_drop(); return ++full_ < 4 && begin(file, name);
+    js_bad("the page starts again"); still(); ride_off(); js_close(); js_canvas_drop(); return ++full_ < 4 && begin(file, name);
 }
 static bool one_picture(float dt) { js_full_on = true; if (setjmp(js_full)) return false; picture(dt); return true; }
-static void draw_it(const JsList *l) { js_canvas_play(l, pics[back_], side, side); }
+static void draw_it(const JsList *l) { js_canvas_play(l, pics[back_], side, side); if (rd.now.measure) ride_measure(pics[back_]); else if (rd.now.bent) ride_bend(pics[back_]); }
 
 #ifdef ESP_PLATFORM
 static portMUX_TYPE swap_ = portMUX_INITIALIZER_UNLOCKED; static SemaphoreHandle_t idle, work; static const JsList *volatile job; static volatile bool quit, on_script, on_draw; static const char *file_, *name_;
@@ -101,7 +140,7 @@ static void script_task(void *) {
     bool ok = begin(file_, name_); int64_t was = esp_timer_get_time(); int good = 0;
     while (ok && !quit) {
         const int64_t now = esp_timer_get_time(); const float dt = (now - was) / 1e6f; was = now; if (!one_picture(dt > .06f ? .06f : dt)) { good = 0; ok = again(file_, name_, drawn); continue; }
-        if (++good == 200) full_ = 0; xSemaphoreTake(idle, portMAX_DELAY); job = js_canvas_list(); xSemaphoreGive(work); vTaskDelay(1);
+        if (++good == 200) full_ = 0; xSemaphoreTake(idle, portMAX_DELAY); ride_now(); job = js_canvas_list(); xSemaphoreGive(work); vTaskDelay(1);
     }
     if (ok) { if (!setjmp(js_full)) js(page.v, "leave", 0, NULL); } else gone_ = true; js_full_on = false;
     xSemaphoreTake(idle, portMAX_DELAY); job = NULL; xSemaphoreGive(work); on_script = false; vTaskSuspend(NULL);
@@ -110,7 +149,7 @@ static TaskHandle_t t_script, t_draw;
 #else
 static const char *file_, *name_; static uint32_t since_; static void drawn(void) {}
 #endif
-static void memory_free(void) { js_close(); js_canvas_free(); words_free(); for (auto &p : pics) { heap_caps_free(p); p = NULL; } on = false; }
+static void memory_free(void) { ride_off(); js_close(); js_canvas_free(); words_free(); for (auto &p : pics) { heap_caps_free(p); p = NULL; } on = false; }
 bool jspage_open(const char *file, const char *name, int s) {
     if (on) jspage_close(); side = s; stage_ = !strcmp(name, "stage"); js_canvas_ground = stage_ ? st.ground : NULL; js_leaves = st.head && stage_ ? LEAVES : 0;
     if (heap_caps_get_free_size(MALLOC_CAP_SPIRAM) < ROOM_) ui_spare();     /* pictures that are only kept to be quick */
@@ -130,7 +169,7 @@ const uint16_t *jspage_picture(bool *fresh) {
 #ifdef ESP_PLATFORM
     portENTER_CRITICAL(&swap_); const bool f = fresh_; if (f) { const int t = front_; front_ = ready_; ready_ = t; fresh_ = false; } portEXIT_CRITICAL(&swap_); *fresh = f;
 #else
-    static uint32_t was; const uint32_t now = lv_tick_get(); if (any && now == was) { *fresh = false; return pics[front_]; } if (gone_) { *fresh = false; return any ? pics[front_] : NULL; } if (!one_picture(any ? LV_MIN(now - was, 60u) / 1000.f : 0)) { gone_ = !again(file_, name_, drawn); *fresh = false; return any ? pics[front_] : NULL; } was = now; if (lv_tick_get() - since_ > 5000) full_ = 0; draw_it(js_canvas_list()); const int t = back_; back_ = front_; front_ = t; any = *fresh = true;
+    static uint32_t was; const uint32_t now = lv_tick_get(); if (any && now == was) { *fresh = false; return pics[front_]; } if (gone_) { *fresh = false; return any ? pics[front_] : NULL; } if (!one_picture(any ? LV_MIN(now - was, 60u) / 1000.f : 0)) { gone_ = !again(file_, name_, drawn); *fresh = false; return any ? pics[front_] : NULL; } was = now; if (lv_tick_get() - since_ > 5000) full_ = 0; ride_now(); draw_it(js_canvas_list()); const int t = back_; back_ = front_; front_ = t; any = *fresh = true;
 #endif
     return any ? pics[front_] : NULL;
 }

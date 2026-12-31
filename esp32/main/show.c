@@ -78,7 +78,7 @@ static bool home, asleep, waking, loose, talking, beat, wave, lent_mouth, lent_h
 static int outfit = -1;                                     /* which of his looks this show has: it goes on from one show to the next */
 static int rounds, stage, beats, now, tap, lipsNow, recent[4], recents;
 static aim look; static him_pose seen;                      /* look.f: NULL when he looks around by himself */
-static bool rode; static bool measure(void);               /* he has been across the glass since the last part came in */
+static bool rode; static bool measure(void); static bool rides(void) { return style.pic && bounce_on(); }   /* on his way across the glass; without pic it may be an avatar's (js/jspage.cpp) */               /* he has been across the glass since the last part came in */
 static bool playing;                                        /* an act is on */
 static struct { int pc, i, n; float s; bool off; hand *who; marble *b; } fr;   /* what the act keeps over a wait */
 
@@ -350,7 +350,7 @@ ACT(a_tie_in) {                                             /* it flies in like 
     END;
 }
 /* with only his eyes */
-ACT(a_bounce) { BEGIN see_you(); calm(); Y(.8f); if (!measure()) return -1; while (bounce_on()) Y(.03f); calm(); Y(.4f); END; }   /* small, across the glass and off its edge (bounce.c) */
+ACT(a_bounce) { BEGIN see_you(); calm(); Y(.8f); if (!measure()) return -1; while (rides()) Y(.03f); calm(); Y(.4f); END; }   /* small, across the glass and off its edge (bounce.c) */
 ACT(a_roll) { BEGIN see_you(); Y(.2f); roll(1); Y(1.75f); roll(-1); Y(1.75f); see_you(); BLINK(2, .11f) F.pr.to = .54f; Y(.6f); calm(); END; }
 ACT(a_peek) {                                               /* out on one side, back in on the other, and he looks round the edge first */
     #define s fr.s
@@ -577,7 +577,7 @@ static int choose(void) {                                   /* the first bit aft
    the headphones before the cap, then the cap with nothing on his ears */
 static void dress_up(void) { int a = 0; outfit = (outfit + 1) % 3; while (STAGES[a].part != P_HAT && STAGES[a].part != P_PHONES) a++; if ((STAGES[a].part == P_PHONES) != (outfit == 1)) { __typeof__(STAGES[0]) t = STAGES[a]; STAGES[a] = STAGES[a + 1]; STAGES[a + 1] = t; }; }
 static void next(void) {
-    if (bounce_on()) return;
+    if (rides()) return;
     if (stage == LAST) { rounds++; dress_up(); clean(); stage = 0; beats = STAGES[0].beats; start(REST); return; }
     for (int i = 1; i <= stage; i++) if (STAGES[i].part != P_LASH && can(STAGES[i].part) && !on(STAGES[i].part)) { start(STAGES[i].act); return; }   /* he was stopped while it came in, or it has just been allowed */
     if (now != REST && beats) { start(REST); return; }
@@ -586,7 +586,7 @@ static void next(void) {
     do stage++; while (stage < LAST && !can(STAGES[stage].part)); beats = STAGES[stage].beats; start(stage < LAST && on(STAGES[stage].part) ? REST : STAGES[stage].act);   /* what he has on already needs no entrance: its bits come all the same */
 }
 static void drop(void) {                                    /* whatever he does ends now */
-    awake(); if (bounce_on()) bounce_end(); playing = false; see_you(); if (stage == LAST) { clean(); stage = 0; beats = STAGES[0].beats; } zoom = 1; spin = 0; if (juggle.J) { for (int i = 0; i < juggle.n; i++) juggle.b[i]->vy = 0; juggle.J = NULL; } R.tight = L.tight = 0; loose = false; bubble.on = false; beatLen = .52f;
+    awake(); if (rides()) bounce_end(); playing = false; see_you(); if (stage == LAST) { clean(); stage = 0; beats = STAGES[0].beats; } zoom = 1; spin = 0; if (juggle.J) { for (int i = 0; i < juggle.n; i++) juggle.b[i]->vy = 0; juggle.J = NULL; } R.tight = L.tight = 0; loose = false; bubble.on = false; beatLen = .52f;
     for (int i = 0; i < balls; i++) slot[order[i]].is = OUT;
     B.ox.to = B.tx.to = B.ty.to = B.flap.to = B.turn.to = 0; F.lk.to = F.nk.to = B.hair.to = 1; have(P_LASH, own >> P_LASH & 1); R.k.to = L.k.to = 1; if (phones == PH_HAND) phones = PH_ON; else if (phones == PH_GONE) have(P_PHONES, false); talk = 0; beat = wave = false; away(&R); away(&L); B.nod.to = B.lean.to = B.low.to = 0; B.oy.to = 0; if (!ball.n) ball.on = false;
     if (hat.is == H_HAND) { if (on(P_HAT)) wear(); else hat.is = H_GONE; hat.by = NULL; } calm();
@@ -626,7 +626,7 @@ static void step(float dt) {
     if (!look.f && talk <= 0 && now == REST && tm > lipsAt) lips();
     if (!look.f) { if (tm > wanderAt) { wander[0] = rnd(-.95f, .95f); wander[1] = rnd(-.75f, .75f); if (style.random() < .25f) { wander[0] = 0; wander[1] = .05f; } wanderAt = tm + rnd(1, 2.8f); } F.px.to = wander[0]; F.py.to = wander[1]; }
     else { float o[2]; look.f(&look, o); const float dx = o[0] - B.ox.x, dy = o[1] - eyeY(), d = hypotf(dx, dy), f = d < 1 ? 0 : small(1, d / 95) / d; F.px.to = dx * f; F.py.to = dy * f; }
-    if (bounce_on()) { float o[2]; bounce_toward(o); const float w = bounce_since(); const bool f = w < .7f; F.px.to = o[0] * .63f; F.py.to = o[1] * .63f; lids(w < .24f); brows(f ? .5f : 0); F.mw.to = f ? .5f : .9f; F.mc.to = f ? .2f : .8f; F.mo.to = f ? .1f : 0; }
+    if (rides()) { float o[2]; bounce_toward(o); const float w = bounce_since(); const bool f = w < .7f; F.px.to = o[0] * .63f; F.py.to = o[1] * .63f; lids(w < .24f); brows(f ? .5f : 0); F.mw.to = f ? .5f : .9f; F.mc.to = f ? .2f : .8f; F.mo.to = f ? .1f : 0; }
     if (talk > 0) {
         if (tm > sylAt) {
             const bool gap = style.random() < .16f; F.mo.to = gap ? .02f : rnd(.14f, .5f) * talk; F.mw.to = gap ? .7f : rnd(.45f, .95f); F.mc.to = rnd(.1f, .7f); sylAt = tm + (gap ? rnd(.2f, .34f) : rnd(.09f, .17f));
@@ -645,7 +645,7 @@ static void step(float dt) {
     roam(dt);
     for (int i = 0; i < F_N; i++) go(&F.all[i], dt);
     for (int i = 0; i < B_N; i++) go(&B.all[i], dt);
-    if (bounce_on()) { stands(); bounce_step(dt / (1 + PACE * stage)); }
+    if (rides()) { stands(); bounce_step(dt / (1 + PACE * stage)); }
     EACH_HAND(H) { go(&H->x, dt); go(&H->y, dt); go(&H->r, dt); go(&H->curl, dt); go(&H->point, dt); go(&H->k, dt); }
     if (arms.on) EACH_HAND(H) reach(H);
     if (juggle.J) { juggle.t += dt / (1 + PACE * stage); EACH_HAND(H) if (H->tight > 0) { float o[2]; H->tight = small(60, H->tight + 45 * dt); const float k = small(1, H->tight * dt); jug(H, o); H->x.x += (o[0] - H->x.x) * k; H->y.x += (o[1] - H->y.x) * k; } jugBalls(); }   /* real time, however fast the show has become */
@@ -727,7 +727,7 @@ static bool measure(void) {                                 /* his outline as he
 }
 void show_at(him_pic *p, float x, float y, float k) { const bounce_place *const q = bounce_at(); pose(&seen); him_push(p); him_shift(p, x, y); him_turn(p, q->a); him_scale(p, q->k * k, q->k * k); him_shift(p, 0, -bounce_mid()); whole(p); him_pop(p); }
 void show_draw(him_pic *p, bool placed, float x, float y, float k) {
-    if (bounce_on()) { const bounce_place *const q = bounce_at(); if (!placed) { x = y = 0; k = 1; } show_at(p, 180 + x + q->x * k, 180 + y + q->y * k, k); return; }
+    if (rides()) { const bounce_place *const q = bounce_at(); if (!placed) { x = y = 0; k = 1; } show_at(p, 180 + x + q->x * k, 180 + y + q->y * k, k); return; }
     pose(&seen); him_push(p); him_shift(p, 180, 180); if (placed) { him_shift(p, x, y); him_scale(p, k, k); } him_shift(p, B.shake.x, B.shake.x * .6f); whole(p);
     for (int i = 0; i < balls; i++) { const marble *b = &slot[order[i]]; if (b->is != JUGGLED) him_disc(p, b->x, b->y, b->r, tone(b->c)); }
     if (ball.on) him_disc(p, ball.x, ball.y, ball.r, tone(ball.c));
@@ -768,10 +768,10 @@ void show_take(const him_pose *p) {
 void show_settled(void) { still(); }
 void show_step(float dt) { if (dt <= 0) return; if (dt > .05f) dt = .05f; int n = (int)ceilf(dt * 120); if (n < 1) n = 1; for (int i = 0; i < n; i++) step(dt / n); }
 void show_eye(float *x, float *y, float *e) {
-    float o[2]; turn(0, eyeY(), o); *x = o[0]; *y = o[1]; *e = B.e.x; if (!bounce_on()) return; const bounce_place *const q = bounce_at(); const float v = (*y - bounce_mid()) * q->k; *x = q->x - sinf(q->a) * v; *y = q->y + cosf(q->a) * v; *e *= q->k;
+    float o[2]; turn(0, eyeY(), o); *x = o[0]; *y = o[1]; *e = B.e.x; if (!rides()) return; const bounce_place *const q = bounce_at(); const float v = (*y - bounce_mid()) * q->k; *x = q->x - sinf(q->a) * v; *y = q->y + cosf(q->a) * v; *e *= q->k;
 }
-float show_tilt(void) { return bounce_on() ? bounce_at()->a : 0; }
-void show_land(void) { bounce_end(); }
+float show_tilt(void) { return rides() ? bounce_at()->a : 0; }
+void show_land(void) { if (rides()) bounce_end(); }
 void show_pose(him_pose *p) { *p = seen; }
 void show_glance(float x, float y) { if (stage == LAST) return; drop(); touched = tm - 1.5f; see_to(x, y); }
 void show_nod(void) { B.nod.v += 170; blinkAt = tm; }

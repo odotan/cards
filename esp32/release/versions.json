@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.611",
+   "board": "big",
+   "file": "jonemo-big-v1.1.611.bin",
+   "sha256": "ea3ddeb4fa4d43ee5d9dd5333cc724042a79751b233d41d51f7401d4d9cf9182",
+   "date": "2026-12-31",
+   "what": "On the screensaver one's own avatar and Random bounce off the edge of the glass too"
+ },
+ {
    "version": "1.1.610",
    "board": "big",
    "file": "jonemo-big-v1.1.610.bin",
    "sha256": "ad9222586756cd286b149f7ee70beaef5c7fa1e91200f3a5a62d84e366b60033",
    "date": "2026-12-31",
+   "signed": "2026-12-31T18:10:39Z",
    "what": "On the screensaver he goes across the glass and bounces off its edge"
  },
  {

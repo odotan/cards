@@ -11,7 +11,7 @@ static struct {
     bounce_place p; float (*dice)(void); float reach[BOUNCE_N], far, mid, size, fx, fy, vx, vy, va, t, since, held, go; int phase; past over[BOUNCE_N]; int n;   /* phase: 0 none, 1 he gets small, 2 on his way, 3 back to the middle */
     struct { bool on; float t, x, y, nx, ny, r, s, along, to, va, vb, out, deep, t1, t2; int i; } hit; struct { bool on; float t, deep, r; int i; } after; struct { float t, s, x, y, k, a, vx, vy, va; } back;
 } q;
-static struct { float e[T + 2], most, at, wob, turn, r; } d;   /* the dent of this picture: how deep in each direction of the glass, the deepest and where, and how he springs back after it */
+static struct { bounce_place p; float e[T + 2], most, at, wob, turn, r; } d;   /* the dent of this picture: his place in it, how deep in each direction of the glass, the deepest and where, and how he springs back after it */
 
 static float cl(float v, float a, float b) { return v < a ? a : v > b ? b : v; }
 static float mix(float a, float b, float t) { return a + (b - a) * t; }
@@ -67,8 +67,9 @@ float bounce_far(void) { return q.far * q.p.k; }
 float bounce_since(void) { return q.since; }
 void bounce_toward(float o[2]) { const float a = atan2f(q.vy, q.vx) - q.p.a; o[0] = q.phase == 2 ? cosf(a) : 0; o[1] = q.phase == 2 ? sinf(a) : 0; }
 
+void bounce_in(float o[2]) { const float by = q.n ? 1.5f : 0; float most = 0, at = 0; for (int j = 0; j < q.n; j++) if (q.over[j].by > most) { most = q.over[j].by; at = q.over[j].at; } o[0] = -(most + by) * cosf(at); o[1] = -(most + by) * sinf(at); }
 bool bounce_ready(void) {
-    d.wob = q.after.on ? -STY_BOUNCE_BACK * q.after.deep * expf(-q.after.t * STY_BOUNCE_CALM) * sinf(q.after.t * STY_BOUNCE_RING) : 0; if (fabsf(d.wob) < .05f) d.wob = 0; d.most = 0; if (!q.phase || (!q.n && d.wob == 0)) return false;
+    d.p = q.p; d.wob = q.after.on ? -STY_BOUNCE_BACK * q.after.deep * expf(-q.after.t * STY_BOUNCE_CALM) * sinf(q.after.t * STY_BOUNCE_RING) : 0; if (fabsf(d.wob) < .05f) d.wob = 0; d.most = 0; if (!q.phase || (!q.n && d.wob == 0)) return false;
     d.turn = q.p.a + q.after.i * (TAU / BOUNCE_N); d.r = q.after.r; for (int j = 0; j < q.n; j++) if (q.over[j].by > d.most) { d.most = q.over[j].by; d.at = q.over[j].at; }
     if (d.most > 0) for (int i = 0; i <= T + 1; i++) { float s = 0; for (int j = 0; j < q.n; j++) { float v = q.over[j].by * hill(i * (TAU / T) - PI - q.over[j].at, STY_BOUNCE_WIDE); v *= v; s += v * v * v; } d.e[i] = s > 0 ? powf(s, 1 / 6.0f) : 0; }
     return true;
@@ -85,7 +86,7 @@ float bounce_from(float X, float Y, float o[2]) {
             }
         }
     }
-    float u = X - q.p.x, v = Y - q.p.y;
+    float u = X - d.p.x, v = Y - d.p.y;
     if (d.wob != 0) { const float r = sqrtf(u * u + v * v), k = r > d.r ? 1 : r / d.r, w = k > .05f ? hill(angle(v, u) - d.turn, 1) * k * k : 0; if (w > 0) { const float m = 1 + d.wob * w / d.r; u *= m; v *= m; } }
     o[0] = u; o[1] = v; return rim;
 }
