@@ -216,8 +216,10 @@ static void band(lv_event_t *e) {                           /* the shade behind 
             const float k = .6f * m, d = (D[(y & 3) * 4 + (x & 3)] + .5f) / 16; const uint16_t q = p[x]; float r = q >> 11, g = q >> 5 & 63, z = q & 31; if (lights) { r += (31 - r) * k; g += (63 - g) * k; z += (31 - z) * k; } else { r *= 1 - k; g *= 1 - k; z *= 1 - k; }
             p[x] = (uint16_t)((int)(r + d) << 11 | (int)(g + d) << 5 | (int)(z + d)); } }
 }
+static bool same_page;
+void carousel_same(bool yes) { same_page = yes; }
 lv_obj_t *carousel_make(lv_obj_t *parent, int cx, int cy, const carousel *c, int at) {
-    wheels++; wheel *q = lv_malloc_zeroed(sizeof *q); q->c = *c; q->at = at; q->said = at; q->z = c->px ? c->px / 28.0f : 1; q->like = c->tall ? STY_CAR_TALL_LIKE : c->five ? STY_CAR_FIVE_LIKE : 1; q->r = (int)lrintf(q->z * (c->tall ? STY_CAR_TALL_R : c->five ? STY_CAR_FIVE_R : STY_CAR_R)); q->finger = (int)lrintf(q->z * (c->tall ? STY_CAR_TALL_FINGER : c->five ? STY_CAR_FIVE_FINGER : STY_CAR_FINGER)); q->step = c->tall ? STY_CAR_TALL_STEP_DEG : c->five ? STY_CAR_FIVE_STEP_DEG : STY_CAR_STEP_DEG;
+    wheels++; wheel *q = lv_malloc_zeroed(sizeof *q); q->nudged = same_page; q->c = *c; q->at = at; q->said = at; q->z = c->px ? c->px / 28.0f : 1; q->like = c->tall ? STY_CAR_TALL_LIKE : c->five ? STY_CAR_FIVE_LIKE : 1; q->r = (int)lrintf(q->z * (c->tall ? STY_CAR_TALL_R : c->five ? STY_CAR_FIVE_R : STY_CAR_R)); q->finger = (int)lrintf(q->z * (c->tall ? STY_CAR_TALL_FINGER : c->five ? STY_CAR_FIVE_FINGER : STY_CAR_FINGER)); q->step = c->tall ? STY_CAR_TALL_STEP_DEG : c->five ? STY_CAR_FIVE_STEP_DEG : STY_CAR_STEP_DEG;
     if (c->high) { q->r = c->high / 2; q->step = c->step_deg; q->like = .6f; q->finger = (int)lrintf(q->r * sinf(c->step_deg * .0174533f)); }
     q->w = c->up ? c->wide : 2 * q->r; q->h = c->up ? 2 * q->r : (int)lrintf(ACROSS * LV_MAX(1.0f, q->z));
     #if WHOLE

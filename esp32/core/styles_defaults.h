@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: c12296820e728eb07852ee27bf51274ba90420ef6bfab4b93d930edbcbe39ccc */
+/* SHA-256 of shared/styles.js: 67bc96161d8b81c6b0d2f0289b4d154920aff34e7cdedeb47b9747ebd59cc05c */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -701,8 +701,9 @@
 #define STY_CHECK_SHOW 5
 #define STY_CHECK_COLS 2
 #define STY_CHECK_X { -130, 18 }
-#define STY_CHECK_Y -32
-#define STY_CHECK_ROW 26.460f
+#define STY_CHECK_Y -20
+#define STY_CHECK_ROW 24.660f
+#define STY_CHECK_SHOWN_GAP 0
 #define STY_CHECK_TITLE_Y -64.800f   /* Settings > Avatar, from the middle of the glass */
 #define STY_CHECK_HIM_Y0 -165.600f
 #define STY_CHECK_HIM_Y1 -79.200f
@@ -789,6 +790,11 @@
 #define STY_LOW_LINE_PX 1.5f
 #define STY_LOW_OFF 0.2200f
 #define STY_LOW_FONT (&lv_font_montserrat_18)
+/* the room between lines of text */
+#define STY_LINES_GAP 8
+#define STY_LINES_BLOCK 16
+#define STY_LINES_LIST 6
+#define STY_BRIGHT_NEVER_FONT &lv_font_montserrat_28
 /* Settings > Screen > Brightness */
 #define STY_BRIGHT_TITLE_Y -0.6400f
 #define STY_BRIGHT_Y -0.4550f
@@ -802,7 +808,9 @@
 #define STY_BRIGHT_WORDS_X -0.2000f
 #define STY_BRIGHT_UNIT_X 0.2600f
 #define STY_BRIGHT_SAYS_Y 0.3700f
-#define STY_BRIGHT_BULB_R 0.2200f
+#define STY_BRIGHT_BULB_R 0.2000f
+#define STY_BRIGHT_BULB_Y 0.7000f
+#define STY_BRIGHT_NEVER_PX 28.0000f
 #define STY_BRIGHT_SIGN 1.5000f
 #define STY_CLOCK_HALF_X 0.2000f
 #define STY_CLOCK_WHEEL_WIDE 0.3000f

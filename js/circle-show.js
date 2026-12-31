@@ -23,7 +23,7 @@ window.CIRCLE_SHOW = o => {
    time. When he has it all he dances until he bursts into marbles; they bounce, fall out, and only his eyes are left: from the start.
    Lengths are pixels of the 360 circle from its middle, down being more; u and v are in radii of his eye. Times are seconds.
    Every moving number is a spring that is told where to go, so a bit is only a list of "go there, wait": a table on the puck. */
-// may(k): may this part come into the show; got: what he has on now, which FACE draws from too
+// may(k): does he have this part in the show. His face and what he wears are his own (Settings > Avatar) and are on from the first moment; his hands come in. got: what he has on now, which FACE draws from too
 window.SHOW = (FACE, may, got) => {
   const on = k => !!got[k], STAGES = [['eyes', 'rise', 2], ['brow', 'browsIn', 2], ['mouth', 'mouthIn', 2], ['lash', 'lashIn', 1], ['nose', 'noseIn', 2], ['hair', 'hairIn', 2], ['hand', 'handsIn', 3], ['tie', 'tieIn', 3], ['hat', 'hatOn', 3], ['headphones', 'phonesOn', 4], ['end', 'finish', 0]], LAST = STAGES.length - 1;   // the part, its entrance, how many bits he then plays
   const PACE = .035;   // so much faster with every part
@@ -267,7 +267,7 @@ window.SHOW = (FACE, may, got) => {
     const lost = STAGES.slice(1, stage + 1).find(([k]) => k !== 'lash' && may(k) && !on(k)); if (lost) return start(lost[1]);   // he was stopped while it came in, or it has just been allowed
     if (now !== 'rest' && beats) return start('rest');
     if (beats) { const n = choose(); beats--; if (stage > 7 && !['marble', 'juggle', 'propel', 'magic', 'toss'].includes(n) && Math.random() < .45) marbleIn(); return start(n); }   // near the end a marble comes down on him in the middle of it all
-    do stage++; while (stage < LAST && (!may(STAGES[stage][0]) || on(STAGES[stage][0]))); beats = STAGES[stage][2]; start(STAGES[stage][1]);
+    do stage++; while (stage < LAST && !may(STAGES[stage][0])); beats = STAGES[stage][2]; start(stage < LAST && on(STAGES[stage][0]) ? 'rest' : STAGES[stage][1]);   // what he has on already needs no entrance: its bits come all the same
   }
   const marbleIn = () => { ball = { x: rnd(-14, 14), y: -230, vx: 0, vy: 60, r: 17, c: pick(MARBLES), n: 0 }; };
   // his arms, only while he stretches: they come up from below, swing straight out to his sides and a little up, and tremble there,
@@ -276,16 +276,18 @@ window.SHOW = (FACE, may, got) => {
   const ARM = { x: 1.05, y: 2.75, long: 2.95, w: .3, up: .436, down: -1.3, rise: 170, secs: .45 }, soft = k => { k = cl(k); return k * k * (3 - 2 * k); };
   function reach(H) { const q = soft((tm - arms.t) / ARM.secs), k = arms.up ? q : 1 - q, a = ARM.down + (ARM.up - ARM.down) * k, w = arms.up ? 1.4 * q * Math.sin(tm * 46 + H.side) : 0, e = B.e.x; H.sx = H.side * ARM.x * e; H.sy = ARM.y * e + ARM.rise * (1 - soft(k * 1.6));
     H.x.x = H.sx + H.side * Math.cos(a) * ARM.long * e + w; H.y.x = H.sy - Math.sin(a) * ARM.long * e + w; H.x.v = H.y.v = 0; H.r.x = H.side * (Math.PI / 2 - a); H.r.v = 0; H.curl.x = H.curl.to = 1; H.point.x = 0; }
-  function clean() { for (const k in got) got[k] = 0; got.ears = may('ears') ? 1 : 0; hat.is = 'gone'; hat.by = null; phones = 'gone'; for (const H of [R, L]) { H.at = null; H.y.x = H.y.to = 290; H.y.v = 0; } }
-  function burst() {   // a marble for everything he has, thrown out from where it was
-    const e = B.e.x, y = eyeY(), spots = [['brow', -1.2, -1.6], ['brow', 1.2, -1.6], ['nose', 0, 1.06], ['mouth', 0, 1.9], ['headphones', -2.95, 0], ['headphones', 2.95, 0], ['tie', 0, 3.4], ['hat', 0, -3], ['hair', 0, -3.6]].filter(([k]) => on(k)).map(([, u, v]) => turn(u * e, y + v * e)); if (on('hand')) spots.push([R.x.x, R.y.x], [L.x.x, L.y.x]); while (spots.length < 5) spots.push(turn(rnd(-2, 2) * e, y - 2 * e));
+  const OWN = ['brow', 'mouth', 'lash', 'nose', 'hair', 'tie', 'ears', 'hat', 'headphones'], own = k => OWN.includes(k) && may(k);
+  function dress(has) { for (const k in got) got[k] = 0; for (const k of OWN) if (has(k)) got[k] = 1; if (!got.hat) hat.is = 'gone'; else if (hat.is !== 'head') { hat.is = 'head'; hat.v = { x: 0, y: 0, r: 0 }; [hat.x, hat.y, hat.r] = seat(); } hat.by = null; phones = got.headphones ? 'on' : 'gone'; }   // he has exactly these on, now
+  function clean() { dress(own); for (const H of [R, L]) { H.at = null; H.y.x = H.y.to = 290; H.y.v = 0; } }   // what the show brought is gone, what is his own stays
+  function burst() {   // a marble for everything the show gave him, thrown out from where it was
+    const e = B.e.x, y = eyeY(), spots = [['brow', -1.2, -1.6], ['brow', 1.2, -1.6], ['nose', 0, 1.06], ['mouth', 0, 1.9], ['headphones', -2.95, 0], ['headphones', 2.95, 0], ['tie', 0, 3.4], ['hat', 0, -3], ['hair', 0, -3.6]].filter(([k]) => on(k) && !own(k)).map(([, u, v]) => turn(u * e, y + v * e)); if (on('hand')) spots.push([R.x.x, R.y.x], [L.x.x, L.y.x]); while (spots.length < 5) spots.push(turn(rnd(-2, 2) * e, y - 2 * e));
     clean(); spots.forEach(([x, q], i) => { const a = Math.atan2(q - y, x) + rnd(-.3, .3), v = rnd(330, 520); drop1(cl(x, -150, 150), cl(q, -150, 150), Math.cos(a) * v, Math.sin(a) * v, rnd(11, 17), MARBLES[i % MARBLES.length], 'free'); });
   }
-  function drop() { awake(); bit = null; see(YOU); if (stage === LAST) { clean(); stage = 0; beats = STAGES[0][2]; } zoom = 1; spin = 0; if (juggle) { balls = balls.filter(b => b.is !== 'juggle' || (b.is = 'out', b.vx = b.vx || 0, b.vy = 0, true)); juggle = null; } R.tight = L.tight = 0; loose = false; bubble = null; beatLen = .52; for (const q of balls) q.is = 'out'; for (const k of ['ox', 'tx', 'ty', 'flap', 'turn']) B[k].to = 0; F.lk.to = F.nk.to = B.hair.to = 1; got.lash = 0; R.k.to = L.k.to = 1; if (phones === 'hand') phones = 'on'; else if (phones === 'gone') got.headphones = 0; talk = beat = wave = 0; away(R); away(L); B.nod.to = B.lean.to = B.low.to = 0; B.oy.to = 0; ball = ball && ball.n ? ball : null; if (hat.is === 'hand') { if (on('hat')) wear(); else hat.is = 'gone'; hat.by = null; } calm(); }
+  function drop() { awake(); bit = null; see(YOU); if (stage === LAST) { clean(); stage = 0; beats = STAGES[0][2]; } zoom = 1; spin = 0; if (juggle) { balls = balls.filter(b => b.is !== 'juggle' || (b.is = 'out', b.vx = b.vx || 0, b.vy = 0, true)); juggle = null; } R.tight = L.tight = 0; loose = false; bubble = null; beatLen = .52; for (const q of balls) q.is = 'out'; for (const k of ['ox', 'tx', 'ty', 'flap', 'turn']) B[k].to = 0; F.lk.to = F.nk.to = B.hair.to = 1; got.lash = own('lash') ? 1 : 0; R.k.to = L.k.to = 1; if (phones === 'hand') phones = 'on'; else if (phones === 'gone') got.headphones = 0; talk = beat = wave = 0; away(R); away(L); B.nod.to = B.lean.to = B.low.to = 0; B.oy.to = 0; ball = ball && ball.n ? ball : null; if (hat.is === 'hand') { if (on('hat')) wear(); else hat.is = 'gone'; hat.by = null; } calm(); }
 
   function still() { fit(); for (const k of ['e', 'eye', 'neck', 'tie', 'oy', 'ox', 'tx', 'ty', 'flap', 'turn']) { B[k].x = B[k].to; B[k].v = 0; } if (on('hat')) { hat.is = 'head'; hat.by = null; hat.v = { x: 0, y: 0, r: 0 }; const q = seat(); [hat.x, hat.y, hat.r] = q; } }
   // straight to a stage: he has all that comes before it, and its part comes in now
-  function goTo(i) { home = asleep = false; drop(); clean(); balls = []; ball = null; queue = null; touched = -99; held = false; recent = []; for (const [k] of STAGES.slice(1, i)) got[k] = k !== 'lash' && may(k) ? 1 : 0; phones = on('headphones') ? 'on' : 'gone'; F.lk.x = F.nk.x = B.hair.x = 1; stage = i; still(); beats = STAGES[i][2]; if (i && i < LAST && !may(STAGES[i][0])) { beats = 0; start('rest'); } else start(STAGES[i][1]); }
+  function goTo(i) { home = asleep = false; drop(); clean(); balls = []; ball = null; queue = null; touched = -99; held = false; recent = []; for (const [k] of STAGES.slice(1, i)) if (k !== 'lash' && may(k)) got[k] = 1; phones = on('headphones') ? 'on' : 'gone'; F.lk.x = F.nk.x = B.hair.x = 1; stage = i; still(); beats = STAGES[i][2]; if (i && i < LAST && !may(STAGES[i][0])) { beats = 0; start('rest'); } else start(i && i < LAST && on(STAGES[i][0]) ? 'rest' : STAGES[i][1]); }
 
   /* ---- one step of time ---- */
   const G = 420;
@@ -370,12 +372,12 @@ window.SHOW = (FACE, may, got) => {
     take(p) { for (const k in F) if (p[k] !== undefined) { F[k].x = p[k]; F[k].v = 0; } }, settled() { still(); }, get pose() { return seen; },
     step(dt) { if (!paused) for (let n = Math.max(1, Math.ceil(dt * 120)), i = 0; i < n; i++) step(dt / n); }, draw, start: () => goTo(0), goTo, STAGES, get stage() { return stage; }, get eye() { const [x, y] = turn(0, eyeY()); return [x, y, B.e.x]; }, get tieGap() { return tieY() + .02 * TIE.unit - mouthLow(); }, get got() { return got; }, get balls() { return balls.length; }, get flying() { return juggle ? juggle.balls.filter(b => b.y < 60).map(b => ({ x: b.x, y: b.y, r: b.r, head: Math.min(...[-1, 1].map(u => { const [X, Y] = turn(u * S.face.apart * B.e.x, eyeY()); return Math.hypot(b.x - X, b.y - Y) - b.r - B.e.x; })) })) : []; },
     touch(x, y) { if (!held) { held = true; drop(); F.bl.to = F.br.to = .35; F.pr.to = .5; B.nod.v -= 50; } touched = tm; see(() => [x, y]); }, release() { held = false; touched = tm; },
-    // out of the show: only his eyes, as on Home; and into it from there, with his eyes already up
+    // out of the show: as he is before it, his eyes and what is his own; and into it from there, with his eyes already up
     rest() { awake(); if (home) return; drop(); clean(); balls = []; ball = null; queue = null; stage = 0; recent = []; F.lk.x = F.nk.x = B.hair.x = 1; home = true; asleep = false; if (!held) { see(null); calm(); } },
     begin() { if (!home) return; dressUp(); home = asleep = false; stage = 0; beats = STAGES[0][2]; start('rest'); }, get home() { return home; }, get rounds() { return rounds; },
     sleep(on) { if (on === asleep) return; asleep = on; if (on) { drop(); calm(); } else { F.lid.to = F.lidR.to = 0; if (!home) { beats = Math.max(beats, 1); } } },
     // from sleep to only his eyes on Home; long: he has really slept
-    wake(long) { this.rest(); asleep = false; F.lid.x = F.lidR.x = F.lid.to = F.lidR.to = 1; lent = { mouth: got.mouth, hand: got.hand }; waking = true; touched = -99; held = false; start(long ? 'wakeLong' : 'wakeShort'); }, get waking() { return waking; },
+    wake(long) { this.rest(); dress(() => false); asleep = false; F.lid.x = F.lidR.x = F.lid.to = F.lidR.to = 1; lent = { mouth: got.mouth, hand: got.hand }; waking = true; touched = -99; held = false; start(long ? 'wakeLong' : 'wakeShort'); }, get waking() { return waking; },
     light(on, now) { dayTo = on ? 1 : 0; if (now) day = dayTo + (on ? -1e-6 : 1e-6); }, glance(x, y) { if (stage === LAST) return; drop(); touched = tm - 1.5; see(() => [x, y]); }, nod() { B.nod.v += 170; blinkAt = tm; },
     showBit(n, i) { goTo(i); drop(); if (i) got[STAGES[i][0]] = 1; start(n); },   // one bit at once, with all he has at that stage
     play(n) { drop(); touched = -99; held = false; start(n); },

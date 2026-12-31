@@ -57,7 +57,7 @@ static void zone_is(int i, bool on) {                       /* the time goes wit
     const int64_t was = secs() + shows(); summer = on; off = clock_zones[i] * 60 + on * 3600; if (by_hand && !sure) is_now(was - off); setting_save_int("clock_off", off); setting_save_int("clock_sum", on); moved += secs() + shows() - was; kept = 0; clock_keep(true);
 }
 void clock_zone_to(int i) { if (i != clock_zone() || off == OFF_NONE) zone_is(i, summer); }
-void clock_summer_to(bool on) { zone_is(clock_zone(), on); }
+void clock_summer_to(bool on) { const bool hand = by_hand; by_hand = false; zone_is(clock_zone(), on); by_hand = hand; }   /* Summer time always moves the hour that shows, also one set by hand: that is all it is for */
 int clock_zone_name(char *b, size_t n) { const int m = shows() / 60, a = abs(m); return !m ? snprintf(b, n, "GMT") : a % 60 ? snprintf(b, n, "GMT%c%d:%02d", m < 0 ? '-' : '+', a / 60, a % 60) : snprintf(b, n, "GMT%c%d", m < 0 ? '-' : '+', a / 60); }
 void clock_taken(void) { known = true; }
 void clock_set(const struct tm *want) {

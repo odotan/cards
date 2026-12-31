@@ -22,6 +22,7 @@ typedef struct {
     lv_color_t ink;
 } carousel;
 lv_obj_t *carousel_make(lv_obj_t *parent, int cx, int cy, const carousel *c, int at);   /* its middle at cx, cy; item at in front */
+void carousel_same(bool yes);                               /* wheels made while this is on stand still: their page is the one that was up, drawn anew, and a wheel shows that it turns only once */
 void carousel_set(lv_obj_t *o, int at);                      /* another item in front, or its items changed: drawn again */
 void carousel_fill(lv_obj_t *o, const char *lines, int at);  /* other lines */
 void carousel_touch(lv_obj_t *o, lv_event_code_t c, lv_point_t p);   /* a finger that is on its screen, not on itself, turns it all the same */

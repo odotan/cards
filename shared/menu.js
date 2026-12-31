@@ -881,6 +881,7 @@ window.SHARED_MENU = {
   },
   "face": {
    "title": "Avatar",
+   "shown": "Shown on the screensaver",
    "about": "Settings > Avatar: he is at the top between two switches, so each change shows on him. Under them are check boxes, row by row in two columns, only while Show avatar is on; with it off his face is nowhere, and what was chosen is kept. Where each stands: shared/styles.js checks",
    "items": [
     { "id": "show_face", "label": "Show avatar", "look": ["Citrus", false], "on": ["web", "puck"], "toggle": { "key": "show_face", "names": ["Off", "On"] } },
@@ -910,7 +911,7 @@ window.SHARED_MENU = {
    "rows": [
     { "id": "sleep", "label": ["Dim"], "web_label": ["Sleep"], "key": "sleep_s", "on_key": "dim_on" },
     { "id": "off", "label": ["Screen off"], "key": "off_s", "on_key": "off_on" },
-    { "id": "qr", "label": ["QR on"], "key": "qr_s" }
+    { "id": "qr", "label": ["QR off"], "key": "qr_s" }
    ],
    "unit": "seconds",
    "never": "Never"

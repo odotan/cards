@@ -72,7 +72,7 @@ typedef enum { H_GONE, H_HAND, H_HEAD, H_AIR } hat_is;
 static struct { hat_is is; float x, y, r, vx, vy, vr, off[3], tilt; hand *by; bool over; } hat;
 static enum { PH_GONE, PH_HAND, PH_ON } phones;             /* gone until he puts them on, hand while he does */
 
-static show_look style; static unsigned may, got;           /* bits by part */
+static show_look style; static unsigned may, got, own;      /* bits by part; own: what he has on from the first moment, Settings > Avatar */
 static float day, dayTo, tm, wait, beatLen, zoom, spin, twirl, talk, sylAt, lipsAt, wanderAt, blinkAt, touched, wander[2], pulse[2];
 static bool home, asleep, waking, loose, talking, beat, wave, lent_mouth, lent_hand;
 static int outfit = -1;                                     /* which of his looks this show has: it goes on from one show to the next */
@@ -233,14 +233,17 @@ static void reach(hand *H) {
     const float q = soft((tm - arms.t) / ARM_S), k = arms.up ? q : 1 - q, a = ARM_DOWN + (ARM_UP - (ARM_DOWN)) * k, w = arms.up ? 1.4f * q * sinf(tm * 46 + H->side) : 0, e = B.e.x; H->sx = H->side * ARM_X * e; H->sy = ARM_Y * e + ARM_RISE * (1 - soft(k * 1.6f));
     H->x.x = H->sx + H->side * cosf(a) * ARM_LONG * e + w; H->y.x = H->sy - sinf(a) * ARM_LONG * e + w; H->x.v = H->y.v = 0; H->r.x = H->side * (PI / 2 - a); H->r.v = 0; H->curl.x = H->curl.to = 1; H->point.x = 0;
 }
-static void clean(void) { got = can(P_EARS) ? 1u << P_EARS : 0; hat.is = H_GONE; hat.by = NULL; phones = PH_GONE; EACH_HAND(H) { H->at = (aim){ 0 }; below(H); } }
+static void dress(unsigned parts) {                         /* he has exactly these on, now */
+    got = parts; if (!on(P_HAT)) hat.is = H_GONE; else if (hat.is != H_HEAD) { float q[3]; hat.is = H_HEAD; hat_v(0, 0, 0); seat(q); hat.x = q[0]; hat.y = q[1]; hat.r = q[2]; } hat.by = NULL; phones = on(P_PHONES) ? PH_ON : PH_GONE;
+}
+static void clean(void) { dress(own); EACH_HAND(H) { H->at = (aim){ 0 }; below(H); } }   /* what the show brought is gone, what is his own stays */
 static void startled(void) { F.bl.to = F.br.to = .95f; F.tilt.to = .1f; F.pr.to = .32f; F.mw.to = .34f; F.mc.to = 0; F.mo.to = .46f; }
 static void marble_in(void) { const float x = rnd(-14, 14); const int c = pick(COLOURS); ball.on = true; ball.x = x; ball.y = -230; ball.vx = 0; ball.vy = 60; ball.r = 17; ball.c = c; ball.n = 0; }
-static void burst(void) {   /* a marble for everything he has, thrown out from where it was */
+static void burst(void) {   /* a marble for everything the show gave him, thrown out from where it was */
     static const struct { uint8_t part; float u, v; } from[] = { { P_BROW, -1.2f, -1.6f }, { P_BROW, 1.2f, -1.6f }, { P_NOSE, 0, 1.06f }, { P_MOUTH, 0, 1.9f },
         { P_PHONES, -2.95f, 0 }, { P_PHONES, 2.95f, 0 }, { P_TIE, 0, 3.4f }, { P_HAT, 0, -3 }, { P_HAIR, 0, -3.6f } };
     const float e = B.e.x, y = eyeY(); float at[16][2]; int n = 0;
-    for (size_t i = 0; i < sizeof from / sizeof from[0]; i++) if (on(from[i].part)) turn(from[i].u * e, y + from[i].v * e, at[n++]);
+    for (size_t i = 0; i < sizeof from / sizeof from[0]; i++) if (on(from[i].part) && !(own >> from[i].part & 1)) turn(from[i].u * e, y + from[i].v * e, at[n++]);
     if (on(P_HAND)) EACH_HAND(H) { at[n][0] = H->x.x; at[n++][1] = H->y.x; }
     while (n < 5) { const float u = rnd(-2, 2) * e; turn(u, y - 2 * e, at[n++]); }
     clean();
@@ -576,12 +579,12 @@ static void next(void) {
     for (int i = 1; i <= stage; i++) if (STAGES[i].part != P_LASH && can(STAGES[i].part) && !on(STAGES[i].part)) { start(STAGES[i].act); return; }   /* he was stopped while it came in, or it has just been allowed */
     if (now != REST && beats) { start(REST); return; }
     if (beats) { const int n = choose(); beats--; if (stage > 7 && n != MARBLE && n != JUGGLE && n != PROPEL && n != MAGIC && n != TOSS && style.random() < .45f) marble_in(); start(n); return; }   /* near the end a marble comes down on him in the middle of it all */
-    do stage++; while (stage < LAST && (!can(STAGES[stage].part) || on(STAGES[stage].part))); beats = STAGES[stage].beats; start(STAGES[stage].act);
+    do stage++; while (stage < LAST && !can(STAGES[stage].part)); beats = STAGES[stage].beats; start(stage < LAST && on(STAGES[stage].part) ? REST : STAGES[stage].act);   /* what he has on already needs no entrance: its bits come all the same */
 }
 static void drop(void) {                                    /* whatever he does ends now */
     awake(); playing = false; see_you(); if (stage == LAST) { clean(); stage = 0; beats = STAGES[0].beats; } zoom = 1; spin = 0; if (juggle.J) { for (int i = 0; i < juggle.n; i++) juggle.b[i]->vy = 0; juggle.J = NULL; } R.tight = L.tight = 0; loose = false; bubble.on = false; beatLen = .52f;
     for (int i = 0; i < balls; i++) slot[order[i]].is = OUT;
-    B.ox.to = B.tx.to = B.ty.to = B.flap.to = B.turn.to = 0; F.lk.to = F.nk.to = B.hair.to = 1; have(P_LASH, false); R.k.to = L.k.to = 1; if (phones == PH_HAND) phones = PH_ON; else if (phones == PH_GONE) have(P_PHONES, false); talk = 0; beat = wave = false; away(&R); away(&L); B.nod.to = B.lean.to = B.low.to = 0; B.oy.to = 0; if (!ball.n) ball.on = false;
+    B.ox.to = B.tx.to = B.ty.to = B.flap.to = B.turn.to = 0; F.lk.to = F.nk.to = B.hair.to = 1; have(P_LASH, own >> P_LASH & 1); R.k.to = L.k.to = 1; if (phones == PH_HAND) phones = PH_ON; else if (phones == PH_GONE) have(P_PHONES, false); talk = 0; beat = wave = false; away(&R); away(&L); B.nod.to = B.lean.to = B.low.to = 0; B.oy.to = 0; if (!ball.n) ball.on = false;
     if (hat.is == H_HAND) { if (on(P_HAT)) wear(); else hat.is = H_GONE; hat.by = NULL; } calm();
 }
 static void still(void) { fit(); spring *const s[] = { &B.e, &B.eye, &B.neck, &B.tie, &B.oy, &B.ox, &B.tx, &B.ty, &B.flap, &B.turn }; for (int i = 0; i < 10; i++) { s[i]->x = s[i]->to; s[i]->v = 0; } if (on(P_HAT)) { float q[3]; hat.is = H_HEAD; hat.by = NULL; hat_v(0, 0, 0); seat(q); hat.x = q[0]; hat.y = q[1]; hat.r = q[2]; } }
@@ -718,12 +721,15 @@ void show_draw(him_pic *p, bool placed, float x, float y, float k) {
 
 /* ---------------- told from outside ---------------- */
 static void new_hand(hand *H, int s) { memset(H, 0, sizeof *H); H->side = s; set(&H->x, s * 110, 10.5f, .74f); set(&H->y, 290, 10.5f, .74f); set(&H->r, 0, 12, .6f); set(&H->curl, .2f, 18, .9f); set(&H->point, 0, 18, .9f); set(&H->k, 1, 15, .55f); }
-static void to_rest(void) {                                 /* only his eyes, as on Home */
+static void to_rest(void) {                                 /* as he is before his show: his eyes and what is his own */
     awake(); if (home) return; drop(); clean(); balls = 0; ball.on = false; stage = 0; recents = 0; F.lk.x = F.nk.x = B.hair.x = 1; home = true; asleep = false; see_free(); calm();
 }
+static unsigned parts_of(him_has f, unsigned wear) {
+    return (f.brow ? 1u << P_BROW : 0) | (f.mouth ? 1u << P_MOUTH : 0) | (f.lash ? 1u << P_LASH : 0) | (f.nose ? 1u << P_NOSE : 0)
+        | (wear & HIM_TIE ? 1u << P_TIE : 0) | (wear & HIM_HAT ? 1u << P_HAT : 0) | (wear & HIM_HAIR ? 1u << P_HAIR : 0) | (wear & HIM_EARS ? 1u << P_EARS : 0) | (wear & HIM_PHONES ? 1u << P_PHONES : 0);
+}
 void show_open(show_parts parts, const show_look *l) {
-    awake(); style = *l; got = 0; may = 1u << P_EYES | (parts.face.brow ? 1u << P_BROW : 0) | (parts.face.mouth ? 1u << P_MOUTH : 0) | (parts.face.lash ? 1u << P_LASH : 0) | (parts.face.nose ? 1u << P_NOSE : 0) | (parts.hand ? 1u << P_HAND : 0)
-        | (parts.wear & HIM_TIE ? 1u << P_TIE : 0) | (parts.wear & HIM_HAT ? 1u << P_HAT : 0) | (parts.wear & HIM_HAIR ? 1u << P_HAIR : 0) | (parts.wear & HIM_EARS ? 1u << P_EARS : 0) | (parts.wear & HIM_PHONES ? 1u << P_PHONES : 0);
+    awake(); style = *l; got = 0; own = parts_of(parts.face, parts.wear); may = 1u << P_EYES | own | (parts.hand ? 1u << P_HAND : 0);
     set(&F.lid, 0, 26, 1); set(&F.lidR, 0, 26, 1); set(&F.px, 0, 17, .72f); set(&F.py, 0, 17, .72f); set(&F.pr, STY_FACE_PUPIL, 15, .72f); set(&F.tilt, 0, 15, .72f); set(&F.mx, 0, 15, .72f); set(&F.wave, 0, 15, .72f);
     set(&F.bl, STY_FACE_REST_BL, 15, .55f); set(&F.br, STY_FACE_REST_BR, 15, .55f); set(&F.mw, STY_FACE_REST_MW, 15, .72f); set(&F.mc, STY_FACE_REST_MC, 15, .72f); set(&F.mo, STY_FACE_REST_MO, 15, .72f); set(&F.lk, 1, 16, .45f); set(&F.nk, 1, 18, .32f);   /* lk, nk: how much of his lashes and his nose is there */
     set(&B.e, 30, 9, .8f); set(&B.eye, -8, 9, .8f); set(&B.neck, 70, 9, .8f); set(&B.tie, 90, 9, .8f); set(&B.oy, 330, 8, .62f); set(&B.nod, 0, 15, .42f); set(&B.lean, 0, 9, .5f); set(&B.low, 0, 14, .6f);
@@ -737,7 +743,7 @@ void show_open(show_parts parts, const show_look *l) {
 void show_begin(void) { if (!home) return; dress_up(); home = asleep = false; stage = 0; beats = STAGES[0].beats; start(REST); }
 void show_goto(int i) {                                     /* he has all that comes before it, and its part comes in now */
     i = LV_CLAMP(0, i, LAST); home = asleep = false; drop(); clean(); balls = 0; ball.on = false; touched = -99; recents = 0; for (int k = 1; k < i; k++) if (STAGES[k].part != P_LASH && can(STAGES[k].part)) have(STAGES[k].part, true); phones = on(P_PHONES) ? PH_ON : PH_GONE; F.lk.x = F.nk.x = B.hair.x = 1; stage = i; still();
-    beats = STAGES[i].beats; if (i && i < LAST && !can(STAGES[i].part)) { beats = 0; start(REST); } else start(STAGES[i].act);
+    beats = STAGES[i].beats; if (i && i < LAST && !can(STAGES[i].part)) { beats = 0; start(REST); } else start(i && i < LAST && on(STAGES[i].part) ? REST : STAGES[i].act);
 }
 int show_stage(const char *part) { static const char *const names[] = { "eyes", "brow", "mouth", "lash", "nose", "hair", "hand", "tie", "ears", "hat", "headphones", "end" }; for (int i = 0; i <= LAST; i++) if (!strcmp(part, names[STAGES[i].part])) return i; return 0; }
 void show_take(const him_pose *p) {
@@ -750,7 +756,7 @@ void show_pose(him_pose *p) { *p = seen; }
 void show_glance(float x, float y) { if (stage == LAST) return; drop(); touched = tm - 1.5f; see_to(x, y); }
 void show_nod(void) { B.nod.v += 170; blinkAt = tm; }
 void show_sleep(bool yes) { if (yes == asleep) return; asleep = yes; if (yes) { drop(); calm(); } else { lids(0); if (!home) beats = LV_MAX(beats, 1); } }
-void show_wake(bool slept, him_has face) { to_rest(); asleep = false; have(P_BROW, face.brow); have(P_MOUTH, face.mouth); have(P_LASH, face.lash); have(P_NOSE, face.nose); put(&F.lid, 1); put(&F.lidR, 1); lent_mouth = on(P_MOUTH); lent_hand = on(P_HAND); waking = true; touched = -99; start(slept ? WAKE_LONG : WAKE_SHORT); }   /* slept: he has really slept; face: what the screen he wakes up on has him with */
+void show_wake(bool slept, him_has face, unsigned wear) { to_rest(); asleep = false; dress(parts_of(face, wear)); put(&F.lid, 1); put(&F.lidR, 1); lent_mouth = on(P_MOUTH); lent_hand = on(P_HAND); waking = true; touched = -99; start(slept ? WAKE_LONG : WAKE_SHORT); }   /* slept: he has really slept; face, wear: what the screen he wakes up on has him with */
 bool show_waking(void) { return waking; }
 void show_day(bool yes, bool at_once) { dayTo = yes ? 1 : 0; style.day = yes; if (at_once) day = dayTo; }
 int show_rounds(void) { return rounds; }

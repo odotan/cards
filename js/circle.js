@@ -52,7 +52,7 @@
   // v1.1.403: a marble marked toggle in
   // shared/menu.js flips on a tap and shows its state under its name; here is only what a change does besides being saved
   const TOGGLED = { show_face: () => { hv.id = null; if (cur && cur.checks) paintHits(); }, flat: setFlat, light: on => setLight(on), guide: on => { if (on) { top1.said = false; try { localStorage.removeItem('phraseToSeed.pulled'); } catch (e) {} } } };
-  const HE = window.CIRCLE_FACE({ on: key => getSet(key) === 1, off: () => getSet('show_face') !== 1 });
+  let himWhole = () => false; const HE = window.CIRCLE_FACE({ on: key => getSet(key) === 1 && himWhole(), off: () => getSet('show_face') !== 1 });   // all of him only on Settings > Avatar, where he is set; everywhere else his two eyes, and all of him is for his show
   // v1.1.424: he starts with eyebrows and a mouth. Until then only what changed was saved and all the rest was off: someone who has been on
   // the Face page keeps what he had, and from now on all of it is saved with any change. v1.1.425: one Mouth, on or off; the Smile there was, a 2, is on
   const FACE_KEYS = MENU.screens.face.checks.map(c => c.key), faceKeep = () => FACE_KEYS.forEach(q => putSet(q, getSet(q)));
@@ -107,7 +107,7 @@
      slowly to the middle; a tap takes them back to their place and the rest fades in around them. The times are shared/styles.js show. On a screen without his eyes they fade in at its top */
   function showStart(from) {
     const t = (key, on) => on && getSet(on) !== 1 ? 0 : getSet(key), p = showPair(), sun = lightPage(p);   // sun: its page is light
-    const P = window.CIRCLE_SHOW({ pair: sun ? [p[1], p[0]] : [p[0], p[1]], day: sun, may: k => k !== 'ears' || getSet('ears') === 1, fall_s: getSet('fall_time') / 100, times: { sleep_s: t('sleep_s', 'dim_on'), sure_s: IN.sure_s, stay_s: IN.wake.stay_s } }), S = P.show;
+    const P = window.CIRCLE_SHOW({ pair: sun ? [p[1], p[0]] : [p[0], p[1]], day: sun, may: k => k === 'hand' || (getSet('show_face') === 1 && getSet(k) === 1), fall_s: getSet('fall_time') / 100, times: { sleep_s: t('sleep_s', 'dim_on'), sure_s: IN.sure_s, stay_s: IN.wake.stay_s } }), S = P.show;
     const R = D / 2, mine = !!(cur.eyes || cur.mood), over = !mine && hv.at && hv.a > .5 && !hv.at.pair, own = mine || over, at = over ? { x: W / 2 + hv.x * R / 180, y: H / 2 + hv.y * R / 180, e: hv.r * R / 180 } : mine ? him_spot(W / 2, H / 2 - R, HE.has()) : { x: W / 2, y: H / 2 - R + ST.face.eye_y * D / 360, e: ST.face.eye_px * D / 360 };
     play = { ...P, day: sun, own, over: !!over, at: { x: (at.x - W / 2) / R * 180, y: (at.y - H / 2) / R * 180, e: at.e / R * 180 }, t: 0, out: 0, f: 0, u: 0, rounds: 0, ground: null, ask: window.CIRCLE_WAKE({ light: P.light, words: MENU.show, end: showLeave }) };
     S.light(sun, true); S.rest(); P.light.idle = idle; if (from) { S.goTo(S.STAGES.findIndex(q => q[0] === from)); P.light.play(); } else S.begin();
@@ -482,7 +482,7 @@
     extras: () => ({ map: true, title: menuTitle('extras'), balls: menuBalls('extras', { swap: { go: 'swaps' }, recorder: { go: 'recorder', pre: VR.load }, practice: { go: 'practice' }, ...Object.fromEntries(['game', 'sing', 'ipod', 'line'].map(id => [id, { go: id, pre: () => EX.enter(id) }])), video: { go: 'video' }, sound: { go: 'sound_test' }, advanced: { go: 'advanced' } }) }),
     advanced: () => ({ map: true, title: menuTitle('advanced'), balls: menuBalls('advanced', { tapzoom: { note: '+' + tapStep() + '%', act: nextStep }, simulator: { go: 'sim' }, view_size: { go: 'size', note: getSet('view_size') + '%' } }) }),   // what was only there to try things out
     size: () => ({ zoom: 1.25, title: tr(MENU.screens.advanced.items.find(i => i.id === 'view_size').label), size: true, paint: paintSize, balls: [] }),
-    face: (ltr = LANG.rtl ? -1 : 1) => ({ zoom: 1.25, title: menuTitle('face'), eyes: true, checks: MENU.screens.face.checks, grab: grabCheck, balls: menuBalls('face', { avatar: { go: 'avatar' } }).map((b, i) => i < 2 ? { ...b, fix: [ltr * CK.switch[i][0], CK.switch[i][1]], rf: SN.r } : { ...b, fix: [ltr * CK.circle[0], CK.circle[1]], rf: CK.circle[2], still: true }) }),
+    face: (ltr = LANG.rtl ? -1 : 1) => ({ zoom: 1.25, title: menuTitle('face'), sub: tr(MENU.screens.face.shown), eyes: true, checks: MENU.screens.face.checks, grab: grabCheck, balls: menuBalls('face', { avatar: { go: 'avatar' } }).map((b, i) => i < 2 ? { ...b, fix: [ltr * CK.switch[i][0], CK.switch[i][1]], rf: SN.r } : { ...b, fix: [ltr * CK.circle[0], CK.circle[1]], rf: CK.circle[2], still: true }) }),
     // v1.1.401: how the marbles move under a finger has its own place, out of Display
     // v1.1.394: Brightness is the puck's wheel screen, and the sleep sounds are gone
     timing: () => ({ zoom: 1.3, title: menuTitle('timing'), head: WE.rows.big, wheels: TIMING, balls: [] }),
@@ -645,6 +645,7 @@
   let newer = null; const mine = () => (typeof PAGE_VERSION !== 'undefined' ? PAGE_VERSION : '').replace(/^v/, '');
   function offerNewer(v, go) { newer = { v: v.replace(/^v/, ''), go }; if (verEl) { verEl.textContent = LANG(TEXT.pages.newer_is_ready, { newer: newer.v }); verEl.classList.add('cz_new'); } }
   let keys = false;   // true while the person is using a keyboard
+  himWhole = () => stack[stack.length - 1] === 'face';
   let stack = ['home'], cur = null, balls = [], D = 0, Dfrom = 0, Dto = 0, zt = 1, intro = 1, drag = null, down = null, last = 0, running = false;
   const pal = () => day ? rawPal().map(turned) : rawPal();   // the pairs as they show now: the page's color first in the dark, turned round in light mode
   const rawPal = () => { if (livePal) return livePal; try { const l = window.APP_PALETTE && window.APP_PALETTE.list(); if (l && l.length) return l; } catch (e) {} return [['#C8DDEA', '#1C3340'], ['#EAC8CF', '#411A23'], ['#C8D3EA', '#1C2840'], ['#D7C8EA', '#2C1C40'], ['#DBEAC8', '#31401C'], ['#F0EDC2', '#494612'], ['#C8CCEA', '#1C2040']]; };

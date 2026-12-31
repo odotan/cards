@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: c56fbf3528bebd388d226c2f57448e98cb245794c4abb7060ea609dcfaaa966b */
+/* SHA-256 of shared/menu.js: 4e2b163f499559e9aed54352e733757338d86eba95e55ca4562a449db02f4303 */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -83,6 +83,7 @@ static const char *const MENU_SIM_NAMES[] = { "Gravity", "Bounce", "Glide", "Att
 #define MENU_TIMING_UNIT "seconds"
 #define MENU_TIMING_NEVER "Never"
 #define MENU_SHOW_WAKE "Swipe up to unlock"
+#define MENU_FACE_SHOWN "Shown on the screensaver"
 #define MENU_SHOW_BULB_KEPT "Screen stays on"
 #define MENU_SHOW_BULB_SLEEPS "Screen will sleep"
 #define MENU_SHOW_WAKE_AGAIN "Swipe up again to unlock"
@@ -529,4 +530,4 @@ static const char *const MENU_MONTHS_WHOLE[12] = { "January", "February", "March
 #define MENU_CLOCK_AUTO "Set Automatically"
 #define MENU_CLOCK_DATE_SET "Set the date"
 #define MENU_CLOCK_DATE "Date"
-static const char *const MENU_TIMING_WORDS[3] = { "Dim", "Screen off", "QR on" };
+static const char *const MENU_TIMING_WORDS[3] = { "Dim", "Screen off", "QR off" };

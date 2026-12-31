@@ -2,6 +2,20 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.588 (2026-12-31)
+
+All of him is for his show, the Brightness page says what its bulb does, and lines of text get their gap from one place.
+
+- **Avatar:** what is turned on in Settings > Avatar is what he has on in the screensaver, his show, from its first moment. The show no longer brings a face and clothes of its own one by one: it plays the same bits with what is his, his hands still come in, and at the end only what the show gave him bursts into marbles. On every other page, Home too, he is his two eyes. The Avatar page shows him as he is set and says "Shown on the screensaver". Waking up, he has what the page under him has.
+- **Brightness:** the bulb at the foot is a sign with no circle under it, since it acts at once and opens no page. While it is on, Dim, Screen off and QR off all read Never and have no wheel; the times that were set are kept and are back when it goes off. The third row is "QR off", so all three say when something goes off.
+- **After an update:** "from" stands clear under "Updated to", and the list under What's new has even rows.
+- **Lines of text:** shared/styles.js has `lines`, the room from a line to the next (gap), from a block to the next (block) and between the rows of a list (list). The page after an update is the first that takes its places from it.
+- A sign that is tapped and has no circle is one component now: the refresh sign of the Wi-Fi list and the bulb.
+- **Home:** his eyes stand on the middle line from top to bottom. They used to take the largest free place among the circles, which could be to one side.
+- **Date & Time:** Summer time moves the hour that shows at once, on and off, also where the time was set by hand. Until now a time set by hand stayed and only the name of the zone changed.
+- **Wheels** turn a little to show that they turn only when their page opens, not again each time a switch on it draws the page anew (Set Automatically, the bulb).
+- **About:** the date a version was signed stays whole on its row, with the time and the zone under it.
+
 ## v1.1.587 (2026-12-31)
 
 Date & Time laid out anew, the seed switch turned round, and "device" where the texts said "puck".

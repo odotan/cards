@@ -46,7 +46,7 @@ The menu is written once, in shared/menu.js, for the web app and Jonemo alike.
 - General: About (version, memory, storage, and frame times while Frame rate is on), Software update, Reset.
 - Security (with a wallet open on the web): PIN code and, with one on, Number grid (big puck only), Backup, Add another wallet, Forget seed on restart.
 - Face: Show avatar, Show tips, what he wears, Create avatar.
-- Screen: Colors, Backlight (Dim, Screen off, QR on), Rotation, Flat look, Invert colors, Mirror.
+- Screen: Colors, Brightness (Dim, Screen off, QR off), Rotation, Flat look, Invert colors, Mirror.
 - Extras: Swap tray, Voice recorder, Line stories, Game, Music, Clock, Word list, Sing, Sound, Advanced (Capitals,
   Frame rate, Simulator, Keyboard).
 - Over every page: a swipe down from the top brings the brightness, with the sign for Wi-Fi beside it, and a second one the rest of Settings.

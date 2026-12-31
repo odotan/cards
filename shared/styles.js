@@ -639,7 +639,7 @@ window.SHARED_STYLES = {
   "text_px": 18, "text_row": 1.3, "text_w": 1.55, "text_gap": 32, "part_gap": 34, "soft": 0.8, "open_s": 0.3,
   "note": "Settings > General > About. top: the middle of its name; low: how far down its text goes; clear: the web app's circles lie under this, while the row is closed; title_gap, fact_gap, row_gap, text_gap, part_gap: from one line to the next, to the row and between the parts of its text; sign, sign_gap, line: the small sign beside the row, down when closed and up when open: half its width, how far from the words, its stroke; touch: half the height that a finger has; text_row: from one row to the next, in letters; soft: how much of the ink the facts have; open_s: how long it takes to open. top, low, clear, text_w, how wide its text is, one width for all of it since it scrolls, in parts of the circle's radius, the rest in the 360 unit"
  },
- "bright": { "title_y": -0.64, "y": -0.455, "x": -0.17, "len": 0.86, "much_x": 0.47, "rows_y": -0.27, "step": 0.244, "px": 30, "wheel_x": 0.1, "words_x": -0.2, "unit_x": 0.26, "says_y": 0.37, "bulb_r": 0.22, "sign": 1.5,
+ "bright": { "title_y": -0.64, "y": -0.455, "x": -0.17, "len": 0.86, "much_x": 0.47, "rows_y": -0.27, "step": 0.244, "px": 30, "wheel_x": 0.1, "words_x": -0.2, "unit_x": 0.26, "says_y": 0.37, "bulb_r": 0.2, "bulb_y": 0.7, "never_px": 28, "sign": 1.5,
   "note": "Settings > Screen > Brightness, on Jonemo, in radii from the middle of the glass: its name, the slider (x its middle, len how long) with how bright it is beside it, then the three times, a word, its number and the unit to a row, and at the foot the bulb with its words over it. The web app, whose light is the phone's, has only the times that it has a use for, as carousel rows.big says"
  },
  "clock_page": {
@@ -702,7 +702,7 @@ window.SHARED_STYLES = {
   "note": "How his screensaver show comes out of a screen and goes back into it. fade: the circles, arcs and words fade into the page, his eyes stay; move: then they go slowly to the middle; back: after a tap, his eyes go back to their place and the rest fades in. sure_s: in its first seconds, while the page is still fading, any touch ends it at once; wake: how to wake him, once a finger has come over him (js/circle-wake.js, main/wake.c): one line words_y under the middle, px high, near the bottom, where the finger starts; he goes on over room, as big as fits there, so nothing lies on him; pace: how fast it comes and goes; stay_s: how long it stays with no finger on it; still: less is a tap; swipe: with the line there, a finger that goes so far up or down wakes him, however slanted down to slant; far: one that pulls from above to so far under the middle does at once; twice_ms: a second tap within that, from one press to the next, does too"
  },
  "checks": {
-  "title_y": -0.36, "cols": 2, "x": [-0.72, 0.1], "y": -0.18, "row": 0.147, "show": 5, "box": 17, "radius": 5, "line": 1.8, "gap": 8, "label_px": 17.5, "mark": [[-0.27, 0.02], [-0.08, 0.21], [0.28, -0.19]],
+  "title_y": -0.36, "shown_gap": 0, "cols": 2, "x": [-0.72, 0.1], "y": -0.11, "row": 0.137, "show": 5, "box": 17, "radius": 5, "line": 1.8, "gap": 8, "label_px": 17.5, "mark": [[-0.27, 0.02], [-0.08, 0.21], [0.28, -0.19]],
   "him": { "y": [-0.92, -0.44], "eye_px": 17, "wide_px": 66 }, "switch": [[-0.58, -0.47], [0.58, -0.47]], "circle": [0, 0.779, 0.2], "ms": 180,
   "note": "Settings > Avatar. title_y: its name; x: each column's left edge and y the first row's middle, from the circle's middle; row: from one row to the next; all in parts of the circle's radius. The boxes go row by row; more rows than show scroll up under him and fade out there. box, radius, line and gap in px; checked is filled with the ink, its mark in the screen's own colour, the mark's points in parts of the box from its middle. him: between which heights he stands with all he has on, the biggest his eyes get and half as wide as he may be, px of the 360 screen; switch: the middles of the two switches beside him; circle: Create avatar, x, y and radius; ms: how fast the boxes come and go with Show avatar."
  },
@@ -728,6 +728,10 @@ window.SHARED_STYLES = {
   "glance_ms": [1200, 3600],
   "blink_ms": [2500, 6500],
   "note": "Where his eyes look, on Home and in the arc back to Home. They follow a finger and stay on the last spot it touched for hold_ms, the time standing still during a move from screen to screen; nearer than near of the circle's radius they don't look all the way. Then they glance about, each glance for glance_ms, with a blink every blink_ms. pace and ease: how fast they follow, a second, in two steps"
+ },
+ "lines": {
+  "gap": 8, "block": 16, "list": 6,
+  "note": "The room between lines of text that stand one under the other, px on the 360 glass, in one place for every page. gap: from a line to the next line that belongs to it; block: from one block of lines to the next; list: between the rows of a list. First on it: the page after an update"
  },
  "arcs": {
   "note": "The four arcs at the edge of the circle are the bottom arc, the top arc, the left arc and the right arc. Only the bottom arc is used now: every Back is in it, and no Back is a small circle anywhere. The top, left and right arcs are kept for later."
