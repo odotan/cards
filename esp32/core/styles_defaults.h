@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 67bc96161d8b81c6b0d2f0289b4d154920aff34e7cdedeb47b9747ebd59cc05c */
+/* SHA-256 of shared/styles.js: 7b34ffc7bace03a777a1f280124d79e4030ff0a0bcff344f68d4c6df0764fab4 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -823,7 +823,7 @@
 #define STY_CLOCK_PAIR_BESIDE 0
 #define STY_CLOCK_DATE_FOOT 0
 #define STY_CLOCK_DATE_LINE 1
-#define STY_CLOCK_ROWS { -0.3450f, 0.3450f, 0.0000f, 0.6650f }
+#define STY_CLOCK_ROWS { -0.3450f, 0.3450f, 0.0000f, 0.7000f }
 #define STY_CLOCK_PAIR_X { -0.3700f, 0.3700f }
 #define STY_CLOCK_WHEELS_X { -0.5300f, -0.1900f, 0.5700f }
 #define STY_CLOCK_DATE_X { -0.4500f, -0.0200f, 0.4500f }

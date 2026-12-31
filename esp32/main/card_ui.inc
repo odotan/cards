@@ -18,7 +18,7 @@ static const char *cc_name(const card_copy *c) { return c->name[0] ? c->name : M
 static void cc_leave(lv_event_t *e) { (cc.adds ? screen_set_seed : screen_have)(NULL); }
 static void cc_in(void) { cc_list(); }
 static void cc_day(char *b, size_t n, const char *day) {    /* 2026-12-31 as it is said elsewhere */
-    int y, m, d; if (sscanf(day, "%d-%d-%d", &y, &m, &d) != 3 || m < 1 || m > 12) { *b = 0; return; } char t[24]; snprintf(t, sizeof t, "%s %d, %d", MENU_MONTHS[m - 1], d, y); snprintf(b, n, MENU_CARD_SAVED, t);
+    int y, m, d; if (sscanf(day, "%d-%d-%d", &y, &m, &d) != 3 || m < 1 || m > 12) { *b = 0; return; } char t[24]; day_says(t, sizeof t, &(struct tm){ .tm_mday = d, .tm_mon = m - 1, .tm_year = y - 1900 }); snprintf(b, n, MENU_CARD_SAVED, t);
 }
 static bool card_has_name(const char *n) { static EXT_RAM_BSS_ATTR card_copy c[CARD_COPIES + 1]; if (!sd_check()) return false; const int all = card_copies(c, CARD_COPIES + 1); for (int k = 0; k < all; k++) if (!strcasecmp(c[k].name, n)) return true; return false; }
 static void cc_load(void) {                                 /* cc.words and cc.pass are the copy's: on to its number and Next, as with a phrase that was typed */

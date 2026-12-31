@@ -2,6 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.589 (2026-12-31)
+
+About says what is used, dates are written one way, and the long answer to "Why is Jonemo safe?" is back.
+
+- **About:** Memory, Storage and SD card each say how much is taken, as "846 KB of 7 MB used" and, on an empty card, "0 of 480 MB used". Until now each gave what was free. Memory is the working memory in use; Storage is what the chip's parts take, the two places for Jonemo and its settings.
+- **Signed** stands on one row: "Signed 31 Dec 2026, 3:26 PM", in the time zone set on the device and with no zone named.
+- **One way to write a day and a time,** on the device: 31 Dec 2026, and 31 Dec 2026, 3:26 PM, the hours as the 24-hour switch has them. About, the line "Checked" on Software update, the day a card copy was saved, the Date & Time page and the recorder's list (without the year) all take it from one place.
+- **Date & Time:** the date stands a little lower, with more room between it and the two switches' names.
+- **Why is Jonemo safe?** on the device has its six parts again, as they stood until 1.1.563, with "device" where they said "puck". The row opens them where it stands, and only the opened text scrolls. The four short lines of 1.1.564 said less, and "stays on the device" was not the whole truth for something that goes online.
+
 ## v1.1.588 (2026-12-31)
 
 All of him is for his show, the Brightness page says what its bulb does, and lines of text get their gap from one place.

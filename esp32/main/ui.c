@@ -5530,18 +5530,21 @@ static void screen_set_extras(lv_event_t *e);
 static void home_logo(lv_obj_t *s, int cx, int cy);
 static bool fps_on(void);
 static void say_size(char *b, size_t n, uint64_t bytes) { float m = bytes / 1048576.0f; const char *const unit = m < 1 ? "KB" : m < 1000 ? "MB" : "GB"; if (m < 1) m = (float)(bytes / 1024); else if (m >= 1000) m /= 1024; snprintf(b, n, unit[0] != 'K' && m < (unit[0] == 'G' ? 100 : 10) && m != (int)m ? "%.1f %s" : "%.0f %s", m, unit); }
-static int about_free(char *b, size_t n, const char *what, uint64_t left, uint64_t all) { char a[2][16]; say_size(a[0], sizeof a[0], left); say_size(a[1], sizeof a[1], all); { const size_t u = strlen(a[0]), v = strlen(a[1]); if (u > 3 && v > 3 && !strcmp(a[0] + u - 3, a[1] + v - 3)) a[0][u - 3] = 0; } const int w = snprintf(b, n, "%s: ", what); return w + snprintf(b + w, n - (size_t)w, MENU_ABOUT_FREE, a[0], a[1]); }
+/* The one way a day and a time are written, everywhere: 31 Dec 2026, and 31 Dec 2026, 3:26 PM. The time is the clock's here, as its 24-hour switch has it, and no zone is named */
+static int day_says(char *b, size_t n, const struct tm *t) { return snprintf(b, n, "%d %s %d", t->tm_mday, MENU_MONTHS[(t->tm_mon % 12 + 12) % 12], t->tm_year + 1900); }
+static int when_says(char *b, size_t n, const struct tm *t) { char d[24], hm[12]; day_says(d, sizeof d, t); clock_hm(hm, sizeof hm, t); return snprintf(b, n, "%s, %s", d, hm); }
+static int about_used(char *b, size_t n, const char *what, uint64_t used, uint64_t all) { char a[2][16]; say_size(a[0], sizeof a[0], used); say_size(a[1], sizeof a[1], all); if (!used) strcpy(a[0], "0");   /* how much of it is taken: 846 KB of 7 MB used, and one unit where both have the same */ { const size_t u = strlen(a[0]), v = strlen(a[1]); if (u > 3 && v > 3 && !strcmp(a[0] + u - 3, a[1] + v - 3)) a[0][u - 3] = 0; } const int w = snprintf(b, n, "%s: ", what); return w + snprintf(b + w, n - (size_t)w, MENU_ABOUT_USED, a[0], a[1]); }
 static uint64_t flash_unused(uint64_t *all) {               /* the part of the flash that nothing has: neither this version, nor the room for the next one, nor the settings */
     uint32_t size = 0, end = 0; esp_flash_get_size(NULL, &size); esp_partition_iterator_t it = esp_partition_find(ESP_PARTITION_TYPE_ANY, ESP_PARTITION_SUBTYPE_ANY, NULL);
     for (; it; it = esp_partition_next(it)) { const esp_partition_t *p = esp_partition_get(it); end = LV_MAX(end, p->address + p->size); } *all = size; return size > end ? size - end : 0;
 }
-static int about_when(char *b, size_t n) {                  /* when this version was signed, in the time zone of the clock here, and which that is; nothing until that is known here */
+static int about_when(char *b, size_t n) {                  /* when this version was signed, in the time zone of the clock here; nothing until that is known here */
 #if CONFIG_PUCK_DEV_UPDATE
     const int64_t at = newer_signed();
 #else
     const int64_t at = 0;
 #endif
-    struct tm t; char zone[12]; *b = 0; if (!at) return 0; clock_shows(at, &t); clock_zone_name(zone, sizeof zone); char hm[12]; clock_hm(hm, sizeof hm, &t); return snprintf(b, n, "%s %s %d, %d\n%s %s", MENU_ABOUT_SIGNED, MENU_MONTHS[t.tm_mon], t.tm_mday, t.tm_year + 1900, hm, zone);   /* the date whole on its row, the time under it */
+    struct tm t; char w[40]; *b = 0; if (!at) return 0; clock_shows(at, &t); when_says(w, sizeof w, &t); return snprintf(b, n, "%s %s", MENU_ABOUT_SIGNED, w);
 }
 #include "about.inc"
 static void hand_put(lv_event_t *e, float x, float y, float turn, int side, float U, uint32_t ink, uint32_t page);
@@ -5644,7 +5647,7 @@ static void screen_upd(lv_event_t *e) {
     it[n++] = menu_back(screen_general);
     lv_obj_t *s = new_screen(); page_is(s, screen_upd); static char say[200]; char b[40]; const newer_t *w = newer(); const bool there = w->version[0] && release_newer(w->version, PUCK_VERSION);
     const bool newest = !there && (w->state == NEWER_LATEST || setting_int("look_for", 0) == (int)release_number(newer_have())); snprintf(say, sizeof say, "%s%s", upd_have(b, there ? w->version : NULL), newest ? ", " MENU_UPD_NEWEST : "");
-    if (newest && setting_int("look_at", 0)) { struct tm t; clock_shows(setting_int("look_at", 0), &t); const size_t at = strlen(say); char hm[12]; clock_hm(hm, sizeof hm, &t); snprintf(say + at, sizeof say - at, "\n" MENU_UPD_CHECKED " %s %d, %s", MENU_MONTHS[t.tm_mon], t.tm_mday, hm); }
+    if (newest && setting_int("look_at", 0)) { struct tm t; clock_shows(setting_int("look_at", 0), &t); const size_t at = strlen(say); char w[40]; when_says(w, sizeof w, &t); snprintf(say + at, sizeof say - at, "\n" MENU_UPD_CHECKED " %s", w); }
     upd_why(say + strlen(say), sizeof say - strlen(say)); marble_menu(s, menu_title("update"), it, n, say); show(s);
 }
 #endif
@@ -5829,7 +5832,7 @@ static lv_obj_t *ck_switch(lv_obj_t *s, const char *word, bool (*on)(void), int 
     lv_obj_t *const l = lv_label_create(s); lv_label_set_text(l, word); lv_obj_set_style_text_font(l, &lv_font_montserrat_16, 0); lv_obj_set_style_text_color(l, LIGHT, 0); lv_obj_update_layout(l); lv_obj_set_pos(l, x, y - lv_obj_get_height(l) / 2);
     const sign_what w = { .label = "", .on = on }; return sign_make(s, &w, x + lw + gap + sw / 2, y, LIGHT, NAVY);
 }
-static void ck_date_shows(void) { if (!ck.date) return; struct tm t; clock_now(&t); char b[24]; snprintf(b, sizeof b, "%d %s %d", t.tm_mday, MENU_MONTHS[t.tm_mon], t.tm_year + 1900); if (strcmp(b, lv_label_get_text(ck.date))) lv_label_set_text(ck.date, b); }
+static void ck_date_shows(void) { if (!ck.date) return; struct tm t; clock_now(&t); char b[24]; day_says(b, sizeof b, &t); if (strcmp(b, lv_label_get_text(ck.date))) lv_label_set_text(ck.date, b); }
 static void clock_zone_page(void (*next)(void)) {           /* one page for Settings and for the first setup, which goes on at next and has no way back. From the top: Set Automatically; the time and the zone in one row, each wheel turning up and down: with Set Automatically off the hour and the minute side by side, a colon between them; on, the time stands there and nothing of it can be turned; GMT and its number beside it, always by hand; under it 24-hour and summer time; then the date, which a tap opens where a hand sets it */
     lv_obj_t *s = new_screen(); menu_heading(s, menu_title("clock"), MENU_TITLE_Y); ck_starts(s, next); struct tm t; clock_now(&t); static const float row[4] = STY_CLOCK_ROWS, pair[2] = STY_CLOCK_PAIR_X, at[3] = STY_CLOCK_WHEELS_X; const bool one = ck.one = clock_auto(); const lv_font_t *const word = STY_CLOCK_WORDS_FONT;
     const int ay = LCD_R + (int)lrintf(row[0] * LCD_R), py = LCD_R + (int)lrintf(row[1] * LCD_R), y0 = LCD_R + (int)lrintf(row[2] * LCD_R), dy = LCD_R + (int)lrintf(row[3] * LCD_R), wide = (int)lrintf(STY_CLOCK_WHEEL_WIDE * LCD_R), x[3] = { LCD_R + (int)lrintf(at[0] * LCD_R), LCD_R + (int)lrintf(at[1] * LCD_R), LCD_R + (int)lrintf(at[2] * LCD_R) };

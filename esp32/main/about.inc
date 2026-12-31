@@ -7,7 +7,7 @@ static struct {
 } abo;
 #define ABO_HIGH ((int)lrintf((STY_ABOUT_LOW - STY_ABOUT_TOP) * LCD_R + 16))   /* the area starts half a letter over the name's middle */
 static int about_card(char *b, size_t n) {
-    uint64_t left, all; const sd_state is = sd_room(&left, &all); if (is == SD_THERE) return about_free(b, n, MENU_ABOUT_CARD, left, all);
+    uint64_t left, all; const sd_state is = sd_room(&left, &all); if (is == SD_THERE) return about_used(b, n, MENU_ABOUT_CARD, all > left ? all - left : 0, all);
     return snprintf(b, n, "%s: %s", MENU_ABOUT_CARD, is == SD_NONE ? MENU_ABOUT_NONE : is == SD_STRANGE ? MENU_ABOUT_STRANGE : "...");
 }
 static int abo_rows(char *t, const lv_font_t *f, float y, float most) {   /* broken for where it stands on the glass, y from its middle; answers how many rows */
@@ -62,7 +62,7 @@ static void screen_about(lv_event_t *e) {
     lv_obj_t *o = abo.box = lv_obj_create(s); lv_obj_remove_style_all(o); lv_obj_set_size(o, 2 * LCD_R, ABO_HIGH); lv_obj_align(o, LV_ALIGN_TOP_MID, 0, (int)lrintf(LCD_R + STY_ABOUT_TOP * LCD_R) - 8); lv_obj_set_scroll_dir(o, LV_DIR_VER); lv_obj_set_scrollbar_mode(o, LV_SCROLLBAR_MODE_OFF); lv_obj_add_event_cb(o, abo_scroll, LV_EVENT_SCROLL, NULL);
     abo.title = abo_label(lettered(PAGE_ABOUT), STY_ABOUT_TITLE_FONT, 1); abo.row_y = 8 + STY_ABOUT_TITLE_GAP; char b[300]; uint64_t all, left; const char *w;
     abo_fact(MENU_ABOUT_VERSION " " PUCK_VERSION ON_OR_OFF); about_when(b, sizeof b); abo_fact(b);
-    about_free(b, sizeof b, MENU_ABOUT_MEMORY, heap_caps_get_free_size(MALLOC_CAP_DEFAULT), heap_caps_get_total_size(MALLOC_CAP_DEFAULT)); abo_fact(b); left = flash_unused(&all); about_free(b, sizeof b, MENU_ABOUT_STORAGE, left, all); abo_fact(b);
+    { const size_t room = heap_caps_get_total_size(MALLOC_CAP_DEFAULT), free_ = heap_caps_get_free_size(MALLOC_CAP_DEFAULT); about_used(b, sizeof b, MENU_ABOUT_MEMORY, room > free_ ? room - free_ : 0, room); } abo_fact(b); left = flash_unused(&all); about_used(b, sizeof b, MENU_ABOUT_STORAGE, all - left, all); abo_fact(b);   /* storage: what the chip's parts take, the two places for Jonemo and its settings */
     if (board_has(HAS_CARD)) { sd_room_watch(true); about_card(abo.card_says, sizeof abo.card_says); abo.card = abo.facts; abo_fact(abo.card_says); abo.t = lv_timer_create(abo_look, 300, NULL); }
     if (board_asks()) abo_fact(board_about(b, sizeof b));
     static const char *const kind[MOTION_KINDS] = { NULL, W_PAGES_MENUS, W_PAGES_GAME, W_PAGES_SING };   /* how smooth the newest motion was, while the frame rate shows */

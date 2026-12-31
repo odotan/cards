@@ -774,7 +774,7 @@ window.SHARED_MENU = {
   },
   "about": {
    "title": "About",
-   "words": {"version": "Version", "signed": "Signed", "released": "Released", "why": "Why is Jonemo safe?", "memory": "Memory", "storage": "Storage", "free": "%s / %s free", "card": "SD card", "none": "None", "strange": "Can't be read"},
+   "words": {"version": "Version", "signed": "Signed", "released": "Released", "why": "Why is Jonemo safe?", "memory": "Memory", "storage": "Storage", "used": "%s of %s used", "card": "SD card", "none": "None", "strange": "Can't be read"},
    "about": "Its name, the version, and what is free: a line each under the name. card, none, strange: the SD card, with none in, and with one that Jonemo can't read. signed: when the puck's version was signed; made: when it was made, until it knows that. released: when the web app's version was put online, which has no signature of its own. why: the row under them that opens a text right there (shared/reading.js) and closes it again. On the web also how to verify it, and an offline copy",
    "items": [
     {"id": "verify", "label": "Verify it", "look": ["Deep Blue", true], "r": 50, "on": ["web"]},

@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: 4e2b163f499559e9aed54352e733757338d86eba95e55ca4562a449db02f4303 */
+/* SHA-256 of shared/menu.js: c52653a14d0c5a765d30fb91978678c168c52caa5058390c9be0cbd83b46c767 */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -364,7 +364,7 @@ static const struct { uint16_t s; const char *name; } MENU_PIN_WAITS[] = { { 0, 
 #define MENU_ABOUT_WHY "Why is Jonemo safe?"
 #define MENU_ABOUT_MEMORY "Memory"
 #define MENU_ABOUT_STORAGE "Storage"
-#define MENU_ABOUT_FREE "%s / %s free"
+#define MENU_ABOUT_USED "%s of %s used"
 #define MENU_ABOUT_CARD "SD card"
 #define MENU_ABOUT_NONE "None"
 #define MENU_ABOUT_STRANGE "Can't be read"
