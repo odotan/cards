@@ -2,6 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.602 (2026-12-31)
+
+The bar at the bottom that says that a swipe up goes back.
+
+- **Bottom bar**, in Settings > General > Advanced, is Solid or See-through. See-through, which it is to start with, it lies over the circles, and they stand at the foot of the glass whether it is there or not. Solid, the circles rest on it, and roll down when it goes.
+- **Fades**, beside it, is on to start with: the bar shows for three seconds after a page came up and is then gone until the next page. A swipe up from the foot goes back all the same. Off, it stays.
+- **A choice between words** is drawn like the switches beside it, and the grey under the chosen one is as long as its word.
+- **General:** Advanced is the smallest circle on the device.
+- **Speech**, the page that measures it, moved from Advanced to Extras > Sound, beside the microphone it uses.
+
 ## v1.1.601 (2026-12-31)
 
 Typing the words of a seed, and where Advanced and Extras stand.

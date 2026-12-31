@@ -562,12 +562,13 @@ static void pad_late(lv_obj_t *s, lv_obj_t *box) {
     for (uint32_t i = 0; i < lv_obj_get_child_count(s); i++) { lv_obj_t *o = lv_obj_get_child(s, (int32_t)i); if (lv_obj_has_flag(o, LV_OBJ_FLAG_USER_1)) { lv_obj_set_style_translate_y(o, -by, 0); pad_lift(o, PAD_LIFT + by); } }
 }
 static void texts_even(lv_obj_t *o); static void page_fits(lv_obj_t *c);
+static void bar_over(lv_obj_t *s);
 static void show(lv_obj_t *s) {
     wake_first = wake_due = false;
     crash_place(__builtin_return_address(0));
     if (arc.scr != s && free_scr != s) { no_back_made++; add_back(s, done_cb); }
     arc_up_cb = arc.scr == s ? arc.cb : NULL; texts_even(s); if (body_made && lv_obj_get_parent(body_made) == s) { page_fits(body_made); more_make(s, body_made); } aw_start(s); guide_waits(s);
-    if (page_usual(s)) page_face(s);
+    if (page_usual(s)) page_face(s); bar_over(s);
     if (flat) lv_obj_set_style_bg_grad_dir(s, LV_GRAD_DIR_NONE, 0);
     shade_tree(s);
     if (show_anim == LV_SCR_LOAD_ANIM_FADE_IN && film_goes(s)) return;   /* it comes out of the circle that was pressed */
@@ -813,32 +814,33 @@ static void arc_word_put(void) {                            /* in the middle of 
 }
 /* The home bar, shared/styles.js home_bar: a curved bar on the glass's own middle, in the page's ink. It is a thing that lies there, as solid as a circle: light on its upper edge, its own shade on the lower one, and its shadow on the page.
    It slides in from past the rim and out again: up, how far in it is, for the eye and for the circles alike; lit, how far it is lit; way: -1 upside down, as at the top of Home. A finger on it is the page's way back like any that goes up from low, and a tap does nothing. As homeBar() in js/circle.js */
-static void home_bar_rows(uint16_t *px, int stride, int x1, int y1, int x2, int y2, lv_color_t ink, lv_color_t page, float up, float lit, int way) {
-    if (up <= 0) return; const float R = LCD_F * (STY_BAR_R + (1 - up) * STY_BAR_SINKS), hw = STY_BAR_LINE * LCD_F / 2, half = hw + .5f, sn = sinf(STY_BAR_HALF), cs = cosf(STY_BAR_HALF), drop = way * STY_BAR_DROP * LCD_F, soft = half * STY_BAR_WIDE + 1, room = soft + fabsf(drop);
+static void home_bar_rows(uint16_t *px, int stride, int x1, int y1, int x2, int y2, lv_color_t ink, lv_color_t page, float up, float lit, float seen, int way) {   /* seen: how much of it shows */
+    if (up <= 0 || seen <= 0) return; const float R = LCD_F * (STY_BAR_R + (1 - up) * STY_BAR_SINKS), hw = STY_BAR_LINE * LCD_F / 2, half = hw + .5f, sn = sinf(STY_BAR_HALF), cs = cosf(STY_BAR_HALF), drop = way * STY_BAR_DROP * LCD_F, soft = half * STY_BAR_WIDE + 1, room = soft + fabsf(drop);
     const int c = (int)ceilf(R * sn + room), top = (int)floorf(LCD_R + R * cs - room); const bool solid = !flat;
     const lv_color_t own = lv_color_mix(ink, page, (uint8_t)(255 * (STY_BAR_INK + lit * (1 - STY_BAR_INK)))), side[2] = { lv_color_mix(lv_color_white(), own, (uint8_t)(255 * STY_BAR_HIGH)), lv_color_mix(lv_color_black(), own, (uint8_t)(255 * STY_BAR_LOW)) }; const uint16_t shade = lv_color_to_u16(lv_color_hex(0x0A101E));
     for (int y = LV_MAX(y1, top), e = LV_MIN(y2, (int)ceilf(LCD_R + R + room)); y <= e; y++) for (int x = LV_MAX(x1, LCD_R - c), f = LV_MIN(x2, LCD_R + c); x <= f; x++) {
         const float X = fabsf(x + .5f - LCD_R), Y = y + .5f - LCD_R, far = sqrtf(X * X + Y * Y), d = X * cs <= Y * sn ? fabsf(far - R) : hypotf(X - R * sn, Y - R * cs); uint16_t *const p = px + (y - y1) * stride + x - x1;
-        if (solid && d > half - 1) { const float V = Y - drop, q = X * cs <= V * sn ? fabsf(sqrtf(X * X + V * V) - R) : hypotf(X - R * sn, V - R * cs), a = LV_CLAMP(0.0f, (soft - q) / (soft - half * .6f), 1.0f); if (a > 0) *p = lv_color_16_16_mix(shade, *p, (uint8_t)(255 * a * STY_BAR_DARK)); }
+        if (solid && d > half - 1) { const float V = Y - drop, q = X * cs <= V * sn ? fabsf(sqrtf(X * X + V * V) - R) : hypotf(X - R * sn, V - R * cs), a = LV_CLAMP(0.0f, (soft - q) / (soft - half * .6f), 1.0f); if (a > 0) *p = lv_color_16_16_mix(shade, *p, (uint8_t)(255 * a * seen * STY_BAR_DARK)); }
         const float a = LV_MIN(1.0f, half - d); if (a <= 0) continue; lv_color_t col = own; if (solid) { const float t = way * (far - R) / hw, u = LV_CLAMP(0.0f, (fabsf(t) - .1f) / .5f, 1.0f); col = lv_color_mix(side[t > 0], own, (uint8_t)(255 * u)); }
-        *p = lv_color_16_16_mix(lv_color_to_u16(col), *p, (uint8_t)(255 * a));
+        *p = lv_color_16_16_mix(lv_color_to_u16(col), *p, (uint8_t)(255 * a * seen));
     }
 }
-/* It rests: a while after the page came up or the last touch it slides out, and any touch brings it back. shared/styles.js home_bar rests. The one at the top of Home does the same, and a page has only one of them */
-static struct { float t, much, lit, up; uint32_t last; lv_timer_t *timer; } hb = { .much = 1, .up = 1 };   /* t: seconds since then; much: how much of its way in it has come; lit: how far it is lit, while the swipe up is explained; up: how far in it is, as it is drawn and as a floor for the circles */
+/* It rests: a while after the page came up it is gone, until the next page. The one at the top of Home slides out, and any touch brings it back; a page has only one of them. shared/styles.js home_bar rests, shared/settings.js bar_look and bar_fades */
+static struct { float t, much, lit, up; uint32_t last; lv_timer_t *timer; } hb = { .much = 1, .up = 1 };   /* t: seconds since then; much: how much of its way in it has come; lit: how far it is lit, while the swipe up is explained; up: how far in it is, as a floor for the circles and, at the top, as it is drawn */
+static int set_bar = SET_DEF_BAR_LOOK, set_bar_fades = SET_DEF_BAR_FADES;   /* set_bar: 0 solid, 1 see-through */
 static bool bar_stays;                                      /* on a page with nothing but the way back it doesn't rest */
-#define BAR_FLOOR 1.0f                                      /* the circles keep their floor while the bar rests, so a finger that comes up from the foot of the glass is never on one of them: it goes back, seen or not */
-static void bar_again(void) { hb.t = 0; }
+#define BAR_FLOOR (set_bar ? 0.0f : hb.up)                 /* the circles rest on a solid one, and go down with it */
 static void bar_new(void) { hb.t = 0; hb.much = hb.up = 1; bar_stays = false; }
 static void bar_floor(void);
 static bool top_hides(void), film_runs(void), up_told(void); static lv_obj_t *top_now(void);
+static void bar_again(void) { if (top_now()) hb.t = 0; }
 static void bar_rests(lv_timer_t *t) {
     const float dt = LV_MIN(lv_tick_elaps(hb.last), 100u) / 1000.0f, was = hb.much + hb.lit; hb.last = lv_tick_get(); lv_obj_t *const top = top_now(), *const o = top ? top : arc.bar; if (film_runs()) { hb.t = 0; return; } if (!o || lv_obj_get_screen(o) != lv_screen_active()) return;
-    const bool told = !top && up_told(); hb.lit = LV_CLAMP(0.0f, hb.lit + (told ? dt : -dt) / STY_BAR_BACK_S, 1.0f); if (told) hb.t = 0; if (top && top_hides()) hb.t = hb.much = 0; else { hb.t += dt; hb.much = LV_CLAMP(0.0f, hb.much + (hb.t < STY_BAR_SHOW_S || (bar_stays && !top) || (!STY_BAR_RESTS && !top) ? dt * 1000 / STY_BAR_RISE_MS : -dt / STY_BAR_FADE_S), 1.0f); } if (o == arc.bar) bar_floor(); if (hb.much + hb.lit != was) lv_obj_invalidate(o); lv_timer_set_period(t, hb.much > 0 && hb.much < 1 ? 16 : 30);
+    const bool told = !top && up_told(); hb.lit = LV_CLAMP(0.0f, hb.lit + (told ? dt : -dt) / STY_BAR_BACK_S, 1.0f); if (told) hb.t = 0; if (top && top_hides()) hb.t = hb.much = 0; else { hb.t += dt; hb.much = LV_CLAMP(0.0f, hb.much + (hb.t < STY_BAR_SHOW_S || (!top && (bar_stays || !set_bar_fades)) ? dt * 1000 / STY_BAR_RISE_MS : -dt / (top ? STY_BAR_FADE_S : STY_BAR_OUT_S)), 1.0f); } if (o == arc.bar) bar_floor(); if (hb.much + hb.lit != was) lv_obj_invalidate(o); lv_timer_set_period(t, hb.much > 0 && hb.much < 1 ? 16 : 30);
 }
 static void home_bar_draw(lv_event_t *e) {
     lv_layer_t *l = lv_event_get_layer(e); const lv_area_t *c = &l->_clip_area, *b = &l->buf_area; if (l->color_format != LV_COLOR_FORMAT_RGB565) return; const int w = l->draw_buf->header.stride / 2; lv_obj_t *const o = lv_event_get_target(e);
-    home_bar_rows((uint16_t *)l->draw_buf->data + (c->y1 - b->y1) * w + c->x1 - b->x1, w, c->x1, c->y1, c->x2, c->y2, lv_obj_get_style_text_color(o, 0), lv_obj_get_style_bg_color(lv_obj_get_screen(o), 0), hb.up * (1 - mm_hold), hb.lit, 1);
+    home_bar_rows((uint16_t *)l->draw_buf->data + (c->y1 - b->y1) * w + c->x1 - b->x1, w, c->x1, c->y1, c->x2, c->y2, lv_obj_get_style_text_color(o, 0), lv_obj_get_style_bg_color(lv_obj_get_screen(o), 0), 1 - mm_hold, hb.lit, ease_soft(hb.much) * (set_bar ? mixf(STY_BAR_SEEN, 1, hb.lit) : 1), 1);
 }
 static void arc_word_shows(void) { if (arc.word) lv_obj_update_flag(arc.word, LV_OBJ_FLAG_HIDDEN, !arc.own && mm_hold <= 0); }
 static void arc_place_words(void) {                         /* its words on it, in the middle of what shows of it; a long name in smaller letters, then on two lines, never in a bigger arc */
@@ -3074,7 +3076,7 @@ static void mm_remember(void) {
     int k = mm_seen_find(mm_items, mm_n);
     if (k < 0) { static int next; k = next++ % MM_SEEN; mm_seen[k].opened = -1; }
     mm_seen[k].items = mm_items; mm_seen[k].n = mm_n; mm_seen[k].bg = mm_cur_bg; mm_seen[k].ink = mm_cur_ink; static uint32_t when; mm_seen[k].when = ++when; memcpy(mm_seen[k].name, mm_name, sizeof mm_name);
-    const bool down = arc.bar && BAR_FLOOR < 1;                 /* the home bar rests: they lie lower than the page has them when it comes again */
+    const bool down = arc.bar && !set_bar && hb.up < 1;                 /* the home bar rests: they lie lower than the page has them when it comes again */
     for (int i = 0; i < mm_n; i++) { mm_seen[k].x[i] = (int16_t)lrintf(down ? mm[i].sx : mm[i].x); mm_seen[k].y[i] = (int16_t)lrintf(down ? mm[i].sy : mm[i].y); }
 }
 static void mm_gone(lv_event_t *e) { if (lv_event_get_target(e) != mm_scr) return; mm_stop(); mm_n = 0; mm_scr = NULL; }   /* the old screen goes after the new one is up */
@@ -3424,7 +3426,7 @@ static int menu_from(const char *key, const menu_do *does, int nd, menu_item *ou
                 if (does[j].go && board_can(does[j].id)) {
                     out[n] = (menu_item){ sc->items[i].label, does[j].go, does[j].arg, NULL, 0, 0, (uint8_t)(sc->items[i].ci + 1), sc->items[i].inv };
                     if (sc->items[i].state[0] && does[j].on) { out[n].here = true; out[n].on = does[j].on; out[n].asks = does[j].asks; }
-                    if (sc->items[i].pick_n && does[j].at) { out[n].here = true; out[n].at = does[j].at; out[n].pick = sc->items[i].pick; out[n].pick_n = sc->items[i].pick_n; out[n].why = sc->items[i].why; out[n].says = sc->items[i].says; out[n].r = sc->items[i].r; }
+                    if (sc->items[i].pick_n && does[j].at) { out[n].here = true; out[n].at = does[j].at; out[n].pick = sc->items[i].pick; out[n].pick_n = sc->items[i].pick_n; out[n].why = sc->items[i].why; out[n].says = sc->items[i].says; } out[n].r = sc->items[i].r;
                     if (sc->items[i].sign) { out[n].here = true; out[n].sign = sc->items[i].sign; } out[n].edge = sc->items[i].edge; out[n].arc = sc->items[i].arc; out[n].id = sc->items[i].id; out[n].of = sc;
                     n++;
                 }
@@ -3763,9 +3765,9 @@ static void film_tapped(lv_obj_t *s, lv_point_t p) {        /* a tap that waited
     if (s == mm_scr) for (int i = mm_n - 1; i >= 0; i--) { if (mm[i].sign) { lv_area_t a; lv_obj_get_coords(mm[i].b, &a); if (p.x >= a.x1 && p.x <= a.x2 && p.y >= a.y1 && p.y <= a.y2) { sign_tap(i, p, NULL); return; } } else if (!mm[i].home && hypotf(p.x - mm[i].x, p.y - mm[i].y) < mm[i].r) { if (!mm_items[i].here) mm_open(i, NULL); return; } }
 }
 static int mm_loose_ones(lv_obj_t **o) { int n = 0; for (int i = 0; i < mm_n; i++) if (!mm[i].home) o[n++] = mm[i].b; if (him_stands()) o[n++] = him_stands(); return n; }
-/* The home bar slides: while it rests it is out past the rim, and what lay on it rides down with it to the foot of the glass; as it comes back it lifts what lies there. shared/styles.js home_bar sinks, rise_ms, rests.fade_ms */
+/* What lay on a solid home bar goes down to the foot of the glass with its floor. shared/styles.js home_bar sinks, rests.out_ms */
 static void bar_floor(void) {
-    if (mm_falling || mm_gliding || arr.timer) return; static int looks; const float was = hb.up; hb.up = ease_soft(hb.much); if (hb.up != was) looks = 3;
+    if (mm_falling || mm_gliding || arr.timer) return; static int looks; const float was = hb.up; hb.up = ease_soft(hb.much); if (set_bar) return; if (hb.up != was) looks = 3;
     else if (looks && mm_scr == arc.scr && !mm_timer) {     /* one that lay there before the bar did, as on a page that is back again */
         for (int i = 0; i < mm_n; i++) { float ux, uy; const mm_ball *const b = &mm[i]; if (!b->home && !b->rim && !b->out && b->in && circles_floor((b->x - LCD_R) / LCD_R, (b->y - LCD_R) / LCD_R, b->r / LCD_R, circles_gap(), BAR_FLOOR, &ux, &uy) > .008f) { looks--; mm_wake(); break; } }
     }
@@ -4809,7 +4811,7 @@ static void settings_read(void) {
     addr_pick = (uint32_t)setting_int("coins", 0); if (!addr_pick) addr_pick = SET_DEF_COINS;   /* 0: none was ever chosen */
     timing_carry(); set_face = setting_int("show_face", SET_DEF_SHOW_FACE) != 0;
     face_load(); { const int old = setting_int("circle_size", -1); if (old >= 0) { static const uint8_t was[3] = { 28, 52, 80 }; setting_save_int("edge_size", was[LV_MIN(old, 2)]); setting_erase("circle_size"); } }   /* Small, Medium and Large were before the sliders */
-    sim_load(); cs.turned = setting_int("hand", SET_DEF_HAND) != 0; look_now();
+    sim_load(); set_bar = setting_int("bar_look", SET_DEF_BAR_LOOK) != 0; set_bar_fades = setting_int("bar_fades", SET_DEF_BAR_FADES) != 0; cs.floor = !set_bar; cs.turned = setting_int("hand", SET_DEF_HAND) != 0; look_now();
      flat = setting_int("flat", SET_DEF_FLAT); set_guide = setting_int("guide", SET_DEF_GUIDE) != 0; set_light = setting_int("light", SET_DEF_LIGHT) != 0; set_dome = board_has(HAS_OUTSIDE) ? STY_DOME_IS : 0; { static const char *const gone[] = { "screen_edge", "coin_edge", "arc_edge", "dome", "shade_light", "shade_dark", "shade_fade", "shade_curve", "sign_now" }; for (size_t i = 0; i < MENU_N(gone); i++) if (setting_int(gone[i], -99) != -99) setting_erase(gone[i]); }   /* settings there were once */ set_caps = setting_int("caps", SET_DEF_CAPS);   /* no sleep sounds */   /* the app's keys */ set_inertia = setting_int("inertia", SET_DEF_INERTIA); set_elastic = LV_CLAMP(0, setting_int("elastic", SET_DEF_ELASTIC), 10); { int was = setting_int("fall", 0); set_fall = LV_CLAMP(10, setting_int("fall_time", was && was != 10 ? was * 10 : SET_DEF_FALL_TIME), 160); }   /* "fall", in tenths, was the key until 1.1.408; 10 was its default */
     set_dim_on = setting_int("dim_on", SET_DEF_DIM_ON); set_sleep_s = secs_of(0, secs_at(0, setting_int("sleep_s", SET_DEF_SLEEP_S))); 
     set_off_on = setting_int("off_on", SET_DEF_OFF_ON); set_off_s = secs_of(1, secs_at(1, setting_int("off_s", SET_DEF_OFF_S))); set_kept = he_rests() && setting_int("bulb", SET_DEF_BULB) != 0; upd_carry();
@@ -5066,7 +5068,7 @@ static bool gl_straight(void) { return board_has(HAS_TWO_CORES | HAS_OUTSIDE) &&
 static void gl_paint(uint16_t *px, int stride, int x1, int y1, int x2, int y2) {   /* the whole page, past LVGL; both cores at once: only reads gl */
     const uint16_t own = lv_color_to_u16(NAVY); uint16_t *p = px; for (int y = y1; y <= y2; y++, p += stride) for (int x = x1; x <= x2; x++) p[x - x1] = gl.sheen ? gl.sheen[y * SHEEN_W + x % SHEEN_W] : own;
     dome_lay(px, stride, x1, y1, x2, y2); globe_rows(&gl.v, px, stride, x1, y1, x2, y2);
-    home_bar_rows(px, stride, x1, y1, x2, y2, LIGHT, NAVY, 1, 0, 1);
+    home_bar_rows(px, stride, x1, y1, x2, y2, LIGHT, NAVY, 1, 0, 1, 1);
 }
 static void gl_view(void) { globe_look(&gl.v, &gl.at, lv_color_to_u32(NAVY) & 0xFFFFFF, lv_color_to_u32(LIGHT) & 0xFFFFFF, flat ? 0 : set_dome); }
 static void gl_draw(lv_event_t *e) {
@@ -5493,8 +5495,15 @@ static void screen_timing(lv_event_t *e) {
     br.bulb = sign_only(s, LCD_R, LCD_R + (int)lrintf(STY_BRIGHT_BULB_Y * LCD_R), (int)lrintf(STY_BRIGHT_BULB_R * LCD_R), br_tap, br_bulb);
     br.s = s; br.t = lv_timer_create(br_tick, 250, NULL); lv_obj_add_event_cb(s, br_gone, LV_EVENT_DELETE, NULL); br_shows(); add_back(s, screen_screen); show_here(s, screen_timing); show(s);
 }
+#if SPEAKS
+static void screen_speech(lv_event_t *e);
+#endif
 static void screen_set_sound(lv_event_t *e) {
-    static const menu_do does[] = { { "microphone", again_mic, 0 }, { "sound_test_puck", screen_sound_test, 0 }, { "setup_again", again_screen, 0 } };
+    static const menu_do does[] = { { "microphone", again_mic, 0 }, { "sound_test_puck", screen_sound_test, 0 },
+#if SPEAKS
+        { "speech", screen_speech, 0 },
+#endif
+        { "setup_again", again_screen, 0 } };
     static EXT_RAM_BSS_ATTR menu_item it[MM_MAX]; int n = menu_from("sound", does, MENU_N(does), it, MM_MAX - 1); it[n++] = menu_back(screen_set_extras);
     lv_obj_t *s = new_screen(); page_is(s, screen_set_sound); marble_menu(s, menu_title("sound"), it, n, NULL); show(s);
 }
@@ -5942,7 +5951,7 @@ static void screen_face(lv_event_t *e) {
     add_back(s, settings_back); face_shows(s); show_here(s, screen_face); show(s);
 }
 #if SPEAKS
-/* General > Advanced > Speech: one page. On it stands what the last speaking took (hear.c) and what the last Speed check measured. Speak opens the same keyboard with its microphone, and nothing of
+/* Extras > Sound > Speech: one page. On it stands what the last speaking took (hear.c) and what the last Speed check measured. Speak opens the same keyboard with its microphone, and nothing of
    what stands there is kept; Speed check measures with nobody speaking: ms for one second of the same sound and for three, by one core, by both, and by both while the page draws as it does when it
    listens. Both come back to this page, which then shows what they found */
 static void screen_advanced(lv_event_t *e); static void screen_speech(lv_event_t *e); static EXT_RAM_BSS_ATTR char try_text[400];
@@ -5962,7 +5971,7 @@ static void screen_speech_check(lv_event_t *e) {
     lv_obj_t *const s = new_screen(), *const c = body_with(s, STY_DOME_TOP - 6, MOOD_GOOD); headline(c, W_SPEECH_CHECK, &lv_font_montserrat_28, 240); memset(&sc, 0, sizeof sc); sc.says = text(c, W_SPEECH_CHECK_GOES, &lv_font_montserrat_18, 240); sc.s = s; sc.t = lv_timer_create(sc_tick, 300, NULL); lv_obj_add_event_cb(s, sc_gone, LV_EVENT_DELETE, NULL); keep_awake = true; add_back(s, screen_speech); show(s);
 }
 static void screen_speech(lv_event_t *e) {
-    static const menu_do does[] = { { "speak", speech_speak, 0 }, { "speech_check", screen_speech_check, 0 } }; static EXT_RAM_BSS_ATTR menu_item it[MM_MAX]; int n = menu_from("speech", does, MENU_N(does), it, MM_MAX - 1); it[n++] = menu_back(screen_advanced);
+    static const menu_do does[] = { { "speak", speech_speak, 0 }, { "speech_check", screen_speech_check, 0 } }; static EXT_RAM_BSS_ATTR menu_item it[MM_MAX]; int n = menu_from("speech", does, MENU_N(does), it, MM_MAX - 1); it[n++] = menu_back(screen_set_sound);
     static char say[300]; const hear_times t = hear_measured(); hear_check_ms c; const bool checked = hear_checked(&c) >= HEAR_CHECKS && c.ms[0][0]; int m = 0; say[0] = 0;
     if (t.looks) { m += snprintf(say + m, sizeof say - m, W_SPEECH_TIME_LOOK "\n", t.look_ms / 1000, t.look_ms / 100 % 10, t.most_ms / 1000, t.most_ms / 100 % 10); m += snprintf(say + m, sizeof say - m, W_SPEECH_TIME_BEHIND "\n", t.behind_ms / 1000, t.behind_ms / 100 % 10, t.behind_most_ms / 1000, t.behind_most_ms / 100 % 10);
         m += snprintf(say + m, sizeof say - m, W_SPEECH_TIME_PARTS "\n", t.sound, t.model, t.words, t.frame_ms); m += snprintf(say + m, sizeof say - m, W_SPEECH_TIME_HELPED "\n" W_SPEECH_TIME_NEAR, t.helped, t.fast, t.inside_kb, t.near_kb / 1024, t.near_kb * 10 / 1024 % 10, t.flash_mb_s); }
@@ -5980,14 +5989,16 @@ static void screen_load_times(lv_event_t *e) {
 }
 #endif
 /* What is there to try things out, and nobody needs: General > Advanced */
+static int bar_look_at(void) { return set_bar; }
+static bool bar_fades_on(void) { return set_bar_fades; }
+static void bar_over(lv_obj_t *s) { if (arc.scr == s && arc.bar && set_bar) lv_obj_move_foreground(arc.bar); }   /* see-through, it lies over the circles */
+static void bar_look_pick(lv_event_t *e) { if (set_bar == menu_arg) return; set_bar = menu_arg; setting_save_int("bar_look", set_bar); cs.floor = !set_bar; hb.t = 0; bar_over(mm_scr); mm_again(); }
+static void bar_fades_flip(lv_event_t *e) { set_bar_fades = !set_bar_fades; setting_save_int("bar_fades", set_bar_fades); hb.t = 0; mm_again(); }
 static void keys_move_flip(lv_event_t *e) { setting_save_int("keys_move", !keys_move_on()); mm_again(); }
 static void screen_advanced(lv_event_t *e) {
-    static const menu_do does[] = { { "letters", letters_flip, 0, letters_on }, { "keys_move", keys_move_flip, 0, keys_move_on }, { "fps", fps_toggle, 0, fps_on }, { "simulator", screen_sim, 0 }, { "extras", screen_set_extras, 0 },
+    static const menu_do does[] = { { "letters", letters_flip, 0, letters_on }, { "keys_move", keys_move_flip, 0, keys_move_on }, { "fps", fps_toggle, 0, fps_on }, { "bar_look", bar_look_pick, 0, NULL, NULL, bar_look_at }, { "bar_fades", bar_fades_flip, 0, bar_fades_on }, { "simulator", screen_sim, 0 }, { "extras", screen_set_extras, 0 },
 #if CONFIG_PUCK_DEV_UPDATE
         { "load_times", screen_load_times, 0 },
-#endif
-#if SPEAKS
-        { "speech", screen_speech, 0 },
 #endif
     };
     static EXT_RAM_BSS_ATTR menu_item it[MM_MAX]; int n = menu_from("advanced", does, MENU_N(does), it, MM_MAX - 1);
@@ -6718,7 +6729,7 @@ static void pulled_once(void) { if (tp.known) return; tp.known = 1; setting_save
 static bool gd_pulls(void) { return !tp.known && !tp.said; }
 static void top_bar(lv_event_t *e, lv_color_t ink, lv_color_t page, float up) {
     lv_layer_t *l = lv_event_get_layer(e); const lv_area_t *c = &l->_clip_area, *b = &l->buf_area; if (l->color_format != LV_COLOR_FORMAT_RGB565) return; const int w = l->draw_buf->header.stride / 2;
-    for (int y = c->y1; y <= c->y2 && y < TOP_H; y++) home_bar_rows((uint16_t *)l->draw_buf->data + (y - b->y1) * w + c->x1 - b->x1, w, c->x1, 2 * LCD_R - 1 - y, c->x2, 2 * LCD_R - 1 - y, ink, page, up, 0, -1);
+    for (int y = c->y1; y <= c->y2 && y < TOP_H; y++) home_bar_rows((uint16_t *)l->draw_buf->data + (y - b->y1) * w + c->x1 - b->x1, w, c->x1, 2 * LCD_R - 1 - y, c->x2, 2 * LCD_R - 1 - y, ink, page, up, 0, 1, -1);
 }
 static void top_draw(lv_event_t *e) {
     if (hb.much > .001f) top_bar(e, smi.ink, smi.page, ease_soft(hb.much));

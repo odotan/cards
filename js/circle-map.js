@@ -8,19 +8,19 @@
   const lerp = (a, b, t) => a + (b - a) * t, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), soft = t => { t = cl(t); return t * t * (3 - 2 * t); };
   // one that peeks in, of weight mul (shared/menu.js edge): its radius and how far in it comes. size: General > Advanced > Simulator, 0 to 100
   const ES = window.SHARED_STYLES.edges, PL = window.SHARED_STYLES.pull, edge = (mul, size, deep = size) => ({ r: lerp(...ES.size, size / 100) * mul, d: Math.max(M.least, lerp(...ES.deep, deep / 100) * mul) });
-  /* What General > Advanced > Simulator sets for every screen. gap: between any two circles; pull: how hard the ones inside draw each other, until they are reach apart; fill: how big those are; deep: how far in the others come */
-  const LOOK = { gap: F.gap, pull: 0, reach: .3, fill: 1, deep: 80 };
-  const look = v => { const [a, b] = PL.fill; LOOK.gap = PL.gap * v.gap / 100; LOOK.pull = PL.most * v.attract / 100; LOOK.reach = v.reach / 100; LOOK.fill = v.size === 50 ? 1 : lerp(a, b, v.size / 100); LOOK.deep = v.edge_deep; };
+  /* What General > Advanced > Simulator sets for every screen. gap: between any two circles; pull: how hard the ones inside draw each other, until they are reach apart; fill: how big those are; deep: how far in the others come. floor: 1 where the home bar is solid and they rest on it, 0 where they lie behind it (General > Advanced > Bottom bar) */
+  const LOOK = { gap: F.gap, pull: 0, reach: .3, fill: 1, deep: 80, floor: 1 };
+  const look = v => { const [a, b] = PL.fill; LOOK.gap = PL.gap * v.gap / 100; LOOK.pull = PL.most * v.attract / 100; LOOK.reach = v.reach / 100; LOOK.fill = v.size === 50 ? 1 : lerp(a, b, v.size / 100); LOOK.deep = v.edge_deep; LOOK.floor = v.bar_look ? 0 : 1; };
   // how fast two of them, apart from surface to surface, speed towards each other: each gets the share the other weighs
   const drawn = apart => apart >= LOOK.reach ? 0 : LOOK.pull * (1 - Math.max(0, apart) / LOOK.reach);
   const arc = (out = 0) => ({ x: 0, y: ARC.top + ARC.r + out * (1.04 - ARC.top), r: ARC.r });   // out: 1 while it waits outside the glass
   // The bottom arc, which circles rest against. held: 1 while it has come up for a coin; at 0 it is out of the glass
   const bar = (held = 0) => ({ x: 0, y: lerp(BAR.drop_from, ARC.top - ARC.nearer, held) + ARC.r, r: ARC.r });
   // The home bar is a floor: how deep a circle there lies in it, 0 or less if it doesn't, and which way is out. main/circles.c circles_floor
-  const BX = Math.sin(BAR.half), BY = Math.cos(BAR.half), floor = (x, y, r, g = LOOK.gap, up = 1) => {   // up: 1 where it lies, on the way to 0 it sinks out of the glass, as it does while it rests
+  const BX = Math.sin(BAR.half), BY = Math.cos(BAR.half), floor = (x, y, r, g = LOOK.gap, up = LOOK.floor) => {   // up: 1 where it lies, on the way to 0 it sinks out of the glass, as it does while it rests
     const far = Math.hypot(x, y), q = BAR.r + (1 - up) * BAR.sinks; if (up <= 0 || y <= 0 || far + r + g < q - BAR.line / 2) return null; const over = Math.abs(x) * BY <= y * BX, dx = x - q * (over ? x / far : Math.sign(x) * BX), dy = y - q * (over ? y / far : BY), d = Math.hypot(dx, dy) || 1e-6, deep = r + BAR.line / 2 + g - d; return deep > 0 ? { ux: dx / d, uy: dy / d, deep } : null; };
   // How low the middle of a circle of radius r is, x beside the glass's, where it comes to rest: on the home bar, or at the foot of the glass where there is none. For a page's own round button; those of a menu fall there by themselves
-  const restAt = (x, r, up = 1) => { let y = Math.sqrt(Math.max(0, (1 - 1.5 * LOOK.gap - r) ** 2 - x * x)), q; for (let i = 0; i < 40 && (q = floor(x, y, r, LOOK.gap, up)) && q.deep > .0005; i++) y -= q.deep / Math.max(-q.uy, .4); return y; };
+  const restAt = (x, r, up = LOOK.floor) => { let y = Math.sqrt(Math.max(0, (1 - 1.5 * LOOK.gap - r) ** 2 - x * x)), q; for (let i = 0; i < 40 && (q = floor(x, y, r, LOOK.gap, up)) && q.deep > .0005; i++) y -= q.deep / Math.max(-q.uy, .4); return y; };
   // The circle above, on the one screen that has one (Other coins, over Addresses): the bottom arc turned over
   const above = out => { const q = arc(out); q.y = -q.y; return q; };
   // The line along which a screen A and the screen B that comes out of its circle b touch, z of the way: its direction a from the middle, how far out it stands

@@ -320,7 +320,8 @@ window.SHARED_MENU = {
  "conflict": "If a look is already used on the screen, or matches the screen's own colour, take the same colour's other look, then the next colour in palette order with the same look.",
  "toggle": "A setting with two states flips on a tap of its marble, with no screen of its own, and shows its state under its name. key is the setting it changes, 0 or 1; names are the words for 0 and 1. asks: a change that deletes something opens a question first",
  "kinds": "What an item does. A circle opens a screen, and that is an item with none of these. toggle: a switch, or a sign where it has an icon. pick: a few strengths side by side. kind sign: one thing, done at once. kind step: a value that goes on to the next with each tap. Those four are drawn with no circle, in rows under the screen's name (shared/styles.js signs), and act right there",
- "pick": "A setting with a few strengths: its marble holds the picker (shared/styles.js picker, picker.in_marble), the one on in a grey circle with its mark, and a tap on another chooses it, with no screen of its own. key is the setting, names the words for 0, 1, 2...; a word that isn't a number gets no mark. not_with: while that setting is on, why stands in place of the picker and a tap changes nothing",
+ "puck_r": "A circle's radius on the device, px of 180, where it is not to go by its place in the list; as much smaller as the others there where the page is full, down to 85 of 100",
+ "pick": "A setting with a few strengths: its marble holds the picker (shared/styles.js picker, picker.in_marble), the one on in a grey circle with its mark, and a tap on another chooses it, with no screen of its own. key is the setting, names the words for 0, 1, 2...; a word that isn't a number gets no mark, and whole words stand in a grey bar as long as they are (signs word_pad). not_with: while that setting is on, why stands in place of the picker and a tap changes nothing",
  "screens": {
   "home": {
    "title": "Jonemo",
@@ -752,10 +753,10 @@ window.SHARED_MENU = {
   "general": {
    "title": "General",
    "items": [
-    {"id": "about", "label": "About", "look": ["Glacier", false], "r": 58, "on": ["web", "puck"]},
-    {"id": "update", "label": "Software update", "look": ["Deep Blue", true], "r": 64, "on": ["puck"]},
-    {"id": "clock", "label": "Date & Time", "look": ["Lavender", true], "r": 60, "on": ["puck"]},
-    {"id": "reset", "label": "Reset", "look": ["Burgundy", true], "r": 56, "on": ["web", "puck"]},
+    {"id": "about", "label": "About", "look": ["Glacier", false], "r": 58, "puck_r": 54, "on": ["web", "puck"]},
+    {"id": "update", "label": "Software update", "look": ["Deep Blue", true], "r": 64, "puck_r": 57, "on": ["puck"]},
+    {"id": "clock", "label": "Date & Time", "look": ["Lavender", true], "r": 60, "puck_r": 53, "on": ["puck"]},
+    {"id": "reset", "label": "Reset", "look": ["Burgundy", true], "r": 56, "puck_r": 52, "on": ["web", "puck"]},
     {"id": "home_screen", "label": "Add to Home Screen", "look": ["Lavender", false], "r": 52, "on": ["web"], "when": "can_add", "about": "Only where it can be done, and not once the app runs from there (js/circle-add.js)"},
     {"id": "advanced", "label": "Advanced", "look": ["Starlight", false], "r": 48, "on": ["web", "puck"], "about": "The last and the smallest: what nobody needs"}
    ]
@@ -952,7 +953,8 @@ window.SHARED_MENU = {
      "on": [
       "puck"
      ]
-    }
+    },
+    {"id": "speech", "label": "Speech", "look": ["Silver", true], "r": 62, "on": ["puck"], "about": "Speaking in place of typing, tried out and measured: screens.speech. Beside the microphone it uses"}
    ]
   },
   "security": {
@@ -1079,16 +1081,17 @@ window.SHARED_MENU = {
     {"id": "tapzoom", "kind": "step", "label": "Double-tap zoom", "look": ["Citrus", true], "on": ["web"]},
     {"id": "keys_move", "label": "Moving keys", "look": ["Silver", true], "on": ["puck"], "toggle": {"key": "keys_move", "names": ["Off", "On"]}, "about": "On the keyboard the key that is likelier next is easier to hit. Off: only the place where it can be pressed grows. On: the key itself gets wider"},
     {"id": "fps", "label": "Frame rate", "look": ["Silver", false], "on": ["puck"], "toggle": {"names": ["Off", "On"]}},
+    {"id": "bar_look", "label": "Bottom bar", "look": ["Silver", true], "r": 60, "on": ["web", "puck"], "pick": {"key": "bar_look", "names": ["Solid", "See-through"]}, "about": "Solid: the circles rest on the home bar. See-through: they lie behind it"},
+    {"id": "bar_fades", "label": "Fades", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "bar_fades", "names": ["Off", "On"]}, "about": "The bottom bar goes a few seconds after a page came up"},
     {"id": "view_size", "label": "Size on screen", "look": ["Glacier", true], "r": 54, "on": ["web"]},
     {"id": "simulator", "label": "Simulator", "look": ["Lavender", false], "r": 58, "on": ["web", "puck"], "about": "Every setting of how the circles move and lie, on one screen"},
     {"id": "load_times", "label": "Last download", "look": ["Citrus", false], "r": 58, "on": ["puck"], "about": "How long the last download, a new version or the speech files, took to fetch, to make room for and to write"},
-    {"id": "speech", "label": "Speech", "look": ["Silver", true], "r": 62, "on": ["puck"], "about": "Speaking in place of typing, tried out and measured: screens.speech. Only the puck has it"},
     {"id": "extras", "label": "Extras", "look": ["Sage", true], "r": 66, "on": ["web", "puck"], "about": "What is there to play with"}
    ]
   },
   "speech": {
    "title": "Speech",
-   "about": "Settings > General > Advanced > Speech, on the puck: under its name what the last speaking took and what the last Speed check measured, and both come back to it",
+   "about": "Extras > Sound > Speech, on the puck: under its name what the last speaking took and what the last Speed check measured, and both come back to it",
    "items": [
     {"id": "speak", "label": "Speak", "look": ["Silver", true], "r": 62, "on": ["puck"], "about": "The keyboard with its microphone, to try speaking in place of typing (esp32/main/hear.c)"},
     {"id": "speech_check", "label": "Speed check", "look": ["Glacier", true], "r": 58, "on": ["puck"], "about": "How quick the reading of speech is, with the same sound every time and nobody speaking"}

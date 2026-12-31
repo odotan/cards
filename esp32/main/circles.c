@@ -43,7 +43,7 @@ float circles_floor(float x, float y, float r, float gap, float up, float *ux, f
     const bool over = fabsf(x) * cs <= y * sn; const float dx = x - (over ? x / far * at : x < 0 ? -sn : sn), dy = y - (over ? y / far * at : cs), d = fmaxf(len(dx, dy), 1e-6f); *ux = dx / d; *uy = dy / d; return r + STY_BAR_LINE / 2 + gap - d;
 }
 float circles_rest(float x, float r, bool bar) {
-    const float D = 1 - 1.5f * GAP - r; float y = sqrtf(fmaxf(0, D * D - x * x)), ux, uy, in; for (int i = 0; bar && i < 40 && (in = circles_floor(x, y, r, GAP, 1, &ux, &uy)) > .0005f; i++) y -= in / fmaxf(-uy, .4f); return y;
+    const float D = 1 - 1.5f * GAP - r; float y = sqrtf(fmaxf(0, D * D - x * x)), ux, uy, in; for (int i = 0; bar && look.floor && i < 40 && (in = circles_floor(x, y, r, GAP, 1, &ux, &uy)) > .0005f; i++) y -= in / fmaxf(-uy, .4f); return y;
 }
 static bool stands(const fixed *s, int ns, float x, float y, float r) { for (int i = 0; i < ns; i++) if (len(x - s[i].x, y - s[i].y) < r + s[i].r + GAP * 2) return true; return false; }
 static float enter(const fixed *s, int ns, float sd, float m, float r) {   /* left or right of the top, further round if the arc or an edge circle stands there */
@@ -135,7 +135,7 @@ static int rims(circle_at *c, int n, fixed *s) {
     if (q == SEEN) {
         q = next++ % SEEN; seen[q].n = k; seen[q].look = look; memcpy(seen[q].in, t, sizeof t);
         for (int m = 0; m < 12; m++) {
-            for (int i = 0; i < k; i++) edge(&t[i], look.size / 100.0f * (1 - .04f * m), look.deep / 100.0f * (1 - .04f * m)); GAP = circles_gap() + look.edge_gap / 100.0f * STY_EDGES_GAP * fmaxf(0, 1 - .15f * m); settle(t, k, s, ns, !bare, NULL, NULL); GAP = circles_gap(); bool ok = true;
+            for (int i = 0; i < k; i++) edge(&t[i], look.size / 100.0f * (1 - .04f * m), look.deep / 100.0f * (1 - .04f * m)); GAP = circles_gap() + look.edge_gap / 100.0f * STY_EDGES_GAP * fmaxf(0, 1 - .15f * m); settle(t, k, s, ns, !bare && look.floor, NULL, NULL); GAP = circles_gap(); bool ok = true;
             for (int i = 0; i < k && ok; i++) { ok = fabsf(len(t[i].x, t[i].y) - (1 + t[i].r - t[i].d)) < .02f; for (int j = i + 1; j < k && ok; j++) ok = len(t[i].x - t[j].x, t[i].y - t[j].y) > t[i].r + t[j].r - .02f; }
             if (ok) break;
         }
@@ -147,7 +147,7 @@ static void settle_all(circle_at *c, int n, const float *in, const circle_at *st
     fixed s[2 * CIRCLES_MAX + 1]; int ns = rims(c, n, s); for (int i = 0; i < m; i++) s[ns++] = (fixed){ look.turned ? -stand[i].x : stand[i].x, stand[i].y, stand[i].r }; circle_at t[CIRCLES_MAX]; int at[CIRCLES_MAX], k = 0;
     for (int i = 0; i < n; i++) if (!(c[i].edge > 0) && !c[i].above) { t[k] = c[i]; at[k++] = i; }
     if (f) memset(f, 0, sizeof *f);
-    settle(t, k, s, ns, !(n && c[0].bare), in, f); for (int i = 0; i < k; i++) c[at[i]] = t[i];
+    settle(t, k, s, ns, !(n && c[0].bare) && look.floor, in, f); for (int i = 0; i < k; i++) c[at[i]] = t[i];
     if (look.turned) { for (int i = 0; i < n; i++) c[i].x = -c[i].x; if (f && f->xy) for (int i = 0; i < f->steps * f->n; i++) f->xy[2 * i] = -f->xy[2 * i]; }
 }
 float circles_open(circle_at *c, int n) {
@@ -191,7 +191,7 @@ static void find(circle_at *c, int n, circle_fall *f) {
     settle_all(c, n, NULL, NULL, 0, f); memcpy(old->out, c, n * sizeof *c); old->f = *f; old->used = ++clock;
 }
 void circles_look(const circles_set *v) {
-    circles_set w; memset(&w, 0, sizeof w); w.size = v->size; w.deep = v->deep; w.edge_gap = v->edge_gap; w.gap = v->gap; w.attract = v->attract; w.reach = v->reach; w.turned = v->turned; if (!memcmp(&w, &look, sizeof w)) return;
+    circles_set w; memset(&w, 0, sizeof w); w.size = v->size; w.deep = v->deep; w.edge_gap = v->edge_gap; w.gap = v->gap; w.attract = v->attract; w.reach = v->reach; w.turned = v->turned; w.floor = v->floor; if (!memcmp(&w, &look, sizeof w)) return;
     TAKE(); memcpy(&look, &w, sizeof w); GAP = circles_gap(); for (int k = 0; all && k < KEPT; k++) { heap_caps_free(all[k].f.xy); heap_caps_free(all[k].in); memset(&all[k], 0, sizeof all[k]); } GIVE();
 }
 void circles_settle(circle_at *c, int n, circle_fall *f) { TAKE(); find(c, n, f); GIVE(); }

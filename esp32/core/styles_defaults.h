@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 208cbd753a90b3341a4968a67a697f0d63601332c9ae920c7d29dda2a1af42b6 */
+/* SHA-256 of shared/styles.js: 51c166583169b47a8d94a775fd41845d2928c1a1abd1af2b02d7a24bc5a91d56 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -983,6 +983,8 @@
 #define STY_BAR_SHOW_S 3.0000f
 #define STY_BAR_FADE_S 0.6200f
 #define STY_BAR_BACK_S 0.1200f
+#define STY_BAR_OUT_S 0.3500f
+#define STY_BAR_SEEN 0.6000f
 #define STY_BAR_SINKS 0.1300f
 #define STY_BAR_RISE_MS 420.0000f
 #define STY_BAR_DROP 0.0120f
@@ -1015,7 +1017,6 @@
 #define STY_TOP_ARROW_LINE 6.0000f
 #define STY_TOP_ARROW_S 1.3000f
 #define STY_BAR_OWN { 0.0500f, 0.0500f }
-#define STY_BAR_RESTS 0   /* the one at the bottom fades too */
 /* the first screen after the opening, main/first.c */
 #define STY_FIRST_AT { { 0.0000f, 550.0000f }, { 420.0000f, 800.0000f }, { 800.0000f, 1050.0000f } }   /* ms, from and to: the balls gather, the light one splits into his eyes, his pupils */
 #define STY_FIRST_CIRCLES 1350
@@ -1107,6 +1108,9 @@
 #define STY_SIGNS_NAME_Y 0.1450f
 #define STY_SIGNS_NAME_PX 15.5000f
 #define STY_SIGNS_PICK_R 12.5000f
+#define STY_SIGNS_WORD_PX 14.5000f
+#define STY_SIGNS_WORD_PAD 9.0000f
+#define STY_SIGNS_WORDS_MOST 172.0000f
 #define STY_SIGNS_STEP_PX 19.0000f
 #define STY_SIGNS_SIGN 1.3500f
 #define STY_SIGNS_BIG 2.4000f
