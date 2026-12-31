@@ -27,6 +27,7 @@ void newer_times(bool begin);                               /* before the first 
 bool newer_left(const char *version);                       /* it was changed over to twice and is not the one that runs: it isn't put on by itself again */
 bool newer_start(newer_how how);                            /* on a task of its own */
 void newer_stop(void);                                      /* lets go soon; what was loaded so far is thrown away, and what had come whole is kept */
+void newer_code(char *to, int n, int err);              /* the numbers a failed update shows, as they stand now: signal, least and largest free memory of the chip itself in KB, buffer in KB, lines opened, what stopped it and its number, and err */
 bool newer_switch(void);                                    /* NEWER_READY: checks it and restarts into it by itself, within a few seconds, while the screen goes on. NEWER_FAILED: it could not */
 void newer_started(void);                                   /* this version runs well: it stays. Told once, some seconds after the start */
 bool newer_proven(void);                                    /* it did so before */

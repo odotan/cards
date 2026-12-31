@@ -227,7 +227,7 @@ window.SHARED_MENU = {
    "have": "I have a wallet",
    "settings": "Settings",
    "wallet": "Your wallet",
-   "addresses": "Coins",
+   "addresses": "My coins",
    "keyask": "Private key",
    "send": "Send",
    "hidden": "Hidden wallet",

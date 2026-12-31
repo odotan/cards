@@ -2,6 +2,26 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.569 (2026-12-31)
+
+Updates over Wi-Fi come piece by piece on lines of their own, the coins page gets a drawer, and the way back always shows.
+
+**Updates: what was seen, and what this is.** A puck that had run for a while took a new version at a crawl or not at all, and the same puck right after a restart took it at several hundred KB a second, three times in a row. The cause is not proven. This version changes the things that could be it, and shows numbers when it happens again:
+
+- **Each half megabyte on a line of its own.** The file was fetched on one line that stayed open and unread for the seconds in which a piece was written to the flash; the other side then waited and went on only when it asked again. Now each piece is asked for as just its bytes, the line is closed when they are here, the piece is written, and the next one comes on a new line.
+- **Memory first.** The pictures kept ready for the next page are given back before a download starts.
+- **A look for a new version every five minutes** in place of every minute: each look starts the radio and stops it again.
+- **A download that crawls shows the numbers** a failed one shows (under 20 KB a second), in place of the hint, as long as it crawls.
+- **The speed** is the average of the last seconds and changes every third second.
+
+**Settings > Wi-Fi right after a restart** said "One moment" and then to try again in a few seconds: the puck itself was on the Wi-Fi just then, looking for a new version. The page now waits for the line to be free and opens by itself; only after 20 seconds does it say to try again.
+
+**My coins: a drawer in place of the hole at the top.** Nothing stands at the top any more. When the page opens, a drawer shows itself for a moment, "Drag here to remove", and goes. A coin that is held brings it out again, "Drop to remove". Pulled down from the top it is the page with the other coins, where a tap adds one; with no coin yet the page says "Pull down from the top to add coins". Settings is one page back from there. The same in the web app, whose page is now also titled My coins.
+
+**The way back always shows.** Where a swipe up goes back, the bar at the bottom is there for as long as the page is, and the circles rest on it from the start; it comes and goes only with the page. Before, it sank after three seconds, the circles sank with it, and a swipe up from there could catch a circle in place of going back.
+
+**Reset** counts down from 10 in place of 20.
+
 ## v1.1.568 (2026-12-31)
 
 Updates over Wi-Fi: more tries, a code that says why one failed, and plainer words.

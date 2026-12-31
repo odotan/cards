@@ -273,6 +273,7 @@
   function inArc(t, cx, y, ink, a) { if (a <= 0) return; const a0 = x.globalAlpha; x.globalAlpha = a0 * a; caps(false); x.font = font('600', ARC.word_px); x.fillStyle = ink; x.textAlign = 'center'; x.textBaseline = 'middle'; t = tr(t); snug(t, 'word_px' in ARC ? ARC.word_px : 14, arcRoom(D / 2)); x.fillText(t, cx, y); x.globalAlpha = a0; }
   const snug = (t, px, room, wt = '600') => { if (LANG.now !== 'en') { const w = x.measureText(t).width; if (w > room) x.font = font(wt, Math.max(9, px * room / w)); } };   // a translated word that is longer than its place is a little smaller
   const arcRoom = R => 2 * Math.sqrt(Math.max(0, R * R - (.8667 * R + 8 * k()) ** 2)) - 24 * k();
+  let peeks = { of: null, t: 0 }, wentBack = false;   // the drawer over a page shows its edge once when that page is gone to, not on the way back to it (coinsStep)
   /* The top of the first screen: a bar that says that something comes from there, and an arrow while he says so. shared/styles.js home_top */
   const HT = ST.home_top, RB = ST.home_bar.rests, hb = { t: 0, much: 1, lit: 0, up: 1 }, top1 = { at: 0, sign: 0, said: false, due: false };   // hb: seconds since the last touch or since the page came, and how much of its way in the home bar has come, and how far it is lit, while he explains the swipe up; at: seconds since the arrow came, sign: how much of that shows; said: he has said it since the page was opened; due: the sheet is to show itself
   const upTold = () => stack.length > 1 && gdHere() && GD.says === 'back' && !['off', 'idle', 'down'].includes(GD.phase);
@@ -280,7 +281,7 @@
      shared/styles.js home_bar sinks, rise_ms, rests.fade_ms */
   function barFloor() {
     const was = hb.up; hb.up = film || arr ? 1 : MAP.soft(hb.much); if (film || arr || !floored()) return; let woken = Math.abs(hb.up - was) > 1e-4;
-    if (!woken) for (const b of balls) if (b.sleep && loose(b) && !b.eaten) { const q = MAP.floor((b.x - W / 2) / (D / 2), (b.y - H / 2) / (D / 2), b.r / (D / 2), cur.map ? lay.gap : MAP.LOOK.gap, hb.up); if (q && q.deep > .008) woken = true; }   // one that lay there before the bar did, as on a page that is back again
+    if (!woken) for (const b of balls) if (b.sleep && loose(b) && !b.eaten) { const q = MAP.floor((b.x - W / 2) / (D / 2), (b.y - H / 2) / (D / 2), b.r / (D / 2), cur.map ? lay.gap : MAP.LOOK.gap, 1); if (q && q.deep > .008) woken = true; }   // one that lay there before the bar did, as on a page that is back again
     if (woken) { for (const b of balls) if (loose(b)) b.sleep = false; settled = 0; }
   }
   const onStripe = (a, c) => { const x = (a - W / 2) / (D / 2), y = (c - H / 2) / (D / 2), d = Math.hypot(x, y); return y > 0 && d < 1 && d >= HB.r - HB.own[0] && Math.abs(Math.atan2(x, y)) <= HB.half + HB.own[1]; };   // its own place, whatever lies there
@@ -512,7 +513,7 @@
     ground: (...a) => pageGround(...a), topArc: (cx, cy, R, low, c, under) => topArc(cx, cy, R, low, c, under),
     coinOut: b => coinOut(b), meterHigh: () => HE.meterHigh(k()), headEnd: () => headOf().end, free: () => !film && !arr && !touches.size && !balls.some(b => b.away),
     dropUnder: n => { dropped = stack.splice(-1 - n, n); tints.splice(-1 - n, n); saved.splice(stack.length - 1, n); },   // the n screens under this one go, so Back passes them by
-    repair: (coin, pair) => { const b = balls.find(q => q.coin === coin); if (b) b.pair = pair; },
+    repair: (coin, pair) => { const b = balls.find(q => q.coin === coin); if (b) b.pair = pair; }, sheetPair: () => lookIn('home', 'settings'),
     copyWords: l => copyWords(l), tick: (l, i) => tick(l, i), act: (...a) => act(...a), note: (l, t) => { const b = balls.find(q => q.label === l); if (b) b.note = t; }, player: o => SO.player(o),
     said: t => say(t), open: (n, pair) => goFrom(n, pair), lookIn: (...a) => lookIn(...a), here: () => !film, awake: () => { idle = 0; }, name: (l, t) => { const b = balls.find(q => q.label === l); if (b) { b.name = LANG(t); if (b.el) b.el.textContent = hitName(b); } },   // name: what a circle says now, its label staying what it is known by
   }) : null;
@@ -716,12 +717,12 @@
   // v1.0.337: a screen opened from a circle is that circle, grown: it takes its color and ink
   let tints = [null], saved = [], age = 0;
   function startAt(name) { const d = name && MENU.screens.home_open.items.find(i => i.id === name); stack = ['home']; tints = [null]; saved = []; if (name) { stack.push(name); const ci = d ? lookIndex(d.look[0]) : 0; tints.push(d ? lookOf(pal()[ci % pal().length], !!d.look[1], ci) : null); } show(); }   // Home, or straight to a page under it
-  function go(name, c) { toRest(); roll.y = roll.v = 0; roll.held = false; if (c === undefined || c === null) c = lastPress; c = pageTint(name, c); saved[stack.length - 1] = { D, tint: tints[stack.length - 1], balls: balls.map(b => ({ label: b.label, x: b.x, y: b.y, r: b.r, c: b.ci !== undefined ? b.ci : b.c, pair: b.pair || b.shown, back: b.back, go: b.go, arg: b.arg, icon: b.icon, tick: b.tick, inv: b.inv })) }; stack.push(name); tints[stack.length - 1] = c === undefined ? null : c; show(); }
+  function go(name, c) { wentBack = false; peeks.of = null; toRest(); roll.y = roll.v = 0; roll.held = false; if (c === undefined || c === null) c = lastPress; c = pageTint(name, c); saved[stack.length - 1] = { D, tint: tints[stack.length - 1], balls: balls.map(b => ({ label: b.label, x: b.x, y: b.y, r: b.r, c: b.ci !== undefined ? b.ci : b.c, pair: b.pair || b.shown, back: b.back, go: b.go, arg: b.arg, icon: b.icon, tick: b.tick, inv: b.inv })) }; stack.push(name); tints[stack.length - 1] = c === undefined ? null : c; show(); }
   const isDoor = (b, name) => b.leads === name || b.go === name && (b.arg === undefined || !CW || b.arg === CW.door(name));   // the circle a screen came out of; the coins' circles all open the address screen
   let dropped = [], homeAt = -1e9;   // the screens that this Back passes by; when the last Back came to its end
   const tooSoon = b => !!b.back && !!b.go && performance.now() - homeAt < ARC.wait_ms;   // one Back too many opens nothing: Home's arc waits a moment
   function goBack(fromZoom) {   // the way back starts from the view as it is now, also zoomed or moved
-    if (stack.length < 2 || (film && film.run)) return;
+    if (stack.length < 2 || (film && film.run)) return; wentBack = true;
     if (document.activeElement === ed) ed.blur();
     const f = calm ? null : film || startFilm(0, { up: true }); if (f) restBalls(); const was = f && STATE(); if (f) f.ids = dropped.concat(stack.slice(-1)); dropped = [];
     stack.pop(); tints.length = stack.length; toRest(); film = f; show(true); layoutEditor(); homeAt = performance.now();
@@ -896,6 +897,7 @@
      down through the bottom arc, by a tap or let go over it. cur.hole: which way they go there, and what the circle says while one is held; it comes nearer then.
      Coins that only roll against it are held off like any marble. shared/styles.js coins, bottom_arc.nearer; the puck has the same in main/ui.c */
   const CO = ST.coins; let hold = 0;
+  const peekNow = () => { const A = HT.hang, t = peeks.t * 1000 - CO.drawer_wait_ms, out = t - A.in_ms - A.stay_ms; return t <= 0 || out >= SHEET.lift_ms ? 0 : out > 0 ? 1 - MAP.soft(out / SHEET.lift_ms) : MAP.soft(t / A.in_ms); };
   const holeOf = () => cur.hole && balls.find(b => cur.hole.up ? b.above : b.back), overHole = (t, b) => Math.hypot(t.x - b.x, t.y - b.y) < t.r + b.r * .5;
   function swallow(t, b) {
     if (!t.above || !b.coin) return false; if (b.eaten) return true; if (!(b.thrown && b.aimed) && !(drag && b === drag.b)) return false;
@@ -904,7 +906,8 @@
   function coinOut(b) { if (b.eaten) return; cur.hole.take(b.coin); b.eaten = 1; b.away = { t: 0, up: cur.hole.up }; b.vx = b.vy = 0; if (b.el) b.el.remove(); }
   function coinsStep(raw) {   // the held one brings its hole nearer; the ones on their way out go on until they are out of the circle
     const R = D / 2, t = holeOf(), on = t && (drag && drag.free && drag.b.coin || cur.hole.held && cur.hole.held()); hold = t ? Math.max(0, Math.min(1, calm ? +!!on : hold + (on ? 1 : -1) * raw / .28)) : 0;
-    if (t) { const h = MAP.soft(hold); t.near = h; if (t.above && !t.g && !arr) t.y = t.sy + h * ARC.nearer * R; if (h > 0) for (const b of balls) if (!b.back) b.sleep = false; }
+    if (cur.hole && cur.hole.drawer) { const page = stack.length + ' ' + stack[stack.length - 1]; if (peeks.of !== page) peeks = { of: page, t: wentBack || calm ? Infinity : 0 }; else if (!arr && !film && !drag) peeks.t += raw; if (hold > 0) peeks.t = Infinity; }
+    if (t) { const h = MAP.soft(hold), d = !!cur.hole.drawer, shows = d ? Math.max(h, peekNow()) : 1; t.near = h; t.peeks = d && h <= 0 && shows > 0; if (t.above && !t.g && !arr) t.y = d ? t.sy + (CO.drawer / 180 - (1 - ARC.top)) * R - (1 - shows) * (CO.drawer / 180 + .04) * R : t.sy + h * ARC.nearer * R; if (h > 0 || t.peeks) for (const b of balls) if (!b.back) b.sleep = false; }
     for (const b of balls) if (b.away) {
       const a = b.away; a.t += raw; if (a.up) b.y -= (1.6 + 6 * a.t) * R * raw; else if (a.t > CO.turn_ms / 1000) b.y += (.8 + gravity() * (a.t - CO.turn_ms / 1000)) * R * raw;
       if (Math.abs(b.y - H / 2) - b.r > R) { b.eaten = .01; b.away = null; }
@@ -995,7 +998,7 @@
       };
       const dx = b.x - cx, dy = b.y - cy, d = Math.hypot(dx, dy) || .01;
       if (!b.out && d > lim && (b.in || dy > -R / 3)) { const nx = dx / d, ny = dy / d; hit(nx, ny, () => { b.x = cx + nx * lim; b.y = cy + ny * lim; }); }
-      if (onBar && !b.out && b.in) { const q = MAP.floor((b.x - cx) / R, (b.y - cy) / R, b.r / R, barGap, hb.up); if (q) hit(-q.ux, -q.uy, () => { const o = Math.min(q.deep, 1.2 * h) * R; b.x += q.ux * o; b.y += q.uy * o; }); }   // the home bar is a floor; one that it comes up under is lifted, never thrown off it
+      if (onBar && !b.out && b.in) { const q = MAP.floor((b.x - cx) / R, (b.y - cy) / R, b.r / R, barGap, 1); if (q) hit(-q.ux, -q.uy, () => { const o = Math.min(q.deep, 1.2 * h) * R; b.x += q.ux * o; b.y += q.uy * o; }); }   // the home bar is a floor; one that it comes up under is lifted, never thrown off it
       if (!b.out && Math.abs(b.x - cx) > side) { const s = b.x < cx ? -1 : 1; hit(s, 0, () => { b.x = cx + s * side; }); }
       if (d < lim) { b.in = true; if (b.out && Math.abs(dx) < side) b.out = false; }
     }
@@ -1122,6 +1125,7 @@
   }
   function sayOn(b, ink) {
     if (b.dial) { b.dial.draw(x, W / 2, H / 2, D / 2, ink); return; }   // a number that is set right there, by a swipe up or down
+    if (b.above && cur.hole && cur.hole.drawer) { const y = b.y + b.r - (b.y + b.r - (H / 2 - D / 2)) / 2; if (b.near > 0 || b.peeks) inArc(b.near > 0 ? cur.hole.word : cur.hole.peek, b.x, y, ink, 1); return; }   // a drawer: only what a coin can do there
     if (b.above) { const y = b.y + b.r - (b.y + b.r - (H / 2 - D / 2)) / 2, h = b.near || 0; if (h < .5) inArc(b.label, b.x, y, ink, 1 - 2 * h); else inArc(cur.hole.word, b.x, y, ink, 2 * h - 1); return; }
     if (b.g && b.g.born) { const a1 = x.globalAlpha; x.globalAlpha = a1 * MAP.soft((b.g.t - .15) / .5); const g = b.g; b.g = null; sayOn(b, ink); b.g = g; x.globalAlpha = a1; return; }   // out of the opening's balls their names come softly
     const q = saysOf(b), s = b.r / q.of, R = D / 2, bend = Math.abs(s - 1) > .004, a0 = x.globalAlpha; if (bend) { x.save(); x.translate(b.x, b.y); x.scale(s, s); x.translate(-b.x, -b.y); }
@@ -1263,7 +1267,7 @@
   const sheetFilm = (b, c) => { const f = startFilm(0, { A: null, B: peek(stack.concat(b.go), tints.concat([c === undefined ? null : c]), false), ids: [b.go], door: b, stiff: true }); looks = { id: b.go, inv: Object.fromEntries(f.B.balls.map(q => [q.label, q.inv])) }; return f; };
   function pullFrom(b, x0, y0, a, c) {   // true once the finger has one
     const dx = a - x0, dy = c - y0, L = Math.hypot(dx, dy), R = D / 2, arc = b && b.back, low = lowAt(y0, cur.lines || cur.grab); if (film || L < (arc || low ? Math.min(FG.start * R, FG.arc_px / uz) : FG.start * R) || !arc && big() || zt < 1 || D !== Dto) return false;   // a view that is zoomed or moved: only from the arc, any other finger moves it
-    let got = null; if (-dy / L > (arc ? .1 : low ? FG.slant : cur.map && balls.some(q => loose(q)) ? 1 : .88)) got = balls.find(q => isBack(q) && q.rise > .5); else if (dy / L > SHEET.slant && (!b || b.above)) got = overPage() ? topAt(y0) ? { go: 'settings', into: lookIn('home', 'settings') } : null : y0 < H / 2 + SHEET.from * R ? balls.find(q => q.back && q.go) : null;
+    let got = null; if (-dy / L > (arc ? .1 : low ? FG.slant : cur.map && balls.some(q => loose(q)) ? 1 : .88)) got = balls.find(q => isBack(q) && q.rise > .5); else if (dy / L > SHEET.slant && (!b || b.above)) got = overPage() ? topAt(y0) ? cur.hole && cur.hole.drawer && balls.find(q => q.above) || { go: 'settings', into: lookIn('home', 'settings') } : null : y0 < H / 2 + SHEET.from * R ? balls.find(q => q.back && q.go) : null;
     if (!got) return false; if (calm) { drag = down = blank = null; if (got.label || got.back) press(got); else go(got.go, got.into); return true; } if (arr) arriveEnd(); const back = isBack(got); let f;
     if (back) { const n = Math.max(1, stack.length - 1 - (cur.backOver || 0)), st = stack.slice(0, n); f = startFilm(0, { up: true, A: null, B: peek(st, tints.slice(0, n), true), ids: stack.slice(n), door: got }); }
     else f = sheetFilm(got, opens(got));

@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: beb2be88f25145c5b8b7a54442b96d5a72ed7a97da0021196d3f91cd3581d368 */
+/* SHA-256 of shared/words.js: 1d0de7b975c0462e91137725a49653b0b61304bcc6d9232af8632428b8c25959 */
 #pragma once
 #define W_COMMON_BACK "Back"
 #define W_COMMON_NEXT "Next"
@@ -22,6 +22,7 @@
 #define W_COMMON_OTHER_COINS "Other coins"
 #define W_COMMON_ADDRESSES "My coins"
 #define W_COMMON_DROP_TO_REMOVE "Drop to remove"
+#define W_COMMON_DRAG_HERE_TO_REMOVE "Drag here to remove"
 #define W_COMMON_TAP_COIN_ADD "Tap a coin to add it"
 #define W_COMMON_DROP_TO_ADD "Drop to add"
 #define W_COMMON_COLOR_N_ALL "Color %d of %d"
@@ -285,7 +286,7 @@
 #define W_LISTEN_CANT_OPEN_IT "Can't open it"
 #define W_LISTEN_SOUND_WAS_LOCKED_ANOTHER_KEY "That sound was locked with another key. Scan the lock on the puck again, then play it."
 #define W_ADDRESSES_COIN_N_PRIVATE_KEY "%s %d, private key"
-#define W_ADDRESSES_TAP_OTHER_COINS_ADD_SOME "Tap Other coins\nto add some"
+#define W_ADDRESSES_PULL_DOWN_ADD_COINS "Pull down from the top\nto add coins"
 #define W_ADDRESSES_YOUVE_ADDED_ALL_COINS "You've added\nall the coins"
 #define W_WALLET_COPYING_IS_DANGEROUS "Copying it is dangerous"
 #define W_WALLET_COPYING_WHY "Other apps can read your private key. Are you sure?"

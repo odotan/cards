@@ -23,6 +23,7 @@ window.TEXT = {
     other_coins: "Other coins",
     addresses: "My coins",
     drop_to_remove: "Drop to remove",
+    drag_here_to_remove: "Drag here to remove",
     tap_coin_add: "Tap a coin to add it",
     drop_to_add: "Drop to add",
     color_n_all: "Color {n} of {all}",
@@ -314,7 +315,7 @@ window.TEXT = {
   },
   addresses: {
     coin_n_private_key: "{coin} {n}, private key",
-    tap_other_coins_add_some: "Tap Other coins\nto add some",
+    pull_down_add_coins: "Pull down from the top\nto add coins",
     youve_added_all_coins: "You’ve added\nall the coins"
   },
   wallet: {

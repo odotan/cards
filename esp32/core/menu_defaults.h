@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: 2b808506208c35b9252e977214b81e89d44cd908ce74dcb249fbfa8e381cd2e6 */
+/* SHA-256 of shared/menu.js: a76e0812c20c373593817f494089a09aa51f13243b5f3a06246528f006a327ac */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -90,7 +90,7 @@ static const char *const MENU_SIM_NAMES[] = { "Gravity", "Bounce", "Glide", "Att
 #define PAGE_HAVE "I have a wallet"
 #define PAGE_SETTINGS "Settings"
 #define PAGE_WALLET "Your wallet"
-#define PAGE_ADDRESSES "Coins"
+#define PAGE_ADDRESSES "My coins"
 #define PAGE_KEYASK "Private key"
 #define PAGE_SEND "Send"
 #define PAGE_HIDDEN "Hidden wallet"

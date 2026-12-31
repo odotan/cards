@@ -68,9 +68,10 @@ static const esp_partition_t *slot;
    and what the change over answered */
 static struct { int dbm, room_kb, opens, what, n; } dg;
 static void dg_line(void) { wifi_ap_record_t ap; if (esp_wifi_sta_get_ap_info(&ap) == ESP_OK) dg.dbm = -ap.rssi; }
-static void say_why(const char *bad, int err) {
-    snprintf(st.msg, sizeof st.msg, "%s\n%d.%d.%d.%d.%d.%d-%d.%X", bad, dg.dbm, (int)(heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL) / 1024), (int)(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL) / 1024), dg.room_kb, dg.opens, dg.what, dg.n, (unsigned)err & 0xFFFF);
+void newer_code(char *to, int n, int err) {
+    snprintf(to, n, "%d.%d.%d.%d.%d.%d-%d.%X", dg.dbm, (int)(heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL) / 1024), (int)(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL) / 1024), dg.room_kb, dg.opens, dg.what, dg.n, (unsigned)err & 0xFFFF);
 }
+static void say_why(const char *bad, int err) { const int k = snprintf(st.msg, sizeof st.msg, "%s\n", bad); if (k > 0 && k < (int)sizeof st.msg) newer_code(st.msg + k, (int)sizeof st.msg - k, err); }
 #if UPDATER
 const newer_t *newer(void) {                                /* it begins with what the main program knew */
     static bool read; if (read) return &st; read = true; st.held = newer_dirty(); const int n = setting_int("away_ver", 0); if (n) release_words(n, st.version, sizeof st.version); return &st;
@@ -97,10 +98,10 @@ const char *newer_have(void) { return PUCK_VERSION; }
 void newer_stop(void) { if (st.held) return; next = 0; stop = true; }
 
 static esp_err_t on_http(esp_http_client_event_t *e) { if (e->event_id == HTTP_EVENT_ON_HEADER && !strcasecmp(e->header_key, "Date")) clock_set_http(e->header_value); return ESP_OK; }   /* the right time comes with it */
-static esp_http_client_handle_t get(const char *file, int from) {
+static esp_http_client_handle_t get(const char *file, int from, int to) {   /* to: 0, all of it from from on; else the bytes before to only */
     char u[128]; snprintf(u, sizeof u, NEWER_AT "%s", file);
     const esp_http_client_config_t c = { .url = u, .crt_bundle_attach = esp_crt_bundle_attach, .timeout_ms = 10000, .buffer_size = 4096, .user_agent = "Jonemo", .disable_auto_redirect = true, .event_handler = on_http };
-    esp_http_client_handle_t h = esp_http_client_init(&c); if (!h) return NULL; if (from) { char r[32]; snprintf(r, sizeof r, "bytes=%d-", from); esp_http_client_set_header(h, "Range", r); }
+    esp_http_client_handle_t h = esp_http_client_init(&c); if (!h) return NULL; if (from || to) { char r[40]; if (to) snprintf(r, sizeof r, "bytes=%d-%d", from, to - 1); else snprintf(r, sizeof r, "bytes=%d-", from); esp_http_client_set_header(h, "Range", r); }
     if (esp_http_client_open(h, 0) != ESP_OK) { esp_http_client_cleanup(h); return NULL; } return h;
 }
 static void end(esp_http_client_handle_t h) { esp_http_client_close(h); esp_http_client_cleanup(h); }
@@ -117,7 +118,7 @@ int64_t newer_signed(void) { const int n = (int)release_number(newer_have()); re
 static const char *look(release_t *r) {                     /* NULL: it is known now; else what went wrong, for the screen */
     char b[1024]; int n = 0, k;
     for (int t = 0; t < 3 && !n && !stop; t++) {            /* a line that doesn't open at once is tried again before anybody is told */
-        if (t) vTaskDelay(pdMS_TO_TICKS(1200)); esp_http_client_handle_t h = get("latest-" RELEASE_BOARD ".json", 0); if (!h) continue; esp_http_client_fetch_headers(h);
+        if (t) vTaskDelay(pdMS_TO_TICKS(1200)); esp_http_client_handle_t h = get("latest-" RELEASE_BOARD ".json", 0, 0); if (!h) continue; esp_http_client_fetch_headers(h);
         if (esp_http_client_get_status_code(h) == 200) while (n < (int)sizeof b - 1 && (k = esp_http_client_read(h, b + n, sizeof b - 1 - n)) > 0) n += k; end(h);
     }
     b[n] = 0;
@@ -125,7 +126,8 @@ static const char *look(release_t *r) {                     /* NULL: it is known
 }
 /* How a file comes and goes into the flash. While a piece of flash is cleared or written nothing else runs on the chip, the Wi-Fi neither: whatever arrives just then is lost, and whoever sends it takes that for a bad line and
    slows down, more each time. Cleared 4 KB at a time between two packets, a new version meant 800 such gaps, and the line came to a crawl. So now the two take turns: half a megabyte into the outside memory with the flash left
-   alone; then a moment in which nothing is read, so that all that is under way has come and the other side waits; then that half megabyte is cleared, in the flash's own blocks of 64 KB, and written, and the line goes on at full speed.
+   alone, asked for as just those bytes, so that the line is closed when they are here and nothing more is under way; then that half megabyte is cleared, in the flash's own blocks of 64 KB, and written; then the next piece on a
+   new line. A line left open and unread for those seconds went on only when the other side asked again, which could take long, and what it sent in between was lost (so it was until 1.1.568).
    Where the time goes is kept for Advanced: waiting for the line, clearing, writing */
 static uint32_t took[NEWER_TIMES]; static int took_kb;
 int64_t newer_spent(newer_time k, int64_t since) { const int64_t t = esp_timer_get_time(); took[k] += (uint32_t)(t - since); return t; }
@@ -138,17 +140,17 @@ static void times_keep(void) {
    the size, or NULL. got: how far it is, counted on */
 static const char *pour(const char *file, int size, int from, int to, int most, bool (*take)(const uint8_t *b, int at, int n, void *arg), const char *(*sized)(int64_t size), void *arg, volatile int *got) {
     int room = CHUNK; uint8_t *b = NULL; while (!b && room >= BLOCK) { if (!(b = OUTSIDE(room))) room /= 2; } if (!b) b = malloc(room = 4096); if (!b) return W_COMMON_NOT_ENOUGH_MEMORY;
-    dg.room_kb = room / 1024; const int piece = room < BLOCK ? room : BLOCK, base = got ? *got : 0; const char *bad = NULL; esp_http_client_handle_t h = NULL; int at = from, have = 0, tries = 0;
+    dg.room_kb = room / 1024; const bool cut = room >= 4 * BLOCK; const int piece = room < BLOCK ? room : BLOCK, base = got ? *got : 0;   /* cut: a line for each buffer of it; with small buffers that would be too many lines */ const char *bad = NULL; esp_http_client_handle_t h = NULL; int at = from, have = 0, tries = 0;
     while (!bad && (!to || at < to)) {
         if (stop) { bad = W_UPDATE_STOPPED; break; } int64_t t0 = esp_timer_get_time();
         if (!h) {                                           /* from the start, or on from where the line broke */
-            if (tries++ >= most) { bad = W_UPDATE_CONNECTION_DROPPED_TOO_OFTEN; break; } if (tries > 1) vTaskDelay(pdMS_TO_TICKS(1500)); if (tries > 2 && tries % 3 == 0) { net_off(); net_join(NULL, NULL, 20000); } const int on = at + have; dg.opens++; if (!(h = get(file, on))) { dg.what = 1; dg.n = errno; dg_line(); newer_spent(NEWER_FETCHING, t0); continue; }
-            const int64_t len = esp_http_client_fetch_headers(h); const int code = esp_http_client_get_status_code(h); dg_line(); if (code != (on ? 206 : 200) || len <= 0) { dg.what = 2; dg.n = code; end(h); h = NULL; if (code == 404) bad = W_UPDATE_NEW_VERSION_NOT_THERE_YET; newer_spent(NEWER_FETCHING, t0); continue; }
-            if (!size) { if (sized && (bad = sized(len))) break; size = (int)len; } else if (on + len != size) { bad = W_UPDATE_NEW_VERSION_CHANGED_WAY; break; } if (!to) to = size;
+            if (tries++ >= most) { bad = W_UPDATE_CONNECTION_DROPPED_TOO_OFTEN; break; } if (tries > 1) vTaskDelay(pdMS_TO_TICKS(1500)); if (tries > 2 && tries % 3 == 0) { net_off(); net_join(NULL, NULL, 20000); } const int on = at + have, end_ = cut && to ? (to - at < room ? to : at + room) : 0; dg.opens++; if (!(h = get(file, on, end_))) { dg.what = 1; dg.n = errno; dg_line(); newer_spent(NEWER_FETCHING, t0); continue; }
+            const int64_t len = esp_http_client_fetch_headers(h); const int code = esp_http_client_get_status_code(h); dg_line(); if (code != (on || end_ ? 206 : 200) || len <= 0) { dg.what = 2; dg.n = code; end(h); h = NULL; if (code == 404) bad = W_UPDATE_NEW_VERSION_NOT_THERE_YET; newer_spent(NEWER_FETCHING, t0); continue; }
+            if (end_) { if (len != end_ - on) { bad = W_UPDATE_NEW_VERSION_CHANGED_WAY; break; } } else if (!size) { if (sized && (bad = sized(len))) break; size = (int)len; } else if (on + len != size) { bad = W_UPDATE_NEW_VERSION_CHANGED_WAY; break; } if (!to) to = size;
         }
         const int all = to - at < room ? to - at : room, left = all - have, k = esp_http_client_read(h, (char *)b + have, left < 16384 ? left : 16384); if (k <= 0) { dg.what = 3; dg.n = k < 0 ? -k : errno; dg_line(); end(h); h = NULL; newer_spent(NEWER_FETCHING, t0); continue; }
         have += k; tries = 1; if (got) *got = base + at - from + have; if (have < all) { newer_spent(NEWER_FETCHING, t0); vTaskDelay(1); continue; }   /* the screen gets its turn */
-        if (at + have == to) { end(h); h = NULL; } else if (room >= BLOCK || (at - from) % BLOCK == 0) vTaskDelay(pdMS_TO_TICKS(QUIET_MS)); newer_spent(NEWER_FETCHING, t0);
+        if (at + have == to || cut) { end(h); h = NULL; tries = 0; } else if (room >= BLOCK || (at - from) % BLOCK == 0) vTaskDelay(pdMS_TO_TICKS(QUIET_MS)); newer_spent(NEWER_FETCHING, t0);
         for (int p = 0; p < have && !bad; p += piece) { if (!take(b + p, at - from + p, have - p < piece ? have - p : piece, arg)) bad = W_UPDATE_JONEMO_COULD_NOT_WRITE; vTaskDelay(1); } at += have; took_kb += have / 1024; have = 0;
     }
     if (h) end(h); free(b); return bad;

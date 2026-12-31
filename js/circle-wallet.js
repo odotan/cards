@@ -342,10 +342,10 @@ window.CIRCLE_WALLET = function (api) {
       .filter(b => (kind() === 'words' || !['mywords', 'watchkey', 'hidden', 'passphrase', 'puckseed'].includes(b.go)) && (!b.which || (kind() === 'words' && api.hid().which())));
   const S = {
     wallet: () => ({ map: true, title: title('wallet'), name: api.many().several() ? api.many().name() : '', says: () => { if (!kind()) api.says(-.42 * api.circle().R, LANG(TEXT.wallet.working_out_addresses), 'work'); }, live: walletLive, sub: kind() ? (kind() === 'words' && UI().passphrase() ? LANG(TEXT.wallet.with_your_passphrase) : '') : '', balls: walletBalls() }),
-    // Every coin from the start; one held brings the circle above nearer, and let go over it, it goes there. shared/styles.js coins has the words
-    addresses: () => { const l = shown(), pair = api.pairNow(); return { map: true, title: l.length ? LANG(TEXT.common.addresses) : '', paint: l.length ? null : (x, cx, cy, R) => inside(x, cx, cy, R, TEXT.addresses.tap_other_coins_add_some.split('\n'), 0, CO.words_px),
-      hole: { up: true, word: TEXT.common.drop_to_remove, take: id => keep(shown().filter(c => c.id !== id)) },
-      balls: l.map(c => coinBall(c, { go: 'address', into: pairFor(c.id), pre: () => { now.coin = c.id; page.stop(); side.stop(); tops.still(); car.low = null; } })).concat([{ label: TEXT.common.other_coins, r: 0, above: true, go: 'addcoins', pair: [pair[1], pair[0]], pre: () => { read = 0; } }]) }; },
+    // Every coin from the start. Other coins is a drawer over them: its edge shows itself when the page comes, one held brings it down, and let go over it, the coin goes there. shared/styles.js coins
+    addresses: () => { const l = shown(), pair = api.pairNow(); return { map: true, title: l.length ? LANG(TEXT.common.addresses) : '', paint: l.length ? null : (x, cx, cy, R) => inside(x, cx, cy, R, TEXT.addresses.pull_down_add_coins.split('\n'), 0, CO.words_px),
+      hole: { up: true, drawer: true, word: TEXT.common.drop_to_remove, peek: TEXT.common.drag_here_to_remove, take: id => keep(shown().filter(c => c.id !== id)) },
+      balls: l.map(c => coinBall(c, { go: 'address', into: pairFor(c.id), pre: () => { now.coin = c.id; page.stop(); side.stop(); tops.still(); car.low = null; } })).concat([{ label: TEXT.common.other_coins, r: 0, above: true, go: 'addcoins', pair: api.sheetPair(), pre: () => { read = 0; } }]) }; },
     addcoins: () => ({ map: true, title: '', hole: { up: false, word: TEXT.common.drop_to_add, take: id => keep(shown().concat(coins().filter(c => c.id === id))) },
       paint: (x, cx, cy, R) => { if (others().length) { read = 0; inside(x, cx, cy, R, [TEXT.common.tap_coin_add], CO.line_y, CO.line_px); return; }
         inside(x, cx, cy, R, TEXT.addresses.youve_added_all_coins.split('\n'), 0, CO.words_px); if (!read && api.free()) read = performance.now(); if (read && performance.now() - read > CO.read_ms && api.free()) { read = Infinity; api.back(); } },

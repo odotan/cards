@@ -14,6 +14,7 @@ enum { SAY_WAKE, SAYS };                                    /* the words of wake
 #define says_font(i) STY_WAKE_FONT
 void quick_make(lv_obj_t *on, lv_color_t sheet, lv_color_t ink, const quick_api *api);   /* when Home is made; it goes with it. ink: what is written on the sheet */
 bool quick_on(const lv_obj_t *s);                           /* it is made for this page */
+void quick_says(const char *t, const lv_font_t *f, float deep);   /* what stands on it while it hangs, and how deep it hangs by itself on this page; NULL and 0: nothing, and as on Home */
 void quick_shows(void); bool quick_showing(void);           /* it shows itself; and whether it does so now */
 void quick_away(void);                                      /* it is gone at once */
 float quick_edge(void), quick_side(void);                   /* how far under the top of the glass its lowest point is, and how far to the side it hangs */

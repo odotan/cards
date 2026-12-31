@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 3a6f6c928c8f05fd7e627d4779c23dd08e4afd5b5666e60db9cf741a13b99f10 */
+/* SHA-256 of shared/styles.js: 644670658ae951adb5d233707d7cfed3507fab806e0d7db81efdc1e6ccd2974c */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -551,6 +551,8 @@
 #define STY_ADDRESS_LONG_GAP 0.1000f
 #define STY_ARC_NEARER 0.1400f   /* a coin held: the circle it can go into comes this much nearer, of the glass's radius */
 #define STY_COINS_READ_MS 1400
+#define STY_COINS_DRAWER 72   /* px of the 360 glass: so far the sheet hangs over My coins */
+#define STY_COINS_DRAWER_WAIT_MS 700
 #define STY_COINS_TURN_MS 220
 #define STY_COINS_LINE_Y -0.7000f
 #define STY_DOME_WAIT_MS 800   /* after the way back has led Home, the arc there, now Settings, takes no press for this long */
@@ -881,7 +883,7 @@
 #define STY_ABOUT_TEXT_FONT (&lv_font_montserrat_18)
 /* Settings > General > Reset: seconds, and parts of the glass from its middle */
 #define STY_ERASE_HOLD_S 5.0000f
-#define STY_ERASE_COUNT_S 20.0000f
+#define STY_ERASE_COUNT_S 10.0000f
 #define STY_ERASE_EMPTY_S 0.3500f
 #define STY_ERASE_ROWS_X0 -0.6800f
 #define STY_ERASE_ROWS_X1 0.5800f
@@ -970,7 +972,7 @@
 #define STY_TOP_ARROW_LINE 6.0000f
 #define STY_TOP_ARROW_S 1.3000f
 #define STY_BAR_OWN { 0.0500f, 0.0500f }
-#define STY_BAR_RESTS 1   /* the one at the bottom fades too */
+#define STY_BAR_RESTS 0   /* the one at the bottom fades too */
 /* the first screen after the opening, main/first.c */
 #define STY_FIRST_AT { { 0.0000f, 550.0000f }, { 420.0000f, 800.0000f }, { 800.0000f, 1050.0000f } }   /* ms, from and to: the balls gather, the light one splits into his eyes, his pupils */
 #define STY_FIRST_CIRCLES 1350
