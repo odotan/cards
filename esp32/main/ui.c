@@ -2088,12 +2088,15 @@ static lv_obj_t *sign_only(lv_obj_t *s, int cx, int cy, int r, lv_event_cb_t tap
     lv_obj_t *const b = lv_obj_create(s); lv_obj_remove_style_all(b); lv_obj_set_size(b, 2 * r, 2 * r); lv_obj_set_pos(b, cx - r, cy - r); lv_obj_add_flag(b, LV_OBJ_FLAG_CLICKABLE); lv_obj_add_event_cb(b, tap, LV_EVENT_CLICKED, NULL); lv_obj_add_event_cb(b, draw, LV_EVENT_DRAW_MAIN, NULL); return b;
 }
 static void nw_sign(lv_event_t *e) { lv_obj_t *const o = lv_event_get_target(e); lv_area_t a; lv_obj_get_coords(o, &a); sign_draw(lv_event_get_layer(e), SIGN_AGAIN, (a.x1 + a.x2 + 1) / 2.0f, (a.y1 + a.y2 + 1) / 2.0f, STY_JOIN_AGAIN_PX / 24, LIGHT, lv_obj_has_state(o, LV_STATE_PRESSED) ? LV_OPA_50 : LV_OPA_COVER); }
+static lv_obj_t *long_wheel(lv_obj_t *s, int cx, lv_color_t ink, bool runs) {   /* the long wheel of a list to pick from, one above another: the Wi-Fi names, the words of a letter. One size and one place for all (shared/styles.js join) */
+    return carousel_make(s, cx, LCD_R + (int)lrintf(STY_JOIN_Y * LCD_R), &(carousel){ .up = true, .high = (int)lrintf(STY_JOIN_HIGH * LCD_R), .step_deg = STY_JOIN_STEP, .beside = STY_JOIN_BESIDE, .mag = STY_JOIN_MAG, .runs = runs, .wide = (int)lrintf(STY_JOIN_WIDE * LCD_R), .ink = ink, .lines = "" }, 0);
+}
 static void nw_list(void) {
     nw_end(); size_t o = 0; for (int i = 0; i < nw.n; i++) {   /* these letters are plain ones: another stands as a question mark */
         for (const char *q = nw.seen[i].name; *q && o < sizeof nw.shown - 80; q++) { if ((*q & 0xC0) == 0x80) continue; nw.shown[o++] = *q < 32 || *q > 126 ? '?' : *q; } nw.shown[o++] = '\n'; }
     snprintf(nw.shown + o, sizeof nw.shown - o, "%s\n%s", W_WIFI_ANOTHER_ONE, W_WIFI_ON_MY_PHONE);
     lv_obj_t *s = new_screen(); sheet_none(s); lv_obj_t *const h = headline(s, W_WIFI_CONNECT_TO, STY_JOIN_FONT, 240); lv_obj_remove_flag(h, EVEN_ROWS); lv_obj_align(h, LV_ALIGN_CENTER, 0, (int)lrintf(STY_JOIN_TITLE_Y * LCD_R));
-    nw.list = carousel_make(s, LCD_R, LCD_R + (int)lrintf(STY_JOIN_Y * LCD_R), &(carousel){ .up = true, .high = (int)lrintf(STY_JOIN_HIGH * LCD_R), .step_deg = STY_JOIN_STEP, .beside = STY_JOIN_BESIDE, .mag = STY_JOIN_MAG, .runs = true, .wide = (int)lrintf(STY_JOIN_WIDE * LCD_R), .ink = LIGHT, .lines = "" }, 0); carousel_fill(nw.list, nw.shown, 0); arc_turns(1, nw.list, aw_car, aw_car_to);
+    nw.list = long_wheel(s, LCD_R, LIGHT, true); carousel_fill(nw.list, nw.shown, 0); arc_turns(1, nw.list, aw_car, aw_car_to);
     round_pulls(sign_only(s, LCD_R + (int)lrintf(STY_JOIN_AGAIN_X * LCD_R), LCD_R + (int)lrintf(STY_JOIN_AGAIN_Y * LCD_R), (int)lrintf(STY_JOIN_AGAIN_R * LCD_R), nw_again, nw_sign));   /* the sign alone, at the right edge where the glass is widest, with a circle's room for the finger */
     low_next(s, W_COMMON_NEXT, nw_pick, nw_leave); show(s);
 }
@@ -2479,7 +2482,7 @@ static char tw_next_letter(char c, int step);
    off and the next letter's column slides in; otherwise it springs back. */
 static lv_point_t tw_swp; static int64_t tw_swt; static int tw_swmode, tw_slide_in;   /* 0 undecided, 1 sideways, 2 up and down */
 #define TW_COL_GAP 125                                   /* the distance between the columns, and their headings */
-#define TW_WIN_Y 164
+#define TW_HEAD_Y (48 + EYES_GAP)                        /* the letters over the columns: where a page has its name */
 static lv_obj_t *tw_side_o[4];                           /* the side columns' headings and words, which move with the drag */
 static void tw_col_x(void *v, int32_t x) {
     if (tw_roller) lv_obj_set_style_translate_x(tw_roller, x, 0);
@@ -2540,7 +2543,11 @@ static char tw_next_letter(char c, int step) {           /* the next letter some
     }
     return c;
 }
+static void tw_side_touch(lv_event_t *e) {                  /* a finger that starts beside the column moves it all the same, sideways and up and down */
+    tw_col_touch(e); lv_indev_t *in = lv_indev_active(); lv_point_t p; if (!in || !tw_roller) return; lv_indev_get_point(in, &p); carousel_touch(tw_roller, lv_event_get_code(e), p);
+}
 static void tw_side_tap(lv_event_t *e) {
+    { lv_indev_t *in = lv_indev_active(); lv_point_t p; if (in) { lv_indev_get_point(in, &p); if (LV_ABS(p.x - tw_sw0.x) > 10 || LV_ABS(p.y - tw_sw0.y) > 10) return; } }   /* that was a swipe */
     tw_lpre[0] = tw_next_letter(tw_lpre[0], (int)(intptr_t)lv_event_get_user_data(e)); tw_lpre[1] = 0;
     click_play(); tw_build_list();
 }
@@ -2560,16 +2567,16 @@ static void tw_build_list(void) {
     lv_obj_set_style_bg_grad_dir(s, LV_GRAD_DIR_NONE, 0);  /* one flat shade on this screen */
     lv_obj_set_style_bg_color(s, lv_color_hex(scr_bg ? scr_bg : PAL(0, 1)), 0);
     for (int k = 0; k < 2; k++) {                         /* the columns either side, like a spreadsheet: their heading and their first words */
-        char c = tw_next_letter(tw_lpre[0], k ? 1 : -1), hb[2] = { (char)(c - 32), 0 }; static char side[2][48]; size_t o = 0; int n = 0;
-        for (int i = 0; i < BIP39_WORD_COUNT && n < 3; i++) {
+        char c = tw_next_letter(tw_lpre[0], k ? 1 : -1), hb[2] = { (char)(c - 32), 0 }; static char side[2][64]; size_t o = 0; int n = 0;
+        for (int i = 0; i < BIP39_WORD_COUNT && n < 5; i++) {
             const char *w = mnemonic_get_word(i);
             if (w[0] == c) o += (size_t)snprintf(side[k] + o, sizeof side[k] - o, "%s%s", n++ ? "\n" : "", w);
         }
         int cx = k ? TW_COL_GAP : -TW_COL_GAP;            /* each column sits exactly where it will be once it is in the middle */
         lv_obj_t *h = tw_side_o[k * 2] = text(s, hb, &lv_font_montserrat_28, 60);   /* its heading, level with ours */
-        lv_obj_set_style_text_color(h, lv_color_mix(LIGHT, NAVY, 117), 0);
-        lv_obj_align(h, LV_ALIGN_TOP_MID, cx, 54);
-        lv_obj_t *f = tw_side_o[k * 2 + 1] = carousel_make(s, LCD_R + cx, TW_WIN_Y, &(carousel){ .up = true, .five = true, .wide = 210, .lines = side[k], .n = n, .ink = MUTED }, 0);   /* and its first words, as they will stand there */
+        lv_obj_set_style_text_color(h, lv_color_mix(LIGHT, NAVY, STY_TYPING_LIST_BESIDE), 0);
+        lv_obj_align(h, LV_ALIGN_TOP_MID, cx, TW_HEAD_Y);
+        lv_obj_t *f = tw_side_o[k * 2 + 1] = long_wheel(s, LCD_R + cx, lv_color_mix(LIGHT, NAVY, STY_TYPING_LIST_BESIDE), false); carousel_fill(f, side[k], 0);   /* and its first words, as they will stand there, only just to be seen */
         lv_obj_remove_flag(f, LV_OBJ_FLAG_CLICKABLE);
         for (int j = 0; j < 2; j++) lv_obj_add_event_cb(tw_side_o[k * 2 + j], tw_side_gone, LV_EVENT_DELETE, NULL);
     }
@@ -2579,15 +2586,12 @@ static void tw_build_list(void) {
         lv_obj_set_size(p, 80, 2 * LCD_R); lv_obj_align(p, k ? LV_ALIGN_RIGHT_MID : LV_ALIGN_LEFT_MID, 0, 0);
         lv_obj_add_flag(p, LV_OBJ_FLAG_CLICKABLE);
         lv_obj_add_event_cb(p, tw_side_tap, LV_EVENT_CLICKED, (void *)(intptr_t)(k ? 1 : -1));
+        for (int j = 0; j < 4; j++) lv_obj_add_event_cb(p, tw_side_touch, (lv_event_code_t[]){ LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }[j], NULL);
     }
     char up[12]; snprintf(up, sizeof up, "%s", tw_lpre); for (char *q = up; *q; q++) *q = (char)(*q - 32);
     lv_obj_t *h = tw_head = text(s, up, &lv_font_montserrat_28, 200);    /* the column's letter, as a heading */
-    lv_obj_align(h, LV_ALIGN_TOP_MID, 0, 54);                 /* in one row with the side columns' headings */
-    lv_obj_t *t = text(s, "", &lv_font_montserrat_18, 200);
-    lv_label_set_text(t, tw_title());
-    lv_obj_set_style_text_color(t, SOFT, 0);
-    lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 37);
-    tw_roller = carousel_make(s, LCD_R, TW_WIN_Y, &(carousel){ .up = true, .five = true, .runs = true, .wide = 210, .ink = LIGHT, .lines = "" }, 0);
+    lv_obj_align(h, LV_ALIGN_TOP_MID, 0, TW_HEAD_Y);          /* in one row with the side columns' headings, under his eyes: the letter is this page's name */
+    tw_roller = long_wheel(s, LCD_R, LIGHT, true);
     carousel_fill(tw_roller, tw_list, 0);
     for (int k = 0; k < 4; k++) lv_obj_add_event_cb(tw_roller, tw_col_touch, (lv_event_code_t[]){ LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }[k], NULL);
     arc_turns(0, tw_head, aw_col, aw_col_to); arc_turns(1, tw_roller, aw_car, aw_car_to); low_next(s, W_COMMON_USE, tw_list_use, tw_list_back);   /* Back to the letters, or use this word */

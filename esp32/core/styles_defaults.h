@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 13ab4a65be0fac967f51bf9a5baa738d637417ad82ea0946aa8cec08d7f51be8 */
+/* SHA-256 of shared/styles.js: 94491ef44a731176979b58fccef09be94c549ab01ecdc2d2cc6262dbcc14f0f8 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -1244,6 +1244,7 @@
 #define STY_TYPING_BLINK_MS 530
 #define STY_TYPING_TWICE_MS 350
 #define STY_TYPING_READ_MS 1500
+#define STY_TYPING_LIST_BESIDE 46
 #define STY_TYPING_AGAIN { 450, 90 }
 #define STY_TYPING_ROLL_FROM 7.00f
 #define STY_TYPING_ROLL_SLOWS 3.20f

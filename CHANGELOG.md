@@ -2,6 +2,15 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.594 (2026-12-31)
+
+- The list of words that opens from the seed-word keyboard uses the long wheel of the Wi-Fi list: the same height, the same larger word in the middle, the same shading. Both pages now make it with one function.
+- The columns of the letters beside it are much fainter: there, but hardly to be read.
+- A finger that starts beside the column moves it as well, sideways and up and down. A sideways swipe no longer turns the wheel by one word when the finger lifts.
+- On that page his eyes stand in the middle at the top and stay there; the letters stand under them. The line with the word's number is on the keyboard page only.
+- Seed-word keyboard: after the X has taken a word away it stays, and each further tap takes the word before as well, until a key is pressed.
+- Seed-word keyboard: as soon as the typed letters leave only one word, that word is entered and the next one begins. The X stands there to take it back with one tap.
+
 ## v1.1.593 (2026-12-31)
 
 - After an update, the page that says what is new has two more lines: "Signed" with the date and time the version was signed, and "Updated" with the date and time the device changed over to it, both in the one date format and the device's time zone. With both lines there, the page lists two lines of news in place of three, so that it still fits without scrolling.

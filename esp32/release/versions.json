@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.594",
+   "board": "big",
+   "file": "jonemo-big-v1.1.594.bin",
+   "sha256": "8cc7a0ee95269d5cd3527c4b986fba3c11ed59624cad0820f8439ba9478f2e0e",
+   "date": "2026-12-31",
+   "what": "seed words: the word list is a long wheel, the X takes word after word, a word fills in when only one fits"
+ },
+ {
    "version": "1.1.593",
    "board": "big",
    "file": "jonemo-big-v1.1.593.bin",
    "sha256": "1d29a9e57816b193ec0c9573815806d495c5f76938fb07670631be2c67bff713",
    "date": "2026-12-31",
+   "signed": "2026-12-31T14:35:34Z",
    "what": "after an update the page says when the version was signed and when the device updated; About has Updated under Signed"
  },
  {
