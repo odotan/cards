@@ -119,7 +119,7 @@ window.SHARED_MENU = {
  },
  "middle": {
   "about": "The screens in the middle of something with a next step: making or bringing a wallet, typing words, paying, signing. The screensaver never moves their circles about, on the puck and in the web app. The light goes down and off as elsewhere. By the ids of bottom_arc.pages",
-  "pages": ["create", "have", "on_puck", "on_phone", "any", "story", "type", "word", "count", "words", "mnem", "letters", "paper", "hidden", "hidorder", "hidstory", "hidkeep", "hidleave", "hidtype", "hidopen", "passphrase", "send", "sendcheck", "puckpay", "puckseed", "ready", "replace", "remove", "keyask", "pin_copy", "card_lock", "pin_new", "reset", "reset_ask"]
+  "pages": ["create", "have", "on_puck", "on_phone", "any", "story", "poem", "type", "word", "count", "words", "mnem", "letters", "paper", "hidden", "hidorder", "hidstory", "hidkeep", "hidleave", "hidtype", "hidopen", "passphrase", "send", "sendcheck", "puckpay", "puckseed", "ready", "replace", "remove", "keyask", "pin_copy", "card_lock", "pin_new", "reset", "reset_ask"]
  },
  "sheet": {
   "about": "The sheet with Settings comes down from the top edge over every page but these, by the web app's own ids: Settings itself, and where a finger types, turns or plays, the camera looks, something is heard or signed, or a code fills the glass. Jonemo marks its own in main/ui.c, sheet_none",
@@ -305,7 +305,8 @@ window.SHARED_MENU = {
    "recordings": "Recordings",
    "recording": "Recording",
    "any": "Any text",
-   "story": "Your story",
+   "story": "Story",
+   "poem": "Poem",
    "type": "Your own text",
    "word": "Change a word",
    "count": "How many words?",
@@ -556,7 +557,7 @@ window.SHARED_MENU = {
    "title": "Any text",
    "about": "A story, or words of your own",
    "items": [
-    { "id": "story", "label": "Make a story", "look": ["Glacier", false], "r": 90, "on": ["web", "puck"] },
+    { "id": "story", "label": "Poem or story", "look": ["Glacier", false], "r": 90, "on": ["web", "puck"] },
     { "id": "type", "label": "Type my own", "look": ["Lavender", true], "r": 66, "on": ["web", "puck"] },
     { "id": "hidden", "label": "Hidden wallet", "look": ["Silver", false], "r": 52, "on": ["web"] }
    ]
@@ -807,7 +808,7 @@ window.SHARED_MENU = {
     "why": "It keeps out whoever picks the puck up. Someone with a computer can still get in.", "set": "Set a PIN",
     "none_kept": "Forget on restart is on, so no seed is kept here and there is nothing to lock.",
     "first": "Would you like to set up a PIN code?", "first_no": "Not now",
-    "yours": "Your PIN", "locked": "Locked", "new": "New PIN", "again": "Once more", "differ": "Not the same.\nNew PIN", "forgot": "Forgot?", "ok": "OK", "least": "Type at least {n} digits", "some": "{n} of at least {n}", "have": "{n} digits", "most_there": "{n} digits, the most", "hardens": "Hardening your PIN", "checks": "Checking your PIN",
+    "yours": "Your PIN", "locked": "Locked", "new": "New PIN", "again": "Once more", "differ": "Not the same.\nNew PIN", "forgot": "Forgot?", "ok": "OK", "least": "Type at least {n} digits", "some": "{n} of at least {n}", "have": "{n} digits.\nTap OK, or add more", "have_short": "{n} digits, or more", "most_there": "{n} digits, that's the most", "hardens": "Hardening your PIN", "checks": "Checking your PIN",
     "easy": "Easy to guess", "easy_says": "This is one of the first that anyone tries.", "easy_no": "Pick another", "easy_yes": "Use it",
     "done": "Your PIN is on", "done_says": "If you forget it, the puck can only be reset, and only your written words bring the wallet back.", "changed": "New PIN set", "changed_says": "If you forget it, the puck can only be reset, and only your written words bring the wallet back.",
     "failed": "Not changed", "failed_says": "Jonemo could not write it down. Everything is as it was. Try again.",
@@ -882,12 +883,12 @@ window.SHARED_MENU = {
    "title": "Reset",
    "about": "Settings > General > Reset, on the web app and on Jonemo. Switches, all off whenever the page is opened from General, and one button, dim until one is on. Then a page that says what goes, by the switches that are on, with a button to hold: its ring fills, and let go before that nothing happens. Then a countdown with Press to cancel reset, the ring running back, and what is lost with it: lose, with more than one wallet lose_more, and lose_card where only a backup on the card goes; a page back cancels too, and nothing is erased before 0. How long, and where all of it stands: shared/styles.js erase. {rec}: what the voice recorder keeps, or nothing. A wallet's own Delete, with more than one, is the same page",
    "rows": [
-    { "id": "memory", "label": "The puck's memory", "ask": "Erase the puck's memory", "says": "All your settings will reset, and the phrase will be erased from the puck's memory. The SD card isn't touched.", "more": "All your settings will reset, and every phrase will be erased from the puck's memory. The SD card isn't touched.", "bare": "All your settings will reset. There is no phrase in the puck's memory. The SD card isn't touched.", "on": ["puck"] },
-    { "id": "card", "label": "The SD card", "none": "No SD card in", "ask": "Erase the SD card", "says": "Everything on the SD card will be deleted: your recordings{rec}, and every copy of a wallet. The puck's memory isn't touched.", "on": ["puck"] },
-    { "id": "app", "label": "The app's memory", "ask": "Erase the app's memory", "says": "Everything this page keeps on this phone will be deleted: settings, colors, balances and the watch key. Your paper is the way back to your wallet.", "on": ["web"] }
+    { "id": "memory", "label": "The puck's memory", "ask": "Erase the puck's memory?", "says": "Your settings and your seed will be deleted. Only your paper or a copy on a card brings the seed back.", "more": "Your settings and every seed will be deleted. Only your paper or copies on a card bring them back.", "bare": "Your settings will be deleted. No seed is on the puck.", "on": ["puck"] },
+    { "id": "card", "label": "The SD card", "none": "No SD card in", "ask": "Erase the SD card?", "says": "Everything on it will be deleted: recordings{rec} and every copy of a wallet.", "on": ["puck"] },
+    { "id": "app", "label": "The app's memory", "ask": "Erase the app's memory?", "says": "Settings, colors, balances and the watch key will be deleted. Only your paper brings your wallet back.", "on": ["web"] }
    ],
-   "both": { "ask": "Erase the puck's memory and the SD card", "says": "Your seed, your settings, and everything on the SD card will be deleted. Without your phrase written down, your coins will be lost.", "more": "Every seed, your settings, and everything on the SD card will be deleted. Without your phrases written down, your coins will be lost.", "bare": "Your settings and everything on the SD card will be deleted. No seed is on the puck, but one may be on the card." },
-   "seed": { "ask": "Delete {name}", "says": "Its seed will be deleted from the puck's memory. Without your phrase written down, its coins will be lost." },
+   "both": { "ask": "Erase the puck's memory and the SD card?", "says": "Everything on both will be deleted, your seed too. Only your paper brings it back.", "more": "Everything on both will be deleted, every seed too. Only your paper brings them back.", "bare": "Everything on both will be deleted, even a seed on the card." },
+   "seed": { "ask": "Delete {name}?", "says": "Its seed will be deleted from the puck. Only your paper or a copy on a card brings it back." },
    "words": { "button": "Reset", "hold": "Hold for {n} sec", "in": "Resetting in", "now": "Resetting", "cancel": "Press to cancel reset", "lose": "You will need your original words, or you will not be able to restore your coins.", "lose_more": "You will need the original words of every wallet, or you will not be able to restore your coins.", "lose_card": "The backup on the card will be deleted too. Without another copy of your words, you will not be able to restore your coins.", "done": "Erased", "restarts": "Restarting", "failed": "Not erased", "failed_card": "The SD card could not be erased. Check it is in properly and try again.", "failed_memory": "The puck's memory could not be erased. Try again.", "card_done": "The SD card is empty now." }
   },
   "face": {

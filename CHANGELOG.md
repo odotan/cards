@@ -2,6 +2,38 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.563 (2026-12-31)
+
+Poems are back beside the stories, every page of text fits on the glass, and he looks calm where nothing is wrong.
+
+**Poems and stories**, in the web app and on the puck
+
+- **Another gives a poem, then a story, then a poem.** One circle makes either; which one comes first is left to chance. The page's name says which it is: Poem or Story.
+- The poems are made as they were before the stories took their place, from the same words, without any that is on the BIP39 list. All of them stand in one file, shared/poem.js, for the web app (js/poem.js) and the puck (core/poem.c).
+- Marking a word, a tap for another one, rolling through what fits and scrolling work the same on both. In a poem a word that rhymes only changes to one that rhymes as well.
+- Two samples: "In July the beaver cherishes beaming hot statues / And its teacher adopts cuddly white tutus / It reaches mysterious woven bassoons / And as its tutor reads about swampy balloons", and "A rhyme for Ted / Who sees a purple thread / He cheers hearty quills / Till he pats festive dills / He trails airy wobbly blocks / While he strums balmy pink woks".
+
+**Reset**
+
+- Each page asks a short question, "Erase the puck's memory and the SD card?", and says under it in smaller letters what is lost. None of them has to be scrolled.
+
+**No page of text scrolls**, on the puck
+
+- What stands under a title gets smaller letters where it is too long, then the title, and never smaller than reads well (main/ui.c page_fits). A poem, a story, a text of your own, the list of words for the paper and the long text in About still scroll, and wheels to pick from stay as they are.
+
+**His face**
+
+- On Reset, while it is held and counted down, and on every page that only asks something, he looks calm: neither a smile nor a frown. The corners of his mouth go down only when something failed. By himself he no longer frowns.
+
+**The first setup of the puck**
+
+- **Is this sharp?** The page that tries the two settings of the screen says that it may turn blurry, in how many seconds, and that it comes back. A thick ring round the edge empties meanwhile, so that it can be seen on the blurred one too. After a tap it asks once more, "Keep this screen?", and goes on switching if nobody answers.
+- **Only one line at a time in the first steps.** The line at the bottom leaves with its page, and the one at the top slides in after that.
+
+**A new PIN**, on the puck
+
+- From six digits on, the line says that OK is enough and that more can be added.
+
 ## v1.1.562 (2026-12-31)
 
 One SD card holds the copies of several wallets, each locked or not, as you choose, and the web app's circle throws a soft shadow on the floor.

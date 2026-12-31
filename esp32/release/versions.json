@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.563",
+   "board": "big",
+   "file": "jonemo-big-v1.1.563.bin",
+   "sha256": "e4a53e4b854d96dfaf9eee72aed1e5c17964079ce4a89c1079d38899f933f7d2",
+   "date": "2026-12-31",
+   "what": "poems beside the stories, no page scrolls, shorter Reset"
+ },
+ {
    "version": "1.1.562",
    "board": "big",
    "file": "jonemo-big-v1.1.562.bin",
    "sha256": "2aa59c6f6d5ddceb7c7963757531be864bde582e6822df4bfad139eb391b7e0f",
    "date": "2026-12-31",
+   "signed": "2026-12-31T06:30:37Z",
    "what": "One SD card holds the copies of several wallets, each locked with a password or a PIN, or not locked"
  },
  {

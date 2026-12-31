@@ -8,7 +8,7 @@ window.CIRCLE_FACE = api => {
   // lid and lidR: how far the left and right eye are shut; px, py: where he looks, 0 to 1; the rest as shared/styles.js face says
   const REST = { lid: 0, lidR: 0, px: 0, py: 0, pr: F.pupil, tilt: 0, mx: 0, wave: 0, tm: 0, ...F.rest };
   const MOODS = F.moods, BAR = F.bar, CL = window.SHARED_STYLES.clothes, SELF = F.self, by = { at: -1, t: 0, ms: 0 }, mood = n => ({ ...REST, ...(!MOODS[n] && by.at >= 0 ? SELF.faces[by.at][1] : {}), ...(MOODS[n] || {}) });
-  // With a mouth he now and then smiles, and now and then frowns, by himself; can: he has one, is awake and has no other mood; dt: s
+  // With a mouth he now and then smiles, and now and then has a straight mouth, by himself; can: he has one, is awake and has no other mood; dt: s
   const some = q => q[0] + Math.random() * (q[1] - q[0]);
   function self(dt, can) {
     if (!can || !has().mouth) { by.at = -1; by.ms = 0; return; } by.t += dt * 1000; if (by.ms && by.t < by.ms) return;

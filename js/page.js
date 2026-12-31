@@ -1,7 +1,7 @@
 /* Page code for "Natural language to BIP39 seed phrase".
    Written for this project. Runs once the page has loaded. It uses:
      - window.HIU           the outside libraries, set up by js/libraries.js
-     - window.STORY         makes the story of a new wallet, js/story.js */
+     - window.STORY         makes the story of a new wallet, js/story.js; window.POEM a poem in its place, js/poem.js */
 window.addEventListener('DOMContentLoaded', function () {
     'use strict';
 
@@ -156,7 +156,7 @@ window.addEventListener('DOMContentLoaded', function () {
       $('lockNote').hidden = !locked;
     }
 
-    // ---- A story for a new wallet (js/story.js) ----
+    // ---- A story or a poem for a new wallet (js/story.js, js/poem.js) ----
     // Its choices are counted exactly, and changing one word keeps the rest. The normaliser turns any run of
     // spaces or line breaks into one space, so a story gives the same seed however its gaps are typed.
 
@@ -169,7 +169,7 @@ window.addEventListener('DOMContentLoaded', function () {
       edit.bits += bits - slot.bits;
       slot.bits = bits;
       slot.hand = hand;
-      STORY.put(edit.parts, index, words);
+      edit.by.put(edit.parts, index, words);
       $('phrase').value = STORY.text(edit.parts);
       generatedBits = edit.bits;
       showWords();
@@ -195,7 +195,7 @@ window.addEventListener('DOMContentLoaded', function () {
 
     function fillPanel() {
       const seg = edit.parts[editIndex];
-      const options = STORY.fits(edit.parts, editIndex);
+      const options = edit.by.fits(edit.parts, editIndex);
       const list = $('slotList');
       list.replaceChildren(el('option', '', seg.text), ...options.filter(t => t.toLowerCase() !== seg.text.toLowerCase())
         .sort((x, y) => x.localeCompare(y)).map(t => el('option', '', t)));
@@ -214,6 +214,7 @@ window.addEventListener('DOMContentLoaded', function () {
     // else fits there, and to put another in. A word chosen by hand adds no strength, as in the panel here.
     const wordsOf = t => [...t.matchAll(/\S+/g)], plain = t => t.toLowerCase().replace(/\s+/g, ' ').trim();
     window.APP_STORY = {
+      poem: () => !!edit && edit.by === POEM,
       tokens: t => wordsOf(t).length,
       slotAt(text, n) {   // the changeable part that holds the n-th word, or -1; -1 too when the text is not the story that was made
         if (!edit || plain(STORY.text(edit.parts)) !== plain(text)) return -1;
@@ -223,9 +224,9 @@ window.addEventListener('DOMContentLoaded', function () {
       first(i) { return wordsOf(STORY.text(edit.parts.slice(0, i)) + '|').length - 1; },   // the first word of a part
       word: i => edit.parts[i].text,
       article: (words, was) => { const a = STORY.an(words); return was[0] === 'A' ? a[0].toUpperCase() + a.slice(1) : a; },   // a or an, as the story will have it
-      options(i) { const now = edit.parts[i].text; return [now, ...STORY.fits(edit.parts, i).filter(t => t.toLowerCase() !== now.toLowerCase())].sort((a, b) => a.localeCompare(b)); },
+      options(i) { const now = edit.parts[i].text; return [now, ...edit.by.fits(edit.parts, i).filter(t => t.toLowerCase() !== now.toLowerCase())].sort((a, b) => a.localeCompare(b)); },
       another(i) {   // another word there at random, with the randomness the phrase is made with, as Randomize does, so the strength stays; null when no other fits
-        const now = edit.parts[i].text.toLowerCase(), o = STORY.fits(edit.parts, i).filter(t => t.toLowerCase() !== now); if (!o.length) return null;
+        const now = edit.parts[i].text.toLowerCase(), o = edit.by.fits(edit.parts, i).filter(t => t.toLowerCase() !== now); if (!o.length) return null;
         const w = o[randInt(o.length)]; setSlot(i, w, Math.log2(o.length), false); editIndex = -1; showWords(); window.APP_STORY_SHOW(); return w;
       },
       pick: n => randInt(n),   // one of n, with the same randomness
@@ -242,7 +243,7 @@ window.addEventListener('DOMContentLoaded', function () {
     // Randomize: another word from the same table, picked at random, so the strength stays.
     $('slotRandom').onclick = () => {
       const seg = edit.parts[editIndex];
-      const options = STORY.fits(edit.parts, editIndex).filter(t => t.toLowerCase() !== seg.text.toLowerCase());
+      const options = edit.by.fits(edit.parts, editIndex).filter(t => t.toLowerCase() !== seg.text.toLowerCase());
       if (!options.length) { $('slotNote').textContent = 'no other word fits here'; return; }
       setSlot(editIndex, options[randInt(options.length)], Math.log2(options.length), false);
       $('slotNote').textContent = '';
@@ -262,16 +263,19 @@ window.addEventListener('DOMContentLoaded', function () {
     };
     $('slotOwn').onkeydown = e => { if (e.key === 'Enter') $('slotUse').click(); };
 
-    // Make a story strong enough for this many seed words (nothing on the page changes).
-    function makeStory(length) {
-      const { parts, bits } = STORY.make(ENTROPY_BYTES[length] * 8, randInt);
-      return { text: STORY.text(parts), parts, bits };
+    // Make a story strong enough for this many seed words, or by POEM a poem (nothing on the page changes).
+    function makeStory(length, by = STORY) {
+      const { parts, bits } = by.make(ENTROPY_BYTES[length] * 8, randInt);
+      return { text: STORY.text(parts), parts, bits, by };
     }
-    // Put a story made by makeStory in the phrase box and work out its seed.
+    // One after the other: a poem, a story, a poem. Which one comes first is left to chance.
+    let poem = randInt(2) === 1;
+    function makeNext(length) { poem = !poem; return makeStory(length, poem ? POEM : STORY); }
+    // Put what makeStory made in the phrase box and work out its seed.
     function useStory(made) {
       $('phrase').value = made.text;
       generatedBits = made.bits;
-      edit = { parts: made.parts, bits: made.bits };
+      edit = { parts: made.parts, bits: made.bits, by: made.by };
       editIndex = -1;
       showWords();
       setSeedSource('phrase');
@@ -284,7 +288,7 @@ window.addEventListener('DOMContentLoaded', function () {
       return entropyToMnemonic((await stretchPhrase(phrase, $('stretch').checked)).slice(0, ENTROPY_BYTES[length]), wordlist);
     }
     window.APP_MAKE_STORY = makeStory; window.APP_USE_STORY = useStory; window.APP_PHRASE_WORDS = phraseSeedWords;
-    $('genPhrase').onclick = () => useStory(makeStory(Number($('count').value)));
+    $('genPhrase').onclick = () => useStory(makeNext(Number($('count').value)));
 
     // Generate random seed words directly, with the seed length chosen in this section.
     // Their public key comes from SHA-256 of the entropy, as for a phrase-derived seed.

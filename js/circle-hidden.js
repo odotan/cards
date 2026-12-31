@@ -41,7 +41,7 @@ window.CIRCLE_HIDDEN = api => {
       { label: TEXT.hidden.next_the_order, r: PM.use_r, c: 0, from: .6, go: 'hidkeep' }, api.copyWords(api.txt)] }),
     hidkeep: () => ({ zoom: 1.6, title: LANG(TEXT.hidden.write_down_order), sub: LANG(TEXT.hidden.own_paper_kept_apart_from), paint: (x, cx, cy, R) => grid(x, H().tabbed((H().order() || []).join(' ')), cx, cy + T.shown * R, api.theme().ink), balls: [
       { label: TEXT.hidden.open_the_wallet, r: 58, c: 0, go: 'wallet' }] }),
-    hidleave: () => ({ zoom: 1.35, title: LANG(TEXT.hidden.leave_this_wallet), mood: 'care', sub: LANG(TEXT.hidden.lost_unless_both_story_order), balls: [
+    hidleave: () => ({ zoom: 1.35, title: LANG(TEXT.hidden.leave_this_wallet), mood: 'calm', sub: LANG(TEXT.hidden.lost_unless_both_story_order), balls: [
       { label: TEXT.hidden.leave_it, r: 64, c: 1, act: () => { api.clear(); api.home(); } }] }),
     // one that somebody already has: the story, then the order
     hidtype: () => ({ zoom: 2, title: LANG(TEXT.hidden.the_story), sub: LANG(TEXT.hidden.story_or_poem_hidden_wallet_or), editor: true, text: at.phrase, balls: [

@@ -5,7 +5,7 @@
 #include <stddef.h>
 #include <stdbool.h>
 #define STORY_MOST 2                                        /* 24 seed words take two, one after the other */
-#define STORY_PLACES 48
+#define STORY_PLACES 96                                     /* a poem for 24 seed words has up to about seventy */
 typedef struct { uint16_t at, len; uint8_t story, choice; } story_place;   /* where in the text a choice stands */
 typedef struct { int n, places; uint16_t pick[STORY_MOST][24]; story_place place[STORY_PLACES]; } story;
 /* A story strong enough for this many seed words (12, 15, 18, 21 or 24). rnd gives 32 random bits. Writes it with two spaces between its sentences, as the app does;

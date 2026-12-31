@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: 5f0a0644e350d2f311591d38d85bdd5a1e61f44e0fdb93f3a16cefa796bae22d */
+/* SHA-256 of shared/menu.js: 3c640d31613eaa156bbe6a1a2a7fdbf35aae25f16ceee48afb5f16ac6124ed7c */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -24,7 +24,7 @@ typedef struct { const char *key, *title; uint8_t n; const menu_look *items; boo
 static const menu_look MENU_I_home[] = { { "create", "Create a wallet", 0, 0 }, { "have", "I have a wallet", 1, 0 }, { "settings", "Settings", 2, 0, .arc = true } };
 static const menu_look MENU_I_create[] = { { "on_puck", "On the puck", 2, 0 }, { "on_phone", "On my phone", 1, 1 } };
 static const menu_look MENU_I_ways[] = { { "any", "Any text", 2, 0 }, { "spin", "Spin a seed", 1, 0 }, { "mnem", "Mnemonic phrase", 5, 1 } };
-static const menu_look MENU_I_any[] = { { "story", "Make a story", 0, 0 }, { "type", "Type my own", 3, 1 }, { "hidden", "Hidden wallet", 7, 0, .away = true } };
+static const menu_look MENU_I_any[] = { { "story", "Poem or story", 0, 0 }, { "type", "Type my own", 3, 1 }, { "hidden", "Hidden wallet", 7, 0, .away = true } };
 static const menu_look MENU_I_count[] = { { "twelve", "12 words", 5, 0 }, { "twentyfour", "24 words", 1, 1 }, { "eighteen", "18 words", 4, 0 }, { "fifteen", "15 words", 6, 1 }, { "twentyone", "21 words", 3, 0 } };
 static const menu_look MENU_I_have[] = { { "type_text", "Type my text", 2, 0 }, { "type_words", "Type my words", 3, 0 }, { "watch", "Scan watch key", 1, 1, .away = true }, { "hidden", "Hidden wallet", 7, 0, .away = true }, { "sound", "Seed by sound", 5, 1 }, { "sd", "Load from SD", 4, 0 } };
 static const menu_look MENU_I_wallets[] = { { "copy_now", "Copy it now", 5, 0 }, { "delete_wallet", "Delete the open one", 1, 1 }, { "add_wallet", "Add another wallet", 0, 1 } };
@@ -148,7 +148,8 @@ static const char *const MENU_SIM_NAMES[] = { "Gravity", "Bounce", "Glide", "Att
 #define PAGE_RECORDINGS "Recordings"
 #define PAGE_RECORDING "Recording"
 #define PAGE_ANY "Any text"
-#define PAGE_STORY "Your story"
+#define PAGE_STORY "Story"
+#define PAGE_POEM "Poem"
 #define PAGE_TYPE "Your own text"
 #define PAGE_WORD "Change a word"
 #define PAGE_COUNT "How many words?"
@@ -171,8 +172,8 @@ static const char *const MENU_SIM_NAMES[] = { "Gravity", "Bounce", "Glide", "Att
 #define PAGE_READY "Sign a transaction"
 #define PAGE_PAPER "Write on paper"
 /* in the middle of something: the screensaver never moves their circles */
-#define MENU_MIDDLE_N 33
-static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a wallet", "I have a wallet", "On the puck", "On my phone", "Any text", "Your story", "Your own text", "Change a word", "How many words?", "Your words", "Mnemonic phrase", "Letters", "Write on paper", "Hidden wallet", "Your order", "The story", "The order", "The story", "The order", "Passphrase", "Send", "Check it", "Sign on the puck", "Play to my puck", "Sign a transaction", "Start another", "Remove", "Private key", "Your copy", "Lock this copy?", "New PIN", "Reset", "Reset" };
+#define MENU_MIDDLE_N 34
+static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a wallet", "I have a wallet", "On the puck", "On my phone", "Any text", "Story", "Poem", "Your own text", "Change a word", "How many words?", "Your words", "Mnemonic phrase", "Letters", "Write on paper", "Hidden wallet", "Your order", "The story", "The order", "The story", "The order", "Passphrase", "Send", "Check it", "Sign on the puck", "Play to my puck", "Sign a transaction", "Start another", "Remove", "Private key", "Your copy", "Lock this copy?", "New PIN", "Reset", "Reset" };
 #define MENU_SETTINGS_INSIDE 0.42f
 #define MENU_APP_ADDRESS "jonemo.com"
 #define MENU_APP_CREATE "https://jonemo.com/#create"
@@ -182,20 +183,20 @@ static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a wallet", "I ha
 #define MENU_PHONE_TYPE "Type the words"
 /* Settings > General > Reset, and a wallet's own Delete */
 #define MENU_RESET_MEMORY_LABEL "The puck's memory"
-#define MENU_RESET_MEMORY_ASK "Erase the puck's memory"
-#define MENU_RESET_MEMORY_SAYS "All your settings will reset, and the phrase will be erased from the puck's memory. The SD card isn't touched."
-#define MENU_RESET_MEMORY_MORE "All your settings will reset, and every phrase will be erased from the puck's memory. The SD card isn't touched."
-#define MENU_RESET_MEMORY_BARE "All your settings will reset. There is no phrase in the puck's memory. The SD card isn't touched."
+#define MENU_RESET_MEMORY_ASK "Erase the puck's memory?"
+#define MENU_RESET_MEMORY_SAYS "Your settings and your seed will be deleted. Only your paper or a copy on a card brings the seed back."
+#define MENU_RESET_MEMORY_MORE "Your settings and every seed will be deleted. Only your paper or copies on a card bring them back."
+#define MENU_RESET_MEMORY_BARE "Your settings will be deleted. No seed is on the puck."
 #define MENU_RESET_CARD_LABEL "The SD card"
 #define MENU_RESET_CARD_NONE "No SD card in"
-#define MENU_RESET_CARD_ASK "Erase the SD card"
-#define MENU_RESET_CARD_SAYS "Everything on the SD card will be deleted: your recordings%s, and every copy of a wallet. The puck's memory isn't touched."
-#define MENU_RESET_BOTH_ASK "Erase the puck's memory and the SD card"
-#define MENU_RESET_BOTH_SAYS "Your seed, your settings, and everything on the SD card will be deleted. Without your phrase written down, your coins will be lost."
-#define MENU_RESET_BOTH_MORE "Every seed, your settings, and everything on the SD card will be deleted. Without your phrases written down, your coins will be lost."
-#define MENU_RESET_BOTH_BARE "Your settings and everything on the SD card will be deleted. No seed is on the puck, but one may be on the card."
-#define MENU_RESET_SEED_ASK "Delete %s"
-#define MENU_RESET_SEED_SAYS "Its seed will be deleted from the puck's memory. Without your phrase written down, its coins will be lost."
+#define MENU_RESET_CARD_ASK "Erase the SD card?"
+#define MENU_RESET_CARD_SAYS "Everything on it will be deleted: recordings%s and every copy of a wallet."
+#define MENU_RESET_BOTH_ASK "Erase the puck's memory and the SD card?"
+#define MENU_RESET_BOTH_SAYS "Everything on both will be deleted, your seed too. Only your paper brings it back."
+#define MENU_RESET_BOTH_MORE "Everything on both will be deleted, every seed too. Only your paper brings them back."
+#define MENU_RESET_BOTH_BARE "Everything on both will be deleted, even a seed on the card."
+#define MENU_RESET_SEED_ASK "Delete %s?"
+#define MENU_RESET_SEED_SAYS "Its seed will be deleted from the puck. Only your paper or a copy on a card brings it back."
 #define MENU_RESET_BUTTON "Reset"
 #define MENU_RESET_HOLD "Hold for %d sec"
 #define MENU_RESET_IN "Resetting in"
@@ -231,8 +232,9 @@ static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a wallet", "I ha
 #define MENU_PIN_OK "OK"
 #define MENU_PIN_LEAST "Type at least %d digits"
 #define MENU_PIN_SOME "%d of at least %d"
-#define MENU_PIN_HAVE "%d digits"
-#define MENU_PIN_MOST_THERE "%d digits, the most"
+#define MENU_PIN_HAVE "%d digits.\nTap OK, or add more"
+#define MENU_PIN_HAVE_SHORT "%d digits, or more"
+#define MENU_PIN_MOST_THERE "%d digits, that's the most"
 #define MENU_PIN_HARDENS "Hardening your PIN"
 #define MENU_PIN_CHECKS "Checking your PIN"
 #define MENU_PIN_EASY "Easy to guess"

@@ -13,7 +13,7 @@ window.CIRCLE_LANGUAGE = api => {
   return {
     screens: {
       language: () => ({ zoom: 1.5, title: LANG(TEXT.language.language), wheelBox: [C.y - .09, .6], paint: (x, cx, cy, R) => names.draw(x, cx, cy + Y(R)), grab, turns: R => ({ y: names.wheel(R) }), balls: [api.act(TEXT.common.choose, 'check', window.SHARED_STYLES.sign_at.page, use)] }),
-      newlanguage: () => ({ zoom: 1.35, title: LANG(TEXT.language.change_the_language), mood: 'care', sub: LANG(TEXT.language.page_opens_again_language, { language: ALL[at][1] }), balls: [{ label: TEXT.language.change_it, r: 58, c: 0, act: () => LANG.change(ALL[at][0]) }] }),
+      newlanguage: () => ({ zoom: 1.35, title: LANG(TEXT.language.change_the_language), mood: 'calm', sub: LANG(TEXT.language.page_opens_again_language, { language: ALL[at][1] }), balls: [{ label: TEXT.language.change_it, r: 58, c: 0, act: () => LANG.change(ALL[at][0]) }] }),
     },
     make(root) {
       if (!can) return; globe = document.createElement('button'); globe.type = 'button'; globe.id = 'cz_lang'; globe.hidden = true; globe.setAttribute('aria-label', LANG(TEXT.language.language)); globe.onclick = () => { at = here(); api.from(); };

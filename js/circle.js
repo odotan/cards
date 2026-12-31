@@ -195,7 +195,7 @@
   const pullText = v => { const g = (50 / v) ** 2; return g < .995 ? g.toFixed(2) : g < 9.95 ? g.toFixed(1) : String(Math.round(g)); };
   try { const K = 'phraseToSeed.set.', was = +localStorage.getItem(K + 'fall'); if (was && was !== 10 && localStorage.getItem(K + 'fall_time') === null) putSet('fall_time', Math.max(10, Math.min(160, was * 10))); localStorage.removeItem(K + 'fall'); } catch (e) {}
   // Every number wheel is the one carousel (js/carousel.js): here is where its rows sit
-  const WH = { label_px: 18, label_lh: 21, top: 100, row: 72 }, CAR = window.CAROUSEL({ k: () => k(), font: (w, p) => font(w, p), dpr: () => DPR, dt: () => lastDt, theme: () => theme() || { paper: NAVY, ink: BACK_C } });
+  const WH = { label_px: 18, label_lh: 21, top: 100, row: 72 }, CAR = window.CAROUSEL({ k: () => k(), font: (w, p) => font(w, p), dpr: () => DPR, dt: () => lastDt, calm: () => calm, theme: () => theme() || { paper: NAVY, ink: BACK_C } });
   const wList = w => w.list, wIndex = w => { const l = wList(w), v = w.get(); let i = l.indexOf(v); if (i < 0) i = Math.max(0, l.findIndex(q => q > v) - 1); if (i < 0) i = l.length - 1; return i; };
   const wheelY = (top, i, w) => w.big ? H / 2 + (w.big.y + w.big.step * i) * 195 * k() : top + (WH.top + i * WH.row) * k();
   const wheelX = w => W / 2 + (w.label.length ? SIDE * (w.big || WE.rows).wheel_x * 195 * k() : 0), SIDE = LANG.rtl ? -1 : 1;   // beside its words, or in the middle
@@ -481,10 +481,10 @@
     timing: () => ({ zoom: 1.3, title: menuTitle('timing'), head: WE.rows.big, wheels: TIMING, balls: [] }),
     about: () => AB.screens.about(() => menuBalls('about', { verify: { go: 'verify' }, offline: { go: 'offline' }, site: { act: () => { location.href = 'https://aftpeople.net/' + LANG.now + '/jonemo'; } } })),
     create: () => ({ map: true, title: menuTitle('ways'), sub: LANG(TEXT.pages.on_this_phone), balls: menuBalls('ways', { any: { note: TEXT.pages.story_or_own_words, go: 'any' }, mnem: { go: 'mnem' } }) }),
-    any: () => ({ map: true, title: menuTitle('any'), sub: LANG(TEXT.pages.make_story_or_type_own_words), balls: menuBalls('any', { story: { go: 'story', pre: () => { CP.swap.free(); clearBox(); gen(); } }, type: { go: 'type', pre: clearBox }, hidden: { go: 'hidden', pre: () => HW.open() } }) }),
-    story: () => ({ ...theStory(), title: LANG(TEXT.pages.your_story), tapWord: n => CP.swap.tap(n), get count() { return CP.swap.hint(); }, set count(v) {}, balls: [
-      { label: TEXT.pages.use_this_story, r: PM.use_r, c: 0, look: storyBalls.use, from: .6, go: 'wallet' },
-      act(TEXT.pages.another_story, 'again', ST.sign_at.words[0], () => { CP.swap.free(); gen(); RO.reset(); redraw(); }), copyWords(txt)] }),
+    any: () => ({ map: true, title: menuTitle('any'), sub: LANG(TEXT.pages.poem_story_or_own_words), balls: menuBalls('any', { story: { go: 'story', pre: () => { CP.swap.free(); clearBox(); gen(); } }, type: { go: 'type', pre: clearBox }, hidden: { go: 'hidden', pre: () => HW.open() } }) }),
+    story: () => ({ ...theStory(), title: tr(MENU.bottom_arc.pages[window.APP_STORY.poem() ? 'poem' : 'story']), tapWord: n => CP.swap.tap(n), get count() { return CP.swap.hint(); }, set count(v) {}, balls: [
+      { label: TEXT.pages.use_this_text, r: PM.use_r, c: 0, look: storyBalls.use, from: .6, go: 'wallet' },
+      act(TEXT.making.another, 'again', ST.sign_at.words[0], () => { CP.swap.free(); gen(); RO.reset(); redraw(); }), copyWords(txt)] }),
     type: () => ({ zoom: 2, title: LANG(TEXT.common.your_words), sub: LANG(TEXT.pages.any_text_works_each_change), editor: true, balls: [
       { label: TEXT.pages.use_these_words, r: 68, c: 0, act: useTyped }] }),
     mnem: () => ({ map: true, title: menuTitle('count'), sub: LANG(TEXT.pages.standard_bip39_words), balls: menuBalls('count', { twelve: { go: 'words', pre: () => newWords(128) }, twentyfour: { go: 'words', pre: () => newWords(256) } }) }),
@@ -494,7 +494,7 @@
       copyWords(words)] }),
     // A wallet is open and the person starts another: the same warning as the X on the story card, before anything goes
     newer: () => ({ zoom: 1.35, title: LANG(TEXT.pages.update_jonemo), sub: LANG(TEXT.pages.newer_ready_have_mine_updating, { newer: newer.v, mine: mine() }), balls: [{ label: TEXT.pages.update, r: 58, c: 0, act: () => newer.go() }] }),
-    replace: () => ({ zoom: 1.35, title: LANG(TEXT.pages.start_another_wallet), mood: 'care', sub: LANG(TEXT.pages.removes_open_story_bip39_words), balls: [
+    replace: () => ({ zoom: 1.35, title: LANG(TEXT.pages.start_another_wallet), mood: 'calm', sub: LANG(TEXT.pages.removes_open_story_bip39_words), balls: [
       { label: TEXT.pages.remove_go, r: 74, c: 1, act: () => { if (window.APP_CLEAR) window.APP_CLEAR(); HW.clear(); stack = ['home', after]; tints = [null, null]; saved = []; show(); } }] }),
     have: () => ({ map: true, title: menuTitle('have'), sub: LANG(TEXT.pages.phrase_story_or_bip39_words), balls: menuBalls('have', { type_words: { go: 'type', pre: clearBox }, watch: { note: TEXT.pages.or_any_qr_code, go: 'scan', pre: scanPre }, hidden: { go: 'hidtype', pre: () => HW.openOld() } }) }),
   };
