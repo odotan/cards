@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: 63c90398450baad0cdb6af4263cdceacdcf1b83306b406e3c6611891a4086075 */
+/* SHA-256 of shared/words.js: da6a761ed519ce37674738c966a1023827d5480c79a4b4f3971bb69ef35dd0ec */
 #pragma once
 #define W_COMMON_BACK "Back"
 #define W_COMMON_NEXT "Next"
@@ -586,7 +586,7 @@
 #define W_WIFI_UPDATES_OFF "Updates are off"
 #define W_WIFI_UPDATES_NEED_WI_FI "They come over Wi-Fi, and the device isn't on one yet."
 #define W_WIFI_ASK "Use Wi-Fi?"
-#define W_WIFI_ASK_WIFI "With Wi-Fi, it can send coins and find updates on its own."
+#define W_WIFI_ASK_WIFI "With Wi-Fi, it can send coins and get software updates on its own."
 #define W_WIFI_ASK_COLD "Offline is \"cold\": the key never touches the online device that you sync with."
 #define W_WIFI_ASK_USE "Use Wi-Fi"
 #define W_WIFI_ASK_OFFLINE "Stay offline"
@@ -652,6 +652,14 @@
 #define W_UPDATE_PUT_NEWEST_VERSION_OVER_CABLE "Put the newest version on over the cable once, at install.jonemo.com."
 #define W_UPDATE_NEW_VERSION_DID_NOT_COME_WHOLE "The new version did not come whole."
 #define W_UPDATE_NEW_VERSION_DID_NOT_START "The new version did not start."
+#define W_UPDATE_KEPT_RESTARTING "%s kept restarting"
+#define W_UPDATE_BACK_ON "You're back on %s. The next version comes by itself."
+#define W_UPDATE_BACK_ON_ASKS "You're back on %s."
+#define W_UPDATE_CRASHED_TIMES "Jonemo restarted\n%d times"
+#define W_UPDATE_CRASHED_RESET "Reset the settings?"
+#define W_UPDATE_CRASHED_RESET_SEED "Reset the settings?\nYour seed stays."
+#define W_UPDATE_CRASHED_YES "Reset settings"
+#define W_UPDATE_CRASHED_NO "Not now"
 #define W_UPDATE_GITHUB_DID_NOT_ANSWER "GitHub did not answer."
 #define W_UPDATE_GITHUB_GAVE_ANSWER_JONEMO_DOES "GitHub gave an answer Jonemo does not know."
 #define W_UPDATE_THERE_NO_ROOM_NEW_VERSION "There is no room for a new version."

@@ -25,6 +25,7 @@ bool setting_text(const char *key, char *b, size_t n);      /* false, and b empt
 void setting_save_text(const char *key, const char *t);
 bool signed_load(void *b, size_t n), signed_save(void *b, size_t n);   /* the short hashes of what was signed (core/payment.c) */
 void setting_erase(const char *key);
+void settings_plain(bool on);  /* for the page that offers to reset the settings (safe.h): they read as their defaults, and nothing is written */
 void settings_button_start(void);   /* watches BOOT: held 3 s, clears both choices and restarts */
 #ifdef __cplusplus
 }

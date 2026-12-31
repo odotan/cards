@@ -20,6 +20,7 @@
 #include "touch.h"
 #include "sdcard.h"
 #include "crash.h"
+#include "safe.h"
 #include "ui.h"
 #include "boardver.h"
 #include "hear.h"
@@ -64,8 +65,11 @@ static int rotation(void) {
 
 void app_main(void) {
     ESP_LOGI("puck", "Jonemo firmware v%s", PUCK_VERSION);
-    board_find();                                         /* what it runs on: boards.c */
     settings_load();                                      /* which screen settings and microphone, if chosen */
+#if !UPDATER
+    safe_start();                                         /* it keeps crashing: back to the version before, or a page that offers to reset the settings */
+#endif
+    board_find();                                         /* what it runs on: boards.c */
     clock_start();                                        /* from the time saved last or the hour of this build */
     crash_start();                                        /* why the last run ended, and from here on a watch on this one */
     if (hear_fell() && crash_fresh()) setting_save_int("hear_one", (int)release_number(PUCK_VERSION));   /* it stopped while both cores were reading what was spoken: in this version only one does from now on */
@@ -79,6 +83,9 @@ void app_main(void) {
     payment_memory(signed_load, signed_save);
     big_room_start();                                     /* before anything else can lie in the middle of it */
     sd_mount();
+#if !UPDATER
+    if (safe_asks()) ui_safe(); else
+#endif
     if (!board_has(HAS_VERSIONS) || (setting_screen() && setting_mic())) ui_start();
     else ui_setup();                                      /* first start: pick the screen and microphone by sight */
     bool kept = false; const uint32_t began = ms();
@@ -96,6 +103,9 @@ void app_main(void) {
 #endif
         }
         crash_watch(); ui_poll();
+#if !UPDATER
+        safe_poll(ms());
+#endif
         uint32_t wait = lv_timer_handler();
         vTaskDelay(pdMS_TO_TICKS(wait < 1 ? 1 : wait > 30 ? 30 : wait));
     }

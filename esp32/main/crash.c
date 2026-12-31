@@ -81,5 +81,6 @@ void crash_start(void) {
 }
 void crash_watch(void) { beat = esp_timer_get_time(); esp_task_wdt_reset(); }
 void crash_long(bool on) { if (on) { away = true; esp_task_wdt_delete(NULL); } else { esp_task_wdt_add(NULL); crash_watch(); away = false; } }
+bool crash_was(void) { const esp_reset_reason_t r = esp_reset_reason(); return r == ESP_RST_PANIC || r == ESP_RST_TASK_WDT || r == ESP_RST_INT_WDT || r == ESP_RST_WDT; }
 bool crash_fresh(void) { return fresh; }
 const char *crash_last(void) { return last[0] ? last : NULL; }

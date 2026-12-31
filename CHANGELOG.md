@@ -2,6 +2,17 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.620 (2026-12-31)
+
+When Jonemo keeps crashing it gets out of it by itself
+- Three crashes in a row on a version that came lately: Jonemo starts the version before again, which lies whole in the other half of the memory, and says so once. The one that crashed is passed over until a newer one is out; from Software update it can still be put on by hand
+- Where there is no version to go back to, or the one before crashes too, the next start is a page of its own with two circles: Reset settings and Not now. It comes before anything else is opened, with the settings left aside, so that what crashes can't stop it
+- Reset settings puts the look, the avatar, the clock on the screensaver, the brightness and its times, and the numbers under Advanced back to their defaults. The seeds, the PIN, its count of wrong tries and its lock are never touched, and neither are the wallets' names, the Wi-Fi, the time and how updates come
+- A crash is an error or a standstill, not a power cut, a power dip or a restart that was meant. Ten minutes without one, and the count begins anew
+- A version that writes the seeds another way says so to the next one, and then there is no going back to what couldn't read them (none does so far)
+- main/safe.c, and a test of it that runs on any computer: tests/host/safe/run.sh
+- Use Wi-Fi: "get software updates on its own", in rows as wide as the glass is there
+
 ## v1.1.619 (2026-12-31)
 
 Likely letters grow in place, two circles to hold, and a bottom bar that can be off

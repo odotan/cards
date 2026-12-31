@@ -22,6 +22,7 @@ for (const [k, v] of Object.entries(S)) {
   for (const [a, arr] of Object.entries(v)) if (Array.isArray(arr) && arr.every(Number.isFinite) && a !== 'values')
     o.push(`#define SET_${k.toUpperCase()}_${a.toUpperCase()} { ${arr.map(x => x.toFixed(2) + 'f').join(', ')} }`);
 }
+o.push(`#define SET_RESETS ${Object.entries(S).filter(([, v]) => !v.stays && !v.web).map(([k]) => `"${k}"`).join(', ')}`);   // what goes when only the settings are reset (main/safe.c)
 const c = src.match(/\/\* SHARED-COLORS-JSON \*\/\s*window\.SHARED_COLORS\s*=\s*(\{[\s\S]*?\});\s*\/\* END-SHARED-COLORS-JSON \*\//);
 if (c) {                                                   // the default base pair, the same two colours in the app
   const C = JSON.parse(c[1]);

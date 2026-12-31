@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.620",
+   "board": "big",
+   "file": "jonemo-big-v1.1.620.bin",
+   "sha256": "5b8e840e059e7f3939aaee8d46bdbc286d253311f0fff142c7a68ccd4e115740",
+   "date": "2026-12-31",
+   "what": "After three crashes in a row it goes back to the version before, or offers to reset the settings; the seed and the PIN stay"
+ },
+ {
    "version": "1.1.619",
    "board": "big",
    "file": "jonemo-big-v1.1.619.bin",
    "sha256": "3d94ebc6ed6365dfd35909fd24d18f1e1d4418b5a88f1bf0cf79e42ddb279d9e",
    "date": "2026-12-31",
+   "signed": "2026-12-31T21:52:28Z",
    "what": "letters that grow in place; two circles to hold; a bottom bar that can be off"
  },
  {

@@ -119,6 +119,7 @@
 #include "menu_defaults.h"                              /* made from the app's shared/menu.js by tools/menu_data.mjs */
 #include "words_data.h"
 #include "news_data.h"
+#include "safe.h"
 #include "names_data.h"
 static uint32_t pal_c[PAL_MAX][2] = MENU_PAL_INIT;          /* the app's palette from shared/menu.js, the base pair first */
 static int pal_n = MENU_PAL_N;
@@ -7433,7 +7434,7 @@ static void net_yes(lv_event_t *e) { net_then = net_offer; screen_net_new(NULL);
 static void net_offer(void) {
 #if CONFIG_PUCK_DEV_UPDATE && !UPDATER
     if (!net_there()) {
-        lv_obj_t *s = new_screen(), *c = body_with(s, BODY_MAIN + BODY_AIR, MOOD_REST); headline(c, W_WIFI_ASK, &lv_font_montserrat_20, 240); text(c, W_WIFI_ASK_COLD, &lv_font_montserrat_18, 290); lv_obj_set_style_pad_top(text(c, W_WIFI_ASK_WIFI, &lv_font_montserrat_18, 290), 6, 0);   /* offline first: that is what this page is for. A little air between the two */
+        lv_obj_t *s = new_screen(), *c = body_with(s, BODY_MAIN + BODY_AIR, MOOD_REST); lv_obj_set_width(c, 330); headline(c, W_WIFI_ASK, &lv_font_montserrat_20, 240); lv_obj_set_style_pad_row(c, 3, 0); text(c, W_WIFI_ASK_COLD, &lv_font_montserrat_18, 290); lv_obj_set_style_pad_top(text(c, W_WIFI_ASK_WIFI, &lv_font_montserrat_18, 330), 5, 0);   /* offline first: that is what this page is for. A little air between the two */
         round_choice(button(s, W_WIFI_ASK_USE, net_yes, LV_EVENT_CLICKED, true), false, true); round_choice(button(s, W_WIFI_ASK_OFFLINE, first_go, LV_EVENT_CLICKED, false), true, false); add_back(s, clock_again);   /* two circles are never of one size or one shade: the one this page is for is bigger and on the right */ if (arc.bar) lv_obj_add_flag(arc.bar, LV_OBJ_FLAG_HIDDEN); show(s); return;   /* the swipe up still leads back; its bar would only lie under the two circles */
     }
 #endif
@@ -7719,10 +7720,13 @@ static void news_page(void) {
     if (q.n) { lv_obj_align(headline(s, W_UPDATE_WHATS_NEW, &lv_font_montserrat_20, 240), LV_ALIGN_TOP_MID, 0, q.y - head); list_make(s, &q); }
     round_of(s, MENU_PIN_OK, news_seen, LV_EVENT_CLICKED, OK_R); add_back(s, news_seen); show(s);
 }
+/* It went back to the version before, since the newer one kept crashing (safe.h) */
+static void left_seen(lv_event_t *e) { safe_told(); news_seen(e); }
+static void left_page(void) { char v[16], a[48], b[96]; release_words(safe_left(), v, sizeof v); snprintf(a, sizeof a, W_UPDATE_KEPT_RESTARTING, v); snprintf(b, sizeof b, upd_auto_on() ? W_UPDATE_BACK_ON : W_UPDATE_BACK_ON_ASKS, PUCK_VERSION); note_ok(MOOD_CARE, a, b, left_seen); }
 static bool upd_quiet(void) { return lv_display_get_inactive_time(NULL) >= UPD_QUIET_MS && !keep_awake && !hand_busy() && display_moves() != MOTION_GAME && display_moves() != MOTION_SING; }   /* the Wi-Fi comes on between two touches, never under a finger, nor while he listens, a code is up, or Game or Sing goes on, where a stutter would show */
 static bool upd_start(int stage) {                          /* true: it is at it, and the looking at rest waits */
     const newer_t *n = newer(); const bool home = on_home() && !hand_busy(); const uint32_t now = lv_tick_get();
-    if (upd_fresh && home && !stage) { upd_fresh = false; news_page(); return true; }
+    if (upd_fresh && home && !stage) { upd_fresh = false; if (safe_left()) left_page(); else news_page(); return true; }
     if (upd_up == UP_OVER) return false;
     if (upd_up == UP_DUE) {
         if ((int32_t)(now - upd_up_next) < 0) return true; if (stage || !upd_look_on() || !net_known(NULL, 0)) { upd_up = UP_OVER; upd_next = now; return false; }   /* nobody there any more: that is for the looking at rest */
@@ -7764,7 +7768,7 @@ static void upd_begin(void) {
 #if CONFIG_PUCK_AWAY
     if (ui_dark()) amounts_drop(); upd_up = UP_OVER; upd_self = ui_dark() || newer()->state == NEWER_FOUND;   /* it was just looked for, or is still to be offered. No look at the start: that would be a restart under somebody's finger */
 #endif
-    const int now = (int)release_number(PUCK_VERSION), was = setting_int("ver_seen", 0); if (was == now) return;
+    const int now = (int)release_number(PUCK_VERSION), was = setting_int("ver_seen", 0); if (was == now && !safe_left()) return;
     if (was) { upd_was = was; upd_fresh = true; upd_lit = !ui_dark(); } else setting_save_int("ver_seen", now);
     if (was && setting_int("upd_at_v", 0) != now) lv_timer_create(upd_then, 2000, NULL);   /* the version before did not say when: it was when this one started */
 }
@@ -7817,6 +7821,16 @@ void ui_start(void) {
 #if UPDATES
     upd_begin();
 #endif
+}
+
+/* In place of all that, once Jonemo crashed too often and there is no version to go back to: the only two ways on are its circles, and both start it again. Nothing of a seed is read here, and nothing leads to it */
+static void safe_yes(lv_event_t *e) { safe_answer(true); }
+static void safe_no(lv_event_t *e) { safe_answer(false); }
+void ui_safe(void) {
+    settings_read(); guide_begin(); if (!sound_q) sound_q = xQueueCreate(16, sizeof(sound_event));
+    char t[48]; snprintf(t, sizeof t, W_UPDATE_CRASHED_TIMES, safe_asks()); lv_obj_t *const s = new_screen(), *const c = body_with(s, BODY_MAIN, MOOD_CARE); sheet_none(s); headline(c, t, &lv_font_montserrat_24, 290);
+    text(c, puck_seed_exists(-1) || pin_is_on(NULL) ? W_UPDATE_CRASHED_RESET_SEED : W_UPDATE_CRASHED_RESET, &lv_font_montserrat_20, 250);
+    round_choice(button(s, W_UPDATE_CRASHED_NO, safe_no, LV_EVENT_CLICKED, true), false, true); round_choice(button(s, W_UPDATE_CRASHED_YES, safe_yes, LV_EVENT_CLICKED, false), true, false); add_back(s, safe_no); lv_obj_add_flag(arc.bar, LV_OBJ_FLAG_HIDDEN); arc.shut = true; show(s);   /* one of its answers, and no way round them */
 }
 
 /* Dim the screen after a while without a touch, then turn its light off; a tap wakes it (display.c, touch.c). */
@@ -8057,7 +8071,7 @@ static void sleep_check(void) {
         if (lv_indev_get_type(in) == LV_INDEV_TYPE_POINTER && lv_indev_get_state(in) == LV_INDEV_STATE_PRESSED) { lv_display_trigger_activity(NULL); touched = true; }
 #if UPDATES
     if (upd_lit && (touched || lv_tick_get() > UPD_LIT_MS)) { upd_lit = false; lv_display_trigger_activity(NULL); }   /* his times count from here */
-    if (NEWER_ON) upd_rest(sleep_stage);
+    if (NEWER_ON && !safe_asks()) upd_rest(sleep_stage);
     static bool lit; if (ui_dark() && !lit && !(lit = lv_display_get_inactive_time(NULL) + 1000 < lv_tick_get())) return;
 #endif
     if (sw.on) { eyes_asleep = false; if (sleep_stage < 2) dark_t = lv_tick_get(); return; }
