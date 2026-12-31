@@ -44,15 +44,6 @@
    "what": "Jonemo 1.1.616: a shorter way through Create a seed phrase, and Home shows the next step"
  },
  {
-   "version": "1.1.616",
-   "board": "big",
-   "file": "jonemo-big-v1.1.616.bin",
-   "sha256": "d410f7b4eb26f87c4013a27f89dc1420c0ee5fe9701b2969349d6a1b3735a806",
-   "date": "2026-12-31",
-   "signed": "2026-12-31T20:40:24Z",
-   "what": "Jonemo 1.1.616: a shorter way through Create a seed phrase"
- },
- {
    "version": "1.1.615",
    "board": "big",
    "file": "jonemo-big-v1.1.615.bin",
@@ -71,28 +62,10 @@
    "what": "Jonemo 1.1.614: a circle that bounces on the first page, and two of them to tap for a reset"
  },
  {
-   "version": "1.1.614",
-   "board": "big",
-   "file": "jonemo-big-v1.1.614.bin",
-   "sha256": "69ca7f9e59343672f0f74bc3482bc35270661a807f29e08f26bd3f48a930c0ea",
-   "date": "2026-12-31",
-   "signed": "2026-12-31T20:24:08Z",
-   "what": "Jonemo 1.1.614: a circle that bounces on the first page, and two of them to tap for a reset"
- },
- {
    "version": "1.1.613",
    "board": "big",
    "file": "jonemo-big-v1.1.613.bin",
    "sha256": "9c021273dff981a98f513745c5a9706cb08801cd9119ad75169389be30473dc7",
-   "date": "2026-12-31",
-   "signed": "2026-12-31T20:14:13Z",
-   "what": "Jonemo 1.1.613: long texts turn like a scroll, every line the same width"
- },
- {
-   "version": "1.1.613",
-   "board": "big",
-   "file": "jonemo-big-v1.1.613.bin",
-   "sha256": "dedd0c300531461dd907f3796dead090f28c1379f5fb4d6fad6b899948c024c2",
    "date": "2026-12-31",
    "signed": "2026-12-31T20:14:13Z",
    "what": "Jonemo 1.1.613: long texts turn like a scroll, every line the same width"
@@ -105,24 +78,6 @@
    "date": "2026-12-31",
    "signed": "2026-12-31T20:01:55Z",
    "what": "Whole sentences on every page; the date can be set at the first setup; Use Wi-Fi? in new words"
- },
- {
-   "version": "1.1.612",
-   "board": "big",
-   "file": "jonemo-big-v1.1.612.bin",
-   "sha256": "d08355c7c601c04767ab44031792c8b972afffa9fb12da46a7439e70fc1d5742",
-   "date": "2026-12-31",
-   "signed": "2026-12-31T20:01:55Z",
-   "what": "Whole sentences on What's new; the date can be set at the first setup; AM and PM small"
- },
- {
-   "version": "1.1.612",
-   "board": "big",
-   "file": "jonemo-big-v1.1.612.bin",
-   "sha256": "958c05945a5d649930520920dc6be2de541027b95f0245b587d4277562997d79",
-   "date": "2026-12-31",
-   "signed": "2026-12-31T20:01:55Z",
-   "what": "What's new shows whole sentences; long lines go on in a second row"
  },
  {
    "version": "1.1.611",
@@ -165,15 +120,6 @@
    "board": "big",
    "file": "jonemo-big-v1.1.607.bin",
    "sha256": "033d33e942b926aeb1c272da3899869740efe8d702fb4230fafbd30dbceaf8bc",
-   "date": "2026-12-31",
-   "signed": "2026-12-31T17:42:12Z",
-   "what": "Settings > Avatar: Show clock, five clocks on the screensaver with the avatar, and how they show the seconds"
- },
- {
-   "version": "1.1.607",
-   "board": "big",
-   "file": "jonemo-big-v1.1.607.bin",
-   "sha256": "965a80b4c395b70547cb6bbfa09fd9e61edd4133bbd0437f64404dc0b0eddcd0",
    "date": "2026-12-31",
    "signed": "2026-12-31T17:42:12Z",
    "what": "Settings > Avatar: Show clock, five clocks on the screensaver with the avatar, and how they show the seconds"
@@ -323,15 +269,6 @@
    "what": "The page is named Avatar again, Screen is Display with Show tips, update countdown 20 seconds, the sheet only looks in"
  },
  {
-   "version": "1.1.591",
-   "board": "big",
-   "file": "jonemo-big-v1.1.591.bin",
-   "sha256": "c4713b0e681652dfbf83f7bf7b6e78a0a3503582ac3f4c558f3a0d0df9216e41",
-   "date": "2026-12-31",
-   "signed": "2026-12-31T14:08:20Z",
-   "what": "The page is named Avatar again, Show tips in General, update countdown 20 seconds, the sheet only looks in"
- },
- {
    "version": "1.1.590",
    "board": "big",
    "file": "jonemo-big-v1.1.590.bin",
@@ -345,15 +282,6 @@
    "board": "big",
    "file": "jonemo-big-v1.1.589.bin",
    "sha256": "0522e1dc0a96469e32c12c240c33d8e615c011559dc53a1887a58f70798f50d5",
-   "date": "2026-12-31",
-   "signed": "2026-12-31T13:55:55Z",
-   "what": "About says what is used, one date format, the long Why is Jonemo safe"
- },
- {
-   "version": "1.1.589",
-   "board": "big",
-   "file": "jonemo-big-v1.1.589.bin",
-   "sha256": "4ad6723895f914ca5445ed2856fb590ded474492a4e440305d3afa32ffe1be0d",
    "date": "2026-12-31",
    "signed": "2026-12-31T13:55:55Z",
    "what": "About says what is used, one date format, the long Why is Jonemo safe"
@@ -413,15 +341,6 @@
    "what": "a fix for the first steps, which stopped at the pull from the top; the first setup's clock sets the time"
  },
  {
-   "version": "1.1.583",
-   "board": "big",
-   "file": "jonemo-big-v1.1.583.bin",
-   "sha256": "2a8be5abd582964b39ae5ac30ac81238ddd0e604ef38de53d01438eaf8e7b944",
-   "date": "2026-12-31",
-   "signed": "2026-12-31T12:17:24Z",
-   "what": "a fix for the first steps, which stopped at the pull from the top; the first setup's clock sets the time"
- },
- {
    "version": "1.1.582",
    "board": "big",
    "file": "jonemo-big-v1.1.582.bin",
@@ -440,15 +359,6 @@
    "what": "web app: the bar under the circle fades away when it isn't used; pages look for news once a minute"
  },
  {
-   "version": "1.1.581",
-   "board": "big",
-   "file": "jonemo-big-v1.1.581.bin",
-   "sha256": "40567de0aadf343fb5f28b99dea65805aaa31be795c45905109e23cd05433e1f",
-   "date": "2026-12-31",
-   "signed": "2026-12-31T11:34:26Z",
-   "what": "web app: the bar under the circle fades away when it isn't used"
- },
- {
    "version": "1.1.580",
    "board": "big",
    "file": "jonemo-big-v1.1.580.bin",
@@ -456,15 +366,6 @@
    "date": "2026-12-31",
    "signed": "2026-12-31T11:25:10Z",
    "what": "one address for installing and for the count: install.jonemo.com"
- },
- {
-   "version": "1.1.580",
-   "board": "big",
-   "file": "jonemo-big-v1.1.580.bin",
-   "sha256": "437e3add1d7067de00745321d71e93a06f672e255e92bef10ceb0a8d268cd99f",
-   "date": "2026-12-31",
-   "signed": "2026-12-31T11:25:10Z",
-   "what": "count.jonemo.com leads to install.jonemo.com, where the count stands on the install page"
  },
  {
    "version": "1.1.579",
@@ -503,15 +404,6 @@
    "what": "the install page at install.jonemo.com with the count on it, the web bar easier to take, the paper test without command words"
  },
  {
-   "version": "1.1.576",
-   "board": "big",
-   "file": "jonemo-big-v1.1.576.bin",
-   "sha256": "8fed1f01b5c8452288c6bee5599b788d3471d552dc367c6b7c39695630976489",
-   "date": "2026-12-31",
-   "signed": "2026-12-31T10:51:18Z",
-   "what": "the install page at install.jonemo.com with the count on it, the web bar easier to take, Skip the check"
- },
- {
    "version": "1.1.575",
    "board": "big",
    "file": "jonemo-big-v1.1.575.bin",
@@ -525,15 +417,6 @@
    "board": "big",
    "file": "jonemo-big-v1.1.574.bin",
    "sha256": "7708eeea4fad64d7ab7b791d9583577c055b3446c60094e4ed27f79798fa4875",
-   "date": "2026-12-31",
-   "signed": "2026-12-31T10:33:39Z",
-   "what": "the paper test says fill in the blank, the coin drawer's words stand in its middle"
- },
- {
-   "version": "1.1.574",
-   "board": "big",
-   "file": "jonemo-big-v1.1.574.bin",
-   "sha256": "1410a757038edd1c9ef9a4941371525e872bac3f82d9c728d038666887580fe5",
    "date": "2026-12-31",
    "signed": "2026-12-31T10:33:39Z",
    "what": "the paper test says fill in the blank, the coin drawer's words stand in its middle"
@@ -615,15 +498,6 @@
    "board": "big",
    "file": "jonemo-big-v1.1.565.bin",
    "sha256": "4acf1961b0753a42be7bb0bd4f858bc2bea4ceb95c0ea265eb3009d9dd8c75ab",
-   "date": "2026-12-31",
-   "signed": "2026-12-31T07:54:30Z",
-   "what": "Wallets have names of their own, he no longer crosses Settings, the check asks better questions"
- },
- {
-   "version": "1.1.565",
-   "board": "big",
-   "file": "jonemo-big-v1.1.565.bin",
-   "sha256": "108e3eb96c09439b9466fc6c96960398c524a9dc4b88932f0a970fc7560df364",
    "date": "2026-12-31",
    "signed": "2026-12-31T07:54:30Z",
    "what": "Wallets have names of their own, he no longer crosses Settings, the check asks better questions"
