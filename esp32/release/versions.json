@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.603",
+   "board": "big",
+   "file": "jonemo-big-v1.1.603.bin",
+   "sha256": "3474dbf87648497ffc59d2a72e5d18052a8ed5d9d9fd9f9d34bdd0b6e89210bc",
+   "date": "2026-12-31",
+   "what": "Letters that can't come next almost vanish on the seed words keyboard; the date stands under Set Automatically"
+ },
+ {
    "version": "1.1.602",
    "board": "big",
    "file": "jonemo-big-v1.1.602.bin",
    "sha256": "ad554159c950a377e357dc2261a0d9aa3f1ad5fe3d3e2dc24820a1ee101daefa",
    "date": "2026-12-31",
+   "signed": "2026-12-31T16:38:46Z",
    "what": "The bottom bar is see-through or solid, and fades; Advanced is the smallest circle in General"
  },
  {

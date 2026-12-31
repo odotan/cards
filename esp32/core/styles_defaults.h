@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 51c166583169b47a8d94a775fd41845d2928c1a1abd1af2b02d7a24bc5a91d56 */
+/* SHA-256 of shared/styles.js: df8588085a19e17862c2c1ad4ee87711a6bcad83a6e07e1001e4a6ce5a214aeb */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -823,7 +823,7 @@
 #define STY_CLOCK_PAIR_BESIDE 0
 #define STY_CLOCK_DATE_FOOT 0
 #define STY_CLOCK_DATE_LINE 1
-#define STY_CLOCK_ROWS { -0.2150f, 0.4300f, 0.1000f, -0.3550f }
+#define STY_CLOCK_ROWS { -0.3550f, 0.4300f, 0.1000f, -0.2000f }
 #define STY_CLOCK_PAIR_X { -0.3700f, 0.3700f }
 #define STY_CLOCK_WHEELS_X { -0.5300f, -0.1900f, 0.5700f }
 #define STY_CLOCK_DATE_X { -0.4500f, -0.0200f, 0.4500f }
@@ -1199,7 +1199,7 @@
 #define STY_TYPING_HINT 0.55f
 #define STY_TYPING_NEAR 26.00f
 #define STY_TYPING_HELD 0.45f
-#define STY_TYPING_OFF_INK 0.40f
+#define STY_TYPING_OFF_INK 0.10f
 #define STY_TYPING_TOUCH 92.00f
 #define STY_TYPING_CHIP_H 32.00f
 #define STY_TYPING_CHIP_PAD 10.00f

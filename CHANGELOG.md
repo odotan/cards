@@ -2,6 +2,11 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.603 (2026-12-31)
+
+- **Date & Time:** Set Automatically stands right under the page's name, and the date under it, over the time, since the switch sets both. In Settings and in the first setup alike.
+- **Seed words:** the letters that no word has there are only a hint now, so the ones that can come next stand out at once. Every letter keeps its place.
+
 ## v1.1.602 (2026-12-31)
 
 The bar at the bottom that says that a swipe up goes back.
