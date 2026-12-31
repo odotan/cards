@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: fe21e14a58a19b62cbf93d75d98ebe84b62423fd8d25678a6154d897536845fb */
+/* SHA-256 of shared/styles.js: e230e2ef247709bd05f61d676ecd55d24c5c83ada910062bc4d2759623fbe5e7 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -335,7 +335,8 @@
 #define STY_CAR_R 51   /* 0.2823 of the circle's radius */
 #define STY_MAP_LEAST 0.2670f
 #define STY_MAP_WORDS_LEAST 0.2200f
-#define STY_MAP_ALIKE_MOST 0.2670f   /* the circles under rows of switches are all alike, and none is bigger than this: two of them alone would else fill the glass */
+#define STY_MAP_ALIKE_MOST 0.3110f   /* the biggest of the circles under rows of switches, in radii of the glass */
+#define STY_MAP_ALIKE_STEP 0.1430f   /* and each next one is so much smaller: no two the same */
 #define STY_ARC_R 1.3900f
 #define STY_ARC_TOP 0.7200f
 #define STY_MAP_BOUNCE 0.2500f
@@ -890,15 +891,16 @@
 /* the screen test, main/ui.c screen_setup: seconds, and px of the 360 glass */
 #define STY_TRY_SHOW_S 10
 #define STY_TRY_HOLD_S 3
-#define STY_TRY_R 42
+#define STY_TRY_R 46
 #define STY_TRY_RING_OUT 5
-#define STY_TRY_RING_W 7
+#define STY_TRY_RING_W 6
+#define STY_TRY_EDGE 9
 #define STY_TRY_AT_X 0
 #define STY_TRY_AT_Y 86
-#define STY_TRY_DRIFT_X 50
-#define STY_TRY_DRIFT_Y 16
-#define STY_TRY_PACE_X 0.9000f
-#define STY_TRY_PACE_Y 1.3700f
+#define STY_TRY_DRIFT_X 70
+#define STY_TRY_DRIFT_Y 22
+#define STY_TRY_PACE_X 1.5000f
+#define STY_TRY_PACE_Y 2.3000f
 #define STY_TRY_EYES_Y -138
 #define STY_TRY_NAME_Y -112
 #define STY_TRY_ASK_Y -89

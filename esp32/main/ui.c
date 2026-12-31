@@ -3484,7 +3484,9 @@ static void mm_radii(const menu_item *items, int n, float *out) {   /* the ones 
         if ((items[i].icon || items[i].drops) && !items[i].r) { out[i] = LV_MIN(STY_COINS_BASE, sqrtf(STY_COINS_SHARE / coins)) * (1 + (STY_COINS_BIGGEST - 1) * (coins > 1 ? 1 - coin / (coins - 1.0f) : 1)) * LCD_R * fill; if (items[i].icon) out[i] = LV_MAX(out[i], COIN_LEAST); coin++; continue; }   /* coins: as much of the glass together, however many; the first the biggest */
         if (is_sign(&items[i]) || in_arc(&items[i]) || items[i].arc || items[i].edge) { out[i] = 0; continue; }
         if (items == sim_items) { out[i] = LV_MAX((int)lrintf(LV_MIN((60 - 5 * j) * sqrtf(mm_share(items) * open * LCD_R * LCD_R / area), STY_MARBLE_MAX_R) * fill), mm_least(&items[i])); j++; continue; }   /* the Simulator's are nearly alike, so that each setting shows on all of them */
-        int r = LV_MIN((int)lrintf((alike ? 40 : MM_SIZE(m, j++)) * grow * fill), (int)((alike ? STY_MAP_ALIKE_MOST * LCD_R : STY_MARBLE_MAX_R) * fill));   /* None bigger than halfway between I have a wallet and the old Create a wallet */
+        if (alike) { int k = 0, seed = 0; for (int q = 0; q < n; q++) if (!is_sign(&items[q]) && !in_arc(&items[q]) && !items[q].arc && !items[q].edge && !items[q].r) { if (!k++) for (const char *c = items[q].label; c && *c; c++) seed += *c; } const int rank = (j++ + seed) % LV_MAX(k, 1);   /* under rows of switches no two are the same size, and which is the biggest goes by the page */
+            const int r = (int)lrintf(LV_MIN(STY_MAP_ALIKE_MOST * LCD_R, 40 * 1.4f * grow) * fill * (1 - STY_MAP_ALIKE_STEP * rank)); out[i] = items[i].r ? LV_MAX(items[i].r, mm_least(&items[i])) : LV_MAX(r, mm_least(&items[i])); continue; }
+        int r = LV_MIN((int)lrintf(MM_SIZE(m, j++) * grow * fill), (int)(STY_MARBLE_MAX_R * fill));   /* None bigger than halfway between I have a wallet and the old Create a wallet */
         r = LV_MIN(r, prev); prev = r; r = LV_MAX(r, mm_least(&items[i])); out[i] = items[i].r ? LV_MAX(items[i].r, mm_least(&items[i])) : r;
     }
 }
@@ -3530,8 +3532,9 @@ static bool head_room(int n, float w, float h, float air, float *x, float *y) {
     return false;
 }
 #endif
+static const lv_font_t *foot_font, *foot_next;             /* a page with many lines under its name writes them smaller: it says so in foot_next before it is made */
 static void foot_wrap(words_t *q, const char *t, int w) {   /* a line under a title, in rows about as long as each other and no wider than w */
-    q->font = &lv_font_montserrat_18; snprintf(q->text, sizeof q->text, "%s", t); rows_at o = { .R = 1e6f, .lh = 1, .most = w };
+    q->font = foot_font ? foot_font : &lv_font_montserrat_18; snprintf(q->text, sizeof q->text, "%s", t); rows_at o = { .R = 1e6f, .lh = 1, .most = w };
     for (char *p = q->text; *p;) { char *const nl = strchr(p, '\n'), *const end = nl ? nl : p + strlen(p); rows_break(p, end, q->font, 0, &o); p = nl ? end + 1 : end; } words_size(q);   /* each line that was given as one */
 }
 static bool head_any, head_low;                             /* any: a page without room for its name at its place, under his eyes: anywhere then; low: something comes in from above there, and he stands under it */
@@ -3751,7 +3754,7 @@ static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *it
             home_arc(s);
         }
     if (!arc.o) pull_on(s);
-    const bool eyes = items == home_items_now(); mm_title = title; mm_foot = foot;
+    const bool eyes = items == home_items_now(); mm_title = title; mm_foot = foot; foot_font = foot_next; foot_next = NULL;
     if (placed) { memset(&lay.head, 0, sizeof lay.head); lay.foot.text[0] = 0; lay.eye = 0; memset(&lay.fall, 0, sizeof lay.fall); lay.bare = false; for (int i = 0; i < n; i++) if (!in_arc(&items[i])) { lay.x[i] = placed[i][0]; lay.y[i] = placed[i][1]; lay.r[i] = placed[i][2]; } }
     else map_lay(items, n, title, foot, eyes);
     head_scr = s; head_l = foot_l = NULL;
@@ -5613,8 +5616,10 @@ static void screen_upd(lv_event_t *e) {
     wifi_own = false; static const menu_do does[] = { { "upd_look", upd_look_flip, 0, upd_looks }, { "upd_auto", upd_auto_flip, 0, upd_autos }, { "look_now", screen_look, 0 }, { "from_file", screen_update, 0 } };
     static EXT_RAM_BSS_ATTR menu_item it[MM_MAX]; int n = menu_from("update", does, MENU_N(does), it, MM_MAX - 1);
     it[n++] = menu_back(screen_general);
-    lv_obj_t *s = new_screen(); page_is(s, screen_upd); static char say[140]; char b[40]; const newer_t *w = newer(); const bool there = w->version[0] && release_newer(w->version, PUCK_VERSION);
-    snprintf(say, sizeof say, "%s%s", upd_have(b, there ? w->version : NULL), !there && w->state == NEWER_LATEST ? ", " MENU_UPD_NEWEST : ""); upd_why(say + strlen(say), sizeof say - strlen(say)); marble_menu(s, menu_title("update"), it, n, say); show(s);
+    lv_obj_t *s = new_screen(); page_is(s, screen_upd); static char say[200]; char b[40]; const newer_t *w = newer(); const bool there = w->version[0] && release_newer(w->version, PUCK_VERSION);
+    const bool newest = !there && (w->state == NEWER_LATEST || setting_int("look_for", 0) == (int)release_number(newer_have())); snprintf(say, sizeof say, "%s%s", upd_have(b, there ? w->version : NULL), newest ? ", " MENU_UPD_NEWEST : "");
+    if (newest && setting_int("look_at", 0)) { struct tm t; clock_shows(setting_int("look_at", 0), &t); const size_t at = strlen(say); snprintf(say + at, sizeof say - at, "\n" MENU_UPD_CHECKED " %s %d, %d:%02d", MENU_MONTHS[t.tm_mon], t.tm_mday, t.tm_hour, t.tm_min); }
+    upd_why(say + strlen(say), sizeof say - strlen(say)); marble_menu(s, menu_title("update"), it, n, say); show(s);
 }
 #endif
 #endif
@@ -5849,28 +5854,34 @@ static void screen_face(lv_event_t *e) {
     add_back(s, settings_back); face_shows(s); show_here(s, screen_face); show(s);
 }
 #if SPEAKS
-/* Extras > Advanced > Speech test: the same keyboard with its microphone, and nothing of what stands there is kept */
-static void screen_advanced(lv_event_t *e); static EXT_RAM_BSS_ATTR char try_text[400];
-static void try_leave(lv_event_t *e) { memzero(try_text, sizeof try_text); screen_advanced(NULL); }
+/* Extras > Advanced > Speech: one page. On it stands what the last speaking took (hear.c) and what the last Speed check measured. Speak opens the same keyboard with its microphone, and nothing of
+   what stands there is kept; Speed check measures with nobody speaking: ms for one second of the same sound and for three, by one core, by both, and by both while the page draws as it does when it
+   listens. Both come back to this page, which then shows what they found */
+static void screen_advanced(lv_event_t *e); static void screen_speech(lv_event_t *e); static EXT_RAM_BSS_ATTR char try_text[400];
+static void try_leave(lv_event_t *e) { memzero(try_text, sizeof try_text); screen_speech(NULL); }
 static void try_done(void) { try_leave(NULL); }
-/* How long the reading of what was spoken took, the last time (hear.c) */
-static void screen_speech_times(lv_event_t *e) {
-    const hear_times t = hear_measured(); char b[260]; int n = snprintf(b, sizeof b, W_SPEECH_TIME_LOOK "\n", t.look_ms / 1000, t.look_ms / 100 % 10, t.most_ms / 1000, t.most_ms / 100 % 10); n += snprintf(b + n, sizeof b - n, W_SPEECH_TIME_BEHIND "\n", t.behind_ms / 1000, t.behind_ms / 100 % 10, t.behind_most_ms / 1000, t.behind_most_ms / 100 % 10);
-    n += snprintf(b + n, sizeof b - n, W_SPEECH_TIME_PARTS "\n", t.sound, t.model, t.words, t.frame_ms); snprintf(b + n, sizeof b - n, W_SPEECH_TIME_HELPED "\n" W_SPEECH_TIME_NEAR, t.helped, t.fast, t.inside_kb, t.near_kb / 1024, t.near_kb * 10 / 1024 % 10, t.flash_mb_s); screen_note(MOOD_GOOD, W_SPEECH_TIMES, t.looks ? b : W_SPEECH_TIME_NONE, screen_advanced);
-}
-/* How quick the reading is, with nobody speaking: ms for one second of sound and for three, by one core, by both, and by both while the page draws as it does when it listens */
-static struct { lv_obj_t *s; lv_timer_t *t; bool draws; } sc;
+static void speech_speak(lv_event_t *e) { memzero(try_text, sizeof try_text); show(lv_obj_get_screen(type_page((keyboard){ .title = W_SPEECH_SPEECH, .hint = W_TYPING_TYPE_YOUR_TEXT, .text = try_text, .room = sizeof try_text, .plain = true, .word = W_SPEECH_DONE, .done = try_done }, try_leave))); }
+static struct { lv_obj_t *s, *says; lv_timer_t *t; bool goes, draws; int at; } sc;
 static int sc_wave(int16_t *o) { static int n; n++; for (int i = 0; i < STRING_POINTS; i++) o[i] = (int16_t)(6000 * sinf(i * .7f + n * .3f) * sinf(i * .101f)); return n; }
-static void sc_gone(lv_event_t *e) { if (lv_event_get_target(e) != sc.s) return; if (sc.t) lv_timer_delete(sc.t); memset(&sc, 0, sizeof sc); say_drops(); }
+static void sc_gone(lv_event_t *e) { if (lv_event_get_target(e) != sc.s) return; if (sc.t) lv_timer_delete(sc.t); const bool went = sc.goes; memset(&sc, 0, sizeof sc); if (went) say_drops(); }
 static void sc_tick(lv_timer_t *t) {
-    hear_check_ms c; const int at = hear_checked(&c); lv_display_trigger_activity(NULL); if (at == HEAR_CHECKS - 1 && !sc.draws) { sc.draws = true; live_wave(sc.s, LIGHT, sc_wave, STY_TYPING_HEAR_WAVE_W, .45f, STY_TYPING_HEAR_WAVE_H); lv_timer_set_period(lw.t, 60); } if (at < HEAR_CHECKS) return;
-    char b[200]; int n = snprintf(b, sizeof b, W_SPEECH_CHECK_ONE "\n" W_SPEECH_CHECK_BOTH "\n" W_SPEECH_CHECK_DRAWS "\n", c.ms[0][0], c.ms[0][1], c.ms[1][0], c.ms[1][1], c.ms[2][0], c.ms[2][1]); n += snprintf(b + n, sizeof b - n, W_SPEECH_TIME_NEAR "\n", c.near_kb / 1024, c.near_kb * 10 / 1024 % 10, c.flash_mb_s); snprintf(b + n, sizeof b - n, W_SPEECH_CHECK_LINES, c.lines); screen_note(MOOD_GOOD, W_SPEECH_TIMES, b, screen_advanced);
+    if (!sc.goes) { if (newer_online()) newer_stop(); ui_spare(); if (!hear_check()) { screen_note(MOOD_CARE, menu_title("speech"), W_COMMON_NOT_ENOUGH_MEMORY, screen_speech); return; } sc.goes = true; sc.at = -1; }   /* the page shows first: the measuring leaves the drawing little time */
+    hear_check_ms c; const int at = hear_checked(&c); lv_display_trigger_activity(NULL); if (at == HEAR_CHECKS - 1 && !sc.draws) { sc.draws = true; live_wave(sc.s, LIGHT, sc_wave, STY_TYPING_HEAR_WAVE_W, .45f, STY_TYPING_HEAR_WAVE_H); lv_timer_set_period(lw.t, 60); }
+    if (at >= HEAR_CHECKS) { screen_speech(NULL); return; } if (at != sc.at) { sc.at = at; char b[80]; snprintf(b, sizeof b, W_SPEECH_CHECK_GOES "\n" W_SPEECH_CHECK_STEP, at + 1, HEAR_CHECKS); lv_label_set_text(sc.says, b); }
 }
 static void screen_speech_check(lv_event_t *e) {
-    if (!speech_there()) { screen_note(MOOD_CARE, W_SPEECH_TIMES, W_SPEECH_NOT_THERE, screen_advanced); return; } if (newer_online()) newer_stop(); ui_spare(); if (!hear_check()) { screen_note(MOOD_CARE, W_SPEECH_TIMES, W_COMMON_NOT_ENOUGH_MEMORY, screen_advanced); return; }
-    lv_obj_t *const s = new_screen(), *const c = body_with(s, STY_DOME_TOP - 6, MOOD_GOOD); headline(c, W_SPEECH_TIMES, &lv_font_montserrat_28, 240); text(c, W_SPEECH_CHECK_GOES, &lv_font_montserrat_18, 240); sc.s = s; sc.draws = false; sc.t = lv_timer_create(sc_tick, 200, NULL); lv_obj_add_event_cb(s, sc_gone, LV_EVENT_DELETE, NULL); keep_awake = true; add_back(s, screen_advanced); show(s);
+    if (!speech_there()) { screen_note(MOOD_CARE, menu_title("speech"), W_SPEECH_NOT_THERE, screen_speech); return; }
+    lv_obj_t *const s = new_screen(), *const c = body_with(s, STY_DOME_TOP - 6, MOOD_GOOD); headline(c, W_SPEECH_CHECK, &lv_font_montserrat_28, 240); memset(&sc, 0, sizeof sc); sc.says = text(c, W_SPEECH_CHECK_GOES, &lv_font_montserrat_18, 240); sc.s = s; sc.t = lv_timer_create(sc_tick, 300, NULL); lv_obj_add_event_cb(s, sc_gone, LV_EVENT_DELETE, NULL); keep_awake = true; add_back(s, screen_speech); show(s);
 }
-static void screen_speech(lv_event_t *e) { memzero(try_text, sizeof try_text); show(lv_obj_get_screen(type_page((keyboard){ .title = W_SPEECH_SPEECH, .hint = W_TYPING_TYPE_YOUR_TEXT, .text = try_text, .room = sizeof try_text, .plain = true, .word = W_SPEECH_DONE, .done = try_done }, try_leave))); }
+static void screen_speech(lv_event_t *e) {
+    static const menu_do does[] = { { "speak", speech_speak, 0 }, { "speech_check", screen_speech_check, 0 } }; static EXT_RAM_BSS_ATTR menu_item it[MM_MAX]; int n = menu_from("speech", does, MENU_N(does), it, MM_MAX - 1); it[n++] = menu_back(screen_advanced);
+    static char say[300]; const hear_times t = hear_measured(); hear_check_ms c; const bool checked = hear_checked(&c) >= HEAR_CHECKS && c.ms[0][0]; int m = 0; say[0] = 0;
+    if (t.looks) { m += snprintf(say + m, sizeof say - m, W_SPEECH_TIME_LOOK "\n", t.look_ms / 1000, t.look_ms / 100 % 10, t.most_ms / 1000, t.most_ms / 100 % 10); m += snprintf(say + m, sizeof say - m, W_SPEECH_TIME_BEHIND "\n", t.behind_ms / 1000, t.behind_ms / 100 % 10, t.behind_most_ms / 1000, t.behind_most_ms / 100 % 10);
+        m += snprintf(say + m, sizeof say - m, W_SPEECH_TIME_PARTS "\n", t.sound, t.model, t.words, t.frame_ms); m += snprintf(say + m, sizeof say - m, W_SPEECH_TIME_HELPED "\n" W_SPEECH_TIME_NEAR, t.helped, t.fast, t.inside_kb, t.near_kb / 1024, t.near_kb * 10 / 1024 % 10, t.flash_mb_s); }
+    if (checked) { m += snprintf(say + m, sizeof say - m, "%s" W_SPEECH_CHECK_ONE "\n" W_SPEECH_CHECK_BOTH "\n", m ? "\n" : "", c.ms[0][0], c.ms[0][1], c.ms[1][0], c.ms[1][1]); m += snprintf(say + m, sizeof say - m, W_SPEECH_CHECK_DRAWS, c.ms[2][0], c.ms[2][1], c.lines); }
+    if (!m) snprintf(say, sizeof say, "%s", W_SPEECH_TIME_NONE);
+    lv_obj_t *s = new_screen(); page_is(s, screen_speech); foot_next = m ? &lv_font_montserrat_14 : NULL; marble_menu(s, menu_title("speech"), it, n, say); show(s);
+}
 #endif
 #if CONFIG_PUCK_DEV_UPDATE
 /* Where the time of the last update went: waiting for the line, clearing the flash, writing it (newer.c) */
@@ -5888,7 +5899,7 @@ static void screen_advanced(lv_event_t *e) {
         { "load_times", screen_load_times, 0 },
 #endif
 #if SPEAKS
-        { "speech", screen_speech, 0 }, { "speech_times", screen_speech_times, 0 }, { "speech_check", screen_speech_check, 0 },
+        { "speech", screen_speech, 0 },
 #endif
     };
     static EXT_RAM_BSS_ATTR menu_item it[MM_MAX]; int n = menu_from("advanced", does, MENU_N(does), it, MM_MAX - 1);
@@ -7182,7 +7193,7 @@ static void screen_chosen(void) {
 }
 static void try_words(int left) {
     const int n = ty.full ? -2 : ty.held ? -1 : left; if (n == ty.shown) return; ty.shown = n; if (n < 0) { lv_label_set_text(ty.says, n < -1 ? W_COMMON_LET_GO_NOW : W_COMMON_KEEP_HOLDING); return; }
-    char b[160]; snprintf(b, sizeof b, W_SETUP_MAY_BLUR, left); lv_label_set_text(ty.says, b);
+    char b[160]; snprintf(b, sizeof b, W_SETUP_CANT_READ, left); lv_label_set_text(ty.says, b);
 }
 static void try_at(void) {
     const int x = LCD_R + STY_TRY_AT_X + (int)lrintf(STY_TRY_DRIFT_X * sinf(STY_TRY_PACE_X * ty.t)), y = LCD_R + STY_TRY_AT_Y + (int)lrintf(STY_TRY_DRIFT_Y * sinf(STY_TRY_PACE_Y * ty.t + 1)), out = STY_TRY_R + STY_TRY_RING_OUT + (STY_TRY_RING_W + 1) / 2;
@@ -7205,13 +7216,13 @@ static void screen_setup(void) {
     him_unclothe(); him_off(); face_mood = MOOD_REST; face_now = pose_of(MOOD_REST); him_x0 = LCD_R; him_y0 = LCD_R + STY_TRY_EYES_Y; him_r0 = 15; him_make(s, him_x0, him_y0, him_r0);
     count_ring = lv_arc_create(s); lv_obj_set_size(count_ring, 2 * LCD_R - 8, 2 * LCD_R - 8); lv_obj_center(count_ring); lv_arc_set_rotation(count_ring, 270); lv_arc_set_bg_angles(count_ring, 0, 360); lv_arc_set_range(count_ring, 0, TRY_MS); lv_arc_set_value(count_ring, TRY_MS);
     lv_obj_remove_style(count_ring, NULL, LV_PART_KNOB); lv_obj_remove_flag(count_ring, LV_OBJ_FLAG_CLICKABLE);
-    for (int k = 0; k < 2; k++) { const lv_part_t p = k ? LV_PART_INDICATOR : LV_PART_MAIN; lv_obj_set_style_arc_width(count_ring, 16, p); lv_obj_set_style_arc_color(count_ring, LIGHT, p); lv_obj_set_style_arc_opa(count_ring, k ? LV_OPA_COVER : (lv_opa_t)(255 * STY_METER_TRACK), p); }   /* the progress bar's look, bent round */
+    for (int k = 0; k < 2; k++) { const lv_part_t p = k ? LV_PART_INDICATOR : LV_PART_MAIN; lv_obj_set_style_arc_width(count_ring, STY_TRY_EDGE, p); lv_obj_set_style_arc_color(count_ring, LIGHT, p); lv_obj_set_style_arc_opa(count_ring, k ? LV_OPA_COVER : (lv_opa_t)(255 * STY_METER_TRACK), p); }   /* the progress bar's look, bent round */
     version_label = text(s, W_SETUP_SCREEN_TEST, &lv_font_montserrat_18, 220); lv_obj_set_style_text_color(version_label, SOFT, 0); lv_obj_align(version_label, LV_ALIGN_TOP_MID, 0, LCD_R + STY_TRY_NAME_Y);
-    lv_obj_align(headline(s, W_SETUP_IS_SHARP, &lv_font_montserrat_28, 270), LV_ALIGN_TOP_MID, 0, LCD_R + STY_TRY_ASK_Y); ty.says = text(s, "", &lv_font_montserrat_20, 276); lv_obj_align(ty.says, LV_ALIGN_TOP_MID, 0, LCD_R + STY_TRY_SAYS_Y);
+    lv_obj_align(headline(s, W_SETUP_CAN_READ, &lv_font_montserrat_28, 270), LV_ALIGN_TOP_MID, 0, LCD_R + STY_TRY_ASK_Y); ty.says = text(s, "", &lv_font_montserrat_20, 276); lv_obj_align(ty.says, LV_ALIGN_TOP_MID, 0, LCD_R + STY_TRY_SAYS_Y);
     ty.ring = fill_ring(s, 0, 0, STY_TRY_R + STY_TRY_RING_OUT, STY_TRY_RING_W, 270, 360, lv_color_mix(LIGHT, NAVY, (uint8_t)(255 * STY_ERASE_RING_TRACK)));
     ty.btn = act_base(s, STY_TRY_R, NULL, LV_EVENT_CLICKED, false); lv_obj_remove_flag(ty.btn, LV_OBJ_FLAG_EVENT_BUBBLE); lv_obj_add_event_cb(ty.btn, arc_shade, LV_EVENT_DRAW_MAIN, NULL);
     static const lv_event_code_t on[] = { LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }; for (int i = 0; i < 4; i++) lv_obj_add_event_cb(ty.btn, try_press, on[i], NULL);
-    lv_obj_t *const w = lv_label_create(ty.btn); lv_obj_set_style_text_color(w, NAVY, 0); lv_obj_set_style_text_font(w, &lv_font_montserrat_16, 0); lv_obj_set_style_text_align(w, LV_TEXT_ALIGN_CENTER, 0); lv_label_set_text(w, W_SETUP_HOLD_IF_SHARP); lv_obj_center(w);
+    lv_obj_t *const w = lv_label_create(ty.btn); lv_obj_set_style_text_color(w, NAVY, 0); lv_obj_set_style_text_font(w, &lv_font_montserrat_16, 0); lv_obj_set_style_text_align(w, LV_TEXT_ALIGN_CENTER, 0); lv_label_set_text(w, W_SETUP_HOLD_IF_READABLE); lv_obj_center(w);
     try_at(); show(s); screen_tick(NULL); setup_timer = lv_timer_create(screen_tick, 33, NULL);
 }
 

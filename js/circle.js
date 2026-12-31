@@ -275,7 +275,7 @@
   const arcRoom = R => 2 * Math.sqrt(Math.max(0, R * R - (.8667 * R + 8 * k()) ** 2)) - 24 * k();
   let peeks = { of: null, t: 0 }, wentBack = false;   // the drawer over a page shows its edge once when that page is gone to, not on the way back to it (coinsStep)
   /* The top of the first screen: a bar that says that something comes from there, and an arrow while he says so. shared/styles.js home_top */
-  const HT = ST.home_top, RB = ST.home_bar.rests, hb = { t: 0, much: 1, lit: 0, up: 1 }, top1 = { at: 0, sign: 0, said: false, due: false };   // hb: seconds since the last touch or since the page came, and how much of its way in the home bar has come, and how far it is lit, while he explains the swipe up; at: seconds since the arrow came, sign: how much of that shows; said: he has said it since the page was opened; due: the sheet is to show itself
+  const HT = ST.home_top, RB = ST.home_bar.rests, hb = { t: 0, much: 1, lit: 0, up: 1 }, top1 = { at: 0, sign: 0, said: false, due: false, waited: 0 };   // hb: seconds since the last touch or since the page came, and how much of its way in the home bar has come, and how far it is lit, while he explains the swipe up; at: seconds since the arrow came, sign: how much of that shows; said: he has said it since the page was opened; due: the sheet is to show itself
   const upTold = () => stack.length > 1 && gdHere() && GD.says === 'back' && !['off', 'idle', 'down'].includes(GD.phase);
   /* The home bar slides: while it rests it is out past the rim, and what lay on it rides down with it to the foot of the glass; as it comes back it lifts what lies there. up: how far in it is, for the eye and for the circles alike.
      shared/styles.js home_bar sinks, rise_ms, rests.fade_ms */
@@ -1274,9 +1274,14 @@
     film = f; aim(f); pull = { b: got, back, y0: c, sy: y0, arc: !!arc || low && back, p: 0, v: 0, pv: 0, t: performance.now(), t0: (drag || blank || {}).t || performance.now() }; drag = down = blank = null; return true;
   }
   /* After the opening the sheet shows itself once: it comes down a little, sways, and goes up again; a touch ends it */
+  /* Where he says how Settings is pulled down, he says it first, and the sheet shows itself once he has: for wait_s at most, should he not get to it */
+  function tipFirst(raw) {
+    if (getSet('guide') !== 1 || (top1.waited += raw) > HT.hang.wait_s) return false; if (top1.said) return GD.says === 'pull' && !['stand', 'between', 'down', 'off', 'idle'].includes(GD.phase);
+    return !pulledOnce() && (gd.id === null || !['off', 'idle', 'down'].includes(GD.phase));
+  }
   function hangDay() { try { const d = new Date().toISOString().slice(0, 10), was = localStorage.getItem('phraseToSeed.hung'); localStorage.setItem('phraseToSeed.hung', d); return was !== d; } catch (e) { return false; } }
   function hangStep(raw) {
-    if (top1.due) { if (stack.length > 1 || calm) { top1.due = false; return; } const b = onward(); if (!b || film || arr || first || opening || ringOut || play || asleep || drag || pull || pinch || balls.some(q => q.g || q.pop !== undefined)) return; top1.due = false; film = sheetFilm(b, opens(b)); aim(film); film.hang = { t: 0, side: 0 }; }
+    if (top1.due) { if (stack.length > 1 || calm) { top1.due = false; return; } if (tipFirst(raw)) return; const b = onward(); if (!b || film || arr || first || opening || ringOut || play || asleep || drag || pull || pinch || balls.some(q => q.g || q.pop !== undefined)) return; top1.due = false; film = sheetFilm(b, opens(b)); aim(film); film.hang = { t: 0, side: 0 }; }
     const f = film, h = f && f.hang; if (!h || f.run) return; h.t += raw * 1000; const A = HT.hang, t = Math.max(0, h.t - A.in_ms) / 1000; f.z = MAP.soft(h.t / A.in_ms) * A.edge / 180 / SHEET_H; h.side = A.sway * Math.sin(t * A.pace) * Math.exp(-t * A.calms); if (h.t >= A.in_ms + A.stay_ms) filmRun(0);
   }
   function hangEnd() { top1.due = false; if (film && film.hang) { film.z = 0; film.run = null; filmEnd(); } }
@@ -1454,7 +1459,7 @@
   const gdSpot = id => { const b = gdBall(id), u = 360 / D; return b && !b.back ? { x: (b.sx - W / 2) * u, y: (b.sy - H / 2) * u, r: b.sr * u } : null; };   // where his hand points; for Settings, which hangs over the top, the sign there shows it
   function guideStep(raw) {   // once a frame; he comes only when all is at rest and there is room for his eyes
     const id = gdId(); if (gd.id !== null && gd.id !== id && !film) { GD.close(true); gd.id = null; }
-    if (gd.id === null && !top1.due && cur.map && !film && !arr && !opening && !first && !ringOut && !play && !asleep && !drag && zt >= 1 && him.open < .01 && !him.news && !(him.ask && him.ask.on === stack[stack.length - 1]) && !balls.some(b => b.g || b.pop !== undefined) && window.SHARED_GUIDE.screens.web[id] && (cur.eyes || hv.at || HE.off())) {
+    if (gd.id === null && cur.map && !film && !arr && !opening && !first && !ringOut && !play && !asleep && !drag && zt >= 1 && him.open < .01 && !him.news && !(him.ask && him.ask.on === stack[stack.length - 1]) && !balls.some(b => b.g || b.pop !== undefined) && window.SHARED_GUIDE.screens.web[id] && (cur.eyes || hv.at || HE.off())) {
       const e = window.SHARED_GUIDE.how, cs = gdCircles(), fits = q => stays() || cs.every(c => Math.hypot(Math.max(0, Math.abs(c.x) - (ST.face.apart + 1) * q), Math.max(0, Math.abs(c.y - e.eyes_y) - q)) >= c.r + 2); gd.id = id; gd.e = e.eye_px; while (gd.e >= e.eye_least && !fits(gd.e)) gd.e--; if (gd.e >= e.eye_least) GD.open('web', id, { home: stack.length < 2, fromHome: stack.length === 2, low: !balls.some(b => b.back && isBack(b)), still: calm, stays: stays() });
     }
     if (gd.id === null) return; if (play || asleep) { if (GD.busy) GD.press(); } GD.step(Math.min(.05, raw)); if (GD.busy && GD.phase !== 'down') idle = 0;
@@ -1806,7 +1811,7 @@
   const openStep = raw => { opening.run(Math.min(.05, raw)); if (opening.over) openEnd(); };   // a picture that comes late slows it down, and never skips a part of it
   let ended = null;   // the key that ended the opening: it does nothing else
   function openEnd() {
-    const m = opening, q = D / 360, cx = W / 2, cy = H / 2, r = m.main.r, out = Math.hypot(m.main.x, m.main.y) > 180 + r; opening = null; idle = 0; eyeSleep = 1; top1.due = hangDay(); ringOut = { ring: m.ring, turn: m.turn, from: m.ring, t: 0, ms: m.over ? 250 : 450 };
+    const m = opening, q = D / 360, cx = W / 2, cy = H / 2, r = m.main.r, out = Math.hypot(m.main.x, m.main.y) > 180 + r; opening = null; idle = 0; eyeSleep = 1; top1.due = hangDay(); top1.waited = 0; ringOut = { ring: m.ring, turn: m.turn, from: m.ring, t: 0, ms: m.over ? 250 : 450 };
     eyeSleep = 0; for (const b of balls) if (b.back) b.rise = 1; else b.r = b.sr;
     first = window.CIRCLE_FIRST(out ? { main: { x: 0, y: 0, r: 1 }, balls: [] } : m, () => { const s = him_spot(cx, cy - D / 2, HE.has()); return { x: (s.x - cx) / q, y: (s.y - cy) / q, e: s.e / q, apart: ST.face.apart * s.e / q }; }); arr = { t: 0, falling: true, waits: true }; arriveStep(0);   // the circles wait above the glass until he is there
   }

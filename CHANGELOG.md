@@ -2,6 +2,17 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.573 (2026-12-31)
+
+One page for speech, a screen test that can't be passed by luck, and the web app's first seconds in the right order.
+
+- **Speech, one page.** Settings > Extras > Advanced has one circle, Speech, in place of three. Its page shows what the last speaking took and what the last Speed check measured, in small letters under its name, with two circles: Speak and Speed check. Done on the keyboard comes back to this page, with the new numbers on it, and so does a finished check. The check's page shows at once and says which of its three steps it is at; until now the measuring started before the page had been drawn.
+- **Screen test.** It asks "Can you read this?": the test is whether the screen shows anything right, not how sharp it is. The circle is bigger, moves about two and a half times as fast and further to the sides, so a finger put down blind misses it; held, it still stands still. The ring at the rim that counts down is 9 px thick, was 16 (shared/styles.js screen_test).
+- **Software update says when it last looked**: "You have 1.1.573, the latest" and under it "Last checked" with the day and the time, by the puck's clock. Kept over a restart (settings look_at, look_for), and shown as long as it was this version that was found to be the newest.
+- **Circles under rows of switches differ in size.** No two the same: the biggest 56 px, each next one a seventh smaller, and which circle is the biggest goes by the page (map.alike_most, map.alike_step). Software update, Security.
+- **Web app, first load: the tip first, then the sheet.** Where he says "Swipe down for settings", he says it before the sheet with Settings shows its edge by itself; until now the sheet came first.
+- **Web app: the bar under the circle moves once.** After the circle has landed, the bar goes down and up twice by a few px, and the circle with it by less than half of that: so one sees that the bar moves the circle (shared/styles.js place.nudge). A touch on the bar ends it.
+
 ## v1.1.572 (2026-12-31)
 
 A new wallet gets a name of two words, the install page asks before it talks to a device, and two circles are no longer oversized.

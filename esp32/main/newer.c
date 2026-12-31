@@ -213,7 +213,7 @@ static void look_up(newer_how how) {
     else if (!(bad = look(&r))) {
         strlcpy(st.version, r.version, sizeof st.version);
         if (!strcmp(r.version, newer_have()) && release_ours(&r)) signed_note(&r, true);
-        if (release_number(newer_have()) && !release_newer(r.version, newer_have())) to = NEWER_LATEST;   /* 0.0.0: there is none, so any is taken */
+        if (release_number(newer_have()) && !release_newer(r.version, newer_have())) { to = NEWER_LATEST; if (clock_known()) { setting_save_int("look_at", (int)time(NULL)); setting_save_int("look_for", (int)release_number(newer_have())); } }   /* 0.0.0: there is none, so any is taken; when it was found to be the newest is kept for the page that says so */
         else if (!release_ours(&r)) { if (release_key_there() && r.no_sig) { to = NEWER_SOON; strlcpy(st.msg, W_UPDATE_ALMOST_READY_TRY_AGAIN_MINUTE, sizeof st.msg); } else if (release_key_there()) bad = W_UPDATE_NEW_VERSION_NOT_SIGNED_BY_US; else to = NEWER_FOUND; }
         else if (how == NEWER_LOOK) to = NEWER_FOUND; else { st.state = NEWER_LOADING; if (!(bad = load(&r))) { to = NEWER_READY; signed_note(&r, false); } }
     }

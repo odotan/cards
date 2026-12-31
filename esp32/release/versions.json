@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.573",
+   "board": "big",
+   "file": "jonemo-big-v1.1.573.bin",
+   "sha256": "ba4e307721935f2437107d9d8d4d3fc42b6e269a95893c8d944a39d78d05d621",
+   "date": "2026-12-31",
+   "what": "one page for speech, a screen test that asks whether the screen can be read, when the last check was"
+ },
+ {
    "version": "1.1.572",
    "board": "big",
    "file": "jonemo-big-v1.1.572.bin",
    "sha256": "00413bb043eee99d2e35ac319ba67b683118504eb8ed0a18e9ff868e08678851",
    "date": "2026-12-31",
+   "signed": "2026-12-31T10:08:07Z",
    "what": "two-word wallet names, install page asks before it talks to a device, circles on Software update at the usual size"
  },
  {
