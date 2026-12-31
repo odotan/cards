@@ -23,7 +23,7 @@ window.CIRCLE_SHOW = o => {
    time. When he has it all he dances until he bursts into marbles; they bounce, fall out, and only his eyes are left: from the start.
    Lengths are pixels of the 360 circle from its middle, down being more; u and v are in radii of his eye. Times are seconds.
    Every moving number is a spring that is told where to go, so a bit is only a list of "go there, wait": a table on the puck. */
-// may(k): does he have this part in the show. His face and what he wears are his own (Settings > Avatar) and are on from the first moment; his hands come in. got: what he has on now, which FACE draws from too
+// may(k): does he have this part in the show. His face and what he wears are his own (Settings > Screensaver) and are on from the first moment; his hands come in. got: what he has on now, which FACE draws from too
 window.SHOW = (FACE, may, got) => {
   const on = k => !!got[k], STAGES = [['eyes', 'rise', 2], ['brow', 'browsIn', 2], ['mouth', 'mouthIn', 2], ['lash', 'lashIn', 1], ['nose', 'noseIn', 2], ['hair', 'hairIn', 2], ['hand', 'handsIn', 3], ['tie', 'tieIn', 3], ['hat', 'hatOn', 3], ['headphones', 'phonesOn', 4], ['end', 'finish', 0]], LAST = STAGES.length - 1;   // the part, its entrance, how many bits he then plays
   const PACE = .035;   // so much faster with every part

@@ -52,7 +52,7 @@
   // v1.1.403: a marble marked toggle in
   // shared/menu.js flips on a tap and shows its state under its name; here is only what a change does besides being saved
   const TOGGLED = { show_face: () => { hv.id = null; if (cur && cur.checks) paintHits(); }, flat: setFlat, light: on => setLight(on), guide: on => { if (on) { top1.said = false; try { localStorage.removeItem('phraseToSeed.pulled'); } catch (e) {} } } };
-  let himWhole = () => false; const HE = window.CIRCLE_FACE({ on: key => getSet(key) === 1 && himWhole(), off: () => getSet('show_face') !== 1 });   // all of him only on Settings > Avatar, where he is set; everywhere else his two eyes, and all of him is for his show
+  let himWhole = () => false; const HE = window.CIRCLE_FACE({ on: key => getSet(key) === 1 && himWhole(), off: () => getSet('show_face') !== 1 });   // all of him only on Settings > Screensaver, where he is set; everywhere else his two eyes, and all of him is for his show
   // v1.1.424: he starts with eyebrows and a mouth. Until then only what changed was saved and all the rest was off: someone who has been on
   // the Face page keeps what he had, and from now on all of it is saved with any change. v1.1.425: one Mouth, on or off; the Smile there was, a 2, is on
   const FACE_KEYS = MENU.screens.face.checks.map(c => c.key), faceKeep = () => FACE_KEYS.forEach(q => putSet(q, getSet(q)));
@@ -482,7 +482,7 @@
     extras: () => ({ map: true, title: menuTitle('extras'), balls: menuBalls('extras', { swap: { go: 'swaps' }, recorder: { go: 'recorder', pre: VR.load }, practice: { go: 'practice' }, ...Object.fromEntries(['game', 'sing', 'ipod', 'line'].map(id => [id, { go: id, pre: () => EX.enter(id) }])), video: { go: 'video' }, sound: { go: 'sound_test' }, advanced: { go: 'advanced' } }) }),
     advanced: () => ({ map: true, title: menuTitle('advanced'), balls: menuBalls('advanced', { tapzoom: { note: '+' + tapStep() + '%', act: nextStep }, simulator: { go: 'sim' }, view_size: { go: 'size', note: getSet('view_size') + '%' } }) }),   // what was only there to try things out
     size: () => ({ zoom: 1.25, title: tr(MENU.screens.advanced.items.find(i => i.id === 'view_size').label), size: true, paint: paintSize, balls: [] }),
-    face: (ltr = LANG.rtl ? -1 : 1) => ({ zoom: 1.25, title: menuTitle('face'), sub: tr(MENU.screens.face.shown), eyes: true, checks: MENU.screens.face.checks, grab: grabCheck, balls: menuBalls('face', { avatar: { go: 'avatar' } }).map((b, i) => i < 2 ? { ...b, fix: [ltr * CK.switch[i][0], CK.switch[i][1]], rf: SN.r } : { ...b, fix: [ltr * CK.circle[0], CK.circle[1]], rf: CK.circle[2], still: true }) }),
+    face: (ltr = LANG.rtl ? -1 : 1) => ({ zoom: 1.25, title: menuTitle('face'), eyes: true, checks: MENU.screens.face.checks, grab: grabCheck, balls: menuBalls('face', { avatar: { go: 'avatar' } }).map((b, i) => i < 2 ? { ...b, fix: [ltr * CK.switch[i][0], CK.switch[i][1]], rf: SN.r } : { ...b, fix: [ltr * CK.circle[0], CK.circle[1]], rf: CK.circle[2], still: true }) }),
     // v1.1.401: how the marbles move under a finger has its own place, out of Display
     // v1.1.394: Brightness is the puck's wheel screen, and the sleep sounds are gone
     timing: () => ({ zoom: 1.3, title: menuTitle('timing'), head: WE.rows.big, wheels: TIMING, balls: [] }),

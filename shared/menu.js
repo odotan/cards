@@ -255,7 +255,7 @@ window.SHARED_MENU = {
    "advanced": "Advanced",
    "wallet_name": "Name",
    "watch_key": "Watch key",
-   "face": "Avatar",
+   "face": "Screensaver",
    "palettes": "Colors",
    "mycol": "My colors",
    "globe": "Color globe",
@@ -744,7 +744,7 @@ window.SHARED_MENU = {
    "items": [
     {"id": "general", "label": "General", "look": ["Starlight", false], "r": 58, "on": ["web", "puck"]},
     {"id": "security", "label": "Security", "look": ["Silver", true], "r": 56, "on": ["web", "puck"], "when": "open", "about": "web: only with a wallet open, since there is nothing on it before"},
-    {"id": "face", "label": "Avatar", "look": ["Burgundy", false], "r": 52, "on": ["web", "puck"]},
+    {"id": "face", "label": "Screensaver", "look": ["Burgundy", false], "r": 52, "on": ["web", "puck"]},
     {"id": "screen", "label": "Screen", "look": ["Glacier", true], "r": 54, "on": ["web", "puck"]},
     {"id": "wifi", "label": "Wi-Fi", "look": ["Citrus", false], "r": 48, "on": ["puck"], "about": "The network it joins to look for new versions and amounts; the web app has the phone's"},
     {"id": "extras", "label": "Extras", "look": ["Sage", true], "r": 52, "on": ["web", "puck"]}
@@ -880,9 +880,8 @@ window.SHARED_MENU = {
    "words": { "button": "Reset", "hold": "Hold for {n} sec", "in": "Resetting in", "now": "Resetting", "cancel": "Press to cancel reset", "lose": "You will need your original words, or you will not be able to restore your coins.", "lose_more": "You will need the original words of every wallet, or you will not be able to restore your coins.", "lose_card": "The backup on the card will be deleted too. Without another copy of your words, you will not be able to restore your coins.", "done": "Erased", "restarts": "Restarting", "failed": "Not erased", "failed_card": "The SD card could not be erased. Check it is in properly and try again.", "failed_memory": "The device's memory could not be erased. Try again.", "card_done": "The SD card is empty now." }
   },
   "face": {
-   "title": "Avatar",
-   "shown": "Shown on the screensaver",
-   "about": "Settings > Avatar: he is at the top between two switches, so each change shows on him. Under them are check boxes, row by row in two columns, only while Show avatar is on; with it off his face is nowhere, and what was chosen is kept. Where each stands: shared/styles.js checks",
+   "title": "Screensaver",
+   "about": "Settings > Screensaver: he is at the top between two switches, so each change shows on him. Under them are check boxes, row by row in two columns, only while Show avatar is on; with it off his face is nowhere, and what was chosen is kept. Where each stands: shared/styles.js checks",
    "items": [
     { "id": "show_face", "label": "Show avatar", "look": ["Citrus", false], "on": ["web", "puck"], "toggle": { "key": "show_face", "names": ["Off", "On"] } },
     { "id": "guide", "label": "Show tips", "look": ["Indigo", false], "on": ["web", "puck"], "toggle": { "key": "guide", "names": ["Off", "On"] }, "about": "He comes up and says what to do on each screen" },
@@ -1270,7 +1269,7 @@ window.SHARED_MENU = {
    "who": "Somebody new", "hint": "Swipe for a new one", "person": "Person", "move": "Moves", "random": "Random",
    "attrs": { "style": "Style", "size": "Size", "height": "Height", "build": "Build", "len": "Length", "apart": "Apart", "sleeve": "Sleeves", "color": "Color", "trim": "Trim" },
    "ends": { "size": ["small", "big"], "height": ["short", "tall"], "build": ["slim", "broad"], "len": ["short", "long"], "apart": ["close", "apart"], "sleeve": ["short", "long"] } },
-   "about": "Settings > Avatar > Create avatar (task 27): the words on its screen. The names of the parts, their styles and the moves are data of their own, js/avatar-parts.js and js/avatar-moves.js, which the device's tables come from too"
+   "about": "Settings > Screensaver > Create avatar (task 27): the words on its screen. The names of the parts, their styles and the moves are data of their own, js/avatar-parts.js and js/avatar-moves.js, which the device's tables come from too"
   },
   "swap": {
    "title": "Swap trays",

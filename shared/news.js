@@ -1,6 +1,7 @@
 /* news.js: what is new, in the words of somebody who uses it: one to three short lines for each version, each one something that is different now for whoever holds it, never a fact about the program, the newest first, the ten last ones. After an update Jonemo shows those of every version that came since the one before
    (main/ui.c news_page; tools/news_data.mjs makes core/news_data.h of them). CHANGELOG.md has all of it. */
 window.NEWS = [
+  { v: "1.1.590", lines: ["GMT wheel moves the time", "Set Automatically: true time", "Avatar is now Screensaver"] },
   { v: "1.1.589", lines: ["About: how much is used", "Signed: one line, no zone", "Why is Jonemo safe? in full"] },
   { v: "1.1.588", lines: ["Screensaver wears your avatar", "Other pages: just his eyes", "Bulb on: the times read Never"] },
   { v: "1.1.587", lines: ["Date & Time: wheels side by side", "Save seed to device memory", "It says device, not puck"] },
@@ -10,6 +11,5 @@ window.NEWS = [
   { v: "1.1.583", lines: ["First steps: the pull works", "First setup: set the clock", "Wi-Fi list: look again at right"] },
   { v: "1.1.582", lines: ["Long texts: a pad under the keys"] },
   { v: "1.1.581", lines: ["Web: the bar fades when unused"] },
-  { v: "1.1.580", lines: ["Install page: install.jonemo.com"] },
-  { v: "1.1.579", lines: ["Wrong Wi-Fi password: type on"] }
+  { v: "1.1.580", lines: ["Install page: install.jonemo.com"] }
 ];

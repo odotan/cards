@@ -44,7 +44,11 @@ bool clock_sure(void) { return sure; }
 bool clock_half(void) { return half; }
 void clock_half_to(bool on) { half = on; setting_save_int("clock_12", on); }
 bool clock_auto(void) { return autom; }
-void clock_auto_to(bool on) { autom = on; if (!on) sure = false; setting_save_int("clock_auto", on); }   /* off: what a hand sets is the time again, and no longer the zone */
+static int64_t hand; static bool was_sure;                  /* hand: how far a hand has moved the time from what a server had said, while Set Automatically is off */
+void clock_auto_to(bool on) {                               /* off: what a hand sets is the time again, and no longer the zone. On: the server's time is back at once, also with no Wi-Fi, and the next answer sets it anew */
+    if (on == autom) return; autom = on; setting_save_int("clock_auto", on); if (!on) { was_sure = sure; sure = false; hand = 0; return; }
+    if (was_sure) { const int64_t was = secs() + shows(); is_now(secs() - hand); moved += secs() + shows() - was; sure = true; by_hand = false; kept = 0; clock_keep(true); } hand = 0; was_sure = false;
+}
 int clock_hour(char *b, size_t n, int hour) { return half ? snprintf(b, n, "%d", hour % 12 ? hour % 12 : 12) : snprintf(b, n, "%02d", hour); }
 int clock_hm(char *b, size_t n, const struct tm *t) { return half ? snprintf(b, n, "%d:%02d %s", t->tm_hour % 12 ? t->tm_hour % 12 : 12, t->tm_min, t->tm_hour < 12 ? "AM" : "PM") : snprintf(b, n, "%d:%02d", t->tm_hour, t->tm_min); }
 int64_t clock_moved(void) { return moved; }
@@ -53,16 +57,16 @@ static int near_zone(int64_t s) { int i = 0; for (int k = 1; k < clock_zones_n; 
 static void set_off(int64_t far) { off = clock_zones[near_zone(far - summer * 3600)] * 60 + summer * 3600; setting_save_int("clock_off", off); }   /* the zone that is nearest to so many seconds from UTC */
 int clock_zone(void) { return near_zone(shows() - (off == OFF_NONE ? 0 : summer * 3600)); }
 bool clock_summer(void) { return summer; }
-static void zone_is(int i, bool on) {                       /* the time goes with it. Where only a hand has set it, and nobody has said what UTC is, the hand's time stays */
-    const int64_t was = secs() + shows(); summer = on; off = clock_zones[i] * 60 + on * 3600; if (by_hand && !sure) is_now(was - off); setting_save_int("clock_off", off); setting_save_int("clock_sum", on); moved += secs() + shows() - was; kept = 0; clock_keep(true);
+static void zone_is(int i, bool on) {                       /* the time that shows goes with it, always: underneath is one time, UTC, and the zone and Summer time only say how far from it the clock here is */
+    const int64_t was = secs() + shows(); summer = on; off = clock_zones[i] * 60 + on * 3600; setting_save_int("clock_off", off); setting_save_int("clock_sum", on); moved += secs() + shows() - was; kept = 0; clock_keep(true);
 }
 void clock_zone_to(int i) { if (i != clock_zone() || off == OFF_NONE) zone_is(i, summer); }
-void clock_summer_to(bool on) { const bool hand = by_hand; by_hand = false; zone_is(clock_zone(), on); by_hand = hand; }   /* Summer time always moves the hour that shows, also one set by hand: that is all it is for */
+void clock_summer_to(bool on) { zone_is(clock_zone(), on); }
 int clock_zone_name(char *b, size_t n) { const int m = shows() / 60, a = abs(m); return !m ? snprintf(b, n, "GMT") : a % 60 ? snprintf(b, n, "GMT%c%d:%02d", m < 0 ? '-' : '+', a / 60, a % 60) : snprintf(b, n, "GMT%c%d", m < 0 ? '-' : '+', a / 60); }
 void clock_taken(void) { known = true; }
 void clock_set(const struct tm *want) {
     struct tm t = *want; t.tm_sec = 0; t.tm_isdst = -1; const int64_t s = (int64_t)mktime(&t);
-    const int64_t was = secs() + shows(); if (sure) set_off(s - secs()); else { by_hand = true; is_now(s - shows()); } moved += secs() + shows() - was; known = true; kept = 0; clock_keep(true);
+    const int64_t was = secs() + shows(); if (sure) set_off(s - secs()); else { by_hand = true; const int64_t b = secs(); is_now(s - shows()); hand += secs() - b; } moved += secs() + shows() - was; known = true; kept = 0; clock_keep(true);
 }
 void clock_set_http(const char *d) {
     static const char mon[] = "JanFebMarAprMayJunJulAugSepOctNovDec"; int day, y, h, m, s; char mo[4]; if (sscanf(d, "%*3s, %d %3s %d %d:%d:%d GMT", &day, mo, &y, &h, &m, &s) != 6 || strlen(mo) != 3) return;

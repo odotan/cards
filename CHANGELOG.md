@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.590 (2026-12-31)
+
+The clock is one time underneath, and Settings > Avatar is Settings > Screensaver.
+
+- **Date & Time, the GMT wheel:** turning it moves the hour that shows at once, and the date with it across midnight, with Set Automatically on or off. Until now a time set by hand stayed where it was and only the zone's name changed.
+- **Set Automatically:** switched on again, the time a server gave is back at once, also with no Wi-Fi at that moment, whatever a hand did to the wheels meanwhile; the next answer from the server sets it anew. The clock keeps how far a hand moved it (clock.c `hand`) and takes that back.
+- **Screensaver** is the new name of Settings > Avatar, in the web app too: what is chosen there is what he has on in the screensaver. The line "Shown on the screensaver" of 1.1.588 is gone again, and the check boxes stand where they stood.
+
 ## v1.1.589 (2026-12-31)
 
 About says what is used, dates are written one way, and the long answer to "Why is Jonemo safe?" is back.
