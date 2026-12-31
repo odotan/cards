@@ -1,8 +1,8 @@
-const VERSION = 9;                                           /* of this counter: one more with each change; its page says it too */
+const VERSION = 10;                                          /* of this counter: one more with each change; its page says it too */
 /* count.jonemo.com: how many times Jonemo's software was installed, all versions on the big and the small puck together. Never who installed it. Two ways lead here:
    by cable, from jonemo.com/install, once it runs the new version (POST /installed); over Wi-Fi, from the Jonemo itself, right before it restarts into the new version (POST /updated).
-   A Cloudflare Worker with one D1 database, bound as DB. No library. What it is told: { version, board }. What it keeps: a number for each version, board, way and day, and of the newest 50 installs the version, board, way and minute (UTC); its page shows the sum and the last ten.
-   Below them the page lists the versions for the big puck that are on GitHub, each with the time it was signed, as jonemo.com has them.
+   A Cloudflare Worker with one D1 database, bound as DB. No library. What it is told: { version, board }. What it keeps: a number for each version, board, way and day, and of the newest 50 installs the version, board, way and minute (UTC); its page shows the sum,
+   and one table of the versions for the big puck, newest first: when each was last installed, when it was signed, and its file on GitHub, as jonemo.com has them.
    It never looks at who is asking: no address, no browser, no cookie is read, kept or logged here. */
 
 const SITE = 'https://jonemo.com';                           /* the only page that may report; a puck is no page, and says so by naming none */
@@ -12,7 +12,8 @@ const BOARDS = ['big', 'small'], NEWEST = 5;                 /* only the newest 
 const WAYS = { '/installed': { table: 'installs', name: 'cable', from: SITE }, '/updated': { table: 'updates', name: 'Wi-Fi', from: null } };
 const MOST = 300;                                            /* for one version and board in one day: made-up reports stop counting there */
 const LONGEST = 100;                                         /* bytes in a report */
-const KEPT = 50, SHOWN = 10;                                 /* of the last installs, one by one */
+const KEPT = 50;                                             /* of the last installs, one by one */
+const FILES = 'https://github.com/ODOTAN/cards/blob/main/esp32/release/';
 
 const now = () => new Date().toISOString().slice(0, 16);     /* 2026-12-26T21:05, in UTC */
 const pageKey = url => new Request(url.origin + '/');
@@ -61,7 +62,13 @@ async function count(request, env, url, way) {
 
 /* The page with the count */
 const spoken = day => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' }).format(new Date(day + 'T00:00:00Z'));
-const row = (version, at) => `<tr><td><b>${version}</b></td><td>${spoken(at.slice(0, 10))}, ${at.slice(11, 16)}</td></tr>`;
+const time = at => at ? `${spoken(at.slice(0, 10))}, ${at.slice(11, 16)}` : '\u2013';
+const newer = (a, b) => { const p = a.split('.'), q = b.split('.'); for (let i = 0; i < 3; i++) if (p[i] !== q[i]) return q[i] - p[i]; return 0; };
+function rows(latest, out) {                                 /* one for each version that is signed or was installed; latest has the newest install first */
+  const all = new Map((out || []).map(e => [e.version, { signed: e.signed, file: /^[\w.-]+\.bin$/.test(e.file) ? e.file : '' }]));
+  for (const e of latest) if (e.board === 'big') { const v = all.get(e.version) || {}; if (!v.at) v.at = e.at; all.set(e.version, v); }
+  return [...all].sort((a, b) => newer(a[0], b[0])).map(([version, e]) => `<tr><td><b>${version}</b></td><td>${time(e.at)}</td><td>${time(e.signed)}</td><td>${e.file ? `<a href="${FILES}${e.file}" rel="noreferrer">File</a>` : ''}</td></tr>`).join('');
+}
 export function page({ n, last }, latest, out) {             /* how many, the day of the last one, the last ones themselves, and what is out, newest first */
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#1C2840"><title>Jonemo installs</title><link rel="icon" href="data:,">
@@ -70,13 +77,13 @@ export function page({ n, last }, latest, out) {             /* how many, the da
 * { box-sizing: border-box } body { margin: 0; background: var(--blue); color: var(--light); font: 17px/1.4 -apple-system, system-ui, "Segoe UI", sans-serif; text-align: center }
 main { max-width: 460px; margin: 0 auto; padding: 36px 20px 60px } h1 { font-size: 28px; line-height: 1.15; margin: 0 0 6px } p { margin: 0 }
 .all { width: 240px; height: 240px; margin: 28px auto 30px; border-radius: 50%; background: var(--light); color: var(--blue); display: flex; align-items: center; justify-content: center; font-size: 96px; font-weight: 700; font-variant-numeric: tabular-nums } .all.long { font-size: 56px }
-h2 { font-size: 17px; margin: 30px 0 8px } table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; text-align: left } td { padding: 7px 0; white-space: nowrap } td:last-child { text-align: right }
+a { color: inherit } table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; text-align: left } td, th { padding: 7px 0; white-space: nowrap } th { font-size: 13px; font-weight: 600; opacity: .8 } td:last-child, th:last-child { text-align: right }
 .how { font-size: 14px; opacity: .8; margin-top: 28px }
 </style></head><body><main>
 <h1>Jonemo installs</h1><p>${n ? `The last one was on ${spoken(last)} (UTC).` : 'None yet. The first one shows up here.'}</p>
 <div class="all${n > 9999 ? ' long' : ''}">${n}</div>
-${latest.length ? `<h2>Installed (UTC)</h2><table>${latest.map(e => row(e.version, e.at)).join('')}</table>` : n ? '<p>From now on, each install is listed here with its version and time.</p>' : ''}
-${out ? `<h2>On GitHub, signed (UTC)</h2><table>${out.map(e => row(e.version, e.signed)).join('')}</table>` : '<p class="how">The versions on GitHub can\u2019t be read right now.</p>'}
+${latest.length || out ? `<table><thead><tr><th>Version</th><th>Installed</th><th>Signed</th><th>GitHub</th></tr></thead><tbody>${rows(latest, out)}</tbody></table><p class="how">Versions for the big puck, each with its last install and when GitHub signed it, in UTC.</p>` : ''}
+${out ? '' : '<p class="how">The versions on GitHub can\u2019t be read right now.</p>'}
 <p class="how">The number is every version, on the big and the small puck together, by cable and over Wi-Fi. Only the last ${KEPT} are kept one by one, each with its version, big or small, cable or Wi-Fi, and its time. Nothing is kept about who installed it, so a made-up report can't always be told from a real one. Counter version ${VERSION}.</p>
 </main><script src="/live.js?${VERSION}"></script></body></html>`;
 }
@@ -90,7 +97,7 @@ setInterval(look, 15000); document.addEventListener('visibilitychange', look);
 const PAGE = { 'content-type': 'text/html; charset=utf-8', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'", 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-robots-tag': 'noindex' };
 async function counts(env, url, ctx) {
   const kept = await caches.default.match(pageKey(url)); if (kept) return new Response(kept.body, { headers: { ...PAGE, 'cache-control': 'no-store' } });
-  const out = signed(); let sum, latest; try { [sum, latest] = (await env.DB.batch([...Object.values(WAYS).map(w => env.DB.prepare(table(w.table))), env.DB.prepare(LATEST), env.DB.prepare('SELECT COALESCE(SUM(n), 0) AS n, MAX(day) AS last FROM (SELECT day, n FROM installs UNION ALL SELECT day, n FROM updates)'), env.DB.prepare('SELECT at, version, board, way FROM latest ORDER BY id DESC LIMIT ' + SHOWN)])).slice(-2).map(r => r.results); } catch (e) { return new Response(env.DB ? 'The count can\u2019t be read right now.' : 'The database isn\u2019t connected yet: add a D1 binding with the name DB.', { status: 503, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } }); }
+  const out = signed(); let sum, latest; try { [sum, latest] = (await env.DB.batch([...Object.values(WAYS).map(w => env.DB.prepare(table(w.table))), env.DB.prepare(LATEST), env.DB.prepare('SELECT COALESCE(SUM(n), 0) AS n, MAX(day) AS last FROM (SELECT day, n FROM installs UNION ALL SELECT day, n FROM updates)'), env.DB.prepare('SELECT at, version, board, way FROM latest ORDER BY id DESC LIMIT ' + KEPT)])).slice(-2).map(r => r.results); } catch (e) { return new Response(env.DB ? 'The count can\u2019t be read right now.' : 'The database isn\u2019t connected yet: add a D1 binding with the name DB.', { status: 503, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } }); }
   const html = page(sum[0], latest, await out); ctx.waitUntil(caches.default.put(pageKey(url), new Response(html, { headers: { 'cache-control': 'max-age=10' } }))); return new Response(html, { headers: { ...PAGE, 'cache-control': 'no-store' } });
 }
 

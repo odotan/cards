@@ -1,6 +1,6 @@
 # Install counter (#30)
 
-Counts how many times Jonemo's software was installed, all versions on the big and the small puck together: by cable from jonemo.com/install, and over Wi-Fi by Jonemo itself. Never who installed it. count.jonemo.com shows the count, the last ten installs, each with its version and time, and every signed version for the big puck on GitHub with the time it was signed, all in UTC. An open page keeps itself new.
+Counts how many times Jonemo's software was installed, all versions on the big and the small puck together: by cable from jonemo.com/install, and over Wi-Fi by Jonemo itself. Never who installed it. count.jonemo.com shows the count and one table of the versions for the big puck, newest first: when each was last installed, when it was signed, and a link to its file on GitHub, all in UTC. An open page keeps itself new.
 
 - `worker.js`: the counter and its page. One Cloudflare Worker, one D1 database, no library.
 - `port/web.patch`: the install page's side. `port/tools.patch`: its test. Both live since 1.1.485. `port/after-restart.patch`: counts only once Jonemo has restarted.
