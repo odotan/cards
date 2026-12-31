@@ -1,10 +1,27 @@
 [
  {
+   "version": "1.1.581",
+   "board": "big",
+   "file": "jonemo-big-v1.1.581.bin",
+   "sha256": "40567de0aadf343fb5f28b99dea65805aaa31be795c45905109e23cd05433e1f",
+   "date": "2026-12-31",
+   "what": "web app: the bar under the circle fades away when it isn't used; pages look for news once a minute"
+ },
+ {
+   "version": "1.1.581",
+   "board": "big",
+   "file": "jonemo-big-v1.1.581.bin",
+   "sha256": "40567de0aadf343fb5f28b99dea65805aaa31be795c45905109e23cd05433e1f",
+   "date": "2026-12-31",
+   "what": "web app: the bar under the circle fades away when it isn't used"
+ },
+ {
    "version": "1.1.580",
    "board": "big",
    "file": "jonemo-big-v1.1.580.bin",
    "sha256": "7e05bf655ae84d6ed5e0149022072f9bccfbc0605b488b3f28ffd0e78b6cbce9",
    "date": "2026-12-31",
+   "signed": "2026-12-31T11:25:10Z",
    "what": "one address for installing and for the count: install.jonemo.com"
  },
  {
@@ -13,6 +30,7 @@
    "file": "jonemo-big-v1.1.580.bin",
    "sha256": "437e3add1d7067de00745321d71e93a06f672e255e92bef10ceb0a8d268cd99f",
    "date": "2026-12-31",
+   "signed": "2026-12-31T11:25:10Z",
    "what": "count.jonemo.com leads to install.jonemo.com, where the count stands on the install page"
  },
  {

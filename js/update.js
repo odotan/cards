@@ -1,11 +1,20 @@
 /* Auto-update, the same way as hiu.sh: while the page is open and in front, it checks
-   every 5 seconds (and whenever you come back to it) whether the live page has a newer PAGE_VERSION, read
+   once a minute (and whenever you come back to it) whether the live page has a newer PAGE_VERSION, read
    straight from the live index.html, and reloads itself. It never reloads in the middle of something:
    it waits while a video is made, and while the page holds a phrase, mnemonic or key, because a reload would
    clear it and the page never stores those. Then the version number in the corner says that one is ready, and a tap on it asks.
    A watch key is fine: the page remembers it and puts it back.
    Another page of ours sets window.UPDATE before this file (install/index.html): at = a small file beside it with
    { page, big, small }, busy() = not now, told(file) = what it says each time. */
+/* One rule for every page of ours that looks for something new by itself: a page that shows looks once a minute; a tab that doesn't show doesn't look at all, and has no timer running, so the browser can
+   put it to sleep; it looks at once when somebody comes back to it. LOOKS(look) keeps that rule for look */
+window.LOOKS = function (look) {
+  'use strict';
+  var EVERY_MS = 60000, t = null;
+  function set() { if (document.hidden) { clearInterval(t); t = null; return; } if (!t) t = setInterval(look, EVERY_MS); }
+  document.addEventListener('visibilitychange', function () { set(); if (!document.hidden) look(); });
+  set();
+};
 (function () {
   'use strict';
   var running = typeof PAGE_VERSION !== 'undefined' ? PAGE_VERSION : null, busy = false, found = null, said = false;
@@ -47,7 +56,6 @@
   var told = null;
   function tell() { var h = busyNow() || !!boxHolds() || !!(window.CIRCLE_UI && window.CIRCLE_UI.holds && window.CIRCLE_UI.holds()); if (h !== told) { told = h; parent.postMessage({ holds: h }, '*'); } }
   if (window.parent !== window) { tell(); setInterval(tell, 500); }
-  setInterval(check, 5000);
-  document.addEventListener('visibilitychange', check);
+  window.LOOKS(check);
   addEventListener('focus', check);
 })();

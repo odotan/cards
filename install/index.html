@@ -70,7 +70,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; max-heigh
 </main>
 <div id="ver"></div>
 <script>LANG.page();</script>
-<script>const PAGE_VERSION = 'v1.1.580'; window.UPDATE = { at: 'now.json', busy: () => true };   /* the version is put in from the app's own when it goes online; busy: set below */</script>
+<script>const PAGE_VERSION = 'v1.1.581'; window.UPDATE = { at: 'now.json', busy: () => true };   /* the version is put in from the app's own when it goes online; busy: set below */</script>
 <script src="../shared/menu.js"></script>
 <script src="../js/update.js"></script>
 <script type="module">
@@ -156,13 +156,13 @@ const pickLanguage = LANG.change; LANG.change = code => { if (!it.busy()) pickLa
 window.UPDATE.busy = () => it.busy() || !!look || !['ready', 'latest', 'done', 'none', 'notit', 'nopick', 'browser'].includes(state) || state !== 'ready' && Date.now() - shown < 30000;   /* never in the middle of something, nor over an answer that nobody has read yet */
 /* install.jonemo.com is this page's own address: the counter there (install-counter/worker.js) passes this page on as it is. From jonemo.com/install it leads there, once that address answers */
 if (location.origin === 'https://jonemo.com') fetch(HOME + '/version', { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { if (t.startsWith('Counter version') && !it.busy()) location.replace(HOME + '/' + location.search + location.hash); }).catch(() => {});
-/* how many installs there were, and the last one: the counter's numbers, read again every 15 seconds while the page shows. installs: the last one of each version for the big puck, for the list of every version */
+/* how many installs there were, and the last one: the counter's numbers, read again once a minute while the page shows, and when somebody comes back to it (LOOKS, js/update.js). installs: the last one of each version for the big puck, for the list of every version */
 let installs = new Map();
 const tally = () => { if (document.hidden) return; fetch(COUNT + '/counts.json', { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' }).then(r => r.ok ? r.json() : null).then(c => {
   if (!c || !Number.isInteger(c.n) || !Array.isArray(c.latest)) return; const top = c.latest.find(e => /^[\d.]+$/.test(e.version) && when(e.at + 'Z')); installs = new Map(); for (const e of c.latest) if (e.board === 'big' && !installs.has(e.version)) installs.set(e.version, e.at + 'Z');
   $('count').textContent = c.n && top ? LANG('{n} installs so far. The last one: {version}, {when}.', { n: c.n, version: top.version, when: when(top.at + 'Z') }) : '';
 }).catch(() => {}); };
-tally(); setInterval(tally, 15000); document.addEventListener('visibilitychange', tally);
+tally(); LOOKS(tally);
 $('list').addEventListener('toggle', async () => {
   if (!$('list').open || $('versions').childElementCount) return;
   try {

@@ -1,6 +1,6 @@
 # Install counter (#30)
 
-Counts how many times Jonemo's software was installed, all versions on the big and the small puck together: by cable from the install page, and over Wi-Fi by Jonemo itself. Never who installed it. The install page at install.jonemo.com shows the count, and for each version of the big puck when it was last installed, in the reader's own time zone; it reads the numbers again every 15 seconds.
+Counts how many times Jonemo's software was installed, all versions on the big and the small puck together: by cable from the install page, and over Wi-Fi by Jonemo itself. Never who installed it. The install page at install.jonemo.com shows the count, and for each version of the big puck when it was last installed, in the reader's own time zone; it reads the numbers again once a minute while it shows.
 
 ## Its address (since counter version 13)
 

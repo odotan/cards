@@ -2,6 +2,11 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.581 (2026-12-31)
+
+- **Web app: the bar under the circle is not there all the time.** It shows when the page has loaded, with its little move, and fades away 4 seconds after it was last used. A touch in the room under the circle brings it back for as long again; a touch where it lies does too, and a swipe from there moves the circle at once. A touch on the circle neither shows nor hides it: before, the bar went away for a moment with every one.
+- **One rule for every page that looks for something new by itself.** A page that shows looks once a minute; a tab that doesn't show doesn't look at all and runs no timer for it, so a browser can put it to sleep; it looks at once when somebody comes back to it. Before, jonemo.com looked for its own new version every 5 seconds, and its timer went on in a hidden tab, though it asked for nothing there; the install page did the same, and read the count every 15 seconds while it showed. An install that is under way is never interrupted, as before.
+
 ## v1.1.580 (2026-12-31)
 
 One address for installing and for the count: install.jonemo.com.
