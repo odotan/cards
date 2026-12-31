@@ -14,8 +14,8 @@ tapped marble's colour.
 
 ## Create a wallet
 - On this puck:
-  - Any text: Make a story (core/story.c, as the app's js/story.js), or Type my own (free text keyboard). Gives a 12-word seed, the same as the app.
-  - Spin a seed: swipe anywhere to spin 32 numbers, with momentum.
+  - Any text: Generate a poem or story (core/story.c and core/poem.c, as the app's), or Enter my own (keyboard or speech). Gives a 12-word seed, the same as the app.
+  - Spin a seed: swipe to throw a wheel of 64 numbers, 22 spins for 12 words, 43 for 24.
   - Mnemonic phrase: new BIP-39 words from the puck's own randomness.
 - On my phone ("Make it in the app, write it down, then bring it here"): Seed by sound, Type the words.
 

@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.564",
+   "board": "big",
+   "file": "jonemo-big-v1.1.564.bin",
+   "sha256": "408bbee2753da02b4bdcf6d93b8ce0b3b441c7758cca23e17b2faaa94a37bd2a",
+   "date": "2026-12-31",
+   "what": "One layout for every page, a wheel that really spins, the arc as a button, a check of what is on paper"
+ },
+ {
    "version": "1.1.563",
    "board": "big",
    "file": "jonemo-big-v1.1.563.bin",
    "sha256": "e4a53e4b854d96dfaf9eee72aed1e5c17964079ce4a89c1079d38899f933f7d2",
    "date": "2026-12-31",
+   "signed": "2026-12-31T06:49:23Z",
    "what": "poems beside the stories, no page scrolls, shorter Reset"
  },
  {

@@ -10,16 +10,17 @@
    gray until enough is typed, and there is always one that takes the last digit back, gray while there is none. Those two don't fall: they stand low in the middle, always there. */
 static struct {
     lv_obj_t *s, *title, *dots, *low, *ring, *ball[PIN_KEYS]; lv_timer_t *t; uint32_t t0, last; int n, held, deals; pin_kind kind; bool grid, lies; lv_point_t p0;
-    float part, over, r[PIN_KEYS], x[PIN_KEYS], y[PIN_KEYS], seen[PIN_KEYS]; uint8_t is[PIN_KEYS]; int keys, least, most, places; float lit[2]; circle_fall fall; lv_obj_t *does; bool counts; void (*typed)(void); uint32_t again; char text[PIN_MOST + 1];
-} pd;   /* again: when the one that takes a digit back, held, takes the next; held: the one under a finger, or -1; deals: how many bad piles there were; lies: all lie still, and may be typed; part, over: how much of the ring shows, and how long the work takes; seen: how big each is just now, of its size; least: with so many digits there is something for the OK to do; most: and no more than that; places: so many empty ones are shown; lit: how far those two are from gray; counts: the words under the dots say how many there are; does: what is being done with the PIN */
+    float part, over, r[PIN_KEYS], x[PIN_KEYS], y[PIN_KEYS], seen[PIN_KEYS]; uint8_t is[PIN_KEYS]; int keys, least, most, places; float lit[2]; circle_fall fall; lv_obj_t *does; bool counts, acts; void (*typed)(void); uint32_t again; char text[PIN_MOST + 1];
+} pd;   /* again: when the one that takes a digit back, held, takes the next; held: the one under a finger, or -1; deals: how many bad piles there were; lies: all lie still, and may be typed; part, over: how much of the ring shows, and how long the work takes; seen: how big each is just now, of its size; least: with so many digits there is something for the OK to do; most: and no more than that; places: so many empty ones are shown; lit: how far those two are from gray; counts: the words under the dots say how many there are; acts: those words can be pressed; does: what is being done with the PIN */
 static float pd_at(float y) { return LCD_R + y * LCD_F; }
 static int pd_gap(int n) { return LV_MIN((int)(STY_PIN_DOT_GAP * STY_GLASS), (int)(STY_PIN_DOTS * STY_GLASS) / LV_MAX(n, 1)); }   /* from one dot to the next, whole pixels, so that each is round */
-static void pd_low_at(void) { if (!pd.low) return; lv_obj_update_layout(pd.low); lv_obj_set_pos(pd.low, LCD_R - lv_obj_get_width(pd.low) / 2, (int)lrintf(pd_at(STY_PIN_LOW_Y) - lv_obj_get_height(pd.low) / 2.0f)); }   /* the words under the dots */
+static float pd_title_y(void) { return pd.acts ? STY_PIN_ASK_TITLE_Y : STY_PIN_TITLE_Y; }
+static void pd_low_at(void) { if (!pd.low) return; lv_obj_update_layout(pd.low); lv_obj_set_pos(pd.low, (int)lrintf(LCD_R - lv_obj_get_width(pd.low) / 2.0f), (int)lrintf(pd_at(pd.acts ? STY_PIN_ASK_LOW_Y : STY_PIN_LOW_Y) - lv_obj_get_height(pd.low) / 2.0f)); }   /* the words under the dots; those that can be pressed are small and stand over them, where no finger comes that types */
 static void pd_says(const char *t);
 static void pd_counts(void) {                               /* the dots, and for a new PIN how many digits there are */
     if (!pd.dots) return; lv_obj_invalidate(pd.dots); if (!pd.counts) return; char w[40];
-    if (!pd.n) snprintf(w, sizeof w, MENU_PIN_LEAST, pd.least); else if (pd.n < pd.least) snprintf(w, sizeof w, MENU_PIN_SOME, pd.n, pd.least); else snprintf(w, sizeof w, pd.n == PIN_NEW_MOST ? MENU_PIN_MOST_THERE : pd.grid ? MENU_PIN_HAVE_SHORT : MENU_PIN_HAVE, pd.n);
-    lv_obj_update_flag(pd.low, LV_OBJ_FLAG_HIDDEN, pd.grid); if (pd.grid) { pd_says(pd.n ? w : MENU_PIN_NEW); return; }   /* the grid stands there: they take the title's place */
+    if (!pd.n) snprintf(w, sizeof w, pd.grid ? MENU_PIN_LEAST_SHORT : MENU_PIN_LEAST, pd.least); else if (pd.n < pd.least) snprintf(w, sizeof w, MENU_PIN_SOME, pd.n, pd.least); else snprintf(w, sizeof w, pd.n == PIN_NEW_MOST ? pd.grid ? MENU_PIN_MOST_SHORT : MENU_PIN_MOST_THERE : pd.grid ? MENU_PIN_HAVE_SHORT : MENU_PIN_HAVE, pd.n);
+    if (pd.grid) { pd_says(pd.n ? w : MENU_PIN_NEW); return; }   /* the grid stands there: they take the title's place */
     if (strcmp(lv_label_get_text(pd.low), w)) { lv_label_set_text(pd.low, w); pd_low_at(); }
 }
 static void pd_empty(void) { memzero(pd.text, sizeof pd.text); pd.n = 0; pd_counts(); }
@@ -28,7 +29,10 @@ static void pd_gone(lv_event_t *e) { if (lv_event_get_target(e) == pd.s) pd_shut
 static void pd_put(int i) {
     const float r = pd.r[i] * LCD_F * pd.seen[i]; const int d = (int)lrintf(2 * r); lv_obj_set_size(pd.ball[i], d, d); lv_obj_set_pos(pd.ball[i], (int)lrintf(LCD_R + pd.x[i] * LCD_F - d / 2.0f), (int)lrintf(LCD_R + pd.y[i] * LCD_F - d / 2.0f)); lv_obj_update_flag(pd.ball[i], LV_OBJ_FLAG_HIDDEN, pd.seen[i] < .05f);
 }
-static void pd_says(const char *t) { lv_label_set_text(pd.title, t); }
+static void pd_says(const char *t) {                        /* the title: on one row, in the biggest letters that have room there, unless it was given as two */
+    static const lv_font_t *const step[] = { STY_PIN_TITLE_FONT, &lv_font_montserrat_20, &lv_font_montserrat_18, &lv_font_montserrat_16 }; (lv_label_set_text)(pd.title, t); if (strchr(t, '\n')) return;
+    for (int k = pd.acts; k < 4; k++) { lv_obj_set_style_text_font(pd.title, step[k], 0); if (text_w(t, step[k]) <= 2 * rows_half(pd_title_y() * LCD_F, lv_font_get_line_height(step[k]) * .33f, LCD_R)) break; } lv_obj_align(pd.title, LV_ALIGN_CENTER, 0, (int)lrintf(pd_title_y() * LCD_F));
+}
 static void pd_dots(lv_event_t *e) {                        /* six places where there are six, or have to be, and all that is typed, on one line. Nothing says how long the right one is where it isn't six */
     const int n = LV_MAX(pd.places, pd.n), gap = pd_gap(n), size = LV_MIN((int)(STY_PIN_DOT * STY_GLASS), (gap * 7 + 6) / 9); lv_area_t a; lv_obj_get_coords(pd.dots, &a);
     lv_draw_rect_dsc_t d; lv_draw_rect_dsc_init(&d); d.radius = LV_RADIUS_CIRCLE; d.border_color = d.bg_color = LIGHT; d.border_width = 1;
@@ -87,7 +91,7 @@ static void pd_tick(lv_timer_t *t) {
     if (pn.busy) { pd.part += (1 - pd.part) * LV_MIN(1.0f, dt / pd.over); lv_arc_set_value(pd.ring, (int)(1000 * pd.part)); }   /* how long it takes isn't known to the second: it slows down towards the end, and never stands still */
 }
 static void pd_again(const char *title) {                   /* the numbers anew, and nothing typed */
-    pd_says(title); pd_empty(); pd_drops(); if (pd.does) lv_obj_delete(pd.does); pd.does = NULL; if (pd.low) lv_obj_remove_flag(pd.low, LV_OBJ_FLAG_HIDDEN); pd.lies = false; pd.held = -1; pd.deals = 0; pd.part = 0; lv_obj_add_flag(pd.ring, LV_OBJ_FLAG_HIDDEN); pd.lit[0] = pd.lit[1] = 0; pd.grid = setting_int("pin_grid", SET_DEF_PIN_GRID) != 0; for (int i = 0; i < PIN_KEYS; i++) lv_obj_add_flag(pd.ball[i], LV_OBJ_FLAG_HIDDEN);
+    pd_says(title); pd_empty(); pd_drops(); if (pd.does) lv_obj_delete(pd.does); pd.does = NULL; pd.lies = false; pd.held = -1; pd.deals = 0; pd.part = 0; lv_obj_add_flag(pd.ring, LV_OBJ_FLAG_HIDDEN); pd.lit[0] = pd.lit[1] = 0; pd.grid = setting_int("pin_grid", SET_DEF_PIN_GRID) != 0; for (int i = 0; i < PIN_KEYS; i++) lv_obj_add_flag(pd.ball[i], LV_OBJ_FLAG_HIDDEN); if (pd.low) { lv_obj_update_flag(pd.low, LV_OBJ_FLAG_HIDDEN, pd.grid && !pd.acts); pd_low_at(); }
     if (pd.grid) { pd_rows(); pd_shows(); pd_counts(); }
 }
 static void pd_works(float seconds, const char *what) {     /* the numbers go, and in their place stands what is being done with the PIN */
@@ -99,9 +103,9 @@ static lv_obj_t *low_words(lv_obj_t *s, const char *t, const lv_font_t *f, lv_ev
     if (!cb) return l; lv_obj_add_flag(l, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_PRESS_LOCK); lv_obj_set_ext_click_area(l, 12); lv_obj_add_event_cb(l, cb, LV_EVENT_CLICKED, NULL); return l;
 }
 static lv_obj_t *pd_make(const char *title, pin_kind kind, int least, int places, void (*typed)(void), const char *low, lv_event_cb_t low_cb) {   /* the page, to be given its way back and shown. low: what stands under the dots, or NULL. It is always in the base pair, as Home is */
-    scr_bg = scr_ink = 0; lv_obj_t *s = new_screen(); sheet_none(s); lv_obj_add_flag(s, LV_OBJ_FLAG_PRESS_LOCK); pd_shut(); pd.s = s; pd.kind = kind; pd.least = least; pd.most = PIN_MOST; pd.places = places; pd.typed = typed; pd.last = lv_tick_get(); pd.t = lv_timer_create(pd_tick, 16, NULL); lv_obj_add_event_cb(s, pd_gone, LV_EVENT_DELETE, NULL);
-    const bool two = strchr(title, '\n') != NULL; pd.title = text(s, title, two ? STY_PIN_TWO_FONT : STY_PIN_TITLE_FONT, 240); if (two) lv_obj_remove_flag(pd.title, EVEN_ROWS); lv_obj_align(pd.title, LV_ALIGN_CENTER, 0, (int)lrintf((two ? STY_PIN_TWO_Y : STY_PIN_TITLE_Y) * LCD_F)); pd.dots = lv_obj_create(s); lv_obj_remove_style_all(pd.dots); lv_obj_remove_flag(pd.dots, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE); lv_obj_set_size(pd.dots, 300, 24); lv_obj_set_pos(pd.dots, LCD_R - 150, (int)lrintf(pd_at(STY_PIN_DOTS_Y)) - 12); lv_obj_add_event_cb(pd.dots, pd_dots, LV_EVENT_DRAW_MAIN, NULL);
-    if (low) { pd.low = low_words(s, low, STY_PIN_LOW_FONT, low_cb); lv_obj_set_style_text_color(pd.low, LIGHT, 0); pd_low_at(); }
+    scr_bg = scr_ink = 0; lv_obj_t *s = new_screen(); sheet_none(s); lv_obj_add_flag(s, LV_OBJ_FLAG_PRESS_LOCK); pd_shut(); pd.s = s; pd.kind = kind; pd.least = least; pd.most = PIN_MOST; pd.places = places; pd.typed = typed; pd.acts = low_cb != NULL; pd.last = lv_tick_get(); pd.t = lv_timer_create(pd_tick, 16, NULL); lv_obj_add_event_cb(s, pd_gone, LV_EVENT_DELETE, NULL);
+    const bool two = strchr(title, '\n') != NULL; pd.title = text(s, title, two ? STY_PIN_TWO_FONT : STY_PIN_TITLE_FONT, 240); lv_obj_remove_flag(pd.title, EVEN_ROWS); lv_obj_align(pd.title, LV_ALIGN_CENTER, 0, (int)lrintf((two ? STY_PIN_TWO_Y : STY_PIN_TITLE_Y) * LCD_F)); pd.dots = lv_obj_create(s); lv_obj_remove_style_all(pd.dots); lv_obj_remove_flag(pd.dots, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE); lv_obj_set_size(pd.dots, 300, 24); lv_obj_set_pos(pd.dots, LCD_R - 150, (int)lrintf(pd_at(STY_PIN_DOTS_Y)) - 12); lv_obj_add_event_cb(pd.dots, pd_dots, LV_EVENT_DRAW_MAIN, NULL);
+    if (low) { pd.low = low_words(s, low, low_cb ? &lv_font_montserrat_16 : STY_PIN_LOW_FONT, low_cb); if (!low_cb) lv_obj_set_style_text_color(pd.low, LIGHT, 0); pd_low_at(); }
     for (int i = 0; i < PIN_KEYS; i++) {
         lv_obj_t *b = pd.ball[i] = act_base(s, 30, NULL, LV_EVENT_CLICKED, false), *l = lv_label_create(b); lv_obj_set_style_bg_grad_dir(b, LV_GRAD_DIR_NONE, 0); lv_obj_add_event_cb(b, arc_shade, LV_EVENT_DRAW_MAIN, NULL); lv_obj_add_event_cb(b, pd_sign, LV_EVENT_DRAW_MAIN, (void *)(intptr_t)i); lv_obj_set_style_text_font(l, &lv_font_montserrat_28, 0); lv_obj_set_style_text_color(l, NAVY, 0);
         static const lv_event_code_t on[] = { LV_EVENT_PRESSED, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }; for (int k = 0; k < 3; k++) lv_obj_add_event_cb(b, pd_key, on[k], (void *)(intptr_t)i);
@@ -135,9 +139,23 @@ static void lock_page(void) { asks.does = lock_opens; asks.then = lock_then; ask
 static void lock_go(lv_event_t *e) { lock_page(); }
 static void asks_way(lv_obj_t *s) { pn.page = NULL; if (asks.back) add_back(s, asks.back); else { no_back(s, "lock"); show_here(s, lock_go); sheet_none(s); pn.page = s; } }
 static void pin_forgot(lv_event_t *e) { if (pn.busy) return; rs.had = rs.what; rs.what = RS_MEMORY; rs.pin = true; rs_ask(); }   /* the very same page as General > Reset with Erase device memory on, but without the PIN */
+/* Over the page that the lock leads to stands the lock itself, and with the right PIN it opens before the page goes */
+static struct { lv_obj_t *o; him_pic *pic; lv_timer_t *t; uint32_t t0; } lk;
+static void lk_gone(lv_event_t *e) { if (lv_event_get_target(e) != lk.o) return; if (lk.t) lv_timer_delete(lk.t); him_free(lk.pic); memset(&lk, 0, sizeof lk); }
+static void lk_draw(float open) { him_begin(lk.pic, LIGHT, NAVY); lock_draw(lk.pic, open, lv_color_to_u16(LIGHT), lv_color_to_u16(NAVY)); him_finish(lk.pic); lv_obj_invalidate(lk.o); }
+static void lk_paint(lv_event_t *e) { him_into(e, lk.pic, LV_OPA_COVER); }
+static void lk_make(lv_obj_t *s) {
+    him_pic *const p = him_new_short(300); if (!p) return; lv_obj_t *const o = lv_obj_create(s); lv_obj_remove_style_all(o); lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE); lv_obj_set_size(o, 2 * LCD_R, LCD_R); lv_obj_set_pos(o, 0, 0);
+    lk.o = o; lk.pic = p; lk.t = NULL; lv_obj_add_event_cb(o, lk_paint, LV_EVENT_DRAW_MAIN, NULL); lv_obj_add_event_cb(o, lk_gone, LV_EVENT_DELETE, NULL); lk_draw(0);
+}
+static void pin_yes(void);
+static void lk_tick(lv_timer_t *t) {
+    const float k = lv_tick_elaps(lk.t0) / STY_BULB_LOCK_MS; lk_draw(ease_soft(LV_MIN(1.0f, k * 2))); if (k < 1) return; lv_timer_delete(t); lk.t = NULL; if (lv_screen_active() == lv_obj_get_screen(lk.o)) pin_yes(); else pin_end();
+}
+static bool lk_opens(void) { if (!pn.locked || !lk.o || lk.t || lv_obj_get_screen(lk.o) != lv_screen_active()) return false; lk.t0 = lv_tick_get(); lk.t = lv_timer_create(lk_tick, 16, NULL); return true; }
 static void ask_page(const char *title) {
     if (pin_wait_s()) { wait_page(); return; } pin_kind kind = PIN_SIX; pin_is_on(&kind);   /* the OK stops being gray at the same digit whatever the PIN is, that of the shortest there may be, so it says nothing about its length */
-    lv_obj_t *s = pd_make(title ? title : ask_title(), kind, PIN_LEAST_OLD, kind == PIN_SIX ? 6 : 0, ask_typed, MENU_PIN_FORGOT, pin_forgot); asks_way(s); show(s);
+    lv_obj_t *s = pd_make(title ? title : ask_title(), kind, PIN_LEAST_OLD, kind == PIN_SIX ? 6 : 0, ask_typed, MENU_PIN_FORGOT, pin_forgot); if (pn.locked) { hv_none = s; lv_obj_add_event_cb(s, hv_none_gone, LV_EVENT_DELETE, NULL); lk_make(s); } asks_way(s); show(s);
 }
 /* A wrong one: how long until the next try, and how many are left */
 static void wait_says(char *b, size_t n, uint32_t s) {
@@ -159,6 +177,9 @@ static void pin_erased(void) {                              /* that was the tent
     pn.on = pn.locked = false; pn.page = NULL; forget_keys(); hd_watch_forget(); ed_watch_forget(); amounts_forget(); for (int k = 0; k < SEEDS; k++) { drop_text(&wal[k].words); drop_text(&wal[k].pass); wal[k].on = wal[k].kept = false; }
     note_ok(MOOD_CARE, MENU_PIN_GONE, MENU_PIN_GONE_SAYS, done_cb);
 }
+static void pin_yes(void) {
+    if (job.does && !job.ok) { pin_end(); if (asks.back) note_ok(MOOD_CARE, W_SEED_NOT_OPENED, W_SEED_WALLET_COULD_NOT_READ, asks.back); else lock_then(); return; } pn.scr = NULL; asks.then(); if (!pn.scr) pin_end();
+}
 static void pin_restart(lv_event_t *e) { esp_restart(); }
 static void pin_came(void) {                                /* the work beside the screen is over */
     pn.busy = false; const bool here = pd.s && job.from == pd.s && lv_screen_active() == pd.s, late = pn.late; pn.late = false;
@@ -166,7 +187,7 @@ static void pin_came(void) {                                /* the work beside t
     if (job.a == PIN_GONE) { pin_end(); pin_erased(); return; }
     if (!here || late) { pin_end(); return; }
     switch (job.a) {
-    case PIN_YES: if (job.does && !job.ok) { pin_end(); if (asks.back) note_ok(MOOD_CARE, W_SEED_NOT_OPENED, W_SEED_WALLET_COULD_NOT_READ, asks.back); else lock_then(); return; } pn.scr = NULL; asks.then(); if (!pn.scr) pin_end(); return;
+    case PIN_YES: if (!lk_opens()) pin_yes(); return;
     case PIN_JUST_NOW: pd_again(MENU_PIN_SAME); return;
     case PIN_AGAIN: { lv_obj_t *s = new_screen(), *c = body_with(s, BODY_MAIN, MOOD_CALM); headline(c, MENU_PIN_RESTART, &lv_font_montserrat_24, 240); text(c, MENU_PIN_RESTART_SAYS, &lv_font_montserrat_18, 250); round_main(s, MENU_PIN_RESTART_BUTTON, pin_restart, LV_EVENT_CLICKED); asks_way(s); show(s); return; }
     case PIN_FAULT: note_ok(MOOD_CARE, MENU_PIN_FAULT, MENU_PIN_FAULT_SAYS, asks_again); return;
@@ -176,30 +197,79 @@ static void pin_came(void) {                                /* the work beside t
 
 /* ---- the copy, before a PIN goes on or another wallet behind it ----
    The tenth wrong PIN erases every wallet, so each has to be on paper or on a card first. On paper: some of its words are asked for, by their number, others each time */
-static EXT_RAM_BSS_ATTR struct { char words[300], pass[260], sub[160], title[40], one[STY_PIN_WORDS][24]; int k, asked, at[STY_PIN_ASKS], right; bool all, text, late; void (*then)(void); lv_event_cb_t back; } cp;   /* k: the wallet, all: each kept one in turn; late: one that was kept without a copy gets it now; text: the paper has a text of one's own, not the words; at: the words that are asked for; one: those to choose from, right being the right one */
+static EXT_RAM_BSS_ATTR struct { char words[300], pass[260], sub[160]; int k; bool all, text, late; void (*then)(void); lv_event_cb_t back; } cp;   /* k: the wallet, all: each kept one in turn; late: one that was kept without a copy gets it now; text: the paper has a text of one's own, not the words */
 static void copy_page(void), copy_next(void);
 static void copy_end(void) { memzero(&cp, sizeof cp); words_back = words_on = NULL; words_pass = NULL; memzero(new_words, sizeof new_words); }
 static void copy_back(lv_event_t *e) { memzero(new_words, sizeof new_words); words_back = NULL; copy_page(); }
 static void copy_again(lv_event_t *e) { copy_back(e); }     /* from a page about a wrong word: a way of its own, or it would count as the page it came from */
 static void copy_leave(lv_event_t *e) { const lv_event_cb_t to = cp.back; copy_end(); to(NULL); }
 static void copy_good(void) { if (cp.all) { copy_lacks_set(cp.k, false); cp.k++; copy_next(); return; } void (*const then)(void) = cp.then; copy_end(); then(); }
-static int copy_word(int i, char *b, size_t n) {            /* word i of what is on the paper, small and without what stands round it; how many there are. Of a text only the first dozen are counted, as nobody counts further */
-    const char *p = cp.text ? made_text : cp.words; int k = 0; size_t o = 0; if (b) b[0] = 0;
-    for (;; k++) { p += strspn(p, " \n\t\r"); if (!*p || (cp.text && k == 12)) return k; const size_t m = strcspn(p, " \n\t\r"); if (b && k == i) { for (size_t j = 0; j < m && o + 1 < n; j++) if (isalnum((unsigned char)p[j]) || (p[j] & 0x80) || (o && p[j] == '\'')) b[o++] = (char)tolower((unsigned char)p[j]); b[o] = 0; } p += m; }
+/* A page with something that can't be undone: what it is, what it costs, and a button to hold */
+static struct { lv_obj_t *s; lv_timer_t *t; uint32_t last; hold_t hold; void (*then)(void); } sk;
+static void hold_page_gone(lv_event_t *e) { if (lv_event_get_target(e) != sk.s) return; lv_timer_delete(sk.t); memset(&sk, 0, sizeof sk); }
+static void hold_page_tick(lv_timer_t *t) {
+    const float dt = LV_MIN(.05f, lv_tick_elaps(sk.last) / 1000.0f); sk.last = lv_tick_get(); if (fm.on || pull.on || lv_screen_active() != sk.s) { hold_stops(&sk.hold); return; } if (sk.hold.held) lv_display_trigger_activity(NULL);
+    if (hold_runs(&sk.hold, dt)) { lv_timer_pause(t); sk.then(); }
 }
-static void copy_quiz(void);
-static void copy_pick(lv_event_t *e) { if (menu_arg != cp.right) { note_ok(MOOD_HUH, MENU_COPY_WRONG, MENU_COPY_WRONG_SAYS, copy_again); return; } if (++cp.asked < STY_PIN_ASKS) copy_quiz(); else copy_good(); }
-static void copy_quiz(void) {
-    static EXT_RAM_BSS_ATTR menu_item it[STY_PIN_WORDS + 1]; cp.right = (int)pin_below(STY_PIN_WORDS); copy_word(cp.at[cp.asked], cp.one[cp.right], sizeof cp.one[0]);
-    for (int i = 0; i < STY_PIN_WORDS; i++) if (i != cp.right) { bool same; do { snprintf(cp.one[i], sizeof cp.one[0], "%s", mnemonic_get_word((int)pin_below(BIP39_WORD_COUNT))); same = !strcmp(cp.one[i], cp.one[cp.right]); for (int j = 0; j < i; j++) same |= !strcmp(cp.one[i], cp.one[j]); } while (same); }
-    for (int i = 0; i < STY_PIN_WORDS; i++) it[i] = (menu_item){ cp.one[i], copy_pick, i, .r = (uint8_t)lrintf(STY_PIN_WORD_R * LCD_F) }; it[STY_PIN_WORDS] = menu_back(copy_back);
-    snprintf(cp.title, sizeof cp.title, cp.text ? MENU_COPY_ASKS_TEXT : MENU_COPY_ASKS, cp.at[cp.asked] + 1); lv_obj_t *s = new_screen(); mm_called = PAGE_PIN_COPY; marble_menu(s, cp.title, it, STY_PIN_WORDS + 1, NULL); show(s);
+static void hold_page(const char *title, const char *says, void (*then)(void), lv_event_cb_t back) {
+    lv_obj_t *s = new_screen(), *c = body_with(s, HOLD_BODY, MOOD_CALM); keep_awake = true; lv_obj_set_style_pad_row(c, 5, 0); text(c, title, &lv_font_montserrat_20, 270); text(c, says, &lv_font_montserrat_18, 250);
+    if (sk.t) lv_timer_delete(sk.t); hold_button(s, &sk.hold, c); sk.s = s; sk.then = then; sk.last = lv_tick_get(); sk.t = lv_timer_create(hold_page_tick, 16, NULL); lv_obj_add_event_cb(s, hold_page_gone, LV_EVENT_DELETE, NULL); add_back(s, back); show(s);
 }
+/* The test of what was written down: three words out of it, each to be picked from three that all stand in it. One part for a text and for the words of a mnemonic. In a text only a word that stands there once is asked about, so that one answer is right */
+#define QZ_MOST 560
+static EXT_RAM_BSS_ATTR struct { char text[2048], one[STY_PIN_WORDS][28], says[90]; struct { uint32_t is; uint16_t at; uint8_t len; bool row; } w[QZ_MOST]; int n, at[STY_PIN_ASKS], asked, right; bool words; void (*then)(void), (*skip)(void); lv_event_cb_t back; } qz;   /* is: a word without its capitals, as a number; row: the one before it is in the same row */
+static uint32_t paper_is;                                   /* what was tested last with every answer right, as a number */
+static uint32_t text_is(const char *t, size_t n) { uint32_t h = 2166136261u; for (size_t i = 0; i < n; i++) h = (h ^ (uint8_t)tolower((unsigned char)t[i])) * 16777619u; return h ? h : 1; }
+static void quiz_wiped(void) { memzero(&qz, sizeof qz); }
+static void quiz_reads(const char *t) {
+    #define PART(c) (isalnum((unsigned char)(c)) || ((c) & 0x80))
+    snprintf(qz.text, sizeof qz.text, "%s", t); qz.n = 0; const char *p = qz.text;
+    while (*p && qz.n < QZ_MOST) {
+        const size_t gap = strspn(p, " \n\t\r"); const bool row = gap == 1 && *p == ' '; p += gap; if (!*p) break; size_t m = strcspn(p, " \n\t\r"), a = 0, b = m; while (a < b && !PART(p[a])) a++; while (b > a && !PART(p[b - 1])) b--;
+        if (b > a) { qz.w[qz.n].is = text_is(p + a, b - a); qz.w[qz.n].at = (uint16_t)(p + a - qz.text); qz.w[qz.n].len = (uint8_t)LV_MIN(b - a, 27); qz.w[qz.n].row = row && qz.n; qz.n++; } p += m;
+    }
+    #undef PART
+}
+static bool quiz_asks(int i) {                              /* can word i be asked for */
+    if (qz.words) return true; if (!i || !qz.w[i].row || qz.w[i].is == qz.w[i - 1].is) return false; for (int k = 0; k < qz.n; k++) if (k != i - 1 && qz.w[k].is == qz.w[i - 1].is) return false; return true;
+}
+static bool quiz_other(int i, int with) { if (qz.w[i].is == qz.w[qz.at[qz.asked]].is || (!qz.words && (!qz.w[i].row || qz.w[i].is == qz.w[qz.at[qz.asked] - 1].is))) return false; for (int k = 0; k < with; k++) if (text_is(qz.one[k], strlen(qz.one[k])) == qz.w[i].is) return false; return true; }
+static int quiz_any(bool (*can)(int, int), int with) { int n = 0, k; for (int i = 0; i < qz.n; i++) n += can(i, with); if (!n) return -1; k = (int)pin_below((uint32_t)n); for (int i = 0; i < qz.n; i++) if (can(i, with) && !k--) return i; return -1; }
+static bool quiz_new(int i, int with) { for (int k = 0; k < with; k++) if (qz.at[k] == i) return false; return quiz_asks(i); }
+static const char *quiz_word(int i) { static char b[28]; snprintf(b, sizeof b, "%.*s", qz.w[i].len, qz.text + qz.w[i].at); return b; }
+static void quiz_page(void);
+static void quiz_back(lv_event_t *e) { const lv_event_cb_t to = qz.back; quiz_wiped(); to(NULL); }
+static void quiz_wrong(lv_event_t *e) { quiz_back(e); }      /* the text once more, and then new questions */
+static void quiz_pick(lv_event_t *e) {
+    if (menu_arg != qz.right) { note_ok(MOOD_CALM, MENU_COPY_WRONG, MENU_COPY_WRONG_SAYS, quiz_wrong); return; } if (++qz.asked < STY_PIN_ASKS) { quiz_page(); return; }
+    paper_is = text_is(qz.text, strlen(qz.text)); void (*const then)(void) = qz.then; quiz_wiped(); then();
+}
+static void quiz_skips(void) { void (*const then)(void) = qz.skip; quiz_wiped(); then(); }
+static void quiz_again(lv_event_t *e) { quiz_page(); }
+static void quiz_skip(lv_event_t *e) { hold_page(MENU_COPY_TEST_SKIP, MENU_COPY_TEST_SKIP_SAYS, quiz_skips, quiz_again); }
+static void quiz_page(void) {
+    static EXT_RAM_BSS_ATTR menu_item it[STY_PIN_WORDS + 2]; const int i = qz.at[qz.asked]; int n = 0; memset(qz.one, 0, sizeof qz.one); qz.right = (int)pin_below(STY_PIN_WORDS);
+    char other[STY_PIN_WORDS][28]; for (int k = 0; k < STY_PIN_WORDS - 1; k++) { const int j = quiz_any(quiz_other, k); snprintf(qz.one[k], sizeof qz.one[k], "%s", j < 0 ? "" : quiz_word(j)); snprintf(other[k], sizeof other[k], "%s", qz.one[k]); }
+    for (int k = 0, o = 0; k < STY_PIN_WORDS; k++) { snprintf(qz.one[k], sizeof qz.one[k], "%s", k == qz.right ? quiz_word(i) : other[o++]); it[n++] = (menu_item){ qz.one[k], quiz_pick, k, .r = (uint8_t)lrintf(STY_PIN_WORD_R * LCD_F) }; }
+    memzero(other, sizeof other); if (qz.skip) it[n++] = (menu_item){ MENU_COPY_SKIPS, quiz_skip, 0, .r = (uint8_t)lrintf(STY_PIN_SKIP_R * LCD_F) }; it[n++] = menu_back(quiz_back);
+    if (qz.words) snprintf(qz.says, sizeof qz.says, MENU_COPY_ASKS, i + 1); else snprintf(qz.says, sizeof qz.says, MENU_COPY_ASKS_TEXT, quiz_word(i - 1));
+    lv_obj_t *s = new_screen(); mm_called = PAGE_PIN_COPY; marble_menu(s, MENU_COPY_TEST, it, n, qz.says); show(s);
+}
+/* words: it is a mnemonic. then: once all is right; skip: without the test, or NULL; back: the page that shows it */
+static void quiz(const char *t, bool words, void (*then)(void), void (*skip)(void), lv_event_cb_t back) {
+    quiz_wiped(); quiz_reads(t); qz.words = words; qz.then = then; qz.skip = skip; qz.back = back; bool can = true;
+    for (int k = 0; k < STY_PIN_ASKS && can; k++) can = (qz.at[k] = quiz_any(quiz_new, k)) >= 0; for (qz.asked = 0; qz.asked < STY_PIN_ASKS && can; qz.asked++) { int n = 0; char had[STY_PIN_WORDS][28]; for (; n < STY_PIN_WORDS - 1; n++) { const int j = quiz_any(quiz_other, n); if (j < 0) break; snprintf(qz.one[n], sizeof qz.one[n], "%s", quiz_word(j)); } can = n == STY_PIN_WORDS - 1; memzero(had, sizeof had); }
+    qz.asked = 0; if (can) quiz_page(); else { quiz_wiped(); then(); }   /* a text too short to ask about */
+}
+static void copy_show(lv_event_t *e);
+static void copy_shows(lv_event_t *e) { copy_show(e); }
 static void copy_paper(lv_event_t *e) {
-    const int n = copy_word(-1, NULL, 0); memzero(new_words, sizeof new_words); words_back = NULL; cp.asked = 0;
-    for (int i = 0; i < STY_PIN_ASKS; i++) { bool same; do { cp.at[i] = (int)pin_below((uint32_t)n); same = false; for (int j = 0; j < i; j++) same |= cp.at[j] == cp.at[i]; char b[24]; copy_word(cp.at[i], b, sizeof b); same |= !b[0]; } while (same); } copy_quiz();
+    memzero(new_words, sizeof new_words); words_back = NULL; const char *const t = cp.text ? made_text : cp.words; if (paper_is && paper_is == text_is(t, strlen(t))) { copy_good(); return; } quiz(t, !cp.text, copy_good, NULL, copy_shows);
 }
-static void copy_show(lv_event_t *e) { snprintf(new_words, sizeof new_words, "%s", cp.words); words_pass = cp.pass; cp.text = false; words_back = copy_back; words_on = copy_paper; screen_words(); }
+static void copy_show(lv_event_t *e) {                      /* what has to be on the paper: the text, if the seed was made from one */
+    if (cp.text) { lv_obj_t *l, *s = typed_page(MENU_COPY_TEXT, MENU_COPY_TEXT_SAYS, copy_back, copy_paper, &l); typed_text(l, made_text, NULL); show(s); return; }
+    snprintf(new_words, sizeof new_words, "%s", cp.words); words_pass = cp.pass; words_back = copy_back; words_on = copy_paper; screen_words();
+}
 /* On a card: written, unless this very copy is there already, then read anew from the card itself. The words lie open on it, so it has to come out before there is a PIN. One that is locked is no copy to rest on: what opens it can be forgotten like the PIN */
 static bool cc_there(const char *words, const char *pass), cc_plain(const char *words, const char *pass);
 static void card_put(void), copy_card(lv_event_t *e);
@@ -217,22 +287,11 @@ static void copy_card(lv_event_t *e) {
     round_two(button(s, MENU_LOCK_ADD_OPEN, copy_open, LV_EVENT_CLICKED, true), false, true, 0); round_two(button(s, MENU_LOCK_PAPER, copy_paper, LV_EVENT_CLICKED, false), true, false, 0); add_back(s, copy_back); show(s);
 }
 static void card_put(void) { copy_card(NULL); }
-/* A page with something that can't be undone: what it is, what it costs, and a button to hold */
-static struct { lv_obj_t *s; lv_timer_t *t; uint32_t last; hold_t hold; void (*then)(void); } sk;
-static void hold_page_gone(lv_event_t *e) { if (lv_event_get_target(e) != sk.s) return; lv_timer_delete(sk.t); memset(&sk, 0, sizeof sk); }
-static void hold_page_tick(lv_timer_t *t) {
-    const float dt = LV_MIN(.05f, lv_tick_elaps(sk.last) / 1000.0f); sk.last = lv_tick_get(); if (fm.on || pull.on || lv_screen_active() != sk.s) { hold_stops(&sk.hold); return; } if (sk.hold.held) lv_display_trigger_activity(NULL);
-    if (hold_runs(&sk.hold, dt)) { lv_timer_pause(t); sk.then(); }
-}
-static void hold_page(const char *title, const char *says, void (*then)(void), lv_event_cb_t back) {
-    lv_obj_t *s = new_screen(), *c = body_with(s, HOLD_BODY, MOOD_CALM); keep_awake = true; lv_obj_set_style_pad_row(c, 5, 0); text(c, title, &lv_font_montserrat_20, 270); text(c, says, &lv_font_montserrat_18, 250);
-    if (sk.t) lv_timer_delete(sk.t); hold_button(s, &sk.hold, c); sk.s = s; sk.then = then; sk.last = lv_tick_get(); sk.t = lv_timer_create(hold_page_tick, 16, NULL); lv_obj_add_event_cb(s, hold_page_gone, LV_EVENT_DELETE, NULL); add_back(s, back); show(s);
-}
 /* Skip for now: without a copy */
 static void skip_done(void) { if (cp.all) { copy_lacks_set(cp.k, true); cp.k++; copy_next(); return; } void (*const then)(void) = cp.then; copy_end(); copy_skipped = true; then(); }
-static void copy_skip(lv_event_t *e) { char says[140]; snprintf(says, sizeof says, MENU_COPY_SKIP_SAYS, wal_name(cp.all ? cp.k : LV_MAX(0, wal_place()))); hold_page(MENU_COPY_SKIP, says, skip_done, copy_back); }
+static void copy_skip(lv_event_t *e) { char says[140]; snprintf(says, sizeof says, wal_several() ? MENU_COPY_SKIP_SAYS_OF : MENU_COPY_SKIP_SAYS, wal_name(cp.all ? cp.k : LV_MAX(0, wal_place()))); hold_page(MENU_COPY_SKIP, says, skip_done, copy_back); }
 static void copy_page(void) {
-    const menu_do does[] = { { "copy_paper", copy_paper, 0 }, { "copy_card", copy_card, 0 }, { "copy_show", copy_show, 0 }, { "copy_skip", cp.late ? NULL : copy_skip, 0 } }; static EXT_RAM_BSS_ATTR menu_item it[5]; int n = menu_from("pin_copy", does, MENU_N(does), it, 4); it[n++] = menu_back(copy_leave);
+    const menu_do does[] = { { "copy_paper", copy_paper, 0 }, { "copy_card", copy_card, 0 }, { "copy_show", cp.text ? NULL : copy_show, 0 }, { "copy_skip", cp.late ? NULL : copy_skip, 0 } }; static EXT_RAM_BSS_ATTR menu_item it[5]; int n = menu_from("pin_copy", does, MENU_N(does), it, 4); it[n++] = menu_back(copy_leave);
     int o = snprintf(cp.sub, sizeof cp.sub, cp.all && wal_several() ? MENU_COPY_SUB_OF : MENU_COPY_SUB, wal_name(cp.k)); if (cp.pass[0] && o < (int)sizeof cp.sub) snprintf(cp.sub + o, sizeof cp.sub - (size_t)o, " %s", MENU_COPY_WITH_PASS);
     lv_obj_t *s = new_screen(); marble_menu(s, menu_title("pin_copy"), it, n, cp.sub); show(s);
 }
@@ -243,7 +302,7 @@ static void copy_next(void) {                               /* the next of the k
 static void copy_all(void (*then)(void), lv_event_cb_t back) { copy_end(); cp.all = true; cp.then = then; cp.back = back; copy_next(); }
 static void copy_ask(void (*then)(void), lv_event_cb_t back) {   /* the wallet that waits in pending_text */
     copy_end(); copy_skipped = false; cp.then = then; cp.back = back; if (!pending_text) { back(NULL); return; } const char *const nl = strchr(pending_text, '\n'); snprintf(cp.words, sizeof cp.words, "%.*s", nl ? (int)(nl - pending_text) : (int)strlen(pending_text), pending_text); snprintf(cp.pass, sizeof cp.pass, "%s", nl ? nl + 1 : "");
-    int words = 0; cp.text = made_text[0]; if (cp.text) for (int i = copy_word(-1, NULL, 0); i-- > 0;) { char b[24]; copy_word(i, b, sizeof b); words += b[0] != 0; } if (words < STY_PIN_ASKS) cp.text = false; copy_page();
+    cp.text = made_text[0]; copy_page();
 }
 
 /* the copy of a kept wallet that has none yet, from Wallets */
@@ -261,18 +320,18 @@ static void new_done(lv_event_t *e) { if (np.first) { np.first = false; screen_s
 static void job_set(void *x) { job.ok = np.change ? pin_change(pn.key, np.pin, np.kind) : pin_turn_on(np.pin, np.kind); memzero(np.pin, sizeof np.pin); pn.on = pin_is_on(NULL); if (pn.on && !np.change) keys_away(); }
 static void pin_done(void) {
     const bool here = job.from && job.from == pd.s && lv_screen_active() == pd.s; if (!here) return;
-    if (!job.ok) note_ok(MOOD_CARE, MENU_PIN_FAILED, MENU_PIN_FAILED_SAYS, new_leave); else note_ok(MOOD_GOOD, np.change ? MENU_PIN_CHANGED : MENU_PIN_DONE, np.change ? MENU_PIN_CHANGED_SAYS : MENU_PIN_DONE_SAYS, new_done);
+    if (!job.ok) note_ok(MOOD_CARE, MENU_PIN_FAILED, MENU_PIN_FAILED_SAYS, new_leave); else note_low(MOOD_GOOD, np.change ? MENU_PIN_CHANGED : MENU_PIN_DONE, np.change ? MENU_PIN_CHANGED_SAYS : MENU_PIN_DONE_SAYS, new_done);
 }
 static void new_again(void) {
     if (strcmp(np.pin, pd.text)) { memzero(np.pin, sizeof np.pin); new_pin(MENU_PIN_DIFFER); return; } job.sets = true; if (!job_start(job_set, 7, MENU_PIN_HARDENS)) { memzero(np.pin, sizeof np.pin); new_pin(NULL); }
 }
-static void again_page(void) { mm_called = NULL; lv_obj_t *s = pd_make(MENU_PIN_AGAIN, np.kind, PIN_LEAST, np.kind == PIN_SIX ? 6 : 0, new_again, NULL, NULL); add_back(s, new_leave); pin_holds(s); show(s); }
+static void again_back(lv_event_t *e) { memzero(np.pin, sizeof np.pin); new_pin(NULL); }   /* from the second time, and from the question about an easy one: to choose another */
+static void again_page(void) { mm_called = NULL; lv_obj_t *s = pd_make(MENU_PIN_AGAIN, np.kind, PIN_LEAST, np.kind == PIN_SIX ? 6 : 0, new_again, MENU_PIN_AGAIN_SAYS, NULL); add_back(s, again_back); pin_holds(s); show(s); }
 static void easy_yes(lv_event_t *e) { again_page(); }
-static void easy_no(lv_event_t *e) { memzero(np.pin, sizeof np.pin); new_pin(NULL); }
 static void new_typed(void) {
     snprintf(np.pin, sizeof np.pin, "%s", pd.text); np.kind = strlen(np.pin) == 6 ? PIN_SIX : PIN_DIGITS; if (!pin_plain(np.pin)) { again_page(); return; }   /* six are checked with the sixth from here on, any more with OK */
     lv_obj_t *s = new_screen(), *c = body_with(s, PILL_Y - 40, MOOD_HUH); headline(c, MENU_PIN_EASY, &lv_font_montserrat_24, 240); text(c, MENU_PIN_EASY_SAYS, &lv_font_montserrat_18, 240); lv_obj_align(pill(s, MENU_PIN_EASY_YES, easy_yes, LV_EVENT_CLICKED), LV_ALIGN_TOP_MID, 0, PILL_Y - 52);
-    round_main(s, MENU_PIN_EASY_NO, easy_no, LV_EVENT_CLICKED); add_back(s, new_leave); pin_holds(s); show(s);
+    round_main(s, MENU_PIN_EASY_NO, again_back, LV_EVENT_CLICKED); add_back(s, again_back); pin_holds(s); show(s);
 }
 static void new_pin(const char *title) { lv_obj_t *s = pd_make(title ? title : MENU_PIN_NEW, PIN_DIGITS, PIN_LEAST, PIN_LEAST, new_typed, " ", NULL); pd.counts = true; pd.most = PIN_NEW_MOST; pd_counts(); add_back(s, new_leave); pin_holds(s); show(s); }
 static void new_starts(void) { np.change = false; new_pin(NULL); }
@@ -300,8 +359,8 @@ static void pin_wait_turned(void *ctx, int i, bool done) {   /* less time counts
     lv_obj_update_flag(waits.ok, LV_OBJ_FLAG_HIDDEN, !more); lv_label_set_text(waits.says, more ? MENU_PIN_LONGER : MENU_PIN_ALWAYS);
 }
 static void screen_pin_wait(lv_event_t *e) {
-    lv_obj_t *s = new_screen(); waits.s = s; lv_obj_add_event_cb(s, pin_wait_gone, LV_EVENT_DELETE, NULL); menu_heading(s, PAGE_PIN_WAIT, MENU_TITLE_Y); carousel_make(s, LCD_R, LCD_R - 6, &(carousel){ .up = true, .n = MENU_PIN_WAITS_N, .wide = 220, .item = pin_wait_item, .turned = pin_wait_turned, .ink = LIGHT }, pin_wait_at());
-    lv_obj_t *t = text(s, he_naps() ? MENU_PIN_WAIT : MENU_PIN_WAIT_DARK, &lv_font_montserrat_18, 260); lv_obj_set_style_text_color(t, SOFT, 0); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 72); t = waits.says = text(s, MENU_PIN_ALWAYS, &lv_font_montserrat_18, 250); lv_obj_set_style_text_color(t, SOFT, 0); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, STY_PIN_WAIT_SAYS_Y);
+    lv_obj_t *s = new_screen(); waits.s = s; lv_obj_add_event_cb(s, pin_wait_gone, LV_EVENT_DELETE, NULL); menu_heading(s, PAGE_PIN_WAIT, MENU_TITLE_Y); carousel_make(s, LCD_R, LCD_R + 2, &(carousel){ .up = true, .n = MENU_PIN_WAITS_N, .wide = 220, .item = pin_wait_item, .turned = pin_wait_turned, .ink = LIGHT }, pin_wait_at());
+    lv_obj_t *t = text(s, he_naps() ? MENU_PIN_WAIT : MENU_PIN_WAIT_DARK, &lv_font_montserrat_18, 260); lv_obj_set_style_text_color(t, SOFT, 0); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 86); t = waits.says = text(s, MENU_PIN_ALWAYS, &lv_font_montserrat_18, 250); lv_obj_set_style_text_color(t, SOFT, 0); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, STY_PIN_WAIT_SAYS_Y);
     waits.ok = round_of(s, MENU_PIN_OK, pin_wait_ok, LV_EVENT_CLICKED, OK_R); add_back(s, screen_pin); lv_obj_add_flag(waits.ok, LV_OBJ_FLAG_HIDDEN); show_here(s, screen_pin_wait); show(s);
 }
 static bool pin_grid_on(void) { return setting_int("pin_grid", SET_DEF_PIN_GRID) != 0; }
@@ -314,10 +373,11 @@ static void screen_pin(lv_event_t *e) {
     static const menu_do does[] = { { "pin_wait", screen_pin_wait, 0 }, { "pin_change", pin_changes, 0 }, { "pin_off", pin_turns_off, 0 } }; static EXT_RAM_BSS_ATTR menu_item it[4]; int n = menu_from("pin", does, MENU_N(does), it, 3); it[n++] = menu_back(screen_set_seed);
     lv_obj_t *s = new_screen(); page_is(s, screen_pin); marble_menu(s, menu_title("pin"), it, n, NULL); mm_note(0, MENU_PIN_WAITS[pin_wait_at()].name); show(s);
 }
+static void first_before(lv_event_t *e);                    /* the first steps again, at the one before Settings */
 static void first_no(lv_event_t *e) { np.first = false; screen_splash(); }
 static void first_yes(lv_event_t *e) { np.first = true; new_starts(); }
 static void first_ask(void) {                               /* once, at the very first start. There is no wallet yet, so its copy is looked at before the first one is kept */
-    lv_obj_t *s = new_screen(); sheet_none(s); lv_obj_t *c = body_with(s, PILL_Y - 56, MOOD_REST); headline(c, MENU_PIN_FIRST, &lv_font_montserrat_20, 230); lv_obj_align(pill(s, MENU_PIN_FIRST_NO, first_no, LV_EVENT_CLICKED), LV_ALIGN_TOP_MID, 0, PILL_Y - 50); round_main(s, MENU_PIN_SET, first_yes, LV_EVENT_CLICKED); no_back(s, "pin_first"); show(s);
+    lv_obj_t *s = new_screen(); sheet_none(s); lv_obj_t *c = body_with(s, PILL_Y - 56, MOOD_REST); headline(c, MENU_PIN_FIRST, &lv_font_montserrat_20, 230); lv_obj_align(pill(s, MENU_PIN_FIRST_NO, first_no, LV_EVENT_CLICKED), LV_ALIGN_TOP_MID, 0, PILL_Y - 50); round_main(s, MENU_PIN_SET, first_yes, LV_EVENT_CLICKED); add_back(s, first_before); show(s);
 }
 
 /* ---- the lock ---- */
@@ -331,7 +391,7 @@ static bool rec_busy(void) {
 static bool pin_making(void) { return wal_adding || (pending_text && strncasecmp(pending_text, "CARDS:SIGN1:", 12)) || new_words[0]; }   /* another wallet is being made or typed: it isn't kept yet, and maybe not on paper either */
 static bool show_stays(void), show_rests(void), show_starts(void); static void show_moves(void);
 static void words_away(void) {                              /* every word, passphrase and key that a page put somewhere on its way */
-    memzero(new_words, sizeof new_words); tw_wipe(); drop_text(&tw_list); story_wiped(); memzero(&story_st, sizeof story_st); memzero(made_text, sizeof made_text); drop_text(&pending_text); memzero(pass_text, sizeof pass_text);
+    memzero(new_words, sizeof new_words); tw_wipe(); drop_text(&tw_list); story_wiped(); memzero(&story_st, sizeof story_st); memzero(made_text, sizeof made_text); quiz_wiped(); drop_text(&pending_text); memzero(pass_text, sizeof pass_text);
     memzero(pe_line, sizeof pe_line); memzero(pe_opts, sizeof pe_opts); test_clear(); seed_forget(); qr_forget(); carousel_forget(); if (key_qr_buf) memzero(key_qr_buf, KEY_QR * KEY_QR * 2);
 }
 static void cc_watch(void), cc_wipe(void);
@@ -344,8 +404,9 @@ static void pin_watch(void) {                               /* from ui_poll */
     cc_watch();
     static uint32_t t, rest; const uint32_t now = lv_tick_get(), n = (now - t) / 1000; if (n && !pn.busy) { t += n * 1000; if (pn.on) pin_seconds(n); }
     if (pn.busy && !pin_work_busy() && !fm.on && !pull.on) pin_came();
-    const bool rests = eyes_asleep || show_rests(), off = sleep_stage >= 2 || (rests && (rest || sleep_stage || lv_display_get_inactive_time(NULL) >= 1000u * LV_MAX(he_naps() ? set_sleep_s : off_after(), code_holds()))); if (!off) rest = 0; else if (!rest) rest = now ? now : 1;   /* since when he rests: from when the light goes down, a little after the screensaver has come, or his eyes shut on a page where he can't play it; or the dark */
+    const int rests_s = LV_MAX(he_naps() ? set_sleep_s : off_after(), code_holds()); const bool rests = eyes_asleep || show_rests(), off = sleep_stage >= 2 || (rests && (rest || sleep_stage || lv_display_get_inactive_time(NULL) >= 1000u * rests_s)); if (!off) rest = 0; else if (!rest) rest = now ? now : 1;   /* since when he rests: from when the light goes down, a little after the screensaver has come, or his eyes shut on a page where he can't play it; or the dark */
     if (!pn.on || pn.locked || pn.busy || !have_seed || fm.on || pull.on || rec_busy()) return; for (int k = 0; k < SEEDS; k++) if (wal[k].on && !wal[k].kept) return;   /* one that is only here would be gone for good */
-    const uint32_t idle = lv_display_get_inactive_time(NULL);
-    if (pin_making() ? idle >= STY_PIN_MAKING_S * 1000u : off ? !show_starts() && now - rest >= (uint32_t)setting_int("pin_wait", SET_DEF_PIN_WAIT) * 1000 : idle >= STY_PIN_IDLE_S * 1000u) pin_lock_now();
+    const int32_t idle = (int32_t)lv_display_get_inactive_time(NULL), wait = setting_int("pin_wait", SET_DEF_PIN_WAIT) * 1000; int32_t left;   /* ms until it locks, if nobody touches it */
+    if (pin_making()) left = STY_PIN_MAKING_S * 1000 - idle; else if (off) left = LV_MAX(wait - (int32_t)(now - rest), show_starts() ? 1 : 0); else { left = STY_PIN_IDLE_S * 1000 - idle; if (rests_after() > 0 && idle < rests_s * 1000) left = LV_MIN(left, rests_s * 1000 - idle + wait); }
+    if (left <= 0) pin_lock_now();
 }

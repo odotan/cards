@@ -29,13 +29,12 @@ window.SHARED_GUIDE = {
   "on_phone": { "say": ["Scan the code to make it", "there, then bring it here."], "look": ["you", "you"], "then": "you", "stay": 1.6, "before": true },
   "ways":     { "say": ["Pick a way, then", "write it on paper."], "look": ["circles", "you"], "then": "circles" },
   "have":     { "say": ["Take your paper", "and pick a way."], "look": ["you", "circles"], "then": "circles" },
-  "any":      { "say": ["Make a poem or a story,", "or type your own text."], "look": ["circles", "circles"], "then": "circles" },
-  "type":     { "say": ["Type your text, then", "write it on paper."], "look": ["page", "you"], "then": "page", "stay": 1.6, "before": true },
+  "any":      { "say": ["Generate a poem or a story,", "or enter your own text."], "look": ["circles", "circles"], "then": "circles" },
+  "type":     { "say": ["Type or speak your text,", "then write it on paper."], "look": ["page", "you"], "then": "page", "stay": 1.6, "before": true },
   "story":    { "say": ["Write this text", "on paper."], "look": ["page", "you"], "then": "page", "stay": 1.6, "before": true },
-  "word":     { "say": ["Pick another word", "for this one."], "look": ["page", "page"], "then": "page", "stay": 1.6, "before": true },
   "count":    { "say": ["Pick how many words", "you want."], "look": ["circles", "you"], "then": "circles" },
   "count_paper": { "say": ["Count the words", "on your paper."], "look": ["you", "circles"], "then": "circles" },
-  "spin":     { "say": ["Swipe round to spin it.", "Every stop counts."], "look": ["page", "you"], "then": "page", "stay": 1.6, "before": true },
+  "spin":     { "say": ["Swipe around to spin it.", "Every stop counts."], "look": ["page", "you"], "then": "page", "stay": 1.6, "before": true },
   "words":    { "say": ["Write these words", "on paper, in order."], "look": ["page", "you"], "then": "page", "stay": 1.6, "before": true },
   "number":   { "say": ["Write this number", "by your words."], "look": ["page", "you"], "then": "page", "stay": 1.6, "before": true },
   "letters":  { "say": ["Type the first letters,", "then tap your word."], "look": ["page", "page"], "then": "page", "stay": 1.6, "before": true },
@@ -92,7 +91,7 @@ window.SHARED_GUIDE = {
  },
  "screens": {
   "about": "the build's own page id, or the function that makes the screen, and the line. tips_of: whose tips go with it. A screen of settings has its line only; naming each circle there would take too long",
-  "web": { "home": "home", "home_open": "go_on", "create": "ways", "any": "any", "story": "story", "type": "type", "word": "word", "count": "count", "words": "words", "mnem": "count", "have": "have", "wallet": "wallet", "addresses": "addresses", "address": "address", "watch_key": "watch_key", "mywords": "mywords", "hidden": "hidden", "hidorder": "hidorder", "passphrase": "passphrase", "keyask": "keyask", "remove": "remove", "send": "send", "sendcheck": "sendcheck", "puckpay": "puckpay", "sent": "sent", "scan": "scan", "sound_test": "sound_test" },
+  "web": { "home": "home", "home_open": "go_on", "create": "ways", "any": "any", "story": "story", "type": "type", "count": "count", "words": "words", "mnem": "count", "have": "have", "wallet": "wallet", "addresses": "addresses", "address": "address", "watch_key": "watch_key", "mywords": "mywords", "hidden": "hidden", "hidorder": "hidorder", "passphrase": "passphrase", "keyask": "keyask", "remove": "remove", "send": "send", "sendcheck": "sendcheck", "puckpay": "puckpay", "sent": "sent", "scan": "scan", "sound_test": "sound_test" },
   "puck": { "screen_home": "home", "screen_home, a seed is kept": "go_on", "screen_create": "create", "screen_create_puck": "on_puck", "screen_create_phone": "on_phone", "screen_have": "have", "screen_any_text": "any", "screen_free_text": "type", "screen_story": "story", "screen_new": "count", "screen_spin": "spin", "screen_words": "words", "screen_words, its number": "number", "screen_type_count": "count_paper", "screen_type": "letters", "screen_listen, a seed": "play_seed", "flow_ready": "ready", "screen_listen, a payment": "listen", "screen_check": "check", "screen_qr, signed": "signed", "Sent?": "sent_ask", "watch_key": "watch_key", "screen_addresses": "addresses", "screen_address": "address", "screen_sound_test": "sound_test", "screen_mic_setup": "mic_setup" },
   "tips_of": { "web": { "home": "home", "home_open": "home_open", "create": "ways", "wallet": "wallet" }, "puck": { "screen_home": "home", "screen_home, a seed is kept": "home_kept", "screen_create": "create", "screen_create_puck": "on_puck", "screen_create_phone": "on_phone", "screen_have": "have" } }
  }

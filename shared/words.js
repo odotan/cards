@@ -99,8 +99,7 @@ window.TEXT = {
     on_this_phone: "On this phone",
     story_or_own_words: "a story or your own words",
     poem_story_or_own_words: "A poem, a story or your own words",
-    tap_again_or_roll: "Tap it again, or roll it up or down",
-    tap_again_type: "Tap it again to type another",
+    tap_again_or_roll: "Tap it again for another one, or swipe on it",
     use_this_text: "Use this text",
     any_text_works_each_change: "Any text works. Each change makes a different seed.",
     use_these_words: "Use these words",
@@ -144,14 +143,14 @@ window.TEXT = {
   },
   making: {
     made_from_chips_own_noise: "Made from the chip’s own noise",
-    wheel: "26 spins for 12 words,\n52 for 24",
+    wheel: "22 spins for 12 words,\n43 for 24",
     seed_from_text: "Seed from your text",
     making_the_seed: "Making the seed",
     slow_purpose_every_guess_at: "Slow on purpose, so every guess at your text is slow too",
     another: "Another",
     written_down: "Written down",
-    tap_word_change: "Tap a word\nto change",
-    tap_again_or_roll: "Tap it again\nor roll it",
+    tap_word_change: "Tap a word\nto change it",
+    tap_again_or_roll: "Tap again for a random\none, or swipe on it",
     gives_12_word_seed_same_as_app: "Gives a 12-word seed, the same as the app",
     no_text: "No text",
     text_did_not_fit_try_again: "The text did not fit. Try again.",
@@ -215,19 +214,13 @@ window.TEXT = {
     slide_to_move: "Slide space to move",
     seed_typed: "Seed typed"
   },
-  story: {
-    change_this_word: "Change this word",
-    use_this_word: "Use this word",
-    random_word: "Random word",
-    your_own_word: "Your own word",
-    your_word: "Your word"
-  },
   spin: {
     spin_n_all: "Spin {n} of {all}",
     swipe_again: "Swipe again",
     spin_a_seed: "Spin a seed",
-    swipe_round_spin: "Swipe round to spin it",
-    hold_still_stop_each_stop_adds: "Hold still to stop it"
+    swipe_around_spin: "Swipe around to spin it",
+    hold_still_stop_each_stop_adds: "Hold still to stop it",
+    real_swipe: "Give it a real swipe"
   },
   practice: {
     type_word_or_start_one_nothing: "Type a word, or the start of one. Nothing is saved.",

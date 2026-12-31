@@ -1,0 +1,60 @@
+/* spin_ring.c: see spin_ring.h */
+#include <math.h>
+#include <stdio.h>
+#include <string.h>
+#include "spin_ring.h"
+#include "boards.h"
+#include "esp_heap_caps.h"
+#include "styles_defaults.h"
+#define G 180
+#define TURN 1024                                            /* steps once round the strip */
+#define IN ((int)STY_SPIN_LOOK_IN)
+#define ROWS (G - IN + 1)                                   /* 64 at most, six bits of where */
+_Static_assert(G - STY_SPIN_LOOK_IN + 1 < 64, "the ring is too deep"); static uint16_t *sums, *where;                               /* sums: row by row from the inside, all of its dots up to here added up, over 65536 left out; where: each dot of the glass, its row times TURN and its step */
+static uint8_t digit[10][24 * 24]; static int dig_w[10], dig_h;
+static void digits(void) {
+    const lv_font_t *const f = STY_SPIN_LOOK_FONT; dig_h = LV_MIN(24, lv_font_get_line_height(f)); uint16_t *const b = heap_caps_malloc(24 * 24 * 2, OUTSIDE_MEM); memset(digit, 0, sizeof digit); if (!b) return;
+    for (int i = 0; i < 10; i++) {
+        char t[2] = { (char)('0' + i), 0 }; lv_point_t z; lv_text_get_size(&z, t, f, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE); dig_w[i] = LV_MIN(24, z.x); memset(b, 0, 24 * 24 * 2);
+        static lv_draw_buf_t db; lv_draw_buf_init(&db, 24, 24, LV_COLOR_FORMAT_RGB565, 48, b, 24 * 24 * 2); lv_obj_t *cv = lv_canvas_create(lv_layer_top()); lv_obj_add_flag(cv, LV_OBJ_FLAG_HIDDEN); lv_canvas_set_draw_buf(cv, &db);
+        lv_layer_t la; lv_canvas_init_layer(cv, &la); lv_draw_label_dsc_t d; lv_draw_label_dsc_init(&d); d.color = lv_color_white(); d.font = f; d.text = t; const lv_area_t a = { 0, 0, 23, 23 }; lv_draw_label(&la, &d, &a); lv_canvas_finish_layer(cv, &la); lv_obj_delete(cv);
+        for (int k = 0; k < 24 * 24; k++) digit[i][k] = (uint8_t)((b[k] >> 5 & 63) * 255 / 63);
+    }
+    heap_caps_free(b);
+}
+static float dot(int i, float x, float y) {                  /* digit i there, between its dots */
+    if (x < 0 || y < 0 || x >= 23 || y >= 23) return 0; const int a = (int)x, b = (int)y; const float u = x - a, v = y - b; const uint8_t *const p = digit[i] + b * 24 + a; return ((p[0] * (1 - u) + p[1] * u) * (1 - v) + (p[24] * (1 - u) + p[25] * u) * v) / 255;
+}
+bool spin_ring_open(int n) {
+    spin_ring_shut(); sums = heap_caps_malloc(ROWS * TURN * 2, OUTSIDE_MEM); where = heap_caps_malloc(4 * G * G * 2, OUTSIDE_MEM); if (!sums || !where) { spin_ring_shut(); return false; }
+    digits(); static const float lane[2] = STY_SPIN_LOOK_LANES;
+    for (int q = 0; q < ROWS; q++) {
+        const float r = IN + q + .5f; uint32_t sum = 0;
+        for (int a = 0; a < TURN; a++) {
+            const float at = (a + .5f) * n / TURN; const int odd = r < (lane[0] + lane[1]) / 2, i = 2 * (int)floorf((at - odd) / 2 + .5f) + odd; float v = STY_SPIN_LOOK_SHADE0 + (STY_SPIN_LOOK_SHADE1 - STY_SPIN_LOOK_SHADE0) * powf(.5f + .5f * cosf(a * 6.2831853f / TURN), 2);   /* one light side: it shows how the wheel goes round even where nothing on it can be seen */
+            const float x = (at - i) * 6.2831853f / n * r, y = lane[odd] - r; char t[4]; snprintf(t, sizeof t, "%d", (i + n) % n + 1); int w = 0; for (char *p = t; *p; p++) w += dig_w[*p - '0'];
+            float ink = 0, X = x + w / 2.0f; const float Y = y + dig_h / 2.0f; for (char *p = t; *p; p++) { ink = fmaxf(ink, dot(*p - '0', X, Y)); X -= dig_w[*p - '0']; }
+            const float px = (at - floorf(at) - .5f) * 6.2831853f / n * r, py = r - STY_SPIN_LOOK_PEG_AT, peg = fmaxf(0, fminf(1, STY_SPIN_LOOK_PEG_R + .5f - sqrtf(px * px + py * py))), rim = fmaxf(0, 1 - fabsf(r - IN - 1)) * STY_SPIN_LOOK_RIM;
+            v = fmaxf(v + (1 - v) * ink, fmaxf(peg * STY_SPIN_LOOK_PEG_INK, rim)); sum += (uint32_t)(255 * fminf(1, v) + .5f); sums[q * TURN + a] = (uint16_t)sum;
+        }
+    }
+    for (int y = 0; y < 2 * G; y++) for (int x = 0; x < 2 * G; x++) { const float X = x + .5f - G, Y = y + .5f - G, r = sqrtf(X * X + Y * Y); const int q = LV_MIN((int)(r - IN), ROWS - 1); where[y * 2 * G + x] = r < IN ? 0xFFFF : (uint16_t)(q << 10 | ((int)((atan2f(X, -Y) / 6.2831853f + 1) * TURN) & (TURN - 1))); }
+    return true;
+}
+void spin_ring_shut(void) { heap_caps_free(sums); heap_caps_free(where); sums = where = NULL; }
+void FAST_CODE spin_ring_draw(uint16_t *px, int stride, const lv_area_t *c, float ang, float smear, float lean, lv_color_t ink, lv_color_t page) {
+    if (!sums) return; static uint16_t tone[4][256]; static uint32_t had; const uint32_t key = (uint32_t)lv_color_to_u16(ink) << 16 | lv_color_to_u16(page);
+    if (had != key) { had = key; static const float by[4] = { -.375f, .125f, .375f, -.125f }; const float a[3] = { page.red, page.green, page.blue }, b[3] = { ink.red, ink.green, ink.blue }; for (int d = 0; d < 4; d++) for (int i = 0; i < 256; i++) { int o[3]; for (int k = 0; k < 3; k++) { const int most = k == 1 ? 63 : 31; o[k] = LV_CLAMP(0, (int)((a[k] + (b[k] - a[k]) * i / 255) * most / 255 + .5f + by[d]), most); } tone[d][i] = (uint16_t)(o[0] << 11 | o[1] << 5 | o[2]); } }
+    const int wide = LV_CLAMP(1, (int)(smear * TURN / 360 + .5f), 250), from = (int)lrintf(-ang * TURN / 360 - wide / 2.0f) & (TURN - 1); const uint32_t part = 65536 / (uint32_t)wide + 1;
+    const float cs = cosf(lean / 57.29578f), sn = sinf(lean / 57.29578f);
+    for (int y = c->y1; y <= c->y2; y++, px += stride) {
+        const uint16_t *const w = where + y * 2 * G;
+        for (int x = c->x1; x <= c->x2; x++) {
+            const uint32_t k = w[x]; if (k == 0xFFFF) continue; const uint16_t *const row = sums + (k & 0xFC00); const int a = ((int)(k & (TURN - 1)) + from) & (TURN - 1), b = a + wide - 1; const uint16_t before = a ? row[a - 1] : 0;
+            uint16_t s = b < TURN ? (uint16_t)(row[b] - before) : (uint16_t)(row[TURN - 1] - before + row[b - TURN]); uint32_t v = s * part >> 16; px[x - c->x1] = tone[(y & 1) << 1 | (x & 1)][v > 255 ? 255 : v];
+        }
+        if (y > STY_SPIN_LOOK_TIP + 2) continue; for (int x = LV_MAX(c->x1, G - 24); x <= LV_MIN(c->x2, G + 24); x++) {   /* the pointer: from the rim down to its tip, on a pin at the rim */
+            const float X = x + .5f - G, Y = y + .5f, u = X * cs + Y * sn, v = Y * cs - X * sn, half = STY_SPIN_LOOK_TIP_W * (1 - v / STY_SPIN_LOOK_TIP), in = LV_CLAMP(0.0f, (half - fabsf(u)) * .95f + .5f, 1.0f); if (in > 0) px[x - c->x1] = lv_color_16_16_mix(lv_color_to_u16(ink), px[x - c->x1], (uint8_t)(255 * in));
+        }
+    }
+}

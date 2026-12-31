@@ -256,7 +256,9 @@
     const y = cy + low * R - r; x.save(); toRim(cx, cy, R); cx += side;
     if (k) { const [wide, dark, pow] = A.shadow, g = x.createRadialGradient(cx, y, r, cx, y, r + wide * R); for (let i = 0; i <= 6; i++) g.addColorStop(i / 6, '#0a101e' + hex2(255 * dark * (1 - i / 6) ** pow)); x.fillStyle = g; x.beginPath(); x.arc(cx, y, r + wide * R, 0, Math.PI * 2); x.arc(cx, y, r - 1, 0, Math.PI * 2, true); x.fill(); }
     x.beginPath(); x.arc(cx, y, r, 0, Math.PI * 2); x.fillStyle = c; x.fill(); if (on) { x.save(); x.clip(); on(y0); x.restore(); }
-    const edge = A.much * (on ? 1 - bareAt(low) : 1); if (k && edge > 0) { x.globalAlpha = a0 * edge; window.CIRCLE_DOME.edge(x, cx, y, r, blend(c, under, A.lean), k, 0, false, R, A.edge); } x.restore();
+    const edge = A.much * (on ? 1 - bareAt(low) : 1); if (k && edge > 0) { x.globalAlpha = a0 * edge; window.CIRCLE_DOME.edge(x, cx, y, r, blend(c, under, A.lean), k, 0, false, R, A.edge); x.globalAlpha = a0; }
+    if (k) { const w = HB.line * R, S = HB.solid, at = (q, ink) => { x.beginPath(); x.arc(cx, y, r - w / 2 + q * w * S.at, 0, Math.PI * 2); x.lineWidth = w * S.line; x.strokeStyle = ink; x.stroke(); }; at(1, blend(c, '#000000', S.low)); at(-1, blend(c, '#ffffff', S.high)); }   // along its edge as solid as the home bar
+    x.restore();
   }
   // v1.1.414: the arc shows where it leads, by the
   // page's name (shared/menu.js bottom_arc.pages), and the arc has that page's own colour. For Home it was the two eyes, then a bent bar: it says Home since, because a bent bar looked like a smile
@@ -483,8 +485,8 @@
     create: () => ({ map: true, title: menuTitle('ways'), sub: LANG(TEXT.pages.on_this_phone), balls: menuBalls('ways', { any: { note: TEXT.pages.story_or_own_words, go: 'any' }, mnem: { go: 'mnem' } }) }),
     any: () => ({ map: true, title: menuTitle('any'), sub: LANG(TEXT.pages.poem_story_or_own_words), balls: menuBalls('any', { story: { go: 'story', pre: () => { CP.swap.free(); clearBox(); gen(); } }, type: { go: 'type', pre: clearBox }, hidden: { go: 'hidden', pre: () => HW.open() } }) }),
     story: () => ({ ...theStory(), title: tr(MENU.bottom_arc.pages[window.APP_STORY.poem() ? 'poem' : 'story']), tapWord: n => CP.swap.tap(n), get count() { return CP.swap.hint(); }, set count(v) {}, balls: [
-      { label: TEXT.pages.use_this_text, r: PM.use_r, c: 0, look: storyBalls.use, from: .6, go: 'wallet' },
-      act(TEXT.making.another, 'again', ST.sign_at.words[0], () => { CP.swap.free(); gen(); RO.reset(); redraw(); }), copyWords(txt)] }),
+      { ...lowArea(TEXT.pages.use_this_text), look: storyBalls.use, go: 'wallet' },
+      act(TEXT.making.another, 'again', ST.sign_at.over_area[0], () => { CP.swap.free(); gen(); RO.reset(); redraw(); }), copyWords(txt, ST.sign_at.over_area[1])] }),
     type: () => ({ zoom: 2, title: LANG(TEXT.common.your_words), sub: LANG(TEXT.pages.any_text_works_each_change), editor: true, balls: [
       { label: TEXT.pages.use_these_words, r: 68, c: 0, act: useTyped }] }),
     mnem: () => ({ map: true, title: menuTitle('count'), sub: LANG(TEXT.pages.standard_bip39_words), balls: menuBalls('count', { twelve: { go: 'words', pre: () => newWords(128) }, twentyfour: { go: 'words', pre: () => newWords(256) } }) }),
@@ -519,6 +521,8 @@
   function say(t) { if (!sayer) { sayer = document.createElement('div'); sayer.setAttribute('aria-live', 'polite'); sayer.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none'; root.append(sayer); } sayer.textContent = t; }
   let sayer = null; if (CW) Object.assign(S, CW.screens);
   // v1.1.405: changing a word of the story, in js/circle-story.js
+  // the arc at the foot of a page as its one button, as on Jonemo: low where it is only that (shared/styles.js low_circle)
+  const LA = ST.low_circle, lowArea = label => ({ label, area: true, c: 0, rf: LA.r, fix: [0, LA.button_top + LA.r] });
   const theStory = () => { const lines = txt().split('\n'), n = lines.filter(l => l.trim()).length; return { zoom: 2.2, lines, count: WORDS.many(n, TEXT.common.n_line, TEXT.common.n_lines) }; };   // the story as it is shown wherever it is to be read
   const PART = { headEnd: () => headOf().end,
     story: () => theStory(),
@@ -542,7 +546,7 @@
     if (cur.checks) return { y: { at: roll.y / R, lo: 0, hi: rollMax() / R, page: .4, to: (a, done) => { roll.held = !done; roll.v = 0; roll.y = a * R; } } }; return null;
   }
   const arcName = o => ({ y: (1 + ARC.top) / 2, px: p => MAP.lerp(p, Math.min(p, AWS.name_px), MAP.soft(o)) });   // between the arrows the name of the page before is a little smaller
-  const arcRest = () => AW.shows(ofArc()) ? AW.base() : AW.rest(ofArc(), !!cur.turns), fixAt = b => b.fix[1] + (b.plain && cur.lines ? arcRest() - AW.LOW : 0) - (b.plain ? 0 : AWS.room * AW.big), floored = () => balls.some(b => b.back && !b.go), fixY = b => { const y = fixAt(b); return b.acts || b.plain || b.bare || !(b.r > 0) || !floored() ? y : Math.min(y, Math.max(y - .2, MAP.restAt(b.fix[0], 2 * b.r / D, hb.up))); };   // what has a place of its own over the arc makes room for it
+  const arcRest = () => AW.shows(ofArc()) ? AW.base() : AW.rest(ofArc(), !!cur.turns), fixAt = b => b.fix[1] + (b.plain && cur.lines ? arcRest() - AW.LOW : 0) - (b.plain ? 0 : AWS.room * AW.big), floored = () => balls.some(b => b.back && !b.go), fixY = b => { const y = fixAt(b); return b.acts || b.plain || b.bare || b.area || !(b.r > 0) || !floored() ? y : Math.min(y, Math.max(y - .2, MAP.restAt(b.fix[0], 2 * b.r / D, hb.up))); };   // what has a place of its own over the arc makes room for it
   const arcRestAt = () => cur.bare ? ARC.gone : AW.rest(ofArc(), !!cur.turns);   // bare: a page with no arc, which needs the whole glass; the arc goes out past the edge
   const arcAt = () => { ARC.top = arcRestAt(); };   // a screen's arc has its height from the start
   const TIP = window.SHARED_GUIDE.lines.pad, padTip = { t: 0, much: 0, told: false };   // the first pad ever seen says what it is for, in place of the page's name
@@ -555,7 +559,7 @@
   const HW = window.CIRCLE_HIDDEN(PART); Object.assign(S, HW.screens);   // v1.1.414: the hidden wallet and the passphrase
   const CP = window.CIRCLE_STORY(PART), PG = window.CIRCLE_PAGES(PART), SO = window.CIRCLE_SOUND(PART), PR = window.CIRCLE_PRACTICE(PART), AB = window.CIRCLE_ABOUT(PART), AD = window.CIRCLE_ADD(PART), EX = window.CIRCLE_EXTRAS({ ...PART, ball: (X, Y, r, c) => { x.beginPath(); x.arc(X, Y, r, 0, Math.PI * 2); fillBall(X, Y, r, c); }, looks: () => { const b = curBase(); return [b, ...rawPal().filter(q => !samePairs([q], [b]))].map(turned); },
     alike: looksSame, far: apart, gravity, elastic, fall, awake: () => { idle = 0; }, dark: () => asleep > 0 || !!play });   // changing a word, the pages to read, the Sound test, Word list, the home screen, and Extras
-  Object.assign(S, CP.screens, PG.screens, SO.screens, PR.screens, AD.screens, EX.screens);
+  Object.assign(S, PG.screens, SO.screens, PR.screens, AD.screens, EX.screens);
   const SD = window.CIRCLE_SLIDER({ circle: () => ({ cx: W / 2, cy: H / 2, R: D / 2 }), pair: () => pairOf(tints[stack.length - 1]), font: (w, p) => font(w, p), k100: R => 100 * k() * R, dt: () => lastDt, awake: () => { idle = 0; } });   // sliders
   /* Extras > Advanced > Simulator: every setting of how the circles move and lie, tried on the circles of its own page. moves: it changes how they fly, so they are tossed up; the others say where they lie */
   const pct = v => String(Math.round(v * 100)), simSet = (key, v, moves) => { putSet(key, v); if (moves) toss.due = moves; else { layPut(); glideHome(0); } }, toss = { due: '', last: -1e9 };
@@ -1046,12 +1050,13 @@
     const over = at => {   // signs: the name at the top, the signs in rows under it, and the circles have the rest
       const low = SN.top + (Math.ceil(signs.length / SN.across) - 1) * SN.row + SN.under; return at.every(c => c.y - c.r > low - .01 || c.y > 1 || Math.hypot(Math.max(0, Math.abs(c.x) - (signs.length > 1 ? SN.wide : SN.wide / 2)), Math.max(0, c.y - low)) > c.r) ? { x: 0, y: SN.title_y, title: title && { px: SN.title_px, rows: [title], x: 0, y: SN.title_y }, foot: [], footY: 0, dots: 0, dotsY: 0 } : null;
     };
-    const words = at => {   // the screen's name, a line under it and the palette's dots, together as near the middle and as big as there is room for
+    const NM = ST.page_name, low = list.some(q => q.above) ? NM.low : NM.top, there = (at, w, h, air) => { const y = low + h / 2; return .93 - Math.hypot(w / 2, Math.abs(y) + h / 2) >= air && at.every(c => Math.hypot(Math.max(0, Math.abs(c.x) - w / 2), Math.max(0, Math.abs(c.y - y) - h / 2)) - c.r >= air) ? [0, y] : null; };
+    const words = (at, room = there) => {   // the screen's name, a line under it and the palette's dots, together under his eyes and as big as there is room for
       if (!title && !foot && !dots) return { x: 0, y: 0 };
-      const FP = ST.texts.foot_px; for (const fp of foot ? FP : [0]) for (const px of !title ? [0] : foot && fp !== FP[FP.length - 1] ? [28, 24, 20] : [28, 24, 20, 18, 16, 14]) for (const rows of title ? MAP.breaks(title).slice(0, 4) : [[]]) for (const w of foot ? [1.28, .89, .67] : [0]) {
+      const FP = ST.texts.foot_px; for (const fp of foot ? FP : [0]) for (const rows of title ? MAP.breaks(title).slice(0, 4) : [[]]) for (const px of !title ? [0] : foot && fp !== FP[FP.length - 1] ? [26, 22] : [26, 22, 20, 18, 16, 14]) for (const w of foot ? [1.28, .89, .67] : [0]) {
         let best = null; for (const d of dots ? [1, 2, 3] : [0]) {   // the dots in as many rows as bring them nearest to the middle
           const F = foot ? linesIn(foot, fp, w) : [], n = d && Math.ceil(dots / d), th = title ? (MAP.LINE * (rows.length - 1) + MAP.HIGH) * px * e : 0, fh = F.length * fp * ST.texts.row * e, dh = d ? (d * 24 + (d - 1) * 6) * e : 0, g1 = title && foot ? 8 * e : 0, g2 = d && (title || foot) ? 10 * e : 0, H = th + g1 + fh + g2 + dh;
-          const q = MAP.room(at, Math.max(...rows.map(t => bold(t, px)), ...F.map(t => plain(t, fp)), d ? (n * 24 + (n - 1) * 6) * e : 0), H, .05), far = q && Math.hypot(q[0] * 1.6, q[1]); if (!q || (best && far > best.far - .08)) continue;
+          const q = room(at, Math.max(...rows.map(t => bold(t, px)), ...F.map(t => plain(t, fp)), d ? (n * 24 + (n - 1) * 6) * e : 0), H, .05), far = q && Math.hypot(q[0] * 1.6, q[1]); if (!q || (best && far > best.far - .08)) continue;
           best = { far, x: q[0], y: q[1], title: title && { px, rows, x: q[0], y: q[1] - H / 2 + th / 2 }, foot: F, footY: q[1] - H / 2 + th + g1 + fp * ST.texts.row / 2 * e, footPx: fp, dots: d, dotsY: q[1] + H / 2 - dh + 12 * e };
         }
         if (best) return best;
@@ -1059,7 +1064,8 @@
       return null;
     };
     const short = (q, c) => MAP.within(nameOf(q), [ST.texts.name_px.at(-1)], e, boldName, c.x, c.y, c.r).room < -.012;   // a circle that peeks in comes further in where its name has no room beside the shaded edges, as a long one in another language
-    const set = () => MAP.lay(items, getSet('edge_size'), s.eyes ? him : s.clear ? at => at.every(c => c.y - c.r > s.clear) ? { x: 0, y: s.clear, foot: [], footY: 0, dots: 0, dotsY: 0 } : null : signs.length ? over : words, s.inside || (MENU.screens[id] || {}).inside, getSet('edge_gap') / 100 * ST.edges.gap, getSet('hand') === 1, !!s.eyes);
+    const lie = room => MAP.lay(items, getSet('edge_size'), s.eyes ? him : s.clear ? at => at.every(c => c.y - c.r > s.clear) ? { x: 0, y: s.clear, foot: [], footY: 0, dots: 0, dotsY: 0 } : null : signs.length ? over : at => words(at, room), s.inside || (MENU.screens[id] || {}).inside, getSet('edge_gap') / 100 * ST.edges.gap, getSet('hand') === 1, !!s.eyes);
+    const set = () => { const q = lie(there); return q.fits ? q : lie(MAP.room); };   // no room for the name there: wherever there is
     let out = set(); for (let n = 0; n < 6; n++) { const more = rests.map((q, i) => q.edge && !q.side && short(q, out.at[i]) ? items[i] : null).filter(Boolean); if (!more.length) break; for (const q of more) q.edge *= 1.07; out = set(); }
     if (signs.length) signsIn(out, list, signs.length); list.forEach((q, i) => { if (!q.side) return; for (let peek = ST.side.peek; ; peek += .02) { const c = out.at[i] = { x: (q.side === 'left' ? -1 : 1) * (1 - peek + ST.side.r), y: 0, r: ST.side.r }; if (peek > ST.side.peek + .12 || !short(q, c)) break; } });   // one that has its place beside a page's own things, as the device's side circles
     if (!out.head) out.head = s.eyes ? { x: 0, y: 0, e: .06 } : signs.length ? over([]) : words([]); out.key = key;
@@ -1536,7 +1542,7 @@
       L2.forEach((q, i) => { const xx = cx - w2 / 2 + d / 2 + i * (d + gap); x.beginPath(); x.arc(xx, yy, d / 2, 0, Math.PI * 2); x.fillStyle = q[0]; x.fill(); x.lineWidth = 3 * k(); x.strokeStyle = q[1]; x.stroke(); });
     }
     if (cur.lines) drawLines(cx, cy, R, top, INK, SOFT);
-    if (cur.grid) { y = drawWords(cur.grid, cx, cy, R, top + ST.words.top[cur.grid.length > ST.words.many ? 1 : 0] * k(), INK) + 24 * k(); SR.mark(x, cx, y - 5 * k(), SOFT); y += 10 * k(); }
+    if (cur.grid) { y = drawWords(cur.grid, cx, cy, R, top + ST.words.top[cur.grid.length > ST.words.many ? 1 : 0] * k(), INK) + 24 * k(); y += 10 * k(); }
     if (cur.foot && !cur.map && !cur.lines) { x.fillStyle = SOFT; x.font = font('500', ST.texts.say_px); y += 4 * k(); if (cur.footLow) y = cy + Math.min(R * 1.25, W - 24, H * .5) / 2 + 26 * k(); for (const l of rowsAt(cur.foot, y, sayRow(), ST.texts.say_px, Math.min(W - 48, R * 1.35))) { x.fillText(l, cx, y); y += sayRow(); } }
     if (cur.wheels) drawWheels(cx, top, INK, SOFT);
     if (cur.checks) drawChecks(INK); if (cur.eyes && !bare && !(film && onSheet && !play)) clothes(cx, top);
@@ -1575,7 +1581,7 @@
   // v1.1.440: the icon alone, in the page's own ink, straight on the page; it doesn't move, and the finger's room round it is wider than it
   // what does its one thing where it stands: a sign, or a switch where on says how it is. at: its place on the page, none where the page lays its signs in rows itself
   const act = (label, icon, at, f, more) => ({ label, acts: more && more.on ? 'switch' : 'sign', ...(icon ? { icon: CW.sign(icon) } : {}), ...(at ? { fix: at, rf: SN.r } : { r: 0 }), act: f, ...more });
-  const copyWords = list => act(TEXT.common.copy, 'copy', ST.sign_at.words[1], async () => { await window.WALLET_UI.copyText(typeof list === 'function' ? list() : list); say(LANG(TEXT.common.copied)); tick(TEXT.common.copy, CW.sign('check')); });
+  const copyWords = (list, at = ST.sign_at.words[1]) => act(TEXT.common.copy, 'copy', at, async () => { await window.WALLET_UI.copyText(typeof list === 'function' ? list() : list); say(LANG(TEXT.common.copied)); tick(TEXT.common.copy, CW.sign('check')); });
   function drawWords(list, cx, cy, R, y, ink) {   // the words of a phrase, numbered and tabbed: shared/styles.js words. y: the first row's middle; answers the last one's
     const WD = ST.words, big = list.length > WD.many ? 1 : 0, C = WD.cols, rows = Math.ceil(list.length / C), num = i => String(i + 1); let px = WD.px[big], col, wide, at;
     for (;; px -= .5) {   // as big as fits: every column as wide as its longest word, and the corners inside the circle
@@ -1618,6 +1624,7 @@
       if (b.back) { drawArc(b, cx, cy, R); x.globalAlpha = 1; if (popT) x.restore(); continue; }
       if (b.acts) { drawSign(b, seen); x.globalAlpha = 1; if (popT) x.restore(); continue; }
       if (b.plain || b.bare) { x.globalAlpha = seen * (b.bare && cur.signs ? cur.signs() : 1); CW.drawIcon(x, b.icon, b.x, b.y, ST.plain_icon.px * unit / 390 * givesWay(b), cur.live_color ? theme().ink : pairOf(tints[stack.length - 1])[1]); x.globalAlpha = 1; if (popT) x.restore(); continue; }
+      if (b.area) { drawArea(b, cx, cy, R); if (popT) x.restore(); continue; }
       const rim = b.rim && b.tells === undefined, ci = b.ci !== undefined ? b.ci % P.length : (b.c || 0) % P.length;   // v1.0.370: set once per screen by tintBalls, never a repeat
       if (b.eaten) { if (!b.away) continue; x.save(); toRim(cx, cy, R); }
       const [paper0, ink0] = b.pair || b.shown || P[ci], paper = b.g && b.g.born && b.g.born !== paper0 ? blend(b.g.born, paper0, MAP.soft(b.g.t * 1.6)) : paper0, ink = b.quiet ? mix(hx(paper), hx(ink0), QUIET_INK) : ink0;   // v1.1.401: of a choice, the ones not on have their writing grayed; no ring round the one on
@@ -1634,8 +1641,13 @@
     if (list.some(b => b.back && !b.go)) barOver(cx, cy, R, seen);
     if (dropping) x.restore();
   }
+  function drawArea(b, cx, cy, R) {
+    const [paper, ink] = b.pair || b.shown || pal()[(b.ci !== undefined ? b.ci : b.c || 0) % pal().length], v = domeOf(), edge = LA.edge_px / 180 * R; x.save(); toRim(cx, cy, R); x.beginPath(); x.arc(b.x, b.y, b.r, 0, Math.PI * 2); x.fillStyle = b === down ? blend(paper, ink, .16) : paper; x.fill();
+    if (v) { const g = x.createRadialGradient(b.x, b.y, b.r - edge, b.x, b.y, b.r), deep = hx(paper)[1] > hx(ink)[1] ? ink : '#000000'; g.addColorStop(0, deep + '00'); g.addColorStop(.5, deep + hex2(255 * LA.edge[0])); g.addColorStop(1, deep + hex2(255 * LA.edge[1])); x.fillStyle = g; x.beginPath(); x.arc(b.x, b.y, b.r + .5, 0, Math.PI * 2); x.fill(); }
+    caps(false); x.font = font('600', LA.px); x.fillStyle = ink; x.textAlign = 'center'; x.textBaseline = 'middle'; const t = tr(b.label); snug(t, LA.px, 1.05 * R); x.fillText(t, b.x, b.y - b.r + (LA.button_word_y - LA.button_top) * R); x.restore(); x.globalAlpha = 1;
+  }
   function barOver(cx, cy, R, seen) {   // it lies in front of a circle that is still on its way off it
-    const back = balls.find(b => b.back), a0 = x.globalAlpha; x.save(); toRim(cx, cy, R); x.globalAlpha = a0 * seen; homeBar(cx, cy, R, cur.live_color ? [theme().paper, theme().ink] : pairOf(tints[stack.length - 1]), back && back.near || 0); x.restore(); x.globalAlpha = a0;
+    const back = balls.find(b => b.back), a0 = x.globalAlpha; x.save(); toRim(cx, cy, R); x.globalAlpha = a0 * seen; homeBar(cx, cy, R, cur.live_color ? [theme().paper, theme().ink] : balls.some(b => b.area) ? [...pairOf(tints[stack.length - 1])].reverse() : pairOf(tints[stack.length - 1]), back && back.near || 0); x.restore(); x.globalAlpha = a0;
   }
   function drawLast(cx, cy, R, a) {
     const top = cy - R; if (upNow() || GD.busy) { const p = pairOf(tints[stack.length - 1]); if (gdHere()) { GD.drawWords(x, cx, cy, R / 180, p[1], n => '600 ' + n + SANS, gdCircles()); const h = GD.hand(); if (h) { x.save(); x.translate(cx, cy); x.scale(R / 180, R / 180); window.HIS_HAND.pointing(x, h, p[1], p[0]); x.restore(); } } }

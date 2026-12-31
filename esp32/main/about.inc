@@ -28,7 +28,7 @@ static void abo_fade(void) {                                 /* a row fades wher
 }
 static void abo_scroll(lv_event_t *e) { abo_fade(); }
 static void abo_put(void) {                                  /* everything where it stands while it is so far open */
-    const float m = abo.much * abo.much * (3 - 2 * abo.much); float y = 8 + (1 - m) * LV_MAX(0.0f, (ABO_HIGH - abo.row_y - STY_ABOUT_TOUCH) / 2); const bool shows = abo.much > 0;
+    const float m = abo.much * abo.much * (3 - 2 * abo.much); float y = 8; const bool shows = abo.much > 0;
     abo_at(abo.title, y); y += STY_ABOUT_TITLE_GAP;
     for (int i = 0; i < abo.facts; i++) { abo_at(abo.fact[i], y); lv_obj_update_layout(abo.fact[i]); const int h = lv_font_get_line_height(STY_ABOUT_FACT_FONT); y += STY_ABOUT_FACT_GAP + lv_obj_get_height(abo.fact[i]) - h; }
     y += STY_ABOUT_ROW_GAP; const int w = lv_obj_get_width(abo.name), g = (int)lrintf(STY_ABOUT_SIGN_GAP), e = (int)lrintf(2 * STY_ABOUT_SIGN); abo_at(abo.name, y); lv_obj_set_x(abo.name, -(g + e) / 2); lv_obj_align(abo.sign, LV_ALIGN_TOP_MID, (w + g) / 2 , (int)lrintf(y) - 10); lv_obj_align(abo.hit, LV_ALIGN_TOP_MID, 0, (int)lrintf(y - STY_ABOUT_TOUCH));

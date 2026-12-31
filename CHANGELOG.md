@@ -2,6 +2,47 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.564 (2026-12-31)
+
+A wheel that really spins, every page laid out the same way, and the arc at the foot of the glass tried as a button.
+
+**One layout**, in the web app and on the puck
+
+- On every page his eyes stand at the top and the page's name right under them. Until now the name of a page of circles went wherever the circles left it the most room, and pages with switches had it at the very top. Only the first screen, the clock and the screensaver have him in the middle. One place in shared/styles.js, page_name, says where.
+- Settings, pulled down from the top, has the same solid edge as the bar at the foot of the glass: light above, its own shade below.
+
+**The arc as a button, on trial**
+
+- "Written down" under a poem or a story, "Next" on the page with the seed's number, OK once the PIN is on, and every other page that already had that arc: it is low where it is only a button, and tall, with a line to pull it by, only where a finger can pull it up over the keys. All other single buttons keep their circle for now.
+
+**Poems and stories**
+
+- One way to change a word: a tap marks it, another tap puts a random one there, a swipe on it rolls through all that fit. The second page for that, which came up when a finger rested on the word for half a second, is gone, and so is the web app's page for typing a word.
+- What to do stands beside Another in two rows and changes with the marked word.
+- A text longer than its area goes softly into the page at the edge past which there is more. The round arrow and the hard edge over the buttons are gone (main/ui.c soft_edges).
+- After "Written down", and after the words of a mnemonic, three short questions check the paper: "Which word comes after Helen?", "Which is word 7?", with three words to pick from. In a text only a word that stands there once is asked about. A wrong answer leads back to the text and to new questions. It can be skipped by holding. No question and no answer is kept.
+
+**Spin a seed**, on the puck
+
+- 64 numbers. A real swipe throws the wheel for 6 to 14 whole turns; it flies by as a blur and slows down like something heavy. A slow drag goes back and doesn't count. Every number is equally likely, and tests/host/spin.c shows it.
+- 22 spins make 12 words, 43 make 24. How the seed comes out of the spins and the chip's own noise has not changed, and seeds made before open as they did.
+
+**The PIN**, on the puck
+
+- "Confirm your PIN" and "Enter the same PIN again". With the numbers in rows, nothing lies on the title or the dots any more. "Forgot your PIN?" is small and at the top.
+- Nothing is said before the screen goes dark or locks. A small lock stands at the top only once it is locked, on the screensaver, the clock and the PIN's page, and it opens with the right PIN.
+- The page about the copy speaks of the seed and says "On paper". For a seed made from a text the copy is that text, and the 12 words don't come up there. If the paper was checked just before, "On paper" is done at once.
+
+**The first setup**, on the puck
+
+- A swipe up goes one page back and never out of it.
+
+**Also**
+
+- All words of a mnemonic stand on one page, 24 in three columns. "Why is Jonemo safe?" fits on the glass.
+- Any text: "Generate a poem or story" and "Enter my own". The first screen says "Sign a transaction from another device".
+- On a page whose code fills the glass his eyes no longer go from side to side.
+
 ## v1.1.563 (2026-12-31)
 
 Poems are back beside the stories, every page of text fits on the glass, and he looks calm where nothing is wrong.

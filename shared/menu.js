@@ -104,7 +104,7 @@ window.SHARED_MENU = {
   "about": "Over and under every code: what to scan it with. One for the web app names the circle to press there, by its own name; the others say the phone's camera. in_app: the web app's scanner was shown the code of Jonemo's own Wi-Fi, which only a phone can join",
   "wifi": "Scan with your phone's camera\nand join. Then its page opens", "wifi_big": "Scan with your phone's camera\nto join Jonemo", "page": "Pick your Wi-Fi on the phone", "page_low": "No page there? Scan with the camera", "page_big": "Now scan this with the camera", "page_big_low": "or type 192.168.4.1", "again": "Scan with the camera to try again", "wifi_again": "Try again there, or scan with the camera",
   "in_app": "That is the puck's Wi-Fi. Scan it with your phone's camera.",
-  "watch": "In Jonemo:\nScan watch key", "watch_low": "Under I have a wallet",
+  "watch": "In the other Jonemo\ntap I have a wallet", "watch_low": "then Scan watch key",
   "signed": "In Jonemo on your phone\nselect Scan signed transaction", "signed_low": "Then tap Send it",
   "listen": "Scan its lock, then play", "sound_test": "Scan its key, then play"
  },
@@ -119,21 +119,21 @@ window.SHARED_MENU = {
  },
  "middle": {
   "about": "The screens in the middle of something with a next step: making or bringing a wallet, typing words, paying, signing. The screensaver never moves their circles about, on the puck and in the web app. The light goes down and off as elsewhere. By the ids of bottom_arc.pages",
-  "pages": ["create", "have", "on_puck", "on_phone", "any", "story", "poem", "type", "word", "count", "words", "mnem", "letters", "paper", "hidden", "hidorder", "hidstory", "hidkeep", "hidleave", "hidtype", "hidopen", "passphrase", "send", "sendcheck", "puckpay", "puckseed", "ready", "replace", "remove", "keyask", "pin_copy", "card_lock", "pin_new", "reset", "reset_ask"]
+  "pages": ["create", "have", "on_puck", "on_phone", "any", "story", "poem", "type", "count", "words", "mnem", "letters", "paper", "hidden", "hidorder", "hidstory", "hidkeep", "hidleave", "hidtype", "hidopen", "passphrase", "send", "sendcheck", "puckpay", "puckseed", "ready", "replace", "remove", "keyask", "pin_copy", "card_lock", "pin_new", "reset", "reset_ask"]
  },
  "sheet": {
   "about": "The sheet with Settings comes down from the top edge over every page but these, by the web app's own ids: Settings itself, and where a finger types, turns or plays, the camera looks, something is heard or signed, or a code fills the glass. Jonemo marks its own in main/ui.c, sheet_none",
-  "none": ["settings", "type", "letters", "paper", "ownword", "hidorder", "hidtype", "hidopen", "passphrase", "send", "scan", "sound_test", "puckseed", "recording", "sendcheck", "puckpay", "payqr", "watchkey", "key", "calm", "globe", "mycol", "lines", "circle", "soft", "swap", "swap_slot", "swap_people", "sim", "keyboard", "size", "practice", "carry", "reset_ask"]
+  "none": ["settings", "type", "letters", "paper", "hidorder", "hidtype", "hidopen", "passphrase", "send", "scan", "sound_test", "puckseed", "recording", "sendcheck", "puckpay", "payqr", "watchkey", "key", "calm", "globe", "mycol", "lines", "circle", "soft", "swap", "swap_slot", "swap_people", "sim", "keyboard", "size", "practice", "carry", "reset_ask"]
  },
  "swipes": {
   "about": "The first steps, after the first setup of Jonemo, a page each: circles, the way back, and what comes from the top. Each goes on by what it teaches: a tap on the circle, the swipe up, and Settings pulled down. Over Settings the lesson stays, here and on: its circles are quiet until the swipe up, which leads on. The guide says both swipes again where they are used first (shared/guide.js pull, back)",
   "circles": "Circles open\na new screen", "tap": "Tap one to go on", "up": "Swipe up from the\nbottom to go back", "down": "Swipe down from the top\nfor Settings", "try": "Try it", "here": "These are your settings", "on": "Swipe up to go on"
  },
  "show": {
-  "about": "The words that a touch brings up over his show (js/circle-wake.js; on the puck main/wake.c). wake: how he wakes up, with a finger, once a tap has brought that line; wake_again: the same once a first swipe has. Neither comes without a finger. The others are under the bulb (main/bulb.c), which comes as he falls asleep and again as the light goes down. Unlit it says what comes next, counted down each second: dims, then off, each with one of its own for the last second; dimmed: nothing comes after that. keeps: the bulb is lit, or neither ever happens. The web app has only wake and wake_again: the phone has its own light",
+  "about": "The words that a touch brings up over his show (js/circle-wake.js; on the puck main/wake.c). wake: how he wakes up, with a finger, once a tap has brought that line; wake_again: the same once a first swipe has. Neither comes without a finger. Nothing is said before the light goes down. rests and keeps stand under the bulb on Settings > Screen > Brightness: unlit, and lit, or the light never goes down. The web app has only wake and wake_again: the phone has its own light",
   "wake": "Swipe up to unlock",
   "wake_again": "Swipe up again to unlock",
-  "dims": "Dimming in {n} seconds", "dims_1": "Dimming in 1 second", "off": "Screen off in {n} seconds", "off_1": "Screen off in 1 second", "dimmed": "Dimmed", "keeps": "Keeping the lights on"
+  "rests": "The light goes down by itself", "keeps": "Keeping the lights on"
  },
  "bottom_arc": {
   "about": "The bottom arc (named by it was called the dome) at the bottom of every screen: every Back is in it, never a small circle. It slides up from below when a screen opens and shows where Back leads: that page's name, with no arrow. Home says Home in letters since 1.1.467. Before that: it was his two eyes, but he is on every screen himself, and there is never a second pair. On Home there is no arc. Coming back to a screen, it is already up.",
@@ -166,32 +166,11 @@ window.SHARED_MENU = {
     "why": "First start: the puck needs to know which screen setting shows a picture before anything else can be seen"
    },
    {
-    "id": "mic_setup",
-    "on": [
-     "puck"
-    ],
-    "why": "First start: picking the microphone, with no screen before it. From Extras > Sound it has Back"
-   },
-   {
-    "id": "clock_setup",
-    "on": [
-     "puck"
-    ],
-    "why": "First start: the time of day, after the microphone; Next goes on. From Extras it has Back"
-   },
-   {
     "id": "steps",
     "on": [
      "puck"
     ],
-    "why": "First start: the first of the first steps. Nothing is behind it, and its circle goes on"
-   },
-   {
-    "id": "net_offer",
-    "on": [
-     "puck"
-    ],
-    "why": "First start: whether to use Wi-Fi, after the time of day. Not now and Yes both go on"
+    "why": "First start: the first of the first steps. The setup before it is done, and the way back is what they teach next; its circle goes on"
    },
    {
     "id": "lock",
@@ -199,13 +178,6 @@ window.SHARED_MENU = {
      "puck"
     ],
     "why": "The page that asks for the PIN at a start and after a pause: nothing is behind it before the right one"
-   },
-   {
-    "id": "pin_first",
-    "on": [
-     "puck"
-    ],
-    "why": "First start: whether to set a PIN, asked once. Not now goes on"
    },
    {
     "id": "restarting",
@@ -308,7 +280,6 @@ window.SHARED_MENU = {
    "story": "Story",
    "poem": "Poem",
    "type": "Your own text",
-   "word": "Change a word",
    "count": "How many words?",
    "words": "Your words",
    "mnem": "Mnemonic phrase",
@@ -557,8 +528,8 @@ window.SHARED_MENU = {
    "title": "Any text",
    "about": "A story, or words of your own",
    "items": [
-    { "id": "story", "label": "Poem or story", "look": ["Glacier", false], "r": 90, "on": ["web", "puck"] },
-    { "id": "type", "label": "Type my own", "look": ["Lavender", true], "r": 66, "on": ["web", "puck"] },
+    { "id": "story", "label": "Generate a poem or story", "look": ["Glacier", false], "r": 90, "on": ["web", "puck"] },
+    { "id": "type", "label": "Enter my own", "look": ["Lavender", true], "r": 66, "on": ["web", "puck"] },
     { "id": "hidden", "label": "Hidden wallet", "look": ["Silver", false], "r": 52, "on": ["web"] }
    ]
   },
@@ -693,7 +664,7 @@ window.SHARED_MENU = {
    "items": [
     {
      "id": "sign",
-     "label": "Sign a transaction",
+     "label": "Sign a transaction from another device",
      "look": [
       "Glacier",
       false
@@ -808,14 +779,14 @@ window.SHARED_MENU = {
     "why": "It keeps out whoever picks the puck up. Someone with a computer can still get in.", "set": "Set a PIN",
     "none_kept": "Forget on restart is on, so no seed is kept here and there is nothing to lock.",
     "first": "Would you like to set up a PIN code?", "first_no": "Not now",
-    "yours": "Your PIN", "locked": "Locked", "new": "New PIN", "again": "Once more", "differ": "Not the same.\nNew PIN", "forgot": "Forgot?", "ok": "OK", "least": "Type at least {n} digits", "some": "{n} of at least {n}", "have": "{n} digits.\nTap OK, or add more", "have_short": "{n} digits, or more", "most_there": "{n} digits, that's the most", "hardens": "Hardening your PIN", "checks": "Checking your PIN",
+    "yours": "Your PIN", "locked": "Locked", "new": "New PIN", "again": "Confirm your PIN", "again_says": "Enter the same PIN again", "differ": "Not the same.\nNew PIN", "forgot": "Forgot your PIN?", "ok": "OK", "least": "Type at least {n} digits", "least_short": "At least {n} digits", "some": "{n} of at least {n}", "have": "{n} digits.\nTap OK, or add more", "have_short": "{n} digits, then OK", "most_there": "{n} digits, that's the most", "most_short": "{n} digits, the most", "hardens": "Hardening your PIN", "checks": "Checking your PIN",
     "easy": "Easy to guess", "easy_says": "This is one of the first that anyone tries.", "easy_no": "Pick another", "easy_yes": "Use it",
-    "done": "Your PIN is on", "done_says": "If you forget it, the puck can only be reset, and only your written words bring the wallet back.", "changed": "New PIN set", "changed_says": "If you forget it, the puck can only be reset, and only your written words bring the wallet back.",
+    "done": "Your PIN is on", "done_says": "If you forget it, the puck can only be reset, and only your written words bring the seed back.", "changed": "New PIN set", "changed_says": "If you forget it, the puck can only be reset, and only your written words bring the seed back.",
     "failed": "Not changed", "failed_says": "Jonemo could not write it down. Everything is as it was. Try again.",
-    "wrong": "Not that one", "next": "Next try in {t}", "left": "{n} tries left", "left_one": "1 try left", "last": "After that, the wallet kept here is erased.", "plugged": "Keep it plugged in", "same": "Same one again", "forgot_long": "Forgot PIN",
+    "wrong": "Not that one", "next": "Next try in {t}", "left": "{n} tries left", "left_one": "1 try left", "last": "After that, the seed kept here is erased.", "plugged": "Keep it plugged in", "same": "Same one again", "forgot_long": "Forgot PIN",
     "restart": "Restart first", "restart_says": "There is not enough memory free to check it now. After a restart there is. This did not count as a try.", "restart_button": "Restart",
     "fault": "Not checked", "fault_says": "Jonemo could not write the try down, so it did not look. This did not count.",
-    "gone": "Erased", "gone_says": "That was the tenth wrong PIN. The wallet is gone from the puck. Only your written words bring it back.",
+    "gone": "Erased", "gone_says": "That was the tenth wrong PIN. The seed is gone from the puck. Only your written words bring it back.",
     "unread": "The lock can't be read", "unread_says": "Nothing was erased. Get the newest version, or reset the puck in Settings, General.",
     "turn_off": "Turn the PIN off?", "turn_off_says": "The seed then lies on the puck unlocked, as before.", "turn_off_button": "Turn off", "turned_off": "The PIN is off",
     "forget_too": "This turns the PIN off too."
@@ -825,15 +796,15 @@ window.SHARED_MENU = {
    "title": "Your copy",
    "about": "Before a PIN goes on, and before another wallet goes behind it: the tenth wrong PIN erases all of them, so each should be on paper or on an SD card first. Skip for now goes on without one, by the hold of shared/styles.js erase; that wallet is named under Wallets, with Copy it now, until there is one. A wallet that came from the card in the puck is not asked about",
    "items": [
-    {"id": "copy_paper", "label": "My paper", "look": ["Glacier", false], "r": 70, "on": ["puck"]},
+    {"id": "copy_paper", "label": "On paper", "look": ["Glacier", false], "r": 70, "on": ["puck"]},
     {"id": "copy_card", "label": "SD card", "look": ["Sage", false], "r": 58, "on": ["puck"]},
     {"id": "copy_show", "label": "Show my words", "look": ["Burgundy", true], "r": 58, "on": ["puck"]},
     {"id": "copy_skip", "label": "Skip for now", "look": ["Indigo", true], "r": 58, "on": ["puck"]}
    ],
    "words": {
-    "sub": "Ten wrong PINs erase the wallet. Where is your copy?", "sub_of": "Ten wrong PINs erase the wallets. Where is the copy of {name}?", "asks": "Word {n}?", "asks_text": "Word {n} of your text?", "with_pass": "Its passphrase has to be there too.",
-    "wrong": "Not that word", "wrong_says": "Look at your paper once more, or select Show my words and write them down.", "right": "Your copy is good", "right_says": "It brings {name} back if anything happens to the puck.",
-    "skip": "Go on without a copy?", "skip_says": "If the puck gets lost, breaks or is erased, the coins in {name} are gone for good.", "none": "{name} has no copy yet", "none_short": "No copy yet",
+    "sub": "10 wrong PINs erase the seed from this puck. Where would you like to keep a copy?", "sub_of": "10 wrong PINs erase the wallets from this puck. Where would you like to keep a copy of {name}?", "asks": "Which is word {n}?", "asks_text": "Which word comes after {word}?", "test": "Quick check", "skips": "Skip", "test_skip": "Go on without the check?", "test_skip_says": "One wrong word on paper opens another wallet, not this one.", "text": "Your text", "text_says": "Write it exactly like this", "with_pass": "Its passphrase has to be there too.",
+    "wrong": "Not that word", "wrong_says": "Compare your paper once more. Then there are three new questions.", "right": "Your copy is good", "right_says": "It brings {name} back if anything happens to the puck.",
+    "skip": "Go on without a copy?", "skip_says": "If the puck gets lost, breaks or is erased, the seed is gone for good.", "skip_says_of": "If the puck gets lost, breaks or is erased, the coins in {name} are gone for good.", "none": "{name} has no copy yet", "none_short": "No copy yet",
     "card_none": "No SD card", "card_none_says": "Put one in, and it goes on by itself.", "card_wait_in": "Waiting for an SD card", "card_wait_other": "Waiting for another card", "card_wait_out": "Waiting for the card to come out", "card_other": "This card is full", "card_other_says": "It already holds {n} wallets. Use another one.",
     "card_failed": "Not written", "card_failed_says": "The copy on the SD card could not be read back. Try another card.", "card_out": "Now take the card out", "card_out_says": "The words on it can be read by anyone. Keep it as safe as paper."
    }
@@ -1320,7 +1291,7 @@ window.SHARED_MENU = {
     "help_1": "Drag people to any slot. Two in one slot split what lands there",
     "help_2": "Tap a slot to choose its coin",
     "help_3": "Swipe up or down for more slots or clicks",
-    "help_4": "Swipe it round, or press Spin. It asks first"
+    "help_4": "Swipe it around, or press Spin. It asks first"
    }
   }
  },

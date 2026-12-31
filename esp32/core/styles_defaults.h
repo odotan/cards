@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: c19af71970a57e81ec2ec5b8c6419523d56286f1e14e96944253d8cc33667868 */
+/* SHA-256 of shared/styles.js: 31d2f813e09e7b5ab24c42789b72b007c3ea866b3c31343d14fdc443bc998a6a */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -560,8 +560,9 @@
 #define STY_STORY_OWN 1
 #define STY_STORY_PAIR { 0x3FD6C8, 0x06332F }   /* the story's own two colors: the page, its writing */
 #define STY_STORY_OTHER { 0xF0EDC2, 0x494612 }
-#define STY_STORY_USE_R 43
-#define STY_STORY_OTHER_R 40
+#define STY_STORY_HINT_X 214
+#define STY_STORY_HINT_Y 249
+#define STY_STORY_HINT_W 200
 #define STY_STORY_GAP_EM 0.500f   /* between two real lines of the story, a part of the writing's size */
 /* his face: shared/styles.js face says what each is */
 #define STY_FACE_EYE_PX 15.0000f
@@ -693,9 +694,9 @@
 #define STY_CHECK_X { -130, 18 }
 #define STY_CHECK_Y -32
 #define STY_CHECK_ROW 26.460f
-#define STY_CHECK_TITLE_Y -145.800f   /* Settings > Face, from the middle of the glass */
-#define STY_CHECK_HIM_Y0 -133.200f
-#define STY_CHECK_HIM_Y1 -41.400f
+#define STY_CHECK_TITLE_Y -64.800f   /* Settings > Face, from the middle of the glass */
+#define STY_CHECK_HIM_Y0 -165.600f
+#define STY_CHECK_HIM_Y1 -79.200f
 #define STY_CHECK_HIM_E 17.000f
 #define STY_CHECK_HIM_WIDE 66.000f
 #define STY_CHECK_SWITCH { { -0.580f, -0.470f }, { 0.580f, -0.470f } }   /* the two switches beside him, and Create avatar with its radius, in parts of the glass */
@@ -716,6 +717,8 @@
 #define STY_PIN_HELD 0.8600f
 #define STY_PIN_FREE 0.1600f
 #define STY_PIN_TITLE_Y -0.6800f
+#define STY_PIN_ASK_TITLE_Y -0.7450f
+#define STY_PIN_ASK_LOW_Y -0.6220f
 #define STY_PIN_TWO_Y -0.7150f
 #define STY_PIN_WAIT_SAYS_Y 214
 #define STY_PIN_DOTS_Y -0.5000f
@@ -724,8 +727,9 @@
 #define STY_PIN_IDLE_S 300
 #define STY_PIN_MAKING_S 1800
 #define STY_PIN_ASKS 3
-#define STY_PIN_WORDS 6
-#define STY_PIN_WORD_R 0.2400f
+#define STY_PIN_WORDS 3
+#define STY_PIN_WORD_R 0.3100f
+#define STY_PIN_SKIP_R 0.2200f
 #define STY_PIN_GRID_X 0.3650f
 #define STY_PIN_GRID_Y -0.3250f
 #define STY_PIN_GRID_STEP 0.3560f
@@ -746,7 +750,7 @@
 #define STY_PIN_ACT_PX 44.0f
 /* Connect to Wi-Fi, the page after it, and the page of a new version */
 #define STY_JOIN_FONT (&lv_font_montserrat_18)
-#define STY_JOIN_TITLE_Y -0.6780f
+#define STY_JOIN_TITLE_Y -0.6200f
 #define STY_JOIN_Y 0.0110f
 #define STY_JOIN_AGAIN_X 0.1500f
 #define STY_JOIN_HIGH 1.2000f
@@ -755,7 +759,7 @@
 #define STY_JOIN_MAG 1.3000f
 #define STY_JOIN_WIDE 1.5000f
 #define STY_JOIN_BAND 0.4890f
-#define STY_JOIN_AGAIN_Y -0.6780f
+#define STY_JOIN_AGAIN_Y -0.6200f
 #define STY_JOIN_AGAIN_R 0.1560f
 #define STY_JOIN_AGAIN_PX 26.0000f
 #define STY_ITSELF_SIGN_Y -0.6700f
@@ -767,6 +771,8 @@
 #define STY_LOW_R 1.1100f
 #define STY_LOW_TOP 0.5900f
 #define STY_LOW_WORD_Y 0.7500f
+#define STY_LOW_BUTTON_TOP 0.6700f
+#define STY_LOW_BUTTON_WORD_Y 0.8000f
 #define STY_LOW_OFF_WORD 0.5000f
 #define STY_LOW_EDGE_PX 15.0f
 #define STY_LOW_EDGE { { 0.12f, 0.55f }, { 0.1f, 0.5f } }
@@ -775,8 +781,8 @@
 #define STY_LOW_OFF 0.2200f
 #define STY_LOW_FONT (&lv_font_montserrat_18)
 /* Settings > Screen > Brightness */
-#define STY_BRIGHT_TITLE_Y -0.7000f
-#define STY_BRIGHT_Y -0.5000f
+#define STY_BRIGHT_TITLE_Y -0.6400f
+#define STY_BRIGHT_Y -0.4550f
 #define STY_BRIGHT_X -0.1700f
 #define STY_BRIGHT_LEN 0.8600f
 #define STY_BRIGHT_MUCH_X 0.4700f
@@ -808,28 +814,54 @@
 #define STY_SWIPES_FONT (&lv_font_montserrat_22)
 #define STY_SWIPES_LOW_FONT (&lv_font_montserrat_18)
 /* Spin a seed: degrees, seconds */
+#define STY_SPIN_N 64
 #define STY_SPIN_HUB 70.0000f
 #define STY_SPIN_LEAST 2.0000f
-#define STY_SPIN_FLICK 3.0000f
-#define STY_SPIN_FLICK_FROM 100.0000f
-#define STY_SPIN_FLICK_FULL 400.0000f
+#define STY_SPIN_PUSH 60.0000f
+#define STY_SPIN_FULL 1300.0000f
+#define STY_SPIN_TURNS0 6.0000f
+#define STY_SPIN_TURNS1 13.0000f
 #define STY_SPIN_WINDOW_S 0.1000f
 #define STY_SPIN_SHORT_S 0.0300f
 #define STY_SPIN_LATE_S 0.1200f
 #define STY_SPIN_AGAINST_S 0.1200f
 #define STY_SPIN_STILL_S 0.1500f
 #define STY_SPIN_HELD 0.0200f
-#define STY_SPIN_DRAG 0.3500f
-#define STY_SPIN_RUB 60.0000f
+#define STY_SPIN_DRAG 0.5500f
+#define STY_SPIN_RUB 40.0000f
 #define STY_SPIN_REST 8.0000f
-#define STY_SPIN_MOST 21600.0000f
-#define STY_SPIN_BLUR0 250.0000f
-#define STY_SPIN_BLUR1 1000.0000f
-#define STY_SPIN_RING 0.4500f
+#define STY_SPIN_MOST 9000.0000f
+#define STY_SPIN_BACK_S 0.1400f
+#define STY_SPIN_BLUR0 150.0000f
+#define STY_SPIN_BLUR1 420.0000f
+#define STY_SPIN_LEAN0 16.0000f
+#define STY_SPIN_LEAN1 0.0500f
+#define STY_SPIN_LOOK_IN 118.0000f
+#define STY_SPIN_LOOK_LANES { 145.0f, 127.0f }
+#define STY_SPIN_LOOK_FONT (&lv_font_montserrat_16)
+#define STY_SPIN_LOOK_SHADE0 0.1000f
+#define STY_SPIN_LOOK_SHADE1 0.3000f
+#define STY_SPIN_LOOK_PEG_AT 166.0000f
+#define STY_SPIN_LOOK_PEG_R 2.6000f
+#define STY_SPIN_LOOK_PEG_INK 0.8000f
+#define STY_SPIN_LOOK_RIM 0.5000f
+#define STY_SPIN_LOOK_TIP 27.0000f
+#define STY_SPIN_LOOK_TIP_W 8.0000f
+#define STY_SPIN_SAY_TITLE_Y -86.0000f
+#define STY_SPIN_SAY_TITLE_FONT (&lv_font_montserrat_16)
+#define STY_SPIN_SAY_AT_Y -60.0000f
+#define STY_SPIN_SAY_AT_FONT (&lv_font_montserrat_20)
+#define STY_SPIN_SAY_NUMBER_Y -10.0000f
+#define STY_SPIN_SAY_NUMBER_FONT &percent_48
+#define STY_SPIN_SAY_LAST_Y 36.0000f
+#define STY_SPIN_SAY_LAST_FONT (&lv_font_montserrat_16)
+#define STY_SPIN_SAY_HINT_Y 72.0000f
+#define STY_SPIN_SAY_HINT_FONT (&lv_font_montserrat_18)
+#define STY_SPIN_SAY_W 176.0000f
 /* Settings > General > About: parts of the glass from its middle, and px */
-#define STY_ABOUT_TOP -0.5600f
+#define STY_ABOUT_TOP -0.5850f
 #define STY_ABOUT_LOW 0.6400f
-#define STY_ABOUT_TEXT_W 1.3000f
+#define STY_ABOUT_TEXT_W 1.5500f
 #define STY_ABOUT_TITLE_GAP 32.0000f
 #define STY_ABOUT_FACT_GAP 24.0000f
 #define STY_ABOUT_ROW_GAP 14.0000f
@@ -842,7 +874,7 @@
 #define STY_ABOUT_TEXT_ROW 1.3000f
 #define STY_ABOUT_SOFT 0.8000f
 #define STY_ABOUT_OPEN_S 0.3000f
-#define STY_SCROLL_FADE 24.0f   /* over how much a row fades where there is more */
+#define STY_SCROLL_FADE 31.4f   /* over how much a row fades where there is more */
 #define STY_ABOUT_TITLE_FONT (&lv_font_montserrat_24)
 #define STY_ABOUT_FACT_FONT (&lv_font_montserrat_18)
 #define STY_ABOUT_ROW_FONT (&lv_font_montserrat_20)
@@ -1001,6 +1033,7 @@
 #define STY_SIM_TOSS_LEAST 0.1200f
 #define STY_SIM_PUSH 2.2000f
 #define STY_SIGN_AT_WORDS { { -0.4000f, 0.5000f }, { 0.0800f, 0.5000f } }
+#define STY_SIGN_AT_OVER_AREA { { -0.4000f, 0.4300f }, { 0.4000f, 0.4300f } }
 #define STY_SIGN_AT_PAIR { { -0.4700f, 0.1300f }, { 0.4700f, 0.1300f } }
 #define STY_SIGN_AT_LIST { -0.6700f, 0.0300f }
 #define STY_SIGN_AT_STORY { -0.5200f, 0.4400f }
@@ -1015,9 +1048,9 @@
 #define STY_GLASS 0.92800f   /* a length of the web app's circle on this glass */
 #define STY_SIGNS_ICON 25.0000f
 #define STY_SIGNS_LINE 1.7000f
-#define STY_SIGNS_TITLE_Y -0.8100f
+#define STY_SIGNS_TITLE_Y -0.6200f
 #define STY_SIGNS_TITLE_PX 20.0000f
-#define STY_SIGNS_TOP -0.5600f
+#define STY_SIGNS_TOP -0.4000f
 #define STY_SIGNS_ROW 0.3500f
 #define STY_SIGNS_ACROSS 3.0000f
 #define STY_SIGNS_X2 0.8000f
@@ -1057,16 +1090,11 @@
 #define STY_TEXT_EDGE 0.840f   /* no letter further out than this, in radii: the rounded edge begins at .85 */
 #define STY_TEXT_EVEN 0.220f
 #define STY_TEXT_MORE 2
-#define STY_SCROLL_ARROW_R 19
-#define STY_SCROLL_ARROW_UP 12
-#define STY_SCROLL_END_W 28
-#define STY_SCROLL_END_H 2
 #define STY_SCROLL_PAGE 0.75f
 #define STY_CLEAR_GAP 3
 #define STY_CLEAR_STEP 0.94
 #define STY_CLEAR_LEAST 34
 #define STY_CLEAR_TRIES 14
-#define STY_SWAP_HOLD_MS 450
 #define STY_SWAP_MOVE_PX 7
 #define STY_SWAP_TAP_MS 460
 #define STY_SWAP_THROUGH 3
@@ -1080,18 +1108,18 @@
 #define STY_SWAP_MARK_TAP 12.0000f
 #define STY_BULB_Y -131.0000f
 #define STY_BULB_SIZE 45.0000f
+#define STY_BULB_LOCK 22.0000f
+#define STY_BULB_LOCK_Y -156.0000f
+#define STY_BULB_LOCK_UP 3.4000f
 #define STY_BULB_CLEAR 1.6000f
-#define STY_BULB_WORDS_Y -96.0000f
 #define STY_BULB_TAP 44.0000f
 #define STY_BULB_STAY_S 4.0000f
 #define STY_BULB_FADE_S 0.3500f
 #define STY_BULB_IN_S 0.0900f
 #define STY_BULB_OUT_S 0.1700f
+#define STY_BULB_LOCK_MS 380.0000f
 #define STY_BULB_ROOM0 -110.0000f
-#define STY_BULB_ROOM1 -84.0000f
-#define STY_BULB_GROUND0 380.0000f
-#define STY_BULB_GROUND1 -66.0000f
-#define STY_BULB_FONT (&lv_font_montserrat_18)
+#define STY_BULB_ROOM1 -136.0000f
 /* the keyboard, main/keyboard.c, in px of the 360 glass from its middle: shared/styles.js typing says what each is */
 #define STY_TYPING_LAYERS { "qwertyuiopasdfghjklzxcvbnm", "1234567890-/:;()$&@\".,?!'+", "[]{}#%^*+=_\\|~<>`/-\".,?!'@" }
 #define STY_TYPING_MARKS { "abc", "123", "#+=" }
