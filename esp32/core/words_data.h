@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: 54fabd81c4cdca725ea5d0889f6a76592840069d4b27bea7dd688566e54526a7 */
+/* SHA-256 of shared/words.js: 7af055526a50ccc4cf0bbb323b582db73759a112552b51859023bf2381e5defe */
 #pragma once
 #define W_COMMON_BACK "Back"
 #define W_COMMON_NEXT "Next"
@@ -170,7 +170,7 @@
 #define W_SEED_NOT_CHANGED "Not changed"
 #define W_SEED_KEPT_SEED_COULD_NOT_DELETED "The kept seed could not be deleted from the puck."
 #define W_SEED_SEED_COULD_NOT_KEPT_INSIDE_2 "The seed could not be kept on the puck."
-#define W_SEED_FORGET_ON_RESTART "Forget on restart?"
+#define W_SEED_FORGET_ON_RESTART "Forget seed on restart?"
 #define W_SEED_DELETES_SEED_KEPT_PUCK_WORKS "This deletes the seed kept on the puck. It works until the puck restarts or is unplugged. After that, your paper is the only copy."
 #define W_SEED_TURN_ON "Turn on"
 #define W_SEED_NOT_OPENED "Not opened"

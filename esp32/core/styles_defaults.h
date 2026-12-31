@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 652660e3740c7c16bd92aafac75cb48ebb9e000f78be57aa2c086fd2dcb7037f */
+/* SHA-256 of shared/styles.js: 12c10e8d7838dfaad58fd315edb5432d58f068843b3f76722c84557d16fc9309 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -703,7 +703,7 @@
 #define STY_CHECK_X { -130, 18 }
 #define STY_CHECK_Y -32
 #define STY_CHECK_ROW 26.460f
-#define STY_CHECK_TITLE_Y -64.800f   /* Settings > Face, from the middle of the glass */
+#define STY_CHECK_TITLE_Y -64.800f   /* Settings > Avatar, from the middle of the glass */
 #define STY_CHECK_HIM_Y0 -165.600f
 #define STY_CHECK_HIM_Y1 -79.200f
 #define STY_CHECK_HIM_E 17.000f
@@ -804,18 +804,13 @@
 #define STY_BRIGHT_SAYS_Y 0.3700f
 #define STY_BRIGHT_BULB_R 0.2200f
 #define STY_BRIGHT_SIGN 1.5000f
-#define STY_CLOCK_TIME_Y -0.3780f
-#define STY_CLOCK_DATE_Y -0.1780f
-#define STY_CLOCK_ZONE_Y 0.0500f
-#define STY_CLOCK_SUMMER_Y 0.2900f
-#define STY_CLOCK_PAIR_X 0.3400f
 #define STY_CLOCK_FULL_X 0.6800f
 #define STY_CLOCK_HALF_X 0.2000f
 #define STY_CLOCK_ZONE_X 0.1300f
 #define STY_CLOCK_SETUP_DOWN 0.0450f
 #define STY_CLOCK_WHEEL_PX 32
-#define STY_CLOCK_TIME_FONT (&lv_font_montserrat_48)
-#define STY_CLOCK_DATE_FONT (&lv_font_montserrat_18)
+#define STY_CLOCK_TIME_FONT (&lv_font_montserrat_40)
+#define STY_CLOCK_PAIR_X { -0.4700f, 0.3300f }
 /* the first steps after the first setup */
 #define STY_SWIPES_WORDS_Y -0.1400f
 #define STY_SWIPES_LOW_Y 0.1500f
@@ -978,6 +973,8 @@
 #define STY_BAR_LOW 0.3000f
 /* the top of the first screen: the bar that rests, the sheet that shows itself once, and the arrow, main/ui.c */
 #define STY_TOP_HANG_EDGE 106.0000f
+#define STY_TOP_HANG_AFTER_S 0.5000f
+#define STY_TOP_HANG_EVERY_S 4.5000f
 #define STY_TOP_HANG_IN_S 0.4500f
 #define STY_TOP_HANG_STAY_S 1.1000f
 #define STY_TOP_SWAY 9.0000f

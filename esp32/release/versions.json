@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.586",
+   "board": "big",
+   "file": "jonemo-big-v1.1.586.bin",
+   "sha256": "83a1be087c50cca70dd82b2e4b1c5e001f84c01e07e8c958f0eaccb740013f48",
+   "date": "2026-12-31",
+   "what": "Date & Time in General with Set Automatically; the first page teaches its two swipes in order; Avatar"
+ },
+ {
    "version": "1.1.585",
    "board": "big",
    "file": "jonemo-big-v1.1.585.bin",
    "sha256": "2f224190dafaed5652d1d786a5dc00a0e970c9b2ab5e506905a07c1dacefcb06",
    "date": "2026-12-31",
+   "signed": "2026-12-31T12:37:56Z",
    "what": "the reset's hold button drifts until it is touched; the clock page has every row in the middle and a 24-hour switch"
  },
  {

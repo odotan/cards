@@ -1400,7 +1400,7 @@
   function rollStep() {   // glides on after a finger, and comes back from past either end
     if (roll.held) return; const m = rollMax(), to = Math.max(0, Math.min(m, roll.y)); roll.y += roll.v * lastDt; roll.v *= Math.exp(-lastDt * 5); if (roll.y < 0 || roll.y > m) { roll.v *= Math.exp(-lastDt * 20); roll.y += (to - roll.y) * near(14); }
   }
-  let boxesIn = 1;   // how much of the boxes shows: they are there while Show face is on
+  let boxesIn = 1;   // how much of the boxes shows: they are there while Show avatar is on
   function drawChecks(INK) {
     rollStep(); const w1 = HE.off() ? 0 : 1; boxesIn = calm || age < .05 ? w1 : boxesIn + Math.max(-1, Math.min(1, (w1 - boxesIn) * 1e6)) * Math.min(Math.abs(w1 - boxesIn), lastDt * 1000 / CK.ms); if (boxesIn < .01) return; const [page] = pairOf(tints[stack.length - 1]), b = CK.box * k(), a0 = x.globalAlpha; x.save(); x.beginPath(); x.arc(W / 2, H / 2, D / 2, 0, Math.PI * 2); x.clip(); x.textAlign = 'left'; x.textBaseline = 'middle'; x.lineCap = x.lineJoin = 'round';
     cur.checks.forEach((c, i) => { const q = checkAt(i), on = getSet(c.key) === 1, seen = checkSeen(q); if (!seen || q.y - b > H / 2 + D / 2) return; x.globalAlpha = a0 * seen * boxesIn;

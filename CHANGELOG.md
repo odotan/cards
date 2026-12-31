@@ -2,6 +2,15 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.586 (2026-12-31)
+
+Date & Time moves to General, and the first page of the puck teaches its two swipes in order.
+
+- **Settings > General > Date & Time** takes the place of Settings > Extras > Clock, and it is the page the first setup shows too: a carousel for the hour and one for the minute, 24-hour beside the hour, GMT and its number, Summer time. The date has a page of its own behind "Set the date".
+- **Set Automatically**, a new switch there: with it on the time comes over Wi-Fi whenever the puck looks for a new version, and stands on the page as one time with nothing to turn. Turning the hour or the minute in Settings switches it off. The time zone is always chosen by hand: nothing asks a server where the puck is.
+- **First page of the puck:** the sheet at the top shows itself only while the tip says to swipe down, with the arrow, and no longer before. The first time Settings comes down it says "Swipe up to go back" with an arrow at the foot, its circles faint, as the web app does.
+- **Names:** Settings > Face is Settings > Avatar, with the switch Show avatar. Security's switch reads Forget seed on restart.
+
 ## v1.1.585 (2026-12-31)
 
 The reset's button moves, and the clock page is laid out anew.

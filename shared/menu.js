@@ -113,7 +113,7 @@ window.SHARED_MENU = {
   "open": "It came unlocked: others may have heard it", "big_fee": "The fee is over a tenth of the amount", "all_back": "All of it comes back to you", "unknown": "It also pays an address I can't read"
  },
  "wipe": {
-  "about": "Forget on restart, with more than one seed kept",
+  "about": "Forget seed on restart, with more than one seed kept",
   "forget_more": "This deletes every seed kept on the puck. They work until it restarts or is unplugged. After that, your paper is the only copy.",
   "rec": " ({n} of them)", "rec_one": " (1)"
  },
@@ -253,7 +253,7 @@ window.SHARED_MENU = {
    "advanced": "Advanced",
    "wallet_name": "Name",
    "watch_key": "Watch key",
-   "face": "Face",
+   "face": "Avatar",
    "palettes": "Colors",
    "mycol": "My colors",
    "globe": "Color globe",
@@ -742,7 +742,7 @@ window.SHARED_MENU = {
    "items": [
     {"id": "general", "label": "General", "look": ["Starlight", false], "r": 58, "on": ["web", "puck"]},
     {"id": "security", "label": "Security", "look": ["Silver", true], "r": 56, "on": ["web", "puck"], "when": "open", "about": "web: only with a wallet open, since there is nothing on it before"},
-    {"id": "face", "label": "Face", "look": ["Burgundy", false], "r": 52, "on": ["web", "puck"]},
+    {"id": "face", "label": "Avatar", "look": ["Burgundy", false], "r": 52, "on": ["web", "puck"]},
     {"id": "screen", "label": "Screen", "look": ["Glacier", true], "r": 54, "on": ["web", "puck"]},
     {"id": "wifi", "label": "Wi-Fi", "look": ["Citrus", false], "r": 48, "on": ["puck"], "about": "The network it joins to look for new versions and amounts; the web app has the phone's"},
     {"id": "extras", "label": "Extras", "look": ["Sage", true], "r": 52, "on": ["web", "puck"]}
@@ -753,6 +753,7 @@ window.SHARED_MENU = {
    "items": [
     {"id": "about", "label": "About", "look": ["Glacier", false], "r": 58, "on": ["web", "puck"]},
     {"id": "update", "label": "Software update", "look": ["Deep Blue", true], "r": 64, "on": ["puck"]},
+    {"id": "clock", "label": "Date & Time", "look": ["Lavender", true], "r": 60, "on": ["puck"]},
     {"id": "reset", "label": "Reset", "look": ["Burgundy", true], "r": 56, "on": ["web", "puck"]},
     {"id": "home_screen", "label": "Add to Home Screen", "look": ["Lavender", false], "r": 52, "on": ["web"], "when": "can_add", "about": "Only where it can be done, and not once the app runs from there (js/circle-add.js)"}
    ]
@@ -791,7 +792,7 @@ window.SHARED_MENU = {
    "words": {
     "on": "On", "off": "Off", "wait": "after it goes to sleep", "wait_dark": "after the screen goes dark", "always": "The PIN is always asked for before signing", "longer": "A longer time needs your PIN",
     "why": "It keeps out whoever picks the puck up. Someone with a computer can still get in.", "set": "Set a PIN",
-    "none_kept": "Forget on restart is on, so no seed is kept here and there is nothing to lock.",
+    "none_kept": "Forget seed on restart is on, so no seed is kept here and there is nothing to lock.",
     "first": "Would you like to set up a PIN code?", "first_no": "Not now",
     "yours": "Your PIN", "locked": "Locked", "new": "New PIN", "again": "Confirm your PIN", "again_says": "Enter the same PIN again", "differ": "Not the same.\nNew PIN", "forgot": "Forgot your PIN?", "ok": "OK", "least": "Type at least {n} digits", "some": "{n} of at least {n}", "have": "{n} digits.\nTap OK, or add more", "most_there": "{n} digits, that's the most", "hardens": "Hardening your PIN", "checks": "Checking your PIN",
     "easy": "Easy to guess", "easy_says": "This is one of the first that anyone tries.", "easy_no": "Pick another", "easy_yes": "Use it",
@@ -877,10 +878,10 @@ window.SHARED_MENU = {
    "words": { "button": "Reset", "hold": "Hold for {n} sec", "in": "Resetting in", "now": "Resetting", "cancel": "Press to cancel reset", "lose": "You will need your original words, or you will not be able to restore your coins.", "lose_more": "You will need the original words of every wallet, or you will not be able to restore your coins.", "lose_card": "The backup on the card will be deleted too. Without another copy of your words, you will not be able to restore your coins.", "done": "Erased", "restarts": "Restarting", "failed": "Not erased", "failed_card": "The SD card could not be erased. Check it is in properly and try again.", "failed_memory": "The puck's memory could not be erased. Try again.", "card_done": "The SD card is empty now." }
   },
   "face": {
-   "title": "Face",
-   "about": "Settings > Face: he is at the top between two switches, so each change shows on him. Under them are check boxes, row by row in two columns, only while Show face is on; with it off his face is nowhere, and what was chosen is kept. Where each stands: shared/styles.js checks",
+   "title": "Avatar",
+   "about": "Settings > Avatar: he is at the top between two switches, so each change shows on him. Under them are check boxes, row by row in two columns, only while Show avatar is on; with it off his face is nowhere, and what was chosen is kept. Where each stands: shared/styles.js checks",
    "items": [
-    { "id": "show_face", "label": "Show face", "look": ["Citrus", false], "on": ["web", "puck"], "toggle": { "key": "show_face", "names": ["Off", "On"] } },
+    { "id": "show_face", "label": "Show avatar", "look": ["Citrus", false], "on": ["web", "puck"], "toggle": { "key": "show_face", "names": ["Off", "On"] } },
     { "id": "guide", "label": "Show tips", "look": ["Indigo", false], "on": ["web", "puck"], "toggle": { "key": "guide", "names": ["Off", "On"] }, "about": "He comes up and says what to do on each screen" },
     { "id": "avatar", "label": "Create avatar", "look": ["Sage", true], "on": ["web", "puck"] }
    ],
@@ -890,9 +891,9 @@ window.SHARED_MENU = {
    ]
   },
   "clock": {
-   "title": "Clock",
-   "about": "The puck's time of day. The time and the date, the time zone, a carousel whose every choice says GMT and how far from it, and two switches: summer time, an hour more, and 24-hour, without which the hours go to 12 with AM and PM wherever a time of day stands. Then Set by hand: five rows, each a carousel. The puck has no battery, so after a time without power it starts from the later of the time it saved last and the hour its software was made (main/clock.c). At the first setup the page has a row for the hour and one for the minute in place of the time and the date, and Next with no way back; where there is no Wi-Fi a page with the three rows of the date follows",
-   "gmt": "GMT", "summer": "Summer time", "full": "24-hour", "hand": "Set by hand", "date": "Date",
+   "title": "Date & Time",
+   "about": "Settings > General > Date & Time, and the same page at the first setup: a row for the hour and one for the minute, each a carousel in the middle of the page, the switch 24-hour beside the hour, without which the hours go to 12 with AM and PM wherever a time of day stands, GMT and how far from it, and two switches side by side: summer time, an hour more, and Set Automatically, with which the time comes over Wi-Fi whenever the puck looks for a new version. While it has, the hour and the minute stand there as one time and can't be turned; with the switch off, or with no word from Wi-Fi yet, they are the two rows. In Settings the area at the foot leads to the date, three rows; at the first setup it is Next, with no way back, and the date is asked for only where there is no Wi-Fi. The puck has no battery, so after a time without power it starts from the later of the time it saved last and the hour its software was made (main/clock.c). The voice recorder asks with all five rows on one page",
+   "gmt": "GMT", "summer": "Summer time", "full": "24-hour", "auto": "Set Automatically", "date_set": "Set the date", "date": "Date",
    "rows": [
     { "id": "year", "label": ["Year"] },
     { "id": "month", "label": ["Month"], "names": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], "whole": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] },
@@ -957,7 +958,7 @@ window.SHARED_MENU = {
    "items": [
     {"id": "pin", "label": "PIN code", "look": ["Glacier", false], "r": 60, "on": ["puck"]},
     {"id": "backup", "label": "Backup", "look": ["Glacier", true], "r": 60, "on": ["puck"], "about": "The copies of wallets on the SD card: screens.card_wallets"},
-    {"id": "forget", "label": "Forget on restart", "look": ["Citrus", false], "on": ["puck"], "toggle": {"key": "forget", "names": ["Off", "On"], "asks": "Turning it on deletes the seed kept on the puck, so with one kept it asks first"}},
+    {"id": "forget", "label": "Forget seed on restart", "look": ["Citrus", false], "on": ["puck"], "toggle": {"key": "forget", "names": ["Off", "On"], "asks": "Turning it on deletes the seed kept on the puck, so with one kept it asks first"}},
     {"id": "add_wallet", "label": "Add another wallet", "look": ["Lavender", false], "r": 60, "on": ["web", "puck"], "when": "open", "about": "One wallet is the usual way, and only here can there be more: with two or more this circle is Wallets. when: only with a wallet open"}
    ]
   },
@@ -1098,7 +1099,6 @@ window.SHARED_MENU = {
     {"id": "line", "label": "Line stories", "look": ["Deep Blue", false], "r": 64, "on": ["web", "puck"], "about": "The fellow who is one line acts out poems made on the spot"},
     {"id": "game", "label": "Game", "look": ["Burgundy", false], "r": 58, "on": ["web", "puck"]},
     {"id": "ipod", "label": "Music", "look": ["Lavender", false], "r": 56, "on": ["web", "puck"]},
-    {"id": "clock", "label": "Clock", "look": ["Lavender", true], "r": 56, "on": ["puck"]},
     {"id": "practice", "label": "Word list", "look": ["Starlight", false], "r": 58, "on": ["web", "puck"]},
     {"id": "sing", "label": "Sing", "look": ["Citrus", false], "r": 54, "on": ["web", "puck"]},
     {"id": "video", "label": "Video", "look": ["Glacier", true], "r": 54, "on": ["web"]},
@@ -1267,7 +1267,7 @@ window.SHARED_MENU = {
    "who": "Somebody new", "hint": "Swipe for a new one", "person": "Person", "move": "Moves", "random": "Random",
    "attrs": { "style": "Style", "size": "Size", "height": "Height", "build": "Build", "len": "Length", "apart": "Apart", "sleeve": "Sleeves", "color": "Color", "trim": "Trim" },
    "ends": { "size": ["small", "big"], "height": ["short", "tall"], "build": ["slim", "broad"], "len": ["short", "long"], "apart": ["close", "apart"], "sleeve": ["short", "long"] } },
-   "about": "Settings > Face > Create avatar (task 27): the words on its screen. The names of the parts, their styles and the moves are data of their own, js/avatar-parts.js and js/avatar-moves.js, which the device's tables come from too"
+   "about": "Settings > Avatar > Create avatar (task 27): the words on its screen. The names of the parts, their styles and the moves are data of their own, js/avatar-parts.js and js/avatar-moves.js, which the device's tables come from too"
   },
   "swap": {
    "title": "Swap trays",

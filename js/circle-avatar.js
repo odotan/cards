@@ -1,4 +1,4 @@
-/* circle-avatar.js: Settings > Face > Create avatar.
+/* circle-avatar.js: Settings > Avatar > Create avatar.
    A page for js/circle.js in the shape js/circle-swap.js has: paint, grab, tick, leave. Everything on the screen but the app's own bottom arc is src/round.js AVATAR_SCREEN. Plain script, no library. */
 window.CIRCLE_AVATAR = api => {
   'use strict';

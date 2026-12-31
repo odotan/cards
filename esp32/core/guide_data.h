@@ -1,5 +1,5 @@
 /* guide_data.h - made by docs/guide/build/guide_data.mjs from the app's shared/guide.js. Do not edit by hand. */
-/* SHA-256 of shared/guide.js: c82787633d5c429d0bc414eeeaa3cd45876005d55389797ad20f26d9609ece0b */
+/* SHA-256 of shared/guide.js: d498f2ea54525b4377aeffd308ec3bc0135b9ba28b44468d449c745f14f440c5 */
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>

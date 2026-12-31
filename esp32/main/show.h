@@ -2,7 +2,7 @@
 #include "him.h"
 /* show.c: his screensaver show, move for move the web app's js/circle-show.js. It knows nothing of the screen: it is told the time, touches and
    the light, and draws him with him.c. Places are pixels of the 360 glass from its middle, down being more; times are seconds. One show at a time. */
-typedef struct { him_has face; bool hand; unsigned wear; } show_parts;   /* what may come into the show (Settings > Face; hand is always there) */
+typedef struct { him_has face; bool hand; unsigned wear; } show_parts;   /* what may come into the show (Settings > Avatar; hand is always there) */
 typedef struct { lv_color_t dark, light; bool day; float fall_s; uint16_t marbles[5], deep[5]; float (*random)(void); } show_look;   /* the page's two colours, dark first; day: he is on the light one; fall_s: Fall time; marbles, deep: Glacier, Burgundy, Lavender, Sage, Citrus and their dark colours; random: 0 to 1 */
 void show_open(show_parts may, const show_look *look);      /* a new show, not begun: only his eyes, as on Home (SHOW() and rest()) */
 void show_begin(void); void show_goto(int stage);           /* from the start; straight to a stage */

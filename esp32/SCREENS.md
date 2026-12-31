@@ -24,7 +24,7 @@ tapped marble's colour.
 
 ## After a seed is made or brought
 - Words screen (screen_words), story screen with word editing (screen_story), a check of the written words, then
-  "Keep on the puck" (internal NVS) or "Forget on restart".
+  "Keep on the puck" (internal NVS) or "Forget seed on restart".
 
 ## Typing (puck-only input)
 - One keyboard for everything that is typed (main/keyboard.c), and A-B-C word columns that snap.
@@ -44,8 +44,8 @@ tapped marble's colour.
 The menu is written once, in shared/menu.js, for the web app and Jonemo alike.
 
 - General: About (version, memory, storage, and frame times while Frame rate is on), Software update, Reset.
-- Security (with a wallet open on the web): PIN code and, with one on, Number grid (big puck only), Backup, Add another wallet, Forget on restart.
-- Face: Show face, Show tips, what he wears, Create avatar.
+- Security (with a wallet open on the web): PIN code and, with one on, Number grid (big puck only), Backup, Add another wallet, Forget seed on restart.
+- Face: Show avatar, Show tips, what he wears, Create avatar.
 - Screen: Colors, Backlight (Dim, Screen off, QR on), Rotation, Flat look, Invert colors, Mirror.
 - Extras: Swap tray, Voice recorder, Line stories, Game, Music, Clock, Word list, Sing, Sound, Advanced (Capitals,
   Frame rate, Simulator, Keyboard).

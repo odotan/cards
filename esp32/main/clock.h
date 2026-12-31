@@ -23,6 +23,8 @@ int clock_first(void);                                      /* the year this sof
 bool clock_known(void);
 bool clock_half(void);                                     /* 12 hours with AM and PM, where it is off 24 */
 void clock_half_to(bool on);
+bool clock_auto(void);                                     /* the time is taken from a server whenever one answers; off, only a hand sets it */
+void clock_auto_to(bool on);
 int clock_hour(char *b, size_t n, int hour);               /* an hour as a wheel has it then: "14", or "2", with AM or PM beside the wheel */
 int clock_hm(char *b, size_t n, const struct tm *t);       /* a time of day: "14:07", or "2:07 PM" */
 bool clock_sure(void);                                     /* a server has said what time it is since the power came on */

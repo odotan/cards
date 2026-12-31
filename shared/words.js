@@ -183,7 +183,7 @@ window.TEXT = {
     not_changed: "Not changed",
     kept_seed_could_not_deleted: "The kept seed could not be deleted from the puck.",
     seed_could_not_kept_inside_2: "The seed could not be kept on the puck.",
-    forget_on_restart: "Forget on restart?",
+    forget_on_restart: "Forget seed on restart?",
     deletes_seed_kept_puck_works: "This deletes the seed kept on the puck. It works until the puck restarts or is unplugged. After that, your paper is the only copy.",
     turn_on: "Turn on",
     not_opened: "Not opened",
