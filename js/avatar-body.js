@@ -62,7 +62,7 @@
   const FIRM = [1100, 1100, 1000, 1000, 1000, 760, 760, 620, 620, 1200, 1200, 1100, 1100, 1500, 1500, 1000];   // how hard each point is pulled: hands trail a little, feet hardly
 
   function make(av) {
-    const B = { av, D: sizes(av), q: null, v: null, move: null, t: 0, speed: 1, limp: 0, held: null, was: null, fade: 1, face: { e: 0, mo: 0 }, strings: [], hem: null, left: 0, ghost: null, next: null, wild: 0, limpFor: 0, back: 0 };
+    const B = { av, D: sizes(av), q: null, v: null, move: null, t: 0, speed: 1, limp: 0, held: null, was: null, fade: 1, face: { e: 0, mo: 0 }, strings: [], hem: null, left: 0, ghost: null, next: null, wild: 0, limpFor: 0, back: 0, hide: null };
     B.set = a => { const D = B.D; B.av = a; B.D = sizes(a); if (B.q && JSON.stringify(D) !== JSON.stringify(B.D)) { B.bones = BONES(B.D); B.apart = APART(B.D); } B.hang(); };
     B.play = (M, then) => { B.was = B.q ? B.q.map(v => [...v]) : null; B.fade = B.was ? 0 : 1; B.move = M; B.t = 0; B.next = then || null; if (B.limp && !B.held) B.back = B.back || .001; };
     B.hang = () => { const H = window.AVATAR_DRAW ? window.AVATAR_DRAW.hangs(B.av, B.D) : { strings: [], hem: null }, old = B.strings; B.strings = H.strings.map((s, i) => { const o = old[i], keep = o && o.n === s.n && o.kind === s.kind; return { ...s, p: keep ? o.p : null, u: keep ? o.u : null }; }); const h = B.hem; B.hem = H.hem ? { ...H.hem, p: h && h.p, u: h && h.u } : null; if (B.q && (B.strings.some(s => !s.p) || (B.hem && !B.hem.p))) settle(B); };

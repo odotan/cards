@@ -7,8 +7,8 @@ window.AVATAR_SCREEN = opt => {
   const P = window.AVATAR_PARTS, Y = window.AVATAR_BODY, V = window.AVATAR_DRAW, M = window.AVATAR_MOVES, { cl, mix, soft } = Y, LIGHT = V.LIGHT, DARK = V.DARK, FACE = 'Inter, -apple-system, system-ui, sans-serif';
   const T = { who: 'Somebody new', hint: 'Swipe for a new one', person: 'Person', move: 'Moves', random: 'Random', ...opt.words }, L = { name_y: -.87, name_px: .084, style_y: -.755, style_px: .076, arc_r: 1.82, arc_y: -2.49, words_y: .645, words_h: .146, words_px: .074, colors_y: .43, slider_y: .44, hold_ms: 360, hold_low: .5, random: [.74, -.4], random_r: .07, random_px: .068, random_w: .2, whole_s: 1.8, ...opt.look };   // the app hands its own over: shared/menu.js avatar, shared/styles.js avatar
   const STOPS = [{ id: 'who', name: T.who, view: ['all'], attrs: ['style'] }, ...P.PARTS, { id: 'move', name: T.move, view: ['all'], attrs: ['style'] }], ORDER = ['Dance', 'Jump', 'Fight', 'Turn', 'Easy'], MOVES = ORDER.flatMap(n => M.list.filter(m => m.group === n));
-  let g = null; const B = Y.make(opt.avatar || P.MAN()); const R = 180; let at = opt.at === undefined ? 1 : opt.at, attr = 'style', cam = null, down = null, slide = 0, goal = null, tw = null, shown = 0, title = 1, moveNo = 0, people = [null], who = 0, last = 0, strip = 0, blink = 2, words = [], look = [0, 0], clock = 0, meet = 0, turn = 0;
-  const idle = M.get('idle'), stop = () => STOPS[at], part = () => P.PARTS[at - 1], isPart = () => at > 0 && at <= P.PARTS.length, tell = () => opt.change && opt.change(api);
+  let g = null; const B = Y.make(opt.avatar || P.MAN()); const R = 180; let at = opt.at === undefined ? 1 : opt.at, attr = 'style', cam = null, down = null, slide = 0, goal = null, tw = null, shown = 0, title = 1, moveNo = 0, people = [null], who = 0, last = 0, strip = 0, words = [], look = [0, 0], clock = 0, meet = 0, turn = 0;
+  const life = window.AVATAR_LIFE.alive(), idle = M.get('idle'), stop = () => STOPS[at], part = () => P.PARTS[at - 1], isPart = () => at > 0 && at <= P.PARTS.length, tell = () => opt.change && opt.change(api);
   B.play(idle); B.step(.05);
 
   /* ---- what stands to the left and to the right ---- */
@@ -23,7 +23,7 @@ window.AVATAR_SCREEN = opt => {
     if (stop().id === 'move') { play(moveNo + way); return; } const av = beside(way); if (!av) return; if (stop().id === 'who') who += way; wear(av); shown = 0; tell();
   }
   function play(i) { moveNo = fix(i); const m = moveOf(moveNo); start(m); shown = 0; tell(); }
-  const start = m => { B.play(m, m.loop || m.stay ? null : () => ({ move: idle1, then: () => ({ move: m, then: again(m) }) })); }, idle1 = { ...idle, loop: 0, keys: [idle.keys[0], { ...idle.keys[1], t: .5 }] }, again = m => () => ({ move: idle1, then: () => ({ move: m, then: again(m) }) });
+  const start = m => { window.AVATAR_LIFE.start(B, m); };
   function go(i, a) {
     const was = stop().id; at = cl(i, 0, STOPS.length - 1); attr = a && stop().attrs.includes(a) ? a : 'style'; shown = 0; title = 0; slide = 0; goal = null; tw = null; if (stop().id === 'move') { if (was !== 'move') start(moveOf(moveNo)); } else if (was === 'move') B.play(idle); if (stop().id === 'who') { people = [B.av]; who = 0; } tell();
   }
@@ -68,10 +68,10 @@ window.AVATAR_SCREEN = opt => {
   }
   function step(dt) {
     B.show = stop().id === 'hands';   // his hands come up to be seen
-    dt = Math.min(.05, dt); clock += dt * 1000; const now = clock; shown += dt; meet = Math.max(0, meet - dt); turn = Math.max(0, turn - dt * 1.6); title = Math.min(1, title + dt * 5);
-    if (down && !down.axis && !down.held && now - down.t > L.hold_ms && down.p[1] < L.hold_low * R) { down.held = true; B.grab(toBody(down.now)); B.pull(toBody(down.now)); if (navigator.vibrate) try { navigator.vibrate(8); } catch (_) { } }
+    dt = Math.min(.05, dt); clock += dt * 1000; shown += dt; meet = Math.max(0, meet - dt); turn = Math.max(0, turn - dt * 1.6); title = Math.min(1, title + dt * 5);
+    if (down && !down.axis && !down.held && clock - down.t > L.hold_ms && down.p[1] < L.hold_low * R) { down.held = true; B.grab(toBody(down.now)); B.pull(toBody(down.now)); if (navigator.vibrate) try { navigator.vibrate(8); } catch (_) { } }
     if (goal) { slide += (goal.to - slide) * Math.min(1, dt * 15) + Math.sign(goal.to - slide) * Math.min(Math.abs(goal.to - slide), dt * 260); if (Math.abs(goal.to - slide) < 3) settle(); }
-    B.step(dt); if (tw) tw.B.step(); blink -= dt; if (blink < -.13) blink = 1.6 + Math.random() * 3; B.blink = blink < 0 ? 1 : 0; const lk = down ? look : [Math.sin(now / 1900) * .7, Math.sin(now / 2700) * .3]; B.look = [0, 1].map(i => mix((B.look || [0, 0])[i], lk[i], .12)); if (tw) { tw.B.blink = B.blink; tw.B.look = B.look; tw.B.face = B.face; }
+    B.step(dt); if (tw) tw.B.step(); life.step(B, dt, down ? look : null); if (tw) { tw.B.blink = B.blink; tw.B.look = B.look; tw.B.face = B.face; }
     const to = where(), k = Math.min(1, dt * (meet > 0 || shown > L.whole_s + 1.5 || people[0] !== B.av ? 9 : 4)); if (!cam) cam = { ...to }; else { cam.S = Math.exp(mix(Math.log(cam.S), Math.log(to.S), k)); cam.x = mix(cam.x, to.x, k); cam.y = mix(cam.y, to.y, k); }
   }
   function paint(ctx) {   // on a canvas where 0, 0 to 360, 360 is the square around the screen

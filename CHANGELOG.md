@@ -2,6 +2,15 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.606 (2026-12-31)
+
+Settings > Avatar says who comes with the screensaver, and what he has on moved to a page of its own.
+
+- **Who it is:** Jonemo, My avatar or Random, on a wheel beside him. My avatar is the one made in Create avatar, which opens by itself when there is none yet. Random is somebody new each time the screensaver starts. He stands beside the wheel as he will come, small and alive.
+- **On the screensaver** My avatar and Random come with all of themselves, on a light page of their own, and go through their moves one after another: a dance, the prance, a jump.
+- **Parts** is one page with sixteen boxes in two columns, and nothing to scroll: Hair, Eyebrows, Nose, Mouth, Beard, Cheeks, Ears, Glasses, Headphones, Hat, Shirt, Neck, Hands, Pants, Shoes and Holding. They count for the avatar that is chosen. A box that he has nothing for is grey. The eyelashes go with the eyebrows, and Hands is new for Jonemo: without them his show plays with none.
+- **Create avatar** gives the page it was opened from its colors back.
+
 ## v1.1.605 (2026-12-31)
 
 - **A text of one's own:** a word that is tapped on the page that shows the whole text comes back picked at the keyboard, with its two colors the other way round. What is typed or spoken next takes its place, and erase takes it away. A tap elsewhere, or moving the place of the next letter, only lets go of it. A comma or a full stop beside the word stays where it is.

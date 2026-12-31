@@ -18,7 +18,8 @@ extern "C" {
 #include "nvs.h"
 #endif
 #define BIG(n) heap_caps_malloc(n, MALLOC_CAP_SPIRAM)
-extern "C" void ui_spare(void);
+extern "C" void ui_spare(void); extern size_t js_leaves;
+#define LEAVES (400 * 1024)                                                 /* only his head: the rest of its page needs memory too */
 #define ROOM_ (3500 * 1024)                                                 /* it does with less, but then not at its best */
 extern const JsPart js_avatar; static const JsPart *const PARTS[] = { &js_avatar };
 static JsHold page; static int side; static uint16_t *pics[3]; static volatile int back_, ready_, front_; static volatile bool fresh_, any; static bool on;
@@ -41,14 +42,22 @@ static void key_of(const char *k, char *o) { const char *d = strrchr(k, '.'); sn
 extern "C" void js_store_get(const char *, char *out, int len) { snprintf(out, len, "%s", kept); }
 extern "C" void js_store_set(const char *k, const char *v) { if (!strcmp(kept, v)) return; char n[16]; key_of(k, n); if (strlen(v) < sizeof kept) { snprintf(kept, sizeof kept, "%s", v); snprintf(key_, sizeof key_, "%s", n); news = true; } }
 #ifdef ESP_PLATFORM
-static void store_read(const char *page) { kept[0] = 0; nvs_handle_t h; if (nvs_open("pages", NVS_READONLY, &h) != ESP_OK) return; size_t n = sizeof kept; if (nvs_get_str(h, page, kept, &n) != ESP_OK) kept[0] = 0; nvs_close(h); }
+static bool store_find(const char *key, char *o, size_t n) { nvs_handle_t h; o[0] = 0; if (nvs_open("pages", NVS_READONLY, &h) != ESP_OK) return false; const bool ok = nvs_get_str(h, key, o, &n) == ESP_OK; if (!ok) o[0] = 0; nvs_close(h); return ok && o[0]; }
 void jspage_keep(void) { if (!news) return; news = false; char v[sizeof kept]; snprintf(v, sizeof v, "%s", kept); nvs_handle_t h; if (nvs_open("pages", NVS_READWRITE, &h) != ESP_OK) return; if (nvs_set_str(h, key_, v) == ESP_OK) nvs_commit(h); nvs_close(h); }
 #else
-static void store_read(const char *) {}
-void jspage_keep(void) { news = false; }
+static char wrote[sizeof kept]; static bool store_find(const char *, char *o, size_t n) { snprintf(o, n, "%s", wrote); return o[0]; }
+void jspage_keep(void) { if (news) memcpy(wrote, kept, sizeof wrote); news = false; }
 #endif
+static void store_key(const char *file, char *o, size_t n) { const char *d = strchr(file, '_'); snprintf(o, n, "%s", d ? d + 1 : file); for (; *o; o++) if (*o >= 'A' && *o <= 'Z') *o += 32; }   /* all the pages of one file keep the same: CIRCLE_AVATAR, avatar */
+bool jspage_kept(const char *file) { char k[16], v[sizeof kept]; store_key(file, k, sizeof k); return store_find(k, v, sizeof v); }
 
 /* ---- the script ---- */
+static struct { int who, parts, has; bool head; volatile float y, k; } st = { 0, 0xFFFF, 0xFFFF, false, 0, 1 };   /* what the page asks of the device: jspage_stage, jspage_room */
+static V a_who(V *, int, const V *) { return N(st.who); } static V a_parts(V *, int, const V *) { return N(st.parts); } static V a_head(V *, int, const V *) { return N(st.head); } static V a_y(V *, int, const V *) { return N(st.y); } static V a_k(V *, int, const V *) { return N(st.k); }
+static V a_has(V *, int n, const V *a) { if (n) st.has = (int)num(a[0]); return UNDEF; }
+void jspage_stage(int who, int parts, bool head) { st.who = who; st.parts = parts; st.head = head; st.y = 0; st.k = 1; }
+void jspage_room(float y, float k) { st.y = y; st.k = k; }
+int jspage_has(void) { return st.has; }
 static struct { float x, y; int what; } hand[16]; static volatile unsigned h_in, h_out; static JsHold grip;
 static V js(V o, const char *k, int n, const V *a) { uint8_t c = 255; return js_call(js_get_slow(o, js_str(k), &c), n, a); }
 static V circle(V *, int, const V *) { V o = js_objlit(NULL, NULL, 0); js_put(o, js_str("cx"), N(side / 2.f)); js_put(o, js_str("cy"), N(side / 2.f)); js_put(o, js_str("R"), N(side / 2.f)); return o; }
@@ -61,7 +70,7 @@ static void picture(float dt) {                                            /* on
 static volatile int full_; static volatile bool gone_;                     /* how often in a row there was no memory left for it; it has given up */
 static bool begin_(const char *file, const char *name) {
     if (!js_open(PARTS, 1)) return false; js_canvas_width = width_of; js_canvas_text = write_; page.v = grip.v = UNDEF; js_hold(&page); js_hold(&grip);
-    V api = js_objlit(NULL, NULL, 0); js_put(api, js_str("circle"), js_fn(circle, NULL, 0)); uint8_t c = 255; V all = js(js_global("window"), file, 1, &api), sc = js_get_slow(all, js_str("screens"), &c); page.v = js(sc, name, 0, NULL); js_frame(); return page.v.t == T_OBJ;
+    V api = js_objlit(NULL, NULL, 0); js_put(api, js_str("circle"), js_fn(circle, NULL, 0)); js_put(api, js_str("who"), js_fn(a_who, NULL, 0)); js_put(api, js_str("parts"), js_fn(a_parts, NULL, 0)); js_put(api, js_str("head"), js_fn(a_head, NULL, 0)); js_put(api, js_str("room_y"), js_fn(a_y, NULL, 0)); js_put(api, js_str("room_k"), js_fn(a_k, NULL, 0)); js_put(api, js_str("has"), js_fn(a_has, NULL, 0)); uint8_t c = 255; V all = js(js_global("window"), file, 1, &api), sc = js_get_slow(all, js_str("screens"), &c); page.v = js(sc, name, 0, NULL); js_frame(); return page.v.t == T_OBJ;
 }
 static bool begin(const char *file, const char *name) { js_full_on = true; if (setjmp(js_full)) { js_close(); js_canvas_drop(); return false; } return begin_(file, name); }
 static bool again(const char *file, const char *name, void (*still)(void)) {   /* it had no memory left in the middle of a picture. What he made is kept, so the page starts over with all its memory free; only when that doesn't help it gives up */
@@ -92,9 +101,9 @@ static const char *file_, *name_; static uint32_t since_; static void drawn(void
 #endif
 static void memory_free(void) { js_close(); js_canvas_free(); words_free(); for (auto &p : pics) { heap_caps_free(p); p = NULL; } on = false; }
 bool jspage_open(const char *file, const char *name, int s) {
-    if (on) jspage_close(); side = s;
+    if (on) jspage_close(); side = s; js_leaves = st.head && !strcmp(name, "stage") ? LEAVES : 0;
     if (heap_caps_get_free_size(MALLOC_CAP_SPIRAM) < ROOM_) ui_spare();     /* pictures that are only kept to be quick */
-    back_ = 0; ready_ = 1; front_ = 2; fresh_ = any = false; h_in = h_out = 0; news = gone_ = false; full_ = 0; for (auto &p : pics) if (!(p = (uint16_t *)BIG(s * s * 2))) { memory_free(); return false; } on = true; store_read(name);
+    back_ = 0; ready_ = 1; front_ = 2; fresh_ = any = false; h_in = h_out = 0; news = gone_ = false; full_ = 0; for (auto &p : pics) if (!(p = (uint16_t *)BIG(s * s * 2))) { memory_free(); return false; } on = true; { char k[16]; store_key(file, k, sizeof k); store_find(k, kept, sizeof kept); }
 #ifdef ESP_PLATFORM
     if (!idle) { idle = xSemaphoreCreateBinary(); work = xSemaphoreCreateBinary(); } xSemaphoreTake(idle, 0); xSemaphoreTake(work, 0); xSemaphoreGive(idle); quit = false; job = NULL; file_ = file; name_ = name; on_script = on_draw = true; const uint32_t where = MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT;
     if (xTaskCreatePinnedToCoreWithCaps(draw_task, "page draws", 8192, NULL, 1, &t_draw, 0, where) != pdPASS) { memory_free(); return false; }

@@ -35,7 +35,7 @@
       styles: ['Plain', 'Cartoon', 'Open', 'Fists', 'Thumbs up', 'Peace', 'Horns', 'Soft', 'Mittens', 'White gloves', 'Boxing gloves', 'Paws', 'Claws', 'Robot', 'Hooks'] },
     { id: 'pants', name: 'Pants', view: ['legs', 2], pal: 'wear', attrs: [STYLE, 'size', 'len', COLOR, TRIM], styles: ['Jeans', 'Joggers', 'Wide', 'Flared', 'Shorts', 'Tights', 'Skirt', 'Long skirt', 'Striped side', 'Cargo', 'Ripped', 'Kilt', 'Tutu', 'Checked'] },
     { id: 'shoes', name: 'Shoes', view: ['feet', 1.3], pal: 'wear', attrs: [STYLE, 'size', COLOR, TRIM], styles: ['Sneakers', 'High tops', 'Boots', 'Tall boots', 'Dress shoes', 'Heels', 'Sandals', 'Roller skates', 'Slippers', 'Barefoot', 'Cowboy boots', 'Flippers', 'Ballet shoes', 'Bunny slippers'] },
-    { id: 'hold', name: 'In the hand', late: 1, view: ['all'], pal: 'wear', attrs: [STYLE, 'size', COLOR], styles: ['None', 'Balloon', 'Microphone', 'Flower', 'Marble', 'Magic wand', 'Flag', 'Umbrella', 'Ice cream'] },
+    { id: 'hold', name: 'Holding', late: 1, view: ['all'], pal: 'wear', attrs: [STYLE, 'size', COLOR], styles: ['None', 'Balloon', 'Microphone', 'Flower', 'Marble', 'Magic wand', 'Flag', 'Umbrella', 'Ice cream'] },
   ];
   const ATTR = { style: 'Style', size: 'Size', height: 'Height', build: 'Build', len: 'Length', apart: 'Apart', sleeve: 'Sleeves', color: 'Color', trim: 'Trim' };
   const ENDS = { size: ['small', 'big'], height: ['short', 'tall'], build: ['slim', 'broad'], len: ['short', 'long'], apart: ['close', 'apart'], sleeve: ['short', 'long'] };

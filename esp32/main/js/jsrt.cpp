@@ -18,7 +18,8 @@ static uint32_t dice32(void) { static uint32_t s = 7; s ^= s << 13; s ^= s >> 17
 #define MORE (256 * 1024)                                                  /* a picture that makes more things than usual takes this much at a time, and gives it back at its end */
 #define MORES 12
 jmp_buf js_full; bool js_full_on;
-static void *big(size_t n) { void *p = BIG(n); if (!p) { printf("js: no memory for %u more\n", (unsigned)n); if (js_full_on) longjmp(js_full, 1); abort(); } return p; }   /* the script stops where it stands: jspage.cpp starts it again */
+size_t js_leaves; static unsigned looked;                    /* so much of the outside memory it leaves to the page it is on */
+static void *big(size_t n) { const bool less = js_leaves && js_full_on && (n >= 1024 || !(++looked & 63)) && heap_caps_get_free_size(MALLOC_CAP_SPIRAM) < n + js_leaves; void *p = less ? NULL : BIG(n); if (!p) { printf("js: no memory for %u more\n", (unsigned)n); if (js_full_on) longjmp(js_full, 1); abort(); } return p; }   /* the script stops where it stands: jspage.cpp starts it again */
 
 int js_bads; void js_bad(const char *w) { if (js_bads++ < 5) printf("js: %s\n", w); }
 static uint8_t *young, *here, *mores[MORES]; static int nmores; static uint32_t used, room, before, ymost, oldn, oldlimit, oldwas, ylast, things; static bool opened;

@@ -315,7 +315,7 @@
   }
   function body(B, L, T) {
     const D = B.D, skin = P.COLORS.skin[B.av.body.c], q = B.q;
-    if (B.slides === 'shirt' || B.slides === 'pants') { trunk(T, 0, .95, -.03, '#8FA0C4'); }   // what he has on under a shirt that slides away
+    if (B.slides === 'shirt' || B.slides === 'pants' || B.hide && (B.hide.shirt || B.hide.pants)) { trunk(T, 0, .95, -.03, '#8FA0C4'); }   // what he has on under a shirt that slides away, or with none
     L('pants', b => { if (b.hem && b.hem.part === 'shirt') return; const c = P.color(b.av, 'pants'); trunk(T, -.12, .16, .03 + .06 * b.av.pants.size, c, .3); });
     line([at(T.C(.98)), at(q[I.HEAD])], .5 * D.limb * S, down(skin, .12));
     L('shirt', b => {
@@ -372,7 +372,7 @@
   // cam: { S, x, y } pixels to a length, where the middle of the stage and the floor are. slide: { part, B, by, wide }: another style of one part comes in from the side while the one he has goes out
   function draw(ctx, B, cam, slide) {
     g = ctx; S = cam.S; ox = cam.x; oy = cam.y; g.save(); g.lineCap = g.lineJoin = 'round'; const q = B.q, two = slide && slide.B; B.head = headOf(B); if (two) { slide.B.q = B.q; slide.B.head = B.head; } B.slides = two ? slide.part : null;
-    const L = (part, fn) => { if (!two || slide.part !== part) return fn(B); g.save(); g.translate(slide.by, 0); fn(B); g.restore(); g.save(); g.translate(slide.by - Math.sign(slide.by || 1) * slide.wide, 0); fn(slide.B); g.restore(); };
+    const L = (part, fn) => { if (B.hide && B.hide[part]) return; if (!two || slide.part !== part) return fn(B); g.save(); g.translate(slide.by, 0); fn(B); g.restore(); g.save(); g.translate(slide.by - Math.sign(slide.by || 1) * slide.wide, 0); fn(slide.B); g.restore(); };
     const H = B.head, T = torsoOf(B), F = T.F, facing = F.head.f[2] >= -.08, chestZ = q[I.CHEST][2], hipZ = q[I.HIP][2], front = m => (q[I.HL + m][2] + q[I.EL + m][2]) / 2 > mix(chestZ, hipZ, .4) - .12, high = m => q[I.HL + m][2] > q[I.HEAD][2] + .35 * B.D.head, fore = m => (q[I.KL + m][2] + q[I.FL + m][2]) / 2 > hipZ + .75;
     if (cam.shade !== 0) { const x = ox + (q[I.HIP][0] + (q[I.FL][0] + q[I.FR][0]) / 2) / 2 * S, h = cl(1 - Math.min(q[I.FL][1], q[I.FR][1], q[I.HIP][1]) / 5, .25, 1); g.globalAlpha = .16; oval(x, oy + .06 * S, 1.7 * h * S, .34 * h * S, 0, DARK); g.globalAlpha = 1; }
     const hangBack = () => { L('hair', b => { locks(b, false); }); }, wires = () => L('phones', b => b.strings.forEach(s => { if (s.part === 'phones') strand(s, P.color(b.av, 'phones')); }));

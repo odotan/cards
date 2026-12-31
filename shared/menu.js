@@ -883,15 +883,23 @@ window.SHARED_MENU = {
   },
   "face": {
    "title": "Avatar",
-   "shown": "Shown on the screensaver",
-   "about": "Settings > Avatar: he is at the top between two switches, so each change shows on him. Under them are check boxes, row by row in two columns, only while Show avatar is on; with it off his face is nowhere, and what was chosen is kept. Where each stands: shared/styles.js checks",
+   "who": ["Jonemo", "My avatar", "Random"],
+   "about": "Settings > Avatar: who comes with the screensaver. With Show avatar on he stands in the middle, small, and beside him a wheel says who he is: Jonemo; the one made in Create avatar, which opens by itself when there is none yet; or somebody new each time the screensaver starts. With it off nobody comes, and what was chosen is kept. Where each stands: shared/styles.js checks",
    "items": [
     { "id": "show_face", "label": "Show avatar", "look": ["Citrus", false], "on": ["web", "puck"], "toggle": { "key": "show_face", "names": ["Off", "On"] } },
+    { "id": "parts", "label": "Parts", "look": ["Lavender", false], "on": ["web", "puck"] },
     { "id": "avatar", "label": "Create avatar", "look": ["Sage", true], "on": ["web", "puck"] }
-   ],
+   ]
+  },
+  "parts": {
+   "title": "Parts",
+   "about": "Settings > Avatar > Parts: check boxes, row by row in two columns, for the one chosen on Avatar. part: which part of an avatar, js/avatar-parts.js, in the order of js/avatar-stage.js BOXES; an avatar's are kept as one number, av_parts, with a bit for each. key: Jonemo's own setting for it, with: another that goes along; one without a key is something he doesn't have, and gray while he is chosen",
+   "items": [],
    "checks": [
-    { "key": "brow", "label": "Eyebrows" }, { "key": "lash", "label": "Eyelashes" }, { "key": "nose", "label": "Nose" }, { "key": "mouth", "label": "Mouth" }, { "key": "hair", "label": "Hair" }, { "key": "tie", "label": "Bow tie" },
-    { "key": "hat", "label": "Cap" }, { "key": "ears", "label": "Ears" }, { "key": "headphones", "label": "Headphones" }
+    { "key": "hair", "label": "Hair", "part": "hair" }, { "key": "brow", "with": "lash", "label": "Eyebrows", "part": "brows" }, { "key": "nose", "label": "Nose", "part": "nose" }, { "key": "mouth", "label": "Mouth", "part": "mouth" },
+    { "label": "Beard", "part": "beard" }, { "label": "Cheeks", "part": "marks" }, { "key": "ears", "label": "Ears", "part": "ears" }, { "label": "Glasses", "part": "glasses" },
+    { "key": "headphones", "label": "Headphones", "part": "phones" }, { "key": "hat", "label": "Hat", "part": "hat" }, { "label": "Shirt", "part": "shirt" }, { "key": "tie", "label": "Neck", "part": "neck" },
+    { "key": "hands", "label": "Hands", "part": "hands" }, { "label": "Pants", "part": "pants" }, { "label": "Shoes", "part": "shoes" }, { "label": "Holding", "part": "hold" }
    ]
   },
   "clock": {
