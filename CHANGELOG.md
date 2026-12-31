@@ -2,6 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.619 (2026-12-31)
+
+Likely letters grow in place, two circles to hold, and a bottom bar that can be off
+- Growing keys (General > Advanced, now on at first, before: Moving keys): no letter moves any more. On the words' keyboard the letters that can come next get up to half as large again, in a text of one's own the four likeliest up to a quarter, each from its own middle and never so large that two touch. Where a press counts is as it was
+- Reset, deleting a wallet, and the questions that can't be undone: the two circles go over the whole glass, over the words too, and are a little smaller. Each is held, one after the other, and a ring in it fills up: 5 seconds for a reset or a wallet, 2 for the lighter questions. Let go too soon it starts again
+- General > Advanced: Bottom bar is a switch; Solid and the check box Fades are there only while it is on. Off, nothing is drawn there, and the swipe up goes back all the same
+- "Swipe up to go back" on Settings shows twice in all, also when the first steps were left half way
+- What's new: each row is as wide as the glass is there, and a sentence only breaks when it doesn't fit
+- Web app: Seconds comes and goes at once with Show clock
+
 ## v1.1.618 (2026-12-31)
 
 The avatar and the clocks run steadier and quicker, and the first swipe up counts

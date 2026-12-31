@@ -18,7 +18,7 @@ typedef struct {
     void (*done)(void);                                      /* the circle was tapped */
     bool keyed;                                              /* a large text: the page's act is a key in the last row, with its word, because the area at the foot is the pad all the time */
     bool plain;                                              /* words of a language: the letter that is likelier next is easier to hit. Never for a password */
-    bool moves;                                              /* and the keys themselves get wider and narrower */
+    bool moves;                                              /* and the letters that are likelier next get larger */
     int (*fits)(const char *typed, uint16_t next[26], const char *words[3]);   /* how many words fit; next: how many of them go on with that letter; words: the first three, one that is typed whole before the others */
     void (*take)(const char *word); void (*list)(void);        /* with fits: a word was picked; all of them are asked for */
     const char *(*had)(int k);           /* with fits: the word that was taken for place k, from 0, or NULL behind the last. The rows over the keys then show the places beside the one that is typed, and turn under a finger. ready is asked after every change, and done is what the page's button does */

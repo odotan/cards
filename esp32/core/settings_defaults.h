@@ -1,5 +1,5 @@
 /* settings_defaults.h - made by tools/settings_data.mjs from the app's shared/settings.js. Do not edit by hand. */
-/* SHA-256 of shared/settings.js: 3487b33316863889e55750f5f036f3b419cb7e6ca12312269033ada6fded5653 */
+/* SHA-256 of shared/settings.js: 71df09db98e351ab148fca088b84a203fbf4346bcd50eacc3a4f3484562c8d09 */
 #pragma once
 #define SET_DEF_BRIGHTNESS 50
 #define SET_LO_BRIGHTNESS 5
@@ -7,7 +7,8 @@
 #define SET_BRIGHTNESS_CATCH { 50.00f, 4.00f }
 #define SET_DEF_BULB 0
 #define SET_DEF_CAPS 0
-#define SET_DEF_KEYS_MOVE 0
+#define SET_DEF_KEYS_MOVE 1
+#define SET_DEF_BAR_ON 1
 #define SET_DEF_BAR_LOOK 1
 #define SET_DEF_BAR_FADES 1
 #define SET_DEF_FLAT 0

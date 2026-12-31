@@ -44,6 +44,12 @@ void switch_draw(lv_layer_t *l, float x, float y, float k, float go, lv_color_t 
     const float w = K(STY_SIGNS_SWITCH_W) * k, h = K(STY_SIGNS_SWITCH_H) * k, r = h / 2 - 3; go = LV_CLAMP(0.0f, go, 1.0f); const float lng = 1 + .35f * sinf((float)M_PI * go);
     round_box(l, x, y, w, h, ink, (lv_opa_t)(opa * (.25f + .75f * go))); round_box(l, x - w / 2 + 3 + r + (w - 6 - 2 * r) * go, y, 2 * r * lng, 2 * r, go > .5f ? paper : ink, opa);
 }
+void box_draw(lv_layer_t *l, float x, float y, float side, float go, lv_color_t ink, lv_color_t paper, lv_opa_t opa) {   /* filled when it is checked, with its mark in the page's own color. drawBox in js/circle.js */
+    const float u = side / STY_CHECK_BOX; const int x0 = (int)lrintf(x - side / 2), y0 = (int)lrintf(y - side / 2), n = (int)lrintf(side); const lv_area_t b = { x0, y0, x0 + n - 1, y0 + n - 1 }; go = LV_CLAMP(0.0f, go, 1.0f);
+    lv_draw_rect_dsc_t d; lv_draw_rect_dsc_init(&d); d.radius = (int)lrintf(STY_CHECK_RADIUS * u); d.bg_color = d.border_color = ink; d.bg_opa = (lv_opa_t)(opa * go); d.border_opa = opa; d.border_width = (int)lrintf(STY_CHECK_LINE * u); lv_draw_rect(l, &d, &b); if (go <= 0) return;
+    static const float mark[3][2] = STY_CHECK_MARK; lv_draw_line_dsc_t m; lv_draw_line_dsc_init(&m); m.color = paper; m.opa = (lv_opa_t)(opa * go); m.width = d.border_width + 1; m.round_start = m.round_end = 1;
+    for (int i = 0; i < 2; i++) { m.p1.x = x0 + n / 2.0f + mark[i][0] * n * go; m.p1.y = y0 + n / 2.0f + mark[i][1] * n * go; m.p2.x = x0 + n / 2.0f + mark[i + 1][0] * n * go; m.p2.y = y0 + n / 2.0f + mark[i + 1][1] * n * go; lv_draw_line(l, &m); }
+}
 /* Where choice i of a pick stands, from the middle of them all, and how wide its place is: numbers one step apart, whole words each as wide as it is. pickSpot in js/circle.js */
 static bool in_words(const sign_what *w) { for (int i = 0; i < w->n; i++) if (strlen(w->names[i]) > 4) return true; return false; }
 static float choice_wide(const sign_what *w, int i) { return in_words(w) ? lv_text_get_width(w->names[i], strlen(w->names[i]), &lv_font_montserrat_16, 0) + 2 * K(STY_SIGNS_WORD_PAD) : STY_PICK_STEP; }
@@ -57,7 +63,7 @@ static void draw(lv_event_t *e) {
         const bool off = now_at(s) < 0, w = in_words(&s->w); const lv_opa_t o1 = off ? (lv_opa_t)(opa * STY_SIGNS_OFF) : opa; const int from = LV_CLAMP(0, (int)s->seen, s->w.n - 1), to = LV_MIN(from + 1, s->w.n - 1); const float t = s->seen - from, r = 2 * K(STY_SIGNS_PICK_R) * p; float a0, a1, x0 = choice_at(&s->w, from, &a0), x1 = choice_at(&s->w, to, &a1);
         round_box(l, x + (x0 + (x1 - x0) * t) * p, y, w ? (a0 + (a1 - a0) * t) * p : r, r, s->ink, o1);
         for (int i = 0; i < s->w.n; i++) { float a; const float at = choice_at(&s->w, i, &a); words(l, s->w.names[i], &lv_font_montserrat_16, x + at * p, y, (int)a + 6, fabsf(i - s->seen) < .5f ? s->paper : s->ink, o1); }
-    } else switch_draw(l, x, y, p, s->seen, s->ink, s->paper, opa);
+    } else if (s->w.box) box_draw(l, x, y, K(STY_SIGNS_SWITCH_H) * p, s->seen, s->ink, s->paper, opa); else switch_draw(l, x, y, p, s->seen, s->ink, s->paper, opa);
     if (s->w.big) { words(l, s->name, &lv_font_montserrat_16, x, y + K(STY_SIGNS_BIG_Y) + (strchr(s->name, '\n') ? 9 : 0), wide, s->ink, opa); return; }
     const float ny = y + STY_SIGNS_NAME_Y * SIZE(s) * (lv_display_get_horizontal_resolution(NULL) / 2.0f); words(l, s->name, SIZE(s) > 1.2f ? &lv_font_montserrat_16 : &lv_font_montserrat_16, x, ny, wide, fine_ink(s->ink, s->paper, 255), opa);
     const int at = now_at(s); if (s->w.says && at >= 0 && s->w.says[at]) words(l, s->w.says[at], &lv_font_montserrat_16, x, ny + 15, wide, fine_ink(s->ink, s->paper, 178), opa);

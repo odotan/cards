@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 1a68d577b87c876dc9b3a3abb38117322e840f3b3d011692a143af8f1e355e95 */
+/* SHA-256 of shared/styles.js: 6fc601a96220a92f09982f200dc8e6b9f54aad092739fcb48e8141c524d44b87 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -844,6 +844,7 @@
 #define STY_CLOCK_DATE_X { -0.4500f, -0.0200f, 0.4500f }
 #define STY_CLOCK_DATE_WIDE { 0.3000f, 0.3600f, 0.4600f }
 /* the first steps after the first setup */
+#define STY_SWIPES_TIMES 2
 #define STY_SWIPES_WORDS_Y -0.1400f
 #define STY_SWIPES_LOW_Y 0.1500f
 #define STY_SWIPES_ARROW_Y0 -0.7670f
@@ -942,11 +943,15 @@
 #define STY_ROAM_RIM 165.0000f
 #define STY_ROAM_GAP 3.0000f
 #define STY_ROAM_AWAY 110.0000f
-#define STY_ROAM_BOTH_LOW 152.0000f
-#define STY_ROAM_BOTH_STAYS_S 5.0000f
+#define STY_ROAM_BOTH_STAYS_S 10.0000f
 #define STY_ROAM_BOTH_SLACK 10.0000f
-#define STY_ROAM_BOTH_CHECK 1.4000f
-#define STY_ROAM_BOTH_R { 44, 34 }
+#define STY_ROAM_BOTH_CHECK 1.2000f
+#define STY_ROAM_BOTH_HOLD_S 5.0000f
+#define STY_ROAM_BOTH_SOON_S 2.0000f
+#define STY_ROAM_BOTH_RING_IN 4.0000f
+#define STY_ROAM_BOTH_RING_W 3.0000f
+#define STY_ROAM_BOTH_COUNT_FONT (&lv_font_montserrat_24)
+#define STY_ROAM_BOTH_R { 38, 30 }
 #define STY_ROAM_BOTH_AT { { 62, 84 }, { -66, 96 } }
 /* Settings > General > Reset: seconds, and parts of the glass from its middle */
 #define STY_ERASE_HOLD_S 5.0000f
@@ -1240,12 +1245,15 @@
 #define STY_TYPING_ROWS { 10, 9, 7 }
 #define STY_TYPING_AIM_SURE 8.00f
 #define STY_TYPING_AIM_LEAN 1.40f
-#define STY_TYPING_AIM_THIN 0.55f
-#define STY_TYPING_AIM_LEAST 0.75f
-#define STY_TYPING_AIM_MOST 1.50f
-#define STY_TYPING_AIM_PER 0.09f
-#define STY_TYPING_AIM_MS 140
-#define STY_TYPING_THIN_FONT (&lv_font_montserrat_16)
+#define STY_TYPING_GROW_WORDS 1.50f
+#define STY_TYPING_GROW_TEXT 1.25f
+#define STY_TYPING_GROW_LESS 0.40f
+#define STY_TYPING_GROW_AIR 5.00f
+#define STY_TYPING_GROW_FEW 4
+#define STY_TYPING_GROW_MOST 20
+#define STY_TYPING_GROW_MS 140
+#define STY_TYPING_PX 24.00f
+#define STY_TYPING_LIT_PX 28.00f
 #define STY_TYPING_H 46.00f
 #define STY_TYPING_ROW_Y -46.00f
 #define STY_TYPING_SIDE_PX 24.00f
