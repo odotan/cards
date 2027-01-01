@@ -2562,7 +2562,7 @@ static void speech_loads(lv_event_t *e) {
 }
 static void speech_shows(void) { sg.came = true; nv.over = nv.itself = nv.alone = false; nv.page = NV_SPEECH; nv.from_t = nv.seen_t = 0; nv.pace_n = nv.step = 0; nv.slow = 0; nv_open(); }   /* how far it is, on the page of a new version */
 static void speech_offer(void) {
-    char b[120]; const int all = speech_missing(); snprintf(b, sizeof b, W_SPEECH_IS_AWAY, (all + 500000) / 1000000); speech_page(); low_button(sg.s, W_SPEECH_GET_IT, speech_loads); speech_line_at(b, &lv_font_montserrat_22, -30, 250); add_back(sg.s, speech_back); show(sg.s);
+    char b[160]; const int all = speech_missing(); snprintf(b, sizeof b, W_SPEECH_IS_AWAY, (all + 500000) / 1000000); speech_page(); low_button(sg.s, W_SPEECH_GET_IT, speech_loads); speech_line_at(b, &lv_font_montserrat_22, -30, 250); add_back(sg.s, speech_back); show(sg.s);
 }
 static void say_words_begin(void);
 static void say_tap(void) {
@@ -2666,7 +2666,7 @@ static const char *tw_raw(int k, char *b, size_t size) {     /* what stands at k
     const char *p = tw_words; while (k-- > 0 && p) { p = strchr(p, ' '); if (p) p++; } if (!p || !*p) return NULL; const size_t n = strcspn(p, " "); snprintf(b, size, "%.*s", (int)n, p); return b;
 }
 static const char *tw_word(int k, char *b, size_t size) { const char *const w = tw_raw(k, b, size); return w && strcmp(w, TW_NONE) ? w : NULL; }   /* the word at k, or NULL */
-static const char *tw_title(void) { static char t[24]; snprintf(t, sizeof t, W_TYPING_WORD_N_ALL, (tw_fix >= 0 ? tw_fix : tw_n) + 1, tw_count); return t; }
+static const char *tw_title(void) { static char t[48]; snprintf(t, sizeof t, W_TYPING_WORD_N_ALL, (tw_fix >= 0 ? tw_fix : tw_n) + 1, tw_count); return t; }
 static void tw_put(int k, const char *w) {                   /* another word at k */
     char all[300] = "", b[12]; size_t n = 0; for (int i = 0; i < tw_count; i++) { const char *q = i == k ? w : tw_raw(i, b, sizeof b); if (q) n += (size_t)snprintf(all + n, sizeof all - n, "%s%s", n ? " " : "", q); } memcpy(tw_words, all, sizeof all); memzero(all, sizeof all); memzero(b, sizeof b);
 }
@@ -4821,7 +4821,7 @@ static void row_put(lv_obj_t *l, const char *t, const lv_font_t *f, float y, flo
 }
 static void ap_foot(void) {
     const int f = (int)floorf(ap_at[0] + 1e-4f), i = ap_nth(f), j = ap_nth(f + 1), i0 = (int)floorf(ap_at[1] + .001f); const float t = LV_CLAMP(0.0f, ap_at[0] - f, 1.0f), v = LV_MAX(0.0f, ap_at[1] - i0), s = t > .002f ? t : v, much = fabsf(1 - 2 * s);   /* on the way from one to the next, the one goes out and the other comes in */
-    const int c = ap_coins[t > .5f ? j : i], n = LV_CLAMP(0, t > .002f ? ap_index[c] : i0 + (v > .5f), ap_last(c)); int c_ = c; const token *const tok = token_at(&c_); char name[32], sum[24] = "", b[80]; token_place(tok, c_, name, sizeof name); bool fresh = true, three = false; const ap_page *p = ap_find(c, n); if (!p || p->state < AP_CODED || !amounts_get(amount_of(c), p->text, sum, sizeof sum, &fresh)) sum[0] = 0;
+    const int c = ap_coins[t > .5f ? j : i], n = LV_CLAMP(0, t > .002f ? ap_index[c] : i0 + (v > .5f), ap_last(c)); int c_ = c; const token *const tok = token_at(&c_); char name[40], sum[24] = "", b[96]; token_place(tok, c_, name, sizeof name); bool fresh = true, three = false; const ap_page *p = ap_find(c, n); if (!p || p->state < AP_CODED || !amounts_get(amount_of(c), p->text, sum, sizeof sum, &fresh)) sum[0] = 0;
     const network *const net = network_at(c); const bool on = tok || (net && net->chain != 1); const char *const unit = tok ? tok->unit : on ? net->unit : ""; if (on && (sum[0] || tok)) { char q[32]; snprintf(q, sizeof q, sum[0] ? "%s %s" : "%s%s", sum, unit); snprintf(b, sizeof b, W_WALLET_COIN_ON_NETWORK, q, name); } else snprintf(b, sizeof b, sum[0] ? "%s %s" : "%s%s", sum, name);
     const lv_font_t *big = &lv_font_montserrat_22; if (tok && text_w(b, big) > STY_ADR_NAME_WIDE) big = &lv_font_montserrat_20;
     if (sum[0] && text_w(b, big) > STY_ADR_NAME_WIDE) { three = true; while (strchr(sum, '.') && text_w(sum, &lv_font_montserrat_18) > STY_ADR_NAME_WIDE) { char *e = sum + strlen(sum) - 1; *e = 0; if (e > sum && e[-1] == '.') e[-1] = 0; } if (on) { strncat(sum, " ", sizeof sum - strlen(sum) - 1); strncat(sum, unit, sizeof sum - strlen(sum) - 1); } }
@@ -4830,7 +4830,7 @@ static void ap_foot(void) {
     if (ap_said && lv_tick_get() < ap_said) return; ap_said = 0; snprintf(b, sizeof b, W_WALLET_ADDRESS_N, n + 1); row_put(ap_line, b, &lv_font_montserrat_18, STY_ADR_LINE_Y, much);
 }
 static const char *ap_named(int c, int i, int *n) {         /* "USDC on Base", or the coin's name, and the number of the address there */
-    static char b[56]; char at[32]; const token *const t = token_at(&c); *n = i + 1; token_place(t, c, at, sizeof at); if (t) snprintf(b, sizeof b, W_WALLET_COIN_ON_NETWORK, t->unit, at); else strlcpy(b, at, sizeof b); return b;
+    static char b[80]; char at[40]; const token *const t = token_at(&c); *n = i + 1; token_place(t, c, at, sizeof at); if (t) snprintf(b, sizeof b, W_WALLET_COIN_ON_NETWORK, t->unit, at); else strlcpy(b, at, sizeof b); return b;
 }
 static bool ap_sends(int c) { return token_at(&c) || network_at(c) || coin_by_tag(APP_COINS[c].id); }   /* it can sign a payment of that coin */
 static void ap_send_shows(void) { if (mm_n > 0 && mm_scr == ap_scr) { const lv_opa_t o = ap_sends(addr_coin) ? LV_OPA_COVER : (lv_opa_t)(255 * STY_ADR_OFF); if (lv_obj_get_style_opa(mm[0].b, 0) != o) lv_obj_set_style_opa(mm[0].b, o, 0); } }
@@ -8136,7 +8136,7 @@ static void news_page(void) { news_shown(upd_was, news_seen); }
 static void news_again(lv_event_t *e) { news_shown(setting_int("ver_from", 0), screen_upd); }   /* Settings > General > Software update */
 /* It went back to the version before, since the newer one kept crashing (safe.h) */
 static void left_seen(lv_event_t *e) { safe_told(); news_seen(e); }
-static void left_page(void) { char v[16], a[48], b[96]; release_words(safe_left(), v, sizeof v); snprintf(a, sizeof a, W_UPDATE_KEPT_RESTARTING, v); snprintf(b, sizeof b, upd_auto_on() ? W_UPDATE_BACK_ON : W_UPDATE_BACK_ON_ASKS, PUCK_VERSION); note_ok(MOOD_CARE, a, b, left_seen); }
+static void left_page(void) { char v[16], a[80], b[120]; release_words(safe_left(), v, sizeof v); snprintf(a, sizeof a, W_UPDATE_KEPT_RESTARTING, v); snprintf(b, sizeof b, upd_auto_on() ? W_UPDATE_BACK_ON : W_UPDATE_BACK_ON_ASKS, PUCK_VERSION); note_ok(MOOD_CARE, a, b, left_seen); }
 static bool upd_quiet(void) { return lv_display_get_inactive_time(NULL) >= UPD_QUIET_MS && !keep_awake && !hand_busy() && display_moves() != MOTION_GAME && display_moves() != MOTION_SING; }   /* the Wi-Fi comes on between two touches, never under a finger, nor while he listens, a code is up, or Game or Sing goes on, where a stutter would show */
 static bool upd_start(int stage) {                          /* true: it is at it, and the looking at rest waits */
     const newer_t *n = newer(); const bool home = on_home() && !hand_busy(); const uint32_t now = lv_tick_get();
@@ -8253,7 +8253,7 @@ static void safe_yes(lv_event_t *e) { safe_answer(true); }
 static void safe_no(lv_event_t *e) { safe_answer(false); }
 void ui_safe(void) {
     settings_read(); guide_begin(); if (!sound_q) sound_q = xQueueCreate(16, sizeof(sound_event));
-    char t[48]; snprintf(t, sizeof t, W_UPDATE_CRASHED_TIMES, safe_asks()); lv_obj_t *const s = new_screen(), *const c = body_with(s, BODY_MAIN, MOOD_CARE); sheet_none(s); headline(c, t, &lv_font_montserrat_24, 290);
+    char t[80]; snprintf(t, sizeof t, W_UPDATE_CRASHED_TIMES, safe_asks()); lv_obj_t *const s = new_screen(), *const c = body_with(s, BODY_MAIN, MOOD_CARE); sheet_none(s); headline(c, t, &lv_font_montserrat_24, 290);
     text(c, puck_seed_exists(-1) || pin_is_on(NULL) ? W_UPDATE_CRASHED_RESET_SEED : W_UPDATE_CRASHED_RESET, &lv_font_montserrat_20, 250);
     round_choice(button(s, W_UPDATE_CRASHED_NO, safe_no, LV_EVENT_CLICKED, true), false, true); round_choice(button(s, W_UPDATE_CRASHED_YES, safe_yes, LV_EVENT_CLICKED, false), true, false); add_back(s, safe_no); lv_obj_add_flag(arc.bar, LV_OBJ_FLAG_HIDDEN); arc.shut = true; show(s);   /* one of its answers, and no way round them */
 }
@@ -8562,7 +8562,7 @@ void ui_poll(void) {
         } else if (e.kind == SOUND_BAD && listen_mode == LISTEN_TEST) test_bad++;
         if (e.kind == SOUND_PROGRESS && listen_status && !(listen_mode == LISTEN_TEST && e.id == test_last_id)) {
             if (ring) { lv_obj_remove_flag(ring, LV_OBJ_FLAG_HIDDEN); if (lw.o) lv_obj_add_flag(lw.o, LV_OBJ_FLAG_HIDDEN); meter_at(ring, e.count ? (float)e.have / e.count : 0); }
-            char part[24]; snprintf(part, sizeof part, W_COMMON_PART_N_ALL, e.have, e.count);
+            char part[48]; snprintf(part, sizeof part, W_COMMON_PART_N_ALL, e.have, e.count);
             if (listen_mode == LISTEN_TEST) { lv_label_set_text_fmt(listen_status, W_LISTEN_N_ALL_NOT_CHECKED, e.have, e.count); fit_low(listen_status); }
             else { listen_quiet(true); him_says(lv_obj_get_screen(listen_status), part, MOOD_HEAR, e.count ? (float)e.have / e.count : 0); }   /* in the place of the line and the wave */
         }

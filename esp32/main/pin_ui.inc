@@ -18,7 +18,7 @@ static float pd_title_y(void) { return pd.acts ? STY_PIN_ASK_TITLE_Y : STY_PIN_T
 static void pd_low_at(void) { if (!pd.low) return; lv_obj_update_layout(pd.low); lv_obj_set_pos(pd.low, (int)lrintf(LCD_R - lv_obj_get_width(pd.low) / 2.0f), (int)lrintf(pd_at(pd.acts ? STY_PIN_ASK_LOW_Y : STY_PIN_LOW_Y) - lv_obj_get_height(pd.low) / 2.0f)); }   /* the words under the dots; those that can be pressed are small and stand over them, where no finger comes that types */
 static void pd_says(const char *t);
 static void pd_counts(void) {                               /* the dots, and for a new PIN how many digits there are */
-    if (!pd.dots) return; lv_obj_invalidate(pd.dots); if (!pd.counts) return; char w[40];
+    if (!pd.dots) return; lv_obj_invalidate(pd.dots); if (!pd.counts) return; char w[64];
     if (!pd.n) snprintf(w, sizeof w, MENU_PIN_LEAST, pd.least); else if (pd.n < pd.least) snprintf(w, sizeof w, MENU_PIN_SOME, pd.n, pd.least); else snprintf(w, sizeof w, pd.n == PIN_NEW_MOST ? MENU_PIN_MOST_THERE : MENU_PIN_HAVE, pd.n);
     if (strcmp(lv_label_get_text(pd.low), w)) { lv_label_set_text(pd.low, w); pd_low_at(); }
 }
@@ -319,7 +319,7 @@ static void copy_ask(void (*then)(void), lv_event_cb_t back) {   /* the wallet t
 
 /* the copy of a kept wallet that has none yet, from Wallets */
 static bool late_reads(void) { return kept_read(cp.k, cp.words, sizeof cp.words, cp.pass, sizeof cp.pass); }
-static void late_done(void) { char b[80]; snprintf(b, sizeof b, MENU_COPY_RIGHT_SAYS, wal_name(late_k)); copy_lacks_set(late_k, false); note_ok(MOOD_GOOD, MENU_COPY_RIGHT, b, screen_set_seed); }
+static void late_done(void) { char b[160]; snprintf(b, sizeof b, MENU_COPY_RIGHT_SAYS, wal_name(late_k)); copy_lacks_set(late_k, false); note_ok(MOOD_GOOD, MENU_COPY_RIGHT, b, screen_set_seed); }
 static void late_starts(void) { if (!pn.on && !late_reads()) { copy_end(); note_ok(MOOD_CARE, W_SEED_NOT_OPENED, W_SEED_WALLET_COULD_NOT_READ_ONE, screen_export); return; } copy_page(); }
 static void copy_late(lv_event_t *e) { late_k = copy_lacking(); if (late_k < 0) return; copy_end(); cp.late = true; cp.k = late_k; cp.then = late_done; cp.back = screen_export; pin_act(late_reads, late_starts, screen_export); }
 
@@ -409,7 +409,7 @@ static bool upd_yes; static void upd_forget(void) { upd_yes = false; }
 static bool upd_free_on(void) { return MENU_TESTING && setting_int("upd_no_pin", SET_DEF_UPD_NO_PIN) != 0; }   /* Update without PIN, for testing only: without the pages for that it is off, whatever was chosen; over the Wi-Fi and from a phone alike. Only what is signed and newer comes either way (newer.c) */
 static bool upd_needs_pin(void) { return pn.on && !pn.unread && !upd_yes && !upd_free_on(); }
 static void upd_pin(void (*then)(void), lv_event_cb_t back) {   /* then goes on with upd_yes set */
-    static char t[48]; snprintf(t, sizeof t, MENU_PIN_INSTALLS, newer()->version); asks.does = NULL; asks.then = then; asks.back = back; asks.title = t; ask_page(NULL);
+    static char t[80]; snprintf(t, sizeof t, MENU_PIN_INSTALLS, newer()->version); asks.does = NULL; asks.then = then; asks.back = back; asks.title = t; ask_page(NULL);
 }
 #else
 static void upd_forget(void) {}

@@ -42,4 +42,5 @@ uint32_t lang_letter(const char **t) {
 }
 void lang_caps(char *t) {
     for (uint8_t *s = (uint8_t *)t; *s; s++) if (*s >= 'a' && *s <= 'z') *s -= 32; else if (*s == 0xC3 && s[1] >= 0xA0 && s[1] != 0xB7 && s[1] != 0xBF) *++s -= 32; else if (*s == 0xC5 && s[1] == 0x93) *++s = 0x92;
+        else if (*s == 0xD0 && s[1] >= 0xB0) *++s -= 32; else if (*s == 0xD1 && s[1] < 0x90) { *s = 0xD0; *++s += 32; } else if (*s == 0xD1 && s[1] == 0x91) { *s = 0xD0; *++s = 0x81; }   /* Cyrillic, yo too */
 }

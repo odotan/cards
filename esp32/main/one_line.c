@@ -4,13 +4,15 @@
 #include "one_line.h"
 #include "lang.h"
 #include "letters_latin.h"
+#include "letters_cyrillic.h"
 #include <stdlib.h>
 #include <string.h>
 #define SIZES 9
 static const lv_font_t *const FONTS[SIZES] = { &lv_font_montserrat_10, &lv_font_montserrat_12, &lv_font_montserrat_14, &lv_font_montserrat_16, &lv_font_montserrat_18, &lv_font_montserrat_20, &lv_font_montserrat_22, &lv_font_montserrat_24, &lv_font_montserrat_28 };   /* in the order of SIZES in tools/letters_more.py */
 typedef struct { uint32_t at; uint16_t adv; uint8_t w, h; int8_t x, y; } glyph;
 typedef struct { const uint16_t *are; int n; const uint8_t *pack; uint32_t small, size; const char *of; } letter_set;   /* of: the languages that need it, by their two letters */
-static const letter_set SETS[] = { { LETTERS_LATIN_ARE, sizeof LETTERS_LATIN_ARE / sizeof *LETTERS_LATIN_ARE, LETTERS_LATIN_PACK, sizeof LETTERS_LATIN_PACK, LETTERS_LATIN_SIZE, "es pt fr de" } };
+static const letter_set SETS[] = { { LETTERS_LATIN_ARE, sizeof LETTERS_LATIN_ARE / sizeof *LETTERS_LATIN_ARE, LETTERS_LATIN_PACK, sizeof LETTERS_LATIN_PACK, LETTERS_LATIN_SIZE, "es pt fr de" },
+    { LETTERS_CYRILLIC_ARE, sizeof LETTERS_CYRILLIC_ARE / sizeof *LETTERS_CYRILLIC_ARE, LETTERS_CYRILLIC_PACK, sizeof LETTERS_CYRILLIC_PACK, LETTERS_CYRILLIC_SIZE, "ru" } };
 #define SETS_N ((int)(sizeof SETS / sizeof *SETS))
 static const uint8_t *volatile here[SETS_N];
 bool letters_for(int lang) {

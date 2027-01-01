@@ -2,6 +2,15 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.653 (2027-01-01)
+
+German, French, Portuguese and Russian on the device
+- The device speaks six languages now. German, French, Portuguese and Russian joined English and Spanish: on the first setup's language page and in Settings > General > Language, each under its own name.
+- Where the web app says the same words, the device takes them from the same files; what only the device says is in lang/device. A text with no translation yet shows in English. Seed words stay English, and what the user typed is left alone.
+- Letters: ä, ß, ç, ã and the others were there since Spanish. Russian brought its own, from the same Montserrat as the rest, and they are unpacked only when Russian is chosen. Where a wheel's large letters lack one, the word is drawn one size smaller.
+- Each language takes about 17 KB, Russian with its letters 47 KB.
+- For whoever works on it: esp32/tools/lang_data.mjs packs them, esp32/core/letters_cyrillic.h names the font and its hash.
+
 ## v1.1.652 (2027-01-01)
 
 USDT on Base and Linea, marked as bridged

@@ -1,6 +1,7 @@
 /* news_data.h - made by tools/news_data.mjs from the app's shared/news.js. Do not edit by hand. */
 #pragma once
 static const struct { const char *v, *line[3]; } NEWS[] = {
+    { "1.1.653", { "German, French, Portuguese and Russian", "Settings > General > Language" } },
     { "1.1.652", { "USDT on Base and Linea too", "Both say (bridged): a copy, not the issuer's own" } },
     { "1.1.651", { "USDC and USDT: tap the network's name to change it", "The wheel shows what is on each network", "Swipe up and down for that network's addresses" } },
     { "1.1.650", { "A hidden key is three soft rows, without a box", "Web app: Send has room for every switch", "Web app: he stands in front of the edge's shade" } },
@@ -10,5 +11,4 @@ static const struct { const char *v, *line[3]; } NEWS[] = {
     { "1.1.646", { "He winks, yawns and blows gum on his way", "Simulator: Glass, for circles you can see through", "Web app: check your copy, and spin a seed phrase" } },
     { "1.1.645", { "With a PIN on, an update asks for it first" } },
     { "1.1.644", { "Screensaver: the lock is at the bottom now", "A small light bulb at the top keeps the screen on" } },
-    { "1.1.643", { "Avatars and clocks move more smoothly", "Ten times more room for what comes next" } },
 };

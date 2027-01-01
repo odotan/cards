@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.653",
+   "board": "big",
+   "file": "jonemo-big-v1.1.653.bin",
+   "sha256": "458069d6dfd796ffaeb00c56387ffab21e20d53ded2c5429d58252e78f3044e0",
+   "date": "2027-01-01",
+   "what": "German, French, Portuguese and Russian on the device"
+ },
+ {
    "version": "1.1.652",
    "board": "big",
    "file": "jonemo-big-v1.1.652.bin",
    "sha256": "7be8fc34c367c533c582c9e86a4f03fd62d114f8b069815092a1ffc3b4ff270c",
    "date": "2027-01-01",
+   "signed": "2027-01-01T16:18:32Z",
    "what": "USDT on Base and Linea, marked as bridged"
  },
  {

@@ -17,8 +17,9 @@
 #define FACES 20
 __attribute__((weak)) void ui_spare(void);                  /* the ready pictures of the circles give their memory back */
 static void *ui_room(size_t n) { void *p = heap_caps_malloc(n, OUTSIDE_MEM); if (!p && ui_spare) { ui_spare(); p = heap_caps_malloc(n, OUTSIDE_MEM); } return p; }   /* outside memory for a list: when there is none, what is only kept to be quick goes first */
+#define TEXT 80                                              /* room for a word, in bytes: a letter of another script takes two */
 #define ACROSS 44                                           /* side by side: this high */
-typedef struct { char t[40]; bool big; const void *pic; int w, h; float full; uint8_t *px; uint32_t used;
+typedef struct { char t[TEXT]; bool big; const void *pic; int w, h; float full; uint8_t *px; uint32_t used;
 #if WHOLE
     int top, rows; bool small; uint8_t shade[16];           /* the rows with something on them; small: 4 bits a pixel, each one of these shades */
 #endif
@@ -47,6 +48,7 @@ static face *face_room(int w, int h) {                      /* the one longest u
     f->w = w; f->h = h; f->t[0] = 0; f->pic = NULL; f->used = 0; return WHOLE || f->px ? f : NULL;
 }
 static int box_wide;                                        /* how wide an item with a check mark is, flat */
+static bool more_letters(const char *t) { for (; *t; t++) if ((uint8_t)*t > 0x7F && (uint8_t)*t < 0xEA) return true; return false; }   /* those of other languages are there up to 28 px; from 0xEA on it is a sign */
 static const face *face_of(const char *t, const lv_image_dsc_t *pic, bool big) {   /* big: its letters are of 40 px, not of 28 */
     for (int i = 0; i < FACES; i++) if (faces[i].px && faces[i].used && (pic ? faces[i].pic == pic : !faces[i].pic && faces[i].big == big && !strcmp(faces[i].t, t))) { faces[i].used = ++face_n; return &faces[i]; }
     if (pic) {
@@ -59,7 +61,7 @@ static const face *face_of(const char *t, const lv_image_dsc_t *pic, bool big) {
         f->pic = pic; f->full = STY_CAR_PIC / (float)f->h; f->used = ++face_n; return f;
     }
     const char *const key = t; const bool fixed = t[0] == CAROUSEL_FIXED; const int box = fixed ? 8 : t[0] >= CAROUSEL_BOX && t[0] <= CAROUSEL_BOX + 8 ? t[0] - CAROUSEL_BOX : -1; if (box >= 0) { t++; big = false; }
-    lv_point_t sz; const lv_font_t *font = big ? &lv_font_montserrat_40 : &lv_font_montserrat_28; const int H = big ? BIG_H : FACE_H; const bool asked = big; lv_text_get_size(&sz, t, font, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE); if (big && sz.x > 340) { big = false; lv_text_get_size(&sz, t, font = &lv_font_montserrat_28, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE); } const bool lengthy = !big && sz.x > 340; if (lengthy) lv_text_get_size(&sz, t, font = &lv_font_montserrat_20, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+    lv_point_t sz; const lv_font_t *font = big ? &lv_font_montserrat_40 : &lv_font_montserrat_28; const int H = big ? BIG_H : FACE_H; const bool asked = big; lv_text_get_size(&sz, t, font, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE); if (big && (sz.x > 340 || more_letters(t))) { big = false; lv_text_get_size(&sz, t, font = &lv_font_montserrat_28, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE); } const bool lengthy = !big && sz.x > 340; if (lengthy) lv_text_get_size(&sz, t, font = &lv_font_montserrat_20, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
     const float side = 28 * STY_LIVE_PARTS_MARK; const int in = box < 0 ? 0 : (int)(side * 1.35f), w = LV_CLAMP(1, box < 0 ? sz.x : box_wide, 340); face *f = face_room(w, H); if (!f) return NULL;
     uint16_t *b = ui_room(w * H * 2); if (!b) return NULL; memset(b, 0, w * H * 2);
     static lv_draw_buf_t db; lv_draw_buf_init(&db, w, H, LV_COLOR_FORMAT_RGB565, w * 2, b, w * H * 2);
@@ -138,7 +140,7 @@ static void line_of(const char *s, int i, char *b, size_t size) {
 }
 static const lv_image_dsc_t *item_of(const wheel *q, int i, char *b, size_t size) { const lv_image_dsc_t *pic = NULL; b[0] = 0; i = step(q, i, 0); if (q->c.lines) line_of(q->c.lines, i, b, size); else q->c.item(q->c.ctx, i, b, size, &pic); return pic; }
 static float long_of(const wheel *q, int i) {               /* how long an item in front is, before the wheel's own size */
-    char b[40]; const lv_image_dsc_t *pic = item_of(q, i, b, sizeof b); if (pic) return LV_MIN(STY_CAR_ROOM, pic->header.w * STY_CAR_PIC / (float)pic->header.h);
+    char b[TEXT]; const lv_image_dsc_t *pic = item_of(q, i, b, sizeof b); if (pic) return LV_MIN(STY_CAR_ROOM, pic->header.w * STY_CAR_PIC / (float)pic->header.h);
     lv_point_t sz; lv_text_get_size(&sz, b, &lv_font_montserrat_28, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE); return LV_MIN(STY_CAR_ROOM, sz.x * word_of(q, b));
 }
 /* apart: two beside each other that would touch stand further apart: how far that moves item i, which may be before 0 or past the last; tight: whether by pixels more go back over the first or on past the last, where a wheel gives only a little */
@@ -158,7 +160,7 @@ static bool tight(const wheel *q, int by) { const int o = q->off + by; return !q
 /* stands: the face of the one k items after the one in front, NULL where there is none; by: how far it is from the front, in items; deg: where it is drawn, in degrees from the front of the drum. under: the one drawn nearest to a finger at x from the wheel's middle, in items from the one in front, wherever the wheel stands just now; false: it is on none of them. As in js/carousel.js */
 static const face *stands(const wheel *q, int k, float *by, float *deg) {
     if (!q->c.n || (!q->c.loop && (q->at + k < 0 || q->at + k >= q->c.n))) return NULL;   /* nothing past the ends */
-    char b[40]; const lv_image_dsc_t *const pic = item_of(q, q->at + k, b, sizeof b); box_wide = q->c.up ? (int)(q->c.wide / q->z) : 0; const face *const f = pic || b[0] ? face_of(b, pic, BIG(q)) : NULL; if (!f) return NULL;
+    char b[TEXT]; const lv_image_dsc_t *const pic = item_of(q, q->at + k, b, sizeof b); box_wide = q->c.up ? (int)(q->c.wide / q->z) : 0; const face *const f = pic || b[0] ? face_of(b, pic, BIG(q)) : NULL; if (!f) return NULL;
     *by = k + q->off / (float)q->finger; *deg = *by * q->step + apart(q, q->at + k) - nearer(q, f, *by); return f;
 }
 static int most_of(const wheel *q) { return q->c.high ? 6 : q->c.five || q->c.tall ? 4 : 2; }

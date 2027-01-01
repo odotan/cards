@@ -3,7 +3,7 @@
 import fs from 'fs'; import zlib from 'zlib'; import path from 'path';
 const ROOT = process.argv[2], left = process.argv[3] === '--left' ? process.argv[4] : null, at = f => fs.readFileSync(path.join(ROOT, f), 'utf8'), core = f => at('esp32/core/' + f + '.h');
 const NUMBERS = new Set(['n', 'all', 'h', 'min', 'days', 'most', 'whole', 'tenth']);
-export const plain = t => { const s = t.replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\u2026/g, '...').replace(/\u2013/g, '-'); return /\{\w+\}/.test(s) ? s.replace(/%/g, '%%').replace(/\{(\w+)\}/g, (q, k) => NUMBERS.has(k) ? '%d' : '%s') : s; };   // as the device has it
+export const plain = t => { const s = t.replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d\u201e]/g, '"').replace(/\u2026/g, '...').replace(/\u2013/g, '-'); return /\{\w+\}/.test(s) ? s.replace(/%/g, '%%').replace(/\{(\w+)\}/g, (q, k) => NUMBERS.has(k) ? '%d' : '%s') : s; };   // as the device has it
 // ---- the English texts ----
 const texts = new Map(), add = (t, from) => { if (/\p{L}{2}/u.test(t) && !texts.has(t)) texts.set(t, from); }, strings = s => [...s.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map(m => JSON.parse(m[0]));
 const SAME = new Set(at('lang/device/same.txt').split('\n').filter(Boolean).map(l => JSON.parse('"' + l + '"')));   // names, and what is no text
