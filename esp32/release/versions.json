@@ -3,7 +3,7 @@
    "version": "1.1.661",
    "board": "big",
    "file": "jonemo-big-v1.1.661.bin",
-   "sha256": "7c96b6d757249333f6f9ad59b931d2ece6fa456713db7a39a39b3f31a58a52ec",
+   "sha256": "6b28022c4686eeac0923ed9ca1bf98fd67798986a093fc61d1eacc1c4f4cb972",
    "date": "2027-01-01",
    "what": "The PIN pad shows the digit typed last for a second, the first wrong PIN costs no wait, and the bulb on the screensaver has three steps: off, low and high"
  },
