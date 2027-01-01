@@ -45,7 +45,7 @@
   }
 
   /* opt: avatar, his own; who: 0 Jonemo, 1 the avatar, 2 somebody new, under 0 nobody; parts: which boxes are on; clock: 0 none, 1 to 5 that one of js/clock-faces.js, 6 any of them, another one each minute: whoever it is stands in it;
-     seconds(), glide(), half, hour(), minute(), second() as js/clock-faces.js has them; FACE: for Jonemo, js/circle-face.js; bare: only the clock, with no page of its own under it; glass(g): what else lies over the dark page of a clock and of Jonemo, the web app's shade. On the screensaver Jonemo without a clock has a show of his own: here he only stands and looks about */
+     seconds(), glide(), half, hour(), minute(), second() as js/clock-faces.js has them; FACE: for Jonemo, js/circle-face.js; bare: only the clock, with no page of its own under it; glass(g): what else lies over the dark page and its clock, the web app's shade; whoever is there stands in front of it. On the screensaver Jonemo without a clock has a show of his own: here he only stands and looks about */
   const FACE_S = 60, OPENS_S = .7;   // so long one clock, then the next opens over it like a circle
   // the full hour is near, or has just been: whoever is there juggles it, and the clock stays for it
   const HOUR_NEAR = window.HOUR_NEAR = (minute, second) => minute === 59 && second >= 46 || minute === 0 && second < 7;
@@ -91,7 +91,7 @@
         g.save(); g.beginPath(); g.arc(R, R, R, 0, 7); g.clip(); const page = () => { if (opt.bare) { g.clearRect(0, 0, 2 * R, 2 * R); return; } g.fillStyle = dark ? PAGE : V.LIGHT; g.fillRect(0, 0, 2 * R, 2 * R); }; page(); const it = f => { g.save(); g.translate(R + x, R + y); g.scale(k, k); f(); g.restore(); };
         if (!dark) { if (cam) it(() => { if (trip === 2) opt.ride.paint(g, him); else { if (close > 0) { g.beginPath(); g.arc(0, 0, mix(1.5 * R, HEAD, close), 0, 7); g.clip(); } g.translate(-R, -R); V.draw(g, B, cam, null); } }); g.restore(); return; }
         const head = () => it(() => { if (trip === 2) opt.ride.paint(g, him); else { g.scale(FRONT.size, FRONT.size); him(g); } }); if (seen === 1) { head(); g.restore(); return; }
-        g.save(); if (over < 1) { if (was) it(() => was.paint(g)); g.beginPath(); g.arc(R, R, Math.max(1, R * over * over * (3 - 2 * over)), 0, 7); g.clip(); page(); } if (clock) it(() => clock.paint(g)); else if (stands) it(() => stands.alone(g)); g.restore(); if (front) head(); if (opt.glass && !opt.bare) opt.glass(g); g.restore();
+        g.save(); if (over < 1) { if (was) it(() => was.paint(g)); g.beginPath(); g.arc(R, R, Math.max(1, R * over * over * (3 - 2 * over)), 0, 7); g.clip(); page(); } if (clock) it(() => clock.paint(g)); g.restore(); if (opt.glass && !opt.bare) opt.glass(g); if (!clock && stands) it(() => stands.alone(g)); if (front) head(); g.restore();
       },
       dark: () => dark, end: () => { opt.ride.stop(); },   // dark: it stands on the dark page of a clock and of Jonemo
     };

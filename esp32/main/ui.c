@@ -440,6 +440,9 @@ static EXT_RAM_BSS_ATTR uint16_t sheens_px[SHEENS][SHEEN_W * 360]; static lv_ima
 #define sheen_px sheens_px[sheen_k]
 #define sheen_img sheens_img[sheen_k]
 static const uint8_t bayer[4][4] = { { 0, 8, 2, 10 }, { 12, 4, 14, 6 }, { 3, 11, 1, 9 }, { 15, 7, 13, 5 } };
+static inline uint16_t mix_dots(int a, int b, int much, int dot) {   /* a with so much of b, 0 to 256, in a dot of the pattern above */
+    const int r = a >> 11, g = a >> 5 & 63, l = a & 31, d = dot * 16 + 8; return (uint16_t)((r * 256 + ((b >> 11) - r) * much + d) >> 8 << 11 | (g * 256 + ((b >> 5 & 63) - g) * much + d) >> 8 << 5 | (l * 256 + ((b & 31) - l) * much + d) >> 8);
+}
 static void sheen_fill(lv_color_t t, lv_color_t b) {         /* t: the top's colour, b: the foot's */
     uint32_t key = lv_color_to_u32(t) ^ (lv_color_to_u32(b) << 1);
     for (int k = 0; k < SHEENS; k++) if (sheens_img[k].data && sheens_for[k] == key) { sheen_k = k; return; }
@@ -4950,17 +4953,19 @@ static void soften(uint8_t *a, int w, int h, int r, uint8_t *t) {   /* the mean 
         const int n = pass ? h : w, m = pass ? w : h, one = pass ? w : 1, next = pass ? 1 : w; for (int j = 0; j < m; j++) { uint8_t *const p = a + j * next; int sum = 0; for (int i = -r; i <= r; i++) sum += i >= 0 && i < n ? p[i * one] : 0; for (int i = 0; i < n; i++) { t[i] = (uint8_t)(sum / (2 * r + 1)); sum += (i + r + 1 < n ? p[(i + r + 1) * one] : 0) - (i - r >= 0 ? p[(i - r) * one] : 0); } for (int i = 0; i < n; i++) p[i * one] = t[i]; }
     }
 }
+static float ab_ease(float v, float from) { const float t = LV_CLAMP(0.0f, (v - from) / (1 - from), 1.0f); return t * t * (3 - 2 * t); }
 static void ab_veil(void) {
-    const int w = ab.w, h = ab.h; uint8_t *a = heap_caps_calloc(1, w * h + LV_MAX(w, h), OUTSIDE_MEM); heap_caps_free(ab.veil); ab.veil = a; if (!a) return; uint32_t s = 7;
+    static const float ROWS[2] = STY_VEIL_ROWS; const int w = ab.w, h = ab.h, all = w * h, more = LV_MAX(w, h); uint8_t *const a = heap_caps_calloc(1, all, OUTSIDE_MEM), *const far = heap_caps_calloc(1, all + more, OUTSIDE_MEM); heap_caps_free(ab.veil); ab.veil = a; if (!a || !far) { heap_caps_free(a); heap_caps_free(far); ab.veil = NULL; return; } uint32_t s = 7;
     #define NEXT (s = (uint32_t)((uint64_t)s * 16807 % 2147483647), s / 2147483647.0f)
-    for (int j = 0; j < 3; j++) for (int i = 0; i < 17; i++) { const float p = NEXT, q = NEXT; const int x = (int)(w / 2.0f - 108 + i * 13), y = (int)(h * (.2f + .3f * j) + p * 3 - 7), e = x + (int)(6 + q * 5), f = y + (int)(13 - p * 4); for (int Y = LV_MAX(0, y); Y < LV_MIN(h, f); Y++) for (int X = LV_MAX(0, x); X < LV_MIN(w, e); X++) a[Y * w + X] = 255; }
+    for (int j = 0; j < 3; j++) for (int i = 0; i < 17; i++) { const float p = NEXT, q = NEXT; const int x = (int)(w / 2.0f - 108 + i * 13), y = (int)(h * (ROWS[0] + ROWS[1] * j) + p * 3 - 7), e = x + (int)(6 + q * 5), f = y + (int)(13 - p * 4); for (int Y = LV_MAX(0, y); Y < LV_MIN(h, f); Y++) for (int X = LV_MAX(0, x); X < LV_MIN(w, e); X++) a[Y * w + X] = 255; }
     #undef NEXT
-    for (int k = 0; k < 3; k++) soften(a, w, h, (int)lrintf(STY_VEIL_BLUR * .9f), a + w * h); const float r = STY_VEIL_ROUND;
-    for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) { const float X = LV_MAX(0.0f, LV_MAX(r - x - .5f, x + .5f - w + r)), Y = LV_MAX(0.0f, LV_MAX(r - y - .5f, y + .5f - h + r)), in = LV_CLAMP(0.0f, r + .5f - hypotf(X, Y), 1.0f); uint8_t *const p = &a[y * w + x]; *p = (uint8_t)(in * (255 * STY_VEIL_FACE + *p * STY_VEIL_INK * (1 - STY_VEIL_FACE))); }
+    memcpy(far, a, all); for (int k = 0; k < 3; k++) { soften(a, w, h, (int)lrintf(STY_VEIL_BLUR * .9f), far + all); soften(far, w, h, (int)lrintf(STY_VEIL_BLUR_FAR * .9f), far + all); }
+    for (int x = 0; x < w; x++) { const float e = ab_ease(fabsf(x + .5f - w / 2.0f) / (w / 2.0f), STY_VEIL_SIDES), m = LV_MIN(1.0f, 1.5f * e), n = (1 - m) * (1 - e), q = m * (1 - e); for (int y = 0; y < h; y++) { const int i = y * w + x; a[i] = (uint8_t)LV_MIN(255.0f, (a[i] * n + far[i] * q) * STY_VEIL_INK * (1 - ab_ease(fabsf(y + .5f - h / 2.0f) / (h / 2.0f), STY_VEIL_FOOT))); } }
+    heap_caps_free(far);
 }
 static void ab_draw(lv_event_t *e) {
     int stride; lv_area_t c; lv_layer_t *const l = lv_event_get_layer(e); if (l->color_format != LV_COLOR_FORMAT_RGB565) return; uint16_t *const px = layer_at(e, &stride, &c); lv_obj_t *const o = lv_event_get_target(e); const lv_color_t ink = lv_obj_get_style_text_color(o, 0); const uint16_t k = lv_color_to_u16(ink); const int x0 = LCD_R - ab.w / 2;
-    if (ab.veil) for (int y = LV_MAX(c.y1, ab.y); y <= LV_MIN(c.y2, ab.y + ab.h - 1); y++) { uint16_t *const p = px + (y - c.y1) * stride - c.x1; const uint8_t *const a = ab.veil + (y - ab.y) * ab.w - x0; for (int x = LV_MAX(c.x1, x0); x <= LV_MIN(c.x2, x0 + ab.w - 1); x++) if (a[x]) p[x] = lv_color_16_16_mix(k, p[x], a[x]); }
+    if (ab.veil) for (int y = LV_MAX(c.y1, ab.y); y <= LV_MIN(c.y2, ab.y + ab.h - 1); y++) { uint16_t *const p = px + (y - c.y1) * stride - c.x1; const uint8_t *const a = ab.veil + (y - ab.y) * ab.w - x0; for (int x = LV_MAX(c.x1, x0); x <= LV_MIN(c.x2, x0 + ab.w - 1); x++) if (a[x]) p[x] = mix_dots(p[x], k, a[x] + (a[x] >> 7), bayer[y & 3][x & 3]); }   /* dotted, so that a soft edge has no rings */
     const float one = ab.lng ? STY_ADB_ONE_L : STY_ADB_ONE, line = ab.lng ? STY_ADB_LINE_L : STY_ADB_LINE, y0 = ab.lng ? STY_ADB_Y_L : STY_ADB_Y; const int len = (int)strlen(ab.text), h = lv_font_get_line_height(ab.f); lv_draw_label_dsc_t d; lv_draw_label_dsc_init(&d); d.color = ink; d.font = ab.f; d.text_local = 1; d.align = LV_TEXT_ALIGN_CENTER;
     for (int i = 0; i * STY_ADB_PER < len; i++) { char t[STY_ADB_PER + 1]; snprintf(t, sizeof t, "%s", ab.text + i * STY_ADB_PER); d.text = t; const float x = LCD_R + (i % STY_ADB_ROW - (STY_ADB_ROW - 1) / 2.0f) * one, y = y0 + i / STY_ADB_ROW * line; const lv_area_t a = { (int)lrintf(x - one / 2), (int)lrintf(y - h / 2.0f), (int)lrintf(x + one / 2), (int)lrintf(y - h / 2.0f) + h - 1 }; lv_draw_label(l, &d, &a); }
 }

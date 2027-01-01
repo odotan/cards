@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.650 (2027-01-01)
+
+The Send page has room for everything, and a hidden key is three soft rows
+- Web app, Send: the box for the address was 110 dots high, as the page's older style sheet gives every text box at least that, and it lay unseen over "All of it", Normal and Fast, so a tap on those landed in it. It is now as high as the rows in it: one while it is empty, two or three with an address. No box gets a frame when it is tapped.
+- Web app, Send: the page is laid out anew from the top. The address, the amount, the tag and the fee each have a place of their own, and the title no longer pushes one onto the next. The network stands in the second row: "From #1 on Ethereum".
+- The back of a coin's page shows a hidden key as three straight rows of one length. Each fades and blurs only at its own two ends, and softly over the first and under the last; the box round them is gone. What is blurred are made-up marks, as before, never the key. The soft edge is dotted on the device, so that it has no rings.
+- Web app, screensaver: the avatar, with arms, legs and all he has on, stands in front of the shade at the edge of the glass, as on the device.
+
 ## v1.1.649 (2027-01-01)
 
 Lists switch what is under the finger, and end where they end

@@ -235,14 +235,14 @@ window.CIRCLE_WALLET = function (api) {
   }
   // The picker, as the camera's lens picker (shared/styles.js picker): plain words, the one on in a grey round shape.
   const SPEED = { slow: TEXT.wallet.slow, normal: TEXT.wallet.normal, fast: TEXT.wallet.fast };
-  const lower = () => form.from && UI().pay.tagged(on(form.from).at) ? .09 : 0;   // with a tag there is one row more
-  function pickerAt() { const { cx, cy, R } = api.circle(), l = UI().pay.speeds(on(form.from).at), w = 76 * k(); return l.map((s, i) => ({ s, x: cx + (i - (l.length - 1) / 2) * w, y: cy + (.2 + lower()) * R, w, h: 34 * k() })); }
+  const AMOUNT = -.12, lower = () => form.from && UI().pay.tagged(on(form.from).at) ? .09 : 0;   // with a tag there is one row more
+  function pickerAt() { const { cx, cy, R } = api.circle(), l = UI().pay.speeds(on(form.from).at), w = 76 * k(); return l.map((s, i) => ({ s, x: cx + (i - (l.length - 1) / 2) * w, y: cy + (.24 + lower()) * R, w, h: 34 * k() })); }
   function paintSend(x, cx, cy, R) {
     const ink = api.theme().ink, soft = api.soft(); x.textAlign = 'center'; x.textBaseline = 'middle';
     if (form.busy && api.says(.15 * R, form.note, 'work')) return;   // in the fee's place: it can't be changed now
-    if (form.note) { lines(x, form.note, cx, cy + .1 * R, R * 1.4, ST.texts.note_px[0], ink); return; }   // in the fee's place too, until a tap on it or a letter typed takes it away
+    if (form.note) { lines(x, form.note, cx, cy + (.14 + lower()) * R, R * 1.4, ST.texts.note_px[0], ink); return; }   // in the fee's place too, until a tap on it or a letter typed takes it away
     if (!pickerAt().length) return;                       // Tron has one fee for everybody
-    x.font = font('500', ST.texts.note_px[1]); x.fillStyle = soft; x.fillText(LANG(TEXT.wallet.fee), cx, cy + (.07 + lower()) * R);
+    x.font = font('500', ST.texts.note_px[1]); x.fillStyle = soft; x.fillText(LANG(TEXT.wallet.fee), cx, cy + (.11 + lower()) * R);
     for (const q of pickerAt()) { const on = form.speed === q.s; if (on) { x.fillStyle = PK.on.background; x.beginPath(); x.roundRect(q.x - q.w / 2 + 3, q.y - q.h / 2, q.w - 6, q.h, q.h / 2); x.fill(); }
       x.fillStyle = on ? api.lightInk() : ink; x.font = font(on ? '600' : '500', on ? 17 : 16); { const t = tr(SPEED[q.s]), wide = x.measureText(t).width; if (LANG.now !== 'en' && wide > q.w - 12) x.font = font(on ? '600' : '500', 16 * (q.w - 12) / wide); x.fillText(t, q.x, q.y); } }
   }
@@ -276,13 +276,16 @@ window.CIRCLE_WALLET = function (api) {
   }
   function fieldAt() { const a = addr(now), Q = a.length >= B.long.from ? B.long : B, end = Q.y + (Math.ceil(a.length / B.per / B.row) - 1) * Q.line, top = end + V.after[Q === B ? 0 : 1]; return { Q, top, low: V.low }; }
   function marks(w, h, R, ink) {                           // blurred once, and kept. The blur is drawn as a shadow, which every browser has
-    const key = [w, h, ink].join(); if (veil && veil.key === key) return veil.cv; const cv = document.createElement('canvas'), g = cv.getContext('2d'), u = R / 180; cv.width = w; cv.height = h; g.fillStyle = ink; g.globalAlpha = V.face; g.fillRect(0, 0, w, h); g.globalAlpha = V.ink;
-    g.shadowColor = ink; g.shadowBlur = 2 * V.blur * R; g.shadowOffsetX = 3 * w; MARKS.forEach((l, j) => l.forEach(([a, b], i) => g.fillRect(w / 2 + (-108 + i * 13) * u - 3 * w, h * (.2 + .3 * j) + (a * 3 - 7) * u, (6 + b * 5) * u, (13 - a * 4) * u))); veil = { key, cv }; return cv;
+    const key = [w, h, ink].join(); if (veil && veil.key === key) return veil.cv; const sheet = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; }, u = R / 180, [cv, g] = sheet(), ease = (v, from) => { const t = Math.min(1, Math.max(0, (v - from) / (1 - from))); return t * t * (3 - 2 * t); };
+    const keep = (q, much, down) => { const f = down ? q.createLinearGradient(0, 0, 0, h) : q.createLinearGradient(0, 0, w, 0); for (let i = 0; i <= 48; i++) f.addColorStop(i / 48, 'rgba(0,0,0,' + much(Math.abs(i / 24 - 1)).toFixed(4) + ')'); q.globalCompositeOperation = 'destination-in'; q.fillStyle = f; q.fillRect(0, 0, w, h); };
+    V.blur.forEach((blur, far) => { const [c, q] = sheet(); q.fillStyle = q.shadowColor = ink; q.shadowBlur = 2 * blur * R; q.shadowOffsetX = 3 * w; MARKS.forEach((l, j) => l.forEach(([a, b], i) => q.fillRect(w / 2 + (-108 + i * 13) * u - 3 * w, h * (V.rows[0] + V.rows[1] * j) + (a * 3 - 7) * u, (6 + b * 5) * u, (13 - a * 4) * u)));
+      q.shadowColor = 'transparent'; keep(q, v => { const e = ease(v, V.sides), m = Math.min(1, 1.5 * e); return (far ? m : 1 - m) * (1 - e); }); g.globalCompositeOperation = 'lighter'; g.drawImage(c, 0, 0); });
+    keep(g, v => V.ink * (1 - ease(v, V.foot)), true); veil = { key, cv }; return cv;
   }
   function paintBack(x, cx, cy, R) {
     if (!kind()) return; const ink = api.pairNow()[1], a = addr(now), { Q, top, low } = fieldAt(), said = performance.now() - done.t < K.said_s * 1000;
     twoRows(x, said ? done.a : LANG(TEXT.wallet.coin_address_n, named(now)), said ? done.b : pathNow(), cx, cy, R, B.name_y, B.name_px, B.path_y, B.path_px, ink); AA.groups(x, a, { ...B, ...Q }, cx, cy + Q.y * R, R, ink); if (!hasKey()) return;
-    const u = x.getTransform().a || 1, w = Math.max(1, Math.round(V.w * R * u)), h = Math.max(1, Math.round((low - top) * R * u)); x.save(); x.beginPath(); x.roundRect(cx - V.w / 2 * R, cy + top * R, V.w * R, (low - top) * R, V.round * R); x.clip(); x.drawImage(marks(w, h, R * u, ink), cx - V.w / 2 * R, cy + top * R, V.w * R, (low - top) * R); x.restore();
+    const u = x.getTransform().a || 1, w = Math.max(1, Math.round(V.w * R * u)), h = Math.max(1, Math.round((low - top) * R * u)); x.drawImage(marks(w, h, R * u, ink), cx - V.w / 2 * R, cy + top * R, V.w * R, (low - top) * R);
   }
   const eyePair = () => api.lookIn('address', 'key');   // the question and the warnings are in the eye's own colors
   const ring = (x, cx, cy, R, much, ink) => { const G = K.ring, a = x.globalAlpha; x.save(); x.strokeStyle = ink; x.lineWidth = G.w * R; x.lineCap = 'round'; x.globalAlpha = a * G.track; x.beginPath(); x.arc(cx, cy, G.r * R, 0, 7); x.stroke(); if (much > 0) { x.globalAlpha = a; x.beginPath(); x.arc(cx, cy, G.r * R, -Math.PI / 2, (2 * Math.min(.9999, much) - .5) * Math.PI); x.stroke(); } x.restore(); };
@@ -370,13 +373,13 @@ window.CIRCLE_WALLET = function (api) {
     bipwords: () => { const w = A().words().split(/\s+/); return { zoom: 1.6, title: LANG(TEXT.common.n_words, { n: w.length }), grid: w, foot: (own => LANG(own ? TEXT.wallet.made_from_yours : UI().passphrase() ? TEXT.wallet.these_words_passphrase_open : TEXT.wallet.these_words_open_wallet_other, { n: w.length }))(api.txt().toLowerCase().split(/\s+/).filter(Boolean).join(' ') !== w.join(' ')), balls: [api.copyWords(w.join(' '))] }; },
     remove: () => ({ zoom: 1.3, title: kind() === 'watch' ? LANG(TEXT.wallet.forget_watch_key) : api.many().several() ? LANG(TEXT.wallet.remove_name, { name: api.many().name() }) : LANG(TEXT.wallet.remove_this_wallet), mood: 'calm', sub: LANG(kind() === 'watch' ? TEXT.wallet.page_stops_showing_addresses : TEXT.wallet.goes_from_page_phrase_words), balls: [
       { label: kind() === 'watch' ? TEXT.wallet.forget_it : TEXT.wallet.remove_it, r: 62, c: 1, act: () => { const w = kind() === 'watch'; if (window.APP_CLEAR) window.APP_CLEAR(); api.hid().clear(); if (UI().forgetWatchKey && w) UI().forgetWatchKey(); if (api.many().several()) api.many().remove(); api.home(LANG(w ? TEXT.wallet.watch_key_forgotten : TEXT.wallet.wallet_removed)); } }] }),
-    send: () => { const id = on(form.from).at, unit = UI().pay.unit(id); return { zoom: 1.45, title: LANG(TEXT.wallet.send_coin, { coin: UI().pay.on(id, unit) }), sub: LANG(TEXT.wallet.from_n, { n: on(form.from).i + 1 }) + (UI().balances.seen(id, addr(form.from)) ? ', ' + UI().balances.text(id, UI().balances.seen(id, addr(form.from))) : ''), paint: paintSend,
-      fields: [{ id: 'to', y: UI().pay.tagged(id) ? -.53 : -.5, h: .3, w: 1.42, rows: 2, hint: TEXT.wallet.address_to_pay, get: () => form.to, set: v => setTo(v) },
-        ...(UI().pay.tagged(id) ? [{ id: 'tag', y: -.24, h: .14, w: .9, mode: 'numeric', hint: LANG(TEXT.wallet.tag_if_given), get: () => form.tag, set: v => { form.tag = v.replace(/\D/g, ''); form.note = ''; } }] : []),
-        { id: 'amount', y: UI().pay.tagged(id) ? -.06 : -.14, h: .15, w: .9, mode: 'decimal', hint: LANG(TEXT.wallet.amount_in_coin, { coin: unit }), off: form.max, get: () => form.max ? LANG(isToken(form.from) ? TEXT.wallet.everything : TEXT.wallet.everything_less_fee) : form.amount, set: v => { form.amount = v.replace(',', '.'); form.note = ''; } }],
+    send: () => { const id = on(form.from).at, unit = UI().pay.unit(id); return { zoom: 1.45, full: true, title: LANG(TEXT.wallet.send_coin, { coin: unit }), sub: UI().pay.on(id, LANG(TEXT.wallet.from_n, { n: on(form.from).i + 1 })) + (UI().balances.seen(id, addr(form.from)) ? ', ' + UI().balances.text(id, UI().balances.seen(id, addr(form.from))) : ''), paint: paintSend,
+      fields: [{ id: 'to', y: -.53, h: .39 - lower(), w: 1.5, rows: 3, fits: true, hint: TEXT.wallet.address_to_pay, get: () => form.to, set: v => setTo(v) },
+        ...(UI().pay.tagged(id) ? [{ id: 'tag', y: -.21, h: .15, w: .9, mode: 'numeric', hint: LANG(TEXT.wallet.tag_if_given), get: () => form.tag, set: v => { form.tag = v.replace(/\D/g, ''); form.note = ''; } }] : []),
+        { id: 'amount', y: AMOUNT + lower(), h: .15, w: .9, mode: 'decimal', hint: LANG(TEXT.wallet.amount_in_coin, { coin: unit }), off: form.max, get: () => form.max ? LANG(isToken(form.from) ? TEXT.wallet.everything : TEXT.wallet.everything_less_fee) : form.amount, set: v => { form.amount = v.replace(',', '.'); form.note = ''; } }],
       grab: (wx, wy) => { if (form.note && !form.busy) { const { cy, R } = api.circle(); return wy > cy && wy < cy + .45 * R ? { move() {}, up(a, b, lost) { if (!lost) { form.note = ''; api.redraw(); } } } : null; } const q = pickerAt().find(b => Math.abs(b.x - wx) < b.w / 2 && Math.abs(b.y - wy) < b.h * .8); return q ? { move() {}, up(a, b, lost) { if (!lost) { form.speed = q.s; } } } : null; },
       balls: [{ label: TEXT.wallet.check_it, r: 50, c: 0, act: check }, { label: TEXT.wallet.scan_address, r: 40, c: 4, go: 'scan', pre: () => api.scanFor(t => { const p = UI().pay.parseUri(t); setTo(p.address); if (p.tag && UI().pay.tagged(id)) form.tag = p.tag; if (p.amount) { form.amount = p.amount; form.max = false; } }) },
-        api.act(TEXT.wallet.all_of_it, null, ST.sign_at.send, () => { form.max = !form.max; api.redraw(true); }, { on: () => form.max })] }; },
+        api.act(TEXT.wallet.all_of_it, null, [ST.sign_at.send[0], ST.sign_at.send[1] + lower()], () => { form.max = !form.max; api.redraw(true); }, { on: () => form.max })] }; },
     sendcheck: () => ({ zoom: 1.5, title: LANG(TEXT.wallet.check_before_send), mood: 'calm', paint: paintCheck, balls: [{ label: TEXT.wallet.send_it, r: 50, c: 0, act: sendIt }] }),
     puckpay: () => { const st = puck.step, play = label => api.act(label, 'play', ST.sign_at.pay, () => puck.player().play()), scan = (label, r, c, f) => ({ label, r, c, go: 'scan', pre: () => api.scanFor(t => { try { f(t); } catch (e) { puck.status = why(e); } }) }),
         asQr = { label: TEXT.wallet.as_qr_code, note: TEXT.wallet.for_a_phone, r: 53, c: 5, go: 'payqr', pre: () => { form.parts = null; } },

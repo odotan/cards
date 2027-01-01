@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 8368c0f8f7c856813c9f7ba6271d561e80ffeba78ad795945593355007007d2e */
+/* SHA-256 of shared/styles.js: 5ccc2264c5ac6dc37d9cf0206f62f173bdd74c5073e1260ee77d29e022aabeb1 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -227,10 +227,12 @@
 #define STY_ADB_FREE 9.00f
 #define STY_VEIL_LOW 265.50f
 #define STY_VEIL_W 235.98f
-#define STY_VEIL_ROUND 19.98f
-#define STY_VEIL_BLUR 5.04f
-#define STY_VEIL_FACE 0.1300f
-#define STY_VEIL_INK 0.5000f
+#define STY_VEIL_BLUR 4.50f
+#define STY_VEIL_BLUR_FAR 12.24f
+#define STY_VEIL_INK 0.9500f
+#define STY_VEIL_SIDES 0.4200f
+#define STY_VEIL_FOOT 0.8700f
+#define STY_VEIL_ROWS { 0.2300f, 0.2700f }
 #define STY_ADB_EYE_X 215.10f
 #define STY_ADB_EYE_Y 306.90f
 #define STY_ADB_EYE_R 25.02f
@@ -1257,7 +1259,7 @@
 #define STY_SIGN_AT_PAY { 0.0000f, 0.2000f }
 #define STY_SIGN_AT_LOW { 0.0000f, 0.4500f }
 #define STY_SIGN_AT_PAGE { 0.0000f, 0.4800f }
-#define STY_SIGN_AT_SEND { 0.6600f, -0.1300f }
+#define STY_SIGN_AT_SEND { 0.6700f, -0.0600f }
 #define STY_SIGN_AT_EYE { -0.7400f, -0.1500f }
 #define STY_SIGN_AT_UNDER_CODE { 0.0000f, 0.6000f }
 #define STY_SIGN_AT_RECORD { { 0.0000f, 0.1500f }, { 0.5000f, 0.3600f } }

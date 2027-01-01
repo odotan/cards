@@ -1,11 +1,14 @@
 Texts of the device that have no translation yet and show in English. Made by esp32/tools/lang_data.mjs
 
-Español (es): 8
+Español (es): 11
 "Web app: Copy asks first, hold to allow it"
 "Parts: a tap switches the row under your finger"
 "Writing Jonemo %s\n%d%%"
+"Web app: Send has room for every switch"
 "That file is no newer than what runs here."
+"Web app: he stands in front of the edge's shade"
 "Other apps can read them."
 "Lists stop at the first and the last name"
 "That file isn't signed by us, so the device won't take it."
 "Copy your words?"
+"A hidden key is three soft rows, without a box"

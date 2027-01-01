@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.650",
+   "board": "big",
+   "file": "jonemo-big-v1.1.650.bin",
+   "sha256": "3e085c28ab0fb5979f80eb787299d05f786a7bac880e80c5b6f711f4a29c934f",
+   "date": "2027-01-01",
+   "what": "Web app: on Send, All of it and the fee take every tap; a hidden key is three soft rows without a box; the avatar stands in front of the edge's shade"
+ },
+ {
    "version": "1.1.649",
    "board": "big",
    "file": "jonemo-big-v1.1.649.bin",
    "sha256": "be4e70e02cc3854f180acd4ec0552b818f4e1dcf3eb159c91f1686b976955515",
    "date": "2027-01-01",
+   "signed": "2027-01-01T15:30:13Z",
    "what": "Taps on Parts switch the right row, lists of names stop at both ends, From a file takes only signed versions, Update without PIN is in Advanced"
  },
  {

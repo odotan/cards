@@ -7172,10 +7172,11 @@ if (((num(E[8].o->v[0]) < (float)(1)))) { if (tru(E[9].o->v[0])) { (void)b497(it
 (void)js_mcall5f(g_3555, 264 | M_arc << 16, (float)(180), (float)(180), mx((float)(1), ((((float)(180) * num(E[8].o->v[0])) * num(E[8].o->v[0])) * ((float)(3) - ((float)(2) * num(E[8].o->v[0]))))), (float)(0), (float)(7));
 (void)js_mcall0(g_3555, 283 | M_clip << 16);
 (void)b496(page_3559.o->v); }
-if (tru(E[10].o->v[0])) { (void)b497(it_3560.o->v, js_fn(w502, Vs({ O(E[10].o), g_3555 }), 2)); } else { if (tru(E[11].o->v[0])) { (void)b497(it_3560.o->v, js_fn(w503, Vs({ O(E[11].o), g_3555 }), 2)); } }
+if (tru(E[10].o->v[0])) { (void)b497(it_3560.o->v, js_fn(w502, Vs({ O(E[10].o), g_3555 }), 2)); }
 (void)js_mcall0(g_3555, 274 | M_restore << 16);
-if (tru(E[12].o->v[0])) { (void)b499(head_3561.o->v); }
 if ((tru(get(E[0], 1924)) && !tru(get(E[0], 1925)))) { (void)js_mcall1(E[0], 997 | M_none << 16, g_3555); }
+if ((!tru(E[10].o->v[0]) && tru(E[11].o->v[0]))) { (void)b497(it_3560.o->v, js_fn(w503, Vs({ O(E[11].o), g_3555 }), 2)); }
+if (tru(E[12].o->v[0])) { (void)b499(head_3561.o->v); }
 (void)js_mcall0(g_3555, 274 | M_restore << 16);
 return UNDEF;
 }
