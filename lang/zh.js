@@ -1009,5 +1009,16 @@ LANG.words({
 "Waveshare’s ESP32-S3-Touch-LCD-1.85B: a round touch screen about 5 cm across.": "Waveshare 的 ESP32-S3-Touch-LCD-1.85B：直径约 5 cm 的圆形触摸屏。",
 "Show my watch key to another device": "把我的观察密钥展示给另一台设备",
 "When an install has worked, this page counts it: the version and the kind of device. Nothing about you.": "安装成功后，这个页面会计数：版本和设备的种类。不涉及你的任何信息。",
-"The VIEWE knob UEDX46460015-MD50ET: a round touch screen about 4 cm across in a ring that turns.": "VIEWE 的 1.5 英寸旋钮屏 UEDX46460015-MD50ET：直径约 4 cm 的圆形触摸屏，外面有一圈可以转动的环。"
+"The VIEWE knob UEDX46460015-MD50ET: a round touch screen about 4 cm across in a ring that turns.": "VIEWE 的 1.5 英寸旋钮屏 UEDX46460015-MD50ET：直径约 4 cm 的圆形触摸屏，外面有一圈可以转动的环。",
+"Check the transaction on the device and hold to sign. When it asks for the go signal, play it. Then scan its code right away.": "在设备上核对交易，按住签名。它要开始信号时，播放信号，然后马上扫描它的代码。",
+"Waiting until the last go signal has run out": "正在等待上一个开始信号失效",
+"Play the go signal": "播放开始信号",
+"That is the address it comes from": "这就是付款的地址",
+"This address belongs to a token or a program, not to a wallet": "这个地址属于代币或程序，不是钱包",
+"This address is new, so it has to get at least {least} {coin}": "这是新地址，至少要转入 {least} {coin}",
+"Leave at least {least} {coin} on your address, or send all of it": "请在你的地址留下至少 {least} {coin}，或者全部转出",
+"Nobody can tell yet whether it was sent. Look at this address online before you pay again.": "目前还无法确定是否已发送。再次付款前，请先在网上查看这个地址。",
+"This payment already went through.": "这笔付款已经完成。",
+"It took too long, so nothing was sent. Start again.": "时间太久，什么都没有发送。请重新开始。",
+"The payment went through.": "付款已完成。"
 });

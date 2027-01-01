@@ -25,6 +25,7 @@ const coin_info COINS[COIN_COUNT] = {
     [COIN_DOGE] = { COIN_DOGE, "DOGE", "Dogecoin", "DOGE", 8,  KIND_UTXO,    SCRIPT_P2PKH,  { HARD(44), HARD(3),  HARD(0) }, 0x1e, 0x16, "doge", 0 },
     [COIN_LTC]  = { COIN_LTC,  "LTC",  "Litecoin", "LTC",  8,  KIND_UTXO,    SCRIPT_P2PKH,  { HARD(44), HARD(2),  HARD(0) }, 0x30, 0x32, "ltc",  0 },
     [COIN_DASH] = { COIN_DASH, "DASH", "Dash",     "DASH", 8,  KIND_UTXO,    SCRIPT_P2PKH,  { HARD(44), HARD(5),  HARD(0) }, 0x4c, 0x10, "dash", 0 },
+    [COIN_SOL]  = { COIN_SOL,  "SOL",  "Solana",   "SOL",  9,  KIND_SOLANA,  SCRIPT_NONE,   { HARD(44), HARD(501), HARD(0) }, 0,   0,    NULL,   0 },   /* ed25519: core/coins.c has its keys */
 };
 
 const coin_info *coin_by_tag(const char *tag) {
@@ -194,11 +195,11 @@ int b32_decode(const char *in, size_t n, uint8_t *out, size_t cap) {
 
 /* ---------------- watch key and addresses ---------------- */
 
-bool view_key(const hd_node *master, char *out, size_t cap) {
+bool view_key(const hd_node *master, const uint8_t sol[32], char *out, size_t cap) {
     int w = snprintf(out, cap, "CARDS:VIEW1:%08X", (unsigned)hd_fingerprint(master));
     if (w < 0 || (size_t)w >= cap) return false;
     size_t o = (size_t)w;
-    for (int i = 0; i < COIN_COUNT; i++) {
+    for (int i = 0; i < COIN_KEYED; i++) {
         hd_node acct; uint8_t x[78];
         if (!hd_path(master, COINS[i].account, 3, &acct)) return false;
         hd_xpub78(&acct, x);
@@ -210,6 +211,7 @@ bool view_key(const hd_node *master, char *out, size_t cap) {
         if (!e) return false;
         o += e;
     }
+    if (sol) { const int k = snprintf(out + o, cap - o, ":%s.", COINS[COIN_SOL].tag); if (k < 0 || (size_t)k >= cap - o || !b32_encode(sol, 32, out + o + k, cap - o - (size_t)k)) return false; }
     return true;
 }
 

@@ -1009,5 +1009,16 @@ LANG.words({
 "Waveshare’s ESP32-S3-Touch-LCD-1.85B: a round touch screen about 5 cm across.": "ESP32-S3-Touch-LCD-1.85B של Waveshare: מסך מגע עגול, בערך 5 cm לרוחב.",
 "Show my watch key to another device": "להציג את מפתח הצפייה שלי למכשיר אחר",
 "When an install has worked, this page counts it: the version and the kind of device. Nothing about you.": "כשהתקנה מצליחה, העמוד הזה סופר אותה: את הגרסה ואת סוג המכשיר. שום דבר עליכם.",
-"The VIEWE knob UEDX46460015-MD50ET: a round touch screen about 4 cm across in a ring that turns.": "הכפתור המסתובב 1.5 אינץ' UEDX46460015-MD50ET של VIEWE: מסך מגע עגול, בערך 4 cm לרוחב, בתוך טבעת שמסתובבת."
+"The VIEWE knob UEDX46460015-MD50ET: a round touch screen about 4 cm across in a ring that turns.": "הכפתור המסתובב 1.5 אינץ' UEDX46460015-MD50ET של VIEWE: מסך מגע עגול, בערך 4 cm לרוחב, בתוך טבעת שמסתובבת.",
+"Check the transaction on the device and hold to sign. When it asks for the go signal, play it. Then scan its code right away.": "בדקו את העסקה במכשיר והחזיקו כדי לחתום. כשהוא מבקש את אות היציאה, השמיעו אותו. אחר כך סרקו מיד את הקוד שלו.",
+"Waiting until the last go signal has run out": "מחכים שאות היציאה האחרון יפוג",
+"Play the go signal": "להשמיע את אות היציאה",
+"That is the address it comes from": "זו הכתובת שממנה זה יוצא",
+"This address belongs to a token or a program, not to a wallet": "הכתובת הזאת שייכת לטוקן או לתוכנית, לא לארנק",
+"This address is new, so it has to get at least {least} {coin}": "הכתובת הזאת חדשה, ולכן צריך לשלוח אליה לפחות {least} {coin}",
+"Leave at least {least} {coin} on your address, or send all of it": "השאירו לפחות {least} {coin} בכתובת שלכם, או שלחו הכול",
+"Nobody can tell yet whether it was sent. Look at this address online before you pay again.": "עדיין אי אפשר לדעת אם זה נשלח. הסתכלו על הכתובת הזאת ברשת לפני שמשלמים שוב.",
+"This payment already went through.": "התשלום הזה כבר עבר.",
+"It took too long, so nothing was sent. Start again.": "זה לקח יותר מדי זמן, ולכן שום דבר לא נשלח. התחילו מחדש.",
+"The payment went through.": "התשלום עבר."
 });

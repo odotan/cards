@@ -18,9 +18,10 @@ const puck = (words, ...args) => { try { return execFileSync(process.env.PUCK, [
 for (const words of ['abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about',
   'legal winner thank year wave sausage worth useful legal winner thank year wave sausage worth useful legal winner thank year wave sausage worth title']) {
   const master = HDKey.fromMasterSeed(mnemonicToSeedSync(words));
-  const view = W.parseViewKey(W.makeViewKey(master));
+  const sol = puck(words, 'all').split('\n').filter(l => l.startsWith('sol ')).map(l => l.split(' '));   // number, address, path, kind, key: coins-against-app.mjs checks these
+  const view = W.parseViewKey(W.makeViewKey(master, [sol[0][2]]));
   const tag = words.split(' ').length + ' words';
-  ok(puck(words, 'view') === W.makeViewKey(master), tag + ': watch key is the same as the app\'s');
+  ok(puck(words, 'view') === W.makeViewKey(master, [sol[0][2]]) && W.addressAt('sol', view.keys.sol, 0, 0) === sol[0][2], tag + ': watch key is the same as the app\'s');
   const addrs = puck(words, 'addr').split('\n').map(l => l.split(' '));
   for (const [t, a] of addrs) ok(a === W.addressAt(t.toLowerCase(), view.keys[t.toLowerCase()], 0, 0), tag + ': ' + t + ' address 0 ' + a);
 
@@ -68,6 +69,11 @@ for (const words of ['abandon abandon abandon abandon abandon abandon abandon ab
     const d = await W.buildUtxoPayment(id, view, { coins: [{ txid: prevId, vout: 1, value: 5000000000n, chain: 0, index: 1, raw }], to, amount: 1000000000n, feeRate: 1000n, changeIndex: 0 });
     same(id.toUpperCase(), d.text);
   }
+  // Solana: in two steps, the same signature as the app's
+  { const b = { i: 1, from: sol[1][2], to: '9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM', value: '1234567891', cu: 600, price: '200000' }, text = 'CARDS:SIGN1:SOL:' + base32nopad.encode(new TextEncoder().encode(JSON.stringify(b)));
+    const built = { sol: b, text, stamp: { hash: new Uint8Array(32).map((_, i) => 7 * i + 1) } }, { base58 } = await import('@scure/base'), key = base58.decode(sol[1][5]).slice(0, 32), js = W.signSolana(built, key), rd = puck(words, 'read', text);
+    ok(puck(words, 'twostep', text + '|' + W.stampText(built)) === js && W.checkSigned(text, js, built), tag + ': SOL signature is the app\'s, and there is only one'); ok(rd === shut(words, 'read', text) && /^send 9WzDX\w+ 1\.234567891$/m.test(rd) && /^fee 0\.00000512$/m.test(rd), tag + ': SOL payee, amount and fee shown');
+    ok(/another wallet/.test(puck(words, 'read', 'CARDS:SIGN1:SOL:' + base32nopad.encode(new TextEncoder().encode(JSON.stringify({ ...b, i: 0 }))))), tag + ': SOL from another address is refused'); }
   // Ethereum
   const body = { i: 0, chainId: 1, nonce: 5, prio: '1000000000', maxFee: '30000000000', gas: '21000', to: '0x9858EfFD232B4033E47d90003D41EC34EcaEda94', value: '1500000000000000' };
   same('ETH', 'CARDS:SIGN1:ETH:' + base32nopad.encode(new TextEncoder().encode(JSON.stringify(body))));
@@ -85,7 +91,7 @@ for (const words of ['abandon abandon abandon abandon abandon abandon abandon ab
   const words = 'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about';
   const master = HDKey.fromMasterSeed(mnemonicToSeedSync(words, 'paper only'));
   const v = execFileSync(process.env.PUCK, [words, 'view'], { encoding: 'utf8', env: { ...process.env, PASSPHRASE: 'paper only' } }).trim();
-  ok(v === W.makeViewKey(master), 'passphrase: watch key is the same as the app\'s');
+  ok(v.startsWith(W.makeViewKey(master) + ':SOL.'), 'passphrase: watch key is the same as the app\'s');
 }
 // long text cut into the puck's QR parts joins back in the app's joiner
 const long = 'CARDS:TX1:BTC:' + 'A'.repeat(900);

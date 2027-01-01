@@ -1009,5 +1009,16 @@ LANG.words({
 "Waveshare’s ESP32-S3-Touch-LCD-1.85B: a round touch screen about 5 cm across.": "WaveshareのESP32-S3-Touch-LCD-1.85B：直径約5 cmの丸いタッチ画面です。",
 "Show my watch key to another device": "閲覧用の鍵を別のデバイスに見せる",
 "When an install has worked, this page counts it: the version and the kind of device. Nothing about you.": "インストールがうまくいくと、このページはそれを1件と数えます。バージョンとデバイスの種類だけです。あなたのことは何も記録しません。",
-"The VIEWE knob UEDX46460015-MD50ET: a round touch screen about 4 cm across in a ring that turns.": "VIEWEの1.5インチノブ UEDX46460015-MD50ET：直径約4 cmの丸いタッチ画面で、回るリングの中にあります。"
+"The VIEWE knob UEDX46460015-MD50ET: a round touch screen about 4 cm across in a ring that turns.": "VIEWEの1.5インチノブ UEDX46460015-MD50ET：直径約4 cmの丸いタッチ画面で、回るリングの中にあります。",
+"Check the transaction on the device and hold to sign. When it asks for the go signal, play it. Then scan its code right away.": "デバイスで取引を確認し、長押しして署名します。開始の合図を求められたら再生し、すぐにコードをスキャンしてください。",
+"Waiting until the last go signal has run out": "前の合図の期限が切れるのを待っています",
+"Play the go signal": "開始の合図を再生",
+"That is the address it comes from": "それは送り元のアドレスです",
+"This address belongs to a token or a program, not to a wallet": "このアドレスはトークンかプログラムのもので、ウォレットではありません",
+"This address is new, so it has to get at least {least} {coin}": "このアドレスは新しいため、{least} {coin} 以上を送る必要があります",
+"Leave at least {least} {coin} on your address, or send all of it": "自分のアドレスに {least} {coin} 以上残すか、全額を送ってください",
+"Nobody can tell yet whether it was sent. Look at this address online before you pay again.": "送信されたかどうかはまだ分かりません。もう一度支払う前に、このアドレスをオンラインで確認してください。",
+"This payment already went through.": "この支払いはすでに完了しています。",
+"It took too long, so nothing was sent. Start again.": "時間がかかりすぎたため、何も送信されませんでした。もう一度始めてください。",
+"The payment went through.": "支払いが完了しました。"
 });

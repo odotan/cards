@@ -65,7 +65,7 @@ static void screen_about(lv_event_t *e) {
     const char *const kind[MOTION_KINDS] = { NULL, W_PAGES_MENUS, W_PAGES_GAME, W_PAGES_SING };   /* how smooth the newest motion was, while the frame rate shows */
     for (int k = 1; fps_on() && k < MOTION_KINDS; k++) { frame_times m; if (display_motion_times(k, &m) && m.frame_us) { snprintf(b, sizeof b, W_ABOUT_KIND_FPS_MS_MOST, kind[k], (int)(1000000 / m.frame_us), (int)((m.frame_us + 500) / 1000), (int)((m.worst_us + 500) / 1000)); abo_fact(b); } }
 #if ROOMY
-    { jspage_pace p; jspage_took(&p); if (p.every > 0) { const int m = snprintf(b, sizeof b, "%s: ", W_ABOUT_AVATAR); snprintf(b + m, sizeof b - m, W_ABOUT_FPS_MS, (int)lrintf(1000 / p.every), (int)lrintf(p.script + p.draw)); abo_fact(b); } }   /* the avatar or the clock that was on the glass last */
+    { jspage_pace p; jspage_took(&p); if (p.every > 0) { const int m = snprintf(b, sizeof b, "%s: ", W_ABOUT_AVATAR); snprintf(b + m, sizeof b - m, W_ABOUT_FPS_MS, (int)lrintf(1000 / p.every), (int)lrintf(p.script + p.draw)); abo_fact(b); snprintf(b, sizeof b, W_ABOUT_TOOK, (int)lrintf(p.script), (int)lrintf(p.draw), (int)lrintf(p.waits), (int)lrintf(p.glass)); abo_fact(b); } }   /* the avatar or the clock that was on the glass last */
 #endif
     if ((w = crash_last())) abo_fact(w);
 #if CONFIG_PUCK_DEV_UPDATE

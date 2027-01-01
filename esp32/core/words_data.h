@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: e7659f3c10ce356a5c2a25626d6a237a89b03d502828738170eee2ceeb481c44 */
+/* SHA-256 of shared/words.js: 90be115bbabe1cb648260f29a827f438fc7f6eb9c8b7bc0631b0363840922f44 */
 #pragma once
 #include "lang.h"
 #define W_COMMON_BACK LT("Back")
@@ -376,9 +376,13 @@
 #define W_WALLET_SIGN_PUCK LT("Sign it on the device")
 #define W_WALLET_SCAN_ITS_LOCK LT("Scan its lock")
 #define W_WALLET_SCAN_SIGNED_TRANSACTION LT("Scan signed transaction")
+#define W_WALLET_PLAY_GO_SIGNAL LT("Play the go signal")
+#define W_WALLET_CHECK_THEN_GO_SIGNAL LT("Check the transaction on the device and hold to sign. When it asks for the go signal, play it. Then scan its code right away.")
+#define W_WALLET_LAST_GO_SIGNAL_RUNS_OUT LT("Waiting until the last go signal has run out")
 #define W_WALLET_PLAY_MY_PUCK LT("Play to my device")
 #define W_WALLET_SCAN_SIGN LT("Scan it to sign")
 #define W_WALLET_SENT LT("Sent")
+#define W_WALLET_PAYMENT_WENT_THROUGH LT("The payment went through.")
 #define W_WALLET_PAYMENT_WAY_TAKES_FEW_MINUTES LT("The payment is on its way. It takes a few minutes to confirm.")
 #define W_WALLET_IF_CHOSE_USE_ONCE_PUCK_WIPE LT("If you chose Use once on the device, wipe it now.")
 #define W_WALLET_SEE_IT_ONLINE LT("See it online")
@@ -488,6 +492,13 @@
 #define W_PAY_UNKNOWN_COIN_COIN LT("Unknown coin %s")
 #define W_PAY_SIGNED_PAYMENT_DIFFERENT_COIN LT("The signed payment is for a different coin")
 #define W_PAY_SIGNED_PAYMENT_NOT_ONE_PHONE LT("The signed payment is not the one that was made here")
+#define W_PAY_SAME_ADDRESS LT("That is the address it comes from")
+#define W_PAY_NOT_WALLET_ADDRESS LT("This address belongs to a token or a program, not to a wallet")
+#define W_PAY_NEW_ADDRESS_NEEDS_LEAST LT("This address is new, so it has to get at least %s %s")
+#define W_PAY_LEAVE_LEAST_OR_SEND_ALL LT("Leave at least %s %s on your address, or send all of it")
+#define W_PAY_GO_SIGNAL_RAN_OUT LT("It took too long, so nothing was sent. Start again.")
+#define W_PAY_WENT_THROUGH_ALREADY LT("This payment already went through.")
+#define W_PAY_CANT_TELL_IF_SENT LT("Nobody can tell yet whether it was sent. Look at this address online before you pay again.")
 #define W_SIGN_NOT_SIGNED LT("Not signed")
 #define W_SIGN_TRANSACTION_SIGNED LT("Transaction signed")
 #define W_SIGN_SIGNING LT("Signing")
@@ -498,6 +509,10 @@
 #define W_SIGN_FEE_FEE_UNIT LT("Fee %s %s")
 #define W_SIGN_HOLD_TO_SIGN LT("Hold to sign")
 #define W_SIGN_DONT_SIGN LT("Don't sign")
+#define W_SIGN_GET_GO_SIGNAL LT("Get the go signal")
+#define W_SIGN_GO_SIGNAL_SAYS LT("On the other device, tap Play the go signal. I sign as soon as I hear it.")
+#define W_SIGN_SCAN_IT_NOW LT("Scan it now")
+#define W_SIGN_GOOD_HALF_A_MINUTE LT("Good for half a minute")
 #define W_SIGNING_ON_THE_PHONE LT("On the other device")
 #define W_SIGNING_SIGN_A_TRANSACTION LT("Sign a transaction")
 #define W_SIGNING_JONEMO_PHONE_CREATE_TAP_PLAY LT("Create it there in Jonemo and tap Play to the device. Then tap Listen here.")
@@ -548,6 +563,7 @@
 #define W_PAYMENT_ETHEREUM_TRANSACTION_TOO_BIG LT("This Ethereum transaction is too big.")
 #define W_PAYMENT_SIGNED_TRANSACTION_TOO_LONG_2 LT("The signed transaction is too long.")
 #define W_PAYMENT_KEYS_ARE_LOCKED LT("The keys are locked.")
+#define W_PAYMENT_ANOTHER_WALLET LT("This transaction is from another wallet.")
 #define W_CARD_NO_SEED LT("No seed phrase")
 #define W_CARD_BRING_SEED_PUCK_FIRST LT("Enter your seed phrase on the device first.")
 #define W_CARD_FROM_SD_CARD LT("From the SD card")
@@ -716,6 +732,7 @@
 #define W_ABOUT_FPS LT("%d fps")
 #define W_ABOUT_AVATAR LT("Avatar")
 #define W_ABOUT_FPS_MS LT("%d fps, %d ms")
+#define W_ABOUT_TOOK LT("Script %d, drawing %d, waiting %d, glass %d ms")
 #define W_ABOUT_KIND_FPS_MS_MOST LT("%s %d fps, %d-%d ms")
 #define W_ABOUT_ESP32_2424S012 "Esp32-2424s012"
 #define W_ABOUT_GUITION_JC3636W518 "Guition JC3636W518"

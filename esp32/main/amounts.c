@@ -68,7 +68,8 @@ bool amounts_read(int coin, const char *s, char *b, size_t n) {
         for (; *p && *p != '"'; p++) { const int v = *p >= '0' && *p <= '9' ? *p - '0' : (*p | 32) >= 'a' && (*p | 32) <= 'f' ? (*p | 32) - 'a' + 10 : -1; if (v < 0 || ++digits > 31) return false; int c = v; for (int i = 0; i < nd; i++) { c += d[i] * 16; d[i] = (uint8_t)(c % 10); c /= 10; } while (c) { d[nd++] = (uint8_t)(c % 10); c /= 10; } }
         if (!digits || *p != '"') return false; for (int i = 0; i < nd; i++) units[i] = (char)('0' + d[nd - 1 - i]); units[nd] = 0;
     } else {
-        if (q->how == AMOUNTS_BLOCKCYPHER) { if (!number(s, "final_balance", &sum)) return false; }
+        if (q->how == AMOUNTS_SOLANA) { if (!strstr(s, "\"context\"") || !number(s, "value", &sum)) return false; }
+        else if (q->how == AMOUNTS_BLOCKCYPHER) { if (!number(s, "final_balance", &sum)) return false; }
         else if (q->how == AMOUNTS_INSIGHT) { int64_t wait = 0; if (!number(s, "balanceSat", &sum) || !number(s, "unconfirmedBalanceSat", &wait)) return false; sum += wait; }
         else for (int k = 0; k < 2; k++) { const char *p = strstr(s, k ? "\"mempool_stats\"" : "\"chain_stats\""); int64_t in, out; if (!p || !number(p, "funded_txo_sum", &in) || !number(p, "spent_txo_sum", &out)) return false; sum += in - out; }
         if (sum < 0) return false; snprintf(units, sizeof units, "%lld", (long long)sum);
@@ -81,7 +82,7 @@ bool amounts_read(int coin, const char *s, char *b, size_t n) {
 #include "esp_crt_bundle.h"
 static bool ask(int coin, const char *a, char *b, size_t n) {
     enum { CAP = 2048 }; const site *q = site_of(coin); if (!q) return false; char u[192], post[176] = ""; char *s = malloc(CAP); if (!s) return false; int len = 0, k; bool ok = false;
-    if (q->how == AMOUNTS_RPC) { snprintf(u, sizeof u, "%s", q->at); snprintf(post, sizeof post, "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"eth_getBalance\",\"params\":[\"%s\",\"latest\"]}", a); } else snprintf(u, sizeof u, q->how == AMOUNTS_MEMPOOL ? "%s/address/%s" : q->how == AMOUNTS_INSIGHT ? "%s/addr/%s?noTxList=1" : "%s/addrs/%s/balance", q->at, a);
+    if (q->how == AMOUNTS_RPC || q->how == AMOUNTS_SOLANA) { snprintf(u, sizeof u, "%s", q->at); snprintf(post, sizeof post, q->how == AMOUNTS_SOLANA ? "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"getBalance\",\"params\":[\"%s\"]}" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"eth_getBalance\",\"params\":[\"%s\",\"latest\"]}", a); } else snprintf(u, sizeof u, q->how == AMOUNTS_MEMPOOL ? "%s/address/%s" : q->how == AMOUNTS_INSIGHT ? "%s/addr/%s?noTxList=1" : "%s/addrs/%s/balance", q->at, a);
     const esp_http_client_config_t c = { .url = u, .method = post[0] ? HTTP_METHOD_POST : HTTP_METHOD_GET, .crt_bundle_attach = esp_crt_bundle_attach, .timeout_ms = 10000, .buffer_size = 2048, .user_agent = "Jonemo", .disable_auto_redirect = true }; esp_http_client_handle_t h = esp_http_client_init(&c);
     if (h) {
         const int out = (int)strlen(post); if (out) esp_http_client_set_header(h, "Content-Type", "application/json");

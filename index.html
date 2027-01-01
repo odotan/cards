@@ -71,8 +71,8 @@
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
     const PAGE_NAME = 'Jonemo';
-    const PAGE_VERSION = 'v1.1.639';   /* every save gets the next number and its own entry in CHANGELOG.md */
-    const PAGE_RELEASED = '2027-01-01T06:23Z';   /* when it was put online, UTC */
+    const PAGE_VERSION = 'v1.1.640';   /* every save gets the next number and its own entry in CHANGELOG.md */
+    const PAGE_RELEASED = '2027-01-01T06:31Z';   /* when it was put online, UTC */
     document.title = PAGE_NAME + ' (' + PAGE_VERSION + ')';
     document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('pageTitle').textContent = PAGE_NAME + ' (' + PAGE_VERSION + ')';
@@ -1035,6 +1035,8 @@
           const pk = window.KEYMODE ? window.KEYMODE.key : window.APP_COIN_KEY(coin, seedBytes, i, master), sec = window.APP_COIN_SECRET(coin, pk);
           return { kind: sec.kind, text: sec.text, path: window.KEYMODE ? '' : window.APP_COIN_PATH(coin, i) };
         },
+        key: function (coin, i) { return window.KEYMODE ? window.KEYMODE.key : window.APP_COIN_KEY(coin, seedBytes, i, master); },   // to sign with, for a coin whose keys don't come from master
+        many: function (coin) { return window.KEYMODE ? 1 : window.VIEWMODE ? window.WALLET.addressesIn(window.VIEWMODE, coin.id) : 10000; },
         path: function (coin, i) { return window.APP_COIN_PATH(coin, i); },
         words: function () { return master ? $('a_seed').textContent.trim() : ''; },
         icon: coinIcon,
@@ -1268,7 +1270,7 @@
       function addCards(row, n) {
         const coin = row.coin, ri = ROWS.indexOf(row);
         for (let k = 0; k < n; k++, row.shown++) {
-          const shown = row.shown, a = addressAt(row, shown);
+          const shown = row.shown, a = addressAt(row, shown); if (!a) return;
           // each card gets its own pastel, never the box's and never the same as the card before it, so every swipe shows a new card
           const sc = $('a_seedCard'), others = PASTELS.filter(function (q) { return q[0] !== boxColour[0] && q[0] !== (sc && sc._base); }); let p = others[(shown + ri * 3 + (row.off || 0)) % others.length]; const inv = NEAR_PAGE.includes(p[0]) || Math.random() < 0.5; if (inv) p = [p[1], p[0]];  // v1.0.144: about half the address cards are inverted
           const c = document.createElement('div'); c.className = 'a_card'; c.id = 'card' + ri + '_' + shown; paint(c, p); if (inv) c.classList.add('a_inv');
@@ -1452,7 +1454,7 @@
         try { fillCoins(); } catch (e) {}
         if (!window.HIU) { $('a_status').textContent = 'waiting for the crypto libraries…'; return; }
         // v1.0.210: a pasted private key shows that key's own address on each coin, with no mnemonic
-        // A watch key (CARDS:VIEW1:...) shows the addresses of five coins; it can make payments for the offline device to sign, never spend
+        // A watch key (CARDS:VIEW1:...) shows the addresses of the coins in it; it can make payments for the offline device to sign, never spend
         const vk = viewKeyPasted();
         if (vk) {
           const id = 'view:' + vk.text + ':' + ROWS.map(function (r) { return r.coin.id; }).join(',');

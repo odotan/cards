@@ -1009,5 +1009,16 @@ LANG.words({
 "Waveshare’s ESP32-S3-Touch-LCD-1.85B: a round touch screen about 5 cm across.": "Das ESP32-S3-Touch-LCD-1.85B von Waveshare: ein runder Touchscreen, etwa 5 cm breit.",
 "Show my watch key to another device": "Meinen Leseschlüssel einem anderen Gerät zeigen",
 "When an install has worked, this page counts it: the version and the kind of device. Nothing about you.": "Wenn das Aufspielen geklappt hat, zählt diese Seite es mit: die Version und die Art des Geräts. Nichts über dich.",
-"The VIEWE knob UEDX46460015-MD50ET: a round touch screen about 4 cm across in a ring that turns.": "Der 1,5-Zoll-Drehknopf UEDX46460015-MD50ET von VIEWE: ein runder Touchscreen, etwa 4 cm breit, in einem Ring, der sich dreht."
+"The VIEWE knob UEDX46460015-MD50ET: a round touch screen about 4 cm across in a ring that turns.": "Der 1,5-Zoll-Drehknopf UEDX46460015-MD50ET von VIEWE: ein runder Touchscreen, etwa 4 cm breit, in einem Ring, der sich dreht.",
+"Check the transaction on the device and hold to sign. When it asks for the go signal, play it. Then scan its code right away.": "Prüfe die Transaktion auf dem Gerät und halte zum Signieren gedrückt. Wenn es nach dem Startsignal fragt, spiel es ab. Scanne dann sofort seinen Code.",
+"Waiting until the last go signal has run out": "Warten, bis das letzte Startsignal abgelaufen ist",
+"Play the go signal": "Startsignal abspielen",
+"That is the address it comes from": "Das ist die Adresse, von der es kommt",
+"This address belongs to a token or a program, not to a wallet": "Diese Adresse gehört zu einem Token oder Programm, nicht zu einer Wallet",
+"This address is new, so it has to get at least {least} {coin}": "Diese Adresse ist neu und muss deshalb mindestens {least} {coin} bekommen",
+"Leave at least {least} {coin} on your address, or send all of it": "Lass mindestens {least} {coin} auf deiner Adresse oder sende alles",
+"Nobody can tell yet whether it was sent. Look at this address online before you pay again.": "Noch lässt sich nicht sagen, ob es gesendet wurde. Sieh dir diese Adresse online an, bevor du noch einmal zahlst.",
+"This payment already went through.": "Diese Zahlung ist schon durchgegangen.",
+"It took too long, so nothing was sent. Start again.": "Es hat zu lange gedauert, darum wurde nichts gesendet. Fang noch einmal an.",
+"The payment went through.": "Die Zahlung ist durchgegangen."
 });

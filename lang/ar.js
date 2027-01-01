@@ -1009,5 +1009,16 @@ LANG.words({
 "Waveshare’s ESP32-S3-Touch-LCD-1.85B: a round touch screen about 5 cm across.": "لوحة Waveshare ESP32-S3-Touch-LCD-1.85B: شاشة لمس مستديرة عرضها نحو 5 cm.",
 "Show my watch key to another device": "عرض مفتاح المشاهدة الخاص بي على جهاز آخر",
 "When an install has worked, this page counts it: the version and the kind of device. Nothing about you.": "عندما ينجح التثبيت، تحتسبه هذه الصفحة: الإصدار ونوع الجهاز. لا شيء عنكم.",
-"The VIEWE knob UEDX46460015-MD50ET: a round touch screen about 4 cm across in a ring that turns.": "مقبض VIEWE الدوّار 1.5 بوصة UEDX46460015-MD50ET: شاشة لمس مستديرة عرضها نحو 4 cm داخل حلقة تدور."
+"The VIEWE knob UEDX46460015-MD50ET: a round touch screen about 4 cm across in a ring that turns.": "مقبض VIEWE الدوّار 1.5 بوصة UEDX46460015-MD50ET: شاشة لمس مستديرة عرضها نحو 4 cm داخل حلقة تدور.",
+"Check the transaction on the device and hold to sign. When it asks for the go signal, play it. Then scan its code right away.": "تحقق من المعاملة على الجهاز واضغط مطولًا للتوقيع. عندما يطلب إشارة البدء، شغّلها. ثم امسح رمزه فورًا.",
+"Waiting until the last go signal has run out": "في انتظار انتهاء صلاحية إشارة البدء الأخيرة",
+"Play the go signal": "تشغيل إشارة البدء",
+"That is the address it comes from": "هذا هو العنوان الذي يخرج منه المبلغ",
+"This address belongs to a token or a program, not to a wallet": "هذا العنوان لرمز أو برنامج، وليس لمحفظة",
+"This address is new, so it has to get at least {least} {coin}": "هذا العنوان جديد، لذا يجب أن يصله {least} {coin} على الأقل",
+"Leave at least {least} {coin} on your address, or send all of it": "اترك {least} {coin} على الأقل في عنوانك، أو أرسل كل شيء",
+"Nobody can tell yet whether it was sent. Look at this address online before you pay again.": "لا يمكن بعد معرفة ما إذا كان قد أُرسل. انظر إلى هذا العنوان على الإنترنت قبل أن تدفع مرة أخرى.",
+"This payment already went through.": "تمت هذه الدفعة بالفعل.",
+"It took too long, so nothing was sent. Start again.": "استغرق الأمر وقتًا طويلًا، لذا لم يُرسل شيء. ابدأ من جديد.",
+"The payment went through.": "تمت الدفعة."
 });

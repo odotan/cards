@@ -2,6 +2,19 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.640 (2027-01-01)
+
+Solana: amounts, and sending, from the app and from a device that stays offline. Create another avatar has a large Select circle
+- My coins shows how many SOL an address has, on the device and in the app. Sending works in the app, normal or fast, with "All of it", and the page says when the payment went through.
+- Offline signing in two steps. A Solana payment has to arrive within about half a minute of its stamp, too short for checking and holding. So the payment goes to the device first, is checked and held to sign as always, and then the device asks for the go signal: a sound of four seconds with the stamp. It signs at once and shows the code.
+- The device takes nothing but the 32 bytes of the stamp from that sound. The checked payment is good for one signature and is forgotten on going back, at the lock and after three minutes.
+- The app gives a second go signal only when the first has run out and the payment didn't go through. When it can't tell, it says so and offers none.
+- The watch key carries the first Solana address, so an online device has to scan it again once. Older watch keys still work, without Solana.
+- The app's pages for sending are laid out anew, for every coin: amount, address, fee and total no longer lie on each other.
+- Create another avatar: a large circle that reaches in from the right edge says "Select", in place of the check mark. The round arrow for a random one is on the left. He stands a little smaller, clear of both, and a swipe that starts on the circle still turns his parts. The same in the app.
+- Create another avatar speaks Spanish on the device too: the parts, their styles and the moves.
+- Settings > General > About says where the time of an avatar's picture goes: the script, the drawing, the wait and the glass.
+
 ## v1.1.639 (2027-01-01)
 
 With the clock on the screensaver he is smaller and all of him stands in front of it, and the stripes slide out quietly again

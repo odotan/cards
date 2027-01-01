@@ -24,7 +24,10 @@ extern "C" {
 #include "nvs.h"
 #endif
 #define BIG(n) heap_caps_malloc(n, MALLOC_CAP_SPIRAM)
-extern "C" void ui_spare(void); extern size_t js_leaves;
+extern "C" {
+#include "lang.h"
+}
+extern "C" void ui_spare(void); extern "C" uint32_t display_busy_us(void); extern size_t js_leaves;
 #define LEAVES_FIRST (160 * 1024)                                           /* while it opens, for a moment: that takes the most */
 #define LEAVES (400 * 1024)                                                 /* so much it never takes: the page it is on, the glass and the radio need memory too */
 #define ROOM_ (3500 * 1024)                                                 /* it does with less, but then not at its best */
@@ -33,11 +36,15 @@ static JsHold page; static int side; static uint16_t *pics[3]; static JsBox boxe
 
 /* ---- the words: LVGL's letters, the size next under the one asked for ---- */
 static const lv_font_t *font_of(float px) { static const lv_font_t *const f[] = { &lv_font_montserrat_12, &lv_font_montserrat_14, &lv_font_montserrat_16, &lv_font_montserrat_18, &lv_font_montserrat_20, &lv_font_montserrat_22, &lv_font_montserrat_24, &lv_font_montserrat_28 }; static const uint8_t s[] = { 12, 14, 16, 18, 20, 22, 24, 28 }; int i = 7; while (i && s[i] > px + .5f) i--; return f[i]; }
-static float width_of(const char *s, float px, int) { const lv_font_t *f = font_of(px); float w = 0; for (; *s; s++) w += lv_font_get_glyph_width(f, (uint8_t)*s, (uint8_t)s[1]); return w; }
+static const char *tongue(const char *s, char b[96]) {                        /* in the language of the device. "Curly \xC2\xB7 3 of 28" is three texts; the dot between them is the other one that these letters have */
+    const char *const d = strstr(s, " \xC2\xB7 "); if (!d) return lang_text(s); char a[48]; snprintf(a, sizeof a, "%.*s", (int)(d - s), s); int i, n;
+    if (sscanf(d + 4, "%d of %d", &i, &n) == 2) snprintf(b, 96, "%s \xE2\x80\xA2 %d %s %d", lang_text(a), i, lang_text("of"), n); else snprintf(b, 96, "%s \xE2\x80\xA2 %s", lang_text(a), lang_text(d + 4)); return b;
+}
+static float width_of(const char *s, float px, int) { char b[96]; s = tongue(s, b); const lv_font_t *f = font_of(px); float w = 0; while (*s) { const uint32_t c = lang_letter(&s); const char *q = s; w += lv_font_get_glyph_width(f, c, *q ? lang_letter(&q) : 0); } return w; }
 JS_OUT static struct { film_word w; const lv_font_t *f; char t[28]; uint32_t used; } words[24]; static uint32_t uses;   /* each word is made once, and kept while it is in use */
 static void words_free(void) { for (auto &q : words) { if (q.f) heap_caps_free(q.w.a); q.f = NULL; } }
 static void write_(uint16_t *pic, int W, int H, const char *s, float x, float y, float px, int, int align, int middle, uint32_t argb, float alpha) {
-    char dot[64]; if (const char *d = strstr(s, "\xC2\xB7")) { snprintf(dot, sizeof dot, "%.*s\xE2\x80\xA2%s", (int)(d - s), s, d + 2); s = dot; }   /* the dot between two words: these letters have only the other one */
+    char own[96]; s = tongue(s, own);
     const int n = (int)strlen(s); if (!n || !pic || alpha < .02f) return; const lv_font_t *const f = font_of(px); auto *q = words, *old = words; for (; q < words + 24; q++) { if (q->f == f && !strncmp(q->t, s, sizeof q->t - 1)) break; if (!q->f || q->used < old->used) old = q->f || old->f ? q : old; }
     if (q == words + 24) { q = old; if (q->f) heap_caps_free(q->w.a); q->f = NULL; if (!film_mask(&q->w, s, n, f)) return; q->f = f; snprintf(q->t, sizeof q->t, "%s", s); } q->used = ++uses;
     const int w = q->w.w, h = q->w.h, x0 = (int)lroundf(x - (align == 1 ? w / 2.f : align == 2 ? w : 0)), y0 = (int)lroundf(y - (middle ? h / 2.f : h - f->base_line)); const uint32_t c = ((argb >> 8 & 0xF800) | (argb >> 5 & 0x7E0) | (argb >> 3 & 0x1F)) & 0xFFFF, wide = (c | c << 16) & 0x07E0F81Fu; const int al = (int)(alpha * 256);
@@ -142,7 +149,7 @@ static inline int64_t us_(void) { return esp_timer_get_time(); }
 static inline int64_t us_(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec * 1000000LL + t.tv_nsec / 1000; }
 #endif
 static jspage_pace pace_; static void smooth_(float *o, int64_t us) { const float ms = us / 1000.f; *o += (ms - *o) * (*o ? .05f : 1); }
-static int64_t came_; static void came(void) { const int64_t now = us_(); if (came_ && now - came_ < 500000) smooth_(&pace_.every, now - came_); came_ = now; }
+static int64_t came_; static void came(void) { const int64_t now = us_(); const uint32_t b = display_busy_us(); static uint32_t was; if (came_ && now - came_ < 500000) { smooth_(&pace_.every, now - came_); smooth_(&pace_.glass, b - was); } was = b; came_ = now; }
 void jspage_took(jspage_pace *p) { *p = pace_; }
 static bool one_picture(float dt) { js_full_on = true; if (setjmp(js_full)) return false; const int64_t t = us_(); picture(dt); smooth_(&pace_.script, us_() - t); return true; }
 static bool bent_; static void draw_it(const JsList *l) { const int64_t t = us_(); js_canvas_play(l, pics[back_], side, side); const bool was_bent = bent_; bent_ = false; if (rd.now.measure) ride_measure(pics[back_]); else if (rd.now.bent) { ride_bend(pics[back_]); js_canvas_spoiled(pics[back_]); bent_ = true; } boxes[back_] = bent_ || was_bent ? (JsBox){ 0, 0, side, side } : js_canvas_new(); smooth_(&pace_.draw, us_() - t); }
@@ -150,7 +157,7 @@ static bool bent_; static void draw_it(const JsList *l) { const int64_t t = us_(
 #ifdef ESP_PLATFORM
 static portMUX_TYPE swap_ = portMUX_INITIALIZER_UNLOCKED; static SemaphoreHandle_t idle, work; static const JsList *volatile job; static volatile bool quit, on_script, on_draw; static const char *file_, *name_;
 static void draw_task(void *) {                                            /* it never gets further than one picture ahead of the glass: with the screen asleep it all stands still */
-    for (;;) { xSemaphoreTake(work, portMAX_DELAY); const JsList *l = job; if (!l) break; draw_it(l); while (fresh_ && !quit) vTaskDelay(1); portENTER_CRITICAL(&swap_); const int t = back_; back_ = ready_; ready_ = t; fresh_ = any = true; portEXIT_CRITICAL(&swap_); xSemaphoreGive(idle); }
+    for (;;) { xSemaphoreTake(work, portMAX_DELAY); const JsList *l = job; if (!l) break; draw_it(l); const int64_t t0 = us_(); while (fresh_ && !quit) vTaskDelay(1); smooth_(&pace_.waits, us_() - t0); portENTER_CRITICAL(&swap_); const int t = back_; back_ = ready_; ready_ = t; fresh_ = any = true; portEXIT_CRITICAL(&swap_); xSemaphoreGive(idle); }
     on_draw = false; vTaskSuspend(NULL);
 }
 static void drawn(void) { xSemaphoreTake(idle, portMAX_DELAY); xSemaphoreGive(idle); }   /* waits until nobody draws any more */

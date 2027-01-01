@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.640",
+   "board": "big",
+   "file": "jonemo-big-v1.1.640.bin",
+   "sha256": "b42b41f4dcd52c0d2be168ea0a242c114e4cdefe10b0c3a88805db6a570c0c68",
+   "date": "2027-01-01",
+   "what": "Solana: see, receive and send SOL, also from a device that stays offline, and a large Select circle for a new avatar"
+ },
+ {
    "version": "1.1.639",
    "board": "big",
    "file": "jonemo-big-v1.1.639.bin",
    "sha256": "5bfc32ea5f5ad3024226476180d316399e705345d31cbd606552007eaee6168b",
    "date": "2027-01-01",
+   "signed": "2027-01-01T06:24:42Z",
    "what": "With the clock he is smaller and in front of all of it, the stripes slide out without hopping, and the open lock looks open"
  },
  {

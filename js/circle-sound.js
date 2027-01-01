@@ -13,19 +13,19 @@ window.CIRCLE_SOUND = function (api) {
   const live = () => at.live || (at.live = UI().liveTyper(() => at.text, () => at.key, t => { at.status = t; }));
   // Plays a text to the puck ROUNDS times, for the Sound test and for a payment. o: text() and key() to play, tell(words),
   // tell's second part is what his bar says while it plays (v1.1.415);
-  // state('idle' | 'playing' | 'played'), and here(), whether its screen is still open.
+  // state('idle' | 'playing' | 'played'), and here(), whether its screen is still open; rounds(): how often, where it isn't ROUNDS. text() can take its time.
   let sounding = null;                                     // what plays now, on any screen: the page stays awake for it
   function player(o) {
     let p = null, starting = false; const stop = () => { if (p) { p.stop(); p = sounding = null; } o.state('idle'); };
     return { stop, on: () => !!p, async play() {
       if (p) { stop(); o.tell(''); return; } if (starting || !PS()) return;
-      const ctx = PS().unlock(), key = o.key(), R = PS().ROUNDS, how = LANG(key ? TEXT.sound.encrypted_pucks_key : TEXT.sound.not_encrypted);   // unlock inside this tap, so the phone lets the sound out
+      const ctx = PS().unlock(), key = o.key(), R = o.rounds && o.rounds() || PS().ROUNDS, how = LANG(key ? TEXT.sound.encrypted_pucks_key : TEXT.sound.not_encrypted);   // unlock inside this tap, so the phone lets the sound out
       starting = true; o.tell(LANG(TEXT.sound.starting));
       try {
-        p = await PS().play(o.text(), (i, n, round) => o.tell(how, { text: LANG(TEXT.sound.playing_n_all, { n: round, all: R }), part: (round - 1 + (i + 1) / n) / R }), key, ctx, () => { p = sounding = null; o.tell(''); o.state('played'); });
+        p = await PS().play(await o.text(), (i, n, round) => o.tell(how, { text: LANG(TEXT.sound.playing_n_all, { n: round, all: R }), part: (round - 1 + (i + 1) / n) / R }), key, ctx, () => { p = sounding = null; o.tell(''); o.state('played'); }, R);
         sounding = p;
         o.state('playing'); if (!o.here()) stop();
-      } catch (e) { o.tell(e.needsTap ? LANG(TEXT.sound.tap_once_more_start_sound) : LANG(TEXT.common.cant_play_sound_here_why, { why: window.WORDS.why(e) })); }
+      } catch (e) { o.tell(e.says ? window.WORDS.why(e) : e.needsTap ? LANG(TEXT.sound.tap_once_more_start_sound) : LANG(TEXT.common.cant_play_sound_here_why, { why: window.WORDS.why(e) })); }
       starting = false;
     } };
   }

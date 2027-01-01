@@ -1,6 +1,6 @@
 #pragma once
 /* Every coin the phone app shows, in the app's order (js/page.js, COINS), for the Addresses screens.
-   Signing on the puck is still only for the five coins in puck_wallet.h. */
+   Signing on the puck is only for the coins in puck_wallet.h. */
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -28,5 +28,19 @@ uint32_t app_addresses(int coin, bool shut);         /* how many of its addresse
 bool app_address(const hd_node *master, const ed_node *ed, int coin, uint32_t i, char *out, size_t cap);
 /* The private key of address i, in the app's format; *kind is "WIF", "base58" or "hex". Wipe out after use. */
 bool app_secret(const hd_node *master, const ed_node *ed, int coin, uint32_t i, char *out, size_t cap, const char **kind);
+bool app_public(const hd_node *master, const ed_node *ed, int coin, uint32_t i, uint8_t pub[33]);   /* 32 bytes for an ed25519 coin; works with the keys put away */
+
+/* ---------- payments (payment.c, solana.c) ---------- */
+/* Read a CARDS:SIGN1 text and check it against this seed. err gets a plain sentence. */
+bool payment_read(const char *text, const hd_node *master, const ed_node *ed, pay_summary *out, char *err, size_t errlen);
+/* Sign it. out gets the CARDS:TX1 text, txid the transaction id as hex. */
+bool payment_sign(const char *text, const hd_node *master, char *out, size_t cap, char txid[67], char *err, size_t errlen);
+/* A Solana payment is good for only half a minute after its go signal, the hash of one of the newest blocks. So it is signed in two steps: once checked and agreed to it is kept here with the key of its own address,
+   nothing else of the seed, and then the go signal signs it, once. Of the go signal only its 32 bytes are taken: who gets how much was settled before. payment_drop forgets it: on going back, at the lock, after a while */
+bool payment_in_two(const char *text);
+bool payment_keep(const char *text, const hd_node *master, const ed_node *ed, char *err, size_t errlen);
+bool payment_go(const char *stamp, char *out, size_t cap);   /* false: no go signal; the payment is still kept */
+bool payment_kept(void);
+void payment_drop(void);
 /* "m/84'/0'/0'/0/3" */
 void app_path_text(int coin, uint32_t i, char *out, size_t cap);

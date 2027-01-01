@@ -474,7 +474,7 @@ LANG.words({
 "Released": "Publicada el",
 "Verify it": "Compruébalo",
 "Offline copy": "Copia sin conexión",
-"Random": "Al azar",
+"Random": "Al azar", "Person": "Persona",
 "My own": "La mía",
 "Capitals": "Mayúsculas",
 "Double-tap zoom": "Zoom con doble toque",
@@ -1009,5 +1009,16 @@ LANG.words({
 "Waveshare’s ESP32-S3-Touch-LCD-1.85B: a round touch screen about 5 cm across.": "La ESP32-S3-Touch-LCD-1.85B de Waveshare: una pantalla táctil redonda de unos 5 cm.",
 "Show my watch key to another device": "Mostrar mi clave de vista a otro dispositivo",
 "When an install has worked, this page counts it: the version and the kind of device. Nothing about you.": "Cuando una instalación sale bien, esta página la cuenta: la versión y el tipo de dispositivo. Nada sobre ti.",
-"The VIEWE knob UEDX46460015-MD50ET: a round touch screen about 4 cm across in a ring that turns.": "El mando giratorio de 1,5 pulgadas UEDX46460015-MD50ET de VIEWE: una pantalla táctil redonda de unos 4 cm, dentro de un aro que gira."
+"The VIEWE knob UEDX46460015-MD50ET: a round touch screen about 4 cm across in a ring that turns.": "El mando giratorio de 1,5 pulgadas UEDX46460015-MD50ET de VIEWE: una pantalla táctil redonda de unos 4 cm, dentro de un aro que gira.",
+"Check the transaction on the device and hold to sign. When it asks for the go signal, play it. Then scan its code right away.": "Comprueba la transacción en el dispositivo y mantén pulsado para firmar. Cuando pida la señal de salida, reprodúcela. Luego escanea su código enseguida.",
+"Waiting until the last go signal has run out": "Esperando a que caduque la última señal de salida",
+"Play the go signal": "Reproducir la señal de salida",
+"That is the address it comes from": "Esa es la dirección de la que sale",
+"This address belongs to a token or a program, not to a wallet": "Esta dirección es de un token o de un programa, no de una cartera",
+"This address is new, so it has to get at least {least} {coin}": "Esta dirección es nueva, así que tiene que recibir al menos {least} {coin}",
+"Leave at least {least} {coin} on your address, or send all of it": "Deja al menos {least} {coin} en tu dirección, o envíalo todo",
+"Nobody can tell yet whether it was sent. Look at this address online before you pay again.": "Aún no se puede saber si se envió. Mira esta dirección en línea antes de volver a pagar.",
+"This payment already went through.": "Este pago ya se hizo.",
+"It took too long, so nothing was sent. Start again.": "Tardó demasiado, así que no se envió nada. Empieza de nuevo.",
+"The payment went through.": "El pago se ha hecho."
 });

@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: cbeeba9a0407ff7246bc445497cb3e91b10a38b30be43772121f75e84b68c9e3 */
+/* SHA-256 of shared/styles.js: e08f44f24a39dc7e05175eb3e3968d0307c83706bc931cdfb7a21c9c1290dae9 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -507,6 +507,9 @@
 #define STY_WAVE_MIC_W 1.3000f
 #define STY_WAVE_MIC_Y -0.2200f
 #define STY_WAVE_MIC_H 0.1300f
+#define STY_WAVE_GO_W 1.3000f
+#define STY_WAVE_GO_Y 0.3200f
+#define STY_WAVE_GO_H 0.1300f
 /* the voice recorder: shared/styles.js recorder */
 #define STY_REC_A_PAGE 8
 #define STY_REC_SAID_MS 2400
@@ -1244,6 +1247,7 @@
 #define STY_SIGN_AT_LIST { -0.6700f, 0.0300f }
 #define STY_SIGN_AT_STORY { -0.5200f, 0.4400f }
 #define STY_SIGN_AT_PLAY { 0.0000f, 0.1400f }
+#define STY_SIGN_AT_PAY { 0.0000f, 0.2000f }
 #define STY_SIGN_AT_LOW { 0.0000f, 0.4500f }
 #define STY_SIGN_AT_PAGE { 0.0000f, 0.4800f }
 #define STY_SIGN_AT_SEND { 0.6600f, -0.1300f }

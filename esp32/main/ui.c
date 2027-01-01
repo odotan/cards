@@ -196,7 +196,7 @@ static bool have_seed;
 static char seed_words[300], seed_pass[260];      /* kept in memory while the seed is loaded, for Export to the SD card */
 static bool seed_once;                           /* Use once: the seed is only in memory, never saved, and wiped at the end */
 static uint32_t fingerprint;
-static enum { LISTEN_PAYMENT, LISTEN_SEED, LISTEN_TEST } listen_mode;
+static enum { LISTEN_PAYMENT, LISTEN_SEED, LISTEN_TEST, LISTEN_GO } listen_mode;
 static int64_t test_t0, test_t1;                 /* sound test: time of the first and the last part heard */
 static int test_bad, test_parts;
 static lv_obj_t *test_text, *key_qr, *key_hint, *ring, *listen_status;
@@ -1598,9 +1598,23 @@ static void screen_sound_test(lv_event_t *e) {
 
 /* ---------------- checking and signing ---------------- */
 
+/* A Solana payment that was agreed to waits here for its go signal (core/coins.h payment_keep): for as long as this page is there, and no longer than GO_MS */
+#define GO_MS 180000
+static lv_timer_t *go_t;
+static void go_over(lv_timer_t *t) { cancel_listen(NULL); }
+static void go_gone(lv_event_t *e) { if (lv_event_get_target(e) != lv_event_get_user_data(e)) return; payment_drop(); if (go_t) { lv_timer_delete(go_t); go_t = NULL; } }
+static void screen_go(void) {
+    listen_mode = LISTEN_GO; lv_obj_t *const s = new_screen(), *const c = body_with(s, STY_DOME_TOP - 6, MOOD_CALM); keep_awake = true; ring = listen_status = NULL; lv_obj_add_event_cb(s, go_gone, LV_EVENT_DELETE, s);
+    headline(c, W_SIGN_GET_GO_SIGNAL, &lv_font_montserrat_28, 240); text(c, W_SIGN_GO_SIGNAL_SAYS, &lv_font_montserrat_18, 240); live_wave(s, LIGHT, sound_string, STY_WAVE_GO_W, STY_WAVE_GO_Y, STY_WAVE_GO_H); add_back(s, cancel_listen); if (go_t) lv_timer_delete(go_t); go_t = lv_timer_create(go_over, GO_MS, NULL); show(s); listen_on();
+}
+static void go_heard(char *t) {
+    static EXT_RAM_BSS_ATTR char out[160]; const bool ok = payment_go(t, out, sizeof out); drop_text(&t); if (!ok) { listen_on(); return; }   /* the payment once more, or something else: it goes on listening */
+    him_tell(W_SIGN_TRANSACTION_SIGNED, MOOD_GOOD); qr_back = flow_ready; qr_next = seed_once ? flow_after_sign : NULL; screen_qr(W_SIGN_SCAN_IT_NOW, out, W_SIGN_GOOD_HALF_A_MINUTE);
+}
 static void sign_now(void) {
     static EXT_RAM_BSS_ATTR char out[8192]; char txid[67], err[160];
     if (!pending_text) return;
+    if (payment_in_two(pending_text)) { const bool kept = payment_keep(pending_text, &master, &edm, err, sizeof err); drop_text(&pending_text); if (kept) screen_go(); else screen_note(MOOD_CARE, W_SIGN_NOT_SIGNED, err, flow_ready); return; }
     bool ok = payment_sign(pending_text, &master, out, sizeof out, txid, err, sizeof err);
     drop_text(&pending_text);
     if (!ok) { screen_note(MOOD_CARE, W_SIGN_NOT_SIGNED, err, flow_ready); return; }
@@ -1644,7 +1658,7 @@ static void screen_check(const pay_summary *p) {
     } else {
         for (int i = 0; i < p->n_sends; i++) {
             format_units(p->sends[i].amount, coin->decimals, a, sizeof a); snprintf(b, sizeof b, "%s %s", a, coin->unit); text(c, b, &lv_font_montserrat_28, 260);
-            if (p->n_sends == 1) { format_units(p->fee, coin->decimals, a, sizeof a); snprintf(b, sizeof b, W_SIGN_FEE_FEE_UNIT, a, coin->unit); text(c, b, &lv_font_montserrat_18, 260); }
+            if (p->n_sends == 1) { format_units(p->fee, coin->decimals, a, sizeof a); snprintf(b, sizeof b, W_SIGN_FEE_FEE_UNIT, a, coin->unit); text(c, b, &lv_font_montserrat_18, 204); }
             text(c, W_COMMON_TO, &lv_font_montserrat_18, 220); address_rows(c, p->sends[i].address);
         }
         if (p->n_sends != 1) { format_units(p->fee, coin->decimals, a, sizeof a); snprintf(b, sizeof b, W_SIGN_FEE_FEE_UNIT, a, coin->unit); text(c, b, &lv_font_montserrat_18, 240); }
@@ -1763,10 +1777,11 @@ static void heard(char *t) {
     heard_locked = sound_was_sealed;
     seal_forget();
     if (listen_mode == LISTEN_TEST) { test_add(t, -1); return; }
+    if (listen_mode == LISTEN_GO) { go_heard(t); return; }
     if (listen_mode == LISTEN_PAYMENT) {
         if (strncasecmp(t, "CARDS:SIGN1:", 12)) { drop_text(&t); screen_note(MOOD_HUH, W_SEED_NOT_A_TRANSACTION, W_SEED_SOUND_WASNT_TRANSACTION_SIGN, cancel_listen); return; }
         static pay_summary p; char err[160];
-        if (!payment_read(t, &master, &p, err, sizeof err)) { drop_text(&t); screen_note(MOOD_CARE, W_SEED_CANT_SIGN_THIS, err, cancel_listen); return; }
+        if (!payment_read(t, &master, &edm, &p, err, sizeof err)) { drop_text(&t); screen_note(MOOD_CARE, W_SEED_CANT_SIGN_THIS, err, cancel_listen); return; }
         pending_text = t;
         screen_check(&p);
         return;
@@ -2011,7 +2026,7 @@ static void listen_seed(lv_event_t *e) { listen_from_phone = false; screen_liste
 static void listen_seed_phone(lv_event_t *e) { listen_from_phone = true; screen_listen(true); }
 static void watch_key(lv_event_t *e) {
     static EXT_RAM_BSS_ATTR char vk[1200];
-    if (!view_key(&master, vk, sizeof vk)) { screen_error(W_COMMON_WATCH_KEY, W_COMMON_COULD_NOT_MAKE_WATCH_KEY); return; }
+    uint8_t sol[33]; if (!view_key(&master, app_public(&master, &edm, AC_SOL, 0, sol) ? sol : NULL, vk, sizeof vk)) { screen_error(W_COMMON_WATCH_KEY, W_COMMON_COULD_NOT_MAKE_WATCH_KEY); return; }
     watch_out_set(wal_at, true); screen_qr(MENU_CODE_WATCH, vk, MENU_CODE_WATCH_LOW);
 }
 

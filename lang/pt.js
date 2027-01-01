@@ -1009,5 +1009,16 @@ LANG.words({
 "Waveshare’s ESP32-S3-Touch-LCD-1.85B: a round touch screen about 5 cm across.": "A ESP32-S3-Touch-LCD-1.85B da Waveshare: uma tela redonda de toque com uns 5 cm.",
 "Show my watch key to another device": "Mostrar minha chave de consulta a outro aparelho",
 "When an install has worked, this page counts it: the version and the kind of device. Nothing about you.": "Quando uma instalação dá certo, esta página conta: a versão e o tipo de dispositivo. Nada sobre você.",
-"The VIEWE knob UEDX46460015-MD50ET: a round touch screen about 4 cm across in a ring that turns.": "O botão giratório de 1,5 polegada UEDX46460015-MD50ET da VIEWE: uma tela redonda de toque com uns 4 cm, dentro de um anel que gira."
+"The VIEWE knob UEDX46460015-MD50ET: a round touch screen about 4 cm across in a ring that turns.": "O botão giratório de 1,5 polegada UEDX46460015-MD50ET da VIEWE: uma tela redonda de toque com uns 4 cm, dentro de um anel que gira.",
+"Check the transaction on the device and hold to sign. When it asks for the go signal, play it. Then scan its code right away.": "Confira a transação no dispositivo e segure para assinar. Quando ele pedir o sinal de partida, toque-o. Depois escaneie o código dele na hora.",
+"Waiting until the last go signal has run out": "Esperando o último sinal de partida expirar",
+"Play the go signal": "Tocar o sinal de partida",
+"That is the address it comes from": "Esse é o endereço de onde sai",
+"This address belongs to a token or a program, not to a wallet": "Este endereço é de um token ou de um programa, não de uma carteira",
+"This address is new, so it has to get at least {least} {coin}": "Este endereço é novo, então precisa receber pelo menos {least} {coin}",
+"Leave at least {least} {coin} on your address, or send all of it": "Deixe pelo menos {least} {coin} no seu endereço, ou envie tudo",
+"Nobody can tell yet whether it was sent. Look at this address online before you pay again.": "Ainda não dá para saber se foi enviado. Veja este endereço online antes de pagar de novo.",
+"This payment already went through.": "Este pagamento já foi feito.",
+"It took too long, so nothing was sent. Start again.": "Demorou demais, então nada foi enviado. Comece de novo.",
+"The payment went through.": "O pagamento foi feito."
 });

@@ -1,5 +1,5 @@
 /* puck_host.c - the puck's wallet core on a computer, for tests against the app.
-   puck_host "<words>" view | addr | read <text> | sign <text> | sound <text> | parts <text> */
+   puck_host "<words>" view | addr | read <text> | sign <text> | twostep <text|go signal> | sound <text> | parts <text> */
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -14,7 +14,7 @@ int main(int argc, char **argv) {
     const char *cmd = argv[2], *text = argc > 3 ? argv[3] : "";
     static char out[16384]; char err[200], txid[67]; ed_node ed; ed_from_seed(&ed, seed); const bool shut = getenv("SHUT") != NULL;
     if (shut) { const uint32_t fp = hd_fingerprint(&m); if (!hd_shut(&m) || !hd_shut(&m)) return 1; ed_shut(&ed, fp); }   /* the keys put away, as behind a PIN */
-    if (!strcmp(cmd, "view")) { if (!view_key(&m, out, sizeof out)) return 1; puts(out); return 0; }
+    if (!strcmp(cmd, "view")) { uint8_t sol[33]; if (!view_key(&m, app_public(&m, &ed, AC_SOL, 0, sol) ? sol : NULL, out, sizeof out)) return 1; puts(out); return 0; }
     if (!strcmp(cmd, "all")) {   /* every coin of the app, addresses 0 and 1, with path and private key */
         const char *kind = "-";
         for (int c = 0; c < AC_COUNT; c++) for (uint32_t i = 0; i < 12; i += i < 2 ? 1 : 7) {
@@ -25,16 +25,16 @@ int main(int argc, char **argv) {
         }
         return 0;
     }
-    if (!strcmp(cmd, "addr")) { for (int i = 0; i < COIN_COUNT; i++) { first_address(&m, i, out, sizeof out); printf("%s %s\n", COINS[i].tag, out); } return 0; }
+    if (!strcmp(cmd, "addr")) { for (int i = 0; i < COIN_KEYED; i++) { first_address(&m, i, out, sizeof out); printf("%s %s\n", COINS[i].tag, out); } return 0; }
     if (!strcmp(cmd, "read")) {
         pay_summary s;
-        if (!payment_read(text, &m, &s, err, sizeof err)) { printf("ERR %s\n", err); return 1; }
+        if (!payment_read(text, &m, &ed, &s, err, sizeof err)) { printf("ERR %s\n", err); return 1; }
         char a[40];
         if (s.coin->kind == KIND_ACCOUNT) { printf("coin ETH from %s to %s value %s feemax %s\n", s.eth_from, s.eth_to, s.eth_value, s.eth_fee_max); return 0; }
         printf("coin %s inputs %d\n", s.coin->tag, s.n_inputs);
         for (int i = 0; i < s.n_sends; i++) { format_units(s.sends[i].amount, s.coin->decimals, a, sizeof a); printf("send %s %s\n", s.sends[i].address, a); }
-        format_units(s.change, 8, a, sizeof a); printf("change %s\n", a);
-        format_units(s.fee, 8, a, sizeof a); printf("fee %s\n", a);
+        format_units(s.change, s.coin->decimals, a, sizeof a); printf("change %s\n", a);
+        format_units(s.fee, s.coin->decimals, a, sizeof a); printf("fee %s\n", a);
         printf("warn %d %d %d\n", s.warn_big_fee, s.warn_all_change, s.warn_unknown_output);
         return 0;
     }
@@ -45,8 +45,13 @@ int main(int argc, char **argv) {
     if (!strcmp(cmd, "twice")) {   /* one signed, then another read and signed: text is both, with a | between */
         static char a[16384]; snprintf(a, sizeof a, "%s", text); char *b = strchr(a, '|'); if (!b) return 2; *b++ = 0; pay_summary s;
         if (!payment_sign(a, &m, out, sizeof out, txid, err, sizeof err)) { printf("ERR first %s\n", err); return 1; }
-        if (!payment_read(b, &m, &s, err, sizeof err)) { printf("ERR read %s\n", err); return payment_sign(b, &m, out, sizeof out, txid, err, sizeof err) ? 3 : 1; } if (!payment_sign(b, &m, out, sizeof out, txid, err, sizeof err)) { printf("ERR %s\n", err); return 1; }
+        if (!payment_read(b, &m, &ed, &s, err, sizeof err)) { printf("ERR read %s\n", err); return payment_sign(b, &m, out, sizeof out, txid, err, sizeof err) ? 3 : 1; } if (!payment_sign(b, &m, out, sizeof out, txid, err, sizeof err)) { printf("ERR %s\n", err); return 1; }
         printf("both %s\n", txid); return 0;
+    }
+    if (!strcmp(cmd, "twostep")) {   /* a payment, a | and its go signal: signed once, and then gone */
+        static char a[4096]; snprintf(a, sizeof a, "%s", text); char *b = strchr(a, '|'); if (!b) return 2; *b++ = 0;
+        if (!payment_keep(a, &m, &ed, err, sizeof err)) { printf("ERR %s\n", err); return 1; }
+        if (payment_go(a, out, sizeof out) || !payment_go(b, out, sizeof out)) { printf("ERR go\n"); return 1; } puts(out); if (payment_kept() || payment_go(b, out, sizeof out)) puts("ERR twice"); return 0;
     }
     if (!strcmp(cmd, "sound")) {   /* frames, shuffled, back to text */
         static uint8_t fr[SOUND_MAX_FRAMES][4 + SOUND_FRAME_DATA]; size_t ln[SOUND_MAX_FRAMES];

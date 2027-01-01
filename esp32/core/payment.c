@@ -5,6 +5,7 @@
  *   Bitcoin spends native segwit (P2WPKH, BIP-143 signatures); Litecoin, Dogecoin and Dash spend
  *   P2PKH with the whole earlier transaction attached (checked against its id).
  * Ethereum: a small JSON, signed as an EIP-1559 transaction (type 2), as js/wallet.js signPayment.
+ * Solana: solana.c.
  *
  * Every line shown on the puck is worked out from the payment itself and this seed, never from
  * anything the online device says about it. Signatures are RFC 6979 (deterministic, low S), so the
@@ -240,7 +241,7 @@ static bool script_address(const coin_info *c, const uint8_t *s, size_t n, char 
 }
 
 /* Split CARDS:SIGN1:<COIN>:<data>; returns the decoded data (malloc'd) and its coin. */
-static uint8_t *split_text(const char *text, const char *kind, const coin_info **coin, size_t *len, char *err, size_t errlen) {
+uint8_t *split_text(const char *text, const char *kind, const coin_info **coin, size_t *len, char *err, size_t errlen) {
     char tag[8] = { 0 };
     const char *p = text;
     while (*p && isspace((unsigned char)*p)) p++;
@@ -334,7 +335,7 @@ static void rlp_u64(wr *w, uint64_t v) { u256 x; memset(&x, 0, sizeof(x)); for (
 /* The app's Ethereum payment: {"i":0,"chainId":1,"nonce":3,"prio":"..","maxFee":"..","gas":"21000","to":"0x..","value":".."} */
 typedef struct { uint64_t i, chain, nonce; u256 prio, maxfee, gas, value; uint8_t to[20]; char to_text[43]; } eth_pay;
 
-static bool json_get(const char *js, const char *key, char *out, size_t cap) {
+bool json_get(const char *js, const char *key, char *out, size_t cap) {
     char pat[24]; snprintf(pat, sizeof(pat), "\"%s\"", key);
     const char *p = strstr(js, pat);
     if (!p) return false;
@@ -498,12 +499,13 @@ fail:
     return false;
 }
 
-bool payment_read(const char *text, const hd_node *master, pay_summary *out, char *err, size_t errlen) {
+bool payment_read(const char *text, const hd_node *master, const ed_node *ed, pay_summary *out, char *err, size_t errlen) {
     const coin_info *c; size_t n; bool ok = false;
     memset(out, 0, sizeof(*out));
     uint8_t *d = split_text(text, "SIGN1", &c, &n, err, errlen);
     if (!d) return false;
     if (c->kind == KIND_ACCOUNT) { eth_pay e; ok = read_eth(d, n, master, out, &e, NULL, err, errlen); }
+    else if (c->kind == KIND_SOLANA) ok = sol_read(d, n, master, ed, out, err, errlen);
     else {
         psbt_t *p = malloc(sizeof(psbt_t));
         if (!p) { snprintf(err, errlen, W_PAYMENT_NOT_ENOUGH_MEMORY_TRANSACTION); free(d); return false; }
@@ -528,7 +530,7 @@ static void hex_rev(const uint8_t h[32], char out[67], bool prefix0x, bool rever
     out[o] = 0;
 }
 
-static bool finish_text(const char *tag, const uint8_t *raw, size_t n, char *out, size_t cap) {
+bool finish_text(const char *tag, const uint8_t *raw, size_t n, char *out, size_t cap) {
     int w = snprintf(out, cap, "CARDS:TX1:%s:", tag);
     if (w < 0 || (size_t)w >= cap) return false;
     return b32_encode(raw, n, out + w, cap - (size_t)w) > 0;
@@ -668,7 +670,8 @@ bool payment_sign(const char *text, const hd_node *master, char *out, size_t cap
     if (c->kind == KIND_ACCOUNT) {
         eth_pay e; hd_node k;
         if (read_eth(d, n, master, &s, &e, &k, err, errlen)) { ok = sign_eth(&e, &k, out, cap, txid, err, errlen); hd_wipe(&k); }
-    } else {
+    } else if (c->kind != KIND_UTXO) snprintf(err, errlen, W_PAYMENT_JONEMO_CANNOT_SIGN_COIN_YET, c->tag);   /* Solana: payment_keep */
+    else {
         psbt_t *p = malloc(sizeof(psbt_t));
         if (!p) { snprintf(err, errlen, W_PAYMENT_NOT_ENOUGH_MEMORY_TRANSACTION); free(d); return false; }
         signed_t q; if (read_utxo(c, d, n, master, &s, p, err, errlen)) { if (signed_of(c, p, &q) && !signed_before(&q)) signed_now(&q); ok = sign_utxo(c, p, master, out, cap, txid, err, errlen); }

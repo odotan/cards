@@ -404,9 +404,13 @@ window.TEXT = {
     sign_puck: "Sign it on the device",
     scan_its_lock: "Scan its lock",
     scan_signed_transaction: "Scan signed transaction",
+    play_go_signal: "Play the go signal",
+    check_then_go_signal: "Check the transaction on the device and hold to sign. When it asks for the go signal, play it. Then scan its code right away.",
+    last_go_signal_runs_out: "Waiting until the last go signal has run out",
     play_my_puck: "Play to my device",
     scan_sign: "Scan it to sign",
     sent: "Sent",
+    payment_went_through: "The payment went through.",
     payment_way_takes_few_minutes: "The payment is on its way. It takes a few minutes to confirm.",
     if_chose_use_once_puck_wipe: "If you chose Use once on the device, wipe it now.",
     see_it_online: "See it online",
@@ -519,7 +523,14 @@ window.TEXT = {
     not_signed_payment_from_cards: "This is not a signed payment from Cards",
     unknown_coin_coin: "Unknown coin {coin}",
     signed_payment_different_coin: "The signed payment is for a different coin",
-    signed_payment_not_one_phone: "The signed payment is not the one that was made here"
+    signed_payment_not_one_phone: "The signed payment is not the one that was made here",
+    same_address: "That is the address it comes from",
+    not_wallet_address: "This address belongs to a token or a program, not to a wallet",
+    new_address_needs_least: "This address is new, so it has to get at least {least} {coin}",
+    leave_least_or_send_all: "Leave at least {least} {coin} on your address, or send all of it",
+    go_signal_ran_out: "It took too long, so nothing was sent. Start again.",
+    went_through_already: "This payment already went through.",
+    cant_tell_if_sent: "Nobody can tell yet whether it was sent. Look at this address online before you pay again."
   },
   sign: {
     not_signed: "Not signed",
@@ -531,7 +542,11 @@ window.TEXT = {
     from_address_n: "From your address {n} to",
     fee_fee_unit: "Fee {fee} {unit}",
     hold_to_sign: "Hold to sign",
-    dont_sign: "Don’t sign"
+    dont_sign: "Don’t sign",
+    get_go_signal: "Get the go signal",
+    go_signal_says: "On the other device, tap Play the go signal. I sign as soon as I hear it.",
+    scan_it_now: "Scan it now",
+    good_half_a_minute: "Good for half a minute"
   },
   signing: {
     on_the_phone: "On the other device",
@@ -585,7 +600,8 @@ window.TEXT = {
     signed_transaction_too_long: "The signed transaction is too long for the device’s screen buffer.",
     ethereum_transaction_too_big: "This Ethereum transaction is too big.",
     signed_transaction_too_long_2: "The signed transaction is too long.",
-    keys_are_locked: "The keys are locked."
+    keys_are_locked: "The keys are locked.",
+    another_wallet: "This transaction is from another wallet."
   },
   card: {
     no_seed: "No seed phrase",
@@ -773,6 +789,7 @@ window.TEXT = {
     fps: "{n} fps",
     avatar: "Avatar",
     fps_ms: "{n} fps, {all} ms",
+    took: "Script {n}, drawing {all}, waiting {most}, glass {whole} ms",
     kind_fps_ms_most: "{name} {n} fps, {all}-{most} ms",
     esp32_2424s012: "Esp32-2424s012",
     guition_jc3636w518: "Guition JC3636W518",

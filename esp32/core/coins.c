@@ -129,6 +129,9 @@ static bool key_of(const hd_node *m, const ed_node *ed, int c, uint32_t i, uint8
     return true;
 }
 
+bool app_public(const hd_node *m, const ed_node *ed, int c, uint32_t i, uint8_t pub[33]) { uint8_t key[32]; const bool ok = key_of(m, ed, c, i, key, pub); memzero(key, sizeof key); return ok; }
+bool app_key(const hd_node *m, const ed_node *ed, int c, uint32_t i, uint8_t key[32], uint8_t pub[33]) { return !hd_is_shut(m) && !(APP_COINS[c].ed25519 && (!ed || ed_is_shut(ed))) && key_of(m, ed, c, i, key, pub); }
+
 bool app_address(const hd_node *m, const ed_node *ed, int c, uint32_t i, char *out, size_t cap) {
     uint8_t key[32], pub[33], b[64], w[80]; size_t wn; bool ok = false;
     if (c < 0 || c >= AC_COUNT || cap < 100 || !key_of(m, ed, c, i, key, pub)) return false;

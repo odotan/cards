@@ -1009,5 +1009,16 @@ LANG.words({
 "Waveshare’s ESP32-S3-Touch-LCD-1.85B: a round touch screen about 5 cm across.": "Waveshare का ESP32-S3-Touch-LCD-1.85B: करीब 5 cm चौड़ी गोल टच स्क्रीन।",
 "Show my watch key to another device": "मेरी वॉच-की दूसरे डिवाइस को दिखाएँ",
 "When an install has worked, this page counts it: the version and the kind of device. Nothing about you.": "इंस्टॉल सफल होने पर यह पेज उसे गिनता है: वर्शन और डिवाइस का प्रकार। आपके बारे में कुछ नहीं।",
-"The VIEWE knob UEDX46460015-MD50ET: a round touch screen about 4 cm across in a ring that turns.": "VIEWE का 1.5 इंच नॉब UEDX46460015-MD50ET: करीब 4 cm चौड़ी गोल टच स्क्रीन, घूमने वाले छल्ले के अंदर।"
+"The VIEWE knob UEDX46460015-MD50ET: a round touch screen about 4 cm across in a ring that turns.": "VIEWE का 1.5 इंच नॉब UEDX46460015-MD50ET: करीब 4 cm चौड़ी गोल टच स्क्रीन, घूमने वाले छल्ले के अंदर।",
+"Check the transaction on the device and hold to sign. When it asks for the go signal, play it. Then scan its code right away.": "डिवाइस पर लेन-देन जाँचें और साइन करने के लिए दबाए रखें। जब वह शुरू करने का संकेत माँगे, उसे बजाएँ। फिर तुरंत उसका कोड स्कैन करें।",
+"Waiting until the last go signal has run out": "पिछले संकेत की अवधि ख़त्म होने का इंतज़ार",
+"Play the go signal": "शुरू करने का संकेत बजाएँ",
+"That is the address it comes from": "पैसे इसी पते से जा रहे हैं",
+"This address belongs to a token or a program, not to a wallet": "यह पता किसी टोकन या प्रोग्राम का है, वॉलेट का नहीं",
+"This address is new, so it has to get at least {least} {coin}": "यह पता नया है, इसलिए इस पर कम से कम {least} {coin} भेजना होगा",
+"Leave at least {least} {coin} on your address, or send all of it": "अपने पते पर कम से कम {least} {coin} छोड़ें, या सब भेज दें",
+"Nobody can tell yet whether it was sent. Look at this address online before you pay again.": "अभी पता नहीं चल सकता कि यह भेजा गया या नहीं। दोबारा भुगतान करने से पहले इस पते को ऑनलाइन देखें।",
+"This payment already went through.": "यह भुगतान पहले ही हो चुका है।",
+"It took too long, so nothing was sent. Start again.": "बहुत देर हो गई, इसलिए कुछ नहीं भेजा गया। फिर से शुरू करें।",
+"The payment went through.": "भुगतान हो गया।"
 });

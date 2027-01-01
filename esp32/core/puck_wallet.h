@@ -5,8 +5,9 @@
  * computer (tests/host) against the wallet in the Phrase to seed app (js/wallet.js).
  *
  * It speaks the app's own formats:
- *   CARDS:VIEW1:<fingerprint>:BTC.<b32>:ETH.<b32>:...   watch key (account xpubs), shown as a QR
- *   CARDS:SIGN1:<COIN>:<b32>                             payment to sign (PSBT, or JSON for Ethereum)
+ *   CARDS:VIEW1:<fingerprint>:BTC.<b32>:ETH.<b32>:...:SOL.<b32>   watch key (account xpubs, and Solana's first address), shown as a QR
+ *   CARDS:SIGN1:<COIN>:<b32>                             payment to sign (PSBT, or JSON for Ethereum and Solana)
+ *   CARDS:STAMP1:SOL:<b32>                               the go signal for a Solana payment that was checked
  *   CARDS:TX1:<COIN>:<b32>                               signed payment, shown as a QR
  *   CARDS:PART:<id>:<n>:<total>:<piece>                  one part of a long text (animated QR)
  * Paths and coins are the same as the app's: see coins.c.
@@ -21,8 +22,8 @@ extern "C" {
 #endif
 
 /* ---------- coins ---------- */
-typedef enum { COIN_BTC = 0, COIN_ETH, COIN_DOGE, COIN_LTC, COIN_DASH, COIN_COUNT } coin_id;
-typedef enum { KIND_UTXO, KIND_ACCOUNT } coin_kind;
+typedef enum { COIN_BTC = 0, COIN_ETH, COIN_DOGE, COIN_LTC, COIN_DASH, COIN_KEYED, COIN_SOL = COIN_KEYED, COIN_COUNT } coin_id;   /* those before COIN_KEYED have an account key (BIP-32), which the watch key holds */
+typedef enum { KIND_UTXO, KIND_ACCOUNT, KIND_SOLANA } coin_kind;
 typedef enum { SCRIPT_P2WPKH, SCRIPT_P2PKH, SCRIPT_NONE } coin_script;
 
 typedef struct {
@@ -97,13 +98,10 @@ typedef struct {
 
 /* Where the short hashes of what was signed are kept (payment.c): without these only until a restart */
 typedef bool (*payment_kept_fn)(void *b, size_t n); void payment_memory(payment_kept_fn load, payment_kept_fn save);
-/* Read a CARDS:SIGN1 text and check it against this seed. err gets a plain sentence. */
-bool payment_read(const char *text, const hd_node *master, pay_summary *out, char *err, size_t errlen);
-/* Sign it. out gets the CARDS:TX1 text, txid the transaction id as hex. */
-bool payment_sign(const char *text, const hd_node *master, char *out, size_t cap, char txid[67], char *err, size_t errlen);
+/* payment_read and payment_sign are in coins.h */
 
 /* Watch key text, CARDS:VIEW1:... */
-bool view_key(const hd_node *master, char *out, size_t cap);
+bool view_key(const hd_node *master, const uint8_t sol[32], char *out, size_t cap);   /* sol: Solana's first address, or NULL */
 /* Receive address 0 of a coin, for the home screen. */
 bool first_address(const hd_node *master, coin_id id, char *out, size_t cap);
 bool address_at(const hd_node *master, coin_id id, uint32_t index, char *out, size_t cap);   /* receiving address number index (from 0) */

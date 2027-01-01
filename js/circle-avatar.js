@@ -1,8 +1,8 @@
 /* circle-avatar.js: Settings > Avatar > Create another avatar.
-   The check mark on it takes him for the screensaver, which is the app's or the device's to do: api.use; used: he is there already. A page for js/circle.js in the shape js/circle-swap.js has: paint, grab, tick, leave. Everything on the screen but the app's own bottom arc is src/round.js AVATAR_SCREEN. Plain script, no library. */
+   The circle at its right edge takes him for the screensaver, which is the app's or the device's to do: api.use; used: he is there already. A page for js/circle.js in the shape js/circle-swap.js has: paint, grab, tick, leave. Everything on the screen but the app's own bottom arc is src/round.js AVATAR_SCREEN. Plain script, no library. */
 window.CIRCLE_AVATAR = api => {
   'use strict';
-  const KEY = 'jonemo.avatar', T = window.SHARED_MENU.screens.avatar.words, L = window.SHARED_STYLES.avatar; let A = null; Object.assign(window.AVATAR_PARTS.ATTR, T.attrs); Object.assign(window.AVATAR_PARTS.ENDS, T.ends);
+  const KEY = 'jonemo.avatar', T = window.SHARED_MENU.screens.avatar.words, S = window.SHARED_STYLES, L = { ...S.avatar, side_r: S.side.r, side_y: S.side.y }; let A = null; Object.assign(window.AVATAR_PARTS.ATTR, T.attrs); Object.assign(window.AVATAR_PARTS.ENDS, T.ends);
   const kept = () => { try { return window.AVATAR_PARTS.read(localStorage.getItem(KEY)); } catch (e) { return null; } }, keep = () => { try { localStorage.setItem(KEY, window.AVATAR_PARTS.code(A.avatar)); } catch (e) { /* not kept */ } };
   const open = () => A || (A = window.AVATAR_SCREEN({ avatar: kept() || window.AVATAR_PARTS.MAN(), at: 3, bottom: false, words: T, look: L, used: () => api.used(), use: () => { keep(); api.use(); } })), at = (x, y) => { const { cx, cy, R } = api.circle(); return [(x - cx) / R * 180, (y - cy) / R * 180]; };
   const page = () => ({ map: true, title: '', no_eyes: true, balls: [],

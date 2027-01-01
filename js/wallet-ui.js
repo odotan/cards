@@ -16,7 +16,7 @@
     scan: SV('<path d="M4 8V6c0-1.1.9-2 2-2h2M16 4h2c1.1 0 2 .9 2 2v2M20 16v2c0 1.1-.9 2-2 2h-2M8 20H6c-1.1 0-2-.9-2-2v-2M4 12h16"/>'),
     warn: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 2.8 19.5h18.4Z"/><path d="M12 10v4.5M12 17.2v.1"/></svg>',
   };
-  const fmt = (coin, v) => W().formatAmount(v, coin.decimals, coin.decimals === 18 ? 8 : 8) + ' ' + coin.unit;
+  const fmt = (coin, v) => W().formatAmount(v, coin.decimals, coin.decimals === 18 ? 8 : coin.decimals) + ' ' + coin.unit;
 
   async function copyText(text, b) {
     let ok = false;
@@ -329,6 +329,7 @@
   // Makes the payment, unsigned, from this one address; the change comes back to it. 
   async function buildPayment(info, target, amt, speed) {
     const coin = W().COINS[info.coin.id], st = window.APP_STATE();
+    if (coin.kind === 'solana') return W().buildSolPayment({ from: { index: info.index, address: info.address }, to: target, amount: amt, speed });
     const view = st.view || { fingerprint: st.master.fingerprint, keys: W().accountKeys(st.master) };
     if (coin.kind === 'account') {
       const a = await W().addressInfo(coin.id, info.address);
@@ -343,7 +344,7 @@
   const pay = {
     can: id => !!(W() && W().COINS[id]),
     unit: id => W().COINS[id].unit,
-    speeds: id => W().COINS[id].kind === 'account' ? ['normal', 'fast'] : ['slow', 'normal', 'fast'],
+    speeds: id => W().COINS[id].kind === 'utxo' ? ['slow', 'normal', 'fast'] : ['normal', 'fast'],
     parseUri, error: netError,
     async make(info, to, amount, speed) {   // amount: what was typed, or 'max' for everything
       const id = info.coin.id, target = String(to).trim(); W().checkAddress(id, target);
@@ -354,8 +355,12 @@
     },
     // paying from a watch key in the circle: what the puck is asked to sign, the same as sound or as QR codes, and what comes back
     rows: (info, p) => unsignedRows(W().COINS[info.coin.id], p.built, p.target), text: p => p.built.text, parts: p => W().toParts(p.built.text),
-    signed: (info, p, text) => readBack(p.built, info.coin.id, text), broadcast: s => W().broadcast(s.id, s.hex),
-    async send(p) { const s = W().readSigned(W().signPayment(p.built.text, window.APP_STATE().master).text); return W().broadcast(s.id, s.hex); },
+    signed: (info, p, text) => readBack(p.built, info.coin.id, text), broadcast: (s, p) => p.built.sol ? W().sendSolana(p.built, s) : W().broadcast(s.id, s.hex),
+    inTwo: p => !!p.built.sol,   // Solana: first the payment, then the go signal to sign it by (js/wallet.js, 7)
+    async go(p, tell) { await W().solStamp(p.built, tell); return W().stampText(p.built); },
+    async send(p) {
+      if (p.built.sol) { await W().solStamp(p.built); return W().sendSolana(p.built, W().readSigned(W().signSolana(p.built, window.APP_WALLET.key(window.APP_COINS.find(c => c.id === 'sol'), p.built.sol.i)))); }
+      const s = W().readSigned(W().signPayment(p.built.text, window.APP_STATE().master).text); return W().broadcast(s.id, s.hex); },
   };
   // The balance of an address, for the circle: null for a coin that can't be looked up here.
   const balances = {
@@ -368,7 +373,7 @@
 
   function parseUri(text) {
     let t = String(text).trim(), amount = null;
-    t = t.replace(/^(bitcoin|litecoin|dogecoin|dash|ethereum):/i, '');
+    t = t.replace(/^(bitcoin|litecoin|dogecoin|dash|ethereum|solana):/i, '');
     const q = t.indexOf('?'); if (q >= 0) { const m = /(?:^|&)(?:amount|value)=([0-9.]+)/.exec(t.slice(q + 1)); if (m) amount = m[1]; t = t.slice(0, q); }
     return { address: t.replace(/@\d+$/, ''), amount };
   }
@@ -386,7 +391,7 @@
   function readBack(built, id, text) {   // the signed payment, read and checked against the one this page made
     let s; try { s = W().readSigned(text); } catch (e) { throw /^(This|Unknown)/.test(e.message) ? e : new Error(TEXT.panel.isnt_whole_signed_payment_scan); }
     if (s.id !== id) throw fault(TEXT.panel.signed_payment_coin_not_other, { coin: W().COINS[s.id].name, other: W().COINS[id].name });
-    W().checkSigned(built.text, text); return s;
+    W().checkSigned(built.text, text, built); return s;
   }
   const unsignedRows = (coin, built, target) => [[TEXT.panel.pay, fmt(coin, built.amount)], [TEXT.common.to, target, true], [coin.kind === 'account' ? TEXT.panel.network_fee_at_most : TEXT.panel.network_fee, fmt(coin, built.fee)]].concat(built.change ? [[TEXT.panel.back_address, fmt(coin, built.change)]] : []);
 

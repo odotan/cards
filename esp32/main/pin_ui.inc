@@ -413,6 +413,7 @@ static bool rec_busy(void) {
 static bool pin_making(void) { return wal_adding || (pending_text && strncasecmp(pending_text, "CARDS:SIGN1:", 12)) || new_words[0]; }   /* another wallet is being made or typed: it isn't kept yet, and maybe not on paper either */
 static bool show_stays(void), show_rests(void), show_starts(void); static void show_moves(void);
 static void words_away(void) {                              /* every word, passphrase and key that a page put somewhere on its way */
+    payment_drop();
     memzero(new_words, sizeof new_words); tw_wipe(); drop_text(&tw_list); story_wiped(); memzero(&story_st, sizeof story_st); memzero(made_text, sizeof made_text); quiz_wiped(); drop_text(&pending_text); memzero(pass_text, sizeof pass_text);
     memzero(pe_line, sizeof pe_line); memzero(pe_opts, sizeof pe_opts); test_clear(); seed_forget(); qr_forget(); carousel_forget(); if (key_qr_buf) memzero(key_qr_buf, KEY_QR * KEY_QR * 2);
 }

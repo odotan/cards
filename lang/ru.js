@@ -1009,5 +1009,16 @@ LANG.words({
 "Waveshare’s ESP32-S3-Touch-LCD-1.85B: a round touch screen about 5 cm across.": "Waveshare ESP32-S3-Touch-LCD-1.85B: круглый сенсорный экран около 5 cm.",
 "Show my watch key to another device": "Показать мой ключ просмотра другому устройству",
 "When an install has worked, this page counts it: the version and the kind of device. Nothing about you.": "Когда установка удалась, эта страница считает её: версию и вид устройства. О тебе ничего.",
-"The VIEWE knob UEDX46460015-MD50ET: a round touch screen about 4 cm across in a ring that turns.": "Поворотная ручка VIEWE 1,5 дюйма UEDX46460015-MD50ET: круглый сенсорный экран около 4 cm в кольце, которое вращается."
+"The VIEWE knob UEDX46460015-MD50ET: a round touch screen about 4 cm across in a ring that turns.": "Поворотная ручка VIEWE 1,5 дюйма UEDX46460015-MD50ET: круглый сенсорный экран около 4 cm в кольце, которое вращается.",
+"Check the transaction on the device and hold to sign. When it asks for the go signal, play it. Then scan its code right away.": "Проверьте транзакцию на устройстве и удерживайте, чтобы подписать. Когда оно попросит стартовый сигнал, воспроизведите его. Затем сразу отсканируйте код.",
+"Waiting until the last go signal has run out": "Ждём, пока истечёт последний стартовый сигнал",
+"Play the go signal": "Воспроизвести стартовый сигнал",
+"That is the address it comes from": "Это адрес, с которого идёт платёж",
+"This address belongs to a token or a program, not to a wallet": "Это адрес токена или программы, а не кошелька",
+"This address is new, so it has to get at least {least} {coin}": "Этот адрес новый, поэтому на него нужно отправить не меньше {least} {coin}",
+"Leave at least {least} {coin} on your address, or send all of it": "Оставьте на своём адресе не меньше {least} {coin} или отправьте всё",
+"Nobody can tell yet whether it was sent. Look at this address online before you pay again.": "Пока нельзя сказать, отправлено ли это. Посмотрите этот адрес в сети, прежде чем платить снова.",
+"This payment already went through.": "Этот платёж уже прошёл.",
+"It took too long, so nothing was sent. Start again.": "Прошло слишком много времени, поэтому ничего не отправлено. Начните заново.",
+"The payment went through.": "Платёж прошёл."
 });
