@@ -2,6 +2,17 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.657 (2027-01-01)
+
+A guide that Jonemo acts out, the signature's check on the update page, check marks that pop in, and a fixed rule for where his eyes stand
+- "What is Jonemo?" stands on the first page, in the web app and on the device. It opens a guide of 13 moving scenes: what the keys are, why an offline device holds them, how words, watch key and payments go between the two, and what the app can do on one device. It also starts by itself after ten seconds without a touch, once per start, and never once there is a seed. A swipe sideways turns the scenes, a tap ends it. "client-side only" in it opens a page that explains the term.
+- The scenes, their texts and their times stand in one file, shared/tour.js. The web app plays it (js/circle-tour.js), and the device plays the same one (esp32/main/tour.c, made from it by esp32/tools/tour_data.mjs).
+- Software update, over Wi-Fi or from a phone: between Downloading and Writing the page now shows "Checking signature" with a check mark that isn't lit, then "Signature valid" as it lights. It is the real check, of the release's signature and of the whole file against the signed sum, in memory and before the first byte is written. If it fails, nothing is written and the page says so. With too little memory the file is still written piece by piece and checked before the device switches to it. The step shows from the next update on.
+- A check mark that is turned on fills from left to right as before, then swells past its size and settles, half a second in all. The same everywhere, from one pair of numbers in shared/styles.js.
+- The eyes have three places: top middle, right middle, and the very middle. A page names its own, and they leave it only when something drawn there is in the way, at its widest text; then the next free place, and last a smaller size. On the update page they stand right of the percent and no longer touch it.
+- On the page Rotation the eyes stand near the angle, clear of the whole way round that the mark is turned on.
+- A text in the web app, when a device with the seed is online: "This device is online. For the most safety, turn on airplane mode."
+
 ## v1.1.656 (2027-01-01)
 
 The web app signs a payment that another device made, and opens without internet

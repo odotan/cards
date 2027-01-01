@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.657",
+   "board": "big",
+   "file": "jonemo-big-v1.1.657.bin",
+   "sha256": "dd5c34b8a0bc5a2575c8f2d680815916123b54c664360cb4e616cea0165c1564",
+   "date": "2027-01-01",
+   "what": "A moving guide \"What is Jonemo?\", the update page shows the signature's check, check marks pop in, and the eyes have three fixed places"
+ },
+ {
    "version": "1.1.656",
    "board": "big",
    "file": "jonemo-big-v1.1.656.bin",
    "sha256": "f7974d78c23a7b14cef0324108c952bf2298c948e6100612151acc43d55cd7a0",
    "date": "2027-01-01",
+   "signed": "2027-01-01T19:00:31Z",
    "what": "The web app signs a payment that another device made, by QR code or encrypted sound, and opens without internet"
  },
  {

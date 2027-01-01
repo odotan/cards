@@ -87,7 +87,7 @@ static const char *part_name(int i) {                       /* what is at his ne
 }
 static bool part_list(void) { int n = 0; bool news = false; for (int i = 0; i < MENU_CHECKS_PARTS_N; i++) if (part_there(i)) { news |= n >= part_n || part_of[n] != i; part_of[n++] = (uint8_t)i; } news |= n != part_n; part_n = n; return news; }
 static void part_item(void *ctx, int k, char *b, size_t n, const lv_image_dsc_t **pic) {
-    const int i = part_of[k]; const bool on = part_on(i); float go = on; if (lp.flip && lp.flipped == i) { const float t = ease_soft(LV_MIN(1.0f, lv_tick_elaps(lp.flip) / (float)STY_CHECK_MS)); go = on ? t : 1 - t; } snprintf(b, n, "%c%s", parts_box[i].fixed ? CAROUSEL_FIXED : CAROUSEL_BOX + (int)lrintf(8 * go), part_name(i));
+    const int i = part_of[k]; const bool on = part_on(i); int go = on ? CAROUSEL_CHOSEN : 0; if (lp.flip && lp.flipped == i) { const float t = LV_MIN(.999f, lv_tick_elaps(lp.flip) / (float)STY_CHECK_MS); go = on ? 3 + (int)(10 * t) : 2 - (int)(3 * t); } snprintf(b, n, "%c%s", parts_box[i].fixed ? CAROUSEL_FIXED : CAROUSEL_BOX + go, part_name(i));
 }
 static void part_tapped(void *ctx, int at) {
     const int i = part_of[at], k = face_key(parts_box[i].key); click_play(); if (parts_box[i].fixed) { flip_wiggle(lp.wheel); return; }

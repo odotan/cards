@@ -60,15 +60,15 @@ static const face *face_of(const char *t, const lv_image_dsc_t *pic, bool big) {
         for (int y = 0; y < f->h; y++) memcpy(f->px + y * f->w, pic->data + y * pic->header.stride, f->w);
         f->pic = pic; f->full = STY_CAR_PIC / (float)f->h; f->used = ++face_n; return f;
     }
-    const char *const key = t; const bool fixed = t[0] == CAROUSEL_FIXED; const int box = fixed ? 8 : t[0] >= CAROUSEL_BOX && t[0] <= CAROUSEL_BOX + 8 ? t[0] - CAROUSEL_BOX : -1; if (box >= 0) { t++; big = false; }
+    const char *const key = t; const bool fixed = t[0] == CAROUSEL_FIXED; const int box = fixed ? CAROUSEL_CHOSEN : t[0] >= CAROUSEL_BOX && t[0] <= CAROUSEL_BOX + CAROUSEL_CHOSEN ? t[0] - CAROUSEL_BOX : -1; const float go = box < 3 ? LV_MAX(0, box) / 3.0f : box == CAROUSEL_CHOSEN ? 1 : 1 + (box - 2) / 11.0f; if (box >= 0) { t++; big = false; }
     lv_point_t sz; const lv_font_t *font = big ? &lv_font_montserrat_40 : &lv_font_montserrat_28; const int H = big ? BIG_H : FACE_H; const bool asked = big; lv_text_get_size(&sz, t, font, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE); if (big && (sz.x > 340 || more_letters(t))) { big = false; lv_text_get_size(&sz, t, font = &lv_font_montserrat_28, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE); } const bool lengthy = !big && sz.x > 340; if (lengthy) lv_text_get_size(&sz, t, font = &lv_font_montserrat_20, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
-    const float side = 28 * STY_LIVE_PARTS_MARK; const int in = box < 0 ? 0 : (int)(side * 1.35f), w = LV_CLAMP(1, box < 0 ? sz.x : box_wide, 340); face *f = face_room(w, H); if (!f) return NULL;
+    const float side = 28 * STY_LIVE_PARTS_MARK; const int in = box < 0 ? 0 : (int)(side * 1.45f), w = LV_CLAMP(1, box < 0 ? sz.x : box_wide, 340); face *f = face_room(w, H); if (!f) return NULL;
     uint16_t *b = ui_room(w * H * 2); if (!b) return NULL; memset(b, 0, w * H * 2);
     static lv_draw_buf_t db; lv_draw_buf_init(&db, w, H, LV_COLOR_FORMAT_RGB565, w * 2, b, w * H * 2);
     lv_obj_t *cv = lv_canvas_create(lv_layer_top()); lv_obj_add_flag(cv, LV_OBJ_FLAG_HIDDEN); lv_canvas_set_draw_buf(cv, &db);
     lv_layer_t la; lv_canvas_init_layer(cv, &la); lv_draw_label_dsc_t d; lv_draw_label_dsc_init(&d); d.color = lv_color_white(); d.font = font; d.text = t; d.align = LV_TEXT_ALIGN_LEFT;
-    lv_area_t ar = { in, (H - sz.y) / 2, w - 1, (H - sz.y) / 2 + sz.y - 1 }; if (box >= 0) d.opa = (lv_opa_t)(255 * (STY_CHECK_NAME + (1 - STY_CHECK_NAME) * box / 8));
-    lv_draw_label(&la, &d, &ar); lv_canvas_finish_layer(cv, &la); if (box >= 0) { lv_canvas_init_layer(cv, &la); mark_draw(&la, side * .52f, H / 2.0f, side, box / 8.0f, lv_color_white(), fixed ? (lv_opa_t)(255 * STY_CHECK_FIXED) : 255); lv_canvas_finish_layer(cv, &la); } lv_obj_delete(cv);
+    lv_area_t ar = { in, (H - sz.y) / 2, w - 1, (H - sz.y) / 2 + sz.y - 1 }; if (box >= 0) d.opa = (lv_opa_t)(255 * (STY_CHECK_NAME + (1 - STY_CHECK_NAME) * LV_MIN(1.0f, go)));
+    lv_draw_label(&la, &d, &ar); lv_canvas_finish_layer(cv, &la); if (box >= 0) { lv_canvas_init_layer(cv, &la); mark_draw(&la, side * .62f, H / 2.0f, side, go, lv_color_white(), fixed ? (lv_opa_t)(255 * STY_CHECK_FIXED) : 255); lv_canvas_finish_layer(cv, &la); } lv_obj_delete(cv);
     #if WHOLE
     const bool kept = face_pack(f, b); heap_caps_free(b); if (!kept) return NULL;
     #else

@@ -1,6 +1,7 @@
 /* news_data.h - made by tools/news_data.mjs from the app's shared/news.js. Do not edit by hand. */
 #pragma once
 static const struct { const char *v, *line[3]; } NEWS[] = {
+    { "1.1.657", { "What is Jonemo? A guide in moving pictures", "Updates show how the signature is checked", "Check marks pop in" } },
     { "1.1.656", { "Web app: signs what another phone made", "Web app: opens without internet" } },
     { "1.1.655", { "Hebrew and Arabic: the dots come after the last word" } },
     { "1.1.654", { "Hebrew and Arabic, from right to left", "Settings > General > Language" } },
@@ -10,5 +11,4 @@ static const struct { const char *v, *line[3]; } NEWS[] = {
     { "1.1.650", { "A hidden key is three soft rows, without a box", "Web app: Send has room for every switch", "Web app: he stands in front of the edge's shade" } },
     { "1.1.649", { "Parts: a tap switches the row under your finger", "Lists stop at the first and the last name", "Web app: Copy asks first, hold to allow it" } },
     { "1.1.648", { "Updates without the PIN, if you want" } },
-    { "1.1.647", { "Web app: receive a seed phrase by sound" } },
 };

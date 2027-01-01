@@ -194,6 +194,13 @@ static const char *pour(const char *file, int size, int from, int to, int most, 
 static struct { const release_t *r; SHA256_CTX sha; int clear; const char *bad; } into;
 static void app_seen(const uint8_t *b, int n) { sha256_Update(&into.sha, b, n); }
 static const char *app_here(void) { SHA256_CTX c = into.sha; uint8_t sum[32]; sha256_Final(&c, sum); return memcmp(sum, into.r->sha, 32) ? W_UPDATE_NEW_VERSION_DID_NOT_ARRIVE : NULL; }   /* is it the file that was signed? */
+/* All of it is here, and nothing of it is written yet: is the signature ours, and is this the file that it was made for? The page shows both steps, each long enough to be read */
+#define CHECKS_MS 1500
+#define VALID_MS 1100
+static const char *app_proves(void) {
+    st.checks = 1; const TickType_t t0 = xTaskGetTickCount(); const bool good = release_ours(into.r) && !app_here(); while (!stop && xTaskGetTickCount() - t0 < pdMS_TO_TICKS(CHECKS_MS)) vTaskDelay(pdMS_TO_TICKS(50));
+    if (!good) return W_UPDATE_SIGNATURE_NOT_VALID; if (stop) return W_UPDATE_STOPPED; st.checks = 2; const TickType_t t1 = xTaskGetTickCount(); while (!stop && xTaskGetTickCount() - t1 < pdMS_TO_TICKS(VALID_MS)) vTaskDelay(pdMS_TO_TICKS(50)); return stop ? W_UPDATE_STOPPED : NULL;
+}
 static const char *app_sized(int64_t size) { if (size <= APP_AT + 0x1000 || size > APP_AT + (int64_t)APP_MOST(slot->size)) return W_UPDATE_NEW_VERSION_HAS_WRONG_SIZE; st.total = (int)size; return NULL; }
 static bool app_take(const uint8_t *b, int at, int n, void *arg) {
     const int skip = at < APP_AT ? (APP_AT - at < n ? APP_AT - at : n) : 0, to = at + skip - APP_AT; if (n == skip) return true; b += skip; n -= skip;
@@ -220,9 +227,9 @@ static const char *load(const release_t *r) {
     const int number = (int)release_number(r->version); esp_app_desc_t had;   /* loaded and checked once, and then it was called off: it lies there still */
     if (setting_int("upd_ready", 0) == number && esp_ota_get_partition_description(slot, &had) == ESP_OK && !strncmp(had.version, r->version, sizeof had.version)) return NULL;
     const char *bad = slot_ready(); if (bad) return bad;
-    pour_t o = { .take = app_take, .sized = app_sized, .seen = app_seen, .here = app_here, .whole = true };
-    do { times_begin(); memset(&into, 0, sizeof into); into.r = r; sha256_Init(&into.sha); st.got = st.put = 0; st.whole = st.writes = false; bad = pour(r->file, 0, 0, 0, TRIES, &o, &st.got); o.whole = false; } while (gave_up && !stop);
-    if (into.bad) bad = into.bad; if (!bad) bad = app_here(); if (bad) return bad; if (!slot_good()) return W_UPDATE_NEW_VERSION_FAILED_CHECK; setting_save_int("upd_ready", number); times_keep();
+    pour_t o = { .take = app_take, .sized = app_sized, .seen = app_seen, .here = app_proves, .whole = true };
+    do { times_begin(); memset(&into, 0, sizeof into); into.r = r; sha256_Init(&into.sha); st.got = st.put = 0; st.whole = st.writes = false; st.checks = 0; bad = pour(r->file, 0, 0, 0, TRIES, &o, &st.got); o.whole = false; } while (gave_up && !stop);
+    if (into.bad) bad = into.bad; if (!bad) bad = st.checks == 2 ? app_here() : app_proves(); if (bad) return bad; if (!slot_good()) return W_UPDATE_NEW_VERSION_FAILED_CHECK; setting_save_int("upd_ready", number); times_keep();
 #if UPDATER
     newer_dirt(false);
 #endif
@@ -235,7 +242,7 @@ static struct { release_t r; int size, at, have; bool on, whole; } hand;
 const char *newer_hand(const char *notes, int size) {
     if (busy) return W_WIFI_JONEMO_BUSY_TRY_AGAIN; busy = hand.on = true; stop = false; if (!release_read(notes, &hand.r) || !release_ours(&hand.r)) return W_WIFI_FILE_NOT_SIGNED;
     if (release_number(newer_have()) && !release_newer(hand.r.version, newer_have())) return W_WIFI_FILE_NOT_NEWER; if (!(slot = esp_ota_get_next_update_partition(NULL))) return W_WIFI_PUCK_HAS_NO_SECOND_PLACE;
-    const char *bad = app_sized(size); if (bad || (bad = slot_ready())) return bad; memset(&into, 0, sizeof into); into.r = &hand.r; sha256_Init(&into.sha); hand.size = size; hand.at = hand.have = 0; hand.whole = room_for(size, true); return room.n ? NULL : W_COMMON_NOT_ENOUGH_MEMORY;
+    const char *bad = app_sized(size); if (bad || (bad = slot_ready())) return bad; memset(&into, 0, sizeof into); into.r = &hand.r; st.checks = 0; sha256_Init(&into.sha); hand.size = size; hand.at = hand.have = 0; hand.whole = room_for(size, true); return room.n ? NULL : W_COMMON_NOT_ENOUGH_MEMORY;
 }
 const char *newer_hand_version(void) { return hand.r.version; }
 static const char *hand_put(volatile int *put) {
@@ -247,7 +254,7 @@ const char *newer_hand_take(const uint8_t *b, int n) {
     while (n) { const int in = hand.have % room.size, k = n < room.size - in ? n : room.size - in; memcpy(room.part[hand.have / room.size] + in, b, (size_t)k); hand.have += k; b += k; n -= k; if (!hand.whole && hand.have == room.n * room.size) { const char *const bad = hand_put(NULL); if (bad) return bad; } } return NULL;
 }
 const char *newer_hand_ends(volatile int *put) {            /* NULL: it is written, whole, ours, and the next to start */
-    const char *bad = hand.at + hand.have != hand.size ? W_UPDATE_STOPPED : app_here(); if (bad || (bad = hand_put(put))) return bad; if (!slot_good()) return W_UPDATE_NEW_VERSION_FAILED_CHECK; if (stop) return W_UPDATE_STOPPED;
+    const char *bad = hand.at + hand.have != hand.size ? W_UPDATE_STOPPED : app_proves(); if (bad || (bad = hand_put(put))) return bad; if (!slot_good()) return W_UPDATE_NEW_VERSION_FAILED_CHECK; if (stop) return W_UPDATE_STOPPED;
 #if UPDATER
     newer_dirt(false); st.held = false;
 #endif

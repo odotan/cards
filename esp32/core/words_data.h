@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: 712571b2ae73e86a7ebcbac0e3eb7687d63538165bd6aab8b280dad6b258a52f */
+/* SHA-256 of shared/words.js: ee773cb80fe07d38fa2a313e9a40bb9647ae09a843030e392b9becee9646a3aa */
 #pragma once
 #include "lang.h"
 #define W_COMMON_BACK LT("Back")
@@ -363,7 +363,7 @@
 #define W_WALLET_FROM_N LT("From #%d")
 #define W_WALLET_FROM_ADDRESS LT("From your address")
 #define W_WALLET_SIGN_ASK LT("Make the transaction on the other device. Scan its code here, or tap Listen and let it play.")
-#define W_WALLET_LOOKS_ONLINE LT("This device is online. Airplane mode keeps your keys offline.")
+#define W_WALLET_LOOKS_ONLINE LT("This device is online. For the most safety, turn on airplane mode.")
 #define W_WALLET_SCAN_TRANSACTION LT("Scan the transaction")
 #define W_WALLET_SIGNED_CAN_SHOW LT("The other device scans its code and sends it.")
 #define W_WALLET_SHOW_ITS_CODE LT("Show its code")
@@ -723,6 +723,7 @@
 #define W_UPDATE_TIME_NONE LT("The next one is measured.")
 #define W_UPDATE_JONEMO_COULD_NOT_WRITE LT("Jonemo could not write it.")
 #define W_UPDATE_NEW_VERSION_DID_NOT_ARRIVE LT("The new version did not arrive whole.")
+#define W_UPDATE_SIGNATURE_NOT_VALID LT("Signature not valid. Nothing was changed.")
 #define W_UPDATE_NEW_VERSION_FAILED_CHECK LT("The new version failed its check.")
 #define W_UPDATE_WI_FIS_PASSWORD_HAS_CHANGED LT("Your Wi-Fi's password has changed.")
 #define W_UPDATE_WI_FI_NOT_REACH LT("Your Wi-Fi is not in reach.")

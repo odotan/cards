@@ -54,18 +54,23 @@ void switch_draw(lv_layer_t *l, float x, float y, float k, float go, lv_color_t 
     const float w = K(STY_SIGNS_SWITCH_W) * k, h = K(STY_SIGNS_SWITCH_H) * k, r = h / 2 - 3; go = LV_CLAMP(0.0f, go, 1.0f); const float lng = 1 + .35f * sinf((float)M_PI * go);
     round_box(l, x, y, w, h, ink, (lv_opa_t)(opa * (.25f + .75f * go))); round_box(l, x - w / 2 + 3 + r + (w - 6 - 2 * r) * go, y, 2 * r * lng, 2 * r, go > .5f ? paper : ink, opa);
 }
-/* A check mark: faint, and once it is chosen it draws itself over that in full ink. By how far each pixel is from its two strokes, as sign_draw. drawMark in js/circle.js */
+/* A check mark: faint, and once it is chosen it draws itself over that in full ink and pops. go: how much of it is lit, 0 to 1, and from 1 to 2 how far it is on its way in. By how far each pixel is from its two strokes, as sign_draw. drawMark and markPop in js/circle.js */
+static float mark_pop(float t) {
+    static const float pop[2] = STY_CHECK_POP; const float z[4] = { 1, pop[0], pop[1], 1 }, u = LV_CLAMP(0.0f, (t - STY_CHECK_FILL) / (1 - STY_CHECK_FILL), 1.0f) * 3; const int n = LV_MIN(2, (int)u); const float v = u - n; return z[n] + (z[n + 1] - z[n]) * v * v * (3 - 2 * v);
+}
 void mark_draw(lv_layer_t *l, float x, float y, float side, float go, lv_color_t ink, lv_opa_t opa) {
-    if (l->color_format != LV_COLOR_FORMAT_RGB565) return; static const float at[3][2] = STY_CHECK_MARK; go = LV_CLAMP(0.0f, go, 1.0f);
-    const float k = side / STY_CHECK_UNIT, one = hypotf(at[1][0] - at[0][0], at[1][1] - at[0][1]), two = hypotf(at[2][0] - at[1][0], at[2][1] - at[1][1]), way = go * (one + two), part[2] = { LV_CLAMP(0.0f, way / one, 1.0f), LV_CLAMP(0.0f, (way - one) / two, 1.0f) };
-    const lv_area_t *const cl = &l->_clip_area, *const b = &l->buf_area; const int st = l->draw_buf->header.stride / 2, x0 = (int)floorf(x - side * .55f) - 1, y0 = (int)floorf(y - side * .55f) - 1, n = (int)ceilf(side * 1.1f) + 3; const uint16_t c = lv_color_to_u16(ink);
+    if (l->color_format != LV_COLOR_FORMAT_RGB565) return; static const float at[3][2] = STY_CHECK_MARK; const float big = go > 1 ? mark_pop(go - 1) : 1, most = LV_MAX(1.0f, big), lit = LV_CLAMP(0.0f, go, 1.0f), k = side / STY_CHECK_UNIT;
+    const float one = hypotf(at[1][0] - at[0][0], at[1][1] - at[0][1]), two = hypotf(at[2][0] - at[1][0], at[2][1] - at[1][1]), way = (go > 1 ? LV_MIN(1.0f, (go - 1) / STY_CHECK_FILL) : 1) * (one + two), part[2] = { LV_CLAMP(0.0f, way / one, 1.0f), LV_CLAMP(0.0f, (way - one) / two, 1.0f) };
+    const lv_area_t *const cl = &l->_clip_area, *const b = &l->buf_area; const int st = l->draw_buf->header.stride / 2, x0 = (int)floorf(x - side * .55f * most) - 1, y0 = (int)floorf(y - side * .55f * most) - 1, n = (int)ceilf(side * 1.1f * most) + 3; const uint16_t c = lv_color_to_u16(ink);
     for (int py = LV_MAX(cl->y1, y0); py <= LV_MIN(cl->y2, y0 + n); py++) for (int px = LV_MAX(cl->x1, x0); px <= LV_MIN(cl->x2, x0 + n); px++) {
-        const float X = (px + .5f - x) / k, Y = (py + .5f - y) / k; float all = 1e6f, lit = 1e6f;   /* how far from the whole mark, and from what is drawn of it */
-        for (int i = 0; i < 2; i++) { const float a = at[i + 1][0] - at[i][0], h = at[i + 1][1] - at[i][1], u = ((X - at[i][0]) * a + (Y - at[i][1]) * h) / (a * a + h * h), v = LV_CLAMP(0.0f, u, 1.0f), w = LV_CLAMP(0.0f, u, part[i]); all = LV_MIN(all, hypotf(X - at[i][0] - a * v, Y - at[i][1] - h * v)); if (part[i] > 0) lit = LV_MIN(lit, hypotf(X - at[i][0] - a * w, Y - at[i][1] - h * w)); }
-        const float m = LV_MAX(STY_CHECK_FAINT * LV_CLAMP(0.0f, (STY_CHECK_PEN / 2 - all) * k + .5f, 1.0f), LV_CLAMP(0.0f, (STY_CHECK_PEN / 2 - lit) * k + .5f, 1.0f));
+        float m = 0; for (int s = 0; s < 2; s++) {          /* the faint one, and over it what is lit, at its own size */
+            const float much = s ? lit : STY_CHECK_FAINT, z = s ? k * big : k; if (much <= 0) continue; const float X = (px + .5f - x) / z, Y = (py + .5f - y) / z; float far = 1e6f;
+            for (int i = 0; i < 2; i++) { const float most_ = s ? part[i] : 1, a = at[i + 1][0] - at[i][0], h = at[i + 1][1] - at[i][1]; if (most_ <= 0) continue; const float u = LV_CLAMP(0.0f, ((X - at[i][0]) * a + (Y - at[i][1]) * h) / (a * a + h * h), most_); far = LV_MIN(far, hypotf(X - at[i][0] - a * u, Y - at[i][1] - h * u)); }
+            m = LV_MAX(m, much * LV_CLAMP(0.0f, (STY_CHECK_PEN / 2 - far) * z + .5f, 1.0f)); }
         if (m <= 0) continue; uint16_t *const p = (uint16_t *)l->draw_buf->data + (py - b->y1) * st + px - b->x1; *p = lv_color_16_16_mix(c, *p, (uint8_t)(m * opa));
     }
 }
+static float box_go(const sign_t *s) { const float t = LV_CLAMP(0.0f, s->seen, 1.0f); return now_at(s) > 0 && t < 1 ? 1 + t : t; }
 /* Where choice i of a pick stands, from the middle of them all, and how wide its place is: numbers one step apart, whole words each as wide as it is. pickSpot in js/circle.js */
 static bool in_words(const sign_what *w) { for (int i = 0; i < w->n; i++) if (strlen(LT(w->names[i])) > 4) return true; return false; }
 static float choice_wide(const sign_what *w, int i) { return in_words(w) ? lv_text_get_width(LT(w->names[i]), strlen(LT(w->names[i])), &lv_font_montserrat_16, 0) + 2 * K(STY_SIGNS_WORD_PAD) : STY_PICK_STEP; }
@@ -81,7 +86,7 @@ static void draw(lv_event_t *e) {
         const float tab = STY_LINES_TAB / 2.0f; switch_draw(l, x + tab + K(STY_SIGNS_SWITCH_W) * STY_SIGNS_LIST_SIZE / 2, y, STY_SIGNS_LIST_SIZE * p, s->seen, s->ink, s->paper, opa); const int tw = name_wide(s, s->f); words(l, s->name, s->f, x - tab - tw / 2.0f, y, tw + 4, s->ink, opa); return;
     }
     if (s->w.row) {
-        const float k = STY_SIGNS_LIST_SIZE * p, sx = a.x2 + 1 - K(STY_SIGNS_SWITCH_W) * STY_SIGNS_LIST_SIZE / 2; if (s->w.box) mark_draw(l, sx, y, K(STY_SIGNS_SWITCH_H) * 1.15f * k, s->seen, s->ink, opa); else switch_draw(l, sx, y, k, s->seen, s->ink, s->paper, opa);
+        const float k = STY_SIGNS_LIST_SIZE * p, sx = a.x2 + 1 - K(STY_SIGNS_SWITCH_W) * STY_SIGNS_LIST_SIZE / 2; if (s->w.box) mark_draw(l, sx, y, K(STY_SIGNS_SWITCH_H) * 1.15f * k, box_go(s), s->ink, opa); else switch_draw(l, sx, y, k, s->seen, s->ink, s->paper, opa);
         const int tw = lv_text_get_width(s->name, strlen(s->name), s->f, 0); words(l, s->name, s->f, a.x1 + tw / 2.0f, y, tw + 4, s->ink, s->w.box ? (lv_opa_t)(opa * (STY_CHECK_NAME + (1 - STY_CHECK_NAME) * s->seen)) : opa); return;
     }
     if (s->w.flat) {                                        /* from the left of its box on, so that it stands still when its name goes */
@@ -93,7 +98,7 @@ static void draw(lv_event_t *e) {
         const bool off = now_at(s) < 0, w = in_words(&s->w); const lv_opa_t o1 = off ? (lv_opa_t)(opa * STY_SIGNS_OFF) : opa; const int from = LV_CLAMP(0, (int)s->seen, s->w.n - 1), to = LV_MIN(from + 1, s->w.n - 1); const float t = s->seen - from, r = 2 * K(STY_SIGNS_PICK_R) * p; float a0, a1, x0 = choice_at(&s->w, from, &a0), x1 = choice_at(&s->w, to, &a1);
         round_box(l, x + (x0 + (x1 - x0) * t) * p, y, w ? (a0 + (a1 - a0) * t) * p : r, r, s->ink, o1);
         for (int i = 0; i < s->w.n; i++) { float a; const float at = choice_at(&s->w, i, &a); words(l, LT(s->w.names[i]), &lv_font_montserrat_16, x + at * p, y, (int)a + 6, fabsf(i - s->seen) < .5f ? s->paper : s->ink, o1); }
-    } else if (s->w.box) mark_draw(l, x, y, K(STY_SIGNS_SWITCH_H) * 1.15f * p, s->seen, s->ink, opa); else switch_draw(l, x, y, p, s->seen, s->ink, s->paper, opa);
+    } else if (s->w.box) mark_draw(l, x, y, K(STY_SIGNS_SWITCH_H) * 1.15f * p, box_go(s), s->ink, opa); else switch_draw(l, x, y, p, s->seen, s->ink, s->paper, opa);
     if (s->w.big) { words(l, s->name, &lv_font_montserrat_16, x, y + K(STY_SIGNS_BIG_Y) + (strchr(s->name, '\n') ? 9 : 0), wide, s->ink, opa); return; }
     const float ny = y + STY_SIGNS_NAME_Y * SIZE(s) * (lv_display_get_horizontal_resolution(NULL) / 2.0f) + (strchr(s->name, '\n') ? lv_font_get_line_height(s->f) / 2.0f : 0); words(l, s->name, s->f, x, ny, wide, fine_ink(s->ink, s->paper, 255), opa);
     const int at = now_at(s); if (s->w.says && at >= 0 && s->w.says[at]) words(l, LT(s->w.says[at]), &lv_font_montserrat_16, x, ny + 15, wide, fine_ink(s->ink, s->paper, 178), opa);
