@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.660",
+   "board": "big",
+   "file": "jonemo-big-v1.1.660.bin",
+   "sha256": "a29ae836a9466f81185eb71958eddf295e87652ba47bdae05a51d21d021fc738",
+   "date": "2027-01-01",
+   "what": "About has the line What is Jonemo?, which plays the guide at any time, and the lit bulb on the screensaver has all five rays from the start"
+ },
+ {
    "version": "1.1.659",
    "board": "big",
    "file": "jonemo-big-v1.1.659.bin",
    "sha256": "74b05ad9d625068d2471971c440e6012df8ae40978f6a3c69f8ce5e43e9340c3",
    "date": "2027-01-01",
+   "signed": "2027-01-01T19:58:58Z",
    "what": "The Screensaver page reads as rows that meet in the middle, Seconds has a check mark with Jump or Glide, and the Avatar page shows the chosen one large, with a swipe for the next"
  },
  {
