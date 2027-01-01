@@ -8351,10 +8351,10 @@ static void show_signs(uint16_t *px, int stride, int x1, int y1, int x2, int y2)
 #if ROOMY
     const float up = LV_MAX(sw.tip[SAY_WAKE].opa, sw.tip[SAY_BULB].opa), a = LV_MAX(up, bulb_lock()); if (clock_way() && (sw.av || sw.behind) && (a > 0 || bulb_seen() > 0)) {   /* the clock gives way under the bulb, the line and the lock */
         const film_word *const w = &sw.tip[sw.tip[SAY_BULB].opa > sw.tip[SAY_WAKE].opa ? SAY_BULB : SAY_WAKE]; const float half = w->w / 2.0f + STY_WAKE_CLEARS1, soft = STY_WAKE_CLEARS2; const uint16_t *const own = fm.shot[1].px; const bounce_place *const q = bounce_at(); const float R = sw.av && saver_who() >= 0 && bounce_on() ? bounce_far() + 2 : 0;
-        for (int part = a <= 0 ? 1 : 0; part < 2; part++) {   /* what stands low, then the bulb */
+        for (int part = a <= 0 ? 1 : 0; part < 2; part++) {   /* what stands low, down to the home bar, then the bulb */
             const float mid = LCD_R + (part ? STY_BULB_Y : STY_BULB_LOW), r = (part ? STY_BULB_SIZE : STY_BULB_LOW_SIZE) / 2 + 3, k0 = part ? bulb_seen() : bulb_lock(), wide = (part ? r : LV_MAX(half, r)) + soft; if (part && k0 <= 0) break;
-            for (int y = LV_MAX(y1, (int)((part ? mid - r : w->y - STY_WAKE_CLEARS0) - soft)); y <= LV_MIN(y2, (int)(mid + r + soft)); y++) for (int x = LV_MAX(x1, LCD_R - (int)wide); x <= LV_MIN(x2, LCD_R + (int)wide); x++) {
-                const float X = fabsf(x + .5f - LCD_R), Y = fabsf(y + .5f - w->y), L = hypotf(X, y + .5f - mid), k = LV_MAX(part ? 0.0f : up * LV_CLAMP(0.0f, (half + soft - X) / soft, 1.0f) * LV_CLAMP(0.0f, (STY_WAKE_CLEARS0 + soft - Y) / soft, 1.0f), k0 * LV_CLAMP(0.0f, (r + soft - L) / soft, 1.0f));
+            for (int y = LV_MAX(y1, (int)((part ? mid - r : w->y - STY_WAKE_CLEARS0) - soft)); y <= LV_MIN(y2, (int)(mid + r + soft + (part ? 0 : STY_BULB_LOW_SIZE))); y++) for (int x = LV_MAX(x1, LCD_R - (int)wide); x <= LV_MIN(x2, LCD_R + (int)wide); x++) {
+                const float X = fabsf(x + .5f - LCD_R), Y = fabsf(y + .5f - w->y), L = hypotf(X, part ? y + .5f - mid : LV_MIN(y + .5f - mid, LV_MAX(0.0f, y + .5f - mid - STY_BULB_LOW_SIZE))), k = LV_MAX(part ? 0.0f : up * LV_CLAMP(0.0f, (half + soft - X) / soft, 1.0f) * LV_CLAMP(0.0f, (STY_WAKE_CLEARS0 + soft - Y) / soft, 1.0f), k0 * LV_CLAMP(0.0f, (r + soft - L) / soft, 1.0f));
                 if (k <= 0 || (R > 0 && hypotf(x + .5f - LCD_R - q->x, y + .5f - LCD_R - q->y) < R)) continue; uint16_t *const t = px + (y - y1) * stride + x - x1; *t = mix32(*t, own[y * FILM_W + x], (uint32_t)(32 * k + .5f));
             }
         }

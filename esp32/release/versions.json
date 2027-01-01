@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.659",
+   "board": "big",
+   "file": "jonemo-big-v1.1.659.bin",
+   "sha256": "6f7f02a9e4b5e6d9abe93e2ba3d8f0b847714c615cf746192ce4d00dbeaf148b",
+   "date": "2027-01-01",
+   "what": "The Screensaver page reads as rows that meet in the middle, Seconds has a check mark with Jump or Glide, and the Avatar page shows the chosen one large, with a swipe for the next"
+ },
+ {
    "version": "1.1.658",
    "board": "big",
    "file": "jonemo-big-v1.1.658.bin",
    "sha256": "8f2163a1d3d6eb01a647256be433da98d1b01c2f6790e3bcdd9da2b37cfe8cea",
    "date": "2027-01-01",
+   "signed": "2027-01-01T19:38:48Z",
    "what": "The second hand glides, no box around the cap over the clock, and a swipe up on the PIN page goes back to the screensaver, still locked"
  },
  {
