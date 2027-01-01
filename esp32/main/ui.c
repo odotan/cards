@@ -855,20 +855,28 @@ static void home_bar_rows(uint16_t *px, int stride, int x1, int y1, int x2, int 
     }
 }
 /* It rests: a while after the page came up it is gone, until the next page. The one at the top of Home slides out, and any touch brings it back; a page has only one of them. shared/styles.js home_bar rests, shared/settings.js bar_look and bar_fades */
-static struct { float t, much, lit, up; uint32_t last; lv_timer_t *timer; bool goes; } hb = { .much = 1, .up = 1 };   /* t: seconds since then; much: how much of its way in it has come; lit: how far it is lit, while the swipe up is explained; up: how far in it is, as a floor for the circles and, at the top, as it is drawn; goes: it was switched off and is on its way out */
+static struct { float t, much, lit, up, rise; uint32_t last; lv_timer_t *timer; bool goes, hops; } hb = { .much = 1, .up = 1 };   /* t: seconds since then; much: how much of its way in it has come; lit: how far it is lit, while the swipe up is explained; up: how far in it is, as a floor for the circles and, at the top, as it is drawn; goes: it was switched off and is on its way out; hops: it has yet to hop on this page, rise: how far over its place it is for that or under a finger, in px of 360 */
 static bool bar_stays;                                      /* on a page with nothing but the way back it doesn't rest */
 #define BAR_FLOOR (set_bar ? 0.0f : hb.up)                 /* the circles rest on a solid one, and go down with it */
-static void bar_new(void) { hb.goes = false; hb.t = 0; hb.much = hb.up = 1; bar_stays = false; }
+static void bar_new(void) { hb.goes = false; hb.t = 0; hb.much = hb.up = 1; hb.rise = 0; hb.hops = true; bar_stays = false; }
 static void bar_floor(void);
 static bool top_hides(void), film_runs(void), up_told(void); static lv_obj_t *top_now(void);
+/* Soon after a page came up a see-through one hops twice, up and back, the way a finger is to go; and under a finger that goes up from down there it is back and goes along a little. A solid one stays, since circles lie on it. shared/styles.js home_bar hop */
+static float bar_finger(void);                              /* how far such a finger has gone, or -1 */
+static float bar_hop(void) {
+    static const float high[2] = STY_BAR_HOP_HIGH, takes[2] = STY_BAR_HOP_TAKES_S; if (!set_bar || !hb.hops) return 0; float t = hb.t - STY_BAR_HOP_AT_S;
+    for (int i = 0; i < 2; t -= takes[i++]) if (t < takes[i]) { const float u = LV_MAX(0.0f, t / takes[i]); return high[i] * 4 * u * (1 - u); } hb.hops = false; return 0;
+}
 static void bar_again(void) { if (top_now()) hb.t = 0; }
 static void bar_rests(lv_timer_t *t) {
-    const float dt = LV_MIN(lv_tick_elaps(hb.last), 100u) / 1000.0f, was = hb.much + hb.lit; hb.last = lv_tick_get(); lv_obj_t *const top = top_now(), *const o = top ? top : arc.bar; if (film_runs()) { hb.t = 0; return; } if (!o || lv_obj_get_screen(o) != lv_screen_active()) return;
-    const bool told = !top && up_told(); hb.lit = LV_CLAMP(0.0f, hb.lit + (told ? dt : -dt) / STY_BAR_BACK_S, 1.0f); if (told) hb.t = 0; if (hb.goes) { hb.much = LV_MAX(0.0f, hb.much - dt * 1000 / STY_CHANGE_MS); hb.goes = hb.much > 0; } else if (top && top_hides()) hb.t = hb.much = 0; else { hb.t += dt; hb.much = LV_CLAMP(0.0f, hb.much + (hb.t < (top ? STY_BAR_TOP_S : STY_BAR_SHOW_S) || (!top && (bar_stays || !set_bar_fades)) ? dt * 1000 / STY_BAR_RISE_MS : -dt / (top ? STY_BAR_FADE_S : STY_BAR_OUT_S)), 1.0f); } if (o == arc.bar) bar_floor(); if (hb.much + hb.lit != was) lv_obj_invalidate(o); lv_timer_set_period(t, hb.much > 0 && hb.much < 1 ? 16 : 30);
+    const float dt = LV_MIN(lv_tick_elaps(hb.last), 100u) / 1000.0f, was = hb.much + hb.lit + hb.rise; hb.last = lv_tick_get(); lv_obj_t *const top = top_now(), *const o = top ? top : arc.bar; if (film_runs()) { hb.t = 0; return; } if (!o || lv_obj_get_screen(o) != lv_screen_active()) return;
+    const float finger = top || !set_bar ? -1 : bar_finger(); if (finger >= 0) { hb.hops = false; hb.t = 0; hb.much = LV_MIN(1.0f, hb.much + dt / STY_BAR_BACK_S); hb.rise = LV_MIN(finger * STY_BAR_HOP_FOLLOWS, STY_BAR_HOP_LIFT); }
+    const bool told = !top && up_told(); hb.lit = LV_CLAMP(0.0f, hb.lit + (told ? dt : -dt) / STY_BAR_BACK_S, 1.0f); if (told) hb.t = 0; if (hb.goes) { hb.much = LV_MAX(0.0f, hb.much - dt * 1000 / STY_CHANGE_MS); hb.goes = hb.much > 0; } else if (top && top_hides()) hb.t = hb.much = 0; else { hb.t += dt; hb.much = LV_CLAMP(0.0f, hb.much + (hb.t < (top ? STY_BAR_TOP_S : STY_BAR_SHOW_S) || (!top && (bar_stays || !set_bar_fades)) ? dt * 1000 / STY_BAR_RISE_MS : -dt / (top ? STY_BAR_FADE_S : STY_BAR_OUT_S)), 1.0f); } if (finger < 0) { const float hop = top ? 0 : bar_hop(); hb.rise = hb.hops ? hop : LV_MAX(0.0f, hb.rise - dt * STY_BAR_HOP_LIFT / STY_BAR_BACK_S); } if (o == arc.bar) bar_floor(); if (hb.much + hb.lit + hb.rise != was) lv_obj_invalidate(o); lv_timer_set_period(t, hb.rise > 0 || (hb.much > 0 && hb.much < 1) ? 16 : 30);
 }
+static void bar_room(lv_event_t *e) { lv_event_set_ext_draw_size(e, LCD_R / 15); }   /* it hops out of its own place */
 QUICK static void home_bar_draw(lv_event_t *e) {
     if (!bar_on && !hb.goes) return; lv_layer_t *l = lv_event_get_layer(e); const lv_area_t *c = &l->_clip_area, *b = &l->buf_area; if (l->color_format != LV_COLOR_FORMAT_RGB565) return; const int w = l->draw_buf->header.stride / 2; lv_obj_t *const o = lv_event_get_target(e);
-    home_bar_rows((uint16_t *)l->draw_buf->data + (c->y1 - b->y1) * w + c->x1 - b->x1, w, c->x1, c->y1, c->x2, c->y2, lv_obj_get_style_text_color(o, 0), lv_obj_get_style_bg_color(lv_obj_get_screen(o), 0), 1 - mm_hold, hb.lit, ease_soft(hb.much) * (set_bar ? mixf(STY_BAR_SEEN, 1, hb.lit) : 1), 1);
+    home_bar_rows((uint16_t *)l->draw_buf->data + (c->y1 - b->y1) * w + c->x1 - b->x1, w, c->x1, c->y1, c->x2, c->y2, lv_obj_get_style_text_color(o, 0), lv_obj_get_style_bg_color(lv_obj_get_screen(o), 0), 1 - mm_hold + hb.rise / (180 * STY_BAR_SINKS), hb.lit, ease_soft(hb.much) * (set_bar ? mixf(STY_BAR_SEEN, 1, hb.lit) : 1), 1);
 }
 static void arc_word_shows(void) { if (arc.word) lv_obj_update_flag(arc.word, LV_OBJ_FLAG_HIDDEN, !arc.own && mm_hold <= 0); }
 static void arc_place_words(void) {                         /* its words on it, in the middle of what shows of it; a long name in smaller letters, then on two lines, never in a bigger arc */
@@ -981,7 +989,7 @@ static lv_obj_t *arc_make(lv_obj_t *s, lv_event_cb_t cb, bool quiet) {
     pull_on(s); round_pulls(b);
     lv_obj_add_flag(b, LV_OBJ_FLAG_HIDDEN); const int w = (int)(STY_BAR_TOUCH_HALF * LCD_R), y = (int)((1 + STY_BAR_TOUCH_TOP) * LCD_R);   /* the home bar, with room for a finger */
     lv_obj_t *const o = arc.bar = lv_obj_create(s); lv_obj_remove_style_all(o); lv_obj_add_flag(o, LV_OBJ_FLAG_IGNORE_LAYOUT | LV_OBJ_FLAG_FLOATING | LV_OBJ_FLAG_PRESS_LOCK); lv_obj_remove_flag(o, LV_OBJ_FLAG_SCROLLABLE); lv_obj_set_size(o, 2 * w, 2 * LCD_R - y); lv_obj_set_pos(o, LCD_R - w, y);
-    lv_obj_set_style_text_color(o, quiet ? NAVY : LIGHT, 0); lv_obj_add_event_cb(o, home_bar_draw, LV_EVENT_DRAW_MAIN, NULL); lv_obj_add_flag(o, LV_OBJ_FLAG_ADV_HITTEST); lv_obj_add_event_cb(o, bar_hit, LV_EVENT_HIT_TEST, NULL); for (int i = 0; i < 4; i++) lv_obj_add_event_cb(o, pull_ev, pull_when[i], NULL); lv_obj_add_event_cb(o, bar_tap, LV_EVENT_CLICKED, NULL);
+    lv_obj_set_style_text_color(o, quiet ? NAVY : LIGHT, 0); lv_obj_add_event_cb(o, home_bar_draw, LV_EVENT_DRAW_MAIN, NULL); lv_obj_add_event_cb(o, bar_room, LV_EVENT_REFR_EXT_DRAW_SIZE, NULL); lv_obj_refresh_ext_draw_size(o); lv_obj_add_flag(o, LV_OBJ_FLAG_ADV_HITTEST); lv_obj_add_event_cb(o, bar_hit, LV_EVENT_HIT_TEST, NULL); for (int i = 0; i < 4; i++) lv_obj_add_event_cb(o, pull_ev, pull_when[i], NULL); lv_obj_add_event_cb(o, bar_tap, LV_EVENT_CLICKED, NULL);
     return b;
 }
 /* The arc as something the screen does, with its own words and colours. back: where the screen's way back leads, for the circle that has it now, or NULL */
@@ -3047,6 +3055,7 @@ static void low_tick(lv_timer_t *t);
 static bool pull_begin(lv_obj_t *o, lv_point_t p) {
     const float dx = p.x - pull.p0.x, dy = p.y - pull.p0.y; came_left(); const came_t c = came_arc(); if (!pull_back(o, dy / LV_MAX(1.0f, hypotf(dx, dy)))) { pull.no = true; return false; }
     if (unfold_back()) { pull.no = pull_was = true; lv_indev_t *const in = lv_indev_active(); if (in) lv_indev_wait_release(in); return false; }
+    if (set_bar && bar_on) { hb.much = 1; hb.hops = false; }   /* on the page that goes up it goes along */
     if (!film_open(&c)) { pull.no = pull_was = true; lv_indev_t *const in = lv_indev_active(); if (in) lv_indev_wait_release(in); came_by(&c); pull_go(-1); return false; }   /* no room for the way there: it goes back at once, without one */
     lv_indev_t *const in = lv_indev_active(); if (in && !low.t) { lv_indev_wait_release(in); low.on = false; low.t = lv_timer_create(low_tick, 10, in); lv_obj_send_event(o, LV_EVENT_PRESS_LOST, in); }   /* from here on it is followed there: the page it began on may go under it, when another one comes up by itself */
     pull.on = fm.pulled = pull_was = true; pull.high = false; pull.y0 = p.y; pull.p = pull.v = pull.pv = 0; pull.t = lv_tick_get(); return true;
@@ -3072,6 +3081,7 @@ static void low_tick(lv_timer_t *t) {
     }
     lv_timer_delete(t); low.t = NULL; low.on = pull.high = false;
 }
+static float bar_finger(void) { if (!low.on || !low.t || pull.high || pull.p0.y <= LCD_R + STY_MAP_F_LOW_PAGE * LCD_R) return -1; lv_point_t p; lv_indev_get_point(lv_timer_get_user_data(low.t), &p); const float up = pull.p0.y - p.y; return up > 2 ? up : -1; }
 static void low_ev(lv_event_t *e) {                         /* every finger that comes down, whatever it is on */
     lv_indev_t *in = lv_event_get_target(e); lv_point_t p; lv_indev_get_point(in, &p); lv_obj_t *const o = lv_event_get_param(e); carousel_low(false); if (low.t || !o || fm.on || !arc.o || arc.scr != lv_screen_active()) return; const bool high = high_mine(o, p);
     if (!high) { if (arc.own || !edge_ok(p)) return; const bool circle = mm_scr_now() == lv_screen_active() && lv_obj_check_type(o, &lv_button_class); if (p.y <= LCD_R + (circle ? STY_MAP_F_LOW : STY_MAP_F_LOW_PAGE) * LCD_R || low_mine(o, p)) return; carousel_low(p.y > LCD_R + STY_MAP_F_LOW_PAGE * LCD_R); }
@@ -6292,10 +6302,10 @@ static bool bar_there(void) { return bar_on; }
 static bool bar_is_solid(void) { return !set_bar; }
 static bool bar_fades_on(void) { return set_bar_fades; }
 static void bar_over(lv_obj_t *s) { if (arc.scr == s && arc.bar && set_bar) lv_obj_move_foreground(arc.bar); }   /* a see-through one lies over the circles */
-static void bar_is(const char *key, int v) { setting_save_int(key, v); bar_reads(); hb.t = 0; hb.goes = !bar_on; hb.much = bar_on ? 0 : 1; bar_over(mm_scr); }   /* it comes in anew, or goes before one's eyes */
+static void bar_is(const char *key, int v) { setting_save_int(key, v); bar_reads(); hb.t = 0; hb.goes = !bar_on; hb.much = bar_on ? 0 : 1; hb.hops = true; bar_over(mm_scr); }   /* it comes in anew, or goes before one's eyes */
 static void bar_on_flip(lv_event_t *e) { bar_is("bar_on", !bar_on); mm_again(); }
 static void bar_look_flip(lv_event_t *e) { bar_is("bar_look", !set_bar); mm_again(); }
-static void bar_fades_flip(lv_event_t *e) { set_bar_fades = !set_bar_fades; setting_save_int("bar_fades", set_bar_fades); hb.t = hb.much = 0; mm_again(); }
+static void bar_fades_flip(lv_event_t *e) { set_bar_fades = !set_bar_fades; setting_save_int("bar_fades", set_bar_fades); hb.t = hb.much = 0; hb.hops = true; mm_again(); }
 static void keys_move_flip(lv_event_t *e) { setting_save_int("keys_move", !keys_move_on()); mm_again(); }
 static void menu_page(const char *key, const menu_do *does, int nd, void (*self)(lv_event_t *), void (*back)(lv_event_t *)) {
     static EXT_RAM_BSS_ATTR menu_item it[MM_MAX]; int n = menu_from(key, does, nd, it, MM_MAX - 1); it[n++] = menu_back(back); lv_obj_t *const s = new_screen(); page_is(s, self); marble_menu(s, menu_title(key), it, n, NULL); show(s);
@@ -7624,15 +7634,16 @@ static void clock_again(lv_event_t *e) { clock_ask(keep_first); }
 static void first_go(lv_event_t *e) { if (clock_sure()) first_begin(); else clock_rows(first_begin, offer_again, W_COMMON_NEXT, NULL, CK_HOUR); }   /* no Wi-Fi: the hour and the minute were set a page before, so a hand sets the date */
 /* The last thing the setup asks: a Wi-Fi or none, one as good as the other */
 static void net_yes(lv_event_t *e) { net_then = net_offer; screen_net_new(NULL); }
+#define NET_MORE_LOW 20                                     /* the link of that page stands so much lower and further left than in the middle, in the room over the smaller circle */
+#define NET_MORE_LEFT 52
 static void net_offer(void) {
 #if CONFIG_PUCK_DEV_UPDATE && !UPDATER
     if (!net_there()) {
-        lv_obj_t *s = new_screen(), *c = body_with(s, BODY_MAIN + BODY_AIR, MOOD_REST); lv_obj_add_flag(c, BODY_WHOLE); lv_obj_set_width(c, 330); lv_obj_set_style_pad_row(c, 1, 0);
-        headline(c, W_WIFI_ASK_ONLINE, &lv_font_montserrat_20, 240); text(c, W_WIFI_ASK_WIFI, &lv_font_montserrat_18, 290);
-        lv_obj_t *const r = lv_obj_create(c); lv_obj_remove_style_all(r); lv_obj_set_size(r, LV_SIZE_CONTENT, LV_SIZE_CONTENT); lv_obj_set_flex_flow(r, LV_FLEX_FLOW_ROW); lv_obj_set_flex_align(r, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER); lv_obj_set_style_pad_column(r, 8, 0); lv_obj_set_style_pad_top(r, STY_LINES_GAP, 0);
-        lv_obj_remove_flag(headline(r, W_WIFI_ASK_NO_NET, &lv_font_montserrat_20, LV_SIZE_CONTENT), EVEN_ROWS); lv_obj_t *const cold = text(r, W_WIFI_ASK_ALSO, &lv_font_montserrat_16, LV_SIZE_CONTENT); lv_obj_remove_flag(cold, EVEN_ROWS); lv_obj_set_style_text_color(cold, SOFT, 0); lv_obj_set_style_pad_bottom(cold, 1, 0);
-        text(c, W_WIFI_ASK_COLD, &lv_font_montserrat_18, 310);
-        round_choice(button(s, W_WIFI_ASK_USE, net_yes, LV_EVENT_CLICKED, true), false, true); round_choice(button(s, W_WIFI_ASK_OFFLINE, first_go, LV_EVENT_CLICKED, false), true, false); add_back(s, kw.on ? keep_where : clock_again); unfolds(s, c, false, READING_ONLINE_OFFLINE, MENU_N(READING_ONLINE_OFFLINE));   /* two circles are never of one size or one shade: the one this page is for is bigger and on the right */ if (arc.bar) lv_obj_add_flag(arc.bar, LV_OBJ_FLAG_HIDDEN); show(s); return;   /* the swipe up still leads back; its bar would only lie under the two circles */
+        lv_obj_t *s = new_screen(), *c = body_with(s, BODY_MAIN + BODY_AIR + NET_MORE_LOW, MOOD_REST); lv_obj_add_flag(c, BODY_WHOLE); lv_obj_set_width(c, 330); lv_obj_set_style_pad_row(c, 1, 0);
+        headline(c, W_WIFI_ASK_ONLINE, &lv_font_montserrat_20, 240); text(c, W_WIFI_ASK_WIFI, &lv_font_montserrat_16, 290);
+        lv_obj_set_style_pad_top(headline(c, W_WIFI_ASK_NO_NET, &lv_font_montserrat_20, 240), STY_LINES_GAP, 0);
+        text(c, W_WIFI_ASK_COLD, &lv_font_montserrat_16, 310);
+        round_choice(button(s, W_WIFI_ASK_USE, net_yes, LV_EVENT_CLICKED, true), false, true); round_choice(button(s, W_WIFI_ASK_OFFLINE, first_go, LV_EVENT_CLICKED, false), true, false); add_back(s, kw.on ? keep_where : clock_again); unfolds(s, c, false, READING_ONLINE_OFFLINE, MENU_N(READING_ONLINE_OFFLINE)); lv_obj_set_style_translate_x(uf.link, -NET_MORE_LEFT, 0);   /* two circles are never of one size or one shade: the one this page is for is bigger and on the right */ if (arc.bar) lv_obj_add_flag(arc.bar, LV_OBJ_FLAG_HIDDEN); show(s); return;   /* the swipe up still leads back; its bar would only lie under the two circles */
     }
 #endif
     first_begin();

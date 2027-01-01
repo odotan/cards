@@ -2,6 +2,13 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.631 (2027-01-01)
+
+A stripe that hops shows the way back, and Spanish is on the device
+- The bar at the bottom of a page shows for a third of a second after the page came up, hops up twice, the second time half as high, and fades. Under a finger that swipes up from there it is back at once and goes along a little. It still is a plain bar; Solid, on which circles lie, doesn't hop, and with Fades off it stays after the two hops. The same in the app.
+- Spanish: 1.1.630 was built without it, since three new lines of What's new had no Spanish yet. Now it is there, in the first setup and under Settings > General > Language, and a release stops when a language would be left out.
+- The first setup's page about going online: no word beside "Offline?" any more, the text under it says "Called a cold wallet. Another device goes online, this one only signs. The most secure way."
+
 ## v1.1.630 (2027-01-01)
 
 Every button falls and can be moved, and holding a circle shows how long

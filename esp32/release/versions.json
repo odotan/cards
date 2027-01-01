@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.631",
+   "board": "big",
+   "file": "jonemo-big-v1.1.631.bin",
+   "sha256": "0dd47d95cabca60e518cfe2684b154bc5b450e8eef9010cc9af9034ecc95b4dd",
+   "date": "2027-01-01",
+   "what": "A stripe at the bottom that hops to show the way back, Spanish on the device, and a clearer text about offline"
+ },
+ {
    "version": "1.1.630",
    "board": "big",
    "file": "jonemo-big-v1.1.630.bin",
    "sha256": "71150ea545652421e0695954133aa3b4d96d9fd1b94e8ccdcafab67d171e2570",
    "date": "2027-01-01",
+   "signed": "2027-01-01T03:38:30Z",
    "what": "A page to choose the clock and its seconds, as large as on the screensaver, Spanish as a second language, every button falls and can be moved, Next and Update now too, long texts scroll in place of small letters, a big ring while a circle is held, the whole page for a poem, and crash reports for those who switch them on"
  },
  {

@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: c025734050a7d6cc5e257770919fb9f30cad7266e76fe9941dbed214ead254c8 */
+/* SHA-256 of shared/styles.js: a131fb1f7c93405a4cfd032118a405430d7d108725eb7b96e97816671925a1ec */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -1105,11 +1105,11 @@
 #define STY_BAR_TOUCH_HALF 0.6000f
 #define STY_BAR_TOUCH_TOP 0.8450f
 #define STY_BAR_DROP_FROM 1.0200f
-#define STY_BAR_SHOW_S 1.0000f
+#define STY_BAR_SHOW_S 1.3500f
 #define STY_BAR_TOP_S 3.0000f
 #define STY_BAR_FADE_S 0.6200f
 #define STY_BAR_BACK_S 0.1200f
-#define STY_BAR_OUT_S 1.5000f
+#define STY_BAR_OUT_S 0.4000f
 #define STY_BAR_SEEN 0.8000f
 #define STY_BAR_SINKS 0.1300f
 #define STY_BAR_RISE_MS 420.0000f
@@ -1142,6 +1142,11 @@
 #define STY_TOP_ARROW_HEAD2 7.0000f
 #define STY_TOP_ARROW_LINE 6.0000f
 #define STY_TOP_ARROW_S 1.3000f
+#define STY_BAR_HOP_HIGH { 10.000f, 5.000f }
+#define STY_BAR_HOP_TAKES_S { 0.420f, 0.320f }
+#define STY_BAR_HOP_AT_S 0.350f
+#define STY_BAR_HOP_LIFT 8.000f
+#define STY_BAR_HOP_FOLLOWS 0.350f
 #define STY_BAR_OWN { 0.0500f, 0.0500f }
 /* the first screen after the opening, main/first.c */
 #define STY_FIRST_AT { { 0.0000f, 550.0000f }, { 420.0000f, 800.0000f }, { 800.0000f, 1050.0000f } }   /* ms, from and to: the balls gather, the light one splits into his eyes, his pupils */

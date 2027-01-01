@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: dd14c4cb555cfbe20b5db2b41eac60d6c42aa4a058d8b9fdf3268ca6a6e57031 */
+/* SHA-256 of shared/words.js: 731d27b1b0bc032bd7971aa221dcab50efbbb6ba4c9f5603d68724ed0aba9bba */
 #pragma once
 #include "lang.h"
 #define W_COMMON_BACK LT("Back")
@@ -582,8 +582,7 @@
 #define W_WIFI_ASK_ONLINE LT("Online?")
 #define W_WIFI_ASK_WIFI LT("Signs and sends by itself. No other device needed.")
 #define W_WIFI_ASK_NO_NET LT("Offline?")
-#define W_WIFI_ASK_ALSO LT("Cold")
-#define W_WIFI_ASK_COLD LT("Another device goes online, this one only signs. The most secure way.")
+#define W_WIFI_ASK_COLD LT("Called a cold wallet. Another device goes online, this one only signs. The most secure way.")
 #define W_WIFI_ASK_USE LT("Go online")
 #define W_WIFI_ASK_OFFLINE LT("Stay offline")
 #define W_WIFI_ASK_YES LT("Yes")
