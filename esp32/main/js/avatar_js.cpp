@@ -5,13 +5,13 @@
 #pragma GCC diagnostic ignored "-Wunused-function"
 #pragma GCC diagnostic ignored "-Wunused-value"
 static const char *const WS[] = {
-"default_base_blue", "default_base_light_blue", "from", "#1C2840", "#C8D3EA", "Deep Blue, iPhone 17 Pro", "SHARED_COLORS", "screens", "avatar", "title", "items", "words", "Create another avatar", "who", "hint", "person", "move", "random", "of", "use", "used", "attrs", "ends", "Somebody new", "Swipe for a new one", "Person", "Moves", "Random", "Select", "He's on your screensaver now", "style", "size", "height", "build", "len", "apart", "sleeve", "color", "trim", "Style", "Size", "Height", "Build", "Length", "Apart", "Sleeves", "Color", "Trim", "small", "big", "short", "tall", "slim", "broad", "long", "close", "SHARED_MENU", "side", "face", "eyelids", "clothes", "hand", "meter", "live", "name_y", "name_px", "beside_px", "beside", "gap", "style_y", "style_px", "arc_r", "arc_y", "shade", "words_y", "words_h", "words_px", "side_x", "dot", "hold_ms", "hold_low", "random_r", "random_px", "random_w", "side_peek", "beside_side", "use_off", "use_px", "used_s", "used_px", "used_w", "whole_s", "row_s", "r", "peek", "y", "low", "eye_px", "eye_y", "top_gap", "room", "edge", "pupil", "look", "tops", "bottoms", "brow", "lash", "nose", "mouth", "rest", "asleep", "on_light", "moods", "self", "follow", "title_gap", "bar", "eye", "y_lash", "in_x", "out_x", "arch", "out_y", "w", "lift", "tilt_in", "tilt_out", "shut_y", "at", "open", "turn", "line", "y_nose", "bend", "open_up", "bl", "br", "mw", "mc", "mo", "line_min", "hear", "work", "good", "care", "calm", "huh", "pr", "wave", "px", "py", "mx", "tilt", "faces", "every_ms", "for_ms", "ease", "h", "low_h", "face_w", "pad", "word_px", "ring", "ring_rest", "speed", "edge_gap", "open_y", "side_y", "middle_y", "reach", "line_end", "clear_from", "blink_down_ms", "blink_up_ms", "sleep_ms", "wake_ms", "parts", "contact", "half", "band", "hair", "tie_high", "tie_free", "hat", "neck", "out", "layers", "tie", "headphones", "ears", "step", "high", "grip", "both", "part", "kind", "form", "tone", "pts", "fill", "pair", "page", "ink", "whole", "one", "beside_hat", "under_hat", "shut", "point", "folds", "track", "ms", "eyes_y", "eyes_px", "eyes_room", "title_y", "title_px", "saver", "clocks", "avatars", "hands", "page_wheel", "front", "rows", "wheel", "dial", "left", "right", "wide", "up", "off", "stand", "dots_y", "stays_s", "fades_s", "veil", "go", "end", "pace", "secs", "much", "x", "sign", "sign_gap", "circles", "shades", "step_deg", "first", "mark", "pen", "colon", "SHARED_STYLES", "time", "on", "t", "filter", "includes", "e", "forEach", "push", "map", "beginPath", "moveTo", "arc", "save", "round", "lineJoin", "lineCap", "lineWidth", "fillStyle", "strokeStyle", "closePath", "stroke", "restore", "tm", "unshift", "lineTo", "CLOCK_SMALL", "slice", "eyes", "lid", "lidR", "clip", "globalAlpha", "fillRect", "butt", "lk", "quadraticCurveTo", "nk", "font", "measureText", "width", "roundRect", "textAlign", "middle", "textBaseline", "fillText", "0px", "letterSpacing", "center", "concat", "reverse", "draw", "smile", "seat", "place", "wears", "dress", "dressed", "down", "CL", "barFits", "meterHigh", "mood", "top", "bottom", "MOODS", "BAR", "has", "smallWide", "REST", "sleepy", "CIRCLE_FACE", "U", "bezierCurveTo", "pointing", "HIS_HAND", "translate", "rotate", "scale", "#1C2841", "#C8D3EB", "#7A859D", "CLOCK_DIGITS", "M", "H", "seconds", "glide", "him", "T", "fly", "Y", "n", "v", "was", "X", "sx", "air", "lean", "nod", "hour", "minute", "second", "paint", "CLOCK_FACE", "s", "c", "body", "find", "id", "styles", "indexOf", "pal", "Man", "Round", "Windblown", "Rings", "brows", "Soft", "Button", "Smile", "beard", "None", "glasses", "phones", "Big round", "wear", "#D9483B", "shirt", "T-shirt", "#F4F6FB", "Bow tie", "pants", "Jeans", "#3D63B8", "shoes", "Sneakers", "marks", "#E86FA0", "hold", "Plain", "Woman", "Oval", "Ponytail", "Lashes", "Arched", "late", "Bob", "Long", "Long waves", "High bun", "Pigtails", "Braids", "Space buns", "Curls", "Afro", "Side part", "Dreadlocks", "Top knot", "Side tail", "Half up", "Long with bangs", "Short waves", "Short", "Buzz cut", "Quiff", "Spikes", "Mohawk", "Bowl", "Bald", "Mullet", "Shaved sides", "Cornrows", "Straight", "Pointed", "Almond", "Big", "Cat", "Grin", "Laugh", "Smirk", "Side line", "Triangle", "Dress", "Jacket", "Shorts", "Heels", "Boots", "Cartoon", "", "flatMap", "A", "skin", "lips", "#F9DCC4", "#F3C9A5", "#E8B088", "#D9966B", "#C17F55", "#A06540", "#7E4B2E", "#5C3522", "#3F2419", "#A9BBDD", "#8FB8DE", "#9CCB9A", "#C7A6E0", "#F2A7B8", "#17130F", "#3B2417", "#5E3A21", "#8A5A2F", "#B98242", "#E2B866", "#F3DFA6", "#B5482A", "#D9693B", "#8C8F98", "#DCDFE6", "#7C5CD6", "#2F8FD8", "#2FA58A", "#3E2A1C", "#6B4423", "#A8752E", "#5B7F3A", "#2F9E77", "#3A86D1", "#7FB4E6", "#7A5CC9", "#7C8794", "#C2415B", "#E0A21B", "#E0607E", "#F08FA6", "#8E2F3F", "#B5563C", "#30343D", "#8C939F", "#4FA3E0", "#5E8C4A", "#A9C25D", "#F2C53D", "#EE8A3C", "#F5B5C8", "#C2A6EA", "#D9B98A", "Mittens", "White gloves", "Boxing gloves", "Robot", "Hooks", "Body", "all", "Skin", "name", "view", "colorName", "Face", "head", "Square", "Wide", "Full", "Hair", "Eyes", "Sleepy", "Dots", "Smiling", "Stars", "Wink", "Hearts", "Swirls", "Buttons", "Angry", "Eyebrows", "Bushy", "Thin", "Cross", "Worried", "One brow", "Nose", "Big and round", "Hook", "Turned up", "Clown", "Mouth", "Full lips", "Small", "Tongue out", "Surprised", "Sad", "Gap tooth", "Whistle", "Wavy", "Big teeth", "Fangs", "Beard", "Stubble", "Mustache", "Handlebar", "Goatee", "Full beard", "Long beard", "Sideburns", "Chin strap", "Soul patch", "Cheeks", "Blush", "Freckles", "Beauty spot", "War paint", "Plaster", "Whiskers", "Tear", "Ears", "Earrings", "Hoops", "Glasses", "Sunglasses", "Cat eye", "Half moon", "Monocle", "Visor", "Ski goggles", "Eye patch", "Headphones", "Ear buds", "With a wire", "With a mic", "Cat ears", "Hat", "Baseball cap", "Cap backwards", "Knitted", "Top hat", "Fedora", "Cowboy", "Straw hat", "Bucket hat", "Beret", "Crown", "Party hat", "Wizard", "Headband", "Hard hat", "Chef", "Captain", "Bunny ears", "Flowers", "Propeller", "Halo", "Winter hat", "Horns", "Helmet", "Shirt", "chest", "Long sleeves", "Buttoned", "Hoodie", "Tank top", "Stripes", "Karate suit", "Sweater", "Jersey", "Overalls", "Heart", "Star", "Vest", "Checked", "Rainbow", "Neck", "Tie", "Scarf", "Necklace", "Medal", "Bandana", "Cape", "Pearls", "Hands", "Open", "Fists", "Thumbs up", "Peace", "Paws", "Claws", "Pants", "legs", "Joggers", "Flared", "Tights", "Skirt", "Long skirt", "Striped side", "Cargo", "Ripped", "Kilt", "Tutu", "Shoes", "feet", "High tops", "Tall boots", "Dress shoes", "Sandals", "Roller skates", "Slippers", "Barefoot", "Cowboy boots", "Flippers", "Ballet shoes", "Bunny slippers", "Holding", "Balloon", "Microphone", "Flower", "Marble", "Magic wand", "Flag", "Umbrella", "Ice cream", "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789", "join", "AVATAR_DRAW", "other", "PARTS", "COLORS", "ATTR", "ENDS", "sliders", "palette", "auto", "MAN", "WOMAN", "copy", "change", "dice", "code", "read", "AVATAR_PARTS", "b", "L", "R", "l", "k", "o", "lin", "number", "Dance ", "Dance", "group", "keys", "loop", "z", "p", "idle", "Stand", "Easy", "Wave", "bow", "Bow", "clap", "Clap", "sit", "Sit down", "stay", "cross", "Sit cross-legged", "lie", "Lie down", "sleep", "Sleep", "faint", "Fall over", "limp", "jump", "Jump", "star", "Star jumps", "back", "Backflip", "Front flip", "Cartwheel", "Handstand", "tramp", "Trampoline", "Push-ups", "spin", "Spin around", "Turn", "pirouette", "Pirouette", "kungfu", "Kung fu", "Fight", "karate", "Karate", "box", "Shadow boxing", "disco", "Disco", "prance", "Prance", "twist", "The twist", "robot", "moonwalk", "Moonwalk", "cancan", "High kicks", "hips", "Hip swing", "run", "Run", "break", "Breakdance", "kick", "Roundhouse kick", "Flying kick", "blocks", "Blocks and strikes", "sideflip", "Side flip", "rope", "Skip rope", "splits", "Jump into the splits", "tree", "Yoga tree", "kneel", "Kneel", "cheer", "Cheer", "laugh", "slip", "Slip and fall", "Headbanging", "guitar", "Air guitar", "arms", "Arm wave", "salsa", "Salsa", "worm", "The worm", "windmill", "Windmill", "STAND", "list", "get", "dance", "flip", "AVATAR_MOVES", "woman", "leg", "torso", "arm", "shoulder", "hip", "ankle", "thick", "limb", "q", "P", "over", "av", "D", "held", "fade", "strings", "hem", "ghost", "next", "wild", "limpFor", "hide", "bones", "hang", "set", "play", "hangs", "u", "some", "f", "way", "drag", "stiff", "old", "waist", "i", "grab", "pull", "drop", "lap", "function", "then", "goal", "q0", "show", "frames", "HIP", "CHEST", "HEAD", "SL", "SR", "EL", "ER", "HL", "HR", "PL", "PR", "KL", "KR", "FL", "FR", "NOSE", "make", "twin", "still", "sizes", "total", "add", "sub", "unit", "mid", "mix", "cl", "soft", "I", "AVATAR_BODY", "ellipse", "a", "K", "put", "see", "pt", "away", "locks", "bob", "lock", "curl", "mullet", "tail", "waves", "pig", "braid", "dread", "scarf", "cape", "wire", "#", "toString", "padStart", "0", "#8FA0C4", "#141C30", "fat", "afro", "buns", "curls", "spikes", "mohawk", "none", "thin", "sides", "plain", "crop", "tufts", "quiff", "#0B101C", "#D9738A", "#5A1420", "#E4677C", "#E9C25A", "rgba(200,211,234,.28)", "rgba(244,246,251,.5)", "#F2D6C8", "#4A1522", "#E9C9A2", "blink", "reduce", "sort", "F", "C", "pop", "bare", "heel", "shaft", "wheels", "sole", "dark", "strap", "lace", "bunny", "fluff", "flare", "cuff", "stripe", "pocket", "rip", "check", "thumbs", "#C76A7F", "bib", "vest", "loose", "rainbow", "checks", "dots", "stripes", "knit", "jacket", "jersey", "slides", "tank", "hood", "gi", "buttons", "collar", "heart", "#B98A22", "#D9A15E", "S", "B", "by", "parted", "bowl", "full", "camera", "tint", "lum", "DARK", "LIGHT", "PALE", "alone", "start", "alive", "AVATAR_LIFE", "AVATAR_HAS", "HOUR_NEAR", "clock", "ride", "stop", "since", "FACE", "seen", "clearRect", "glass", "AVATAR_STAGE", "findIndex", "600 ", "px ", "now", "row", "axis", "trail", "v0", "c0", "shift", "side_r", "to", "ArrowLeft", "ArrowRight", "ArrowDown", " ", "vibrate", "ready", "rgba(10,16,30,", ")", "rgba(0,0,0,", " \302\267 ", "rgba(200,211,234,.72)", "rgba(90,95,106,.86)", "rgba(200,211,234,.82)", "rgba(28,40,64,.3)", "Developer", "Inter, -apple-system, system-ui, sans-serif", "attr", "MOVES", "anyone", "press", "aim", "key", "AVATAR_SCREEN", "jonemo.avatar", "getItem", "setItem", "circle", "cx", "cy", "no_eyes", "balls", "tick", "leave", "BOUNCE", "bounce_see", "bounce_seen", "bounce_go", "bounce_on", "bounce_step", "bounce_off", "bounce_u", "bounce_v", "bounce_since", "bounce_x", "bounce_y", "bounce_a", "bounce_k", "bounce_mid", "outline", "fresh", "done", "toward", "bumped", "getTransform", "room_x", "room_y", "room_k", "stage", "made", "probe", "CIRCLE_AVATAR"
+"default_base_blue", "default_base_light_blue", "from", "#1C2840", "#C8D3EA", "Deep Blue, iPhone 17 Pro", "SHARED_COLORS", "screens", "avatar", "title", "items", "words", "Create another avatar", "who", "hint", "person", "move", "random", "of", "use", "used", "attrs", "ends", "Somebody new", "Swipe for a new one", "Person", "Moves", "Random", "Select", "He's on your screensaver now", "style", "size", "height", "build", "len", "apart", "sleeve", "color", "trim", "Style", "Size", "Height", "Build", "Length", "Apart", "Sleeves", "Color", "Trim", "small", "big", "short", "tall", "slim", "broad", "long", "close", "SHARED_MENU", "side", "face", "eyelids", "clothes", "hand", "meter", "live", "name_y", "name_px", "beside_px", "beside", "gap", "style_y", "style_px", "arc_r", "arc_y", "shade", "words_y", "words_h", "words_px", "side_x", "dot", "hold_ms", "hold_low", "random_r", "random_px", "random_w", "side_peek", "beside_side", "use_off", "use_px", "used_s", "used_px", "used_w", "whole_s", "row_s", "r", "peek", "y", "low", "eye_px", "eye_y", "top_gap", "room", "edge", "pupil", "look", "tops", "bottoms", "brow", "lash", "nose", "mouth", "rest", "asleep", "on_light", "moods", "self", "follow", "title_gap", "bar", "eye", "y_lash", "in_x", "out_x", "arch", "out_y", "w", "lift", "tilt_in", "tilt_out", "shut_y", "at", "open", "turn", "line", "y_nose", "bend", "open_up", "bl", "br", "mw", "mc", "mo", "line_min", "hear", "work", "good", "care", "calm", "huh", "pr", "wave", "px", "py", "mx", "tilt", "faces", "every_ms", "for_ms", "ease", "h", "low_h", "face_w", "pad", "word_px", "ring", "ring_rest", "speed", "edge_gap", "open_y", "side_y", "middle_y", "reach", "line_end", "clear_from", "blink_down_ms", "blink_up_ms", "sleep_ms", "wake_ms", "parts", "contact", "half", "band", "hair", "tie_high", "tie_free", "hat", "neck", "out", "layers", "tie", "headphones", "ears", "step", "high", "grip", "both", "part", "kind", "form", "tone", "pts", "fill", "pair", "page", "ink", "whole", "one", "beside_hat", "under_hat", "shut", "point", "folds", "track", "ms", "eyes_y", "eyes_px", "eyes_room", "title_y", "title_px", "saver", "clocks", "avatars", "hands", "page_wheel", "front", "rows", "wheel", "dial", "left", "right", "wide", "up", "off", "stand", "dots_y", "stays_s", "fades_s", "veil", "go", "end", "pace", "secs", "much", "x", "sign", "sign_gap", "circles", "shades", "step_deg", "first", "mark", "pen", "colon", "SHARED_STYLES", "time", "on", "t", "filter", "includes", "e", "forEach", "push", "map", "beginPath", "moveTo", "arc", "save", "round", "lineJoin", "lineCap", "lineWidth", "fillStyle", "strokeStyle", "closePath", "stroke", "restore", "tm", "unshift", "lineTo", "CLOCK_SMALL", "slice", "eyes", "lid", "lidR", "clip", "globalAlpha", "fillRect", "butt", "lk", "quadraticCurveTo", "nk", "font", "measureText", "width", "roundRect", "textAlign", "middle", "textBaseline", "fillText", "0px", "letterSpacing", "center", "concat", "reverse", "draw", "smile", "seat", "place", "wears", "dress", "dressed", "down", "CL", "barFits", "meterHigh", "mood", "top", "bottom", "MOODS", "BAR", "has", "smallWide", "REST", "sleepy", "CIRCLE_FACE", "U", "bezierCurveTo", "pointing", "HIS_HAND", "translate", "rotate", "scale", "#1C2841", "#C8D3EB", "#7A859D", "CLOCK_DIGITS", "M", "H", "seconds", "glide", "him", "T", "fly", "Y", "n", "v", "was", "X", "sx", "air", "lean", "nod", "hour", "minute", "second", "paint", "CLOCK_FACE", "s", "c", "body", "find", "id", "styles", "indexOf", "pal", "Man", "Round", "Windblown", "Rings", "brows", "Soft", "Button", "Smile", "beard", "None", "glasses", "phones", "Big round", "wear", "#D9483B", "shirt", "T-shirt", "#F4F6FB", "Bow tie", "pants", "Jeans", "#3D63B8", "shoes", "Sneakers", "marks", "#E86FA0", "hold", "Plain", "Woman", "Oval", "Ponytail", "Lashes", "Arched", "late", "Bob", "Long", "Long waves", "High bun", "Pigtails", "Braids", "Space buns", "Curls", "Afro", "Side part", "Dreadlocks", "Top knot", "Side tail", "Half up", "Long with bangs", "Short waves", "Short", "Buzz cut", "Quiff", "Spikes", "Mohawk", "Bowl", "Bald", "Mullet", "Shaved sides", "Cornrows", "Straight", "Pointed", "Almond", "Big", "Cat", "Grin", "Laugh", "Smirk", "Side line", "Triangle", "Dress", "Jacket", "Shorts", "Heels", "Boots", "Cartoon", "", "flatMap", "A", "skin", "lips", "#F9DCC4", "#F3C9A5", "#E8B088", "#D9966B", "#C17F55", "#A06540", "#7E4B2E", "#5C3522", "#3F2419", "#A9BBDD", "#8FB8DE", "#9CCB9A", "#C7A6E0", "#F2A7B8", "#17130F", "#3B2417", "#5E3A21", "#8A5A2F", "#B98242", "#E2B866", "#F3DFA6", "#B5482A", "#D9693B", "#8C8F98", "#DCDFE6", "#7C5CD6", "#2F8FD8", "#2FA58A", "#3E2A1C", "#6B4423", "#A8752E", "#5B7F3A", "#2F9E77", "#3A86D1", "#7FB4E6", "#7A5CC9", "#7C8794", "#C2415B", "#E0A21B", "#E0607E", "#F08FA6", "#8E2F3F", "#B5563C", "#30343D", "#8C939F", "#4FA3E0", "#5E8C4A", "#A9C25D", "#F2C53D", "#EE8A3C", "#F5B5C8", "#C2A6EA", "#D9B98A", "Mittens", "White gloves", "Boxing gloves", "Robot", "Hooks", "Body", "all", "Skin", "name", "view", "colorName", "Face", "head", "Square", "Wide", "Full", "Hair", "Eyes", "Sleepy", "Dots", "Smiling", "Stars", "Wink", "Hearts", "Swirls", "Buttons", "Angry", "Eyebrows", "Bushy", "Thin", "Cross", "Worried", "One brow", "Nose", "Big and round", "Hook", "Turned up", "Clown", "Mouth", "Full lips", "Small", "Tongue out", "Surprised", "Sad", "Gap tooth", "Whistle", "Wavy", "Big teeth", "Fangs", "Beard", "Stubble", "Mustache", "Handlebar", "Goatee", "Full beard", "Long beard", "Sideburns", "Chin strap", "Soul patch", "Cheeks", "Blush", "Freckles", "Beauty spot", "War paint", "Plaster", "Whiskers", "Tear", "Ears", "Earrings", "Hoops", "Glasses", "Sunglasses", "Cat eye", "Half moon", "Monocle", "Visor", "Ski goggles", "Eye patch", "Headphones", "Ear buds", "With a wire", "With a mic", "Cat ears", "Hat", "Baseball cap", "Cap backwards", "Knitted", "Top hat", "Fedora", "Cowboy", "Straw hat", "Bucket hat", "Beret", "Crown", "Party hat", "Wizard", "Headband", "Hard hat", "Chef", "Captain", "Bunny ears", "Flowers", "Propeller", "Halo", "Winter hat", "Horns", "Helmet", "Shirt", "chest", "Long sleeves", "Buttoned", "Hoodie", "Tank top", "Stripes", "Karate suit", "Sweater", "Jersey", "Overalls", "Heart", "Star", "Vest", "Checked", "Rainbow", "Neck", "Tie", "Scarf", "Necklace", "Medal", "Bandana", "Cape", "Pearls", "Hands", "Open", "Fists", "Thumbs up", "Peace", "Paws", "Claws", "Pants", "legs", "Joggers", "Flared", "Tights", "Skirt", "Long skirt", "Striped side", "Cargo", "Ripped", "Kilt", "Tutu", "Shoes", "feet", "High tops", "Tall boots", "Dress shoes", "Sandals", "Roller skates", "Slippers", "Barefoot", "Cowboy boots", "Flippers", "Ballet shoes", "Bunny slippers", "Holding", "Balloon", "Microphone", "Flower", "Marble", "Magic wand", "Flag", "Umbrella", "Ice cream", "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789", "join", "AVATAR_DRAW", "other", "PARTS", "COLORS", "ATTR", "ENDS", "sliders", "palette", "auto", "MAN", "WOMAN", "copy", "change", "dice", "code", "read", "AVATAR_PARTS", "b", "L", "R", "l", "k", "o", "lin", "number", "Dance ", "Dance", "group", "keys", "loop", "z", "p", "idle", "Stand", "Easy", "Wave", "bow", "Bow", "clap", "Clap", "sit", "Sit down", "stay", "cross", "Sit cross-legged", "lie", "Lie down", "sleep", "Sleep", "faint", "Fall over", "limp", "jump", "Jump", "star", "Star jumps", "back", "Backflip", "Front flip", "Cartwheel", "Handstand", "tramp", "Trampoline", "Push-ups", "spin", "Spin around", "Turn", "pirouette", "Pirouette", "kungfu", "Kung fu", "Fight", "karate", "Karate", "box", "Shadow boxing", "disco", "Disco", "prance", "Prance", "twist", "The twist", "robot", "moonwalk", "Moonwalk", "cancan", "High kicks", "hips", "Hip swing", "run", "Run", "break", "Breakdance", "kick", "Roundhouse kick", "Flying kick", "blocks", "Blocks and strikes", "sideflip", "Side flip", "rope", "Skip rope", "splits", "Jump into the splits", "tree", "Yoga tree", "kneel", "Kneel", "cheer", "Cheer", "laugh", "slip", "Slip and fall", "Headbanging", "guitar", "Air guitar", "arms", "Arm wave", "salsa", "Salsa", "worm", "The worm", "windmill", "Windmill", "STAND", "list", "get", "dance", "flip", "AVATAR_MOVES", "woman", "leg", "torso", "arm", "shoulder", "hip", "ankle", "thick", "limb", "q", "P", "over", "av", "D", "held", "fade", "strings", "hem", "ghost", "next", "wild", "limpFor", "hide", "bones", "hang", "set", "play", "hangs", "u", "some", "f", "way", "drag", "stiff", "old", "waist", "i", "grab", "pull", "drop", "lap", "function", "then", "goal", "q0", "show", "frames", "HIP", "CHEST", "HEAD", "SL", "SR", "EL", "ER", "HL", "HR", "PL", "PR", "KL", "KR", "FL", "FR", "NOSE", "make", "twin", "still", "sizes", "total", "add", "sub", "unit", "mid", "mix", "cl", "soft", "I", "AVATAR_BODY", "ellipse", "a", "K", "put", "see", "pt", "away", "locks", "bob", "lock", "curl", "mullet", "tail", "waves", "pig", "braid", "dread", "scarf", "cape", "wire", "#", "toString", "padStart", "0", "#8FA0C4", "#141C30", "fat", "afro", "buns", "curls", "spikes", "mohawk", "none", "thin", "sides", "plain", "crop", "tufts", "quiff", "#0B101C", "#D9738A", "#5A1420", "#E4677C", "#E9C25A", "rgba(200,211,234,.28)", "rgba(244,246,251,.5)", "#F2D6C8", "#4A1522", "#E9C9A2", "blink", "reduce", "sort", "F", "C", "pop", "bare", "heel", "shaft", "wheels", "sole", "dark", "strap", "lace", "bunny", "fluff", "flare", "cuff", "stripe", "pocket", "rip", "check", "thumbs", "#C76A7F", "bib", "vest", "loose", "rainbow", "checks", "dots", "stripes", "knit", "jacket", "jersey", "slides", "tank", "hood", "gi", "buttons", "collar", "heart", "#B98A22", "#D9A15E", "S", "B", "by", "parted", "bowl", "full", "camera", "tint", "lum", "DARK", "LIGHT", "PALE", "alone", "start", "alive", "AVATAR_LIFE", "AVATAR_HAS", "HOUR_NEAR", "clock", "juggles", "ride", "stop", "since", "FACE", "seen", "clearRect", "glass", "AVATAR_STAGE", "findIndex", "600 ", "px ", "now", "row", "axis", "trail", "v0", "c0", "shift", "side_r", "to", "ArrowLeft", "ArrowRight", "ArrowDown", " ", "vibrate", "ready", "rgba(10,16,30,", ")", "rgba(0,0,0,", " \302\267 ", "rgba(200,211,234,.72)", "rgba(90,95,106,.86)", "rgba(200,211,234,.82)", "rgba(28,40,64,.3)", "Developer", "Montserrat, -apple-system, system-ui, sans-serif", "attr", "MOVES", "anyone", "press", "aim", "key", "AVATAR_SCREEN", "jonemo.avatar", "getItem", "setItem", "circle", "cx", "cy", "no_eyes", "balls", "tick", "leave", "BOUNCE", "bounce_see", "bounce_seen", "bounce_go", "bounce_on", "bounce_step", "bounce_off", "bounce_u", "bounce_v", "bounce_since", "bounce_x", "bounce_y", "bounce_a", "bounce_k", "bounce_mid", "outline", "fresh", "done", "toward", "bumped", "getTransform", "room_x", "room_y", "room_k", "stage", "made", "probe", "CIRCLE_AVATAR"
 };
-JS_OUT static const Str *W[1071];
-JS_OUT static const Str *KT_[2058]; JS_OUT static const Str **KT[369];
-static const uint16_t KI[] = { 3, 0, 1, 2, 1, 7, 1, 8, 3, 9, 10, 11, 10, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 9, 30, 31, 32, 33, 34, 35, 36, 37, 38, 6, 31, 32, 33, 34, 35, 36, 8, 8, 57, 58, 59, 60, 61, 62, 63, 32, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 57, 22, 78, 79, 80, 17, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 5, 93, 94, 48, 95, 96, 23, 97, 98, 99, 100, 35, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 48, 112, 113, 114, 115, 116, 117, 3, 106, 107, 118, 3, 109, 108, 118, 11, 95, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 6, 129, 34, 130, 93, 131, 132, 2, 95, 93, 5, 95, 133, 134, 124, 135, 5, 136, 137, 138, 139, 140, 2, 93, 103, 2, 132, 141, 6, 142, 143, 144, 145, 146, 147, 6, 136, 137, 148, 138, 139, 149, 7, 150, 151, 136, 137, 138, 139, 152, 7, 151, 148, 136, 137, 138, 139, 140, 7, 136, 137, 153, 148, 151, 138, 139, 4, 136, 137, 138, 139, 8, 136, 137, 150, 148, 138, 139, 140, 152, 4, 154, 155, 156, 157, 2, 138, 139, 15, 95, 158, 159, 97, 100, 160, 161, 68, 162, 132, 163, 164, 165, 79, 166, 11, 167, 168, 169, 170, 132, 171, 172, 173, 174, 175, 176, 14, 177, 178, 150, 101, 100, 179, 180, 181, 182, 183, 184, 185, 186, 187, 7, 2, 191, 106, 107, 181, 189, 184, 7, 181, 106, 107, 118, 192, 193, 125, 4, 109, 194, 108, 118, 4, 189, 190, 184, 181, 6, 195, 196, 197, 198, 101, 199, 5, 195, 196, 197, 198, 199, 6, 195, 196, 197, 198, 124, 199, 6, 130, 208, 209, 210, 132, 31, 10, 124, 158, 211, 68, 162, 212, 95, 213, 214, 215, 10, 216, 217, 218, 219, 220, 221, 177, 222, 223, 48, 10, 224, 225, 226, 227, 228, 229, 150, 230, 231, 48, 14, 232, 64, 65, 233, 234, 235, 236, 78, 231, 237, 238, 2, 239, 240, 4, 96, 57, 51, 241, 7, 242, 191, 150, 203, 95, 243, 244, 3, 232, 245, 246, 3, 67, 96, 100, 7, 232, 225, 236, 192, 247, 248, 249, 2, 31, 234, 5, 192, 250, 68, 251, 78, 4, 106, 107, 108, 109, 2, 258, 95, 4, 150, 124, 258, 229, 3, 203, 179, 202, 3, 129, 255, 212, 32, 231, 303, 109, 304, 305, 306, 307, 221, 308, 309, 230, 310, 186, 311, 117, 312, 62, 313, 114, 157, 314, 315, 316, 317, 318, 319, 48, 320, 321, 322, 115, 116, 3, 303, 326, 31, 8, 242, 95, 93, 57, 324, 208, 209, 132, 2, 335, 336, 4, 150, 151, 139, 138, 7, 242, 95, 93, 347, 344, 348, 315, 7, 242, 95, 93, 57, 324, 208, 209, 9, 150, 151, 349, 350, 136, 137, 138, 139, 140, 6, 340, 341, 346, 342, 230, 129, 3, 343, 345, 344, 2, 191, 354, 1, 357, 1, 255, 19, 358, 58, 181, 280, 368, 108, 109, 372, 190, 374, 375, 184, 379, 185, 383, 386, 388, 390, 221, 1, 356, 3, 356, 357, 31, 5, 443, 181, 280, 444, 377, 5, 498, 499, 500, 501, 502, 7, 360, 506, 507, 363, 508, 21, 361, 5, 360, 506, 507, 21, 361, 6, 360, 506, 507, 363, 21, 361, 7, 360, 506, 397, 507, 363, 21, 361, 21, 674, 675, 676, 677, 195, 18, 678, 679, 680, 61, 38, 681, 682, 683, 684, 17, 685, 686, 687, 37, 30, 12, 158, 242, 356, 689, 124, 343, 690, 691, 692, 93, 693, 140, 4, 230, 690, 691, 158, 5, 360, 506, 699, 700, 701, 21, 158, 242, 702, 690, 691, 692, 93, 689, 356, 124, 343, 95, 703, 694, 346, 693, 258, 140, 230, 348, 695, 2, 690, 691, 4, 158, 690, 691, 343, 3, 242, 356, 343, 6, 158, 242, 356, 690, 691, 343, 3, 158, 242, 356, 1, 701, 4, 691, 356, 343, 140, 3, 691, 356, 343, 7, 689, 158, 702, 690, 691, 343, 258, 3, 690, 691, 140, 4, 690, 691, 158, 140, 6, 158, 689, 702, 690, 691, 95, 8, 158, 689, 702, 692, 93, 690, 691, 95, 9, 158, 689, 702, 692, 93, 690, 691, 95, 343, 1, 714, 6, 158, 689, 702, 690, 691, 693, 6, 158, 692, 93, 693, 690, 691, 8, 158, 689, 692, 93, 693, 690, 691, 258, 7, 158, 692, 93, 693, 690, 691, 258, 6, 158, 95, 703, 690, 691, 343, 5, 158, 689, 95, 690, 691, 2, 692, 158, 4, 690, 691, 692, 93, 5, 690, 691, 692, 93, 343, 3, 258, 140, 690, 6, 158, 689, 95, 258, 690, 691, 8, 158, 702, 692, 93, 95, 258, 690, 691, 3, 258, 690, 691, 5, 258, 690, 691, 140, 689, 5, 690, 691, 258, 689, 356, 6, 690, 691, 258, 689, 356, 158, 1, 723, 6, 158, 689, 702, 690, 691, 343, 3, 158, 348, 140, 5, 158, 692, 93, 348, 140, 3, 158, 690, 691, 2, 158, 689, 4, 158, 690, 691, 348, 7, 158, 690, 691, 692, 93, 348, 140, 5, 158, 690, 691, 692, 93, 6, 158, 690, 691, 692, 93, 348, 9, 158, 689, 690, 691, 692, 93, 343, 348, 695, 1, 95, 6, 158, 95, 703, 348, 695, 689, 2, 95, 703, 5, 95, 703, 158, 690, 691, 1, 703, 5, 158, 95, 703, 348, 695, 7, 230, 158, 690, 691, 692, 93, 695, 1, 346, 3, 346, 93, 356, 2, 346, 694, 3, 346, 694, 692, 1, 694, 5, 230, 158, 690, 691, 694, 2, 356, 692, 2, 692, 93, 3, 692, 93, 694, 2, 694, 692, 4, 158, 689, 690, 691, 2, 158, 348, 3, 158, 348, 695, 4, 158, 703, 690, 691, 5, 158, 689, 703, 690, 691, 7, 230, 158, 703, 95, 690, 691, 343, 8, 230, 158, 703, 95, 690, 691, 343, 258, 5, 158, 124, 690, 691, 689, 4, 690, 691, 95, 695, 4, 690, 691, 95, 158, 7, 158, 93, 690, 691, 693, 692, 695, 6, 158, 692, 93, 690, 691, 693, 6, 158, 95, 690, 691, 93, 693, 4, 158, 692, 93, 693, 5, 690, 691, 124, 95, 140, 4, 690, 691, 124, 95, 5, 691, 690, 124, 95, 140, 4, 691, 690, 124, 95, 7, 158, 692, 93, 690, 691, 693, 356, 7, 158, 95, 348, 692, 93, 690, 691, 9, 158, 95, 348, 692, 93, 690, 691, 689, 140, 5, 690, 691, 689, 343, 258, 4, 158, 692, 93, 95, 3, 689, 343, 258, 4, 690, 691, 124, 140, 3, 690, 691, 124, 8, 158, 692, 93, 690, 691, 356, 343, 140, 7, 158, 692, 93, 690, 691, 356, 343, 2, 691, 690, 5, 158, 689, 691, 690, 140, 4, 158, 689, 691, 690, 4, 158, 95, 692, 93, 6, 158, 95, 692, 93, 690, 124, 7, 158, 95, 692, 93, 691, 124, 140, 6, 158, 95, 242, 356, 692, 93, 8, 242, 691, 690, 356, 158, 692, 93, 140, 6, 242, 691, 690, 158, 692, 93, 7, 242, 691, 690, 356, 158, 692, 93, 4, 158, 93, 690, 691, 9, 158, 348, 692, 93, 690, 691, 356, 343, 140, 9, 158, 124, 95, 242, 690, 691, 692, 93, 693, 6, 158, 690, 691, 692, 93, 693, 2, 124, 343, 4, 690, 691, 356, 343, 6, 95, 689, 690, 691, 343, 158, 3, 346, 692, 93, 5, 346, 692, 93, 690, 691, 5, 346, 95, 690, 691, 695, 4, 346, 95, 690, 691, 5, 346, 95, 691, 690, 692, 6, 158, 93, 689, 690, 691, 140, 7, 242, 356, 158, 690, 691, 692, 93, 6, 242, 158, 690, 691, 692, 93, 7, 95, 689, 158, 692, 93, 690, 691, 7, 230, 158, 703, 702, 690, 691, 695, 6, 230, 694, 158, 690, 691, 695, 6, 158, 692, 93, 690, 691, 124, 6, 158, 93, 692, 691, 690, 124, 5, 158, 689, 690, 691, 693, 3, 692, 93, 95, 8, 158, 694, 95, 689, 690, 691, 692, 93, 3, 95, 692, 93, 4, 95, 692, 93, 693, 5, 95, 694, 692, 93, 695, 7, 158, 689, 694, 95, 690, 691, 693, 7, 95, 690, 691, 689, 692, 93, 343, 2, 158, 95, 5, 158, 95, 124, 692, 93, 7, 158, 95, 692, 93, 690, 691, 695, 9, 158, 95, 692, 93, 356, 690, 691, 140, 695, 7, 158, 95, 692, 93, 356, 690, 691, 2, 346, 95, 7, 346, 95, 689, 692, 93, 690, 691, 8, 346, 95, 689, 158, 692, 93, 690, 691, 9, 346, 95, 158, 348, 692, 93, 690, 691, 695, 10, 346, 95, 158, 348, 689, 692, 93, 690, 691, 140, 1, 689, 5, 158, 348, 695, 694, 346, 9, 158, 694, 346, 348, 695, 690, 691, 692, 93, 5, 158, 694, 346, 690, 691, 2, 694, 346, 7, 158, 692, 93, 690, 691, 348, 140, 5, 158, 692, 93, 690, 691, 6, 158, 689, 692, 93, 690, 691, 8, 158, 692, 93, 693, 690, 691, 258, 356, 7, 158, 692, 93, 95, 689, 690, 691, 8, 158, 692, 93, 95, 691, 690, 140, 343, 7, 158, 692, 93, 95, 691, 690, 343, 5, 158, 690, 691, 348, 140, 4, 158, 690, 691, 140, 5, 689, 690, 691, 140, 258, 6, 689, 158, 690, 691, 140, 258, 6, 689, 690, 691, 140, 258, 343, 7, 346, 95, 689, 93, 692, 691, 690, 8, 346, 95, 703, 93, 692, 690, 691, 140, 10, 346, 95, 703, 158, 93, 692, 690, 691, 140, 348, 9, 346, 95, 703, 158, 93, 692, 690, 691, 140, 5, 158, 689, 343, 690, 691, 6, 158, 689, 343, 690, 691, 258, 5, 158, 689, 691, 124, 140, 4, 158, 689, 691, 124, 7, 158, 689, 691, 124, 140, 258, 343, 3, 690, 691, 242, 4, 690, 691, 356, 158, 3, 690, 691, 158, 8, 242, 356, 124, 158, 690, 691, 692, 93, 3, 95, 158, 230, 6, 703, 689, 690, 691, 343, 346, 7, 703, 689, 158, 690, 691, 343, 346, 8, 703, 689, 158, 690, 691, 692, 93, 346, 7, 703, 689, 690, 691, 692, 93, 346, 6, 703, 689, 158, 690, 691, 346, 5, 703, 689, 690, 691, 346, 6, 158, 689, 95, 346, 690, 691, 5, 703, 158, 230, 695, 343, 8, 158, 689, 95, 703, 690, 691, 692, 93, 5, 95, 692, 93, 690, 691, 9, 158, 689, 95, 703, 690, 691, 692, 93, 693, 5, 796, 797, 798, 799, 800, 13, 802, 53, 803, 804, 510, 805, 185, 806, 807, 808, 179, 809, 810, 3, 811, 812, 813, 2, 258, 140, 21, 814, 815, 811, 344, 16, 255, 165, 723, 816, 345, 817, 58, 818, 819, 227, 820, 821, 822, 823, 728, 824, 2, 818, 819, 3, 93, 830, 832, 4, 93, 830, 832, 357, 4, 510, 606, 61, 807, 2, 838, 703, 16, 849, 850, 851, 852, 853, 854, 855, 856, 857, 858, 859, 860, 861, 862, 863, 864, 20, 865, 866, 867, 306, 129, 868, 869, 848, 186, 870, 871, 78, 872, 34, 873, 874, 875, 876, 715, 877, 12, 880, 93, 830, 832, 357, 881, 882, 883, 884, 229, 815, 885, 4, 242, 95, 880, 689, 3, 835, 833, 103, 1, 103, 3, 103, 833, 223, 2, 103, 223, 2, 103, 833, 9, 254, 129, 343, 191, 834, 124, 195, 103, 223, 10, 254, 129, 343, 191, 834, 124, 195, 103, 835, 833, 9, 254, 129, 343, 191, 834, 230, 124, 195, 103, 5, 837, 229, 192, 54, 195, 8, 369, 424, 396, 526, 527, 528, 529, 530, 9, 931, 815, 932, 179, 443, 163, 832, 223, 57, 3, 971, 242, 95, 7, 365, 393, 399, 511, 512, 425, 513, 8, 914, 96, 192, 974, 57, 975, 315, 976, 28, 366, 414, 415, 407, 416, 417, 405, 406, 418, 419, 398, 399, 400, 394, 401, 402, 403, 408, 404, 420, 409, 421, 410, 411, 422, 423, 412, 413, 3, 132, 905, 916, 3, 132, 905, 915, 3, 132, 905, 912, 2, 132, 905, 3, 132, 905, 917, 3, 132, 905, 909, 3, 132, 905, 908, 3, 132, 905, 906, 2, 132, 910, 3, 132, 905, 886, 3, 132, 905, 907, 4, 132, 905, 912, 907, 4, 132, 905, 915, 886, 4, 132, 905, 907, 886, 4, 132, 905, 917, 913, 3, 132, 905, 224, 24, 373, 582, 583, 584, 585, 586, 587, 588, 589, 590, 591, 592, 593, 594, 595, 596, 597, 598, 599, 600, 601, 602, 603, 604, 18, 380, 607, 608, 435, 609, 610, 611, 434, 612, 613, 614, 615, 517, 616, 617, 618, 619, 620, 2, 36, 96, 4, 36, 96, 966, 967, 4, 36, 96, 960, 905, 4, 36, 96, 964, 905, 3, 36, 96, 963, 3, 36, 96, 958, 3, 36, 96, 308, 5, 36, 96, 965, 905, 954, 4, 36, 96, 959, 905, 4, 36, 96, 961, 905, 3, 36, 96, 952, 3, 36, 96, 957, 3, 36, 96, 243, 4, 36, 96, 960, 953, 5, 36, 96, 956, 967, 966, 3, 36, 96, 955, 14, 387, 650, 438, 651, 652, 437, 653, 654, 655, 656, 657, 658, 659, 660, 2, 938, 941, 3, 938, 941, 936, 3, 938, 939, 936, 3, 52, 938, 939, 2, 52, 935, 4, 934, 940, 938, 939, 4, 936, 937, 941, 938, 2, 905, 943, 1, 934, 4, 52, 936, 938, 939, 2, 52, 54, 2, 52, 940, 2, 905, 942, 14, 384, 638, 512, 639, 436, 640, 641, 642, 643, 644, 645, 646, 647, 619, 6, 439, 630, 632, 633, 603, 369, 10, 303, 829, 977, 978, 979, 310, 673, 980, 981, 982, 1, 191, 2, 814, 824, 2, 103, 928, 2, 150, 151, 4, 191, 295, 983, 339, 3, 191, 295, 339, 2, 16, 844, 2, 984, 985, 2, 181, 386, 8, 58, 337, 338, 179, 351, 352, 353, 13, 5, 191, 882, 354, 939, 238, 1, 16, 10, 703, 1001, 255, 1002, 2, 1003, 1004, 1005, 1006, 816, 2, 13, 358, 2, 124, 972, 2, 833, 1009, 4, 195, 972, 973, 229, 2, 880, 255, 4, 880, 242, 95, 124, 4, 360, 506, 507, 21, 7, 8, 129, 316, 11, 103, 20, 19, 2, 16, 230, 8, 261, 9, 1039, 1040, 354, 839, 1041, 1042, 10, 883, 994, 237, 254, 191, 991, 830, 344, 992, 354, 2, 254, 231, 14, 8, 13, 177, 989, 337, 338, 179, 351, 352, 353, 993, 996, 934, 990, 4, 1041, 354, 1042, 939, 2, 8, 1067, 6, 7, 1067, 1068, 686, 319, 1069 };
-static const uint16_t QW[] = { 6, 56, 252, 231, 253, 109, 129, 212, 255, 212, 255, 212, 212, 129, 129, 129, 154, 154, 129, 154, 129, 129, 255, 129, 155, 156, 212, 177, 184, 106, 107, 184, 192, 106, 104, 106, 107, 104, 107, 104, 118, 180, 181, 109, 185, 109, 108, 185, 194, 108, 185, 108, 185, 118, 182, 150, 109, 105, 109, 108, 105, 108, 105, 118, 97, 100, 100, 98, 99, 107, 131, 131, 131, 129, 34, 132, 130, 93, 93, 267, 268, 269, 270, 271, 109, 124, 149, 275, 139, 109, 134, 140, 138, 152, 109, 135, 267, 268, 140, 270, 269, 271, 267, 268, 269, 271, 280, 101, 106, 107, 108, 109, 281, 282, 167, 168, 167, 169, 170, 35, 101, 269, 271, 150, 103, 151, 103, 270, 150, 103, 151, 103, 148, 270, 172, 172, 270, 284, 170, 284, 171, 132, 132, 269, 271, 271, 269, 268, 112, 141, 112, 132, 268, 269, 271, 107, 270, 287, 106, 106, 107, 119, 95, 136, 137, 125, 128, 153, 126, 153, 127, 124, 120, 122, 121, 123, 108, 108, 95, 270, 108, 93, 289, 109, 108, 109, 133, 109, 95, 97, 100, 158, 162, 162, 162, 290, 292, 161, 68, 160, 161, 161, 258, 258, 258, 229, 229, 95, 284, 284, 270, 271, 132, 269, 284, 270, 150, 290, 294, 296, 68, 284, 124, 158, 214, 215, 213, 95, 214, 158, 68, 162, 284, 270, 211, 284, 284, 299, 162, 290, 294, 296, 158, 68, 162, 213, 95, 284, 267, 268, 187, 195, 195, 199, 197, 199, 197, 199, 199, 198, 179, 284, 198, 271, 270, 195, 196, 124, 269, 101, 101, 271, 101, 269, 48, 93, 48, 103, 103, 48, 103, 103, 35, 252, 58, 252, 59, 102, 110, 113, 117, 252, 60, 114, 129, 154, 129, 35, 186, 252, 62, 158, 68, 162, 95, 213, 214, 109, 108, 109, 133, 109, 95, 139, 109, 134, 140, 109, 124, 183, 150, 106, 136, 137, 106, 125, 35, 48, 93, 157, 111, 115, 116, 323, 93, 93, 208, 209, 242, 57, 324, 95, 57, 324, 267, 268, 271, 270, 132, 324, 132, 269, 130, 208, 209, 208, 210, 252, 61, 31, 327, 267, 268, 271, 269, 271, 269, 270, 284, 284, 284, 271, 269, 269, 268, 271, 271, 269, 268, 252, 61, 334, 252, 63, 48, 192, 68, 251, 250, 78, 250, 278, 271, 269, 268, 210, 335, 335, 335, 336, 335, 335, 336, 336, 335, 335, 336, 336, 335, 335, 179, 335, 335, 179, 340, 341, 129, 129, 342, 343, 343, 344, 345, 344, 344, 230, 344, 345, 345, 346, 342, 230, 230, 340, 341, 315, 242, 129, 129, 348, 342, 95, 242, 242, 242, 242, 129, 344, 242, 95, 93, 347, 13, 58, 340, 58, 355, 358, 356, 358, 356, 360, 361, 363, 21, 21, 360, 360, 360, 360, 360, 357, 181, 357, 357, 397, 361, 360, 363, 363, 360, 357, 360, 21, 377, 360, 255, 356, 356, 358, 356, 358, 32, 358, 357, 181, 357, 181, 357, 372, 357, 368, 357, 368, 356, 190, 356, 190, 356, 109, 357, 108, 356, 379, 356, 361, 383, 356, 386, 356, 361, 377, 221, 383, 357, 379, 357, 379, 357, 377, 383, 357, 360, 363, 360, 360, 397, 361, 363, 377, 377, 221, 377, 363, 397, 397, 21, 360, 397, 221, 221, 357, 361, 221, 356, 443, 358, 357, 672, 363, 357, 443, 358, 357, 255, 377, 255, 363, 357, 361, 356, 688, 95, 691, 690, 93, 692, 242, 356, 124, 343, 343, 343, 95, 694, 346, 231, 694, 231, 231, 95, 694, 360, 801, 358, 32, 356, 33, 58, 31, 33, 242, 803, 158, 803, 808, 702, 803, 689, 689, 356, 356, 124, 124, 804, 343, 185, 510, 510, 691, 690, 93, 692, 806, 807, 805, 805, 805, 805, 803, 803, 808, 803, 803, 693, 808, 803, 158, 804, 703, 694, 95, 346, 803, 510, 808, 230, 700, 255, 255, 255, 255, 255, 695, 360, 691, 691, 691, 691, 691, 690, 348, 348, 348, 255, 255, 815, 814, 815, 811, 815, 804, 185, 510, 510, 806, 806, 806, 807, 807, 807, 804, 807, 804, 807, 804, 806, 804, 806, 805, 805, 805, 805, 803, 803, 803, 803, 185, 510, 806, 185, 510, 806, 185, 510, 510, 815, 825, 803, 803, 804, 510, 804, 804, 510, 510, 804, 815, 35, 827, 811, 811, 345, 345, 817, 16, 255, 821, 723, 816, 728, 728, 828, 672, 672, 814, 815, 818, 818, 343, 343, 196, 196, 703, 830, 818, 819, 819, 819, 703, 830, 819, 811, 818, 703, 819, 819, 703, 811, 815, 818, 819, 811, 815, 815, 818, 254, 129, 357, 93, 830, 832, 254, 510, 703, 833, 230, 357, 93, 830, 832, 357, 93, 830, 832, 357, 93, 830, 832, 357, 703, 830, 343, 703, 191, 830, 230, 703, 343, 830, 343, 343, 191, 230, 834, 703, 343, 343, 703, 703, 343, 191, 834, 835, 223, 836, 836, 836, 833, 357, 830, 510, 357, 606, 357, 606, 830, 606, 832, 606, 93, 510, 806, 809, 804, 830, 819, 357, 229, 837, 54, 192, 703, 703, 830, 703, 229, 54, 229, 830, 315, 315, 315, 315, 837, 192, 837, 703, 830, 229, 54, 229, 819, 807, 811, 826, 815, 825, 815, 35, 811, 811, 816, 723, 728, 839, 816, 816, 703, 816, 703, 840, 816, 816, 823, 841, 227, 227, 227, 227, 815, 16, 255, 165, 255, 700, 700, 255, 714, 714, 714, 714, 714, 701, 255, 842, 723, 723, 723, 823, 728, 723, 821, 345, 16, 16, 16, 844, 821, 255, 817, 845, 846, 817, 845, 345, 16, 847, 814, 390, 356, 811, 258, 812, 258, 58, 258, 58, 140, 812, 140, 58, 140, 58, 817, 345, 817, 817, 817, 345, 345, 345, 811, 811, 344, 845, 811, 344, 723, 816, 823, 823, 728, 728, 728, 16, 723, 16, 255, 728, 728, 728, 723, 728, 258, 58, 258, 816, 58, 258, 58, 816, 140, 58, 140, 58, 845, 816, 816, 838, 703, 723, 825, 723, 35, 723, 723, 723, 845, 191, 811, 815, 848, 815, 672, 818, 818, 819, 819, 811, 815, 811, 815, 191, 811, 815, 848, 16, 16, 815, 390, 356, 811, 811, 811, 344, 811, 815, 808, 803, 804, 185, 510, 878, 269, 271, 270, 269, 271, 270, 270, 510, 830, 830, 832, 830, 830, 93, 93, 93, 830, 832, 357, 815, 510, 814, 815, 93, 832, 830, 880, 881, 881, 830, 830, 830, 242, 880, 95, 689, 880, 95, 880, 95, 880, 95, 880, 95, 181, 34, 181, 31, 510, 886, 886, 886, 886, 886, 886, 886, 886, 886, 886, 886, 809, 185, 31, 185, 31, 806, 809, 804, 803, 185, 31, 379, 383, 31, 34, 34, 34, 34, 179, 809, 179, 809, 31, 803, 703, 124, 103, 103, 103, 814, 814, 814, 814, 181, 34, 814, 181, 31, 905, 832, 906, 881, 907, 881, 908, 814, 181, 34, 881, 909, 881, 881, 910, 881, 881, 132, 132, 132, 912, 814, 675, 443, 814, 358, 357, 913, 914, 675, 443, 814, 358, 357, 315, 224, 881, 675, 443, 814, 358, 357, 915, 916, 885, 832, 917, 832, 269, 271, 270, 269, 271, 269, 271, 270, 270, 270, 270, 271, 270, 269, 270, 271, 270, 269, 270, 270, 269, 271, 269, 271, 270, 270, 270, 269, 271, 270, 270, 814, 814, 814, 372, 34, 675, 443, 814, 358, 357, 832, 270, 270, 881, 814, 814, 190, 31, 675, 443, 814, 358, 357, 832, 880, 881, 881, 270, 269, 271, 814, 814, 814, 374, 31, 814, 280, 35, 270, 881, 881, 881, 881, 270, 269, 271, 832, 881, 832, 881, 881, 814, 814, 814, 388, 31, 270, 270, 270, 270, 510, 675, 443, 814, 358, 357, 832, 814, 814, 109, 31, 814, 58, 140, 814, 280, 35, 814, 280, 31, 814, 814, 58, 258, 928, 103, 814, 814, 814, 280, 31, 58, 140, 814, 280, 35, 814, 368, 31, 814, 108, 31, 814, 814, 814, 814, 375, 31, 814, 814, 906, 93, 832, 881, 881, 880, 270, 881, 881, 881, 881, 832, 881, 881, 881, 814, 814, 814, 814, 184, 31, 814, 184, 31, 814, 832, 881, 881, 832, 881, 832, 675, 443, 814, 358, 357, 881, 885, 881, 881, 881, 270, 881, 832, 881, 881, 832, 881, 881, 255, 811, 881, 881, 255, 881, 344, 344, 881, 881, 881, 881, 881, 815, 811, 606, 93, 606, 832, 606, 830, 179, 809, 807, 93, 815, 804, 811, 815, 675, 443, 814, 358, 357, 810, 811, 815, 807, 832, 93, 830, 808, 830, 675, 443, 814, 358, 357, 814, 814, 386, 31, 814, 54, 52, 934, 52, 905, 814, 386, 31, 935, 936, 936, 268, 810, 268, 814, 937, 935, 938, 939, 936, 936, 936, 810, 934, 52, 934, 940, 941, 93, 814, 814, 54, 942, 93, 93, 814, 814, 943, 814, 814, 814, 383, 34, 34, 31, 268, 268, 268, 268, 268, 268, 807, 93, 93, 814, 268, 814, 268, 268, 268, 268, 814, 268, 814, 811, 606, 832, 93, 830, 814, 814, 390, 356, 814, 815, 810, 814, 221, 31, 815, 810, 814, 221, 31, 950, 950, 270, 270, 270, 269, 271, 269, 271, 811, 815, 675, 443, 814, 358, 357, 810, 814, 814, 390, 356, 814, 814, 379, 36, 36, 36, 36, 36, 814, 814, 952, 953, 905, 31, 954, 268, 268, 955, 268, 268, 956, 268, 814, 268, 957, 958, 268, 268, 959, 960, 953, 961, 815, 675, 443, 814, 358, 357, 811, 962, 962, 824, 824, 379, 824, 383, 819, 819, 195, 814, 814, 383, 31, 810, 814, 814, 379, 814, 814, 905, 31, 952, 223, 963, 810, 964, 832, 96, 31, 963, 963, 810, 955, 931, 606, 832, 832, 955, 96, 96, 956, 814, 957, 963, 965, 960, 964, 966, 963, 963, 966, 967, 960, 953, 965, 964, 243, 931, 606, 830, 931, 606, 830, 931, 606, 93, 243, 270, 961, 269, 271, 931, 606, 93, 958, 931, 606, 832, 832, 959, 96, 96, 965, 308, 952, 931, 606, 832, 819, 703, 315, 814, 195, 315, 703, 703, 315, 195, 814, 814, 703, 811, 818, 103, 814, 343, 703, 703, 814, 223, 814, 811, 814, 814, 814, 185, 31, 931, 606, 814, 905, 832, 830, 830, 93, 270, 270, 270, 270, 270, 818, 195, 931, 606, 832, 830, 830, 270, 814, 814, 814, 390, 31, 811, 606, 830, 818, 195, 703, 703, 270, 270, 270, 255, 270, 270, 269, 271, 971, 242, 95, 267, 268, 811, 972, 510, 811, 972, 811, 510, 972, 510, 195, 962, 824, 824, 195, 973, 973, 973, 229, 972, 510, 931, 510, 832, 815, 510, 73, 284, 284, 814, 818, 195, 223, 103, 818, 195, 814, 675, 443, 814, 358, 357, 832, 606, 832, 807, 93, 819, 819, 195, 819, 819, 195, 815, 811, 510, 803, 688, 878, 877, 870, 871, 78, 872, 34, 873, 874, 875, 6, 0, 1, 672, 928, 103, 103, 356, 252, 63, 221, 321, 928, 928, 321, 928, 928, 350, 349, 349, 67, 100, 103, 103, 96, 327, 31, 150, 151, 350, 688, 878, 672, 801, 874, 700, 700, 701, 714, 986, 356, 185, 356, 987, 988, 252, 63, 223, 177, 814, 814, 824, 824, 989, 989, 13, 990, 337, 338, 179, 351, 352, 353, 103, 990, 990, 234, 990, 990, 103, 990, 928, 928, 990, 31, 797, 699, 360, 797, 699, 13, 13, 8, 13, 989, 13, 13, 993, 989, 234, 13, 989, 990, 31, 990, 989, 989, 990, 103, 990, 990, 103, 990, 928, 990, 928, 990, 971, 971, 971, 242, 242, 242, 95, 95, 95, 177, 177, 934, 981, 270, 990, 990, 31, 31, 996, 934, 990, 997, 360, 814, 360, 814, 674, 361, 814, 360, 814, 360, 356, 360, 684, 360, 360, 21, 360, 360, 814, 833, 674, 360, 91, 65, 290, 506, 292, 674, 814, 360, 814, 360, 703, 703, 1001, 1004, 1004, 1004, 816, 242, 971, 95, 971, 1003, 1003, 1003, 2, 2, 1003, 2, 1002, 2, 360, 360, 124, 124, 1006, 814, 360, 814, 360, 1005, 814, 360, 360, 1001, 1004, 1004, 1004, 703, 703, 816, 344, 971, 971, 1003, 2, 2, 17, 83, 17, 83, 19, 84, 1008, 168, 1008, 88, 242, 124, 95, 880, 72, 71, 65, 68, 65, 66, 68, 65, 68, 77, 57, 57, 814, 360, 57, 814, 360, 57, 57, 814, 360, 360, 1003, 2, 360, 814, 360, 814, 360, 814, 360, 814, 360, 284, 290, 294, 296, 270, 284, 816, 723, 507, 360, 19, 85, 507, 95, 360, 847, 1003, 816, 255, 79, 703, 80, 816, 2, 2, 1001, 1001, 1014, 1009, 1009, 1009, 1009, 816, 1003, 1003, 1015, 972, 1015, 928, 972, 928, 103, 972, 103, 58, 972, 58, 91, 814, 971, 971, 971, 242, 242, 242, 95, 95, 95, 270, 360, 95, 972, 95, 360, 972, 91, 92, 72, 269, 271, 73, 268, 71, 71, 270, 71, 71, 66, 65, 506, 64, 66, 65, 67, 68, 89, 290, 20, 69, 90, 20, 292, 360, 13, 14, 360, 18, 506, 506, 361, 814, 360, 356, 814, 360, 356, 361, 69, 70, 19, 168, 1008, 86, 73, 268, 269, 271, 270, 87, 290, 19, 84, 19, 292, 87, 17, 17, 81, 270, 271, 269, 268, 17, 82, 21, 508, 676, 76, 290, 255, 292, 74, 880, 75, 75, 75, 270, 75, 75, 75, 270, 255, 880, 77, 57, 57, 814, 360, 57, 57, 22, 78, 284, 270, 814, 360, 270, 284, 814, 360, 677, 22, 22, 270, 268, 269, 271, 271, 270, 316, 270, 264, 688, 878, 672, 801, 875, 874, 876, 981, 980, 11, 103, 15, 674, 16, 797, 699, 8, 129, 129, 57, 57, 78, 814, 360, 360, 360, 360, 360, 360, 165, 506, 1032, 56, 7, 8, 11, 252, 8, 57, 93, 57, 95, 688, 676, 21, 688, 677, 22, 8, 1037, 1038, 691, 1043, 1043, 1059, 170, 873, 1060, 1061, 1061, 1062, 880, 689, 1059, 996, 1070 };
-JS_OUT static JsPlace Q[2300];
+JS_OUT static const Str *W[1072];
+JS_OUT static const Str *KT_[2059]; JS_OUT static const Str **KT[369];
+static const uint16_t KI[] = { 3, 0, 1, 2, 1, 7, 1, 8, 3, 9, 10, 11, 10, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 9, 30, 31, 32, 33, 34, 35, 36, 37, 38, 6, 31, 32, 33, 34, 35, 36, 8, 8, 57, 58, 59, 60, 61, 62, 63, 32, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 57, 22, 78, 79, 80, 17, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 5, 93, 94, 48, 95, 96, 23, 97, 98, 99, 100, 35, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 48, 112, 113, 114, 115, 116, 117, 3, 106, 107, 118, 3, 109, 108, 118, 11, 95, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 6, 129, 34, 130, 93, 131, 132, 2, 95, 93, 5, 95, 133, 134, 124, 135, 5, 136, 137, 138, 139, 140, 2, 93, 103, 2, 132, 141, 6, 142, 143, 144, 145, 146, 147, 6, 136, 137, 148, 138, 139, 149, 7, 150, 151, 136, 137, 138, 139, 152, 7, 151, 148, 136, 137, 138, 139, 140, 7, 136, 137, 153, 148, 151, 138, 139, 4, 136, 137, 138, 139, 8, 136, 137, 150, 148, 138, 139, 140, 152, 4, 154, 155, 156, 157, 2, 138, 139, 15, 95, 158, 159, 97, 100, 160, 161, 68, 162, 132, 163, 164, 165, 79, 166, 11, 167, 168, 169, 170, 132, 171, 172, 173, 174, 175, 176, 14, 177, 178, 150, 101, 100, 179, 180, 181, 182, 183, 184, 185, 186, 187, 7, 2, 191, 106, 107, 181, 189, 184, 7, 181, 106, 107, 118, 192, 193, 125, 4, 109, 194, 108, 118, 4, 189, 190, 184, 181, 6, 195, 196, 197, 198, 101, 199, 5, 195, 196, 197, 198, 199, 6, 195, 196, 197, 198, 124, 199, 6, 130, 208, 209, 210, 132, 31, 10, 124, 158, 211, 68, 162, 212, 95, 213, 214, 215, 10, 216, 217, 218, 219, 220, 221, 177, 222, 223, 48, 10, 224, 225, 226, 227, 228, 229, 150, 230, 231, 48, 14, 232, 64, 65, 233, 234, 235, 236, 78, 231, 237, 238, 2, 239, 240, 4, 96, 57, 51, 241, 7, 242, 191, 150, 203, 95, 243, 244, 3, 232, 245, 246, 3, 67, 96, 100, 7, 232, 225, 236, 192, 247, 248, 249, 2, 31, 234, 5, 192, 250, 68, 251, 78, 4, 106, 107, 108, 109, 2, 258, 95, 4, 150, 124, 258, 229, 3, 203, 179, 202, 3, 129, 255, 212, 32, 231, 303, 109, 304, 305, 306, 307, 221, 308, 309, 230, 310, 186, 311, 117, 312, 62, 313, 114, 157, 314, 315, 316, 317, 318, 319, 48, 320, 321, 322, 115, 116, 3, 303, 326, 31, 8, 242, 95, 93, 57, 324, 208, 209, 132, 2, 335, 336, 4, 150, 151, 139, 138, 7, 242, 95, 93, 347, 344, 348, 315, 7, 242, 95, 93, 57, 324, 208, 209, 9, 150, 151, 349, 350, 136, 137, 138, 139, 140, 6, 340, 341, 346, 342, 230, 129, 3, 343, 345, 344, 2, 191, 354, 1, 357, 1, 255, 19, 358, 58, 181, 280, 368, 108, 109, 372, 190, 374, 375, 184, 379, 185, 383, 386, 388, 390, 221, 1, 356, 3, 356, 357, 31, 5, 443, 181, 280, 444, 377, 5, 498, 499, 500, 501, 502, 7, 360, 506, 507, 363, 508, 21, 361, 5, 360, 506, 507, 21, 361, 6, 360, 506, 507, 363, 21, 361, 7, 360, 506, 397, 507, 363, 21, 361, 21, 674, 675, 676, 677, 195, 18, 678, 679, 680, 61, 38, 681, 682, 683, 684, 17, 685, 686, 687, 37, 30, 12, 158, 242, 356, 689, 124, 343, 690, 691, 692, 93, 693, 140, 4, 230, 690, 691, 158, 5, 360, 506, 699, 700, 701, 21, 158, 242, 702, 690, 691, 692, 93, 689, 356, 124, 343, 95, 703, 694, 346, 693, 258, 140, 230, 348, 695, 2, 690, 691, 4, 158, 690, 691, 343, 3, 242, 356, 343, 6, 158, 242, 356, 690, 691, 343, 3, 158, 242, 356, 1, 701, 4, 691, 356, 343, 140, 3, 691, 356, 343, 7, 689, 158, 702, 690, 691, 343, 258, 3, 690, 691, 140, 4, 690, 691, 158, 140, 6, 158, 689, 702, 690, 691, 95, 8, 158, 689, 702, 692, 93, 690, 691, 95, 9, 158, 689, 702, 692, 93, 690, 691, 95, 343, 1, 714, 6, 158, 689, 702, 690, 691, 693, 6, 158, 692, 93, 693, 690, 691, 8, 158, 689, 692, 93, 693, 690, 691, 258, 7, 158, 692, 93, 693, 690, 691, 258, 6, 158, 95, 703, 690, 691, 343, 5, 158, 689, 95, 690, 691, 2, 692, 158, 4, 690, 691, 692, 93, 5, 690, 691, 692, 93, 343, 3, 258, 140, 690, 6, 158, 689, 95, 258, 690, 691, 8, 158, 702, 692, 93, 95, 258, 690, 691, 3, 258, 690, 691, 5, 258, 690, 691, 140, 689, 5, 690, 691, 258, 689, 356, 6, 690, 691, 258, 689, 356, 158, 1, 723, 6, 158, 689, 702, 690, 691, 343, 3, 158, 348, 140, 5, 158, 692, 93, 348, 140, 3, 158, 690, 691, 2, 158, 689, 4, 158, 690, 691, 348, 7, 158, 690, 691, 692, 93, 348, 140, 5, 158, 690, 691, 692, 93, 6, 158, 690, 691, 692, 93, 348, 9, 158, 689, 690, 691, 692, 93, 343, 348, 695, 1, 95, 6, 158, 95, 703, 348, 695, 689, 2, 95, 703, 5, 95, 703, 158, 690, 691, 1, 703, 5, 158, 95, 703, 348, 695, 7, 230, 158, 690, 691, 692, 93, 695, 1, 346, 3, 346, 93, 356, 2, 346, 694, 3, 346, 694, 692, 1, 694, 5, 230, 158, 690, 691, 694, 2, 356, 692, 2, 692, 93, 3, 692, 93, 694, 2, 694, 692, 4, 158, 689, 690, 691, 2, 158, 348, 3, 158, 348, 695, 4, 158, 703, 690, 691, 5, 158, 689, 703, 690, 691, 7, 230, 158, 703, 95, 690, 691, 343, 8, 230, 158, 703, 95, 690, 691, 343, 258, 5, 158, 124, 690, 691, 689, 4, 690, 691, 95, 695, 4, 690, 691, 95, 158, 7, 158, 93, 690, 691, 693, 692, 695, 6, 158, 692, 93, 690, 691, 693, 6, 158, 95, 690, 691, 93, 693, 4, 158, 692, 93, 693, 5, 690, 691, 124, 95, 140, 4, 690, 691, 124, 95, 5, 691, 690, 124, 95, 140, 4, 691, 690, 124, 95, 7, 158, 692, 93, 690, 691, 693, 356, 7, 158, 95, 348, 692, 93, 690, 691, 9, 158, 95, 348, 692, 93, 690, 691, 689, 140, 5, 690, 691, 689, 343, 258, 4, 158, 692, 93, 95, 3, 689, 343, 258, 4, 690, 691, 124, 140, 3, 690, 691, 124, 8, 158, 692, 93, 690, 691, 356, 343, 140, 7, 158, 692, 93, 690, 691, 356, 343, 2, 691, 690, 5, 158, 689, 691, 690, 140, 4, 158, 689, 691, 690, 4, 158, 95, 692, 93, 6, 158, 95, 692, 93, 690, 124, 7, 158, 95, 692, 93, 691, 124, 140, 6, 158, 95, 242, 356, 692, 93, 8, 242, 691, 690, 356, 158, 692, 93, 140, 6, 242, 691, 690, 158, 692, 93, 7, 242, 691, 690, 356, 158, 692, 93, 4, 158, 93, 690, 691, 9, 158, 348, 692, 93, 690, 691, 356, 343, 140, 9, 158, 124, 95, 242, 690, 691, 692, 93, 693, 6, 158, 690, 691, 692, 93, 693, 2, 124, 343, 4, 690, 691, 356, 343, 6, 95, 689, 690, 691, 343, 158, 3, 346, 692, 93, 5, 346, 692, 93, 690, 691, 5, 346, 95, 690, 691, 695, 4, 346, 95, 690, 691, 5, 346, 95, 691, 690, 692, 6, 158, 93, 689, 690, 691, 140, 7, 242, 356, 158, 690, 691, 692, 93, 6, 242, 158, 690, 691, 692, 93, 7, 95, 689, 158, 692, 93, 690, 691, 7, 230, 158, 703, 702, 690, 691, 695, 6, 230, 694, 158, 690, 691, 695, 6, 158, 692, 93, 690, 691, 124, 6, 158, 93, 692, 691, 690, 124, 5, 158, 689, 690, 691, 693, 3, 692, 93, 95, 8, 158, 694, 95, 689, 690, 691, 692, 93, 3, 95, 692, 93, 4, 95, 692, 93, 693, 5, 95, 694, 692, 93, 695, 7, 158, 689, 694, 95, 690, 691, 693, 7, 95, 690, 691, 689, 692, 93, 343, 2, 158, 95, 5, 158, 95, 124, 692, 93, 7, 158, 95, 692, 93, 690, 691, 695, 9, 158, 95, 692, 93, 356, 690, 691, 140, 695, 7, 158, 95, 692, 93, 356, 690, 691, 2, 346, 95, 7, 346, 95, 689, 692, 93, 690, 691, 8, 346, 95, 689, 158, 692, 93, 690, 691, 9, 346, 95, 158, 348, 692, 93, 690, 691, 695, 10, 346, 95, 158, 348, 689, 692, 93, 690, 691, 140, 1, 689, 5, 158, 348, 695, 694, 346, 9, 158, 694, 346, 348, 695, 690, 691, 692, 93, 5, 158, 694, 346, 690, 691, 2, 694, 346, 7, 158, 692, 93, 690, 691, 348, 140, 5, 158, 692, 93, 690, 691, 6, 158, 689, 692, 93, 690, 691, 8, 158, 692, 93, 693, 690, 691, 258, 356, 7, 158, 692, 93, 95, 689, 690, 691, 8, 158, 692, 93, 95, 691, 690, 140, 343, 7, 158, 692, 93, 95, 691, 690, 343, 5, 158, 690, 691, 348, 140, 4, 158, 690, 691, 140, 5, 689, 690, 691, 140, 258, 6, 689, 158, 690, 691, 140, 258, 6, 689, 690, 691, 140, 258, 343, 7, 346, 95, 689, 93, 692, 691, 690, 8, 346, 95, 703, 93, 692, 690, 691, 140, 10, 346, 95, 703, 158, 93, 692, 690, 691, 140, 348, 9, 346, 95, 703, 158, 93, 692, 690, 691, 140, 5, 158, 689, 343, 690, 691, 6, 158, 689, 343, 690, 691, 258, 5, 158, 689, 691, 124, 140, 4, 158, 689, 691, 124, 7, 158, 689, 691, 124, 140, 258, 343, 3, 690, 691, 242, 4, 690, 691, 356, 158, 3, 690, 691, 158, 8, 242, 356, 124, 158, 690, 691, 692, 93, 3, 95, 158, 230, 6, 703, 689, 690, 691, 343, 346, 7, 703, 689, 158, 690, 691, 343, 346, 8, 703, 689, 158, 690, 691, 692, 93, 346, 7, 703, 689, 690, 691, 692, 93, 346, 6, 703, 689, 158, 690, 691, 346, 5, 703, 689, 690, 691, 346, 6, 158, 689, 95, 346, 690, 691, 5, 703, 158, 230, 695, 343, 8, 158, 689, 95, 703, 690, 691, 692, 93, 5, 95, 692, 93, 690, 691, 9, 158, 689, 95, 703, 690, 691, 692, 93, 693, 5, 796, 797, 798, 799, 800, 13, 802, 53, 803, 804, 510, 805, 185, 806, 807, 808, 179, 809, 810, 3, 811, 812, 813, 2, 258, 140, 21, 814, 815, 811, 344, 16, 255, 165, 723, 816, 345, 817, 58, 818, 819, 227, 820, 821, 822, 823, 728, 824, 2, 818, 819, 3, 93, 830, 832, 4, 93, 830, 832, 357, 4, 510, 606, 61, 807, 2, 838, 703, 16, 849, 850, 851, 852, 853, 854, 855, 856, 857, 858, 859, 860, 861, 862, 863, 864, 20, 865, 866, 867, 306, 129, 868, 869, 848, 186, 870, 871, 78, 872, 34, 873, 874, 875, 876, 715, 877, 12, 880, 93, 830, 832, 357, 881, 882, 883, 884, 229, 815, 885, 4, 242, 95, 880, 689, 3, 835, 833, 103, 1, 103, 3, 103, 833, 223, 2, 103, 223, 2, 103, 833, 9, 254, 129, 343, 191, 834, 124, 195, 103, 223, 10, 254, 129, 343, 191, 834, 124, 195, 103, 835, 833, 9, 254, 129, 343, 191, 834, 230, 124, 195, 103, 5, 837, 229, 192, 54, 195, 8, 369, 424, 396, 526, 527, 528, 529, 530, 9, 931, 815, 932, 179, 443, 163, 832, 223, 57, 3, 971, 242, 95, 7, 365, 393, 399, 511, 512, 425, 513, 8, 914, 96, 192, 974, 57, 975, 315, 976, 28, 366, 414, 415, 407, 416, 417, 405, 406, 418, 419, 398, 399, 400, 394, 401, 402, 403, 408, 404, 420, 409, 421, 410, 411, 422, 423, 412, 413, 3, 132, 905, 916, 3, 132, 905, 915, 3, 132, 905, 912, 2, 132, 905, 3, 132, 905, 917, 3, 132, 905, 909, 3, 132, 905, 908, 3, 132, 905, 906, 2, 132, 910, 3, 132, 905, 886, 3, 132, 905, 907, 4, 132, 905, 912, 907, 4, 132, 905, 915, 886, 4, 132, 905, 907, 886, 4, 132, 905, 917, 913, 3, 132, 905, 224, 24, 373, 582, 583, 584, 585, 586, 587, 588, 589, 590, 591, 592, 593, 594, 595, 596, 597, 598, 599, 600, 601, 602, 603, 604, 18, 380, 607, 608, 435, 609, 610, 611, 434, 612, 613, 614, 615, 517, 616, 617, 618, 619, 620, 2, 36, 96, 4, 36, 96, 966, 967, 4, 36, 96, 960, 905, 4, 36, 96, 964, 905, 3, 36, 96, 963, 3, 36, 96, 958, 3, 36, 96, 308, 5, 36, 96, 965, 905, 954, 4, 36, 96, 959, 905, 4, 36, 96, 961, 905, 3, 36, 96, 952, 3, 36, 96, 957, 3, 36, 96, 243, 4, 36, 96, 960, 953, 5, 36, 96, 956, 967, 966, 3, 36, 96, 955, 14, 387, 650, 438, 651, 652, 437, 653, 654, 655, 656, 657, 658, 659, 660, 2, 938, 941, 3, 938, 941, 936, 3, 938, 939, 936, 3, 52, 938, 939, 2, 52, 935, 4, 934, 940, 938, 939, 4, 936, 937, 941, 938, 2, 905, 943, 1, 934, 4, 52, 936, 938, 939, 2, 52, 54, 2, 52, 940, 2, 905, 942, 14, 384, 638, 512, 639, 436, 640, 641, 642, 643, 644, 645, 646, 647, 619, 6, 439, 630, 632, 633, 603, 369, 10, 303, 829, 977, 978, 979, 310, 673, 980, 981, 982, 1, 191, 2, 814, 824, 2, 103, 928, 2, 150, 151, 4, 191, 295, 983, 339, 3, 191, 295, 339, 2, 16, 844, 2, 984, 985, 2, 181, 386, 8, 58, 337, 338, 179, 351, 352, 353, 13, 5, 191, 882, 354, 939, 238, 1, 16, 10, 703, 1002, 255, 1003, 2, 1004, 1005, 1006, 1007, 816, 2, 13, 358, 2, 124, 972, 2, 833, 1010, 4, 195, 972, 973, 229, 2, 880, 255, 4, 880, 242, 95, 124, 4, 360, 506, 507, 21, 7, 8, 129, 316, 11, 103, 20, 19, 2, 16, 230, 8, 261, 9, 1040, 1041, 354, 839, 1042, 1043, 10, 883, 995, 237, 254, 191, 992, 830, 344, 993, 354, 2, 254, 231, 15, 8, 13, 177, 989, 337, 338, 179, 351, 352, 353, 994, 997, 990, 934, 991, 4, 1042, 354, 1043, 939, 2, 8, 1068, 6, 7, 1068, 1069, 686, 319, 1070 };
+static const uint16_t QW[] = { 6, 56, 252, 231, 253, 109, 129, 212, 255, 212, 255, 212, 212, 129, 129, 129, 154, 154, 129, 154, 129, 129, 255, 129, 155, 156, 212, 177, 184, 106, 107, 184, 192, 106, 104, 106, 107, 104, 107, 104, 118, 180, 181, 109, 185, 109, 108, 185, 194, 108, 185, 108, 185, 118, 182, 150, 109, 105, 109, 108, 105, 108, 105, 118, 97, 100, 100, 98, 99, 107, 131, 131, 131, 129, 34, 132, 130, 93, 93, 267, 268, 269, 270, 271, 109, 124, 149, 275, 139, 109, 134, 140, 138, 152, 109, 135, 267, 268, 140, 270, 269, 271, 267, 268, 269, 271, 280, 101, 106, 107, 108, 109, 281, 282, 167, 168, 167, 169, 170, 35, 101, 269, 271, 150, 103, 151, 103, 270, 150, 103, 151, 103, 148, 270, 172, 172, 270, 284, 170, 284, 171, 132, 132, 269, 271, 271, 269, 268, 112, 141, 112, 132, 268, 269, 271, 107, 270, 287, 106, 106, 107, 119, 95, 136, 137, 125, 128, 153, 126, 153, 127, 124, 120, 122, 121, 123, 108, 108, 95, 270, 108, 93, 289, 109, 108, 109, 133, 109, 95, 97, 100, 158, 162, 162, 162, 290, 292, 161, 68, 160, 161, 161, 258, 258, 258, 229, 229, 95, 284, 284, 270, 271, 132, 269, 284, 270, 150, 290, 294, 296, 68, 284, 124, 158, 214, 215, 213, 95, 214, 158, 68, 162, 284, 270, 211, 284, 284, 299, 162, 290, 294, 296, 158, 68, 162, 213, 95, 284, 267, 268, 187, 195, 195, 199, 197, 199, 197, 199, 199, 198, 179, 284, 198, 271, 270, 195, 196, 124, 269, 101, 101, 271, 101, 269, 48, 93, 48, 103, 103, 48, 103, 103, 35, 252, 58, 252, 59, 102, 110, 113, 117, 252, 60, 114, 129, 154, 129, 35, 186, 252, 62, 158, 68, 162, 95, 213, 214, 109, 108, 109, 133, 109, 95, 139, 109, 134, 140, 109, 124, 183, 150, 106, 136, 137, 106, 125, 35, 48, 93, 157, 111, 115, 116, 323, 93, 93, 208, 209, 242, 57, 324, 95, 57, 324, 267, 268, 271, 270, 132, 324, 132, 269, 130, 208, 209, 208, 210, 252, 61, 31, 327, 267, 268, 271, 269, 271, 269, 270, 284, 284, 284, 271, 269, 269, 268, 271, 271, 269, 268, 252, 61, 334, 252, 63, 48, 192, 68, 251, 250, 78, 250, 278, 271, 269, 268, 210, 335, 335, 335, 336, 335, 335, 336, 336, 335, 335, 336, 336, 335, 335, 179, 335, 335, 179, 340, 341, 129, 129, 342, 343, 343, 344, 345, 344, 344, 230, 344, 345, 345, 346, 342, 230, 230, 340, 341, 315, 242, 129, 129, 348, 342, 95, 242, 242, 242, 242, 129, 344, 242, 95, 93, 347, 13, 58, 340, 58, 355, 358, 356, 358, 356, 360, 361, 363, 21, 21, 360, 360, 360, 360, 360, 357, 181, 357, 357, 397, 361, 360, 363, 363, 360, 357, 360, 21, 377, 360, 255, 356, 356, 358, 356, 358, 32, 358, 357, 181, 357, 181, 357, 372, 357, 368, 357, 368, 356, 190, 356, 190, 356, 109, 357, 108, 356, 379, 356, 361, 383, 356, 386, 356, 361, 377, 221, 383, 357, 379, 357, 379, 357, 377, 383, 357, 360, 363, 360, 360, 397, 361, 363, 377, 377, 221, 377, 363, 397, 397, 21, 360, 397, 221, 221, 357, 361, 221, 356, 443, 358, 357, 672, 363, 357, 443, 358, 357, 255, 377, 255, 363, 357, 361, 356, 688, 95, 691, 690, 93, 692, 242, 356, 124, 343, 343, 343, 95, 694, 346, 231, 694, 231, 231, 95, 694, 360, 801, 358, 32, 356, 33, 58, 31, 33, 242, 803, 158, 803, 808, 702, 803, 689, 689, 356, 356, 124, 124, 804, 343, 185, 510, 510, 691, 690, 93, 692, 806, 807, 805, 805, 805, 805, 803, 803, 808, 803, 803, 693, 808, 803, 158, 804, 703, 694, 95, 346, 803, 510, 808, 230, 700, 255, 255, 255, 255, 255, 695, 360, 691, 691, 691, 691, 691, 690, 348, 348, 348, 255, 255, 815, 814, 815, 811, 815, 804, 185, 510, 510, 806, 806, 806, 807, 807, 807, 804, 807, 804, 807, 804, 806, 804, 806, 805, 805, 805, 805, 803, 803, 803, 803, 185, 510, 806, 185, 510, 806, 185, 510, 510, 815, 825, 803, 803, 804, 510, 804, 804, 510, 510, 804, 815, 35, 827, 811, 811, 345, 345, 817, 16, 255, 821, 723, 816, 728, 728, 828, 672, 672, 814, 815, 818, 818, 343, 343, 196, 196, 703, 830, 818, 819, 819, 819, 703, 830, 819, 811, 818, 703, 819, 819, 703, 811, 815, 818, 819, 811, 815, 815, 818, 254, 129, 357, 93, 830, 832, 254, 510, 703, 833, 230, 357, 93, 830, 832, 357, 93, 830, 832, 357, 93, 830, 832, 357, 703, 830, 343, 703, 191, 830, 230, 703, 343, 830, 343, 343, 191, 230, 834, 703, 343, 343, 703, 703, 343, 191, 834, 835, 223, 836, 836, 836, 833, 357, 830, 510, 357, 606, 357, 606, 830, 606, 832, 606, 93, 510, 806, 809, 804, 830, 819, 357, 229, 837, 54, 192, 703, 703, 830, 703, 229, 54, 229, 830, 315, 315, 315, 315, 837, 192, 837, 703, 830, 229, 54, 229, 819, 807, 811, 826, 815, 825, 815, 35, 811, 811, 816, 723, 728, 839, 816, 816, 703, 816, 703, 840, 816, 816, 823, 841, 227, 227, 227, 227, 815, 16, 255, 165, 255, 700, 700, 255, 714, 714, 714, 714, 714, 701, 255, 842, 723, 723, 723, 823, 728, 723, 821, 345, 16, 16, 16, 844, 821, 255, 817, 845, 846, 817, 845, 345, 16, 847, 814, 390, 356, 811, 258, 812, 258, 58, 258, 58, 140, 812, 140, 58, 140, 58, 817, 345, 817, 817, 817, 345, 345, 345, 811, 811, 344, 845, 811, 344, 723, 816, 823, 823, 728, 728, 728, 16, 723, 16, 255, 728, 728, 728, 723, 728, 258, 58, 258, 816, 58, 258, 58, 816, 140, 58, 140, 58, 845, 816, 816, 838, 703, 723, 825, 723, 35, 723, 723, 723, 845, 191, 811, 815, 848, 815, 672, 818, 818, 819, 819, 811, 815, 811, 815, 191, 811, 815, 848, 16, 16, 815, 390, 356, 811, 811, 811, 344, 811, 815, 808, 803, 804, 185, 510, 878, 269, 271, 270, 269, 271, 270, 270, 510, 830, 830, 832, 830, 830, 93, 93, 93, 830, 832, 357, 815, 510, 814, 815, 93, 832, 830, 880, 881, 881, 830, 830, 830, 242, 880, 95, 689, 880, 95, 880, 95, 880, 95, 880, 95, 181, 34, 181, 31, 510, 886, 886, 886, 886, 886, 886, 886, 886, 886, 886, 886, 809, 185, 31, 185, 31, 806, 809, 804, 803, 185, 31, 379, 383, 31, 34, 34, 34, 34, 179, 809, 179, 809, 31, 803, 703, 124, 103, 103, 103, 814, 814, 814, 814, 181, 34, 814, 181, 31, 905, 832, 906, 881, 907, 881, 908, 814, 181, 34, 881, 909, 881, 881, 910, 881, 881, 132, 132, 132, 912, 814, 675, 443, 814, 358, 357, 913, 914, 675, 443, 814, 358, 357, 315, 224, 881, 675, 443, 814, 358, 357, 915, 916, 885, 832, 917, 832, 269, 271, 270, 269, 271, 269, 271, 270, 270, 270, 270, 271, 270, 269, 270, 271, 270, 269, 270, 270, 269, 271, 269, 271, 270, 270, 270, 269, 271, 270, 270, 814, 814, 814, 372, 34, 675, 443, 814, 358, 357, 832, 270, 270, 881, 814, 814, 190, 31, 675, 443, 814, 358, 357, 832, 880, 881, 881, 270, 269, 271, 814, 814, 814, 374, 31, 814, 280, 35, 270, 881, 881, 881, 881, 270, 269, 271, 832, 881, 832, 881, 881, 814, 814, 814, 388, 31, 270, 270, 270, 270, 510, 675, 443, 814, 358, 357, 832, 814, 814, 109, 31, 814, 58, 140, 814, 280, 35, 814, 280, 31, 814, 814, 58, 258, 928, 103, 814, 814, 814, 280, 31, 58, 140, 814, 280, 35, 814, 368, 31, 814, 108, 31, 814, 814, 814, 814, 375, 31, 814, 814, 906, 93, 832, 881, 881, 880, 270, 881, 881, 881, 881, 832, 881, 881, 881, 814, 814, 814, 814, 184, 31, 814, 184, 31, 814, 832, 881, 881, 832, 881, 832, 675, 443, 814, 358, 357, 881, 885, 881, 881, 881, 270, 881, 832, 881, 881, 832, 881, 881, 255, 811, 881, 881, 255, 881, 344, 344, 881, 881, 881, 881, 881, 815, 811, 606, 93, 606, 832, 606, 830, 179, 809, 807, 93, 815, 804, 811, 815, 675, 443, 814, 358, 357, 810, 811, 815, 807, 832, 93, 830, 808, 830, 675, 443, 814, 358, 357, 814, 814, 386, 31, 814, 54, 52, 934, 52, 905, 814, 386, 31, 935, 936, 936, 268, 810, 268, 814, 937, 935, 938, 939, 936, 936, 936, 810, 934, 52, 934, 940, 941, 93, 814, 814, 54, 942, 93, 93, 814, 814, 943, 814, 814, 814, 383, 34, 34, 31, 268, 268, 268, 268, 268, 268, 807, 93, 93, 814, 268, 814, 268, 268, 268, 268, 814, 268, 814, 811, 606, 832, 93, 830, 814, 814, 390, 356, 814, 815, 810, 814, 221, 31, 815, 810, 814, 221, 31, 950, 950, 270, 270, 270, 269, 271, 269, 271, 811, 815, 675, 443, 814, 358, 357, 810, 814, 814, 390, 356, 814, 814, 379, 36, 36, 36, 36, 36, 814, 814, 952, 953, 905, 31, 954, 268, 268, 955, 268, 268, 956, 268, 814, 268, 957, 958, 268, 268, 959, 960, 953, 961, 815, 675, 443, 814, 358, 357, 811, 962, 962, 824, 824, 379, 824, 383, 819, 819, 195, 814, 814, 383, 31, 810, 814, 814, 379, 814, 814, 905, 31, 952, 223, 963, 810, 964, 832, 96, 31, 963, 963, 810, 955, 931, 606, 832, 832, 955, 96, 96, 956, 814, 957, 963, 965, 960, 964, 966, 963, 963, 966, 967, 960, 953, 965, 964, 243, 931, 606, 830, 931, 606, 830, 931, 606, 93, 243, 270, 961, 269, 271, 931, 606, 93, 958, 931, 606, 832, 832, 959, 96, 96, 965, 308, 952, 931, 606, 832, 819, 703, 315, 814, 195, 315, 703, 703, 315, 195, 814, 814, 703, 811, 818, 103, 814, 343, 703, 703, 814, 223, 814, 811, 814, 814, 814, 185, 31, 931, 606, 814, 905, 832, 830, 830, 93, 270, 270, 270, 270, 270, 818, 195, 931, 606, 832, 830, 830, 270, 814, 814, 814, 390, 31, 811, 606, 830, 818, 195, 703, 703, 270, 270, 270, 255, 270, 270, 269, 271, 971, 242, 95, 267, 268, 811, 972, 510, 811, 972, 811, 510, 972, 510, 195, 962, 824, 824, 195, 973, 973, 973, 229, 972, 510, 931, 510, 832, 815, 510, 73, 284, 284, 814, 818, 195, 223, 103, 818, 195, 814, 675, 443, 814, 358, 357, 832, 606, 832, 807, 93, 819, 819, 195, 819, 819, 195, 815, 811, 510, 803, 688, 878, 877, 870, 871, 78, 872, 34, 873, 874, 875, 6, 0, 1, 672, 928, 103, 103, 356, 252, 63, 221, 321, 928, 928, 321, 928, 928, 350, 349, 349, 67, 100, 103, 103, 96, 327, 31, 150, 151, 350, 688, 878, 672, 801, 874, 700, 700, 701, 714, 986, 356, 185, 356, 987, 988, 252, 63, 223, 177, 814, 814, 824, 824, 989, 989, 990, 13, 991, 337, 338, 179, 351, 352, 353, 103, 991, 991, 234, 991, 991, 103, 991, 928, 928, 991, 31, 797, 699, 360, 797, 699, 13, 13, 8, 13, 989, 13, 13, 994, 989, 234, 13, 989, 991, 31, 991, 989, 989, 991, 103, 991, 991, 103, 991, 928, 991, 928, 991, 971, 971, 971, 242, 242, 242, 95, 95, 95, 177, 177, 934, 981, 270, 991, 991, 31, 31, 997, 934, 991, 998, 360, 814, 360, 814, 674, 361, 814, 360, 814, 360, 356, 360, 684, 360, 360, 21, 360, 360, 814, 833, 674, 360, 91, 65, 290, 506, 292, 674, 814, 360, 814, 360, 703, 703, 1002, 1005, 1005, 1005, 816, 242, 971, 95, 971, 1004, 1004, 1004, 2, 2, 1004, 2, 1003, 2, 360, 360, 124, 124, 1007, 814, 360, 814, 360, 1006, 814, 360, 360, 1002, 1005, 1005, 1005, 703, 703, 816, 344, 971, 971, 1004, 2, 2, 17, 83, 17, 83, 19, 84, 1009, 168, 1009, 88, 242, 124, 95, 880, 72, 71, 65, 68, 65, 66, 68, 65, 68, 77, 57, 57, 814, 360, 57, 814, 360, 57, 57, 814, 360, 360, 1004, 2, 360, 814, 360, 814, 360, 814, 360, 814, 360, 284, 290, 294, 296, 270, 284, 816, 723, 507, 360, 19, 85, 507, 95, 360, 847, 1004, 816, 255, 79, 703, 80, 816, 2, 2, 1002, 1002, 1015, 1010, 1010, 1010, 1010, 816, 1004, 1004, 1016, 972, 1016, 928, 972, 928, 103, 972, 103, 58, 972, 58, 91, 814, 971, 971, 971, 242, 242, 242, 95, 95, 95, 270, 360, 95, 972, 95, 360, 972, 91, 92, 72, 269, 271, 73, 268, 71, 71, 270, 71, 71, 66, 65, 506, 64, 66, 65, 67, 68, 89, 290, 20, 69, 90, 20, 292, 360, 13, 14, 360, 18, 506, 506, 361, 814, 360, 356, 814, 360, 356, 361, 69, 70, 19, 168, 1009, 86, 73, 268, 269, 271, 270, 87, 290, 19, 84, 19, 292, 87, 17, 17, 81, 270, 271, 269, 268, 17, 82, 21, 508, 676, 76, 290, 255, 292, 74, 880, 75, 75, 75, 270, 75, 75, 75, 270, 255, 880, 77, 57, 57, 814, 360, 57, 57, 22, 78, 284, 270, 814, 360, 270, 284, 814, 360, 677, 22, 22, 270, 268, 269, 271, 271, 270, 316, 270, 264, 688, 878, 672, 801, 875, 874, 876, 981, 980, 11, 103, 15, 674, 16, 797, 699, 8, 129, 129, 57, 57, 78, 814, 360, 360, 360, 360, 360, 360, 165, 506, 1033, 56, 7, 8, 11, 252, 8, 57, 93, 57, 95, 688, 676, 21, 688, 677, 22, 8, 1038, 1039, 691, 1044, 1044, 1060, 170, 873, 1061, 1062, 1062, 1063, 880, 689, 1060, 997, 1071 };
+JS_OUT static JsPlace Q[2301];
 static const uint8_t TABLE[] = { 10,0,0,3,5,3,0,5,4,0,5,5,0,10,1,0,1,10,2,0,1,10,3,0,3,5,12,0,9,0,10,4,0,10,5,23,0,5,24,0,5,25,0,5,26,0,5,27,0,5,18,0,5,28,0,5,29,0,10,5,0,9,5,39,0,5,40,0,5,41,0,5,42,0,5,43,0,5,44,0,5,45,0,5,46,0,5,47,0,10,6,0,6,9,2,5,48,0,5,49,0,9,2,5,50,0,5,51,0,9,2,5,52,0,5,53,0,9,2,5,50,0,5,54,0,9,2,5,55,0,5,35,0,9,2,5,50,0,5,54,0,10,7,0,8,10,8,0,32,2,170,4,35,219,249,61,4,188,116,147,61,2,52,4,31,133,235,61,4,154,153,57,191,4,227,165,155,61,3,182,0,4,184,30,29,192,9,4,1,8,2,11,2,45,2,26,4,236,81,24,63,4,6,129,21,62,4,80,141,151,61,2,180,9,2,2,250,2,33,2,19,2,20,4,0,0,180,67,2,50,9,2,2,180,2,216,2,6,4,111,18,131,61,2,20,2,45,2,82,2,55,4,127,106,188,61,3,4,1,2,7,2,106,3,180,0,1,4,10,9,0,5,2,42,2,30,2,24,2,254,2,46,10,10,0,23,1,15,1,45,1,13,1,54,2,120,4,2,154,136,61,2,45,2,42,10,11,0,3,3,230,0,3,145,0,1,1,10,12,0,3,3,34,1,3,145,0,1,1,10,13,0,11,3,106,255,3,96,255,2,72,2,82,2,26,2,10,2,27,2,75,2,55,2,35,2,15,10,14,0,6,9,3,2,10,2,50,2,92,9,3,2,20,2,26,2,31,9,3,2,16,2,19,2,21,9,2,2,6,4,111,18,3,61,9,2,2,72,1,1,2,10,10,15,0,2,2,106,4,102,102,102,62,10,16,0,5,3,210,0,3,240,0,2,62,2,18,2,35,10,17,0,5,1,0,1,0,2,75,2,35,1,0,10,17,0,5,2,236,2,236,2,30,2,10,2,12,10,18,0,2,2,62,9,2,2,221,2,35,10,19,0,2,2,10,3,130,0,10,20,0,6,10,21,0,6,2,35,2,35,2,52,1,1,2,35,2,13,10,22,0,7,2,75,2,170,2,10,2,50,2,50,2,246,2,45,10,23,0,7,2,202,2,38,2,30,2,30,2,115,1,1,2,50,10,24,0,7,2,20,2,20,2,50,2,36,2,21,2,80,2,201,10,25,0,4,2,10,2,10,2,70,1,0,10,26,0,8,2,231,2,55,2,224,2,40,2,22,1,0,2,32,2,10,10,27,0,4,9,2,9,2,2,60,10,28,0,2,2,95,1,1,9,2,2,40,10,28,0,2,2,50,1,0,9,2,4,0,64,156,69,4,0,128,59,70,9,2,4,0,0,225,68,4,0,192,90,69,1,5,1,11,1,20,10,29,0,15,1,56,1,58,1,44,1,11,1,46,3,18,2,1,26,1,7,1,14,3,150,0,1,3,2,35,1,8,4,0,128,34,69,1,6,10,30,0,11,2,131,2,12,2,80,2,102,9,2,2,8,2,19,2,87,2,80,3,128,62,3,32,78,4,0,128,187,68,3,96,109,10,31,0,14,9,5,5,188,0,5,189,0,5,184,0,5,181,0,5,190,0,10,32,0,7,3,16,255,2,10,9,49,8,8,2,17,3,152,0,3,155,0,3,160,0,3,163,0,3,165,0,3,168,0,3,170,0,3,173,0,3,173,0,3,175,0,3,175,0,3,175,0,3,173,0,3,173,0,3,170,0,3,168,0,3,165,0,3,160,0,2,42,8,8,8,8,2,17,2,47,3,163,0,3,165,0,3,168,0,3,170,0,3,173,0,3,173,0,3,175,0,3,175,0,3,175,0,3,173,0,3,173,0,3,170,0,3,168,0,3,165,0,3,163,0,3,157,0,3,155,0,3,150,0,8,8,8,9,49,8,8,2,80,2,72,2,68,2,72,2,107,1,1,2,93,2,95,2,118,2,113,1,1,1,1,2,97,2,95,2,93,2,85,2,80,2,70,2,57,2,42,8,8,8,8,2,17,2,47,2,63,2,72,2,82,2,88,2,93,2,95,2,97,1,1,1,1,2,118,2,97,2,95,2,93,2,102,2,110,2,70,2,70,2,75,2,78,8,8,9,49,3,184,1,3,179,1,3,169,1,3,157,1,3,18,2,3,13,2,3,8,2,3,3,2,3,252,1,3,241,1,3,229,1,3,214,1,3,184,1,3,189,1,3,207,1,3,224,1,3,252,1,3,66,2,3,55,2,3,46,2,3,30,2,3,8,2,3,199,1,3,207,1,3,214,1,3,222,1,3,232,1,3,241,1,3,254,1,3,10,2,3,26,2,3,46,2,3,73,2,3,58,2,3,197,1,3,202,1,3,207,1,3,211,1,3,216,1,3,224,1,3,229,1,3,236,1,3,247,1,3,254,1,3,8,2,3,21,2,3,33,2,3,159,1,3,161,1,9,49,3,111,1,3,119,1,3,127,1,3,134,1,3,139,1,3,147,1,3,152,1,3,157,1,3,161,1,3,164,1,3,169,1,3,172,1,3,177,1,3,179,1,3,182,1,3,184,1,3,186,1,3,189,1,3,189,1,3,191,1,3,191,1,3,194,1,3,194,1,3,194,1,3,194,1,3,194,1,3,194,1,3,194,1,3,191,1,3,191,1,3,189,1,3,186,1,3,184,1,3,184,1,3,182,1,3,179,1,3,174,1,3,172,1,3,169,1,3,164,1,3,159,1,3,154,1,3,149,1,1,4,3,139,1,3,132,1,3,127,1,3,117,1,3,109,1,9,49,3,155,0,3,165,0,3,175,0,3,185,0,3,193,0,1,2,3,205,0,3,210,0,3,215,0,3,220,0,3,225,0,3,228,0,3,233,0,3,235,0,3,238,0,3,240,0,3,242,0,3,245,0,3,245,0,3,248,0,3,248,0,3,250,0,3,255,0,3,9,1,3,11,1,3,7,1,3,250,0,3,250,0,3,248,0,3,248,0,3,245,0,3,245,0,3,242,0,3,240,0,3,238,0,3,235,0,3,230,0,3,228,0,3,222,0,3,220,0,3,215,0,3,210,0,3,205,0,3,197,0,3,190,0,3,182,0,3,172,0,3,162,0,3,150,0,1,21,2,17,1,126,2,50,3,196,1,3,83,2,2,95,2,24,10,33,0,7,3,94,1,3,24,1,3,195,0,3,155,0,3,14,1,3,39,1,2,50,10,34,0,4,3,49,1,2,22,3,255,0,3,240,0,10,35,0,4,3,200,1,3,134,1,3,54,1,3,106,1,9,21,10,36,0,6,5,188,0,5,200,0,5,201,0,5,202,0,5,203,0,9,61,9,2,2,6,2,42,9,2,4,172,173,216,61,4,187,184,205,62,9,2,4,63,198,28,62,4,55,137,193,62,9,2,4,224,190,78,62,4,170,241,178,62,9,2,4,9,249,128,62,4,65,130,162,62,9,2,4,181,21,155,62,4,242,176,144,62,9,2,4,143,194,181,62,4,218,27,124,62,9,2,4,69,216,208,62,4,134,56,86,62,9,2,4,186,73,236,62,4,14,190,48,62,9,2,4,93,254,3,63,4,95,152,12,62,9,2,4,161,248,17,63,4,25,4,214,61,9,2,4,0,0,32,63,4,154,153,153,61,9,2,2,68,2,5,9,2,4,76,55,57,63,4,188,116,19,61,9,2,4,243,142,67,63,4,67,28,235,60,9,2,4,228,20,77,63,4,28,235,226,60,9,2,4,116,181,85,63,4,148,135,5,61,9,2,4,22,106,93,63,4,160,137,48,61,9,2,4,175,37,100,63,4,105,111,112,61,9,2,4,177,225,105,63,4,156,51,162,61,9,2,4,0,145,110,63,4,97,50,213,61,9,2,4,243,31,114,63,4,39,49,8,62,9,2,4,253,135,116,63,4,213,120,41,62,9,2,2,96,4,150,33,78,62,9,2,2,96,2,24,9,2,4,24,149,116,63,4,187,39,143,62,9,2,4,156,162,115,63,4,111,18,163,62,9,2,4,28,235,114,63,4,153,187,182,62,9,2,4,152,110,114,63,4,58,35,202,62,9,2,4,156,51,114,63,4,164,112,221,62,9,2,4,42,58,114,63,2,47,9,2,4,206,136,114,63,4,133,235,1,63,9,2,4,252,24,115,63,4,58,146,11,63,9,2,4,207,247,115,63,4,11,70,21,63,9,2,4,184,30,117,63,4,160,26,31,63,9,2,4,185,141,118,63,4,249,15,41,63,9,2,2,97,2,70,9,2,4,140,219,120,63,4,246,151,61,63,9,2,4,185,252,119,63,4,148,246,70,63,9,2,2,96,4,128,72,79,63,9,2,4,184,64,114,63,4,16,122,86,63,9,2,4,219,138,109,63,4,40,126,92,63,9,2,4,20,174,103,63,2,88,9,2,4,156,196,96,63,4,134,201,100,63,9,2,4,254,212,88,63,4,148,246,102,63,9,2,4,0,0,80,63,4,190,193,103,63,9,2,4,48,76,70,63,4,231,29,103,63,9,2,4,195,211,59,63,4,102,247,100,63,9,2,2,69,2,88,9,2,4,161,248,33,63,4,108,120,90,63,9,2,4,188,116,19,63,4,83,5,83,63,9,2,4,157,17,5,63,4,154,8,75,63,9,2,4,214,197,237,62,4,60,189,66,63,9,2,4,106,222,209,62,4,26,81,58,63,9,2,4,244,108,182,62,4,133,235,49,63,9,2,4,145,126,155,62,4,94,186,41,63,9,2,4,92,32,129,62,4,19,242,33,63,9,2,4,23,217,78,62,4,245,185,26,63,9,2,4,118,224,28,62,4,230,63,20,63,9,2,4,172,173,216,61,4,196,177,14,63,9,2,2,6,2,54,10,36,0,6,5,188,0,5,200,0,5,204,0,5,202,0,5,203,0,9,25,9,2,1,0,2,25,9,2,4,120,122,37,61,4,156,196,128,62,9,2,4,82,73,157,61,4,83,5,131,62,9,2,4,64,164,223,61,4,93,220,134,62,9,2,4,113,27,13,62,4,214,86,140,62,9,2,4,157,128,38,62,4,161,103,147,62,9,2,4,218,27,60,62,4,246,40,156,62,9,2,4,205,59,78,62,4,212,154,166,62,9,2,4,63,198,92,62,4,115,215,178,62,9,2,4,103,213,103,62,4,183,209,192,62,9,2,4,178,157,111,62,4,188,150,208,62,9,2,4,88,57,116,62,4,184,64,226,62,9,2,2,24,2,48,9,2,4,88,57,116,62,4,52,162,4,63,9,2,4,178,157,111,62,4,50,119,13,63,9,2,4,103,213,103,62,4,180,89,21,63,9,2,4,63,198,92,62,4,214,86,28,63,9,2,4,205,59,78,62,4,37,117,34,63,9,2,4,218,27,60,62,4,20,174,39,63,9,2,4,157,128,38,62,4,191,14,44,63,9,2,4,113,27,13,62,4,36,151,47,63,9,2,4,64,164,223,61,4,97,84,50,63,9,2,4,82,73,157,61,4,230,63,52,63,9,2,4,120,122,37,61,4,66,96,53,63,9,2,1,0,2,71,10,37,0,5,5,181,0,5,200,0,5,205,0,5,203,0,9,204,9,3,4,33,176,58,192,4,66,96,213,191,1,0,9,3,4,84,227,61,192,4,223,79,189,191,1,0,9,3,4,219,249,62,192,4,66,96,165,191,1,0,9,3,4,84,227,61,192,4,223,79,141,191,1,0,9,3,4,33,176,58,192,4,131,192,106,191,1,0,9,3,4,174,71,57,192,4,106,188,164,191,1,0,9,3,3,228,254,4,59,223,207,191,1,0,9,3,4,197,32,48,192,4,43,135,246,191,1,0,9,3,4,78,98,40,192,4,225,122,12,192,1,0,9,3,4,231,251,33,192,4,82,184,22,192,1,0,9,3,4,33,176,26,192,3,6,255,1,0,9,3,4,180,200,22,192,4,76,55,25,192,1,0,9,3,3,28,255,4,90,100,19,192,1,0,9,3,4,147,24,12,192,4,43,135,14,192,1,0,9,3,4,223,79,5,192,4,33,176,10,192,1,0,9,3,4,33,176,2,192,4,10,215,27,192,1,0,9,3,4,68,139,252,191,3,247,254,1,0,9,3,4,197,32,240,191,3,231,254,1,0,9,3,3,81,255,4,33,176,58,192,1,0,9,3,4,231,251,217,191,4,117,147,48,192,1,0,9,3,4,96,229,208,191,4,139,108,39,192,1,0,9,3,4,106,188,196,191,4,100,59,31,192,1,0,9,3,4,66,96,181,191,4,0,0,24,192,1,0,9,3,4,68,139,172,191,4,238,124,39,192,1,0,9,3,4,215,163,160,191,4,248,83,51,192,1,0,9,3,4,193,202,145,191,3,219,254,1,0,9,3,1,255,1,253,1,0,9,3,4,80,141,119,191,3,233,254,1,0,9,3,4,240,167,102,191,4,123,20,38,192,1,0,9,3,4,86,14,77,191,4,92,143,26,192,1,0,9,3,4,131,192,42,191,3,31,255,1,0,9,3,4,109,231,27,191,4,229,208,34,192,1,0,9,3,4,66,96,5,191,4,231,251,49,192,1,0,9,3,4,223,79,205,190,4,6,129,61,192,1,0,9,3,2,231,4,223,79,69,192,1,0,9,3,4,240,167,70,190,4,39,49,56,192,1,0,9,3,4,61,10,215,189,4,186,73,44,192,1,0,9,3,4,143,194,117,60,4,55,137,33,192,1,0,9,3,4,12,2,43,62,4,0,0,24,192,1,0,9,3,4,66,96,101,62,4,68,139,36,192,1,0,9,3,4,135,22,153,62,4,104,145,45,192,1,0,9,3,4,39,49,200,62,3,232,254,1,0,9,3,2,50,4,223,79,53,192,1,0,9,3,4,250,126,10,63,4,133,235,41,192,1,0,9,3,2,61,4,139,108,31,192,1,0,9,3,4,125,63,53,63,4,84,227,21,192,1,0,9,3,4,125,63,85,63,4,223,79,13,192,1,0,9,3,4,166,155,100,63,4,238,124,31,192,1,0,9,3,4,90,100,123,63,4,25,4,46,192,1,0,9,3,4,145,237,140,63,4,254,212,56,192,1,0,9,3,2,121,4,43,135,62,192,1,0,9,3,2,125,1,253,1,0,9,3,4,164,112,173,63,4,39,49,48,192,1,0,9,3,4,127,106,188,63,4,27,47,37,192,1,0,9,3,3,162,0,4,129,149,27,192,1,0,9,3,3,175,0,4,223,79,21,192,1,0,9,3,3,178,0,4,129,149,35,192,1,0,9,3,4,53,94,234,63,4,43,135,46,192,1,0,9,3,4,10,215,243,63,4,63,53,54,192,1,0,9,3,1,2,4,33,176,58,192,1,0,9,3,4,152,110,2,64,4,141,151,46,192,1,0,9,3,4,23,217,6,64,4,90,100,35,192,1,0,9,3,4,184,30,13,64,4,76,55,25,192,1,0,9,3,4,223,79,21,64,3,31,255,1,0,9,3,4,176,114,24,64,4,96,229,24,192,1,0,9,3,3,244,0,4,43,135,30,192,1,0,9,3,4,176,114,32,64,4,96,229,32,192,1,0,9,3,4,223,79,37,64,3,6,255,1,0,9,3,4,72,225,34,64,4,121,233,6,192,1,0,9,3,4,8,172,36,64,4,86,14,221,191,1,0,9,3,3,11,1,4,242,210,173,191,1,0,9,3,4,223,79,53,64,1,255,1,0,9,3,4,68,139,52,64,3,118,255,1,0,9,3,4,162,69,54,64,4,225,122,196,191,1,0,9,3,4,117,147,56,64,4,119,190,207,191,1,0,9,3,4,33,176,58,64,4,66,96,213,191,1,0,9,3,4,219,249,70,64,4,113,61,218,191,1,0,9,3,4,16,88,81,64,4,47,221,228,191,1,0,9,3,4,252,169,89,64,4,244,253,244,191,1,0,9,3,3,94,1,4,223,79,5,192,1,0,9,3,4,35,219,81,64,4,240,167,14,192,1,0,9,3,4,25,4,70,64,4,0,0,24,192,1,0,9,3,4,225,122,60,64,4,16,88,33,192,1,0,9,3,4,223,79,53,64,4,33,176,42,192,1,0,9,3,4,221,36,70,64,4,158,239,47,192,1,0,9,3,4,223,79,77,64,4,109,231,51,192,1,0,9,3,4,70,182,83,64,4,156,196,56,192,1,0,9,3,4,16,88,89,64,4,141,151,62,192,1,0,9,3,4,221,36,94,64,4,125,63,69,192,1,0,9,3,4,223,79,101,64,4,223,79,85,192,1,0,9,3,4,236,81,80,64,3,180,254,1,0,9,3,4,49,8,60,64,4,25,4,86,192,1,0,9,3,3,7,1,4,35,219,89,192,1,0,9,3,4,223,79,21,64,3,162,254,1,0,9,3,4,39,49,32,64,3,155,254,1,0,9,3,4,35,219,41,64,4,231,251,105,192,1,0,9,3,4,211,77,50,64,4,18,131,112,192,1,0,9,3,3,34,1,4,0,0,120,192,1,0,9,3,4,20,174,63,64,4,137,65,128,192,1,0,9,3,4,68,139,68,64,4,244,253,132,192,1,0,9,3,4,39,49,72,64,3,80,254,1,0,9,3,4,33,176,74,64,3,62,254,1,0,9,3,3,25,1,3,81,254,1,0,9,3,4,248,83,27,64,4,252,169,133,192,1,0,9,3,4,233,38,1,64,4,150,67,131,192,1,0,9,3,4,190,159,202,63,4,240,167,130,192,1,0,9,3,3,176,0,4,170,241,134,192,1,0,9,3,4,29,90,244,63,4,129,149,139,192,1,0,9,3,4,172,28,2,64,4,8,172,144,192,1,0,9,3,4,137,65,8,64,4,221,36,150,192,1,0,9,3,4,106,188,12,64,4,0,0,156,192,1,0,9,3,4,80,141,15,64,4,162,69,162,192,1,0,9,3,3,226,0,4,145,237,168,192,1,0,9,3,3,225,0,3,218,253,1,0,9,3,4,160,26,7,64,4,74,12,170,192,1,0,9,3,4,53,94,250,63,4,117,147,164,192,1,0,9,3,4,88,57,228,63,4,80,141,159,192,1,0,9,3,4,49,8,204,63,4,12,2,155,192,1,0,9,3,4,55,137,177,63,4,72,225,150,192,1,0,9,3,4,244,253,148,63,4,150,67,147,192,1,0,9,3,4,68,139,108,63,4,98,16,144,192,1,0,9,3,4,131,192,42,63,4,16,88,141,192,1,0,9,3,4,76,55,73,63,4,219,249,146,192,1,0,9,3,4,18,131,96,63,4,106,188,152,192,1,0,9,3,2,94,4,141,151,158,192,1,0,9,3,4,154,153,121,63,4,68,139,164,192,1,0,9,3,4,90,100,123,63,4,141,151,170,192,1,0,9,3,2,96,4,106,188,176,192,1,0,9,3,4,76,55,105,63,4,219,249,182,192,1,0,9,3,4,125,63,85,63,4,16,88,189,192,1,0,9,3,4,102,102,70,63,4,170,241,182,192,1,0,9,3,4,133,235,49,63,4,106,188,176,192,1,0,9,3,4,217,206,23,63,4,180,200,170,192,1,0,9,3,4,197,32,240,62,4,244,253,164,192,1,0,9,3,4,47,221,164,62,4,139,108,159,192,1,0,9,3,4,45,178,29,62,4,123,20,154,192,1,0,9,3,4,80,141,23,189,4,145,237,148,192,1,0,9,3,2,231,3,62,254,1,0,9,3,4,102,102,102,190,4,53,94,150,192,1,0,9,3,4,102,102,102,190,3,23,254,1,0,9,3,2,231,3,5,254,1,0,9,3,2,226,4,119,190,167,192,1,0,9,3,4,0,0,192,190,4,145,237,172,192,1,0,9,3,4,51,51,243,190,4,193,202,177,192,1,0,9,3,2,196,4,53,94,182,192,1,0,9,3,2,181,4,240,167,186,192,1,0,9,3,2,184,3,202,253,1,0,9,3,4,180,200,54,191,4,139,108,175,192,1,0,9,3,2,183,3,238,253,1,0,9,3,4,66,96,69,191,4,20,174,163,192,1,0,9,3,4,143,194,85,191,4,154,153,157,192,1,0,9,3,4,49,8,108,191,4,139,108,151,192,1,0,9,3,4,66,96,149,191,4,240,167,138,192,1,0,9,3,4,227,165,155,191,4,117,147,144,192,1,0,9,3,4,88,57,164,191,4,182,243,149,192,1,0,9,3,3,119,255,4,180,200,154,192,1,0,9,3,4,205,204,188,191,4,111,18,159,192,1,0,9,3,4,8,172,204,191,4,180,200,162,192,1,0,9,3,4,219,249,222,191,4,182,243,165,192,1,0,9,3,4,129,149,243,191,4,117,147,168,192,1,0,9,3,4,223,79,5,192,4,240,167,170,192,1,0,9,3,1,254,4,240,167,166,192,1,0,9,3,4,98,16,248,191,3,5,254,1,0,9,3,4,33,176,242,191,4,213,120,157,192,1,0,9,3,4,0,0,240,191,3,36,254,1,0,9,3,4,0,0,240,191,4,229,208,146,192,1,0,9,3,4,33,176,242,191,4,145,237,140,192,1,0,9,3,1,254,1,252,1,0,9,3,4,63,53,6,192,4,166,155,132,192,1,0,9,3,4,184,30,13,192,4,117,147,136,192,1,0,9,3,4,106,188,20,192,4,59,223,139,192,1,0,9,3,4,86,14,29,192,4,43,135,142,192,1,0,9,3,4,123,20,38,192,4,68,139,144,192,1,0,9,3,4,217,206,47,192,4,84,227,145,192,1,0,9,3,3,221,254,4,190,159,146,192,1,0,9,3,4,223,79,69,192,4,240,167,146,192,1,0,9,3,4,84,227,61,192,4,109,231,143,192,1,0,9,3,3,225,254,4,117,147,140,192,1,0,9,3,3,233,254,4,106,188,136,192,1,0,9,3,4,240,167,46,192,4,236,81,132,192,1,0,9,3,4,109,231,43,192,4,180,200,126,192,1,0,9,3,4,211,77,42,192,3,131,254,1,0,9,3,4,33,176,42,192,4,33,176,90,192,1,0,9,3,4,197,32,56,192,4,109,231,99,192,1,0,9,3,3,202,254,4,156,196,104,192,1,0,9,3,4,164,112,85,192,4,174,71,105,192,1,0,9,3,4,223,79,101,192,4,223,79,101,192,1,0,9,3,4,27,47,93,192,4,94,186,97,192,1,0,9,3,4,25,4,86,192,4,47,221,92,192,1,0,9,3,4,217,206,79,192,4,82,184,86,192,1,0,9,3,4,33,176,74,192,3,188,254,1,0,9,3,4,43,135,70,192,4,82,184,70,192,1,0,9,3,4,248,83,67,192,4,47,221,60,192,1,0,9,3,1,253,4,223,79,37,192,1,0,9,3,4,209,34,75,192,4,6,129,37,192,1,0,9,3,4,86,14,85,192,4,170,241,34,192,1,0,9,3,4,242,210,93,192,4,6,129,29,192,1,0,9,3,4,223,79,101,192,4,223,79,21,192,1,0,9,3,4,45,178,93,192,4,8,172,20,192,1,0,9,3,4,240,167,86,192,4,33,176,18,192,1,0,9,3,4,236,81,80,192,3,32,255,1,0,9,3,4,33,176,74,192,4,33,176,10,192,1,0,9,3,4,45,178,69,192,4,8,172,4,192,1,0,9,3,4,16,88,65,192,4,190,159,250,191,1,0,10,37,0,5,5,206,0,5,200,0,5,201,0,5,202,0,9,4,9,3,3,237,0,2,196,1,2,9,3,3,184,1,2,196,1,2,9,3,3,184,1,3,84,1,1,2,9,3,3,237,0,3,84,1,1,2,10,38,0,6,5,189,0,5,132,0,5,205,0,5,202,0,2,70,9,33,9,3,4,223,79,93,192,2,181,1,0,9,3,4,68,139,92,192,4,2,43,151,191,1,0,9,3,4,233,38,89,192,4,72,225,202,191,1,0,9,3,4,31,133,83,192,4,12,2,251,191,1,0,9,3,4,227,165,75,192,4,168,198,19,192,1,0,9,3,4,94,186,65,192,4,137,65,40,192,1,0,9,3,4,25,4,54,192,4,170,241,58,192,1,0,9,3,4,117,147,40,192,4,10,215,75,192,1,0,9,3,4,252,169,25,192,4,12,2,91,192,1,0,9,3,4,115,104,9,192,4,78,98,104,192,1,0,9,3,4,59,223,239,191,4,207,247,115,192,1,0,9,3,4,12,2,203,191,4,143,194,125,192,1,0,9,3,4,225,122,164,191,3,103,254,1,0,9,3,4,135,22,121,191,4,231,251,133,192,1,0,9,3,4,2,43,39,191,4,88,57,136,192,1,0,9,3,4,158,239,167,190,4,104,145,137,192,1,0,9,3,1,0,4,231,251,137,192,1,0,9,3,4,158,239,167,62,4,104,145,137,192,1,0,9,3,4,2,43,39,63,4,88,57,136,192,1,0,9,3,4,135,22,121,63,4,231,251,133,192,1,0,9,3,4,225,122,164,63,3,103,254,1,0,9,3,4,12,2,203,63,4,143,194,125,192,1,0,9,3,4,59,223,239,63,4,207,247,115,192,1,0,9,3,4,115,104,9,64,4,78,98,104,192,1,0,9,3,4,252,169,25,64,4,12,2,91,192,1,0,9,3,4,117,147,40,64,4,10,215,75,192,1,0,9,3,4,25,4,54,64,4,170,241,58,192,1,0,9,3,4,94,186,65,64,4,137,65,40,192,1,0,9,3,4,227,165,75,64,4,168,198,19,192,1,0,9,3,4,31,133,83,64,4,12,2,251,191,1,0,9,3,4,233,38,89,64,4,72,225,202,191,1,0,9,3,4,68,139,92,64,4,2,43,151,191,1,0,9,3,4,223,79,93,64,2,181,1,0,10,38,0,6,5,189,0,5,132,0,5,205,0,5,203,0,4,0,0,192,62,9,33,9,3,4,223,79,93,192,2,181,1,0,9,3,4,68,139,92,192,4,2,43,151,191,1,0,9,3,4,233,38,89,192,4,72,225,202,191,1,0,9,3,4,31,133,83,192,4,12,2,251,191,1,0,9,3,4,227,165,75,192,4,168,198,19,192,1,0,9,3,4,94,186,65,192,4,137,65,40,192,1,0,9,3,4,25,4,54,192,4,170,241,58,192,1,0,9,3,4,117,147,40,192,4,10,215,75,192,1,0,9,3,4,252,169,25,192,4,12,2,91,192,1,0,9,3,4,115,104,9,192,4,78,98,104,192,1,0,9,3,4,59,223,239,191,4,207,247,115,192,1,0,9,3,4,12,2,203,191,4,143,194,125,192,1,0,9,3,4,225,122,164,191,3,103,254,1,0,9,3,4,135,22,121,191,4,231,251,133,192,1,0,9,3,4,2,43,39,191,4,88,57,136,192,1,0,9,3,4,158,239,167,190,4,104,145,137,192,1,0,9,3,1,0,4,231,251,137,192,1,0,9,3,4,158,239,167,62,4,104,145,137,192,1,0,9,3,4,2,43,39,63,4,88,57,136,192,1,0,9,3,4,135,22,121,63,4,231,251,133,192,1,0,9,3,4,225,122,164,63,3,103,254,1,0,9,3,4,12,2,203,63,4,143,194,125,192,1,0,9,3,4,59,223,239,63,4,207,247,115,192,1,0,9,3,4,115,104,9,64,4,78,98,104,192,1,0,9,3,4,252,169,25,64,4,12,2,91,192,1,0,9,3,4,117,147,40,64,4,10,215,75,192,1,0,9,3,4,25,4,54,64,4,170,241,58,192,1,0,9,3,4,94,186,65,64,4,137,65,40,192,1,0,9,3,4,227,165,75,64,4,168,198,19,192,1,0,9,3,4,31,133,83,64,4,12,2,251,191,1,0,9,3,4,233,38,89,64,4,72,225,202,191,1,0,9,3,4,68,139,92,64,4,2,43,151,191,1,0,9,3,4,223,79,93,64,2,181,1,0,10,37,0,5,5,207,0,5,200,0,5,205,0,5,202,0,9,19,9,3,3,32,254,3,32,254,1,2,9,3,3,224,1,3,32,254,1,2,9,3,3,224,1,4,66,96,69,63,1,2,9,3,4,223,79,61,64,4,66,96,69,63,1,2,9,3,4,94,186,41,64,4,203,161,37,63,1,2,9,3,4,33,176,18,64,4,250,126,10,63,1,2,9,3,4,55,137,241,63,4,195,245,232,62,1,2,9,3,4,135,22,185,63,4,240,167,198,62,1,2,9,3,4,190,159,122,63,4,141,151,174,62,1,2,9,3,4,145,237,252,62,4,119,190,159,62,1,2,9,3,1,0,4,190,159,154,62,1,2,9,3,4,145,237,252,190,4,119,190,159,62,1,2,9,3,4,190,159,122,191,4,141,151,174,62,1,2,9,3,4,135,22,185,191,4,240,167,198,62,1,2,9,3,4,55,137,241,191,4,195,245,232,62,1,2,9,3,4,33,176,18,192,4,250,126,10,63,1,2,9,3,4,94,186,41,192,4,203,161,37,63,1,2,9,3,4,223,79,61,192,4,66,96,69,63,1,2,9,3,3,32,254,4,66,96,69,63,1,2,10,38,0,6,5,190,0,5,132,0,5,201,0,5,203,0,2,21,9,22,9,3,4,223,79,37,64,2,206,1,0,9,3,4,84,227,45,64,4,43,135,54,191,1,0,9,3,4,117,147,56,64,4,72,225,90,191,1,0,9,3,4,68,139,68,64,4,86,14,109,191,1,0,9,3,4,156,196,80,64,4,242,210,109,191,1,0,9,3,4,186,73,92,64,4,182,243,93,191,1,0,9,3,4,221,36,102,64,4,45,178,61,191,1,0,9,3,4,223,79,109,64,4,104,145,13,191,1,0,9,3,4,195,245,112,64,4,246,40,156,190,1,0,9,3,3,119,1,1,0,1,0,9,3,4,147,24,108,64,4,55,137,129,62,1,0,9,3,4,4,86,102,64,4,248,83,227,62,1,0,9,3,3,93,1,4,98,16,24,63,1,0,9,3,4,59,223,87,64,4,254,212,56,63,1,0,9,3,4,156,196,80,64,4,35,219,89,63,1,0,9,3,4,33,176,74,64,1,1,1,0,9,3,4,88,57,68,64,4,197,32,144,63,1,0,9,3,4,88,57,60,64,4,43,135,150,63,1,0,9,3,4,207,247,51,64,4,207,247,147,63,1,0,9,3,4,8,172,44,64,4,213,120,137,63,1,0,9,3,4,41,92,39,64,4,178,157,111,63,1,0,9,3,4,223,79,37,64,2,75,1,0,10,37,0,5,5,189,0,5,200,0,5,201,0,5,202,0,9,28,9,3,4,16,88,149,64,4,131,192,106,63,1,0,9,3,4,127,106,148,64,4,96,229,144,63,1,0,9,3,4,143,194,145,64,4,190,159,170,63,1,0,9,3,4,55,137,141,64,4,156,196,192,63,1,0,9,3,3,169,1,4,252,169,209,63,1,0,9,3,4,104,145,129,64,4,127,106,220,63,1,0,9,3,4,223,79,117,64,3,175,0,1,0,9,3,4,223,79,85,64,3,175,0,1,0,9,3,4,80,141,71,64,4,127,106,220,63,1,0,9,3,4,33,176,58,64,4,252,169,209,63,1,0,9,3,4,178,157,47,64,4,156,196,192,63,1,0,9,3,4,2,43,39,64,4,190,159,170,63,1,0,9,3,4,193,202,33,64,4,96,229,144,63,1,0,9,3,3,250,0,4,131,192,106,63,1,0,9,3,3,250,0,4,125,63,85,191,1,0,9,3,4,193,202,33,64,4,162,69,134,191,1,0,9,3,4,2,43,39,64,2,131,1,0,9,3,4,178,157,47,64,4,221,36,182,191,1,0,9,3,4,33,176,58,64,4,61,10,199,191,1,0,9,3,4,80,141,71,64,4,252,169,209,191,1,0,9,3,4,223,79,85,64,4,66,96,213,191,1,0,9,3,4,223,79,117,64,4,66,96,213,191,1,0,9,3,4,104,145,129,64,4,252,169,209,191,1,0,9,3,3,169,1,4,61,10,199,191,1,0,9,3,4,55,137,141,64,4,221,36,182,191,1,0,9,3,4,143,194,145,64,2,131,1,0,9,3,4,127,106,148,64,4,162,69,134,191,1,0,9,3,4,16,88,149,64,4,125,63,85,191,1,0,10,37,0,5,5,189,0,5,200,0,5,201,0,5,203,0,9,28,9,3,4,16,88,145,64,4,125,63,117,63,1,0,9,3,4,166,155,144,64,4,156,196,144,63,1,0,9,3,4,201,118,142,64,4,66,96,165,63,1,0,9,3,4,111,18,139,64,3,143,0,1,0,9,3,4,240,167,134,64,4,166,155,196,63,1,0,9,3,4,55,137,129,64,4,86,14,205,63,1,0,9,3,4,0,0,120,64,4,0,0,208,63,1,0,9,3,4,33,176,114,64,4,0,0,208,63,1,0,9,3,4,178,157,103,64,4,86,14,205,63,1,0,9,3,4,223,79,93,64,4,166,155,196,63,1,0,9,3,3,76,1,3,143,0,1,0,9,3,4,45,178,77,64,4,66,96,165,63,1,0,9,3,4,213,120,73,64,4,156,196,144,63,1,0,9,3,4,0,0,72,64,4,125,63,117,63,1,0,9,3,4,0,0,72,64,4,0,0,96,191,1,0,9,3,4,213,120,73,64,4,221,36,134,191,1,0,9,3,4,45,178,77,64,4,190,159,154,191,1,0,9,3,3,76,1,4,186,73,172,191,1,0,9,3,4,223,79,93,64,4,35,219,185,191,1,0,9,3,4,178,157,103,64,4,152,110,194,191,1,0,9,3,4,33,176,114,64,4,66,96,197,191,1,0,9,3,4,0,0,120,64,4,66,96,197,191,1,0,9,3,4,55,137,129,64,4,152,110,194,191,1,0,9,3,4,240,167,134,64,4,35,219,185,191,1,0,9,3,4,111,18,139,64,4,186,73,172,191,1,0,9,3,4,201,118,142,64,4,190,159,154,191,1,0,9,3,4,166,155,144,64,4,221,36,134,191,1,0,9,3,4,16,88,145,64,4,0,0,96,191,1,0,10,37,0,5,5,189,0,5,200,0,5,201,0,5,203,0,9,20,9,3,4,223,79,61,64,4,33,176,146,63,1,0,9,3,4,127,106,60,64,4,109,231,155,63,1,0,9,3,4,193,202,57,64,4,129,149,163,63,1,0,9,3,4,182,243,53,64,4,254,212,168,63,1,0,9,3,4,16,88,49,64,4,190,159,170,63,1,0,9,3,4,16,88,49,64,4,190,159,170,63,1,0,9,3,4,106,188,44,64,4,254,212,168,63,1,0,9,3,4,254,212,40,64,4,129,149,163,63,1,0,9,3,4,162,69,38,64,4,109,231,155,63,1,0,9,3,4,223,79,37,64,4,33,176,146,63,1,0,9,3,4,223,79,37,64,4,158,239,135,191,1,0,9,3,4,162,69,38,64,4,233,38,145,191,1,0,9,3,4,254,212,40,64,4,195,245,152,191,1,0,9,3,4,106,188,44,64,4,63,53,158,191,1,0,9,3,4,16,88,49,64,2,131,1,0,9,3,4,16,88,49,64,2,131,1,0,9,3,4,182,243,53,64,4,63,53,158,191,1,0,9,3,4,193,202,57,64,4,195,245,152,191,1,0,9,3,4,127,106,60,64,4,233,38,145,191,1,0,9,3,4,223,79,61,64,4,158,239,135,191,1,0,10,37,0,5,5,184,0,5,200,0,5,205,0,5,203,0,9,27,9,3,4,0,0,40,192,2,231,1,2,9,3,4,176,114,40,192,4,78,98,16,191,1,2,9,3,4,45,178,37,192,4,190,159,90,191,1,2,9,3,3,6,255,4,160,26,143,191,1,2,9,3,4,178,157,23,192,4,45,178,173,191,1,2,9,3,4,47,221,12,192,3,99,255,1,2,9,3,4,59,223,255,191,4,233,38,225,191,1,2,9,3,4,211,77,226,191,4,25,4,246,191,1,2,9,3,4,115,104,193,191,4,109,231,3,192,1,2,9,3,4,182,243,157,191,4,209,34,11,192,1,2,9,3,2,162,4,156,196,16,192,1,2,9,3,4,211,77,34,191,4,205,204,20,192,1,2,9,3,4,248,83,163,190,4,2,43,23,192,1,2,9,3,1,0,4,0,0,24,192,1,2,9,3,4,248,83,163,62,4,2,43,23,192,1,2,9,3,4,211,77,34,63,4,205,204,20,192,1,2,9,3,2,94,4,156,196,16,192,1,2,9,3,4,182,243,157,63,4,209,34,11,192,1,2,9,3,4,115,104,193,63,4,109,231,3,192,1,2,9,3,4,211,77,226,63,4,25,4,246,191,1,2,9,3,4,59,223,255,63,4,233,38,225,191,1,2,9,3,4,47,221,12,64,3,99,255,1,2,9,3,4,178,157,23,64,4,45,178,173,191,1,2,9,3,3,250,0,4,160,26,143,191,1,2,9,3,4,45,178,37,64,4,190,159,90,191,1,2,9,3,4,176,114,40,64,4,78,98,16,191,1,2,9,3,4,0,0,40,64,2,231,1,2,10,38,0,6,5,184,0,5,132,0,5,205,0,5,203,0,2,25,9,27,9,3,4,0,0,40,192,2,231,1,2,9,3,4,176,114,40,192,4,78,98,16,191,1,2,9,3,4,45,178,37,192,4,190,159,90,191,1,2,9,3,3,6,255,4,160,26,143,191,1,2,9,3,4,178,157,23,192,4,45,178,173,191,1,2,9,3,4,47,221,12,192,3,99,255,1,2,9,3,4,59,223,255,191,4,233,38,225,191,1,2,9,3,4,211,77,226,191,4,25,4,246,191,1,2,9,3,4,115,104,193,191,4,109,231,3,192,1,2,9,3,4,182,243,157,191,4,209,34,11,192,1,2,9,3,2,162,4,156,196,16,192,1,2,9,3,4,211,77,34,191,4,205,204,20,192,1,2,9,3,4,248,83,163,190,4,2,43,23,192,1,2,9,3,1,0,4,0,0,24,192,1,2,9,3,4,248,83,163,62,4,2,43,23,192,1,2,9,3,4,211,77,34,63,4,205,204,20,192,1,2,9,3,2,94,4,156,196,16,192,1,2,9,3,4,182,243,157,63,4,209,34,11,192,1,2,9,3,4,115,104,193,63,4,109,231,3,192,1,2,9,3,4,211,77,226,63,4,25,4,246,191,1,2,9,3,4,59,223,255,63,4,233,38,225,191,1,2,9,3,4,47,221,12,64,3,99,255,1,2,9,3,4,178,157,23,64,4,45,178,173,191,1,2,9,3,3,250,0,4,160,26,143,191,1,2,9,3,4,45,178,37,64,4,190,159,90,191,1,2,9,3,4,176,114,40,64,4,78,98,16,191,1,2,9,3,4,0,0,40,64,2,231,1,2,10,37,0,5,5,184,0,5,200,0,5,205,0,5,203,0,9,14,9,3,4,244,253,84,62,4,223,79,29,192,1,2,9,3,4,18,131,64,62,4,80,141,23,192,1,2,9,3,2,13,4,72,225,18,192,1,2,9,3,4,127,106,60,61,4,236,81,16,192,1,2,9,3,4,127,106,60,189,4,236,81,16,192,1,2,9,3,2,243,4,72,225,18,192,1,2,9,3,4,18,131,64,190,4,80,141,23,192,1,2,9,3,4,244,253,84,190,4,223,79,29,192,1,2,9,3,4,18,131,64,190,4,209,34,35,192,1,2,9,3,2,243,4,119,190,39,192,1,2,9,3,4,127,106,60,189,4,211,77,42,192,1,2,9,3,4,127,106,60,61,4,211,77,42,192,1,2,9,3,2,13,4,119,190,39,192,1,2,9,3,4,18,131,64,62,4,209,34,35,192,1,2,10,37,0,5,5,184,0,5,200,0,5,205,0,5,202,0,9,32,9,3,1,0,4,55,137,161,191,1,2,9,3,4,92,143,194,61,4,33,176,162,191,1,2,9,3,4,164,112,61,62,4,162,69,166,191,1,2,9,3,4,94,186,137,62,4,109,231,171,191,1,2,9,3,4,160,26,175,62,4,129,149,179,191,1,2,9,3,4,242,210,205,62,4,145,237,188,191,1,2,9,3,4,29,90,228,62,3,100,255,1,2,9,3,4,33,176,242,62,4,248,83,211,191,1,2,9,3,4,199,75,247,62,4,41,92,223,191,1,2,9,3,4,33,176,242,62,3,72,255,1,2,9,3,4,29,90,228,62,3,63,255,1,2,9,3,4,242,210,205,62,4,96,229,0,192,1,2,9,3,4,160,26,175,62,4,104,145,5,192,1,2,9,3,4,94,186,137,62,4,115,104,9,192,1,2,9,3,4,164,112,61,62,4,88,57,12,192,1,2,9,3,4,92,143,194,61,4,25,4,14,192,1,2,9,3,1,0,4,141,151,14,192,1,2,9,3,4,92,143,194,189,4,25,4,14,192,1,2,9,3,4,164,112,61,190,4,88,57,12,192,1,2,9,3,4,94,186,137,190,4,115,104,9,192,1,2,9,3,4,160,26,175,190,4,104,145,5,192,1,2,9,3,4,242,210,205,190,4,96,229,0,192,1,2,9,3,4,29,90,228,190,3,63,255,1,2,9,3,4,33,176,242,190,3,72,255,1,2,9,3,4,199,75,247,190,4,41,92,223,191,1,2,9,3,4,33,176,242,190,4,248,83,211,191,1,2,9,3,4,29,90,228,190,3,100,255,1,2,9,3,4,242,210,205,190,4,145,237,188,191,1,2,9,3,4,160,26,175,190,4,129,149,179,191,1,2,9,3,4,94,186,137,190,4,109,231,171,191,1,2,9,3,4,164,112,61,190,4,162,69,166,191,1,2,9,3,4,92,143,194,189,4,33,176,162,191,1,2,10,37,0,5,5,184,0,5,200,0,5,205,0,5,203,0,9,32,9,3,1,0,3,125,255,1,2,9,3,4,123,20,174,61,4,254,212,168,191,1,2,9,3,4,12,2,43,62,4,49,8,172,191,1,2,9,3,4,180,200,118,62,4,233,38,177,191,1,2,9,3,4,27,47,157,62,4,98,16,184,191,1,2,9,3,4,254,212,184,62,4,18,131,192,191,1,2,9,3,4,223,79,205,62,4,231,251,201,191,1,2,9,3,4,172,28,218,62,3,90,255,1,2,9,3,4,82,184,222,62,4,41,92,223,191,1,2,9,3,4,172,28,218,62,3,73,255,1,2,9,3,4,223,79,205,62,4,106,188,244,191,1,2,9,3,4,254,212,184,62,4,63,53,254,191,1,2,9,3,4,27,47,157,62,4,248,83,3,192,1,2,9,3,4,180,200,118,62,4,180,200,6,192,1,2,9,3,4,12,2,43,62,4,16,88,9,192,1,2,9,3,4,123,20,174,61,4,170,241,10,192,1,2,9,3,1,0,3,38,255,1,2,9,3,4,123,20,174,189,4,170,241,10,192,1,2,9,3,4,12,2,43,190,4,16,88,9,192,1,2,9,3,4,180,200,118,190,4,180,200,6,192,1,2,9,3,4,27,47,157,190,4,248,83,3,192,1,2,9,3,4,254,212,184,190,4,63,53,254,191,1,2,9,3,4,223,79,205,190,4,106,188,244,191,1,2,9,3,4,172,28,218,190,3,73,255,1,2,9,3,4,82,184,222,190,4,41,92,223,191,1,2,9,3,4,172,28,218,190,3,90,255,1,2,9,3,4,223,79,205,190,4,231,251,201,191,1,2,9,3,4,254,212,184,190,4,18,131,192,191,1,2,9,3,4,27,47,157,190,4,98,16,184,191,1,2,9,3,4,180,200,118,190,4,233,38,177,191,1,2,9,3,4,12,2,43,190,4,49,8,172,191,1,2,9,3,4,123,20,174,189,4,254,212,168,191,1,2,10,37,0,5,5,184,0,5,200,0,5,205,0,5,202,0,9,32,9,3,1,0,4,141,151,174,191,1,2,9,3,4,154,153,153,61,4,238,124,175,191,1,2,9,3,4,6,129,21,62,4,211,77,178,191,1,2,9,3,4,98,16,88,62,4,180,200,182,191,1,2,9,3,4,94,186,137,62,4,145,237,188,191,1,2,9,3,4,211,77,162,62,4,29,90,196,191,1,2,9,3,4,88,57,180,62,4,8,172,204,191,1,2,9,3,4,219,249,190,62,3,89,255,1,2,9,3,4,111,18,195,62,4,41,92,223,191,1,2,9,3,4,219,249,190,62,3,74,255,1,2,9,3,4,88,57,180,62,4,74,12,242,191,1,2,9,3,4,211,77,162,62,4,250,126,250,191,1,2,9,3,4,94,186,137,62,4,96,229,0,192,1,2,9,3,4,98,16,88,62,4,207,247,3,192,1,2,9,3,4,6,129,21,62,4,63,53,6,192,1,2,9,3,4,154,153,153,61,4,80,141,7,192,1,2,9,3,1,0,4,98,16,8,192,1,2,9,3,4,154,153,153,189,4,80,141,7,192,1,2,9,3,4,6,129,21,190,4,63,53,6,192,1,2,9,3,4,98,16,88,190,4,207,247,3,192,1,2,9,3,4,94,186,137,190,4,96,229,0,192,1,2,9,3,4,211,77,162,190,4,250,126,250,191,1,2,9,3,4,88,57,180,190,4,74,12,242,191,1,2,9,3,4,219,249,190,190,3,74,255,1,2,9,3,4,111,18,195,190,4,41,92,223,191,1,2,9,3,4,219,249,190,190,3,89,255,1,2,9,3,4,88,57,180,190,4,8,172,204,191,1,2,9,3,4,211,77,162,190,4,29,90,196,191,1,2,9,3,4,94,186,137,190,4,145,237,188,191,1,2,9,3,4,98,16,88,190,4,180,200,182,191,1,2,9,3,4,6,129,21,190,4,211,77,178,191,1,2,9,3,4,154,153,153,189,4,238,124,175,191,1,2,10,37,0,5,5,184,0,5,200,0,5,205,0,5,203,0,9,24,9,3,4,150,67,139,190,4,223,79,189,191,1,2,9,3,4,102,102,102,190,4,74,12,194,191,1,2,9,3,4,14,45,50,190,4,143,194,197,191,1,2,9,3,4,252,169,241,189,4,117,147,200,191,1,2,9,3,4,252,169,113,189,3,98,255,1,2,9,3,1,0,4,72,225,202,191,1,2,9,3,4,252,169,113,61,3,98,255,1,2,9,3,4,252,169,241,61,4,117,147,200,191,1,2,9,3,4,14,45,50,62,4,143,194,197,191,1,2,9,3,4,102,102,102,62,4,74,12,194,191,1,2,9,3,4,150,67,139,62,4,223,79,189,191,1,2,9,3,2,24,4,213,120,185,191,1,2,9,3,4,133,235,81,62,4,162,69,182,191,1,2,9,3,4,12,2,43,62,4,129,149,179,191,1,2,9,3,4,74,12,2,62,4,115,104,177,191,1,2,9,3,4,197,32,176,61,4,59,223,175,191,1,2,9,3,4,197,32,48,61,4,23,217,174,191,1,2,9,3,1,0,4,141,151,174,191,1,2,9,3,4,197,32,48,189,4,23,217,174,191,1,2,9,3,4,197,32,176,189,4,59,223,175,191,1,2,9,3,4,74,12,2,190,4,115,104,177,191,1,2,9,3,4,12,2,43,190,4,129,149,179,191,1,2,9,3,4,133,235,81,190,4,162,69,182,191,1,2,9,3,2,232,4,213,120,185,191,1,2,10,38,0,6,5,184,0,5,132,0,5,205,0,5,202,0,2,46,9,37,9,3,4,223,79,61,192,4,0,0,192,62,1,2,9,3,4,219,249,54,192,4,193,202,33,62,1,2,9,3,4,6,129,45,192,4,227,165,27,189,1,2,9,3,4,76,55,33,192,4,209,34,91,190,1,2,9,3,4,250,126,18,192,4,145,237,188,190,1,2,9,3,4,154,153,1,192,4,156,196,0,191,1,2,9,3,4,45,178,221,191,4,182,243,29,191,1,2,9,3,4,244,253,180,191,2,185,1,2,9,3,4,231,251,137,191,4,39,49,72,191,1,2,9,3,4,172,28,58,191,4,6,129,85,191,1,2,9,3,4,90,100,187,190,4,164,112,93,191,1,2,9,3,1,0,4,0,0,96,191,1,2,9,3,4,90,100,187,62,4,164,112,93,191,1,2,9,3,4,172,28,58,63,4,6,129,85,191,1,2,9,3,4,231,251,137,63,4,39,49,72,191,1,2,9,3,4,244,253,180,63,2,185,1,2,9,3,4,45,178,221,63,4,182,243,29,191,1,2,9,3,4,154,153,1,64,4,156,196,0,191,1,2,9,3,4,250,126,18,64,4,145,237,188,190,1,2,9,3,4,76,55,33,64,4,209,34,91,190,1,2,9,3,4,6,129,45,64,4,227,165,27,189,1,2,9,3,4,219,249,54,64,4,193,202,33,62,1,2,9,3,4,223,79,61,64,4,0,0,192,62,1,2,9,3,4,94,186,41,64,4,18,131,128,62,1,2,9,3,4,33,176,18,64,4,225,122,20,62,1,2,9,3,4,55,137,241,63,4,252,169,113,61,1,2,9,3,4,135,22,185,63,4,111,18,3,188,1,2,9,3,4,190,159,122,63,4,174,71,97,189,1,2,9,3,4,145,237,252,62,4,49,8,172,189,1,2,9,3,1,0,4,18,131,192,189,1,2,9,3,4,145,237,252,190,4,49,8,172,189,1,2,9,3,4,190,159,122,191,4,174,71,97,189,1,2,9,3,4,135,22,185,191,4,111,18,3,188,1,2,9,3,4,55,137,241,191,4,252,169,113,61,1,2,9,3,4,33,176,18,192,4,225,122,20,62,1,2,9,3,4,94,186,41,192,4,18,131,128,62,1,2,9,3,4,223,79,61,192,4,0,0,192,62,1,2,10,37,0,5,5,184,0,5,200,0,5,205,0,5,202,0,9,36,9,3,4,223,79,61,192,4,0,0,192,62,1,2,9,3,4,219,249,54,192,4,193,202,33,62,1,2,9,3,4,6,129,45,192,4,227,165,27,189,1,2,9,3,4,76,55,33,192,4,209,34,91,190,1,2,9,3,4,250,126,18,192,4,145,237,188,190,1,2,9,3,4,154,153,1,192,4,156,196,0,191,1,2,9,3,4,45,178,221,191,4,182,243,29,191,1,2,9,3,4,244,253,180,191,2,185,1,2,9,3,4,231,251,137,191,4,39,49,72,191,1,2,9,3,4,172,28,58,191,4,6,129,85,191,1,2,9,3,4,90,100,187,190,4,164,112,93,191,1,2,9,3,1,0,4,0,0,96,191,1,2,9,3,4,90,100,187,62,4,164,112,93,191,1,2,9,3,4,172,28,58,63,4,6,129,85,191,1,2,9,3,4,231,251,137,63,4,39,49,72,191,1,2,9,3,4,244,253,180,63,2,185,1,2,9,3,4,45,178,221,63,4,182,243,29,191,1,2,9,3,4,154,153,1,64,4,156,196,0,191,1,2,9,3,4,250,126,18,64,4,145,237,188,190,1,2,9,3,4,76,55,33,64,4,209,34,91,190,1,2,9,3,4,6,129,45,64,4,227,165,27,189,1,2,9,3,4,219,249,54,64,4,193,202,33,62,1,2,9,3,4,223,79,61,64,4,0,0,192,62,1,2,9,3,4,94,186,41,64,4,18,131,128,62,1,2,9,3,4,33,176,18,64,4,225,122,20,62,1,2,9,3,4,55,137,241,63,4,252,169,113,61,1,2,9,3,4,135,22,185,63,4,111,18,3,188,1,2,9,3,4,190,159,122,63,4,174,71,97,189,1,2,9,3,4,145,237,252,62,4,49,8,172,189,1,2,9,3,1,0,4,18,131,192,189,1,2,9,3,4,145,237,252,190,4,49,8,172,189,1,2,9,3,4,190,159,122,191,4,174,71,97,189,1,2,9,3,4,135,22,185,191,4,111,18,3,188,1,2,9,3,4,55,137,241,191,4,252,169,113,61,1,2,9,3,4,33,176,18,192,4,225,122,20,62,1,2,9,3,4,94,186,41,192,4,18,131,128,62,1,2,10,37,0,5,5,184,0,5,200,0,5,205,0,5,179,0,9,45,9,3,4,248,83,59,192,4,139,108,231,62,1,2,9,3,4,158,239,39,192,4,176,114,168,62,1,2,9,3,4,16,88,17,192,4,139,108,103,62,1,2,9,3,4,178,157,239,191,4,78,98,16,62,1,2,9,3,4,217,206,183,191,4,154,153,153,61,1,2,9,3,4,254,212,120,191,4,66,96,229,60,1,2,9,3,4,90,100,251,190,4,111,18,131,186,1,2,9,3,1,0,2,255,1,2,9,3,4,90,100,251,62,4,111,18,131,186,1,2,9,3,4,254,212,120,63,4,66,96,229,60,1,2,9,3,4,217,206,183,63,4,154,153,153,61,1,2,9,3,4,178,157,239,63,4,78,98,16,62,1,2,9,3,4,16,88,17,64,4,139,108,103,62,1,2,9,3,4,158,239,39,64,4,176,114,168,62,1,2,9,3,4,8,172,60,64,4,250,126,234,62,1,2,9,3,3,41,1,4,231,251,233,62,1,2,9,3,3,45,1,2,44,1,2,9,3,4,211,77,66,64,4,41,92,207,62,1,2,9,3,4,190,159,66,64,4,147,24,196,62,1,2,9,3,4,14,45,66,64,2,34,1,2,9,3,4,168,198,59,64,4,109,231,251,61,1,2,9,3,4,135,22,49,64,2,246,1,2,9,3,4,88,57,36,64,4,96,229,144,190,1,2,9,3,4,145,237,20,64,4,229,208,226,190,1,2,9,3,4,31,133,3,64,4,106,188,20,191,1,2,9,3,4,215,163,224,63,4,152,110,50,191,1,2,9,3,4,199,75,183,63,4,250,126,74,191,1,2,9,3,4,246,40,140,63,4,145,237,92,191,1,2,9,3,4,109,231,59,63,4,131,192,106,191,1,2,9,3,4,127,106,188,62,4,33,176,114,191,1,2,9,3,4,111,18,3,187,4,125,63,117,191,1,2,9,3,4,127,106,188,190,4,33,176,114,191,1,2,9,3,4,109,231,59,191,4,131,192,106,191,1,2,9,3,4,246,40,140,191,4,145,237,92,191,1,2,9,3,4,199,75,183,191,4,250,126,74,191,1,2,9,3,4,215,163,224,191,4,152,110,50,191,1,2,9,3,4,49,8,4,192,4,70,182,19,191,1,2,9,3,4,145,237,20,192,4,229,208,226,190,1,2,9,3,4,88,57,36,192,4,96,229,144,190,1,2,9,3,4,94,186,49,192,4,88,57,180,189,1,2,9,3,4,168,198,59,192,4,109,231,251,61,1,2,9,3,4,190,159,66,192,4,254,212,184,62,1,2,9,3,4,211,77,66,192,4,41,92,207,62,1,2,9,3,3,211,254,2,44,1,2,9,3,3,215,254,4,231,251,233,62,1,2,10,39,0,6,9,27,9,2,2,210,2,252,9,2,4,221,36,6,191,4,59,223,143,190,9,2,4,135,22,25,191,4,51,51,19,191,9,2,4,106,188,244,190,4,125,63,53,191,9,2,4,45,178,157,190,4,2,43,39,191,9,2,4,102,102,102,190,4,16,88,185,190,9,2,4,80,141,23,190,4,150,67,11,190,9,2,2,243,4,158,239,231,190,9,2,4,70,182,243,189,4,141,151,78,191,9,2,4,227,165,27,61,4,20,174,103,191,9,2,4,166,155,68,62,4,223,79,77,191,9,2,2,19,4,47,221,228,190,9,2,4,57,180,72,62,4,104,145,237,189,9,2,2,36,4,14,45,18,191,9,2,4,121,233,6,63,4,201,118,30,191,9,2,4,129,149,35,63,4,254,212,248,190,9,2,4,178,157,15,63,4,27,47,93,190,9,2,4,10,215,3,63,2,25,9,2,2,37,2,54,9,2,2,8,4,20,174,39,63,9,2,2,238,2,60,9,2,2,218,2,45,9,2,4,170,241,82,191,4,178,157,239,61,9,2,4,125,63,85,191,2,251,9,2,4,23,217,46,191,4,37,6,1,190,9,2,2,211,2,2,9,2,2,210,2,252,9,27,9,2,2,221,1,0,9,2,4,31,133,171,190,2,249,9,2,2,226,2,243,9,2,2,231,2,238,9,2,2,237,4,172,28,90,190,9,2,4,0,0,0,190,2,233,9,2,2,250,4,252,169,113,190,9,2,1,0,4,252,169,113,190,9,2,2,6,4,145,237,124,190,9,2,2,12,4,72,225,122,190,9,2,4,164,112,61,62,4,250,126,106,190,9,2,4,92,143,130,62,4,94,186,73,190,9,2,2,32,4,227,165,27,190,9,2,4,0,0,192,62,4,61,10,215,189,9,2,4,98,16,216,62,4,244,253,84,189,9,2,4,68,139,236,62,2,4,9,2,4,35,219,249,62,2,15,9,2,4,182,243,253,62,4,166,155,132,62,9,2,4,250,126,170,62,4,123,20,14,63,9,2,4,244,253,84,61,4,47,221,36,63,9,2,4,246,40,92,190,2,54,9,2,4,57,180,200,190,4,250,126,170,62,9,2,4,143,194,21,191,4,166,155,196,61,9,2,4,27,47,29,191,4,248,83,227,189,9,2,4,141,151,238,190,2,239,9,2,4,207,247,147,190,4,244,253,84,61,9,2,4,82,184,30,190,4,164,112,61,62,9,27,9,2,4,209,34,155,190,4,164,112,61,190,9,2,4,207,247,147,190,4,37,6,33,191,9,2,4,186,73,140,190,4,6,129,133,191,9,2,2,239,4,229,208,146,191,9,2,4,76,55,137,189,4,6,129,133,191,9,2,4,252,169,113,189,4,37,6,33,191,9,2,4,244,253,84,189,4,246,40,92,190,9,2,1,0,4,252,169,113,190,9,2,2,6,4,145,237,124,190,9,2,2,12,4,72,225,122,190,9,2,4,164,112,61,62,4,250,126,106,190,9,2,4,92,143,130,62,4,94,186,73,190,9,2,2,32,4,227,165,27,190,9,2,4,0,0,192,62,4,61,10,215,189,9,2,4,98,16,216,62,4,244,253,84,189,9,2,4,68,139,236,62,2,4,9,2,4,35,219,249,62,2,15,9,2,4,182,243,253,62,4,166,155,132,62,9,2,4,250,126,170,62,4,123,20,14,63,9,2,4,244,253,84,61,4,47,221,36,63,9,2,4,246,40,92,190,2,54,9,2,4,57,180,200,190,4,250,126,170,62,9,2,4,143,194,21,191,4,166,155,196,61,9,2,4,27,47,29,191,4,248,83,227,189,9,2,4,141,151,238,190,2,239,9,2,4,207,247,147,190,4,244,253,84,61,9,2,4,82,184,30,190,4,164,112,61,62,9,2,9,2,9,2,4,84,227,165,61,4,66,96,229,187,9,2,4,248,83,227,61,4,78,98,16,62,9,2,9,2,4,166,155,132,62,4,244,253,84,61,9,2,4,166,155,132,62,4,164,112,61,62,4,31,133,235,61,3,136,0,10,40,0,10,3,152,58,1,8,2,18,1,5,1,13,3,32,78,3,56,205,3,60,196,1,11,1,22,10,41,0,10,2,180,1,23,10,42,0,10,9,4,2,204,4,102,102,102,190,2,7,4,72,225,186,62,9,3,2,29,1,45,2,45,9,2,2,7,4,166,155,68,60,2,218,2,38,2,74,1,20,4,174,71,97,61,2,32,2,72,10,43,0,14,9,3,1,0,1,0,1,1,4,20,174,39,63,1,20,2,55,1,2,2,40,10,44,0,4,9,2,2,32,2,50,9,2,2,62,2,82,9,2,2,44,2,24,1,1,9,2,4,111,18,131,60,2,7,2,35,2,16,2,30,3,130,0,1,11,10,45,0,7,2,87,2,20,1,16,2,75,2,79,9,3,4,188,116,19,61,4,188,116,147,60,4,166,155,68,60,4,154,153,153,61,10,46,0,3,9,3,1,0,2,243,2,62,9,2,9,3,2,223,2,66,2,20,9,3,2,24,2,63,2,26,9,2,2,40,1,1,10,47,0,3,2,115,3,150,0,3,130,0,10,48,0,7,9,3,2,8,2,6,2,72,9,4,2,217,2,5,1,1,1,22,9,3,2,75,2,171,2,10,3,142,0,1,20,1,3,2,115,9,4,1,0,2,12,2,70,1,24,10,49,0,2,2,50,1,9,10,50,0,5,3,150,0,2,15,2,17,2,34,2,9,9,10,9,6,9,2,1,30,1,0,9,6,1,52,1,0,1,60,1,22,1,60,1,50,9,6,1,60,1,78,1,52,1,100,1,30,1,100,9,6,1,8,1,100,1,0,1,78,1,0,1,50,9,6,1,0,1,22,1,8,1,0,1,30,1,0,9,0,9,3,9,2,1,13,1,19,9,2,1,36,1,0,9,2,1,36,1,100,9,6,9,2,1,3,1,26,9,6,1,5,1,9,1,16,1,0,1,30,1,0,9,6,1,46,1,0,1,57,1,11,1,57,1,27,9,6,1,57,1,41,1,48,1,52,1,34,1,66,9,2,1,2,1,100,9,2,1,60,1,100,9,7,9,2,1,4,1,16,9,6,1,9,1,5,1,18,1,0,1,30,1,0,9,6,1,45,1,0,1,55,1,10,1,55,1,24,9,6,1,55,1,38,1,45,1,47,1,26,1,47,9,6,1,47,1,47,1,59,1,57,1,59,1,73,9,6,1,59,1,89,1,46,1,100,1,29,1,100,9,6,1,15,1,100,1,5,1,93,1,0,1,81,9,4,9,2,1,44,1,100,9,2,1,44,1,0,9,2,1,0,1,70,9,2,1,62,1,70,9,7,9,2,1,54,1,0,9,2,1,11,1,0,9,2,1,7,1,45,9,6,1,14,1,38,1,22,1,35,1,31,1,35,9,6,1,48,1,35,1,60,1,48,1,60,1,67,9,6,1,60,1,87,1,47,1,100,1,29,1,100,9,6,1,15,1,100,1,5,1,93,1,0,1,82,9,6,9,2,1,46,1,0,9,6,1,22,1,17,1,1,1,41,1,1,1,68,9,6,1,1,1,87,1,13,1,100,1,30,1,100,9,6,1,47,1,100,1,59,1,87,1,59,1,69,9,6,1,59,1,51,1,47,1,39,1,31,1,39,9,6,1,18,1,39,1,6,1,47,1,2,1,61,9,3,9,2,1,1,1,0,9,2,1,59,1,0,9,2,1,22,1,100,9,10,9,2,1,30,1,47,9,6,1,15,1,47,1,5,1,37,1,5,1,24,9,6,1,5,1,10,1,15,1,0,1,30,1,0,9,6,1,45,1,0,1,55,1,10,1,55,1,24,9,6,1,55,1,37,1,45,1,47,1,30,1,47,9,6,1,13,1,47,1,1,1,57,1,1,1,73,9,6,1,1,1,89,1,13,1,100,1,30,1,100,9,6,1,47,1,100,1,59,1,89,1,59,1,73,9,6,1,59,1,57,1,47,1,47,1,30,1,47,9,0,9,6,9,2,1,14,1,100,9,6,1,38,1,83,1,59,1,59,1,59,1,32,9,6,1,59,1,13,1,47,1,0,1,30,1,0,9,6,1,13,1,0,1,1,1,13,1,1,1,31,9,6,1,1,1,49,1,13,1,61,1,29,1,61,9,6,1,42,1,61,1,54,1,53,1,58,1,39,10,64,0,6,2,125,2,74,9,4,1,143,1,215,1,41,1,113,9,4,1,0,1,211,1,211,1,0,1,74,9,4,1,0,2,50,2,75,2,25,10,72,0,5,9,15,5,189,1,5,190,1,5,191,1,5,192,1,5,193,1,5,194,1,5,195,1,5,196,1,5,197,1,5,198,1,5,199,1,5,200,1,5,201,1,5,202,1,5,3,0,9,17,5,3,0,5,203,1,5,204,1,5,205,1,5,206,1,5,207,1,5,208,1,5,209,1,5,210,1,5,211,1,5,212,1,5,213,1,5,133,1,5,214,1,5,215,1,5,216,1,5,198,1,9,12,5,3,0,5,217,1,5,218,1,5,219,1,5,220,1,5,221,1,5,222,1,5,223,1,5,224,1,5,225,1,5,226,1,5,227,1,9,8,5,184,1,5,226,1,5,228,1,5,229,1,5,230,1,5,231,1,5,214,1,5,3,0,9,20,5,3,0,5,198,1,5,125,1,5,232,1,5,233,1,5,129,1,5,234,1,5,216,1,5,235,1,5,236,1,5,237,1,5,238,1,5,122,1,5,230,1,5,133,1,5,239,1,5,214,1,5,240,1,5,206,1,5,241,1,10,73,0,5,5,122,1,5,125,1,5,122,1,5,233,1,5,233,1,9,2,5,108,1,5,136,1,9,2,5,254,1,3,175,0,9,7,5,109,1,5,137,1,5,143,1,5,255,1,5,0,2,5,169,1,5,1,2,9,2,5,181,0,3,235,0,9,28,5,110,1,5,158,1,5,159,1,5,151,1,5,160,1,5,161,1,5,149,1,5,150,1,5,162,1,5,163,1,5,142,1,5,143,1,5,144,1,5,138,1,5,145,1,5,146,1,5,147,1,5,152,1,5,148,1,5,164,1,5,153,1,5,165,1,5,154,1,5,155,1,5,166,1,5,167,1,5,156,1,5,157,1,9,2,5,254,1,3,145,0,9,15,5,111,1,5,109,1,5,171,1,5,170,1,5,139,1,5,4,2,5,5,2,5,6,2,5,172,1,5,7,2,5,8,2,5,9,2,5,10,2,5,11,2,5,12,2,9,9,5,113,1,5,168,1,5,140,1,5,14,2,5,15,2,5,16,2,5,17,2,5,18,2,5,117,1,9,12,5,114,1,5,176,1,5,177,1,5,143,1,5,0,2,5,20,2,5,21,2,5,22,2,5,5,2,5,117,1,5,23,2,5,172,1,9,15,5,115,1,5,173,1,5,174,1,5,175,1,5,168,1,5,25,2,5,26,2,5,27,2,5,28,2,5,29,2,5,30,2,5,31,2,5,32,2,5,33,2,5,34,2,9,2,5,254,1,3,160,0,9,10,5,117,1,5,36,2,5,37,2,5,38,2,5,39,2,5,40,2,5,41,2,5,42,2,5,43,2,5,44,2,9,9,5,117,1,5,46,2,5,47,2,5,48,2,5,49,2,5,50,2,5,7,2,5,51,2,5,52,2,9,4,5,109,1,5,169,1,5,54,2,5,55,2,9,2,5,254,1,3,150,0,9,12,5,117,1,5,109,1,5,255,1,5,57,2,5,58,2,5,59,2,5,60,2,5,7,2,5,61,2,5,9,2,5,62,2,5,63,2,9,2,5,254,1,3,190,0,9,8,5,117,1,5,120,1,5,255,1,5,26,2,5,65,2,5,66,2,5,67,2,5,68,2,9,2,5,184,0,3,245,0,9,24,5,117,1,5,70,2,5,71,2,5,72,2,5,73,2,5,74,2,5,75,2,5,76,2,5,77,2,5,78,2,5,79,2,5,80,2,5,81,2,5,82,2,5,83,2,5,84,2,5,85,2,5,86,2,5,87,2,5,88,2,5,89,2,5,90,2,5,91,2,5,92,2,9,2,5,94,2,3,220,0,9,18,5,124,1,5,95,2,5,96,2,5,179,1,5,97,2,5,98,2,5,99,2,5,178,1,5,100,2,5,101,2,5,102,2,5,103,2,5,5,2,5,104,2,5,105,2,5,106,2,5,107,2,5,108,2,9,2,5,94,2,3,160,0,9,10,5,117,1,5,126,1,5,110,2,5,111,2,5,112,2,5,113,2,5,114,2,5,115,2,5,87,2,5,116,2,9,2,5,221,0,3,205,0,9,15,5,135,1,5,183,1,5,118,2,5,119,2,5,120,2,5,121,2,5,91,2,5,113,1,5,242,1,5,243,1,5,244,1,5,122,2,5,123,2,5,245,1,5,246,1,9,2,5,125,2,1,2,9,14,5,128,1,5,126,2,5,0,2,5,127,2,5,180,1,5,128,2,5,129,2,5,130,2,5,131,2,5,132,2,5,133,2,5,134,2,5,135,2,5,107,2,9,2,5,137,2,3,130,0,9,14,5,131,1,5,138,2,5,182,1,5,139,2,5,140,2,5,181,1,5,141,2,5,142,2,5,143,2,5,144,2,5,145,2,5,146,2,5,147,2,5,148,2,9,9,5,117,1,5,150,2,5,151,2,5,152,2,5,153,2,5,154,2,5,155,2,5,156,2,5,157,2,10,5,0,9,5,39,0,5,40,0,5,41,0,5,42,0,5,43,0,5,44,0,5,45,0,5,46,0,5,47,0,10,6,0,6,9,2,5,48,0,5,49,0,9,2,5,50,0,5,51,0,9,2,5,52,0,5,53,0,9,2,5,50,0,5,54,0,9,2,5,55,0,5,35,0,9,2,5,50,0,5,54,0,10,80,0,4,1,1,9,3,2,30,2,93,1,0,9,3,2,30,2,93,1,0,2,97,10,82,0,21,4,154,153,121,63,1,0,1,0,9,3,2,20,2,161,2,6,9,3,2,20,2,161,2,6,9,3,2,16,1,0,1,0,9,3,2,16,1,0,1,0,1,0,1,0,1,0,9,3,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,10,83,0,2,9,3,2,12,2,238,2,50,9,3,2,12,2,238,2,42,10,83,0,2,9,3,2,28,2,95,2,5,9,3,2,28,2,95,2,5,10,83,0,2,9,3,2,16,2,214,2,16,9,3,2,16,2,214,2,16,9,7,9,1,1,0,9,2,2,110,10,84,0,4,4,225,122,116,63,9,3,2,22,2,163,2,8,9,3,2,22,2,163,2,8,9,3,2,3,1,0,1,0,9,2,3,220,0,10,85,0,3,2,5,2,3,9,3,1,0,2,6,2,15,9,2,3,74,1,10,86,0,6,4,225,122,116,63,2,5,2,3,9,3,2,22,2,163,2,8,9,3,2,22,2,163,2,8,9,3,1,0,2,6,2,15,9,2,3,184,1,10,85,0,3,2,251,2,253,9,3,1,0,2,250,2,241,9,2,3,38,2,10,87,0,3,4,225,122,116,63,2,251,2,253,9,1,3,148,2,9,8,9,1,1,0,9,2,2,35,10,89,0,4,9,3,2,42,2,72,2,12,2,250,9,3,1,0,2,12,1,0,2,30,9,2,2,55,10,89,0,4,9,3,2,72,2,55,2,12,2,250,9,3,1,0,2,14,1,0,2,30,9,2,2,75,10,89,0,4,9,3,2,30,2,78,2,12,2,251,9,3,1,0,2,10,1,0,2,30,9,2,2,95,10,90,0,3,9,3,2,72,2,55,2,12,2,250,9,3,1,0,2,14,1,0,9,2,2,115,10,90,0,3,9,3,2,30,2,78,2,12,2,251,9,3,1,0,2,10,1,0,9,2,3,135,0,10,90,0,3,9,3,2,72,2,55,2,12,2,250,9,3,1,0,2,14,1,0,9,1,3,180,0,9,4,9,1,1,0,9,2,2,55,10,91,0,7,2,95,2,95,2,242,9,3,2,246,2,196,2,45,9,3,2,50,2,206,2,206,9,3,2,35,1,0,1,0,1,1,9,2,2,115,10,91,0,7,2,95,2,95,2,242,9,3,2,246,2,196,2,45,9,3,2,50,2,206,2,206,9,3,2,35,1,0,1,0,1,1,9,1,3,175,0,9,3,9,2,1,0,10,92,0,3,9,3,2,10,2,231,2,60,9,3,2,10,2,231,2,60,2,40,9,2,2,16,10,93,0,4,9,3,2,229,2,236,2,62,9,3,2,229,2,236,2,62,2,95,2,40,9,2,2,32,10,92,0,3,9,3,2,10,2,231,2,60,9,3,2,10,2,231,2,60,2,40,9,6,9,1,1,0,9,2,2,50,10,94,0,6,2,50,2,50,2,244,9,3,2,30,2,196,2,50,9,3,2,30,2,196,2,50,2,5,9,2,2,105,10,95,0,8,2,5,2,12,2,216,9,3,2,24,1,0,2,30,9,3,2,24,1,0,2,30,9,3,2,42,2,170,2,226,9,3,2,42,2,170,2,226,2,10,9,2,3,135,0,10,95,0,8,2,6,2,244,2,216,9,3,2,24,1,0,2,38,9,3,2,24,1,0,2,16,9,3,2,42,2,170,2,221,9,3,2,10,2,221,2,55,2,10,9,2,3,4,1,10,96,0,9,2,5,2,246,2,216,9,3,2,24,1,0,2,38,9,3,2,24,1,0,2,16,9,3,2,42,2,170,2,221,9,3,2,10,2,221,2,55,2,10,9,3,1,0,2,14,2,226,9,2,1,4,10,95,0,8,2,6,2,244,2,216,9,3,2,24,1,0,2,38,9,3,2,24,1,0,2,16,9,3,2,42,2,170,2,221,9,3,2,10,2,221,2,55,2,10,10,97,0,1,9,2,3,4,1,1,4,9,5,9,1,1,0,9,2,2,50,10,98,0,6,2,50,2,40,2,251,9,3,2,30,2,196,2,40,9,3,2,30,2,196,2,40,1,1,9,2,1,1,10,99,0,6,2,5,9,3,2,246,1,0,2,30,9,3,2,246,2,2,2,36,1,3,9,3,2,34,2,184,2,50,9,3,2,34,2,184,2,50,9,2,3,4,1,10,100,0,8,2,6,2,252,9,3,2,246,1,0,2,30,9,3,2,246,2,2,2,36,1,3,9,3,2,34,2,184,2,50,9,3,2,34,2,184,2,50,1,1,9,2,3,164,1,10,101,0,7,2,5,9,3,2,246,1,0,2,30,9,3,2,246,2,2,2,36,1,3,9,3,2,34,2,184,2,50,9,3,2,34,2,184,2,50,1,1,10,97,0,1,9,2,3,4,1,3,164,1,10,102,0,6,2,98,2,23,2,231,9,3,2,35,2,166,2,5,9,3,2,35,2,166,2,5,9,3,1,0,1,0,2,201,9,2,2,50,10,103,0,5,2,45,2,40,2,12,9,3,2,40,2,186,2,30,9,3,2,40,2,186,2,30,9,2,1,1,10,95,0,8,2,6,2,246,2,216,9,3,2,20,1,0,2,30,9,3,2,20,1,0,2,30,9,3,2,40,2,170,2,216,9,3,2,40,2,170,2,216,2,20,10,104,0,2,9,3,2,16,1,0,2,10,2,80,10,105,0,4,9,3,2,60,2,55,2,246,9,3,2,60,2,55,2,246,9,3,2,20,2,2,1,0,9,3,2,2,2,16,2,5,10,106,0,5,9,3,2,60,2,52,2,246,9,3,2,60,2,52,2,246,9,3,2,20,2,2,1,0,9,3,2,2,2,16,2,5,9,3,1,0,1,0,2,186,10,97,0,1,9,2,3,240,0,3,8,2,9,2,1,0,10,107,0,3,2,50,2,80,9,3,2,50,2,80,1,0,9,2,2,70,10,108,0,6,2,45,2,50,2,12,1,1,9,3,2,40,2,186,2,30,9,3,2,40,2,186,2,30,9,2,3,140,0,10,109,0,8,2,6,2,216,9,3,2,20,1,0,2,30,9,3,2,20,1,0,2,30,2,20,1,1,9,3,2,40,2,170,2,216,9,3,2,40,2,170,2,216,10,110,0,3,1,1,9,3,2,10,2,206,2,40,9,3,2,10,2,206,2,40,10,111,0,5,1,1,9,3,2,10,2,211,2,50,9,3,2,10,2,211,2,50,2,35,2,251,10,97,0,1,9,2,3,210,0,3,18,2,9,2,9,2,1,0,10,112,0,5,9,3,2,20,2,20,2,75,9,3,2,236,2,30,2,55,1,1,2,244,2,15,9,2,2,50,10,113,0,6,9,3,2,20,2,20,2,75,9,3,2,236,2,30,2,55,1,1,2,231,2,30,2,90,10,115,0,6,2,60,2,55,2,244,9,3,2,30,2,201,2,186,9,3,2,30,2,201,2,186,9,3,2,226,1,0,1,0,10,115,0,6,2,64,2,45,2,246,9,3,2,40,2,226,2,60,9,3,2,40,2,226,2,60,9,3,2,231,1,0,1,0,10,116,0,3,1,1,1,1,2,60,10,117,0,5,2,85,9,3,2,24,2,20,2,244,9,3,2,24,2,20,2,244,1,1,2,60,9,2,2,112,10,118,0,3,2,95,9,3,2,70,2,10,2,10,9,3,2,70,2,10,2,10,9,8,9,1,1,0,9,2,2,18,10,119,0,2,2,82,2,15,9,2,2,26,10,120,0,4,2,98,9,3,2,80,2,216,1,0,9,3,2,80,2,216,1,0,1,1,9,2,2,42,10,121,0,7,2,93,9,3,2,55,2,82,1,0,9,3,2,55,2,82,1,0,9,3,2,42,2,2,1,0,9,3,2,42,2,2,1,0,1,1,2,50,9,2,2,56,10,122,0,5,2,90,9,3,2,40,2,90,1,0,9,3,2,40,2,90,1,0,9,3,2,42,1,0,1,0,9,3,2,42,1,0,1,0,9,2,2,68,10,122,0,5,2,80,9,3,2,50,2,84,1,0,9,3,2,50,2,84,1,0,9,3,2,42,1,0,1,0,9,3,2,42,1,0,1,0,9,2,2,76,10,123,0,6,2,90,9,3,2,80,2,236,1,0,9,3,2,80,2,236,1,0,9,3,2,40,1,0,1,0,9,3,2,40,1,0,1,0,1,1,9,1,2,102,10,124,0,9,2,52,2,75,9,3,2,10,2,178,2,50,9,3,2,10,2,178,2,50,9,3,2,12,2,10,2,12,9,3,2,12,2,10,2,12,9,3,2,30,1,0,1,0,1,1,1,1,9,2,1,0,10,125,0,1,2,10,10,126,0,6,1,1,2,20,2,251,1,1,1,1,2,241,10,127,0,2,2,20,2,220,10,127,0,2,2,20,2,180,9,2,2,120,10,128,0,5,2,20,2,159,2,88,9,3,2,50,2,30,2,40,9,3,2,50,2,30,2,40,10,127,0,2,2,20,1,255,9,2,3,220,0,10,129,0,1,1,255,10,130,0,5,1,1,2,20,2,6,1,1,1,1,10,127,0,2,2,20,2,36,10,127,0,2,2,20,2,76,9,2,2,120,10,128,0,5,2,20,2,98,2,88,9,3,2,50,2,30,2,40,9,3,2,50,2,30,2,40,10,127,0,2,2,20,1,1,9,2,3,220,0,10,129,0,1,1,1,10,131,0,7,1,1,2,90,9,3,2,42,2,90,1,0,9,3,2,42,2,90,1,0,9,3,2,62,2,12,1,0,9,3,2,62,2,12,1,0,1,1,9,2,1,0,10,132,0,1,2,201,10,133,0,3,2,196,9,3,2,30,2,12,1,0,2,248,10,134,0,2,2,214,2,10,10,134,0,2,2,42,2,90,10,135,0,3,2,55,1,1,9,3,2,30,2,5,1,0,9,2,3,205,0,10,134,0,2,2,55,1,1,10,137,0,5,1,1,2,98,9,3,2,24,2,96,1,0,9,3,2,24,2,96,1,0,2,50,10,138,0,2,2,10,9,3,2,30,2,10,1,0,10,139,0,2,9,3,2,50,1,0,1,0,9,3,2,30,2,10,2,20,10,139,0,2,9,3,2,5,1,0,1,0,9,3,2,5,1,0,1,0,10,140,0,3,9,3,2,50,2,10,1,0,9,3,2,50,2,10,1,0,2,51,10,140,0,3,9,3,2,5,2,2,2,35,9,3,2,5,2,2,2,221,2,49,10,141,0,2,1,1,9,3,2,30,2,5,1,0,9,2,1,4,10,136,0,1,1,1,9,2,1,0,10,142,0,4,2,70,2,20,9,3,2,40,2,186,2,10,9,3,2,40,2,186,2,10,10,143,0,2,1,1,1,1,9,2,2,55,10,121,0,7,2,80,9,3,2,80,2,50,1,0,9,3,2,80,2,50,1,0,9,3,2,60,2,30,2,10,9,3,2,60,2,30,2,10,1,1,2,70,9,2,2,96,10,118,0,3,2,95,9,3,2,70,2,10,1,0,9,3,2,70,2,10,1,0,9,2,2,110,10,142,0,4,2,70,2,20,9,3,2,40,2,186,2,10,9,3,2,40,2,186,2,10,10,144,0,3,1,1,1,1,1,1,9,2,3,210,0,10,145,0,4,2,95,1,255,9,3,2,70,2,10,1,0,9,3,2,70,2,10,1,0,9,2,3,224,0,10,146,0,5,2,70,2,20,1,255,9,3,2,40,2,186,2,10,9,3,2,40,2,186,2,10,9,3,9,2,1,0,10,147,0,7,1,1,2,97,4,133,235,81,62,2,22,9,3,2,20,1,0,2,98,9,3,2,20,1,0,2,98,9,3,2,206,1,0,1,0,9,2,2,45,10,148,0,8,1,1,2,97,4,215,163,112,62,2,22,9,3,2,40,2,226,2,30,9,3,2,40,2,226,2,30,9,3,2,206,1,0,1,0,2,50,9,2,2,95,10,147,0,7,1,1,2,97,4,133,235,81,62,2,22,9,3,2,20,1,0,2,98,9,3,2,20,1,0,2,98,9,3,2,206,1,0,1,0,9,6,9,1,1,0,9,2,2,30,10,149,0,5,2,88,2,196,9,3,2,80,1,0,1,0,9,3,2,30,1,0,2,70,2,10,9,2,2,50,10,150,0,4,9,3,2,95,2,5,1,0,9,3,2,95,2,5,1,0,2,25,1,1,9,2,3,170,0,10,150,0,4,9,3,2,95,2,10,1,0,9,3,2,95,2,10,1,0,3,19,1,1,1,9,2,3,210,0,10,151,0,4,9,3,2,50,2,196,2,20,9,3,2,50,2,196,2,20,1,3,2,92,9,2,3,250,0,10,125,0,1,1,3,10,152,0,7,1,1,9,3,2,30,2,42,2,5,9,3,2,20,2,90,2,15,9,3,2,20,2,90,2,15,1,2,9,3,2,2,2,4,1,0,1,1,9,2,2,40,10,153,0,6,2,80,9,3,2,20,1,0,2,10,9,3,2,25,1,0,2,236,9,3,2,70,2,226,2,40,9,3,2,80,2,246,1,0,1,1,9,2,3,14,1,10,154,0,6,2,90,1,4,9,3,2,80,2,246,2,20,9,3,2,80,2,246,2,20,9,3,2,20,1,0,2,226,1,1,9,2,3,64,1,10,125,0,1,1,4,10,155,0,4,2,66,9,3,2,42,1,0,1,0,9,3,2,42,1,0,1,0,3,160,0,10,156,0,5,9,3,2,10,1,0,2,98,9,3,2,16,2,214,2,10,2,35,2,10,2,50,10,157,0,4,9,3,2,10,1,0,2,98,9,3,2,16,2,214,2,10,2,35,2,10,10,158,0,5,9,3,2,10,1,0,2,98,9,3,2,16,2,214,2,10,2,221,2,246,2,50,10,159,0,4,9,3,2,10,1,0,2,98,9,3,2,16,2,214,2,10,2,221,2,246,9,2,3,155,0,10,153,0,6,2,98,9,3,2,2,1,0,1,0,9,3,2,30,2,50,2,20,9,3,2,80,2,42,2,5,9,3,2,80,2,42,2,5,2,60,9,2,3,210,0,10,160,0,7,2,97,9,3,2,2,1,0,1,0,9,3,2,30,2,52,2,20,9,3,2,80,2,50,2,5,9,3,2,80,2,36,2,5,2,60,2,5,9,2,3,225,0,10,103,0,5,2,70,2,25,2,18,9,3,2,60,2,206,2,216,9,3,2,60,2,206,2,216,9,2,3,237,0,10,161,0,7,1,1,2,20,1,1,9,3,2,10,2,30,2,10,9,3,2,10,2,40,2,30,9,3,2,50,2,20,2,30,9,3,2,30,2,226,2,50,9,2,3,0,1,10,162,0,9,2,85,2,20,1,1,9,3,2,12,2,35,2,251,9,3,2,8,2,86,2,80,9,3,2,50,2,20,2,40,9,3,2,40,2,216,2,216,2,236,2,80,9,3,2,20,1,0,2,241,9,3,2,20,1,0,2,25,9,2,3,114,1,10,83,0,2,9,3,2,236,2,236,2,55,9,3,2,238,2,236,2,55,9,2,3,154,1,10,163,0,5,9,3,2,236,2,231,2,50,9,3,2,238,2,231,2,50,2,40,9,3,2,30,1,0,1,0,1,1,10,164,0,4,2,80,9,3,2,20,1,0,2,36,9,3,2,22,1,0,2,226,2,17,9,2,2,40,10,165,0,3,2,50,9,3,2,30,1,0,1,0,1,1,10,83,0,2,9,3,2,12,1,0,2,60,9,3,2,16,2,214,1,0,10,166,0,4,9,3,2,16,2,214,1,0,9,3,2,5,1,0,2,98,2,216,2,60,10,167,0,3,9,3,2,16,2,214,1,0,9,3,2,5,1,0,2,98,2,216,10,166,0,4,9,3,2,5,1,0,2,98,9,3,2,16,2,214,1,0,2,40,2,60,10,167,0,3,9,3,2,5,1,0,2,98,9,3,2,16,2,214,1,0,2,40,9,3,2,5,1,0,1,0,9,3,2,30,2,50,2,25,9,2,3,242,0,10,168,0,8,2,98,9,3,2,2,1,0,1,0,9,3,2,80,2,95,1,0,9,3,2,50,2,216,2,30,9,3,2,60,2,10,1,0,2,181,9,3,1,0,2,50,1,0,2,80,9,2,3,16,1,10,169,0,7,2,98,9,3,2,2,1,0,1,0,9,3,2,80,2,97,1,0,9,3,2,50,2,216,2,30,9,3,2,60,2,10,1,0,2,181,9,3,1,0,2,50,1,0,10,170,0,2,9,3,2,20,2,85,2,30,9,3,2,16,2,214,2,10,10,171,0,5,2,55,2,45,9,3,2,246,2,196,2,72,9,3,2,16,2,214,1,0,2,80,10,172,0,4,2,55,2,45,9,3,2,246,2,196,2,72,9,3,2,16,2,214,1,0,9,2,3,204,1,10,165,0,3,2,50,9,3,2,30,1,0,1,0,1,1,10,173,0,4,2,90,2,10,9,3,2,18,1,0,2,20,9,3,2,20,1,0,2,236,10,174,0,6,2,87,2,10,9,3,2,18,1,0,2,20,9,3,2,20,1,0,2,236,9,3,2,5,2,2,2,97,2,35,10,175,0,7,2,87,2,10,9,3,2,18,1,0,2,20,9,3,2,20,1,0,2,236,9,3,2,5,2,2,2,97,2,206,2,40,10,176,0,6,2,74,2,10,2,244,2,231,9,3,2,18,1,0,2,20,9,3,2,20,1,0,2,236,10,176,0,6,2,74,2,10,2,12,2,25,9,3,2,18,1,0,2,20,9,3,2,20,1,0,2,236,10,175,0,7,2,95,2,10,9,3,2,18,1,0,2,20,9,3,2,20,1,0,2,236,9,3,2,10,2,80,2,45,2,206,2,50,9,4,9,2,1,0,10,177,0,8,2,10,9,3,2,55,2,82,2,10,9,3,2,30,2,201,2,20,2,10,2,95,9,3,2,26,1,0,1,0,9,3,2,22,1,0,1,0,2,30,9,2,2,25,10,178,0,6,2,4,9,3,2,20,2,20,2,50,9,3,2,30,2,206,2,20,2,88,9,3,2,26,1,0,1,0,9,3,2,22,1,0,1,0,9,2,2,50,10,179,0,7,2,250,9,3,2,211,2,186,2,30,9,3,2,30,2,201,2,20,2,244,2,94,9,3,2,26,1,0,1,0,9,3,2,22,1,0,1,0,9,2,2,75,10,178,0,6,2,4,9,3,2,20,2,20,2,50,9,3,2,30,2,206,2,20,2,88,9,3,2,26,1,0,1,0,9,3,2,22,1,0,1,0,9,1,9,2,1,2,10,177,0,8,2,10,9,3,2,55,2,82,2,10,9,3,2,30,2,201,2,20,2,10,2,95,9,3,2,26,1,0,1,0,9,3,2,22,1,0,1,0,2,30,9,3,9,2,1,0,10,180,0,4,2,93,9,3,2,15,2,10,2,12,9,3,2,26,2,178,2,12,9,3,2,26,2,178,2,244,9,2,2,14,10,181,0,9,1,1,1,1,9,3,2,14,2,5,1,0,9,3,2,17,2,50,2,36,9,3,2,30,2,241,2,52,9,3,2,36,2,186,2,218,2,5,9,3,2,250,2,8,1,0,2,35,9,2,2,30,10,180,0,4,2,95,9,3,2,16,2,28,2,30,9,3,2,28,2,216,2,42,9,3,2,32,2,178,2,230,9,1,9,2,2,84,10,180,0,4,2,93,9,3,2,15,2,10,2,12,9,3,2,26,2,178,2,12,9,3,2,26,2,178,2,244,9,2,9,2,1,0,10,182,0,9,2,80,2,70,2,250,2,6,9,3,2,35,2,226,2,50,9,3,2,35,2,216,2,246,9,3,2,20,1,0,2,5,9,3,2,20,1,0,2,251,2,50,9,2,2,20,10,183,0,6,2,74,9,3,2,35,2,221,2,30,9,3,2,35,2,221,2,30,9,3,2,20,1,0,1,0,9,3,2,20,1,0,1,0,2,50,9,1,9,2,2,80,10,182,0,9,2,80,2,70,2,250,2,6,9,3,2,35,2,226,2,50,9,3,2,35,2,216,2,246,9,3,2,20,1,0,2,5,9,3,2,20,1,0,2,251,2,50,10,83,0,2,9,3,2,55,2,251,2,50,9,3,2,55,2,201,2,30,10,184,0,2,2,30,9,3,1,0,1,0,2,50,10,167,0,3,9,3,2,90,1,0,1,0,9,3,2,55,2,251,2,50,1,0,10,185,0,4,9,3,2,62,2,62,1,0,9,3,2,62,2,194,1,0,2,16,9,3,1,0,2,226,1,0,10,186,0,6,2,22,2,12,9,3,2,15,2,166,2,35,9,3,2,15,2,166,2,226,9,3,2,251,1,0,1,0,2,93,10,187,0,3,2,50,9,3,2,10,1,0,2,30,9,3,2,10,2,10,2,231,10,188,0,5,2,25,9,3,2,10,1,0,2,231,9,3,2,10,2,2,2,28,9,3,2,15,2,166,2,226,9,3,2,15,2,166,2,35,10,188,0,5,2,24,9,3,2,10,2,10,2,231,9,3,2,10,1,0,2,28,9,3,2,15,2,166,2,226,9,3,2,15,2,166,2,35,10,187,0,3,1,0,9,3,2,10,2,2,2,28,9,3,2,10,1,0,2,231,10,187,0,3,1,0,9,3,2,10,1,0,2,28,9,3,2,10,2,10,2,231,10,188,0,5,2,231,9,3,2,10,1,0,2,231,9,3,2,10,2,2,2,28,9,3,2,15,2,166,2,226,9,3,2,15,2,166,2,35,10,188,0,5,2,231,9,3,2,10,2,10,2,231,9,3,2,10,1,0,2,28,9,3,2,15,2,166,2,226,9,3,2,15,2,166,2,35,10,187,0,3,2,206,9,3,2,10,2,2,2,28,9,3,2,10,1,0,2,236,9,2,3,235,0,10,189,0,5,2,206,2,22,9,3,2,60,2,226,2,20,9,3,2,60,2,226,2,20,1,1,9,2,3,54,1,10,190,0,4,2,206,2,136,9,3,2,15,2,206,2,30,9,3,2,15,2,206,2,30,9,2,3,84,1,10,191,0,5,2,206,2,134,9,3,2,251,1,1,2,10,9,3,2,30,2,196,2,20,9,3,2,10,2,5,1,0,9,4,9,2,1,0,10,118,0,3,2,90,9,3,2,72,2,226,2,20,9,3,2,72,2,226,2,20,9,2,2,25,10,180,0,4,2,98,9,3,2,10,2,30,2,20,9,3,2,80,2,10,2,20,9,3,2,80,2,10,2,20,9,2,2,50,10,118,0,3,2,90,9,3,2,80,2,10,2,20,9,3,2,80,2,10,2,20,9,2,2,75,10,192,0,6,2,99,9,3,2,12,2,98,2,72,2,240,9,3,2,90,2,30,2,10,9,3,2,90,2,30,2,10,2,60,9,1,9,2,1,2,10,118,0,3,2,90,9,3,2,72,2,226,2,20,9,3,2,72,2,226,2,20,9,2,9,2,1,0,10,193,0,7,2,13,2,244,2,93,9,3,2,60,2,206,2,20,9,3,2,221,2,184,2,40,9,3,2,22,1,0,1,0,9,3,2,22,1,0,1,0,9,2,2,25,10,194,0,6,1,0,2,90,9,3,2,30,2,196,2,226,9,3,2,30,2,196,2,226,9,3,2,22,1,0,1,0,9,3,2,22,1,0,1,0,9,1,9,2,1,1,10,193,0,7,2,13,2,244,2,93,9,3,2,60,2,206,2,20,9,3,2,221,2,184,2,40,9,3,2,22,1,0,1,0,9,3,2,22,1,0,1,0,9,2,9,2,1,0,10,195,0,7,2,20,2,20,2,92,9,3,2,8,1,0,2,32,9,3,2,8,2,34,2,216,9,3,2,20,2,206,2,201,9,3,2,20,2,221,2,60,9,2,2,12,10,195,0,7,2,20,2,20,1,1,9,3,2,8,2,2,2,244,9,3,2,8,2,42,2,10,9,3,2,20,2,196,2,246,9,3,2,20,2,196,2,10,9,1,9,2,2,54,10,195,0,7,2,20,2,20,2,92,9,3,2,8,1,0,2,32,9,3,2,8,2,34,2,216,9,3,2,20,2,206,2,201,9,3,2,20,2,221,2,60,10,196,0,7,1,1,2,32,2,244,2,246,9,3,2,40,2,166,2,231,9,3,2,40,2,166,2,231,1,1,10,197,0,6,2,50,2,50,2,97,9,3,2,62,2,55,2,30,9,3,2,62,2,55,2,30,1,1,9,2,1,0,10,118,0,3,2,85,9,3,2,50,2,216,2,30,9,3,2,50,2,216,2,30,9,2,2,25,10,198,0,6,2,86,9,3,2,20,1,0,1,0,9,3,2,236,1,0,2,25,9,3,2,80,1,0,2,10,9,3,2,226,2,236,2,50,2,30,9,2,2,50,10,118,0,3,2,92,9,3,2,60,2,20,2,30,9,3,2,60,2,20,2,30,9,2,2,75,10,199,0,6,2,86,9,3,2,20,1,0,1,0,9,3,2,236,1,0,2,25,9,3,2,80,1,0,2,10,9,3,2,226,2,236,2,50,2,226,9,2,1,1,10,200,0,5,2,60,2,60,9,3,2,30,2,176,2,30,9,3,2,30,2,176,2,30,1,1,10,201,0,3,9,3,2,20,1,0,2,30,9,3,2,15,2,10,2,90,1,0,10,201,0,3,9,3,2,15,2,10,2,90,9,3,2,20,1,0,2,30,2,50,10,201,0,3,9,3,2,20,1,0,2,30,9,3,2,15,2,10,2,90,1,1,10,201,0,3,9,3,2,15,2,10,2,90,9,3,2,20,1,0,2,30,3,150,0,9,2,3,4,1,10,202,0,8,2,40,2,10,3,180,0,2,40,9,3,2,40,2,30,2,40,9,3,2,50,2,196,2,30,9,3,2,20,1,0,2,10,9,3,2,40,2,20,2,20,10,203,0,3,1,2,9,3,2,50,2,10,1,0,9,3,2,50,2,10,1,0,10,204,0,4,3,64,1,9,3,2,30,2,30,2,10,9,3,2,30,2,30,2,10,1,2,10,203,0,3,1,5,9,3,2,55,2,15,1,0,9,3,2,55,2,15,1,0,10,205,0,5,1,5,2,44,9,3,2,10,1,0,2,10,9,3,2,10,2,50,2,30,1,0,10,205,0,5,1,5,2,44,9,3,2,12,1,0,2,10,9,3,2,10,2,50,2,30,1,0,9,2,3,48,2,10,206,0,7,2,50,2,40,1,0,1,5,9,3,2,40,2,206,2,30,9,3,2,40,2,206,2,30,1,1,9,2,1,6,10,207,0,7,1,5,9,3,2,226,2,236,2,50,9,3,2,224,2,232,2,55,2,242,9,3,2,26,1,0,1,0,9,3,2,26,1,0,1,0,9,3,2,246,1,0,1,0,9,2,3,168,2,10,207,0,7,1,5,9,3,2,226,2,236,2,50,9,3,2,224,2,232,2,55,2,242,9,3,2,26,1,0,1,0,9,3,2,26,1,0,1,0,9,3,2,246,1,0,1,0,9,2,3,208,2,10,125,0,1,1,5,10,139,0,2,9,3,2,24,1,0,1,0,9,3,2,24,1,0,1,0,10,208,0,2,2,90,2,8,10,209,0,5,2,80,2,10,2,206,9,3,2,20,1,0,2,15,9,3,2,20,1,0,2,236,9,2,2,50,10,210,0,7,2,98,2,22,9,3,2,4,1,0,1,0,9,3,2,30,2,50,2,10,9,3,2,50,2,10,2,50,9,3,2,50,2,236,2,226,1,1,9,2,2,68,10,211,0,9,2,99,2,50,9,3,2,4,1,0,1,0,9,3,2,75,2,98,2,15,2,196,9,3,2,40,2,20,2,60,9,3,2,70,2,216,2,226,2,90,1,1,9,2,2,90,10,212,0,7,2,98,2,95,9,3,2,4,1,0,1,0,9,3,2,60,2,50,2,10,2,236,9,3,2,50,1,0,2,50,9,3,2,60,2,226,1,0,10,173,0,4,2,82,2,108,9,3,2,20,1,0,2,15,9,3,2,20,1,0,2,236,10,208,0,2,2,90,2,108,9,2,1,0,10,213,0,2,2,206,2,20,9,2,2,18,10,214,0,7,2,214,2,20,2,20,9,3,2,8,1,0,2,35,9,3,2,8,2,30,2,216,9,3,2,20,2,206,2,206,9,3,2,20,2,226,2,60,9,2,2,36,10,215,0,8,2,228,2,20,2,20,2,86,9,3,2,8,2,30,2,216,9,3,2,8,1,0,2,30,9,3,2,20,2,226,2,60,9,3,2,20,2,206,2,206,9,2,2,48,10,216,0,9,2,238,2,20,1,1,1,1,9,3,2,10,2,30,2,20,9,3,2,10,2,10,1,0,9,3,2,40,2,50,2,30,9,3,2,40,2,50,2,30,1,1,9,2,2,76,10,217,0,10,2,12,2,20,2,80,1,1,2,221,9,3,2,10,2,35,2,241,9,3,2,6,2,72,2,92,9,3,2,60,2,10,2,216,9,3,2,50,2,246,2,60,1,1,9,3,2,20,1,0,2,20,9,3,2,20,1,0,2,30,9,3,2,20,1,0,2,226,9,2,3,190,0,10,213,0,2,2,45,2,10,9,2,3,4,1,10,213,0,2,2,206,2,246,10,167,0,3,9,3,2,30,2,55,2,50,9,3,2,16,2,214,2,10,2,30,10,166,0,4,9,3,2,16,2,214,2,10,9,3,2,70,2,251,2,55,2,206,2,50,10,167,0,3,9,3,2,16,2,214,2,10,9,3,2,98,2,5,2,10,2,236,10,219,0,5,1,1,1,1,1,1,2,3,1,0,9,2,2,68,10,220,0,9,2,55,2,36,2,15,1,1,1,1,9,3,2,30,2,206,2,40,9,3,2,30,2,206,2,40,9,3,2,20,2,12,2,10,9,3,2,20,2,12,2,10,9,2,2,96,10,220,0,9,2,55,2,78,2,32,1,1,1,1,9,3,2,30,2,206,2,40,9,3,2,30,2,206,2,40,9,3,2,20,2,12,2,10,9,3,2,20,2,12,2,10,9,2,2,120,10,221,0,5,2,90,2,98,2,45,9,3,2,80,2,20,1,0,9,3,2,80,2,20,1,0,10,222,0,2,1,1,2,45,9,2,3,230,0,10,222,0,2,1,1,2,45,9,2,3,34,1,10,222,0,2,1,1,1,0,9,5,9,2,1,0,10,118,0,3,2,88,9,3,2,45,2,191,2,20,9,3,2,45,2,191,2,20,9,2,2,8,10,120,0,4,2,99,9,3,2,50,2,196,2,30,9,3,2,50,2,196,2,30,1,1,9,2,2,24,10,123,0,6,2,97,9,3,2,50,2,184,2,10,9,3,2,50,2,184,2,10,9,3,2,12,2,4,1,0,9,3,2,12,2,4,1,0,1,1,9,2,2,40,10,118,0,3,2,95,9,3,2,50,2,196,1,0,9,3,2,50,2,196,1,0,9,2,2,48,10,118,0,3,2,88,9,3,2,45,2,191,2,20,9,3,2,45,2,191,2,20,10,223,0,7,2,70,9,3,2,85,2,30,1,0,9,3,2,85,2,30,1,0,9,3,2,90,2,30,1,0,9,3,2,90,2,30,1,0,1,1,2,80,9,2,2,102,10,224,0,5,2,30,9,3,2,90,2,10,1,0,9,3,2,90,2,10,1,0,9,3,2,90,2,30,1,0,9,3,2,90,2,30,1,0,9,3,2,98,1,0,1,0,9,2,3,4,1,10,225,0,6,2,60,2,50,9,3,2,40,1,0,1,0,9,3,2,40,1,0,1,0,9,3,2,40,2,196,2,40,9,3,2,40,2,196,2,40,9,5,9,1,1,0,9,2,2,70,10,99,0,6,2,98,9,3,2,2,1,0,1,0,9,3,2,2,2,42,2,4,1,3,9,3,2,229,2,236,2,50,9,3,2,229,2,236,2,50,9,2,3,160,0,10,101,0,7,2,98,9,3,2,2,1,0,1,0,9,3,2,2,2,42,2,4,1,3,9,3,2,238,1,1,2,5,9,3,2,238,1,1,2,5,1,1,9,2,3,24,1,10,226,0,8,2,98,9,3,2,2,1,0,1,0,9,3,2,2,2,42,2,4,1,3,9,3,2,238,1,1,2,5,9,3,2,238,1,1,2,5,1,1,2,5,9,2,1,4,10,226,0,8,2,98,9,3,2,2,1,0,1,0,9,3,2,2,2,42,2,4,1,3,9,3,2,238,1,1,2,5,9,3,2,238,1,1,2,5,1,1,2,251,10,97,0,1,9,2,3,160,0,1,4,9,4,9,1,1,0,9,2,2,60,10,227,0,7,2,56,9,3,2,16,1,0,2,30,9,3,2,14,2,2,2,214,2,10,2,10,9,3,2,10,2,206,2,50,9,3,2,20,2,176,1,0,9,2,3,160,0,10,228,0,8,2,56,9,3,2,16,1,0,2,30,9,3,2,14,2,2,2,214,2,10,9,3,2,10,2,10,2,85,9,3,2,246,2,196,2,40,2,30,9,3,2,246,1,0,1,0,9,2,1,3,10,229,0,7,2,57,9,3,2,16,1,0,2,30,9,3,2,14,2,2,2,214,2,10,9,3,2,12,2,14,2,85,9,3,2,246,2,196,2,40,9,3,2,246,2,10,1,0,10,97,0,1,9,2,3,160,0,1,3,9,3,2,35,2,10,2,40,9,2,2,10,10,230,0,5,1,1,9,3,2,40,2,90,1,0,9,3,2,40,2,90,1,0,1,1,2,80,9,2,2,36,10,231,0,4,2,96,9,3,2,50,2,85,1,0,9,3,2,50,2,85,1,0,2,80,9,6,9,2,1,0,10,232,0,5,2,10,9,3,2,251,2,194,2,35,9,3,2,251,2,201,2,40,1,1,1,1,9,2,2,12,10,233,0,6,2,20,2,93,9,3,2,251,2,194,2,35,9,3,2,251,2,201,2,40,2,80,1,1,9,2,2,24,10,232,0,5,2,10,9,3,2,251,2,194,2,35,9,3,2,251,2,201,2,40,1,1,1,1,9,2,2,36,10,233,0,6,2,20,2,93,9,3,2,251,2,194,2,35,9,3,2,251,2,201,2,40,2,80,1,1,9,2,2,70,10,234,0,6,2,234,9,3,2,251,2,194,2,35,9,3,2,251,2,201,2,40,1,1,1,1,9,3,2,236,1,0,1,0,9,2,1,1,10,232,0,5,2,10,9,3,2,251,2,194,2,35,9,3,2,251,2,201,2,40,1,1,1,1,9,5,9,2,1,0,10,214,0,7,2,226,2,20,2,10,9,3,2,8,1,0,2,30,9,3,2,8,2,10,2,226,9,3,2,20,2,196,2,216,9,3,2,20,2,196,2,40,9,2,2,35,10,235,0,7,2,246,2,20,2,10,9,3,2,8,1,0,2,30,9,3,2,8,2,10,2,226,9,3,2,20,2,196,2,216,9,3,2,20,2,196,2,40,9,2,2,50,10,236,0,8,1,0,2,20,2,250,9,3,2,10,2,30,2,70,9,3,2,10,2,10,2,30,9,3,2,50,2,60,2,40,9,3,2,50,2,60,2,40,1,1,9,2,2,72,10,237,0,10,2,5,2,20,2,239,2,90,9,3,2,10,2,50,2,80,9,3,2,10,2,40,2,60,9,3,2,60,2,60,2,226,9,3,2,60,2,60,2,226,1,1,1,1,9,2,2,95,10,238,0,9,2,5,2,20,2,232,2,90,9,3,2,10,2,40,2,70,9,3,2,10,2,30,2,50,9,3,2,60,2,60,2,226,9,3,2,60,2,60,2,226,1,1,10,239,0,5,2,90,2,10,9,3,2,221,1,0,1,0,9,3,2,20,2,211,2,40,9,3,2,20,2,211,2,40,10,240,0,6,2,84,2,60,9,3,2,60,1,0,1,0,9,3,2,20,2,206,2,30,9,3,2,20,2,206,2,30,1,1,9,3,2,62,2,254,2,45,9,3,2,30,1,0,2,10,10,241,0,5,2,86,2,246,9,3,2,251,2,214,2,50,2,20,2,50,10,241,0,5,2,84,2,251,9,3,2,254,2,190,2,45,2,20,2,50,10,242,0,4,2,86,2,246,9,3,2,251,2,214,2,50,2,20,10,242,0,4,2,80,2,15,9,3,2,254,2,190,2,45,2,20,10,243,0,7,2,78,2,216,9,3,2,50,2,75,2,20,2,10,1,1,1,1,9,3,2,236,1,0,1,0,10,242,0,4,2,80,2,20,9,3,2,254,2,186,2,45,2,20,9,9,9,2,1,0,10,244,0,3,9,3,2,95,1,0,1,0,9,3,2,95,1,0,1,0,2,251,9,2,2,22,10,245,0,4,9,3,2,88,2,35,1,0,9,3,2,95,2,251,1,0,2,6,2,95,9,2,2,44,10,246,0,3,9,3,2,95,2,241,1,0,9,3,2,95,2,246,1,0,2,92,9,2,2,66,10,245,0,4,9,3,2,95,2,251,1,0,9,3,2,88,2,35,1,0,2,250,2,95,9,2,2,88,10,244,0,3,9,3,2,95,1,0,1,0,9,3,2,90,2,231,1,0,2,5,9,2,2,110,10,245,0,4,9,3,2,95,1,0,1,0,9,3,2,88,2,35,1,0,2,250,2,95,9,2,3,132,0,10,246,0,3,9,3,2,95,2,244,1,0,9,3,2,95,2,246,1,0,2,92,9,2,3,154,0,10,245,0,4,9,3,2,88,2,35,1,0,9,3,2,95,2,251,1,0,2,6,2,95,9,2,3,176,0,10,244,0,3,9,3,2,95,1,0,1,0,9,3,2,95,1,0,1,0,2,251,9,3,9,2,1,0,10,247,0,8,2,10,2,246,2,25,2,92,9,3,2,35,2,231,2,50,9,3,2,35,2,221,2,40,9,3,2,12,1,0,2,22,9,3,2,14,1,0,1,0,9,2,2,30,10,247,0,8,2,248,2,10,2,236,2,90,9,3,2,35,2,221,2,40,9,3,2,35,2,231,2,50,9,3,2,12,1,0,1,0,9,3,2,14,2,3,1,0,9,2,2,60,10,247,0,8,2,6,2,250,2,10,2,93,9,3,2,35,2,231,2,50,9,3,2,35,2,221,2,40,9,3,2,12,1,0,1,0,9,3,2,14,1,0,1,0,9,1,9,2,3,180,0,10,247,0,8,2,10,2,246,2,25,2,92,9,3,2,35,2,231,2,50,9,3,2,35,2,221,2,40,9,3,2,12,1,0,2,22,9,3,2,14,1,0,1,0,10,248,0,3,2,23,2,97,1,1,10,249,0,6,2,26,2,211,9,3,2,25,2,246,2,75,9,3,2,25,2,246,2,75,9,3,2,216,1,0,1,0,2,216,10,250,0,7,2,24,2,10,2,85,9,3,2,30,2,221,2,45,9,3,2,30,2,221,2,45,9,3,2,236,1,0,1,0,2,226,10,251,0,8,2,30,2,45,2,90,9,3,2,30,2,226,2,40,9,3,2,30,2,226,2,40,9,3,2,10,2,10,2,226,9,3,2,10,2,10,2,226,2,236,10,252,0,7,2,29,2,246,9,3,2,25,2,236,2,60,9,3,2,25,2,236,2,60,9,3,2,10,2,10,2,221,9,3,2,10,2,10,2,221,2,246,10,249,0,6,2,26,2,211,9,3,2,25,2,246,2,75,9,3,2,25,2,246,2,75,9,3,2,216,1,0,1,0,1,0,10,253,0,6,2,24,2,10,2,85,9,3,2,30,2,221,2,45,9,3,2,30,2,221,2,45,2,10,10,251,0,8,2,30,2,45,2,90,9,3,2,30,2,226,2,40,9,3,2,30,2,226,2,40,9,3,2,10,2,10,2,226,9,3,2,10,2,10,2,226,2,20,10,254,0,5,2,29,2,246,9,3,2,25,2,236,2,60,9,3,2,25,2,236,2,60,2,30,10,249,0,6,2,26,2,211,9,3,2,25,2,246,2,75,9,3,2,25,2,246,2,75,9,3,2,216,1,0,1,0,2,40,9,2,3,250,0,10,255,0,6,2,40,2,60,2,15,2,40,9,3,2,30,2,196,2,50,9,3,2,30,2,196,2,50,9,2,1,3,10,132,0,1,2,30,9,2,3,104,1,10,132,0,1,2,216,10,0,1,5,2,233,2,45,1,0,1,1,9,3,2,50,1,0,1,0,9,2,1,0,10,142,0,4,2,70,2,40,9,3,2,40,2,206,2,40,9,3,2,40,2,206,2,40,9,2,2,40,10,1,1,8,2,30,2,40,2,10,2,248,9,3,2,50,2,196,2,236,9,3,2,50,2,196,2,236,9,3,2,40,1,0,2,30,9,3,2,40,1,0,2,30,10,2,1,5,2,25,9,3,2,60,2,10,2,30,9,3,2,60,2,10,2,30,9,3,2,40,2,226,2,50,9,3,2,40,2,226,2,50,10,2,1,5,3,69,1,9,3,2,60,2,10,2,30,9,3,2,60,2,10,2,30,9,3,2,40,2,226,2,50,9,3,2,40,2,226,2,50,9,2,1,3,10,3,1,9,2,30,2,40,3,59,1,2,248,9,3,2,50,2,196,2,236,9,3,2,50,2,196,2,236,9,3,2,40,1,0,2,30,9,3,2,40,1,0,2,30,1,1,9,2,3,84,1,10,103,0,5,2,70,2,30,1,3,9,3,2,40,2,216,2,40,9,3,2,40,2,216,2,40,9,3,2,226,2,236,2,50,9,3,2,224,2,232,2,55,9,2,3,224,1,10,125,0,1,1,3,9,16,4,0,128,137,68,4,0,128,137,68,4,0,0,122,68,4,0,0,122,68,4,0,0,122,68,4,0,0,62,68,4,0,0,62,68,4,0,0,27,68,4,0,0,27,68,4,0,0,150,68,4,0,0,150,68,4,0,128,137,68,4,0,128,137,68,4,0,128,187,68,4,0,128,187,68,4,0,0,122,68,9,3,1,0,1,0,1,0,10,20,1,3,5,123,3,9,3,1,1,2,10,2,10,1,1,10,25,1,9,5,61,0,9,3,1,0,2,10,2,10,1,6,2,62,1,5,2,90,2,5,5,134,1,5,130,3,9,3,9,2,2,45,1,12,9,2,2,78,1,8,9,2,2,98,1,1,9,5,9,2,2,170,2,98,9,2,2,206,2,122,9,2,2,251,3,130,0,9,2,2,40,2,124,9,2,2,80,1,1,9,6,9,2,2,158,2,50,9,2,2,182,2,84,9,2,2,220,2,102,9,2,2,10,2,108,9,2,2,55,2,97,9,2,2,94,2,55,9,4,9,2,2,228,2,228,9,2,2,28,2,228,9,2,2,228,2,28,9,2,2,28,2,28,9,3,9,2,2,211,2,42,9,2,2,171,2,46,9,2,2,131,2,40,10,27,1,8,9,7,2,20,2,201,2,10,1,0,2,214,2,98,2,16,9,7,2,22,1,0,1,0,1,0,1,0,1,1,1,0,9,7,2,17,2,236,2,246,2,30,2,171,2,105,2,20,9,7,2,40,2,241,1,0,2,10,2,216,1,1,2,14,9,7,2,10,2,236,1,0,2,20,2,196,2,105,2,10,9,7,2,24,2,251,2,34,2,40,1,0,1,1,2,228,9,7,2,20,2,251,2,222,2,40,2,236,1,1,2,28,9,7,2,30,3,96,255,2,2,1,0,2,226,1,1,2,10,9,5,9,2,2,196,2,236,9,2,2,246,2,221,9,2,2,40,2,246,9,2,2,226,2,25,9,2,2,20,2,35,9,3,9,2,2,28,2,110,9,2,2,88,2,78,9,2,2,86,3,155,0,9,3,9,2,2,45,2,112,9,2,2,76,2,96,9,2,2,76,3,134,0,9,3,9,3,2,120,2,231,2,10,9,3,2,112,2,194,2,50,9,3,2,72,2,186,2,92,9,5,2,224,2,236,1,0,2,20,2,32,9,5,1,0,2,24,2,32,2,24,1,0,9,3,9,2,2,226,2,75,9,2,2,25,2,95,9,2,2,2,2,50,9,3,9,2,2,234,2,30,9,2,2,20,2,38,9,2,1,0,2,66,9,4,9,2,1,0,2,42,9,2,2,75,2,40,9,2,1,1,2,221,9,2,3,64,1,2,196,9,5,9,3,2,201,2,105,1,0,9,3,2,55,2,105,1,0,9,3,1,0,2,105,2,206,9,3,1,0,2,105,2,50,9,3,1,0,3,135,0,1,0,9,4,9,2,3,162,0,2,164,9,2,1,2,2,226,9,2,3,195,0,2,35,9,2,3,155,0,2,92,9,3,9,2,1,2,2,234,9,2,3,190,0,2,20,9,2,3,155,0,2,55,9,3,9,2,2,236,2,5,9,2,2,20,2,5,9,2,1,0,2,28,10,30,1,7,9,3,1,1,1,1,1,0,9,3,2,93,2,110,2,10,9,3,2,86,2,120,2,6,9,3,2,95,2,105,2,201,9,3,2,112,2,96,2,246,9,3,2,98,2,110,2,42,9,3,2,106,2,104,2,222,9,6,9,2,2,112,2,5,9,2,3,135,0,2,244,9,2,3,155,0,2,10,9,2,3,195,0,2,10,9,2,3,220,0,2,211,9,2,3,64,1,2,201,9,2,1,0,2,56,9,2,2,70,2,52,9,2,1,0,2,40,9,2,2,85,2,36,9,2,1,0,2,68,9,2,2,70,2,60,9,2,1,0,2,72,9,2,2,50,2,46,9,2,2,90,2,20,9,4,9,2,1,0,2,10,9,2,2,55,2,34,9,2,2,120,2,50,9,2,3,155,0,2,74,9,4,9,2,1,0,2,36,9,2,2,90,2,34,9,2,3,130,0,2,16,9,2,3,64,1,2,2,9,4,9,2,1,0,2,58,9,2,2,45,2,60,9,2,2,95,2,80,9,2,3,64,1,2,74,9,5,9,2,1,0,2,40,9,2,2,85,2,36,9,2,2,120,2,246,9,2,3,160,0,2,206,9,2,3,64,1,2,186,10,32,1,28,10,33,1,3,5,146,3,2,106,1,1,10,34,1,3,5,146,3,2,110,1,1,10,35,1,3,5,146,3,2,102,1,1,10,36,1,2,5,57,0,2,116,10,37,1,3,5,192,0,2,107,1,1,10,38,1,3,5,146,3,2,105,1,1,10,39,1,3,5,146,3,2,112,1,1,10,40,1,3,5,96,0,2,120,1,1,10,41,1,2,5,143,3,1,1,10,36,1,2,5,207,3,2,113,10,42,1,3,5,96,0,2,112,5,119,3,10,42,1,3,5,206,3,2,108,5,54,0,10,42,1,3,5,57,0,2,113,5,124,3,10,42,1,3,5,192,0,2,105,5,123,3,10,43,1,3,5,192,0,2,105,9,1,9,4,1,0,2,118,2,231,2,50,10,42,1,3,5,206,3,2,105,5,125,3,10,42,1,3,5,206,3,2,105,5,126,3,10,42,1,3,5,146,3,2,112,5,127,3,10,43,1,3,5,206,3,2,105,9,2,9,4,2,184,2,92,2,246,2,42,9,4,2,72,2,92,2,246,2,42,11,10,44,1,4,5,192,0,2,103,1,1,9,1,9,4,1,0,2,112,2,251,2,36,10,45,1,4,5,146,3,2,109,1,1,5,122,3,10,42,1,3,5,57,0,2,107,5,57,0,10,46,1,4,5,192,0,2,106,9,1,9,4,1,0,2,114,2,236,2,34,5,54,0,10,47,1,4,5,59,1,2,110,1,1,1,1,10,48,1,3,5,146,3,2,102,1,1,10,42,1,3,5,96,0,2,110,5,54,0,10,42,1,3,5,57,0,2,112,5,121,3,10,49,1,24,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,2,1,1,1,3,1,1,1,1,1,1,1,3,1,3,1,1,1,3,1,1,1,1,1,1,9,11,9,2,2,157,2,10,9,2,2,158,2,40,9,2,2,168,2,65,9,2,2,188,2,84,9,2,2,214,2,97,9,2,2,244,2,104,9,2,2,18,2,103,9,2,2,47,2,94,9,2,2,72,2,76,9,2,2,90,2,50,9,2,2,98,2,16,9,10,9,2,2,136,2,33,9,2,2,134,2,72,9,2,2,151,2,108,9,2,2,184,3,136,0,9,2,2,228,3,154,0,9,2,2,24,3,158,0,9,2,2,70,3,145,0,9,2,2,102,2,112,9,2,2,118,2,74,9,2,2,116,2,34,9,10,9,2,2,93,2,30,9,2,2,80,2,52,9,2,2,60,2,62,9,2,2,38,2,66,9,2,2,14,2,63,9,2,2,248,2,68,9,2,2,226,2,66,9,2,2,204,2,63,9,2,2,182,2,52,9,2,2,163,2,28,9,9,9,2,2,93,2,10,9,2,2,76,2,37,9,2,2,56,2,45,9,2,2,28,2,42,9,2,2,6,2,47,9,2,2,238,2,43,9,2,2,216,2,47,9,2,2,196,2,41,9,2,2,170,2,6,9,24,9,2,4,178,157,15,191,2,55,9,2,4,123,20,238,190,4,14,45,242,62,9,2,4,199,75,183,190,4,170,241,210,62,9,2,4,254,212,120,190,4,109,231,187,62,9,2,4,109,231,251,189,4,104,145,173,62,9,2,1,0,2,33,9,2,4,109,231,251,61,4,104,145,173,62,9,2,4,254,212,120,62,4,109,231,187,62,9,2,4,199,75,183,62,4,170,241,210,62,9,2,4,123,20,238,62,4,14,45,242,62,9,2,4,178,157,15,63,2,55,9,2,4,164,112,253,62,2,61,9,2,4,117,147,216,62,4,94,186,41,63,9,2,4,215,163,176,62,4,106,188,52,63,9,2,4,240,167,134,62,4,45,178,61,63,9,2,4,125,63,53,62,4,147,24,68,63,9,2,4,162,69,182,61,4,158,239,71,63,9,2,4,0,0,0,128,4,76,55,73,63,9,2,4,162,69,182,189,4,158,239,71,63,9,2,4,125,63,53,190,4,147,24,68,63,9,2,4,240,167,134,190,4,45,178,61,63,9,2,4,215,163,176,190,4,106,188,52,63,9,2,4,117,147,216,190,4,94,186,41,63,9,2,4,164,112,253,190,2,61,9,5,5,122,1,5,238,1,5,237,1,5,235,1,5,129,1,10,50,1,18,10,51,1,2,2,38,2,246,10,51,1,2,2,93,2,246,10,52,1,4,2,93,2,244,1,1,1,1,10,53,1,4,2,93,2,236,1,1,2,6,10,54,1,4,2,93,2,246,1,1,2,10,10,55,1,3,1,0,2,248,1,1,10,56,1,3,2,50,2,246,1,1,10,57,1,3,2,24,2,240,1,1,10,58,1,5,2,80,2,232,1,1,2,10,1,1,10,59,1,4,2,95,2,246,1,1,2,9,10,60,1,4,2,42,2,244,1,1,2,4,10,61,1,3,2,38,1,0,1,1,10,62,1,3,2,40,2,246,1,1,10,63,1,3,2,40,2,246,5,200,3,10,63,1,3,2,93,2,246,5,214,2,10,64,1,4,2,90,2,244,1,1,1,1,10,65,1,5,2,90,2,244,1,1,1,1,1,1,10,66,1,3,2,90,2,246,1,1,10,67,1,14,10,68,1,2,1,1,1,1,10,69,1,3,1,1,1,1,2,20,10,70,1,3,1,1,1,1,2,32,10,70,1,3,1,1,1,1,2,85,10,71,1,3,1,1,1,1,1,1,10,72,1,2,1,1,1,1,10,73,1,4,1,1,1,1,1,1,1,1,10,74,1,4,2,28,1,1,1,1,1,1,10,75,1,2,1,1,1,1,10,76,1,1,1,1,10,77,1,4,1,1,2,55,1,1,1,1,10,78,1,2,1,1,1,1,10,79,1,2,1,1,1,1,10,80,1,2,1,1,1,1,10,81,1,14,9,2,2,97,2,10,9,3,2,90,2,16,5,177,3,9,2,2,98,2,26,9,3,2,98,2,6,5,176,3,9,2,2,46,2,18,9,2,1,1,2,1,9,2,1,0,1,0,9,2,1,0,1,0,9,3,2,96,2,12,5,178,3,9,3,2,97,2,20,5,179,3,9,3,2,97,2,10,5,180,3,9,2,1,0,1,0,9,2,1,0,1,0,9,3,2,97,2,12,5,181,3,10,82,1,6,1,1,1,1,1,1,1,1,1,1,1,1,9,16,5,181,0,5,112,1,5,108,0,5,109,0,5,116,1,5,132,1,5,190,0,5,118,1,5,119,1,5,184,0,5,123,1,5,185,0,5,221,0,5,127,1,5,130,1,5,134,1,10,92,1,2,5,164,1,5,144,2,9,2,5,254,1,2,125,9,5,5,186,2,5,213,2,5,231,2,5,226,2,5,194,2 };
 JS_OUT static V G[252];
 #define PT_413 G[0]
@@ -1470,29 +1470,31 @@ static V b618(V *E);
 static V w618(V *E, int n, const V *A);
 static V b619(V *E);
 static V w619(V *E, int n, const V *A);
+static V b620(V *E, V yes_3998);
+static V w620(V *E, int n, const V *A);
 static V b614(V *E);
 static V w614(V *E, int n, const V *A);
-static bool b620(V *E, V dt_3998);
-static V w620(V *E, int n, const V *A);
-static V b621(V *E, V x_3999, float cx_4000, float cy_4001, float R_4002);
+static bool b621(V *E, V dt_3999);
 static V w621(V *E, int n, const V *A);
-static V b622();
+static V b622(V *E, V x_4000, float cx_4001, float cy_4002, float R_4003);
 static V w622(V *E, int n, const V *A);
-static V b623(V *E);
+static V b623();
 static V w623(V *E, int n, const V *A);
+static V b624(V *E);
+static V w624(V *E, int n, const V *A);
 static V b611(V *E, V nobody_3990);
 static V w611(V *E, int n, const V *A);
-static bool b624(V *E);
-static V w624(V *E, int n, const V *A);
-static V b625(V *E);
+static bool b625(V *E);
 static V w625(V *E, int n, const V *A);
-static float b626(V *E);
+static V b626(V *E);
 static V w626(V *E, int n, const V *A);
-static V b627(V *E);
+static float b627(V *E);
 static V w627(V *E, int n, const V *A);
+static V b628(V *E);
+static V w628(V *E, int n, const V *A);
 static V b576(V api_3948);
 static V w576(V *E, int n, const V *A);
-static void s628(void);
+static void s629(void);
 /* the script avatar-shared.js */
 static void s2(void) {
 set(js_global("window"), 0, js_table(0));
@@ -6982,10 +6984,11 @@ static V b490(V *E) {
 V near_3542 = js_call2(HOUR_NEAR_3416, js_mcall0(E[1], 352 | M_none << 16), js_mcall0(E[1], 353 | M_none << 16)); (void)near_3542;
 float face_3543 = ((tru(near_3542) && tru(E[2].o->v[0])) ? (float)(4) : mn((((getn(E[1], 1851) > (float)(5))) ? fmodf(num(E[0].o->v[0]), (float)(5)) : (getn(E[1], 1852) - (float)(1))), (float)((tru(E[2].o->v[0]) ? 4 : 3)))); (void)face_3543;
 bset(E[3].o, val((face_3543 == (float)(4))));
-bset(E[4].o, val((((getn(E[1], 1853) > (float)(0))) && !tru(E[3].o->v[0]))));
-if ((!tru(E[4].o->v[0]) && tru(E[5].o->v[0]))) { (void)js_mcall0(get(E[1], 1854), 991 | M_none << 16);
+if (tru(get(E[1], 1853))) { (void)js_mcall1f(E[1], 990 | M_none << 16, (float)((tru(E[3].o->v[0]) ? 1 : 0))); }
+bset(E[4].o, val((((getn(E[1], 1854) > (float)(0))) && !tru(E[3].o->v[0]))));
+if ((!tru(E[4].o->v[0]) && tru(E[5].o->v[0]))) { (void)js_mcall0(get(E[1], 1855), 992 | M_none << 16);
 bset(E[5].o, val(0)); }
-bset(E[6].o, b91(js_objlit(KT[349], Vs({ N(face_3543), get(E[1], 1855), get(E[1], 1856), get(E[1], 1857), get(E[1], 1858), get(E[1], 1859), get(E[1], 1860), (tru(E[4].o->v[0]) ? NUL_() : E[2].o->v[0]) }), 8)));
+bset(E[6].o, b91(js_objlit(KT[349], Vs({ N(face_3543), get(E[1], 1856), get(E[1], 1857), get(E[1], 1858), get(E[1], 1859), get(E[1], 1860), get(E[1], 1861), (tru(E[4].o->v[0]) ? NUL_() : E[2].o->v[0]) }), 8)));
 bset(E[7].o, val(0));
 return UNDEF;
 }
@@ -6993,19 +6996,19 @@ static V w490(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b
 /* before, avatar-stage.js:67 */
 static V b491(V *E, V dt_3544) {
 float s_3545 = mn((float)(1), (num(dt_3544) * (float)(12))); (void)s_3545;
-V at_3546 = ({ auto t_3587 = get(E[0].o->v[0], 1861); tru(t_3587) ? t_3587 : js_arr2((float)(0), (float)(0)); }); (void)at_3546;
-if ((eq(E[1].o->v[0], N((float)(2))))) { (void)js_mcall1(get(E[2], 1862), 191 | M_none << 16, dt_3544); }
-if (((eq(E[1].o->v[0], N((float)(2)))) && !tru(js_mcall0(get(E[2], 1863), 254 | M_none << 16)))) { bset(E[1].o, val(0));
-bset(E[3].o, get(FRONT_3420, 1864)); }
-if ((eq(E[1].o->v[0], N((float)(2))))) { set(E[0].o->v[0], 1867, js_arr2(b178(idxn(at_3546, 0), num(js_mcall0(get(E[2], 1865), 830 | M_none << 16)), s_3545), b178(idxn(at_3546, 1), num(js_mcall0(get(E[2], 1866), 344 | M_none << 16)), s_3545)));
-set(E[0].o->v[0], 1869, val((((num(js_mcall0(get(E[2], 1868), 992 | M_none << 16)) < 0.24f)) ? 1 : 0)));
+V at_3546 = ({ auto t_3587 = get(E[0].o->v[0], 1862); tru(t_3587) ? t_3587 : js_arr2((float)(0), (float)(0)); }); (void)at_3546;
+if ((eq(E[1].o->v[0], N((float)(2))))) { (void)js_mcall1(get(E[2], 1863), 191 | M_none << 16, dt_3544); }
+if (((eq(E[1].o->v[0], N((float)(2)))) && !tru(js_mcall0(get(E[2], 1864), 254 | M_none << 16)))) { bset(E[1].o, val(0));
+bset(E[3].o, get(FRONT_3420, 1865)); }
+if ((eq(E[1].o->v[0], N((float)(2))))) { set(E[0].o->v[0], 1868, js_arr2(b178(idxn(at_3546, 0), num(js_mcall0(get(E[2], 1866), 830 | M_none << 16)), s_3545), b178(idxn(at_3546, 1), num(js_mcall0(get(E[2], 1867), 344 | M_none << 16)), s_3545)));
+set(E[0].o->v[0], 1870, val((((num(js_mcall0(get(E[2], 1869), 993 | M_none << 16)) < 0.24f)) ? 1 : 0)));
 return UNDEF; }
 (void)js_mcall1(E[0].o->v[0], 191 | M_none << 16, dt_3544);
 (void)js_mcall(E[4].o->v[0], W[191], M_none, 3, Vs({ E[0].o->v[0], dt_3544, NUL_() }));
 bset(E[3].o, val((num(E[3].o->v[0]) - num(dt_3544))));
 if ((((num(E[3].o->v[0]) < (float)(0))) && (eq(E[5].o->v[0], N((float)(2)))))) { bset(E[1].o, val(2));
-set(E[0].o->v[0], 1870, val(0));
-(void)js_mcall2(get(E[2], 1871), 237 | M_none << 16, E[6].o->v[0], get(FRONT_3420, 1872)); }
+set(E[0].o->v[0], 1871, val(0));
+(void)js_mcall2(get(E[2], 1872), 237 | M_none << 16, E[6].o->v[0], get(FRONT_3420, 1873)); }
 return UNDEF;
 }
 static V w491(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b491(E, (n > 0 ? A[0] : UNDEF))); }
@@ -7019,12 +7022,12 @@ return UNDEF;
 static V w492(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b492(E)); }
 /* a function, avatar-stage.js:56 */
 static bool b485(V m_3535) {
-return ((eq(get(m_3535, 1874), S(W[698]))) && (!eq(get(m_3535, 1875), S(W[750]))));
+return ((eq(get(m_3535, 1875), S(W[698]))) && (!eq(get(m_3535, 1876), S(W[750]))));
 }
 static V w485(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b485((n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-stage.js:56 */
 static bool b486(V m_3536) {
-return (eq(get(m_3536, 1877), S(W[725])));
+return (eq(get(m_3536, 1878), S(W[725])));
 }
 static V w486(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b486((n > 0 ? A[0] : UNDEF))); }
 /* him, avatar-stage.js:58 */
@@ -7041,34 +7044,34 @@ static V w488(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b
 /* a function, avatar-stage.js:77 */
 static V b493(V *E, V dt_3547) {
 dt_3547 = val(mn(0.05f, num(dt_3547)));
-if ((tru(E[0]))) { if ((tru(E[1].o->v[0]) && !tru(E[2].o->v[0]))) { (void)js_mcall2(get(E[3], 1890), 883 | M_none << 16, E[4].o->v[0], get(FRONT_3420, 1891));
+if ((tru(E[0]))) { if ((tru(E[1].o->v[0]) && !tru(E[2].o->v[0]))) { (void)js_mcall2(get(E[3], 1891), 883 | M_none << 16, E[4].o->v[0], get(FRONT_3420, 1892));
 bset(E[2].o, val(1));
 return UNDEF; }
-if ((eq(E[2].o->v[0], N((float)(1))))) { if (tru(js_mcall0(get(E[3], 1892), 994 | M_none << 16))) { bset(E[2].o, val(2)); } else { return UNDEF; } }
+if ((eq(E[2].o->v[0], N((float)(1))))) { if (tru(js_mcall0(get(E[3], 1893), 995 | M_none << 16))) { bset(E[2].o, val(2)); } else { return UNDEF; } }
 bset(E[5].o, js_add(E[5].o->v[0], dt_3547));
 bset(E[6].o, val(mn((float)(1), num(js_add(E[6].o->v[0], (num(dt_3547) / 0.7f))))));
 if (((num(E[6].o->v[0]) >= (float)(1)))) { bset(E[7].o, NUL_()); }
 if (tru(E[1].o->v[0])) { (void)b491(E[8].o->v[0].o->v, dt_3547); } else { if (tru(E[9].o->v[0])) { (void)js_mcall1(E[9].o->v[0], 191 | M_none << 16, dt_3547); } }
 if (!tru(E[10].o->v[0])) { return UNDEF; }
 V hour_3550 = js_call2(HOUR_NEAR_3416, js_mcall0(E[3], 352 | M_none << 16), js_mcall0(E[3], 353 | M_none << 16)); (void)hour_3550;
-if ((!tru(E[7].o->v[0]) && tru((tru(hour_3550) ? ({ auto t_3588 = E[9].o->v[0]; tru(t_3588) ? B((!tru(E[11].o->v[0]))) : t_3588; }) : ({ auto t_3589 = B((num(E[5].o->v[0]) > (float)(60))); tru(t_3589) ? ({ auto t_3590 = B((getn(E[3], 1893) > (float)(5))); tru(t_3590) ? t_3590 : ({ auto t_3591 = E[11].o->v[0]; tru(t_3591) ? B(!eq(get(E[3], 1894), N((float)(5)))) : t_3591; }); }) : t_3589; }))))) { (void)b492(E[12].o->v[0].o->v); }
+if ((!tru(E[7].o->v[0]) && tru((tru(hour_3550) ? ({ auto t_3588 = E[9].o->v[0]; tru(t_3588) ? B((!tru(E[11].o->v[0]))) : t_3588; }) : ({ auto t_3589 = B((num(E[5].o->v[0]) > (float)(60))); tru(t_3589) ? ({ auto t_3590 = B((getn(E[3], 1894) > (float)(5))); tru(t_3590) ? t_3590 : ({ auto t_3591 = E[11].o->v[0]; tru(t_3591) ? B(!eq(get(E[3], 1895), N((float)(5)))) : t_3591; }); }) : t_3589; }))))) { (void)b492(E[12].o->v[0].o->v); }
 (void)js_mcall1(E[10].o->v[0], 191 | M_none << 16, dt_3547);
 if (tru(E[7].o->v[0])) { (void)js_mcall1(E[7].o->v[0], 191 | M_none << 16, dt_3547); }
 return UNDEF; }
-if ((eq(E[13].o->v[0], N((float)(2))))) { (void)js_mcall1(get(E[3], 1895), 191 | M_none << 16, dt_3547);
+if ((eq(E[13].o->v[0], N((float)(2))))) { (void)js_mcall1(get(E[3], 1896), 191 | M_none << 16, dt_3547);
 float n_3551 = mn((float)(1), (num(dt_3547) * (float)(12))); (void)n_3551;
-V was_3552 = ({ auto t_3592 = get(E[14].o->v[0], 1896); tru(t_3592) ? t_3592 : js_arr2((float)(0), (float)(0)); }); (void)was_3552;
-set(E[14].o->v[0], 1899, js_arr2(b178(idxn(was_3552, 0), num(js_mcall0(get(E[3], 1897), 830 | M_none << 16)), n_3551), b178(idxn(was_3552, 1), num(js_mcall0(get(E[3], 1898), 344 | M_none << 16)), n_3551)));
-set(E[14].o->v[0], 1901, val((((num(js_mcall0(get(E[3], 1900), 992 | M_none << 16)) < 0.24f)) ? 1 : 0)));
-if (!tru(js_mcall0(get(E[3], 1902), 254 | M_none << 16))) { bset(E[13].o, val(3));
+V was_3552 = ({ auto t_3592 = get(E[14].o->v[0], 1897); tru(t_3592) ? t_3592 : js_arr2((float)(0), (float)(0)); }); (void)was_3552;
+set(E[14].o->v[0], 1900, js_arr2(b178(idxn(was_3552, 0), num(js_mcall0(get(E[3], 1898), 830 | M_none << 16)), n_3551), b178(idxn(was_3552, 1), num(js_mcall0(get(E[3], 1899), 344 | M_none << 16)), n_3551)));
+set(E[14].o->v[0], 1902, val((((num(js_mcall0(get(E[3], 1901), 993 | M_none << 16)) < 0.24f)) ? 1 : 0)));
+if (!tru(js_mcall0(get(E[3], 1903), 254 | M_none << 16))) { bset(E[13].o, val(3));
 bset(E[15].o, val(0)); }
 return UNDEF; }
 if (tru(E[13].o->v[0])) { bset(E[15].o, js_add(E[15].o->v[0], dt_3547));
 float p_3553 = b483((num(E[15].o->v[0]) / 1.4f)); (void)p_3553;
 bset(E[16].o, val(((eq(E[13].o->v[0], N((float)(1)))) ? p_3553 : ((float)(1) - p_3553))));
 if (((num(E[15].o->v[0]) > (1.4f + 0.3f)))) { if ((eq(E[13].o->v[0], N((float)(1))))) { bset(E[13].o, val(2));
-set(E[14].o->v[0], 1903, val(0));
-(void)js_mcall2(get(E[3], 1904), 237 | M_none << 16, E[4].o->v[0], N((float)(1)));
+set(E[14].o->v[0], 1904, val(0));
+(void)js_mcall2(get(E[3], 1905), 237 | M_none << 16, E[4].o->v[0], N((float)(1)));
 return UNDEF; }
 bset(E[13].o, val(0));
 bset(E[17].o, val(0.5f)); } } else { bset(E[17].o, val((num(E[17].o->v[0]) - num(dt_3547))));
@@ -7077,25 +7080,25 @@ if (((num(E[17].o->v[0]) < (float)(0)))) { (void)b489(E[18].o->v[0].o->v); } }
 (void)js_mcall(E[19].o->v[0], W[191], M_none, 3, Vs({ E[14].o->v[0], dt_3547, NUL_() }));
 V to_3548 = ((eq(E[13].o->v[0], N((float)(1)))) ? b458(E[14].o->v[0], VIEW_3418, (float)(144), (float)(180), N((float)(180)), (float)(0)) : b458(E[14].o->v[0], js_arr(Vs({ S(W[504]) }), 1), (0.86f * (float)(180)), (float)(180), N((0.95f * (float)(180))), (float)(1))); (void)to_3548;
 float k_3549 = mn((float)(1), (num(dt_3547) * (float)(5))); (void)k_3549;
-if (!tru(E[20].o->v[0])) { bset(E[20].o, ({ V t_3593 = js_objlit(nullptr, nullptr, 0); js_assign(t_3593, to_3548); t_3593; })); } else { set(E[20].o->v[0], 1907, val(b178(getn(E[20].o->v[0], 1905), getn(to_3548, 1906), k_3549)));
-set(E[20].o->v[0], 1910, val(b178(getn(E[20].o->v[0], 1908), getn(to_3548, 1909), k_3549)));
-set(E[20].o->v[0], 1913, val(b178(getn(E[20].o->v[0], 1911), getn(to_3548, 1912), k_3549))); }
+if (!tru(E[20].o->v[0])) { bset(E[20].o, ({ V t_3593 = js_objlit(nullptr, nullptr, 0); js_assign(t_3593, to_3548); t_3593; })); } else { set(E[20].o->v[0], 1908, val(b178(getn(E[20].o->v[0], 1906), getn(to_3548, 1907), k_3549)));
+set(E[20].o->v[0], 1911, val(b178(getn(E[20].o->v[0], 1909), getn(to_3548, 1910), k_3549)));
+set(E[20].o->v[0], 1914, val(b178(getn(E[20].o->v[0], 1912), getn(to_3548, 1913), k_3549))); }
 return UNDEF;
 }
 static V w493(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b493(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-stage.js:89 */
 static V b494(V *E, V parts_3554) {
-if ((eq(get(E[0], 1914), parts_3554))) { return UNDEF; }
-set(E[0], 1915, parts_3554);
+if ((eq(get(E[0], 1915), parts_3554))) { return UNDEF; }
+set(E[0], 1916, parts_3554);
 if (tru(E[1].o->v[0])) { (void)b487(E[2].o->v[0].o->v, E[3].o->v[0]); }
 return UNDEF;
 }
 static V w494(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b494(E, (n > 0 ? A[0] : UNDEF))); }
 /* page, avatar-stage.js:91 */
 static V b496(V *E) {
-if (tru(get(E[0], 1916))) { (void)js_mcall4f(E[1], 995 | M_clearRect << 16, (float)(0), (float)(0), (float)((2 * 180)), (float)((2 * 180)));
+if (tru(get(E[0], 1917))) { (void)js_mcall4f(E[1], 996 | M_clearRect << 16, (float)(0), (float)(0), (float)((2 * 180)), (float)((2 * 180)));
 return UNDEF; }
-set(E[1], 1918, ((tru(E[2])) ? PAGE_3410 : get(V_3396, 1917)));
+set(E[1], 1919, ((tru(E[2])) ? PAGE_3410 : get(V_3396, 1918)));
 (void)js_mcall4f(E[1], 285 | M_fillRect << 16, (float)(0), (float)(0), (float)((2 * 180)), (float)((2 * 180)));
 return UNDEF;
 }
@@ -7112,7 +7115,7 @@ return UNDEF;
 static V w497(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b497(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-stage.js:92 */
 static V b498(V *E) {
-if ((eq(E[0].o->v[0], N((float)(2))))) { (void)js_mcall2(get(E[1], 1919), 354 | M_none << 16, E[2], E[3].o->v[0]); } else { if (((num(E[4].o->v[0]) > (float)(0)))) { (void)js_mcall0(E[2], 262 | M_beginPath << 16);
+if ((eq(E[0].o->v[0], N((float)(2))))) { (void)js_mcall2(get(E[1], 1920), 354 | M_none << 16, E[2], E[3].o->v[0]); } else { if (((num(E[4].o->v[0]) > (float)(0)))) { (void)js_mcall0(E[2], 262 | M_beginPath << 16);
 (void)js_mcall5f(E[2], 264 | M_arc << 16, (float)(0), (float)(0), b178((1.5f * (float)(180)), (float)(144), num(E[4].o->v[0])), (float)(0), (float)(7));
 (void)js_mcall0(E[2], 283 | M_clip << 16); }
 (void)js_mcall2f(E[2], 328 | M_translate << 16, (float)((-180)), (float)((-180)));
@@ -7122,7 +7125,7 @@ return UNDEF;
 static V w498(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b498(E)); }
 /* a function, avatar-stage.js:93 */
 static V b500(V *E) {
-if ((eq(E[0].o->v[0], N((float)(2))))) { (void)js_mcall2(get(E[1], 1920), 354 | M_none << 16, E[2], E[3].o->v[0]); } else { (void)js_mcall2(E[2], 330 | M_scale << 16, get(FRONT_3420, 1921), get(FRONT_3420, 1922));
+if ((eq(E[0].o->v[0], N((float)(2))))) { (void)js_mcall2(get(E[1], 1921), 354 | M_none << 16, E[2], E[3].o->v[0]); } else { (void)js_mcall2(E[2], 330 | M_scale << 16, get(FRONT_3420, 1922), get(FRONT_3420, 1923));
 (void)b488(E[3].o->v[0].o->v, E[2]); }
 return UNDEF;
 }
@@ -7172,7 +7175,7 @@ if (((num(E[8].o->v[0]) < (float)(1)))) { if (tru(E[9].o->v[0])) { (void)b497(it
 if (tru(E[10].o->v[0])) { (void)b497(it_3560.o->v, js_fn(w502, Vs({ O(E[10].o), g_3555 }), 2)); } else { if (tru(E[11].o->v[0])) { (void)b497(it_3560.o->v, js_fn(w503, Vs({ O(E[11].o), g_3555 }), 2)); } }
 (void)js_mcall0(g_3555, 274 | M_restore << 16);
 if (tru(E[12].o->v[0])) { (void)b499(head_3561.o->v); }
-if ((tru(get(E[0], 1923)) && !tru(get(E[0], 1924)))) { (void)js_mcall1(E[0], 996 | M_none << 16, g_3555); }
+if ((tru(get(E[0], 1924)) && !tru(get(E[0], 1925)))) { (void)js_mcall1(E[0], 997 | M_none << 16, g_3555); }
 (void)js_mcall0(g_3555, 274 | M_restore << 16);
 return UNDEF;
 }
@@ -7184,7 +7187,7 @@ return (tru(E[0]));
 static V w504(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b504(E)); }
 /* a function, avatar-stage.js:96 */
 static V b505(V *E) {
-(void)js_mcall0(get(E[0], 1925), 991 | M_none << 16);
+(void)js_mcall0(get(E[0], 1926), 992 | M_none << 16);
 return UNDEF;
 }
 static V w505(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b505(E)); }
@@ -7208,8 +7211,8 @@ bset(front_3521, val(false));
 bool known_3522 = false; (void)known_3522;
 bset(seen_3523, val(0));
 bset(life_3524, b467());
-bset(DANCES_3525, js_mcall1(get(M_3397, 1873), 256 | M_filter << 16, js_fn(w485, nullptr, 0)));
-bset(JUMPS_3526, js_mcall1(get(M_3397, 1876), 256 | M_filter << 16, js_fn(w486, nullptr, 0)));
+bset(DANCES_3525, js_mcall1(get(M_3397, 1874), 256 | M_filter << 16, js_fn(w485, nullptr, 0)));
+bset(JUMPS_3526, js_mcall1(get(M_3397, 1877), 256 | M_filter << 16, js_fn(w486, nullptr, 0)));
 bset(whole_3527, NUL_());
 
 bset(him_3529, js_fn(w488, Vs({ O(B_3507) }), 1));
@@ -7217,14 +7220,14 @@ bset(him_3529, js_fn(w488, Vs({ O(B_3507) }), 1));
 
 
 
-if (((getn(opt_3506, 1878) > (float)(0)))) { (void)b487(put_3528->v[0].o->v, ((eq(get(opt_3506, 1879), N((float)(2)))) ? b131(N(((float)(1) + b462((float)(999999))))) : get(opt_3506, 1880)));
+if (((getn(opt_3506, 1879) > (float)(0)))) { (void)b487(put_3528->v[0].o->v, ((eq(get(opt_3506, 1880), N((float)(2)))) ? b131(N(((float)(1) + b462((float)(999999))))) : get(opt_3506, 1881)));
 (void)js_mcall1(B_3507->v[0], 828 | M_none << 16, idle_3401);
 (void)js_mcall1f(B_3507->v[0], 191 | M_none << 16, 0.05f); }
-if ((((getn(opt_3506, 1881) >= (float)(0))) && (tru(get(opt_3506, 1882)) || !tru(get(opt_3506, 1883))))) { bset(stands_3512, (tru(get(opt_3506, 1884)) ? b477(B_3507->v[0]) : b471(get(opt_3506, 1885)))); }
-if (tru(get(opt_3506, 1886))) { (void)b490(tell_3531->v[0].o->v); }
+if ((((getn(opt_3506, 1882) >= (float)(0))) && (tru(get(opt_3506, 1883)) || !tru(get(opt_3506, 1884))))) { bset(stands_3512, (tru(get(opt_3506, 1885)) ? b477(B_3507->v[0]) : b471(get(opt_3506, 1886)))); }
+if (tru(get(opt_3506, 1887))) { (void)b490(tell_3531->v[0].o->v); }
 if (tru(front_3521->v[0])) { bset(over_3515, val(0));
-bset(left_3510, val((getn(FRONT_3420, 1887) / (float)(2)))); }
-bool dark_3534 = (((getn(opt_3506, 1888) <= (float)(0))) || !!tru(get(opt_3506, 1889))); (void)dark_3534;
+bset(left_3510, val((getn(FRONT_3420, 1888) / (float)(2)))); }
+bool dark_3534 = (((getn(opt_3506, 1889) <= (float)(0))) || !!tru(get(opt_3506, 1890))); (void)dark_3534;
 return js_objlit(KT[350], Vs({ js_fn(w493, Vs({ val(dark_3534), O(front_3521), O(seen_3523), opt_3506, O(him_3529), O(held_3513), O(over_3515), O(was_3514), O(before_3532), O(stands_3512), O(clock_3511), O(juggled_3516), O(change_3533), O(trip_3518), O(B_3507), O(tt_3519), O(close_3520), O(left_3510), O(next_3530), O(life_3524), O(cam_3508) }), 21), js_fn(w494, Vs({ opt_3506, O(B_3507), O(put_3528), O(whole_3527) }), 4), js_fn(w495, Vs({ opt_3506, val(dark_3534), O(cam_3508), O(trip_3518), O(him_3529), O(close_3520), O(B_3507), O(seen_3523), O(over_3515), O(was_3514), O(clock_3511), O(stands_3512), O(front_3521) }), 13), js_fn(w504, Vs({ val(dark_3534) }), 1), js_fn(w505, Vs({ opt_3506 }), 1) }), 5);
 return UNDEF;
 }
@@ -7262,7 +7265,7 @@ VIEW_3418 = js_table(26969);
 TRIP_S_3419 = 1.4f;
 FRONT_3420 = get(get(get(js_global("window"), 1843), 1844), 1845);
 soft_3421 = js_fn(w483, nullptr, 0);
-set(js_global("window"), 1926, js_fn(w484, nullptr, 0));
+set(js_global("window"), 1927, js_fn(w484, nullptr, 0));
 
 }
 /* stop, avatar-round.js:11 */
@@ -7279,16 +7282,16 @@ return UNDEF;
 static V w517(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b517(E, (n > 0 ? num(A[0]) : NAN))); }
 /* part, avatar-round.js:11 */
 static V b512(V *E) {
-return idx(get(E[0].o->v[0], 1931), (num(E[1].o->v[0]) - (float)(1)));
+return idx(get(E[0].o->v[0], 1932), (num(E[1].o->v[0]) - (float)(1)));
 }
 static V w512(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b512(E)); }
 /* beside, avatar-round.js:17 */
 static V b518(V *E, V way_3686) {
-if ((eq(get(b511(E[0].o->v[0].o->v), 1927), S(W[13])))) { if (!tru(E[1].o->v[0])) { setidx(E[2].o->v[0], 0, get(E[3].o->v[0], 1928)); }
+if ((eq(get(b511(E[0].o->v[0].o->v), 1928), S(W[13])))) { if (!tru(E[1].o->v[0])) { setidx(E[2].o->v[0], 0, get(E[3].o->v[0], 1929)); }
 return (((num(js_add(E[1].o->v[0], way_3686)) < (float)(0))) ? NUL_() : b517(E[4].o->v[0].o->v, num(js_add(E[1].o->v[0], way_3686)))); }
-if ((eq(get(b511(E[0].o->v[0].o->v), 1929), S(W[16])))) { return get(E[3].o->v[0], 1930); }
-float n_3687 = js_len(get(b512(E[5].o->v[0].o->v), 1932)); (void)n_3687;
-return ({ auto a_3861 = get(E[3].o->v[0], 1933); auto a_3862 = get(b512(E[5].o->v[0].o->v), 1934); auto a_3863 = S(W[30]); auto a_3864 = N(fmodf(num(js_add(js_add(get(idx(get(E[3].o->v[0], 1935), get(b512(E[5].o->v[0].o->v), 1936)), 1937), way_3686), n_3687)), n_3687)); b128(a_3861, a_3862, a_3863, a_3864); });
+if ((eq(get(b511(E[0].o->v[0].o->v), 1930), S(W[16])))) { return get(E[3].o->v[0], 1931); }
+float n_3687 = js_len(get(b512(E[5].o->v[0].o->v), 1933)); (void)n_3687;
+return ({ auto a_3861 = get(E[3].o->v[0], 1934); auto a_3862 = get(b512(E[5].o->v[0].o->v), 1935); auto a_3863 = S(W[30]); auto a_3864 = N(fmodf(num(js_add(js_add(get(idx(get(E[3].o->v[0], 1936), get(b512(E[5].o->v[0].o->v), 1937)), 1938), way_3686), n_3687)), n_3687)); b128(a_3861, a_3862, a_3863, a_3864); });
 return UNDEF;
 }
 static V w518(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b518(E, (n > 0 ? A[0] : UNDEF))); }
@@ -7316,7 +7319,7 @@ return UNDEF;
 static V w522(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b522(E, (n > 0 ? A[0] : UNDEF))); }
 /* tell, avatar-round.js:11 */
 static V b514(V *E) {
-return ({ auto t_3865 = get(E[0].o->v[0], 1939); tru(t_3865) ? js_mcall1(E[0].o->v[0], 684 | M_none << 16, E[1].o->v[0]) : t_3865; });
+return ({ auto t_3865 = get(E[0].o->v[0], 1940); tru(t_3865) ? js_mcall1(E[0].o->v[0], 684 | M_none << 16, E[1].o->v[0]) : t_3865; });
 }
 static V w514(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b514(E)); }
 /* play, avatar-round.js:25 */
@@ -7331,11 +7334,11 @@ return UNDEF;
 static V w521(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b521(E, (n > 0 ? A[0] : UNDEF))); }
 /* take, avatar-round.js:22 */
 static V b520(V *E, V way_3689) {
-if ((eq(get(b511(E[0].o->v[0].o->v), 1938), S(W[16])))) { (void)b521(E[1].o->v[0].o->v, js_add(E[2].o->v[0], way_3689));
+if ((eq(get(b511(E[0].o->v[0].o->v), 1939), S(W[16])))) { (void)b521(E[1].o->v[0].o->v, js_add(E[2].o->v[0], way_3689));
 return UNDEF; }
 V av_3690 = b518(E[3].o->v[0].o->v, way_3689); (void)av_3690;
 if (!tru(av_3690)) { return UNDEF; }
-if ((eq(get(b511(E[0].o->v[0].o->v), 1940), S(W[13])))) { bset(E[4].o, js_add(E[4].o->v[0], way_3689)); }
+if ((eq(get(b511(E[0].o->v[0].o->v), 1941), S(W[13])))) { bset(E[4].o, js_add(E[4].o->v[0], way_3689)); }
 (void)b519(E[5].o->v[0].o->v, av_3690);
 bset(E[6].o, val(0));
 (void)b514(E[7].o->v[0].o->v);
@@ -7344,16 +7347,16 @@ return UNDEF;
 static V w520(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b520(E, (n > 0 ? A[0] : UNDEF))); }
 /* go, avatar-round.js:27 */
 static V b523(V *E, V i_3694, V a_3695) {
-V was_3696 = get(b511(E[0].o->v[0].o->v), 1941); (void)was_3696;
+V was_3696 = get(b511(E[0].o->v[0].o->v), 1942); (void)was_3696;
 bset(E[1].o, val(b177(num(i_3694), (float)(0), (js_len(E[3].o->v[0]) - (float)(1)))));
-bset(E[4].o, ((tru(a_3695) && tru(js_mcall1(get(b511(E[0].o->v[0].o->v), 1942), 257 | M_includes << 16, a_3695))) ? a_3695 : S(W[30])));
+bset(E[4].o, ((tru(a_3695) && tru(js_mcall1(get(b511(E[0].o->v[0].o->v), 1943), 257 | M_includes << 16, a_3695))) ? a_3695 : S(W[30])));
 bset(E[5].o, val(0));
 bset(E[6].o, val(0));
 bset(E[7].o, NUL_());
 bset(E[8].o, NUL_());
 bset(E[9].o, val(0));
-if ((eq(get(b511(E[0].o->v[0].o->v), 1943), S(W[16])))) { if ((!eq(was_3696, S(W[16])))) { (void)b522(E[10].o->v[0].o->v, b515(E[11].o->v[0].o->v, num(E[12].o->v[0]))); } } else { if ((eq(was_3696, S(W[16])))) { (void)js_mcall1(E[13].o->v[0], 828 | M_none << 16, E[14].o->v[0]); } }
-if ((eq(get(b511(E[0].o->v[0].o->v), 1944), S(W[13])))) { bset(E[15].o, js_arr(Vs({ get(E[13].o->v[0], 1945) }), 1));
+if ((eq(get(b511(E[0].o->v[0].o->v), 1944), S(W[16])))) { if ((!eq(was_3696, S(W[16])))) { (void)b522(E[10].o->v[0].o->v, b515(E[11].o->v[0].o->v, num(E[12].o->v[0]))); } } else { if ((eq(was_3696, S(W[16])))) { (void)js_mcall1(E[13].o->v[0], 828 | M_none << 16, E[14].o->v[0]); } }
+if ((eq(get(b511(E[0].o->v[0].o->v), 1945), S(W[13])))) { bset(E[15].o, js_arr(Vs({ get(E[13].o->v[0], 1946) }), 1));
 bset(E[16].o, val(0)); }
 (void)b514(E[17].o->v[0].o->v);
 return UNDEF;
@@ -7361,7 +7364,7 @@ return UNDEF;
 static V w523(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b523(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
 /* settle, avatar-round.js:46 */
 static V b538(V *E) {
-if (tru(E[0].o->v[0])) { V w_3706 = get(E[0].o->v[0], 1946); (void)w_3706;
+if (tru(E[0].o->v[0])) { V w_3706 = get(E[0].o->v[0], 1947); (void)w_3706;
 bset(E[0].o, NUL_());
 bset(E[1].o, val(0));
 bset(E[2].o, NUL_());
@@ -7371,7 +7374,7 @@ return UNDEF;
 static V w538(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b538(E)); }
 /* a function, avatar-round.js:32 */
 static bool b525(V p_3698) {
-return (eq(get(p_3698, 1948), S(W[58])));
+return (eq(get(p_3698, 1949), S(W[58])));
 }
 static V w525(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b525((n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-round.js:32 */
@@ -7383,7 +7386,7 @@ static V w526(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b
 static V b524(V *E) {
 (void)b538(E[0].o->v[0].o->v);
 V av_3697 = b131(N(((float)(1) + floorf((js_random() * (float)(999999)))))); (void)av_3697;
-bset(E[2].o, js_add((float)(1), js_mcall1(get(E[1].o->v[0], 1947), 998 | M_findIndex << 16, js_fn(w525, nullptr, 0))));
+bset(E[2].o, js_add((float)(1), js_mcall1(get(E[1].o->v[0], 1948), 999 | M_findIndex << 16, js_fn(w525, nullptr, 0))));
 bset(E[3].o, S(W[30]));
 bset(E[4].o, E[2].o->v[0]);
 bset(E[5].o, val(0));
@@ -7392,7 +7395,7 @@ bset(E[7].o, val(0));
 bset(E[8].o, js_arr(Vs({ av_3697 }), 1));
 bset(E[9].o, val(0));
 (void)b519(E[10].o->v[0].o->v, av_3697);
-bset(E[11].o, get(E[12].o->v[0], 1949));
+bset(E[11].o, get(E[12].o->v[0], 1950));
 bset(E[13].o, val(1));
 (void)js_mcall2(E[14].o->v[0], 828 | M_none << 16, b172(S(W[149])), js_fn(w526, Vs({ O(E[16].o) }), 1));
 (void)b514(E[17].o->v[0].o->v);
@@ -7415,20 +7418,20 @@ return UNDEF;
 static V w528(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b528(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-round.js:39 */
 static float b530(V *E, V s_3703) {
-return (getn(js_mcall1(E[0].o->v[0], 291 | M_measureText << 16, get(s_3703, 1952)), 1953) / num(E[1]));
+return (getn(js_mcall1(E[0].o->v[0], 291 | M_measureText << 16, get(s_3703, 1953)), 1954) / num(E[1]));
 }
 static V w530(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b530(E, (n > 0 ? A[0] : UNDEF))); }
 /* widths, avatar-round.js:39 */
 static V b529(V *E) {
-float px_3702 = (getn(E[0].o->v[0], 1950) * (float)(180)); (void)px_3702;
-set(E[2].o->v[0], 1951, js_add(js_add(js_add(S(W[999]), px_3702), S(W[1000])), E[3].o->v[0]));
+float px_3702 = (getn(E[0].o->v[0], 1951) * (float)(180)); (void)px_3702;
+set(E[2].o->v[0], 1952, js_add(js_add(js_add(S(W[1000]), px_3702), S(W[1001])), E[3].o->v[0]));
 bset(E[4].o, js_mcall1(E[5].o->v[0], 261 | M_map << 16, js_fn(w530, Vs({ O(E[2].o), val(px_3702) }), 2)));
 return UNDEF;
 }
 static V w529(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b529(E)); }
 /* isPart, avatar-round.js:11 */
 static bool b513(V *E) {
-return (((num(E[0].o->v[0]) > (float)(0))) && ((num(E[0].o->v[0]) <= js_len(get(E[1].o->v[0], 1954)))));
+return (((num(E[0].o->v[0]) > (float)(0))) && ((num(E[0].o->v[0]) <= js_len(get(E[1].o->v[0], 1955)))));
 }
 static V w513(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b513(E)); }
 /* isColor, avatar-round.js:45 */
@@ -7454,19 +7457,19 @@ V from_3708 = ((eq(E[0].o->v[0], NUL_())) ? E[1].o->v[0] : E[0].o->v[0]); (void)
 (void)b538(E[2].o->v[0].o->v);
 bset(E[3].o, val(0));
 bset(E[0].o, NUL_());
-bset(E[4].o, js_objlit(KT[352], Vs({ p_3707, p_3707, E[5].o->v[0], E[6].o->v[0], from_3708, NUL_(), js_arr(Vs({ ({ V t_3866 = js_arr(nullptr, 0); js_push(t_3866, E[5].o->v[0]); js_push_all(t_3866, p_3707); t_3866; }) }), 1), ((((b513(E[7].o->v[0].o->v)) && (!eq(E[8].o->v[0], S(W[30])))) && !(b536(E[9].o->v[0].o->v))) ? idx(idx(get(E[10].o->v[0], 1955), get(b512(E[11].o->v[0].o->v), 1956)), E[8].o->v[0]) : N((float)(0))), (((b513(E[7].o->v[0].o->v)) && (b536(E[9].o->v[0].o->v))) ? idx(idx(get(E[10].o->v[0], 1957), get(b512(E[11].o->v[0].o->v), 1958)), b537(E[12].o->v[0].o->v)) : N((float)(0))), B(false) }), 10));
+bset(E[4].o, js_objlit(KT[352], Vs({ p_3707, p_3707, E[5].o->v[0], E[6].o->v[0], from_3708, NUL_(), js_arr(Vs({ ({ V t_3866 = js_arr(nullptr, 0); js_push(t_3866, E[5].o->v[0]); js_push_all(t_3866, p_3707); t_3866; }) }), 1), ((((b513(E[7].o->v[0].o->v)) && (!eq(E[8].o->v[0], S(W[30])))) && !(b536(E[9].o->v[0].o->v))) ? idx(idx(get(E[10].o->v[0], 1956), get(b512(E[11].o->v[0].o->v), 1957)), E[8].o->v[0]) : N((float)(0))), (((b513(E[7].o->v[0].o->v)) && (b536(E[9].o->v[0].o->v))) ? idx(idx(get(E[10].o->v[0], 1958), get(b512(E[11].o->v[0].o->v), 1959)), b537(E[12].o->v[0].o->v)) : N((float)(0))), B(false) }), 10));
 (void)b543(E[13].o->v[0].o->v, p_3707);
 return UNDEF;
 }
 static V w539(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b539(E, (n > 0 ? A[0] : UNDEF))); }
 /* toBody, avatar-round.js:44 */
 static V b532(V *E, V p_3705) {
-return js_arr2(((num(js_add(idx(p_3705, 0), (float)(180))) - getn(E[1].o->v[0], 1966)) / getn(E[1].o->v[0], 1967)), (((getn(E[1].o->v[0], 1968) - idxn(p_3705, 1)) - (float)(180)) / getn(E[1].o->v[0], 1969)));
+return js_arr2(((num(js_add(idx(p_3705, 0), (float)(180))) - getn(E[1].o->v[0], 1967)) / getn(E[1].o->v[0], 1968)), (((getn(E[1].o->v[0], 1969) - idxn(p_3705, 1)) - (float)(180)) / getn(E[1].o->v[0], 1970)));
 }
 static V w532(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b532(E, (n > 0 ? A[0] : UNDEF))); }
 /* whole, avatar-round.js:45 */
 static V b533(V *E) {
-return idx(js_objlit(KT[353], Vs({ N((float)(1)), N((float)(1)) }), 2), get(b511(E[0].o->v[0].o->v), 1980));
+return idx(js_objlit(KT[353], Vs({ N((float)(1)), N((float)(1)) }), 2), get(b511(E[0].o->v[0].o->v), 1981));
 }
 static V w533(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b533(E)); }
 /* colors, avatar-round.js:45 */
@@ -7479,44 +7482,44 @@ static V b540(V *E, V p_3709) {
 (void)b543(E[0].o->v[0].o->v, p_3709);
 if (!tru(E[1].o->v[0])) { return UNDEF; }
 V d_3710 = E[1].o->v[0]; (void)d_3710;
-float dx_3711 = (idxn(p_3709, 0) - idxn(get(d_3710, 1959), 0)); (void)dx_3711;
-float dy_3712 = (idxn(p_3709, 1) - idxn(get(d_3710, 1960), 1)); (void)dy_3712;
-set(d_3710, 1961, p_3709);
-(void)js_mcall1(get(d_3710, 1962), 260 | M_push << 16, ({ V t_3870 = js_arr(nullptr, 0); js_push(t_3870, E[2].o->v[0]); js_push_all(t_3870, p_3709); t_3870; }));
-if (((js_len(get(d_3710, 1963)) > (float)(6)))) { (void)js_mcall0(get(d_3710, 1964), 1007 | M_shift << 16); }
-if (tru(get(d_3710, 1965))) { (void)js_mcall1(E[3].o->v[0], 840 | M_none << 16, b532(E[4].o->v[0].o->v, p_3709));
+float dx_3711 = (idxn(p_3709, 0) - idxn(get(d_3710, 1960), 0)); (void)dx_3711;
+float dy_3712 = (idxn(p_3709, 1) - idxn(get(d_3710, 1961), 1)); (void)dy_3712;
+set(d_3710, 1962, p_3709);
+(void)js_mcall1(get(d_3710, 1963), 260 | M_push << 16, ({ V t_3870 = js_arr(nullptr, 0); js_push(t_3870, E[2].o->v[0]); js_push_all(t_3870, p_3709); t_3870; }));
+if (((js_len(get(d_3710, 1964)) > (float)(6)))) { (void)js_mcall0(get(d_3710, 1965), 1008 | M_shift << 16); }
+if (tru(get(d_3710, 1966))) { (void)js_mcall1(E[3].o->v[0], 840 | M_none << 16, b532(E[4].o->v[0].o->v, p_3709));
 return UNDEF; }
-if (!tru(get(d_3710, 1970))) { if (((hyp(dx_3711, dy_3712) < (float)(9)))) { return UNDEF; }
-set(d_3710, 1971, (((fabsf(dx_3711) > fabsf(dy_3712))) ? S(W[242]) : S(W[95])));
-if (((eq(get(d_3710, 1972), S(W[95]))) && (!eq(E[5].o->v[0], get(d_3710, 1973))))) { (void)b528(E[6].o->v[0].o->v, get(d_3710, 1974)); } }
-if ((eq(get(d_3710, 1975), S(W[242])))) { float u_3713 = b177((dx_3711 / (((float)(2) * 0.3f) * (float)(180))), (float)((-1)), (float)(1)); (void)u_3713;
-float n_3714 = ((getn(d_3710, 1976) - u_3713) + ((getn(d_3710, 1977) - getn(d_3710, 1978)) * ((float)(1) - fabsf(u_3713)))); (void)n_3714;
+if (!tru(get(d_3710, 1971))) { if (((hyp(dx_3711, dy_3712) < (float)(9)))) { return UNDEF; }
+set(d_3710, 1972, (((fabsf(dx_3711) > fabsf(dy_3712))) ? S(W[242]) : S(W[95])));
+if (((eq(get(d_3710, 1973), S(W[95]))) && (!eq(E[5].o->v[0], get(d_3710, 1974))))) { (void)b528(E[6].o->v[0].o->v, get(d_3710, 1975)); } }
+if ((eq(get(d_3710, 1976), S(W[242])))) { float u_3713 = b177((dx_3711 / (((float)(2) * 0.3f) * (float)(180))), (float)((-1)), (float)(1)); (void)u_3713;
+float n_3714 = ((getn(d_3710, 1977) - u_3713) + ((getn(d_3710, 1978) - getn(d_3710, 1979)) * ((float)(1) - fabsf(u_3713)))); (void)n_3714;
 (void)b528(E[6].o->v[0].o->v, (((n_3714 < (float)(0))) ? N((n_3714 * 0.3f)) : (((n_3714 > num(E[10].o->v[0]))) ? js_add(E[10].o->v[0], ((n_3714 - num(E[10].o->v[0])) * 0.3f)) : N(n_3714))));
 return UNDEF; }
 { if ((eq(E[11].o->v[0], S(W[30])))) { int w_3715 = (((dy_3712 < (float)(0))) ? 1 : (-1)); (void)w_3715;
 V ok_3716 = b518(E[12].o->v[0].o->v, N((float)(w_3715))); (void)ok_3716;
 bset(E[13].o, val((tru(ok_3716) ? dy_3712 : (dy_3712 * 0.25f))));
-if (((((!eq(get(b511(E[14].o->v[0].o->v), 1979), S(W[16]))) && tru(ok_3716)) && !tru(b533(E[15].o->v[0].o->v))) && (!tru(E[16].o->v[0]) || (!eq(get(E[16].o->v[0], 1981), N((float)(w_3715))))))) { bset(E[16].o, js_objlit(KT[354], Vs({ N((float)(w_3715)), b230(E[3].o->v[0], ok_3716) }), 2)); }
-if (((tru(b533(E[15].o->v[0].o->v)) && tru(ok_3716)) && (!tru(E[16].o->v[0]) || (!eq(get(E[16].o->v[0], 1982), N((float)(w_3715))))))) { bset(E[16].o, js_objlit(KT[354], Vs({ N((float)(w_3715)), b230(E[3].o->v[0], ok_3716) }), 2)); }
+if (((((!eq(get(b511(E[14].o->v[0].o->v), 1980), S(W[16]))) && tru(ok_3716)) && !tru(b533(E[15].o->v[0].o->v))) && (!tru(E[16].o->v[0]) || (!eq(get(E[16].o->v[0], 1982), N((float)(w_3715))))))) { bset(E[16].o, js_objlit(KT[354], Vs({ N((float)(w_3715)), b230(E[3].o->v[0], ok_3716) }), 2)); }
+if (((tru(b533(E[15].o->v[0].o->v)) && tru(ok_3716)) && (!tru(E[16].o->v[0]) || (!eq(get(E[16].o->v[0], 1983), N((float)(w_3715))))))) { bset(E[16].o, js_objlit(KT[354], Vs({ N((float)(w_3715)), b230(E[3].o->v[0], ok_3716) }), 2)); }
 if (!tru(ok_3716)) { bset(E[16].o, NUL_()); } } else { if ((b536(E[18].o->v[0].o->v))) { float n_3717 = js_len(b535(E[19].o->v[0].o->v)); (void)n_3717;
-float f_3718 = b177((getn(d_3710, 1983) - (dy_3712 / num(E[20].o->v[0]))), (float)(0), (n_3717 - (float)(1))); (void)f_3718;
+float f_3718 = b177((getn(d_3710, 1984) - (dy_3712 / num(E[20].o->v[0]))), (float)(0), (n_3717 - (float)(1))); (void)f_3718;
 float i_3719 = rnd(f_3718); (void)i_3719;
 bset(E[21].o, val((f_3718 - i_3719)));
-if ((!eq(N(i_3719), idx(idx(get(E[3].o->v[0], 1984), get(b512(E[22].o->v[0].o->v), 1985)), b537(E[23].o->v[0].o->v))))) { (void)b519(E[24].o->v[0].o->v, b128(get(E[3].o->v[0], 1986), get(b512(E[22].o->v[0].o->v), 1987), E[11].o->v[0], N(i_3719)));
-(void)b514(E[26].o->v[0].o->v); } } else { float v_3720 = b177((getn(d_3710, 1988) - (dy_3712 / num(E[27].o->v[0]))), (float)(0), (float)(1)); (void)v_3720;
-(void)b519(E[24].o->v[0].o->v, b128(get(E[3].o->v[0], 1989), get(b512(E[22].o->v[0].o->v), 1990), E[11].o->v[0], N((rnd((v_3720 * (float)(50))) / (float)(50)))));
+if ((!eq(N(i_3719), idx(idx(get(E[3].o->v[0], 1985), get(b512(E[22].o->v[0].o->v), 1986)), b537(E[23].o->v[0].o->v))))) { (void)b519(E[24].o->v[0].o->v, b128(get(E[3].o->v[0], 1987), get(b512(E[22].o->v[0].o->v), 1988), E[11].o->v[0], N(i_3719)));
+(void)b514(E[26].o->v[0].o->v); } } else { float v_3720 = b177((getn(d_3710, 1989) - (dy_3712 / num(E[27].o->v[0]))), (float)(0), (float)(1)); (void)v_3720;
+(void)b519(E[24].o->v[0].o->v, b128(get(E[3].o->v[0], 1990), get(b512(E[22].o->v[0].o->v), 1991), E[11].o->v[0], N((rnd((v_3720 * (float)(50))) / (float)(50)))));
 (void)b514(E[26].o->v[0].o->v); } } }
 return UNDEF;
 }
 static V w540(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b540(E, (n > 0 ? A[0] : UNDEF))); }
 /* sideX, avatar-round.js:62 */
 static V b542(V *E) {
-return js_add(((float)(1) - getn(E[0].o->v[0], 2010)), get(E[0].o->v[0], 2011));
+return js_add(((float)(1) - getn(E[0].o->v[0], 2011)), get(E[0].o->v[0], 2012));
 }
 static V w542(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b542(E)); }
 /* next_, avatar-round.js:40 */
 static float b531(V *E, V i_3704) {
-return (num(js_add((((num(js_add(idx(E[0].o->v[0], i_3704), idx(E[0].o->v[0], js_add(i_3704, (float)(1))))) / (float)(2)) * num(js_add(get(E[1].o->v[0], 2023), get(E[1].o->v[0], 2024)))) / (float)(2)), get(E[1].o->v[0], 2025))) * (float)(180));
+return (num(js_add((((num(js_add(idx(E[0].o->v[0], i_3704), idx(E[0].o->v[0], js_add(i_3704, (float)(1))))) / (float)(2)) * num(js_add(get(E[1].o->v[0], 2024), get(E[1].o->v[0], 2025)))) / (float)(2)), get(E[1].o->v[0], 2026))) * (float)(180));
 }
 static V w531(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b531(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-round.js:73 */
@@ -7526,30 +7529,30 @@ return js_objlit(KT[351], Vs({ E[0].o->v[0] }), 1);
 static V w545(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b545(E)); }
 /* tap, avatar-round.js:64 */
 static V b544(V *E, V p_3736) {
-if ((((fabsf((idxn(p_3736, 0) - (idxn(get(E[0].o->v[0], 2005), 0) * (float)(180)))) < (getn(E[0].o->v[0], 2006) * (float)(180)))) && ((fabsf((idxn(p_3736, 1) - (num(js_add(idx(get(E[0].o->v[0], 2007), 1), 0.05f)) * (float)(180)))) < (getn(E[0].o->v[0], 2008) * (float)(180)))))) { return b524(E[2].o->v[0].o->v); }
-if ((tru(get(E[3].o->v[0], 2009)) && ((hyp((idxn(p_3736, 0) - (num(b542(E[4].o->v[0].o->v)) * (float)(180))), (idxn(p_3736, 1) - (getn(E[0].o->v[0], 2012) * (float)(180)))) < (getn(E[0].o->v[0], 2013) * (float)(180)))))) { if (!tru(js_mcall0(E[3].o->v[0], 20 | M_none << 16))) { (void)js_mcall0(E[3].o->v[0], 19 | M_none << 16); }
-bset(E[5].o, get(E[0].o->v[0], 2014));
+if ((((fabsf((idxn(p_3736, 0) - (idxn(get(E[0].o->v[0], 2006), 0) * (float)(180)))) < (getn(E[0].o->v[0], 2007) * (float)(180)))) && ((fabsf((idxn(p_3736, 1) - (num(js_add(idx(get(E[0].o->v[0], 2008), 1), 0.05f)) * (float)(180)))) < (getn(E[0].o->v[0], 2009) * (float)(180)))))) { return b524(E[2].o->v[0].o->v); }
+if ((tru(get(E[3].o->v[0], 2010)) && ((hyp((idxn(p_3736, 0) - (num(b542(E[4].o->v[0].o->v)) * (float)(180))), (idxn(p_3736, 1) - (getn(E[0].o->v[0], 2013) * (float)(180)))) < (getn(E[0].o->v[0], 2014) * (float)(180)))))) { if (!tru(js_mcall0(E[3].o->v[0], 20 | M_none << 16))) { (void)js_mcall0(E[3].o->v[0], 19 | M_none << 16); }
+bset(E[5].o, get(E[0].o->v[0], 2015));
 return UNDEF; }
-{ V l_3880 = E[6].o->v[0]; if (l_3880.t != T_OBJ || l_3880.o->kind != K_ARR) js_bad("for of"); else for (int i_3881 = 0; i_3881 < l_3880.o->n; i_3881++) { V w_3738 = l_3880.o->v[i_3881]; (void)w_3738; { if ((((fabsf((idxn(p_3736, 0) - getn(w_3738, 2015))) < ((getn(w_3738, 2016) / (float)(2)) + (float)(6)))) && ((fabsf((idxn(p_3736, 1) - getn(w_3738, 2017))) < (float)(22))))) { bset(E[7].o, get(w_3738, 2018));
+{ V l_3880 = E[6].o->v[0]; if (l_3880.t != T_OBJ || l_3880.o->kind != K_ARR) js_bad("for of"); else for (int i_3881 = 0; i_3881 < l_3880.o->n; i_3881++) { V w_3738 = l_3880.o->v[i_3881]; (void)w_3738; { if ((((fabsf((idxn(p_3736, 0) - getn(w_3738, 2016))) < ((getn(w_3738, 2017) / (float)(2)) + (float)(6)))) && ((fabsf((idxn(p_3736, 1) - getn(w_3738, 2018))) < (float)(22))))) { bset(E[7].o, get(w_3738, 2019));
 bset(E[8].o, val(0));
 (void)b514(E[9].o->v[0].o->v);
 return UNDEF; } } } }
-if (((hyp(idxn(p_3736, 0), (idxn(p_3736, 1) - (getn(E[0].o->v[0], 2019) * (float)(180)))) < (getn(E[0].o->v[0], 2020) * (float)(180))))) { if (tru(E[10].o->v[0])) { V x_3739 = idx(p_3736, 0); (void)x_3739;
+if (((hyp(idxn(p_3736, 0), (idxn(p_3736, 1) - (getn(E[0].o->v[0], 2020) * (float)(180)))) < (getn(E[0].o->v[0], 2021) * (float)(180))))) { if (tru(E[10].o->v[0])) { V x_3739 = idx(p_3736, 0); (void)x_3739;
 V i_3740 = E[11].o->v[0]; (void)i_3740;
-while ((((num(x_3739) > ((((idxn(E[10].o->v[0], i_3740) / (float)(2)) * getn(E[0].o->v[0], 2021)) + (getn(E[0].o->v[0], 2022) / (float)(2))) * (float)(180)))) && ((num(i_3740) < num(E[12].o->v[0]))))) { x_3739 = val((num(x_3739) - b531(E[13].o->v[0].o->v, i_3740)));
+while ((((num(x_3739) > ((((idxn(E[10].o->v[0], i_3740) / (float)(2)) * getn(E[0].o->v[0], 2022)) + (getn(E[0].o->v[0], 2023) / (float)(2))) * (float)(180)))) && ((num(i_3740) < num(E[12].o->v[0]))))) { x_3739 = val((num(x_3739) - b531(E[13].o->v[0].o->v, i_3740)));
 (void)({ float t_3883 = num(i_3740); i_3740 = val((t_3883 + 1)); t_3883; }); }
-while ((((num(x_3739) < ((-(((idxn(E[10].o->v[0], i_3740) / (float)(2)) * getn(E[0].o->v[0], 2026)) + (getn(E[0].o->v[0], 2027) / (float)(2)))) * (float)(180)))) && ((num(i_3740) > (float)(0))))) { (void)({ float t_3884 = num(i_3740); i_3740 = val((t_3884 + -1)); t_3884; });
+while ((((num(x_3739) < ((-(((idxn(E[10].o->v[0], i_3740) / (float)(2)) * getn(E[0].o->v[0], 2027)) + (getn(E[0].o->v[0], 2028) / (float)(2)))) * (float)(180)))) && ((num(i_3740) > (float)(0))))) { (void)({ float t_3884 = num(i_3740); i_3740 = val((t_3884 + -1)); t_3884; });
 x_3739 = js_add(x_3739, b531(E[13].o->v[0].o->v, i_3740)); }
 (void)b527(E[14].o->v[0].o->v, i_3740); }
 return UNDEF; }
-if ((((((b513(E[15].o->v[0].o->v)) && (!eq(E[7].o->v[0], S(W[30])))) && ((fabsf((idxn(p_3736, 0) - (getn(E[0].o->v[0], 2028) * (float)(180)))) < (0.16f * (float)(180))))) && ((idxn(p_3736, 1) > ((idxn(get(E[0].o->v[0], 2029), 0) - 0.12f) * (float)(180))))) && ((idxn(p_3736, 1) < (num(js_add(idx(get(E[0].o->v[0], 2030), 1), 0.12f)) * (float)(180)))))) { if (!(b536(E[16].o->v[0].o->v))) { (void)b519(E[17].o->v[0].o->v, ({ auto a_3885 = get(E[19].o->v[0], 2031); auto a_3886 = get(b512(E[20].o->v[0].o->v), 2032); auto a_3887 = E[7].o->v[0]; auto a_3888 = N((rnd((b177((((idxn(get(E[0].o->v[0], 2033), 1) * (float)(180)) - idxn(p_3736, 1)) / num(E[22].o->v[0])), (float)(0), (float)(1)) * (float)(50))) / (float)(50))); b128(a_3885, a_3886, a_3887, a_3888); }));
+if ((((((b513(E[15].o->v[0].o->v)) && (!eq(E[7].o->v[0], S(W[30])))) && ((fabsf((idxn(p_3736, 0) - (getn(E[0].o->v[0], 2029) * (float)(180)))) < (0.16f * (float)(180))))) && ((idxn(p_3736, 1) > ((idxn(get(E[0].o->v[0], 2030), 0) - 0.12f) * (float)(180))))) && ((idxn(p_3736, 1) < (num(js_add(idx(get(E[0].o->v[0], 2031), 1), 0.12f)) * (float)(180)))))) { if (!(b536(E[16].o->v[0].o->v))) { (void)b519(E[17].o->v[0].o->v, ({ auto a_3885 = get(E[19].o->v[0], 2032); auto a_3886 = get(b512(E[20].o->v[0].o->v), 2033); auto a_3887 = E[7].o->v[0]; auto a_3888 = N((rnd((b177((((idxn(get(E[0].o->v[0], 2034), 1) * (float)(180)) - idxn(p_3736, 1)) / num(E[22].o->v[0])), (float)(0), (float)(1)) * (float)(50))) / (float)(50))); b128(a_3885, a_3886, a_3887, a_3888); }));
 (void)b514(E[9].o->v[0].o->v);
 return UNDEF; }
-V i_3741 = js_add(idx(idx(get(E[19].o->v[0], 2034), get(b512(E[20].o->v[0].o->v), 2035)), b537(E[23].o->v[0].o->v)), rnd(((idxn(p_3736, 1) - ((num(js_add(idx(get(E[0].o->v[0], 2036), 0), idx(get(E[0].o->v[0], 2037), 1))) / (float)(2)) * (float)(180))) / num(E[24].o->v[0])))); (void)i_3741;
-if ((((num(i_3741) >= (float)(0))) && ((num(i_3741) < js_len(b535(E[25].o->v[0].o->v)))))) { (void)b519(E[17].o->v[0].o->v, b128(get(E[19].o->v[0], 2038), get(b512(E[20].o->v[0].o->v), 2039), E[7].o->v[0], i_3741));
+V i_3741 = js_add(idx(idx(get(E[19].o->v[0], 2035), get(b512(E[20].o->v[0].o->v), 2036)), b537(E[23].o->v[0].o->v)), rnd(((idxn(p_3736, 1) - ((num(js_add(idx(get(E[0].o->v[0], 2037), 0), idx(get(E[0].o->v[0], 2038), 1))) / (float)(2)) * (float)(180))) / num(E[24].o->v[0])))); (void)i_3741;
+if ((((num(i_3741) >= (float)(0))) && ((num(i_3741) < js_len(b535(E[25].o->v[0].o->v)))))) { (void)b519(E[17].o->v[0].o->v, b128(get(E[19].o->v[0], 2039), get(b512(E[20].o->v[0].o->v), 2040), E[7].o->v[0], i_3741));
 (void)b514(E[9].o->v[0].o->v); }
 return UNDEF; }
-if ((eq(get(b511(E[26].o->v[0].o->v), 2040), S(W[16])))) { (void)b522(E[27].o->v[0].o->v, b515(E[28].o->v[0].o->v, num(E[29].o->v[0])));
+if ((eq(get(b511(E[26].o->v[0].o->v), 2041), S(W[16])))) { (void)b522(E[27].o->v[0].o->v, b515(E[28].o->v[0].o->v, num(E[29].o->v[0])));
 return UNDEF; }
 V m_3737 = idx(js_arr(Vs({ S(W[724]), S(W[149]), S(W[736]) }), 3), floorf((js_random() * (float)(3)))); (void)m_3737;
 (void)js_mcall2(E[19].o->v[0], 828 | M_none << 16, b172(m_3737), js_fn(w545, Vs({ O(E[31].o) }), 1));
@@ -7564,25 +7567,25 @@ static V w534(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b
 /* end, avatar-round.js:56 */
 static V b541(V *E) {
 if (!tru(E[0].o->v[0])) { return UNDEF; }
-if ((eq(get(b511(E[1].o->v[0].o->v), 1991), S(W[16])))) { bset(E[2].o, val(0)); }
+if ((eq(get(b511(E[1].o->v[0].o->v), 1992), S(W[16])))) { bset(E[2].o, val(0)); }
 V d_3721 = E[0].o->v[0]; (void)d_3721;
-V p_3722 = get(d_3721, 1992); (void)p_3722;
-V a_3723 = idx(get(d_3721, 1993), 0); (void)a_3723;
-V z_3724 = idx(get(d_3721, 1994), (js_len(get(d_3721, 1995)) - (float)(1))); (void)z_3724;
+V p_3722 = get(d_3721, 1993); (void)p_3722;
+V a_3723 = idx(get(d_3721, 1994), 0); (void)a_3723;
+V z_3724 = idx(get(d_3721, 1995), (js_len(get(d_3721, 1996)) - (float)(1))); (void)z_3724;
 float dt_3725 = mx((float)(16), (idxn(z_3724, 0) - idxn(a_3723, 0))); (void)dt_3725;
 float vx_3726 = ((idxn(z_3724, 1) - idxn(a_3723, 1)) / dt_3725); (void)vx_3726;
 float vy_3727 = ((idxn(z_3724, 2) - idxn(a_3723, 2)) / dt_3725); (void)vy_3727;
-float dx_3728 = (idxn(p_3722, 0) - idxn(get(d_3721, 1996), 0)); (void)dx_3728;
-float dy_3729 = (idxn(p_3722, 1) - idxn(get(d_3721, 1997), 1)); (void)dy_3729;
+float dx_3728 = (idxn(p_3722, 0) - idxn(get(d_3721, 1997), 0)); (void)dx_3728;
+float dy_3729 = (idxn(p_3722, 1) - idxn(get(d_3721, 1998), 1)); (void)dy_3729;
 bset(E[0].o, NUL_());
-if (tru(get(d_3721, 1998))) { { V l_3871 = get(E[3].o->v[0], 1999); if (l_3871.t != T_OBJ || l_3871.o->kind != K_ARR) js_bad("for of"); else for (int i_3872 = 0; i_3872 < l_3871.o->n; i_3872++) { V v_3732 = l_3871.o->v[i_3872]; (void)v_3732; { ({ V t_3874 = v_3732; auto t_3875 = 0; auto t_3876 = js_add(idx(t_3874, t_3875), (b177(((vx_3726 * (float)(1000)) / getn(E[5].o->v[0], 2000)), (float)((-22)), (float)(22)) * 0.8f)); setidx(t_3874, t_3875, t_3876); (void)0; });
-({ V t_3877 = v_3732; auto t_3878 = 1; auto t_3879 = js_add(idx(t_3877, t_3878), (b177((((-vy_3727) * (float)(1000)) / getn(E[5].o->v[0], 2001)), (float)((-22)), (float)(26)) * 0.8f)); setidx(t_3877, t_3878, t_3879); (void)0; }); } } }
+if (tru(get(d_3721, 1999))) { { V l_3871 = get(E[3].o->v[0], 2000); if (l_3871.t != T_OBJ || l_3871.o->kind != K_ARR) js_bad("for of"); else for (int i_3872 = 0; i_3872 < l_3871.o->n; i_3872++) { V v_3732 = l_3871.o->v[i_3872]; (void)v_3732; { ({ V t_3874 = v_3732; auto t_3875 = 0; auto t_3876 = js_add(idx(t_3874, t_3875), (b177(((vx_3726 * (float)(1000)) / getn(E[5].o->v[0], 2001)), (float)((-22)), (float)(22)) * 0.8f)); setidx(t_3874, t_3875, t_3876); (void)0; });
+({ V t_3877 = v_3732; auto t_3878 = 1; auto t_3879 = js_add(idx(t_3877, t_3878), (b177((((-vy_3727) * (float)(1000)) / getn(E[5].o->v[0], 2002)), (float)((-22)), (float)(26)) * 0.8f)); setidx(t_3877, t_3878, t_3879); (void)0; }); } } }
 (void)js_mcall0(E[3].o->v[0], 841 | M_none << 16);
 return UNDEF; }
-if (!tru(get(d_3721, 2002))) { if ((!eq(E[6].o->v[0], get(d_3721, 2003)))) { bset(E[7].o, get(d_3721, 2004)); }
+if (!tru(get(d_3721, 2003))) { if ((!eq(E[6].o->v[0], get(d_3721, 2004)))) { bset(E[7].o, get(d_3721, 2005)); }
 return b544(E[8].o->v[0].o->v, p_3722); }
-if ((eq(get(d_3721, 2041), S(W[242])))) { bool yes_3733 = ((((fabsf(dx_3728) > (0.3f * (float)(180)))) || ((fabsf(vx_3726) > 0.4f))) && ((sgn(({ auto t_3889 = vx_3726; tru(t_3889) ? t_3889 : dx_3728; })) == sgn(dx_3728)))); (void)yes_3733;
-(void)b527(E[12].o->v[0].o->v, N((getn(d_3721, 2042) - ((yes_3733) ? sgn(dx_3728) : (float)(0)))));
+if ((eq(get(d_3721, 2042), S(W[242])))) { bool yes_3733 = ((((fabsf(dx_3728) > (0.3f * (float)(180)))) || ((fabsf(vx_3726) > 0.4f))) && ((sgn(({ auto t_3889 = vx_3726; tru(t_3889) ? t_3889 : dx_3728; })) == sgn(dx_3728)))); (void)yes_3733;
+(void)b527(E[12].o->v[0].o->v, N((getn(d_3721, 2043) - ((yes_3733) ? sgn(dx_3728) : (float)(0)))));
 return UNDEF; }
 if ((!eq(E[13].o->v[0], S(W[30])))) { bset(E[14].o, val(0));
 return UNDEF; }
@@ -7595,79 +7598,79 @@ static V w541(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b
 /* key, avatar-round.js:75 */
 static V b546(V *E, V k_3742) {
 (void)b538(E[0].o->v[0].o->v);
-if (((eq(k_3742, S(W[1010]))) || (eq(k_3742, S(W[1011]))))) { return b527(E[1].o->v[0].o->v, js_add(((eq(E[2].o->v[0], NUL_())) ? E[3].o->v[0] : E[2].o->v[0]), (float)(((eq(k_3742, S(W[1011]))) ? 1 : (-1))))); }
-float w_3743 = (float)(((eq(k_3742, S(W[1012]))) ? 1 : (-1))); (void)w_3743;
+if (((eq(k_3742, S(W[1011]))) || (eq(k_3742, S(W[1012]))))) { return b527(E[1].o->v[0].o->v, js_add(((eq(E[2].o->v[0], NUL_())) ? E[3].o->v[0] : E[2].o->v[0]), (float)(((eq(k_3742, S(W[1012]))) ? 1 : (-1))))); }
+float w_3743 = (float)(((eq(k_3742, S(W[1013]))) ? 1 : (-1))); (void)w_3743;
 if ((eq(E[4].o->v[0], S(W[30])))) { V ok_3744 = b518(E[5].o->v[0].o->v, N(w_3743)); (void)ok_3744;
 if (!tru(ok_3744)) { return UNDEF; }
-if ((eq(get(b511(E[6].o->v[0].o->v), 2043), S(W[16])))) { return b520(E[7].o->v[0].o->v, N(w_3743)); }
+if ((eq(get(b511(E[6].o->v[0].o->v), 2044), S(W[16])))) { return b520(E[7].o->v[0].o->v, N(w_3743)); }
 bset(E[8].o, js_objlit(KT[354], Vs({ N(w_3743), b230(E[10].o->v[0], ok_3744) }), 2));
 bset(E[11].o, val((-w_3743)));
-bset(E[12].o, js_objlit(KT[355], Vs({ N(w_3743), N(((-w_3743) * b534(E[13].o->v[0].o->v))) }), 2)); } else { if ((b536(E[14].o->v[0].o->v))) { (void)b519(E[15].o->v[0].o->v, ({ auto a_3895 = get(E[10].o->v[0], 2044); auto a_3896 = get(b512(E[17].o->v[0].o->v), 2045); auto a_3897 = E[4].o->v[0]; auto a_3898 = N(({ auto a_3892 = num(js_add(idx(idx(get(E[10].o->v[0], 2046), get(b512(E[17].o->v[0].o->v), 2047)), b537(E[19].o->v[0].o->v)), w_3743)); auto a_3893 = (float)(0); auto a_3894 = (js_len(b535(E[20].o->v[0].o->v)) - (float)(1)); b177(a_3892, a_3893, a_3894); })); b128(a_3895, a_3896, a_3897, a_3898); })); } else { (void)b519(E[15].o->v[0].o->v, ({ auto a_3899 = get(E[10].o->v[0], 2048); auto a_3900 = get(b512(E[17].o->v[0].o->v), 2049); auto a_3901 = E[4].o->v[0]; auto a_3902 = N(b177((idxn(idx(get(E[10].o->v[0], 2050), get(b512(E[17].o->v[0].o->v), 2051)), E[4].o->v[0]) - (w_3743 * 0.06f)), (float)(0), (float)(1))); b128(a_3899, a_3900, a_3901, a_3902); })); } }
+bset(E[12].o, js_objlit(KT[355], Vs({ N(w_3743), N(((-w_3743) * b534(E[13].o->v[0].o->v))) }), 2)); } else { if ((b536(E[14].o->v[0].o->v))) { (void)b519(E[15].o->v[0].o->v, ({ auto a_3895 = get(E[10].o->v[0], 2045); auto a_3896 = get(b512(E[17].o->v[0].o->v), 2046); auto a_3897 = E[4].o->v[0]; auto a_3898 = N(({ auto a_3892 = num(js_add(idx(idx(get(E[10].o->v[0], 2047), get(b512(E[17].o->v[0].o->v), 2048)), b537(E[19].o->v[0].o->v)), w_3743)); auto a_3893 = (float)(0); auto a_3894 = (js_len(b535(E[20].o->v[0].o->v)) - (float)(1)); b177(a_3892, a_3893, a_3894); })); b128(a_3895, a_3896, a_3897, a_3898); })); } else { (void)b519(E[15].o->v[0].o->v, ({ auto a_3899 = get(E[10].o->v[0], 2049); auto a_3900 = get(b512(E[17].o->v[0].o->v), 2050); auto a_3901 = E[4].o->v[0]; auto a_3902 = N(b177((idxn(idx(get(E[10].o->v[0], 2051), get(b512(E[17].o->v[0].o->v), 2052)), E[4].o->v[0]) - (w_3743 * 0.06f)), (float)(0), (float)(1))); b128(a_3899, a_3900, a_3901, a_3902); })); } }
 (void)b514(E[21].o->v[0].o->v);
 return UNDEF;
 }
 static V w546(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b546(E, (n > 0 ? A[0] : UNDEF))); }
 /* text, avatar-round.js:78 */
 static V b547(V *E, V t_3745, V x_3746, V y_3747, V px_3748, V weight_3749, V c_3750, V a_3751) {
-if (a_3751.t == T_UNDEF) a_3751 = N((float)(1)); set(E[0].o->v[0], 2052, a_3751);
-set(E[0].o->v[0], 2053, js_add(js_add(js_add(js_add(weight_3749, S(W[1013])), px_3748), S(W[1000])), E[1].o->v[0]));
-set(E[0].o->v[0], 2054, S(W[300]));
-set(E[0].o->v[0], 2055, S(W[295]));
-set(E[0].o->v[0], 2056, c_3750);
+if (a_3751.t == T_UNDEF) a_3751 = N((float)(1)); set(E[0].o->v[0], 2053, a_3751);
+set(E[0].o->v[0], 2054, js_add(js_add(js_add(js_add(weight_3749, S(W[1014])), px_3748), S(W[1001])), E[1].o->v[0]));
+set(E[0].o->v[0], 2055, S(W[300]));
+set(E[0].o->v[0], 2056, S(W[295]));
+set(E[0].o->v[0], 2057, c_3750);
 (void)js_mcall(E[0].o->v[0], W[297], M_fillText, 3, Vs({ t_3745, x_3746, y_3747 }));
-set(E[0].o->v[0], 2057, val(1));
+set(E[0].o->v[0], 2058, val(1));
 return UNDEF;
 }
 static V w547(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b547(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF), (n > 2 ? A[2] : UNDEF), (n > 3 ? A[3] : UNDEF), (n > 4 ? A[4] : UNDEF), (n > 5 ? A[5] : UNDEF), (n > 6 ? A[6] : UNDEF))); }
 /* where, avatar-round.js:80 */
 static V b550(V *E) {
-V held_3755 = ({ auto t_3903 = ({ auto t_3904 = E[0].o->v[0]; tru(t_3904) ? get(E[0].o->v[0], 2058) : t_3904; }); tru(t_3903) ? t_3903 : get(E[1].o->v[0], 2059); }); (void)held_3755;
-V all_3756 = ({ auto t_3905 = ({ auto t_3906 = held_3755; tru(t_3906) ? t_3906 : B((num(E[2].o->v[0]) > (float)(0))); }); tru(t_3905) ? t_3905 : B(eq(idx(get(b511(E[3].o->v[0].o->v), 2060), 0), S(W[504]))); }); (void)all_3756;
+V held_3755 = ({ auto t_3903 = ({ auto t_3904 = E[0].o->v[0]; tru(t_3904) ? get(E[0].o->v[0], 2059) : t_3904; }); tru(t_3903) ? t_3903 : get(E[1].o->v[0], 2060); }); (void)held_3755;
+V all_3756 = ({ auto t_3905 = ({ auto t_3906 = held_3755; tru(t_3906) ? t_3906 : B((num(E[2].o->v[0]) > (float)(0))); }); tru(t_3905) ? t_3905 : B(eq(idx(get(b511(E[3].o->v[0].o->v), 2061), 0), S(W[504]))); }); (void)all_3756;
 if (tru(all_3756)) { V tools_3759 = val((((b513(E[4].o->v[0].o->v)) && !tru(held_3755)) && !((num(E[2].o->v[0]) > (float)(0))))); (void)tools_3759;
-bool who_3760 = ((eq(get(b511(E[3].o->v[0].o->v), 2061), S(W[13]))) && !tru(held_3755)); (void)who_3760;
+bool who_3760 = ((eq(get(b511(E[3].o->v[0].o->v), 2062), S(W[13]))) && !tru(held_3755)); (void)who_3760;
 float r_3761 = ((tru(tools_3759) ? 0.64f : ((who_3760) ? 0.74f : 0.86f)) * (float)(180)); (void)r_3761;
 return b458(E[1].o->v[0], js_arr(Vs({ S(W[504]) }), 1), r_3761, (float)(180), N(((float)(180) + ((tru(tools_3759) ? (-0.03f) : ((who_3760) ? 0.04f : (-0.05f))) * (float)(180)))), (float)((tru(held_3755) ? 0 : 1))); }
-float k_3757 = num((tru(get(E[7].o->v[0], 2062)) ? get(E[8].o->v[0], 2063) : N((float)(1)))); (void)k_3757;
-V c_3758 = b458(E[1].o->v[0], get(b511(E[3].o->v[0].o->v), 2064), (k_3757 * (float)(180)), ((float)(180) - ((((float)(1) - k_3757) / (float)(2)) * (float)(180))), N(((float)(180) - (0.04f * (float)(180)))), (float)(0)); (void)c_3758;
-if ((!eq(E[9].o->v[0], S(W[30])))) { ({ V t_3907 = c_3758;  auto t_3909 = (getn(t_3907, 2065) - (0.1f * (float)(180))); set(t_3907, 2065, val(t_3909)); (void)0; }); }
+float k_3757 = num((tru(get(E[7].o->v[0], 2063)) ? get(E[8].o->v[0], 2064) : N((float)(1)))); (void)k_3757;
+V c_3758 = b458(E[1].o->v[0], get(b511(E[3].o->v[0].o->v), 2065), (k_3757 * (float)(180)), ((float)(180) - ((((float)(1) - k_3757) / (float)(2)) * (float)(180))), N(((float)(180) - (0.04f * (float)(180)))), (float)(0)); (void)c_3758;
+if ((!eq(E[9].o->v[0], S(W[30])))) { ({ V t_3907 = c_3758;  auto t_3909 = (getn(t_3907, 2066) - (0.1f * (float)(180))); set(t_3907, 2066, val(t_3909)); (void)0; }); }
 return c_3758;
 return UNDEF;
 }
 static V w550(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b550(E)); }
 /* step, avatar-round.js:84 */
 static V b551(V *E, V dt_3762) {
-set(E[0].o->v[0], 2067, val(eq(get(b511(E[1].o->v[0].o->v), 2066), S(W[221]))));
+set(E[0].o->v[0], 2068, val(eq(get(b511(E[1].o->v[0].o->v), 2067), S(W[221]))));
 dt_3762 = val(mn(0.05f, num(dt_3762)));
 bset(E[2].o, js_add(E[2].o->v[0], (num(dt_3762) * (float)(1000))));
 bset(E[3].o, js_add(E[3].o->v[0], dt_3762));
 bset(E[4].o, val(mx((float)(0), (num(E[4].o->v[0]) - num(dt_3762)))));
 bset(E[5].o, val(mx((float)(0), (num(E[5].o->v[0]) - num(dt_3762)))));
 bset(E[6].o, val(mx((float)(0), (num(E[6].o->v[0]) - (num(dt_3762) * 1.6f)))));
-if (((((tru(E[7].o->v[0]) && !tru(get(E[7].o->v[0], 2068))) && !tru(get(E[7].o->v[0], 2069))) && (((num(E[2].o->v[0]) - getn(E[7].o->v[0], 2070)) > getn(E[8].o->v[0], 2071)))) && ((idxn(get(E[7].o->v[0], 2072), 1) < (getn(E[8].o->v[0], 2073) * (float)(180)))))) { set(E[7].o->v[0], 2074, val(true));
-if ((!eq(E[10].o->v[0], get(E[7].o->v[0], 2075)))) { bset(E[11].o, get(E[7].o->v[0], 2076)); }
-(void)js_mcall1(E[0].o->v[0], 839 | M_none << 16, b532(E[12].o->v[0].o->v, get(E[7].o->v[0], 2077)));
-(void)js_mcall1(E[0].o->v[0], 840 | M_none << 16, b532(E[12].o->v[0].o->v, get(E[7].o->v[0], 2078)));
-if (tru(get(js_global("navigator"), 2079))) { { (void)js_mcall1f(js_global("navigator"), 1014 | M_none << 16, (float)(8)); } } }
+if (((((tru(E[7].o->v[0]) && !tru(get(E[7].o->v[0], 2069))) && !tru(get(E[7].o->v[0], 2070))) && (((num(E[2].o->v[0]) - getn(E[7].o->v[0], 2071)) > getn(E[8].o->v[0], 2072)))) && ((idxn(get(E[7].o->v[0], 2073), 1) < (getn(E[8].o->v[0], 2074) * (float)(180)))))) { set(E[7].o->v[0], 2075, val(true));
+if ((!eq(E[10].o->v[0], get(E[7].o->v[0], 2076)))) { bset(E[11].o, get(E[7].o->v[0], 2077)); }
+(void)js_mcall1(E[0].o->v[0], 839 | M_none << 16, b532(E[12].o->v[0].o->v, get(E[7].o->v[0], 2078)));
+(void)js_mcall1(E[0].o->v[0], 840 | M_none << 16, b532(E[12].o->v[0].o->v, get(E[7].o->v[0], 2079)));
+if (tru(get(js_global("navigator"), 2080))) { { (void)js_mcall1f(js_global("navigator"), 1015 | M_none << 16, (float)(8)); } } }
 if ((!eq(E[11].o->v[0], NUL_()))) { V n_3766 = js_add(js_add(E[10].o->v[0], ((num(E[11].o->v[0]) - num(E[10].o->v[0])) * mn((float)(1), (num(dt_3762) * (float)(11))))), (sgn((num(E[11].o->v[0]) - num(E[10].o->v[0]))) * mn(fabsf((num(E[11].o->v[0]) - num(E[10].o->v[0]))), (num(dt_3762) * 0.6f)))); (void)n_3766;
 if (((fabsf((num(E[11].o->v[0]) - num(n_3766))) < 0.01f))) { V i_3767 = E[11].o->v[0]; (void)i_3767;
 bset(E[11].o, NUL_());
 (void)b528(E[13].o->v[0].o->v, i_3767); } else { (void)b528(E[13].o->v[0].o->v, n_3766); } }
-if (tru(E[14].o->v[0])) { bset(E[15].o, js_add(E[15].o->v[0], (((getn(E[14].o->v[0], 2080) - num(E[15].o->v[0])) * mn((float)(1), (num(dt_3762) * (float)(15)))) + (sgn((getn(E[14].o->v[0], 2081) - num(E[15].o->v[0]))) * mn(fabsf((getn(E[14].o->v[0], 2082) - num(E[15].o->v[0]))), (num(dt_3762) * (float)(260)))))));
-if (((fabsf((getn(E[14].o->v[0], 2083) - num(E[15].o->v[0]))) < (float)(3)))) { (void)b538(E[16].o->v[0].o->v); } }
-bool still_3763 = ((!!tru(E[14].o->v[0]) || (!eq(E[11].o->v[0], NUL_()))) || !!(((tru(E[7].o->v[0]) && !tru(get(E[7].o->v[0], 2084))) && tru(get(E[7].o->v[0], 2085))) && ((eq(get(E[7].o->v[0], 2086), S(W[242]))) || (eq(E[17].o->v[0], S(W[30])))))); (void)still_3763;
+if (tru(E[14].o->v[0])) { bset(E[15].o, js_add(E[15].o->v[0], (((getn(E[14].o->v[0], 2081) - num(E[15].o->v[0])) * mn((float)(1), (num(dt_3762) * (float)(15)))) + (sgn((getn(E[14].o->v[0], 2082) - num(E[15].o->v[0]))) * mn(fabsf((getn(E[14].o->v[0], 2083) - num(E[15].o->v[0]))), (num(dt_3762) * (float)(260)))))));
+if (((fabsf((getn(E[14].o->v[0], 2084) - num(E[15].o->v[0]))) < (float)(3)))) { (void)b538(E[16].o->v[0].o->v); } }
+bool still_3763 = ((!!tru(E[14].o->v[0]) || (!eq(E[11].o->v[0], NUL_()))) || !!(((tru(E[7].o->v[0]) && !tru(get(E[7].o->v[0], 2085))) && tru(get(E[7].o->v[0], 2086))) && ((eq(get(E[7].o->v[0], 2087), S(W[242]))) || (eq(E[17].o->v[0], S(W[30])))))); (void)still_3763;
 if (!(still_3763)) { (void)js_mcall1(E[0].o->v[0], 191 | M_none << 16, dt_3762); }
-if ((tru(E[18].o->v[0]) && (!(still_3763) || !tru(get(E[18].o->v[0], 2087))))) { (void)js_mcall0(get(E[18].o->v[0], 2088), 191 | M_none << 16);
-set(E[18].o->v[0], 2089, val(true)); }
+if ((tru(E[18].o->v[0]) && (!(still_3763) || !tru(get(E[18].o->v[0], 2088))))) { (void)js_mcall0(get(E[18].o->v[0], 2089), 191 | M_none << 16);
+set(E[18].o->v[0], 2090, val(true)); }
 (void)js_mcall(E[19].o->v[0], W[191], M_none, 3, Vs({ E[0].o->v[0], dt_3762, (tru(E[7].o->v[0]) ? E[20].o->v[0] : NUL_()) }));
-if (tru(E[18].o->v[0])) { set(get(E[18].o->v[0], 2091), 2092, get(E[0].o->v[0], 2090));
-set(get(E[18].o->v[0], 2094), 2095, get(E[0].o->v[0], 2093));
-set(get(E[18].o->v[0], 2097), 2098, get(E[0].o->v[0], 2096)); }
+if (tru(E[18].o->v[0])) { set(get(E[18].o->v[0], 2092), 2093, get(E[0].o->v[0], 2091));
+set(get(E[18].o->v[0], 2095), 2096, get(E[0].o->v[0], 2094));
+set(get(E[18].o->v[0], 2098), 2099, get(E[0].o->v[0], 2097)); }
 if (((still_3763) && tru(E[21].o->v[0]))) { return UNDEF; }
 V to_3764 = b550(E[22].o->v[0].o->v); (void)to_3764;
-float k_3765 = mn((float)(1), (num(dt_3762) * (float)((((((num(E[4].o->v[0]) > (float)(0))) || ((num(E[3].o->v[0]) > num(js_add(get(E[8].o->v[0], 2099), 1.5f))))) || (!eq(idx(E[23].o->v[0], 0), get(E[0].o->v[0], 2100)))) ? 9 : 4)))); (void)k_3765;
-if (!tru(E[21].o->v[0])) { bset(E[21].o, ({ V t_3910 = js_objlit(nullptr, nullptr, 0); js_assign(t_3910, to_3764); t_3910; })); } else { set(E[21].o->v[0], 2103, val(expf(b178(logf(getn(E[21].o->v[0], 2101)), logf(getn(to_3764, 2102)), k_3765))));
-set(E[21].o->v[0], 2106, val(b178(getn(E[21].o->v[0], 2104), getn(to_3764, 2105), k_3765)));
-set(E[21].o->v[0], 2109, val(b178(getn(E[21].o->v[0], 2107), getn(to_3764, 2108), k_3765))); }
+float k_3765 = mn((float)(1), (num(dt_3762) * (float)((((((num(E[4].o->v[0]) > (float)(0))) || ((num(E[3].o->v[0]) > num(js_add(get(E[8].o->v[0], 2100), 1.5f))))) || (!eq(idx(E[23].o->v[0], 0), get(E[0].o->v[0], 2101)))) ? 9 : 4)))); (void)k_3765;
+if (!tru(E[21].o->v[0])) { bset(E[21].o, ({ V t_3910 = js_objlit(nullptr, nullptr, 0); js_assign(t_3910, to_3764); t_3910; })); } else { set(E[21].o->v[0], 2104, val(expf(b178(logf(getn(E[21].o->v[0], 2102)), logf(getn(to_3764, 2103)), k_3765))));
+set(E[21].o->v[0], 2107, val(b178(getn(E[21].o->v[0], 2105), getn(to_3764, 2106), k_3765)));
+set(E[21].o->v[0], 2110, val(b178(getn(E[21].o->v[0], 2108), getn(to_3764, 2109), k_3765))); }
 return UNDEF;
 }
 static V w551(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b551(E, (n > 0 ? A[0] : UNDEF))); }
@@ -7675,8 +7678,8 @@ static V w551(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b
 static V b553(V *E, V r_3789, V w_3790, V c_3791) {
 (void)js_mcall0(E[0].o->v[0], 262 | M_beginPath << 16);
 (void)js_mcall(E[0].o->v[0], W[264], M_arc, 5, Vs({ N((float)(180)), N(num(E[2])), r_3789, N(0.3f), N((3.141592653589793f - 0.3f)) }));
-set(E[0].o->v[0], 2120, w_3790);
-set(E[0].o->v[0], 2121, c_3791);
+set(E[0].o->v[0], 2121, w_3790);
+set(E[0].o->v[0], 2122, c_3791);
 (void)js_mcall0(E[0].o->v[0], 273 | M_stroke << 16);
 return UNDEF;
 }
@@ -7688,7 +7691,7 @@ return (v_3792 * v_3792);
 static V w554(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b554((n > 0 ? num(A[0]) : NAN))); }
 /* half, avatar-round.js:104 */
 static float b555(V *E, V i_3795, V big_3796) {
-return (((idxn(E[0].o->v[0], i_3795) * b178(getn(E[2].o->v[0], 2129), getn(E[2].o->v[0], 2130), num(big_3796))) / (float)(2)) * (float)(180));
+return (((idxn(E[0].o->v[0], i_3795) * b178(getn(E[2].o->v[0], 2130), getn(E[2].o->v[0], 2131), num(big_3796))) / (float)(2)) * (float)(180));
 }
 static V w555(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b555(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
 /* big, avatar-round.js:104 */
@@ -7698,27 +7701,27 @@ return b177(((float)(1) - fabsf((i_3797 - num(E[1].o->v[0])))), (float)(0), (flo
 static V w556(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b556(E, (n > 0 ? num(A[0]) : NAN))); }
 /* put, avatar-round.js:104 */
 static V b557(V *E, V i_3798, V x_3799) {
-return ({ auto a_3914 = get(idx(E[1].o->v[0], i_3798), 2131); auto a_3915 = js_add((float)(180), x_3799); auto a_3916 = N((((float)(180) + (getn(E[3].o->v[0], 2132) * (float)(180))) + num(E[4]))); auto a_3917 = N((b178(getn(E[3].o->v[0], 2133), getn(E[3].o->v[0], 2134), b556(E[6].o->v, num(i_3798))) * (float)(180))); auto a_3918 = N((float)(600)); auto a_3919 = E[7].o->v[0]; auto a_3920 = N(b178(getn(E[3].o->v[0], 2135), (float)(1), b556(E[6].o->v, num(i_3798)))); b547(E[0].o->v[0].o->v, a_3914, a_3915, a_3916, a_3917, a_3918, a_3919, a_3920); });
+return ({ auto a_3914 = get(idx(E[1].o->v[0], i_3798), 2132); auto a_3915 = js_add((float)(180), x_3799); auto a_3916 = N((((float)(180) + (getn(E[3].o->v[0], 2133) * (float)(180))) + num(E[4]))); auto a_3917 = N((b178(getn(E[3].o->v[0], 2134), getn(E[3].o->v[0], 2135), b556(E[6].o->v, num(i_3798))) * (float)(180))); auto a_3918 = N((float)(600)); auto a_3919 = E[7].o->v[0]; auto a_3920 = N(b178(getn(E[3].o->v[0], 2136), (float)(1), b556(E[6].o->v, num(i_3798)))); b547(E[0].o->v[0].o->v, a_3914, a_3915, a_3916, a_3917, a_3918, a_3919, a_3920); });
 }
 static V w557(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b557(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
 /* nth, avatar-round.js:79 */
 static V b548(V *E, V t_3752, V i_3753, V n_3754) {
-return js_add(js_add(js_add(js_add(js_add(js_add(t_3752, S(W[1019])), js_add(i_3753, (float)(1))), S(W[1013])), get(E[0].o->v[0], 2148)), S(W[1013])), n_3754);
+return js_add(js_add(js_add(js_add(js_add(js_add(t_3752, S(W[1020])), js_add(i_3753, (float)(1))), S(W[1014])), get(E[0].o->v[0], 2149)), S(W[1014])), n_3754);
 }
 static V w548(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b548(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF), (n > 2 ? A[2] : UNDEF))); }
 /* name, avatar-round.js:79 */
 static V b549(V *E) {
-return ((eq(get(b511(E[0].o->v[0].o->v), 2144), S(W[13]))) ? (tru(E[1].o->v[0]) ? get(E[2].o->v[0], 2145) : get(E[2].o->v[0], 2146)) : ((eq(get(b511(E[0].o->v[0].o->v), 2147), S(W[16]))) ? (((num(E[3].o->v[0]) < js_len(E[4]))) ? b548(E[5].o->v, get(b515(E[6].o->v[0].o->v, num(E[3].o->v[0])), 2149), E[3].o->v[0], N(js_len(E[4]))) : get(b515(E[6].o->v[0].o->v, num(E[3].o->v[0])), 2150)) : ({ auto a_3928 = idx(get(b512(E[7].o->v[0].o->v), 2151), get(idx(get(E[8].o->v[0], 2152), get(b512(E[7].o->v[0].o->v), 2153)), 2154)); auto a_3929 = get(idx(get(E[8].o->v[0], 2155), get(b512(E[7].o->v[0].o->v), 2156)), 2157); auto a_3930 = N(js_len(get(b512(E[7].o->v[0].o->v), 2158))); b548(E[5].o->v, a_3928, a_3929, a_3930); })));
+return ((eq(get(b511(E[0].o->v[0].o->v), 2145), S(W[13]))) ? (tru(E[1].o->v[0]) ? get(E[2].o->v[0], 2146) : get(E[2].o->v[0], 2147)) : ((eq(get(b511(E[0].o->v[0].o->v), 2148), S(W[16]))) ? (((num(E[3].o->v[0]) < js_len(E[4]))) ? b548(E[5].o->v, get(b515(E[6].o->v[0].o->v, num(E[3].o->v[0])), 2150), E[3].o->v[0], N(js_len(E[4]))) : get(b515(E[6].o->v[0].o->v, num(E[3].o->v[0])), 2151)) : ({ auto a_3928 = idx(get(b512(E[7].o->v[0].o->v), 2152), get(idx(get(E[8].o->v[0], 2153), get(b512(E[7].o->v[0].o->v), 2154)), 2155)); auto a_3929 = get(idx(get(E[8].o->v[0], 2156), get(b512(E[7].o->v[0].o->v), 2157)), 2158); auto a_3930 = N(js_len(get(b512(E[7].o->v[0].o->v), 2159))); b548(E[5].o->v, a_3928, a_3929, a_3930); })));
 }
 static V w549(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b549(E)); }
 /* a function, avatar-round.js:112 */
 static V b558(V *E, V n_3831) {
-return js_objlit(KT[357], Vs({ n_3831, ({ auto t_3932 = ({ auto t_3933 = B(eq(n_3831, S(W[37]))); tru(t_3933) ? get(b512(E[0].o->v[0].o->v), 2187) : t_3933; }); tru(t_3932) ? t_3932 : idx(get(E[1].o->v[0], 2188), n_3831); }) }), 2);
+return js_objlit(KT[357], Vs({ n_3831, ({ auto t_3932 = ({ auto t_3933 = B(eq(n_3831, S(W[37]))); tru(t_3933) ? get(b512(E[0].o->v[0].o->v), 2188) : t_3933; }); tru(t_3932) ? t_3932 : idx(get(E[1].o->v[0], 2189), n_3831); }) }), 2);
 }
 static V w558(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b558(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-round.js:112 */
 static V b559(V *E, V l_3832) {
-return js_add(get(js_mcall1(E[0].o->v[0], 291 | M_measureText << 16, get(l_3832, 2191)), 2192), (0.12f * (float)(180)));
+return js_add(get(js_mcall1(E[0].o->v[0], 291 | M_measureText << 16, get(l_3832, 2192)), 2193), (0.12f * (float)(180)));
 }
 static V w559(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b559(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-round.js:112 */
@@ -7735,16 +7738,16 @@ static V w561(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b
 /* a function, avatar-round.js:113 */
 static V b562(V *E, V l_3837, V i_3838) {
 V mid_3839 = js_add(E[0].o->v[0], (idxn(E[1], i_3838) / (float)(2))); (void)mid_3839;
-bool on_3840 = eq(get(l_3837, 2194), E[2].o->v[0]); (void)on_3840;
+bool on_3840 = eq(get(l_3837, 2195), E[2].o->v[0]); (void)on_3840;
 if ((on_3840)) { (void)js_mcall0(E[3].o->v[0], 262 | M_beginPath << 16);
-(void)js_mcall(E[3].o->v[0], W[293], M_roundRect, 5, Vs({ js_add((float)(180), E[0].o->v[0]), N((((float)(180) + num(E[5])) - ((getn(E[6].o->v[0], 2195) / (float)(2)) * (float)(180)))), idx(E[1], i_3838), N((getn(E[6].o->v[0], 2196) * (float)(180))), N(((getn(E[6].o->v[0], 2197) / (float)(2)) * (float)(180))) }));
-set(E[3].o->v[0], 2198, S(W[1021]));
+(void)js_mcall(E[3].o->v[0], W[293], M_roundRect, 5, Vs({ js_add((float)(180), E[0].o->v[0]), N((((float)(180) + num(E[5])) - ((getn(E[6].o->v[0], 2196) / (float)(2)) * (float)(180)))), idx(E[1], i_3838), N((getn(E[6].o->v[0], 2197) * (float)(180))), N(((getn(E[6].o->v[0], 2198) / (float)(2)) * (float)(180))) }));
+set(E[3].o->v[0], 2199, S(W[1022]));
 (void)js_mcall0(E[3].o->v[0], 200 | M_fill << 16); } else { (void)js_mcall0(E[3].o->v[0], 262 | M_beginPath << 16);
-(void)js_mcall(E[3].o->v[0], W[293], M_roundRect, 5, Vs({ js_add((float)(180), E[0].o->v[0]), N((((float)(180) + num(E[5])) - ((getn(E[6].o->v[0], 2199) / (float)(2)) * (float)(180)))), idx(E[1], i_3838), N((getn(E[6].o->v[0], 2200) * (float)(180))), N(((getn(E[6].o->v[0], 2201) / (float)(2)) * (float)(180))) }));
-set(E[3].o->v[0], 2202, S(W[1020]));
+(void)js_mcall(E[3].o->v[0], W[293], M_roundRect, 5, Vs({ js_add((float)(180), E[0].o->v[0]), N((((float)(180) + num(E[5])) - ((getn(E[6].o->v[0], 2200) / (float)(2)) * (float)(180)))), idx(E[1], i_3838), N((getn(E[6].o->v[0], 2201) * (float)(180))), N(((getn(E[6].o->v[0], 2202) / (float)(2)) * (float)(180))) }));
+set(E[3].o->v[0], 2203, S(W[1021]));
 (void)js_mcall0(E[3].o->v[0], 200 | M_fill << 16); }
-(void)b547(E[7].o->v[0].o->v, get(l_3837, 2203), js_add((float)(180), mid_3839), N((((float)(180) + num(E[5])) + (0.003f * (float)(180)))), N((num(E[8]) * num(E[9]))), N((float)(600)), ((on_3840) ? E[10].o->v[0] : E[11].o->v[0]), UNDEF);
-(void)js_mcall1(E[12].o->v[0], 260 | M_push << 16, js_objlit(KT[358], Vs({ get(l_3837, 2204), mid_3839, N(num(E[5])), idx(E[1], i_3838) }), 4));
+(void)b547(E[7].o->v[0].o->v, get(l_3837, 2204), js_add((float)(180), mid_3839), N((((float)(180) + num(E[5])) + (0.003f * (float)(180)))), N((num(E[8]) * num(E[9]))), N((float)(600)), ((on_3840) ? E[10].o->v[0] : E[11].o->v[0]), UNDEF);
+(void)js_mcall1(E[12].o->v[0], 260 | M_push << 16, js_objlit(KT[358], Vs({ get(l_3837, 2205), mid_3839, N(num(E[5])), idx(E[1], i_3838) }), 4));
 bset(E[0].o, js_add(E[0].o->v[0], js_add(idx(E[1], i_3838), ((0.015f * (float)(180)) * num(E[9])))));
 return UNDEF;
 }
@@ -7757,37 +7760,37 @@ bset(E[2].o, ctx_3768);
 (void)js_mcall0(E[2].o->v[0], 262 | M_beginPath << 16);
 (void)js_mcall5f(E[2].o->v[0], 264 | M_arc << 16, (float)(180), (float)(180), (float)(180), (float)(0), (float)(7));
 (void)js_mcall0(E[2].o->v[0], 283 | M_clip << 16);
-set(E[2].o->v[0], 2110, E[4].o->v[0]);
+set(E[2].o->v[0], 2111, E[4].o->v[0]);
 (void)js_mcall4f(E[2].o->v[0], 285 | M_fillRect << 16, (float)(0), (float)(0), (float)((2 * 180)), (float)((2 * 180)));
 if (!tru(E[5].o->v[0])) { (void)b529(E[6].o->v[0].o->v); }
 V c_3769 = E[0].o->v[0]; (void)c_3769;
-bool moves_3770 = eq(get(b511(E[7].o->v[0].o->v), 2111), S(W[16])); (void)moves_3770;
-if (((tru(E[8].o->v[0]) && tru(b533(E[9].o->v[0].o->v))) && tru(E[10].o->v[0]))) { (void)b434(E[2].o->v[0], E[12].o->v[0], ({ V t_3911 = js_objlit(nullptr, nullptr, 0); js_assign(t_3911, c_3769); js_put(t_3911, W[95], js_add(get(c_3769, 2112), E[8].o->v[0])); t_3911; }), UNDEF);
-(void)b434(E[2].o->v[0], get(E[10].o->v[0], 2113), ({ V t_3912 = js_objlit(nullptr, nullptr, 0); js_assign(t_3912, c_3769); js_put(t_3912, W[95], N((num(js_add(get(c_3769, 2114), E[8].o->v[0])) - (sgn(num(E[8].o->v[0])) * b534(E[13].o->v[0].o->v))))); t_3912; }), UNDEF); } else { (void)b434(E[2].o->v[0], E[12].o->v[0], c_3769, (((tru(E[8].o->v[0]) && tru(E[10].o->v[0])) && !(moves_3770)) ? js_objlit(KT[356], Vs({ get(b512(E[14].o->v[0].o->v), 2115), get(E[10].o->v[0], 2116), E[8].o->v[0], N(b534(E[13].o->v[0].o->v)) }), 4) : NUL_())); }
-float a_3771 = (((num(E[15].o->v[0]) > (float)(0))) ? b177(((float)(1) - ((getn(E[17].o->v[0], 2117) - num(E[15].o->v[0])) * (float)(5))), (float)(0), (float)(1)) : (((num(E[18].o->v[0]) > (float)(0))) ? (float)(1) : (((moves_3770) && !tru(E[19].o->v[0])) ? b177(((float)(1) - ((num(E[20].o->v[0]) - getn(E[17].o->v[0], 2118)) * 2.5f)), (float)(0), (float)(1)) : (float)(1)))); (void)a_3771;
+bool moves_3770 = eq(get(b511(E[7].o->v[0].o->v), 2112), S(W[16])); (void)moves_3770;
+if (((tru(E[8].o->v[0]) && tru(b533(E[9].o->v[0].o->v))) && tru(E[10].o->v[0]))) { (void)b434(E[2].o->v[0], E[12].o->v[0], ({ V t_3911 = js_objlit(nullptr, nullptr, 0); js_assign(t_3911, c_3769); js_put(t_3911, W[95], js_add(get(c_3769, 2113), E[8].o->v[0])); t_3911; }), UNDEF);
+(void)b434(E[2].o->v[0], get(E[10].o->v[0], 2114), ({ V t_3912 = js_objlit(nullptr, nullptr, 0); js_assign(t_3912, c_3769); js_put(t_3912, W[95], N((num(js_add(get(c_3769, 2115), E[8].o->v[0])) - (sgn(num(E[8].o->v[0])) * b534(E[13].o->v[0].o->v))))); t_3912; }), UNDEF); } else { (void)b434(E[2].o->v[0], E[12].o->v[0], c_3769, (((tru(E[8].o->v[0]) && tru(E[10].o->v[0])) && !(moves_3770)) ? js_objlit(KT[356], Vs({ get(b512(E[14].o->v[0].o->v), 2116), get(E[10].o->v[0], 2117), E[8].o->v[0], N(b534(E[13].o->v[0].o->v)) }), 4) : NUL_())); }
+float a_3771 = (((num(E[15].o->v[0]) > (float)(0))) ? b177(((float)(1) - ((getn(E[17].o->v[0], 2118) - num(E[15].o->v[0])) * (float)(5))), (float)(0), (float)(1)) : (((num(E[18].o->v[0]) > (float)(0))) ? (float)(1) : (((moves_3770) && !tru(E[19].o->v[0])) ? b177(((float)(1) - ((num(E[20].o->v[0]) - getn(E[17].o->v[0], 2119)) * 2.5f)), (float)(0), (float)(1)) : (float)(1)))); (void)a_3771;
 float fade_3772 = (b177(((float)(1) - (fabsf(num(E[8].o->v[0])) / (0.7f * (float)(180)))), (float)(0), (float)(1)) * b177(((float)(1) - (fabsf((num(E[21].o->v[0]) - num(E[22].o->v[0]))) * 2.4f)), (float)(0), (float)(1))); (void)fade_3772;
 float up_3773 = (((-((float)(1) - a_3771)) * 0.36f) * (float)(180)); (void)up_3773;
-if (((a_3771 > (float)(0)))) { float ay_3774 = (((float)(180) + (getn(E[17].o->v[0], 2119) * (float)(180))) + up_3773); (void)ay_3774;
+if (((a_3771 > (float)(0)))) { float ay_3774 = (((float)(180) + (getn(E[17].o->v[0], 2120) * (float)(180))) + up_3773); (void)ay_3774;
 V ring_3775 = js_fn(w553, Vs({ O(E[2].o), O(E[3].o), val(ay_3774) }), 3); (void)ring_3775;
-V t_3913 = get(E[17].o->v[0], 2122); float n_3776 = idxn(t_3913, 0); (void)n_3776; float w_3777 = idxn(t_3913, 1); (void)w_3777; float inner_3778 = idxn(t_3913, 2); (void)inner_3778; float outer_3779 = idxn(t_3913, 3); (void)outer_3779;
+V t_3913 = get(E[17].o->v[0], 2123); float n_3776 = idxn(t_3913, 0); (void)n_3776; float w_3777 = idxn(t_3913, 1); (void)w_3777; float inner_3778 = idxn(t_3913, 2); (void)inner_3778; float outer_3779 = idxn(t_3913, 3); (void)outer_3779;
 V sq_3780 = js_fn(w554, nullptr, 0); (void)sq_3780;
-set(E[2].o->v[0], 2123, S(W[286]));
-{ float i_3793 = (float)(0); (void)i_3793; for (; ((i_3793 < n_3776)); ({ float u_ = i_3793; i_3793 += 1; u_; })) { (void)b553(ring_3775.o->v, N(((getn(E[17].o->v[0], 2124) * (float)(180)) + (((w_3777 * (float)(180)) * (i_3793 + 0.5f)) / n_3776))), N(((w_3777 * (float)(180)) / n_3776)), js_add(js_add(S(W[1016]), (outer_3779 * b554(((float)(1) - (i_3793 / n_3776))))), S(W[1017]))); } }
+set(E[2].o->v[0], 2124, S(W[286]));
+{ float i_3793 = (float)(0); (void)i_3793; for (; ((i_3793 < n_3776)); ({ float u_ = i_3793; i_3793 += 1; u_; })) { (void)b553(ring_3775.o->v, N(((getn(E[17].o->v[0], 2125) * (float)(180)) + (((w_3777 * (float)(180)) * (i_3793 + 0.5f)) / n_3776))), N(((w_3777 * (float)(180)) / n_3776)), js_add(js_add(S(W[1017]), (outer_3779 * b554(((float)(1) - (i_3793 / n_3776))))), S(W[1018]))); } }
 (void)js_mcall0(E[2].o->v[0], 262 | M_beginPath << 16);
-(void)js_mcall5f(E[2].o->v[0], 264 | M_arc << 16, (float)(180), ay_3774, (getn(E[17].o->v[0], 2125) * (float)(180)), (float)(0), (float)(7));
-set(E[2].o->v[0], 2126, E[23].o->v[0]);
+(void)js_mcall5f(E[2].o->v[0], 264 | M_arc << 16, (float)(180), ay_3774, (getn(E[17].o->v[0], 2126) * (float)(180)), (float)(0), (float)(7));
+set(E[2].o->v[0], 2127, E[23].o->v[0]);
 (void)js_mcall0(E[2].o->v[0], 200 | M_fill << 16);
-{ float i_3794 = (float)(0); (void)i_3794; for (; ((i_3794 < n_3776)); ({ float u_ = i_3794; i_3794 += 1; u_; })) { (void)b553(ring_3775.o->v, N(((getn(E[17].o->v[0], 2127) * (float)(180)) - (((w_3777 * (float)(180)) * (i_3794 + 0.5f)) / n_3776))), N(((w_3777 * (float)(180)) / n_3776)), js_add(js_add(S(W[1018]), (inner_3778 * b554(((float)(1) - (i_3794 / n_3776))))), S(W[1017]))); } }
+{ float i_3794 = (float)(0); (void)i_3794; for (; ((i_3794 < n_3776)); ({ float u_ = i_3794; i_3794 += 1; u_; })) { (void)b553(ring_3775.o->v, N(((getn(E[17].o->v[0], 2128) * (float)(180)) - (((w_3777 * (float)(180)) * (i_3794 + 0.5f)) / n_3776))), N(((w_3777 * (float)(180)) / n_3776)), js_add(js_add(S(W[1019]), (inner_3778 * b554(((float)(1) - (i_3794 / n_3776))))), S(W[1018]))); } }
 (void)js_mcall0(E[2].o->v[0], 265 | M_save << 16);
 (void)js_mcall0(E[2].o->v[0], 262 | M_beginPath << 16);
-(void)js_mcall5f(E[2].o->v[0], 264 | M_arc << 16, (float)(180), ay_3774, (getn(E[17].o->v[0], 2128) * (float)(180)), (float)(0), (float)(7));
+(void)js_mcall5f(E[2].o->v[0], 264 | M_arc << 16, (float)(180), ay_3774, (getn(E[17].o->v[0], 2129) * (float)(180)), (float)(0), (float)(7));
 (void)js_mcall0(E[2].o->v[0], 283 | M_clip << 16);
 float b_3781 = b177(floorf(num(E[21].o->v[0])), (float)(0), (num(E[24].o->v[0]) - (float)(1))); (void)b_3781;
 float f_3782 = (num(E[21].o->v[0]) - b_3781); (void)f_3782;
 V half_3783 = js_fn(w555, Vs({ O(E[5].o), O(E[25].o), O(E[17].o), O(E[3].o) }), 4); (void)half_3783;
 V big_3784 = js_fn(w556, Vs({ O(E[16].o), O(E[21].o) }), 2); (void)big_3784;
 V put_3785 = js_fn(w557, Vs({ O(E[26].o), O(E[27].o), O(E[3].o), O(E[17].o), val(up_3773), O(E[25].o), big_3784, O(E[4].o) }), 8); (void)put_3785;
-float gap_3786 = (getn(E[17].o->v[0], 2136) * (float)(180)); (void)gap_3786;
+float gap_3786 = (getn(E[17].o->v[0], 2137) * (float)(180)); (void)gap_3786;
 float d_3787 = ((b555(half_3783.o->v, N(b_3781), N(b556(big_3784.o->v, b_3781))) + b555(half_3783.o->v, N((b_3781 + (float)(1))), N(b556(big_3784.o->v, (b_3781 + (float)(1)))))) + gap_3786); (void)d_3787;
 float x_3788 = ((-f_3782) * d_3787); (void)x_3788;
 (void)b557(put_3785.o->v, N(b_3781), N(x_3788));
@@ -7798,38 +7801,38 @@ x_3788 = (((float)(1) - f_3782) * d_3787);
 { float i_3801 = (b_3781 + (float)(2)); (void)i_3801; for (; (((i_3801 <= num(E[24].o->v[0]))) && ((x_3788 < (float)(180)))); ({ float u_ = i_3801; i_3801 += 1; u_; })) { x_3788 += ((b555(half_3783.o->v, N((i_3801 - (float)(1))), N(b556(big_3784.o->v, (i_3801 - (float)(1))))) + b555(half_3783.o->v, N(i_3801), N(b556(big_3784.o->v, i_3801)))) + gap_3786);
 (void)b557(put_3785.o->v, N(i_3801), N(x_3788)); } }
 (void)js_mcall0(E[2].o->v[0], 274 | M_restore << 16);
-if (((num(E[18].o->v[0]) > (float)(0)))) { float px_3802 = (getn(E[17].o->v[0], 2137) * (float)(180)); (void)px_3802;
-set(E[2].o->v[0], 2138, js_add(js_add(js_add(S(W[999]), px_3802), S(W[1000])), E[28].o->v[0]));
-(void)({ auto a_3921 = get(E[29].o->v[0], 2139); auto a_3922 = N((float)(180)); auto a_3923 = N((((float)(180) + (getn(E[17].o->v[0], 2140) * (float)(180))) + up_3773)); auto a_3924 = N((px_3802 * mn((float)(1), ((getn(E[17].o->v[0], 2141) * (float)(180)) / getn(js_mcall1(E[2].o->v[0], 291 | M_measureText << 16, get(E[29].o->v[0], 2142)), 2143))))); auto a_3925 = N((float)(600)); auto a_3926 = E[4].o->v[0]; auto a_3927 = N((b177((num(E[18].o->v[0]) * (float)(4)), (float)(0), (float)(1)) * fade_3772)); b547(E[26].o->v[0].o->v, a_3921, a_3922, a_3923, a_3924, a_3925, a_3926, a_3927); }); } else { (void)b547(E[26].o->v[0].o->v, b549(E[30].o->v[0].o->v), N((float)(180)), N((((float)(180) + (getn(E[17].o->v[0], 2159) * (float)(180))) + up_3773)), N((getn(E[17].o->v[0], 2160) * (float)(180))), N((float)(450)), E[4].o->v[0], N(fade_3772)); } }
-if (tru(get(E[31].o->v[0], 2161))) { float X_3803 = ((float)(180) + (num(b542(E[32].o->v[0].o->v)) * (float)(180))); (void)X_3803;
-float Y_3804 = ((float)(180) + (getn(E[17].o->v[0], 2162) * (float)(180))); (void)Y_3804;
-float q_3805 = (getn(E[17].o->v[0], 2163) * (float)(180)); (void)q_3805;
-V a_3806 = (tru(js_mcall0(E[31].o->v[0], 20 | M_none << 16)) ? get(E[17].o->v[0], 2164) : N((float)(1))); (void)a_3806;
-V t_3931 = get(E[17].o->v[0], 2165); float n_3807 = idxn(t_3931, 0); (void)n_3807; float w_3808 = idxn(t_3931, 1); (void)w_3808;  float outer_3809 = idxn(t_3931, 3); (void)outer_3809;
-set(E[2].o->v[0], 2166, S(W[286]));
+if (((num(E[18].o->v[0]) > (float)(0)))) { float px_3802 = (getn(E[17].o->v[0], 2138) * (float)(180)); (void)px_3802;
+set(E[2].o->v[0], 2139, js_add(js_add(js_add(S(W[1000]), px_3802), S(W[1001])), E[28].o->v[0]));
+(void)({ auto a_3921 = get(E[29].o->v[0], 2140); auto a_3922 = N((float)(180)); auto a_3923 = N((((float)(180) + (getn(E[17].o->v[0], 2141) * (float)(180))) + up_3773)); auto a_3924 = N((px_3802 * mn((float)(1), ((getn(E[17].o->v[0], 2142) * (float)(180)) / getn(js_mcall1(E[2].o->v[0], 291 | M_measureText << 16, get(E[29].o->v[0], 2143)), 2144))))); auto a_3925 = N((float)(600)); auto a_3926 = E[4].o->v[0]; auto a_3927 = N((b177((num(E[18].o->v[0]) * (float)(4)), (float)(0), (float)(1)) * fade_3772)); b547(E[26].o->v[0].o->v, a_3921, a_3922, a_3923, a_3924, a_3925, a_3926, a_3927); }); } else { (void)b547(E[26].o->v[0].o->v, b549(E[30].o->v[0].o->v), N((float)(180)), N((((float)(180) + (getn(E[17].o->v[0], 2160) * (float)(180))) + up_3773)), N((getn(E[17].o->v[0], 2161) * (float)(180))), N((float)(450)), E[4].o->v[0], N(fade_3772)); } }
+if (tru(get(E[31].o->v[0], 2162))) { float X_3803 = ((float)(180) + (num(b542(E[32].o->v[0].o->v)) * (float)(180))); (void)X_3803;
+float Y_3804 = ((float)(180) + (getn(E[17].o->v[0], 2163) * (float)(180))); (void)Y_3804;
+float q_3805 = (getn(E[17].o->v[0], 2164) * (float)(180)); (void)q_3805;
+V a_3806 = (tru(js_mcall0(E[31].o->v[0], 20 | M_none << 16)) ? get(E[17].o->v[0], 2165) : N((float)(1))); (void)a_3806;
+V t_3931 = get(E[17].o->v[0], 2166); float n_3807 = idxn(t_3931, 0); (void)n_3807; float w_3808 = idxn(t_3931, 1); (void)w_3808;  float outer_3809 = idxn(t_3931, 3); (void)outer_3809;
+set(E[2].o->v[0], 2167, S(W[286]));
 { float i_3810 = (float)(0); (void)i_3810; for (; ((i_3810 < n_3807)); ({ float u_ = i_3810; i_3810 += 1; u_; })) { (void)js_mcall0(E[2].o->v[0], 262 | M_beginPath << 16);
 (void)js_mcall5f(E[2].o->v[0], 264 | M_arc << 16, X_3803, Y_3804, (q_3805 + (((w_3808 * (float)(180)) * (i_3810 + 0.5f)) / n_3807)), 1.2f, 5.1f);
-set(E[2].o->v[0], 2167, val(((w_3808 * (float)(180)) / n_3807)));
-set(E[2].o->v[0], 2168, js_add(js_add(S(W[1016]), (outer_3809 * powr(((float)(1) - (i_3810 / n_3807)), (float)(2)))), S(W[1017])));
+set(E[2].o->v[0], 2168, val(((w_3808 * (float)(180)) / n_3807)));
+set(E[2].o->v[0], 2169, js_add(js_add(S(W[1017]), (outer_3809 * powr(((float)(1) - (i_3810 / n_3807)), (float)(2)))), S(W[1018])));
 (void)js_mcall0(E[2].o->v[0], 273 | M_stroke << 16); } }
 (void)js_mcall0(E[2].o->v[0], 262 | M_beginPath << 16);
 (void)js_mcall5f(E[2].o->v[0], 264 | M_arc << 16, X_3803, Y_3804, q_3805, (float)(0), (float)(7));
-set(E[2].o->v[0], 2169, E[23].o->v[0]);
+set(E[2].o->v[0], 2170, E[23].o->v[0]);
 (void)js_mcall0(E[2].o->v[0], 200 | M_fill << 16);
-set(E[2].o->v[0], 2171, js_add(js_add(js_add(S(W[999]), (getn(E[17].o->v[0], 2170) * (float)(180))), S(W[1000])), E[28].o->v[0]));
-(void)b547(E[26].o->v[0].o->v, get(E[29].o->v[0], 2172), N(((((float)(180) + (((float)(1) - getn(E[17].o->v[0], 2173)) * (float)(180))) + (0.07f * (float)(180))) + (getn(js_mcall1(E[2].o->v[0], 291 | M_measureText << 16, get(E[29].o->v[0], 2174)), 2175) / (float)(2)))), N(Y_3804), N((getn(E[17].o->v[0], 2176) * (float)(180))), N((float)(600)), E[4].o->v[0], a_3806); }
-{ float X_3811 = ((float)(180) + (idxn(get(E[17].o->v[0], 2177), 0) * (float)(180))); (void)X_3811;
-float Y_3812 = ((float)(180) + (idxn(get(E[17].o->v[0], 2178), 1) * (float)(180))); (void)Y_3812;
-float q_3813 = (getn(E[17].o->v[0], 2179) * (float)(180)); (void)q_3813;
+set(E[2].o->v[0], 2172, js_add(js_add(js_add(S(W[1000]), (getn(E[17].o->v[0], 2171) * (float)(180))), S(W[1001])), E[28].o->v[0]));
+(void)b547(E[26].o->v[0].o->v, get(E[29].o->v[0], 2173), N(((((float)(180) + (((float)(1) - getn(E[17].o->v[0], 2174)) * (float)(180))) + (0.07f * (float)(180))) + (getn(js_mcall1(E[2].o->v[0], 291 | M_measureText << 16, get(E[29].o->v[0], 2175)), 2176) / (float)(2)))), N(Y_3804), N((getn(E[17].o->v[0], 2177) * (float)(180))), N((float)(600)), E[4].o->v[0], a_3806); }
+{ float X_3811 = ((float)(180) + (idxn(get(E[17].o->v[0], 2178), 0) * (float)(180))); (void)X_3811;
+float Y_3812 = ((float)(180) + (idxn(get(E[17].o->v[0], 2179), 1) * (float)(180))); (void)Y_3812;
+float q_3813 = (getn(E[17].o->v[0], 2180) * (float)(180)); (void)q_3813;
 float a0_3814 = ((-0.9f) + (6.283f * b179(num(E[34].o->v[0])))); (void)a0_3814;
 float a1_3815 = (a0_3814 + 5.1f); (void)a1_3815;
 (void)js_mcall0(E[2].o->v[0], 262 | M_beginPath << 16);
 (void)js_mcall5f(E[2].o->v[0], 293 | M_roundRect << 16, (X_3811 - (0.16f * (float)(180))), (Y_3812 - (0.115f * (float)(180))), (0.32f * (float)(180)), (0.33f * (float)(180)), (0.1f * (float)(180)));
-set(E[2].o->v[0], 2180, S(W[1020]));
+set(E[2].o->v[0], 2181, S(W[1021]));
 (void)js_mcall0(E[2].o->v[0], 200 | M_fill << 16);
-set(E[2].o->v[0], 2181, E[23].o->v[0]);
-set(E[2].o->v[0], 2182, val((0.022f * (float)(180))));
-set(E[2].o->v[0], 2183, S(W[266]));
+set(E[2].o->v[0], 2182, E[23].o->v[0]);
+set(E[2].o->v[0], 2183, val((0.022f * (float)(180))));
+set(E[2].o->v[0], 2184, S(W[266]));
 (void)js_mcall0(E[2].o->v[0], 262 | M_beginPath << 16);
 (void)js_mcall5f(E[2].o->v[0], 264 | M_arc << 16, X_3811, Y_3812, q_3813, a0_3814, a1_3815);
 (void)js_mcall0(E[2].o->v[0], 273 | M_stroke << 16);
@@ -7841,93 +7844,93 @@ float z_3818 = (0.62f * q_3813); (void)z_3818;
 (void)js_mcall2f(E[2].o->v[0], 277 | M_lineTo << 16, ex_3816, ey_3817);
 (void)js_mcall2f(E[2].o->v[0], 277 | M_lineTo << 16, (ex_3816 + (z_3818 * cosf((a1_3815 - 0.75f)))), (ey_3817 + (z_3818 * sinf((a1_3815 - 0.75f)))));
 (void)js_mcall0(E[2].o->v[0], 273 | M_stroke << 16);
-(void)b547(E[26].o->v[0].o->v, get(E[29].o->v[0], 2184), N(X_3811), N((Y_3812 + (0.155f * (float)(180)))), N((getn(E[17].o->v[0], 2185) * (float)(180))), N((float)(550)), E[23].o->v[0], UNDEF); }
+(void)b547(E[26].o->v[0].o->v, get(E[29].o->v[0], 2185), N(X_3811), N((Y_3812 + (0.155f * (float)(180)))), N((getn(E[17].o->v[0], 2186) * (float)(180))), N((float)(550)), E[23].o->v[0], UNDEF); }
 bset(E[35].o, js_arr(nullptr, 0));
-if (((b513(E[36].o->v[0].o->v)) && !((num(E[15].o->v[0]) > (float)(0))))) { V list_3819 = js_mcall1(get(b511(E[7].o->v[0].o->v), 2186), 261 | M_map << 16, js_fn(w558, Vs({ O(E[14].o), O(E[37].o) }), 2)); (void)list_3819;
-float px_3820 = (getn(E[17].o->v[0], 2189) * (float)(180)); (void)px_3820;
-set(E[2].o->v[0], 2190, js_add(js_add(js_add(S(W[999]), px_3820), S(W[1000])), E[28].o->v[0]));
+if (((b513(E[36].o->v[0].o->v)) && !((num(E[15].o->v[0]) > (float)(0))))) { V list_3819 = js_mcall1(get(b511(E[7].o->v[0].o->v), 2187), 261 | M_map << 16, js_fn(w558, Vs({ O(E[14].o), O(E[37].o) }), 2)); (void)list_3819;
+float px_3820 = (getn(E[17].o->v[0], 2190) * (float)(180)); (void)px_3820;
+set(E[2].o->v[0], 2191, js_add(js_add(js_add(S(W[1000]), px_3820), S(W[1001])), E[28].o->v[0]));
 V w_3821 = js_mcall1(list_3819, 261 | M_map << 16, js_fn(w559, Vs({ O(E[2].o), O(E[3].o) }), 2)); (void)w_3821;
 float sum0_3822 = num(js_add(js_mcall2(w_3821, 929 | M_reduce << 16, js_fn(w560, nullptr, 0), N((float)(0))), ((0.015f * (float)(180)) * (js_len(list_3819) - (float)(1))))); (void)sum0_3822;
 float fit_3823 = mn((float)(1), ((1.5f * (float)(180)) / sum0_3822)); (void)fit_3823;
 float sum_3824 = (sum0_3822 * fit_3823); (void)sum_3824;
 (void)js_mcall1(w_3821, 259 | M_forEach << 16, js_fn(w561, Vs({ w_3821, val(fit_3823) }), 2));
 Obj *x_3825 = box(val(((-sum_3824) / (float)(2))));
-float y_3826 = (getn(E[17].o->v[0], 2193) * (float)(180)); (void)y_3826;
+float y_3826 = (getn(E[17].o->v[0], 2194) * (float)(180)); (void)y_3826;
 (void)js_mcall1(list_3819, 259 | M_forEach << 16, js_fn(w562, Vs({ O(x_3825), w_3821, O(E[38].o), O(E[2].o), O(E[3].o), val(y_3826), O(E[17].o), O(E[26].o), val(px_3820), val(fit_3823), O(E[4].o), O(E[23].o), O(E[35].o) }), 13));
-float X_3827 = ((float)(180) + (getn(E[17].o->v[0], 2205) * (float)(180))); (void)X_3827;
-float y0_3828 = ((float)(180) + (idxn(get(E[17].o->v[0], 2206), 0) * (float)(180))); (void)y0_3828;
-float y1_3829 = ((float)(180) + (idxn(get(E[17].o->v[0], 2207), 1) * (float)(180))); (void)y1_3829;
+float X_3827 = ((float)(180) + (getn(E[17].o->v[0], 2206) * (float)(180))); (void)X_3827;
+float y0_3828 = ((float)(180) + (idxn(get(E[17].o->v[0], 2207), 0) * (float)(180))); (void)y0_3828;
+float y1_3829 = ((float)(180) + (idxn(get(E[17].o->v[0], 2208), 1) * (float)(180))); (void)y1_3829;
 float px1_3830 = (0.066f * (float)(180)); (void)px1_3830;
 if ((b536(E[39].o->v[0].o->v))) { V C_3841 = b535(E[40].o->v[0].o->v); (void)C_3841;
-float n_3842 = num(js_add(idx(idx(get(E[12].o->v[0], 2208), get(b512(E[14].o->v[0].o->v), 2209)), b537(E[41].o->v[0].o->v)), E[42].o->v[0])); (void)n_3842;
+float n_3842 = num(js_add(idx(idx(get(E[12].o->v[0], 2209), get(b512(E[14].o->v[0].o->v), 2210)), b537(E[41].o->v[0].o->v)), E[42].o->v[0])); (void)n_3842;
 float y_3843 = ((y0_3828 + y1_3829) / (float)(2)); (void)y_3843;
 { float i_3844 = (float)(0); (void)i_3844; for (; ((i_3844 < js_len(C_3841))); ({ float u_ = i_3844; i_3844 += 1; u_; })) { float d_3845 = ((i_3844 - n_3842) * num(E[43].o->v[0])); (void)d_3845;
-float most_3846 = (num(js_add(((idxn(get(E[17].o->v[0], 2210), 1) - idxn(get(E[17].o->v[0], 2211), 0)) / (float)(2)), get(E[17].o->v[0], 2212))) / getn(E[17].o->v[0], 2213)); (void)most_3846;
+float most_3846 = (num(js_add(((idxn(get(E[17].o->v[0], 2211), 1) - idxn(get(E[17].o->v[0], 2212), 0)) / (float)(2)), get(E[17].o->v[0], 2213))) / getn(E[17].o->v[0], 2214)); (void)most_3846;
 if (((fabsf((i_3844 - n_3842)) > most_3846))) { continue; }
 float k_3847 = expf(((-powr((i_3844 - n_3842), (float)(2))) * 1.2f)); (void)k_3847;
 float r_3848 = ((0.066f + (0.04f * k_3847)) * (float)(180)); (void)r_3848;
-set(E[2].o->v[0], 2214, val(b177((most_3846 - fabsf((i_3844 - n_3842))), (float)(0), (float)(1))));
+set(E[2].o->v[0], 2215, val(b177((most_3846 - fabsf((i_3844 - n_3842))), (float)(0), (float)(1))));
 (void)js_mcall0(E[2].o->v[0], 262 | M_beginPath << 16);
 (void)js_mcall5f(E[2].o->v[0], 264 | M_arc << 16, X_3827, (y_3843 + d_3845), (r_3848 + (0.014f * (float)(180))), (float)(0), (float)(7));
-set(E[2].o->v[0], 2215, E[4].o->v[0]);
+set(E[2].o->v[0], 2216, E[4].o->v[0]);
 (void)js_mcall0(E[2].o->v[0], 200 | M_fill << 16);
 (void)js_mcall0(E[2].o->v[0], 262 | M_beginPath << 16);
 (void)js_mcall5f(E[2].o->v[0], 264 | M_arc << 16, X_3827, (y_3843 + d_3845), r_3848, (float)(0), (float)(7));
-set(E[2].o->v[0], 2218, ({ auto t_3934 = idx(C_3841, i_3844); tru(t_3934) ? t_3934 : b151(get(E[12].o->v[0], 2216), get(b512(E[14].o->v[0].o->v), 2217), E[38].o->v[0]); }));
+set(E[2].o->v[0], 2219, ({ auto t_3934 = idx(C_3841, i_3844); tru(t_3934) ? t_3934 : b151(get(E[12].o->v[0], 2217), get(b512(E[14].o->v[0].o->v), 2218), E[38].o->v[0]); }));
 (void)js_mcall0(E[2].o->v[0], 200 | M_fill << 16);
-set(E[2].o->v[0], 2219, val(1)); } } } else { if ((!eq(E[38].o->v[0], S(W[30])))) { float v_3849 = idxn(idx(get(E[12].o->v[0], 2220), get(b512(E[14].o->v[0].o->v), 2221)), E[38].o->v[0]); (void)v_3849;
-V t_3935 = idx(get(E[37].o->v[0], 2222), E[38].o->v[0]); V e0_3850 = idx(t_3935, 0); (void)e0_3850; V e1_3851 = idx(t_3935, 1); (void)e1_3851;
+set(E[2].o->v[0], 2220, val(1)); } } } else { if ((!eq(E[38].o->v[0], S(W[30])))) { float v_3849 = idxn(idx(get(E[12].o->v[0], 2221), get(b512(E[14].o->v[0].o->v), 2222)), E[38].o->v[0]); (void)v_3849;
+V t_3935 = idx(get(E[37].o->v[0], 2223), E[38].o->v[0]); V e0_3850 = idx(t_3935, 0); (void)e0_3850; V e1_3851 = idx(t_3935, 1); (void)e1_3851;
 float y_3852 = (y1_3829 - ((y1_3829 - y0_3828) * v_3849)); (void)y_3852;
 (void)js_mcall0(E[2].o->v[0], 262 | M_beginPath << 16);
-(void)js_mcall5f(E[2].o->v[0], 293 | M_roundRect << 16, (X_3827 - (0.13f * (float)(180))), (y0_3828 - (getn(E[17].o->v[0], 2223) * (float)(180))), (0.26f * (float)(180)), ((y1_3829 - y0_3828) + (((float)(2) * getn(E[17].o->v[0], 2224)) * (float)(180))), (0.12f * (float)(180)));
-set(E[2].o->v[0], 2225, S(W[1022]));
+(void)js_mcall5f(E[2].o->v[0], 293 | M_roundRect << 16, (X_3827 - (0.13f * (float)(180))), (y0_3828 - (getn(E[17].o->v[0], 2224) * (float)(180))), (0.26f * (float)(180)), ((y1_3829 - y0_3828) + (((float)(2) * getn(E[17].o->v[0], 2225)) * (float)(180))), (0.12f * (float)(180)));
+set(E[2].o->v[0], 2226, S(W[1023]));
 (void)js_mcall0(E[2].o->v[0], 200 | M_fill << 16);
-set(E[2].o->v[0], 2226, S(W[266]));
-set(E[2].o->v[0], 2227, val((0.028f * (float)(180))));
-set(E[2].o->v[0], 2228, S(W[1023]));
+set(E[2].o->v[0], 2227, S(W[266]));
+set(E[2].o->v[0], 2228, val((0.028f * (float)(180))));
+set(E[2].o->v[0], 2229, S(W[1024]));
 (void)js_mcall0(E[2].o->v[0], 262 | M_beginPath << 16);
 (void)js_mcall2f(E[2].o->v[0], 263 | M_moveTo << 16, X_3827, y0_3828);
 (void)js_mcall2f(E[2].o->v[0], 277 | M_lineTo << 16, X_3827, y1_3829);
 (void)js_mcall0(E[2].o->v[0], 273 | M_stroke << 16);
-set(E[2].o->v[0], 2229, E[23].o->v[0]);
+set(E[2].o->v[0], 2230, E[23].o->v[0]);
 (void)js_mcall0(E[2].o->v[0], 262 | M_beginPath << 16);
 (void)js_mcall2f(E[2].o->v[0], 263 | M_moveTo << 16, X_3827, y1_3829);
 (void)js_mcall2f(E[2].o->v[0], 277 | M_lineTo << 16, X_3827, y_3852);
 (void)js_mcall0(E[2].o->v[0], 273 | M_stroke << 16);
 (void)js_mcall0(E[2].o->v[0], 262 | M_beginPath << 16);
 (void)js_mcall5f(E[2].o->v[0], 264 | M_arc << 16, X_3827, y_3852, (0.066f * (float)(180)), (float)(0), (float)(7));
-set(E[2].o->v[0], 2230, E[23].o->v[0]);
+set(E[2].o->v[0], 2231, E[23].o->v[0]);
 (void)js_mcall0(E[2].o->v[0], 200 | M_fill << 16);
 (void)b547(E[26].o->v[0].o->v, e1_3851, N(X_3827), N((y0_3828 - (0.125f * (float)(180)))), N(11.88f), N((float)(500)), E[23].o->v[0], UNDEF);
 (void)b547(E[26].o->v[0].o->v, e0_3850, N(X_3827), N((y1_3829 + (0.125f * (float)(180)))), N(11.88f), N((float)(500)), E[23].o->v[0], UNDEF); } } }
-if ((!eq(get(E[31].o->v[0], 2231), B(false)))) { (void)js_mcall0(E[2].o->v[0], 262 | M_beginPath << 16);
+if ((!eq(get(E[31].o->v[0], 2232), B(false)))) { (void)js_mcall0(E[2].o->v[0], 262 | M_beginPath << 16);
 (void)js_mcall5f(E[2].o->v[0], 264 | M_arc << 16, (float)(180), ((float)(180) + (2.62f * (float)(180))), (1.82f * (float)(180)), (float)(0), (float)(7));
-set(E[2].o->v[0], 2232, E[23].o->v[0]);
+set(E[2].o->v[0], 2233, E[23].o->v[0]);
 (void)js_mcall0(E[2].o->v[0], 200 | M_fill << 16);
-(void)b547(E[26].o->v[0].o->v, ({ auto t_3936 = get(E[31].o->v[0], 2233); tru(t_3936) ? t_3936 : S(W[1024]); }), N((float)(180)), N(((float)(180) + (0.9f * (float)(180)))), N((0.076f * (float)(180))), N((float)(600)), E[4].o->v[0], UNDEF); }
+(void)b547(E[26].o->v[0].o->v, ({ auto t_3936 = get(E[31].o->v[0], 2234); tru(t_3936) ? t_3936 : S(W[1025]); }), N((float)(180)), N(((float)(180) + (0.9f * (float)(180)))), N((0.076f * (float)(180))), N((float)(600)), E[4].o->v[0], UNDEF); }
 (void)js_mcall0(E[2].o->v[0], 274 | M_restore << 16);
 return UNDEF;
 }
 static V w552(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b552(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-round.js:9 */
 static bool b510(V *E, V m_3682) {
-return (eq(get(m_3682, 2249), E[0]));
+return (eq(get(m_3682, 2250), E[0]));
 }
 static V w510(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b510(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-round.js:9 */
 static V b509(V *E, V n_3681) {
-return js_mcall1(get(E[0].o->v[0], 2248), 256 | M_filter << 16, js_fn(w510, Vs({ n_3681 }), 1));
+return js_mcall1(get(E[0].o->v[0], 2249), 256 | M_filter << 16, js_fn(w510, Vs({ n_3681 }), 1));
 }
 static V w509(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b509(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-round.js:121 */
 static V b563(V *E) {
-return get(E[0].o->v[0], 2256);
+return get(E[0].o->v[0], 2257);
 return UNDEF;
 }
 static V w563(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b563(E)); }
 /* a function, avatar-round.js:121 */
 static V b564(V *E) {
-return get(b511(E[0].o->v[0].o->v), 2257);
+return get(b511(E[0].o->v[0].o->v), 2258);
 return UNDEF;
 }
 static V w564(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b564(E)); }
@@ -7939,7 +7942,7 @@ return UNDEF;
 static V w565(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b565(E)); }
 /* a function, avatar-round.js:121 */
 static V b566(V *E) {
-return get(b515(E[0].o->v[0].o->v, num(E[1].o->v[0])), 2258);
+return get(b515(E[0].o->v[0].o->v, num(E[1].o->v[0])), 2259);
 return UNDEF;
 }
 static V w566(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b566(E)); }
@@ -7947,49 +7950,49 @@ static V w566(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b
 static V b567(V *E, V av_3853) {
 (void)b538(E[0].o->v[0].o->v);
 (void)b519(E[1].o->v[0].o->v, av_3853);
-if ((!eq(get(b511(E[2].o->v[0].o->v), 2259), S(W[13])))) { bset(E[3].o, js_arr(Vs({ av_3853 }), 1)); }
+if ((!eq(get(b511(E[2].o->v[0].o->v), 2260), S(W[13])))) { bset(E[3].o, js_arr(Vs({ av_3853 }), 1)); }
 (void)b514(E[4].o->v[0].o->v);
 return UNDEF;
 }
 static V w567(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b567(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-round.js:122 */
 static bool b569(V *E, V s_3856) {
-return (eq(get(s_3856, 2260), E[0]));
+return (eq(get(s_3856, 2261), E[0]));
 }
 static V w569(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b569(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-round.js:122 */
 static V b568(V *E, V id_3854, V a_3855) {
 (void)b538(E[0].o->v[0].o->v);
 bset(E[1].o, NUL_());
-bset(E[2].o, js_mcall1(E[3].o->v[0], 998 | M_findIndex << 16, js_fn(w569, Vs({ id_3854 }), 1)));
+bset(E[2].o, js_mcall1(E[3].o->v[0], 999 | M_findIndex << 16, js_fn(w569, Vs({ id_3854 }), 1)));
 (void)b523(E[4].o->v[0].o->v, E[2].o->v[0], a_3855);
 return UNDEF;
 }
 static V w568(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b568(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
 /* a function, avatar-round.js:123 */
 static bool b571(V *E, V m_3858) {
-return (eq(get(m_3858, 2262), E[0]));
+return (eq(get(m_3858, 2263), E[0]));
 }
 static V w571(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b571(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-round.js:123 */
 static V b570(V *E, V id_3857) {
 (void)b538(E[0].o->v[0].o->v);
-if ((!eq(get(b511(E[1].o->v[0].o->v), 2261), S(W[16])))) { bset(E[2].o, val(({ auto t_3947 = (js_len(E[4].o->v[0]) - (float)(1)); bset(E[3].o, val(t_3947)); t_3947; })));
+if ((!eq(get(b511(E[1].o->v[0].o->v), 2262), S(W[16])))) { bset(E[2].o, val(({ auto t_3947 = (js_len(E[4].o->v[0]) - (float)(1)); bset(E[3].o, val(t_3947)); t_3947; })));
 bset(E[5].o, NUL_());
 bset(E[6].o, S(W[30])); }
-(void)b521(E[7].o->v[0].o->v, ((eq(S(js_typeof(id_3857)), S(W[696]))) ? N((num(js_add(js_len(E[8]), id_3857)) - (float)(1))) : js_mcall1(E[8], 998 | M_findIndex << 16, js_fn(w571, Vs({ id_3857 }), 1))));
+(void)b521(E[7].o->v[0].o->v, ((eq(S(js_typeof(id_3857)), S(W[696]))) ? N((num(js_add(js_len(E[8]), id_3857)) - (float)(1))) : js_mcall1(E[8], 999 | M_findIndex << 16, js_fn(w571, Vs({ id_3857 }), 1))));
 return UNDEF;
 }
 static V w570(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b570(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-round.js:123 */
 static V b572(V *E, V v_3859) {
-set(E[0].o->v[0], 2263, v_3859);
+set(E[0].o->v[0], 2264, v_3859);
 return UNDEF;
 }
 static V w572(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b572(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-round.js:123 */
 static V b573(V *E) {
-return js_arr(Vs({ get(b511(E[0].o->v[0].o->v), 2264), b549(E[1].o->v[0].o->v) }), 2);
+return js_arr(Vs({ get(b511(E[0].o->v[0].o->v), 2265), b549(E[1].o->v[0].o->v) }), 2);
 return UNDEF;
 }
 static V w573(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b573(E)); }
@@ -7997,23 +8000,23 @@ static V w573(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b
 static V b508(V p_3860) {
 Obj *opt_3594 = box(p_3860); Obj *P_3595 = box(UNDEF); Obj *Y_3596 = box(UNDEF); Obj *V_3597 = box(UNDEF); Obj *M_3598 = box(UNDEF); Obj *cl_3599 = box(UNDEF); Obj *mix_3600 = box(UNDEF); Obj *soft_3601 = box(UNDEF); Obj *LIGHT_3602 = box(UNDEF); Obj *DARK_3603 = box(UNDEF); Obj *FACE_3604 = box(UNDEF); Obj *T_3605 = box(UNDEF); Obj *L_3606 = box(UNDEF); Obj *STOPS_3607 = box(UNDEF); Obj *g_3610 = box(UNDEF); Obj *B_3611 = box(UNDEF); Obj *R_3612 = box(UNDEF); Obj *at_3613 = box(UNDEF); Obj *attr_3614 = box(UNDEF); Obj *cam_3615 = box(UNDEF); Obj *down_3616 = box(UNDEF); Obj *slide_3617 = box(UNDEF); Obj *goal_3618 = box(UNDEF); Obj *tw_3619 = box(UNDEF); Obj *shown_3620 = box(UNDEF); Obj *moveNo_3621 = box(UNDEF); Obj *people_3622 = box(UNDEF); Obj *who_3623 = box(UNDEF); Obj *strip_3625 = box(UNDEF); Obj *words_3626 = box(UNDEF); Obj *row_3627 = box(UNDEF); Obj *wide_3628 = box(UNDEF); Obj *run_3629 = box(UNDEF); Obj *look_3630 = box(UNDEF); Obj *clock_3631 = box(UNDEF); Obj *meet_3632 = box(UNDEF); Obj *turn_3633 = box(UNDEF); Obj *said_3634 = box(UNDEF); Obj *life_3635 = box(UNDEF); Obj *idle_3636 = box(UNDEF); Obj *stop_3637 = box(UNDEF); Obj *part_3638 = box(UNDEF); Obj *isPart_3639 = box(UNDEF); Obj *tell_3640 = box(UNDEF); Obj *moveOf_3641 = box(UNDEF); Obj *fix_3642 = box(UNDEF); Obj *person_3643 = box(UNDEF); Obj *beside_3644 = box(UNDEF); Obj *wear_3645 = box(UNDEF); Obj *take_3646 = box(UNDEF); Obj *play_3647 = box(UNDEF); Obj *start_3648 = box(UNDEF); Obj *go_3649 = box(UNDEF); Obj *anyone_3650 = box(UNDEF); Obj *last__3651 = box(UNDEF); Obj *to_3652 = box(UNDEF); Obj *roll_3653 = box(UNDEF); Obj *widths_3654 = box(UNDEF); Obj *next__3655 = box(UNDEF); Obj *GOES_3656 = box(UNDEF); Obj *FLICK_3657 = box(UNDEF); Obj *toBody_3658 = box(UNDEF); Obj *whole_3659 = box(UNDEF); Obj *WIDE_3660 = box(UNDEF); Obj *LONG_3661 = box(UNDEF); Obj *STEP_3662 = box(UNDEF); Obj *colors_3663 = box(UNDEF); Obj *isColor_3664 = box(UNDEF); Obj *cKey_3665 = box(UNDEF); Obj *settle_3666 = box(UNDEF); Obj *sideX_3670 = box(UNDEF); Obj *aim_3671 = box(UNDEF); Obj *tap_3672 = box(UNDEF); Obj *text_3674 = box(UNDEF); Obj *name_3676 = box(UNDEF); Obj *where_3677 = box(UNDEF); Obj *step_3678 = box(UNDEF); Obj *api_3680 = box(UNDEF); bset(beside_3644, js_fn(w518, Vs({ O(stop_3637), O(who_3623), O(people_3622), O(B_3611), O(person_3643), O(part_3638), O(P_3595) }), 7)); bset(wear_3645, js_fn(w519, Vs({ O(B_3611) }), 1)); bset(take_3646, js_fn(w520, Vs({ O(stop_3637), O(play_3647), O(moveNo_3621), O(beside_3644), O(who_3623), O(wear_3645), O(shown_3620), O(tell_3640) }), 8)); bset(play_3647, js_fn(w521, Vs({ O(moveNo_3621), O(fix_3642), O(moveOf_3641), O(start_3648), O(shown_3620), O(tell_3640) }), 6)); bset(go_3649, js_fn(w523, Vs({ O(stop_3637), O(at_3613), O(cl_3599), O(STOPS_3607), O(attr_3614), O(shown_3620), O(slide_3617), O(goal_3618), O(tw_3619), O(said_3634), O(start_3648), O(moveOf_3641), O(moveNo_3621), O(B_3611), O(idle_3636), O(people_3622), O(who_3623), O(tell_3640) }), 18)); bset(anyone_3650, js_fn(w524, Vs({ O(settle_3666), O(P_3595), O(at_3613), O(attr_3614), O(run_3629), O(slide_3617), O(tw_3619), O(shown_3620), O(people_3622), O(who_3623), O(wear_3645), O(meet_3632), O(L_3606), O(turn_3633), O(B_3611), O(M_3598), O(idle_3636), O(tell_3640) }), 18)); bset(to_3652, js_fn(w527, Vs({ O(run_3629), O(cl_3599), O(last__3651) }), 3)); bset(roll_3653, js_fn(w528, Vs({ O(row_3627), O(cl_3599), O(last__3651), O(at_3613), O(go_3649) }), 5)); bset(widths_3654, js_fn(w529, Vs({ O(L_3606), O(R_3612), O(g_3610), O(FACE_3604), O(wide_3628), O(STOPS_3607) }), 6)); bset(settle_3666, js_fn(w538, Vs({ O(goal_3618), O(slide_3617), O(tw_3619), O(take_3646) }), 4)); V press_3667 = js_fn(w539, Vs({ O(run_3629), O(at_3613), O(settle_3666), O(meet_3632), O(down_3616), O(clock_3631), O(row_3627), O(isPart_3639), O(attr_3614), O(isColor_3664), O(B_3611), O(part_3638), O(cKey_3665), O(aim_3671) }), 14); (void)press_3667; V drag_3668 = js_fn(w540, Vs({ O(aim_3671), O(down_3616), O(clock_3631), O(B_3611), O(toBody_3658), O(row_3627), O(roll_3653), O(cl_3599), O(GOES_3656), O(R_3612), O(last__3651), O(attr_3614), O(beside_3644), O(slide_3617), O(stop_3637), O(whole_3659), O(tw_3619), O(Y_3596), O(isColor_3664), O(colors_3663), O(STEP_3662), O(strip_3625), O(part_3638), O(cKey_3665), O(wear_3645), O(P_3595), O(tell_3640), O(LONG_3661) }), 28); (void)drag_3668; V end_3669 = js_fn(w541, Vs({ O(down_3616), O(stop_3637), O(shown_3620), O(B_3611), O(cl_3599), O(cam_3615), O(row_3627), O(run_3629), O(tap_3672), O(GOES_3656), O(R_3612), O(FLICK_3657), O(to_3652), O(attr_3614), O(strip_3625), O(slide_3617), O(beside_3644), O(goal_3618), O(WIDE_3660) }), 19); (void)end_3669; bset(tap_3672, js_fn(w544, Vs({ O(L_3606), O(R_3612), O(anyone_3650), O(opt_3594), O(sideX_3670), O(said_3634), O(words_3626), O(attr_3614), O(shown_3620), O(tell_3640), O(wide_3628), O(at_3613), O(last__3651), O(next__3655), O(to_3652), O(isPart_3639), O(isColor_3664), O(wear_3645), O(P_3595), O(B_3611), O(part_3638), O(cl_3599), O(LONG_3661), O(cKey_3665), O(STEP_3662), O(colors_3663), O(stop_3637), O(start_3648), O(moveOf_3641), O(moveNo_3621), O(M_3598), O(idle_3636) }), 32)); V key_3673 = js_fn(w546, Vs({ O(settle_3666), O(to_3652), O(run_3629), O(at_3613), O(attr_3614), O(beside_3644), O(stop_3637), O(take_3646), O(tw_3619), O(Y_3596), O(B_3611), O(slide_3617), O(goal_3618), O(WIDE_3660), O(isColor_3664), O(wear_3645), O(P_3595), O(part_3638), O(cl_3599), O(cKey_3665), O(colors_3663), O(tell_3640) }), 22); (void)key_3673; bset(text_3674, js_fn(w547, Vs({ O(g_3610), O(FACE_3604) }), 2)); bset(where_3677, js_fn(w550, Vs({ O(down_3616), O(B_3611), O(meet_3632), O(stop_3637), O(isPart_3639), O(R_3612), O(V_3597), O(opt_3594), O(L_3606), O(attr_3614) }), 10)); bset(step_3678, js_fn(w551, Vs({ O(B_3611), O(stop_3637), O(clock_3631), O(shown_3620), O(meet_3632), O(said_3634), O(turn_3633), O(down_3616), O(L_3606), O(R_3612), O(row_3627), O(run_3629), O(toBody_3658), O(roll_3653), O(goal_3618), O(slide_3617), O(settle_3666), O(attr_3614), O(tw_3619), O(life_3635), O(look_3630), O(cam_3615), O(where_3677), O(people_3622), O(mix_3600) }), 25)); V paint_3679 = js_fn(w552, Vs({ O(cam_3615), O(step_3678), O(g_3610), O(R_3612), O(LIGHT_3602), O(wide_3628), O(widths_3654), O(stop_3637), O(slide_3617), O(whole_3659), O(tw_3619), O(V_3597), O(B_3611), O(WIDE_3660), O(part_3638), O(meet_3632), O(cl_3599), O(L_3606), O(said_3634), O(down_3616), O(shown_3620), O(row_3627), O(at_3613), O(DARK_3603), O(last__3651), O(mix_3600), O(text_3674), O(STOPS_3607), O(FACE_3604), O(T_3605), O(name_3676), O(opt_3594), O(sideX_3670), O(soft_3601), O(turn_3633), O(words_3626), O(isPart_3639), O(P_3595), O(attr_3614), O(isColor_3664), O(colors_3663), O(cKey_3665), O(strip_3625), O(STEP_3662) }), 44); (void)paint_3679; 
 bset(opt_3594, ({ auto t_3937 = opt_3594->v[0]; tru(t_3937) ? t_3937 : js_objlit(nullptr, nullptr, 0); }));
-bset(P_3595, get(js_global("window"), 2234));
-bset(Y_3596, get(js_global("window"), 2235));
-bset(V_3597, get(js_global("window"), 2236));
-bset(M_3598, get(js_global("window"), 2237));
-V t_3938 = Y_3596->v[0]; bset(cl_3599, get(t_3938, 2238)); bset(mix_3600, get(t_3938, 2239)); bset(soft_3601, get(t_3938, 2240));
-bset(LIGHT_3602, get(V_3597->v[0], 2241));
-bset(DARK_3603, get(V_3597->v[0], 2242));
-bset(FACE_3604, S(W[1025]));
-bset(T_3605, ({ V t_3942 = js_objlit(nullptr, nullptr, 0); js_put(t_3942, W[13], S(W[23])); js_put(t_3942, W[14], S(W[24])); js_put(t_3942, W[15], S(W[25])); js_put(t_3942, W[16], S(W[26])); js_put(t_3942, W[17], S(W[27])); js_put(t_3942, W[18], S(W[18])); js_put(t_3942, W[19], S(W[28])); js_put(t_3942, W[20], S(W[29])); js_assign(t_3942, get(opt_3594->v[0], 2243)); t_3942; }));
-bset(L_3606, ({ V t_3943 = js_objlit(nullptr, nullptr, 0); js_put(t_3943, W[64], N((-0.86f))); js_put(t_3943, W[65], N(0.122f)); js_put(t_3943, W[66], N(0.072f)); js_put(t_3943, W[67], N(0.52f)); js_put(t_3943, W[68], N(0.115f)); js_put(t_3943, W[69], N((-0.725f))); js_put(t_3943, W[70], N(0.076f)); js_put(t_3943, W[71], N(1.82f)); js_put(t_3943, W[72], N((-2.455f))); js_put(t_3943, W[73], js_arr4((float)(8), 0.11f, 0.45f, 0.26f)); js_put(t_3943, W[74], N(0.595f)); js_put(t_3943, W[75], N(0.146f)); js_put(t_3943, W[76], N(0.074f)); js_put(t_3943, W[77], N((-0.76f))); js_put(t_3943, W[57], js_arr2((-0.06f), 0.33f)); js_put(t_3943, W[22], N(0.19f)); js_put(t_3943, W[78], N(0.2f)); js_put(t_3943, W[79], N((float)(360))); js_put(t_3943, W[80], N(0.5f)); js_put(t_3943, W[17], js_arr2((-0.76f), (-0.4f))); js_put(t_3943, W[81], N(0.06f)); js_put(t_3943, W[82], N(0.064f)); js_put(t_3943, W[83], N(0.2f)); js_put(t_3943, W[1008], N(0.42f)); js_put(t_3943, W[168], N((-0.02f))); js_put(t_3943, W[84], N(0.45f)); js_put(t_3943, W[85], N(0.82f)); js_put(t_3943, W[86], N(0.55f)); js_put(t_3943, W[87], N(0.092f)); js_put(t_3943, W[88], N(2.6f)); js_put(t_3943, W[89], N(0.07f)); js_put(t_3943, W[90], N(1.06f)); js_put(t_3943, W[91], N(1.8f)); js_put(t_3943, W[92], N((float)(4))); js_assign(t_3943, get(opt_3594->v[0], 2244)); t_3943; }));
-bset(STOPS_3607, ({ V t_3944 = js_arr(nullptr, 0); js_push(t_3944, js_objlit(KT[359], Vs({ S(W[13]), get(T_3605->v[0], 2245), js_arr(Vs({ S(W[504]) }), 1), js_arr(Vs({ S(W[30]) }), 1) }), 4)); js_push_all(t_3944, get(P_3595->v[0], 2246)); js_push(t_3944, js_objlit(KT[359], Vs({ S(W[16]), get(T_3605->v[0], 2247), js_arr(Vs({ S(W[504]) }), 1), js_arr(Vs({ S(W[30]) }), 1) }), 4)); t_3944; }));
+bset(P_3595, get(js_global("window"), 2235));
+bset(Y_3596, get(js_global("window"), 2236));
+bset(V_3597, get(js_global("window"), 2237));
+bset(M_3598, get(js_global("window"), 2238));
+V t_3938 = Y_3596->v[0]; bset(cl_3599, get(t_3938, 2239)); bset(mix_3600, get(t_3938, 2240)); bset(soft_3601, get(t_3938, 2241));
+bset(LIGHT_3602, get(V_3597->v[0], 2242));
+bset(DARK_3603, get(V_3597->v[0], 2243));
+bset(FACE_3604, S(W[1026]));
+bset(T_3605, ({ V t_3942 = js_objlit(nullptr, nullptr, 0); js_put(t_3942, W[13], S(W[23])); js_put(t_3942, W[14], S(W[24])); js_put(t_3942, W[15], S(W[25])); js_put(t_3942, W[16], S(W[26])); js_put(t_3942, W[17], S(W[27])); js_put(t_3942, W[18], S(W[18])); js_put(t_3942, W[19], S(W[28])); js_put(t_3942, W[20], S(W[29])); js_assign(t_3942, get(opt_3594->v[0], 2244)); t_3942; }));
+bset(L_3606, ({ V t_3943 = js_objlit(nullptr, nullptr, 0); js_put(t_3943, W[64], N((-0.86f))); js_put(t_3943, W[65], N(0.122f)); js_put(t_3943, W[66], N(0.072f)); js_put(t_3943, W[67], N(0.52f)); js_put(t_3943, W[68], N(0.115f)); js_put(t_3943, W[69], N((-0.725f))); js_put(t_3943, W[70], N(0.076f)); js_put(t_3943, W[71], N(1.82f)); js_put(t_3943, W[72], N((-2.455f))); js_put(t_3943, W[73], js_arr4((float)(8), 0.11f, 0.45f, 0.26f)); js_put(t_3943, W[74], N(0.595f)); js_put(t_3943, W[75], N(0.146f)); js_put(t_3943, W[76], N(0.074f)); js_put(t_3943, W[77], N((-0.76f))); js_put(t_3943, W[57], js_arr2((-0.06f), 0.33f)); js_put(t_3943, W[22], N(0.19f)); js_put(t_3943, W[78], N(0.2f)); js_put(t_3943, W[79], N((float)(360))); js_put(t_3943, W[80], N(0.5f)); js_put(t_3943, W[17], js_arr2((-0.76f), (-0.4f))); js_put(t_3943, W[81], N(0.06f)); js_put(t_3943, W[82], N(0.064f)); js_put(t_3943, W[83], N(0.2f)); js_put(t_3943, W[1009], N(0.42f)); js_put(t_3943, W[168], N((-0.02f))); js_put(t_3943, W[84], N(0.45f)); js_put(t_3943, W[85], N(0.82f)); js_put(t_3943, W[86], N(0.55f)); js_put(t_3943, W[87], N(0.092f)); js_put(t_3943, W[88], N(2.6f)); js_put(t_3943, W[89], N(0.07f)); js_put(t_3943, W[90], N(1.06f)); js_put(t_3943, W[91], N(1.8f)); js_put(t_3943, W[92], N((float)(4))); js_assign(t_3943, get(opt_3594->v[0], 2245)); t_3943; }));
+bset(STOPS_3607, ({ V t_3944 = js_arr(nullptr, 0); js_push(t_3944, js_objlit(KT[359], Vs({ S(W[13]), get(T_3605->v[0], 2246), js_arr(Vs({ S(W[504]) }), 1), js_arr(Vs({ S(W[30]) }), 1) }), 4)); js_push_all(t_3944, get(P_3595->v[0], 2247)); js_push(t_3944, js_objlit(KT[359], Vs({ S(W[16]), get(T_3605->v[0], 2248), js_arr(Vs({ S(W[504]) }), 1), js_arr(Vs({ S(W[30]) }), 1) }), 4)); t_3944; }));
 V ORDER_3608 = js_table(26976); (void)ORDER_3608;
 V MOVES_3609 = js_mcall1(ORDER_3608, 441 | M_flatMap << 16, js_fn(w509, Vs({ O(M_3598) }), 1)); (void)MOVES_3609;
 bset(g_3610, NUL_());
-bset(B_3611, b198(({ auto t_3945 = get(opt_3594->v[0], 2250); tru(t_3945) ? t_3945 : b125(); })));
+bset(B_3611, b198(({ auto t_3945 = get(opt_3594->v[0], 2251); tru(t_3945) ? t_3945 : b125(); })));
 bset(R_3612, val(180));
-bset(at_3613, ((eq(get(opt_3594->v[0], 2251), UNDEF)) ? N((float)(1)) : get(opt_3594->v[0], 2252)));
+bset(at_3613, ((eq(get(opt_3594->v[0], 2252), UNDEF)) ? N((float)(1)) : get(opt_3594->v[0], 2253)));
 bset(attr_3614, S(W[30]));
 bset(cam_3615, NUL_());
 bset(down_3616, NUL_());
@@ -8064,8 +8067,8 @@ bset(FLICK_3657, val(0.4f));
 bset(toBody_3658, js_fn(w532, Vs({ O(R_3612), O(cam_3615) }), 2));
 bset(whole_3659, js_fn(w533, Vs({ O(stop_3637) }), 1));
 bset(WIDE_3660, js_fn(w534, Vs({ O(R_3612) }), 1));
-bset(LONG_3661, val(((idxn(get(L_3606->v[0], 2253), 1) - idxn(get(L_3606->v[0], 2254), 0)) * (float)(180))));
-bset(STEP_3662, val((getn(L_3606->v[0], 2255) * (float)(180))));
+bset(LONG_3661, val(((idxn(get(L_3606->v[0], 2254), 1) - idxn(get(L_3606->v[0], 2255), 0)) * (float)(180))));
+bset(STEP_3662, val((getn(L_3606->v[0], 2256) * (float)(180))));
 bset(colors_3663, js_fn(w535, Vs({ O(P_3595), O(part_3638), O(attr_3614) }), 3));
 bset(isColor_3664, js_fn(w536, Vs({ O(attr_3614) }), 1));
 bset(cKey_3665, js_fn(w537, Vs({ O(attr_3614) }), 1));
@@ -8083,25 +8086,25 @@ bset(name_3676, js_fn(w549, Vs({ O(stop_3637), O(who_3623), O(T_3605), O(moveNo_
 
 
 
-bset(api_3680, ({ V t_3946 = js_objlit(nullptr, nullptr, 0); { V g_ = js_fn(w563, Vs({ O(B_3611) }), 1); g_.t = T_GET; js_put(t_3946, W[8], g_); } { V g_ = js_fn(w564, Vs({ O(stop_3637) }), 1); g_.t = T_GET; js_put(t_3946, W[991], g_); } { V g_ = js_fn(w565, Vs({ O(attr_3614) }), 1); g_.t = T_GET; js_put(t_3946, W[1026], g_); } { V g_ = js_fn(w566, Vs({ O(moveOf_3641), O(moveNo_3621) }), 2); g_.t = T_GET; js_put(t_3946, W[16], g_); } js_put(t_3946, W[1027], MOVES_3609); js_put(t_3946, W[358], B_3611->v[0]); js_put(t_3946, W[827], js_fn(w567, Vs({ O(settle_3666), O(wear_3645), O(stop_3637), O(people_3622), O(tell_3640) }), 5)); js_put(t_3946, W[237], js_fn(w568, Vs({ O(settle_3666), O(run_3629), O(row_3627), O(STOPS_3607), O(go_3649) }), 5)); js_put(t_3946, W[1028], anyone_3650->v[0]); js_put(t_3946, W[828], js_fn(w570, Vs({ O(settle_3666), O(stop_3637), O(at_3613), O(row_3627), O(STOPS_3607), O(run_3629), O(attr_3614), O(play_3647), MOVES_3609 }), 9)); js_put(t_3946, W[165], js_fn(w572, Vs({ O(B_3611) }), 1)); js_put(t_3946, W[1029], press_3667); js_put(t_3946, W[834], drag_3668); js_put(t_3946, W[238], end_3669); js_put(t_3946, W[1030], aim_3671->v[0]); js_put(t_3946, W[1031], key_3673); js_put(t_3946, W[191], step_3678->v[0]); js_put(t_3946, W[354], paint_3679); { V g_ = js_fn(w573, Vs({ O(stop_3637), O(name_3676) }), 2); g_.t = T_GET; js_put(t_3946, W[9], g_); } t_3946; }));
+bset(api_3680, ({ V t_3946 = js_objlit(nullptr, nullptr, 0); { V g_ = js_fn(w563, Vs({ O(B_3611) }), 1); g_.t = T_GET; js_put(t_3946, W[8], g_); } { V g_ = js_fn(w564, Vs({ O(stop_3637) }), 1); g_.t = T_GET; js_put(t_3946, W[992], g_); } { V g_ = js_fn(w565, Vs({ O(attr_3614) }), 1); g_.t = T_GET; js_put(t_3946, W[1027], g_); } { V g_ = js_fn(w566, Vs({ O(moveOf_3641), O(moveNo_3621) }), 2); g_.t = T_GET; js_put(t_3946, W[16], g_); } js_put(t_3946, W[1028], MOVES_3609); js_put(t_3946, W[358], B_3611->v[0]); js_put(t_3946, W[827], js_fn(w567, Vs({ O(settle_3666), O(wear_3645), O(stop_3637), O(people_3622), O(tell_3640) }), 5)); js_put(t_3946, W[237], js_fn(w568, Vs({ O(settle_3666), O(run_3629), O(row_3627), O(STOPS_3607), O(go_3649) }), 5)); js_put(t_3946, W[1029], anyone_3650->v[0]); js_put(t_3946, W[828], js_fn(w570, Vs({ O(settle_3666), O(stop_3637), O(at_3613), O(row_3627), O(STOPS_3607), O(run_3629), O(attr_3614), O(play_3647), MOVES_3609 }), 9)); js_put(t_3946, W[165], js_fn(w572, Vs({ O(B_3611) }), 1)); js_put(t_3946, W[1030], press_3667); js_put(t_3946, W[834], drag_3668); js_put(t_3946, W[238], end_3669); js_put(t_3946, W[1031], aim_3671->v[0]); js_put(t_3946, W[1032], key_3673); js_put(t_3946, W[191], step_3678->v[0]); js_put(t_3946, W[354], paint_3679); { V g_ = js_fn(w573, Vs({ O(stop_3637), O(name_3676) }), 2); g_.t = T_GET; js_put(t_3946, W[9], g_); } t_3946; }));
 return api_3680->v[0];
 return UNDEF;
 }
 static V w508(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b508((n > 0 ? A[0] : UNDEF))); }
 /* the script avatar-round.js */
 static void s574(void) {
-set(js_global("window"), 2265, js_fn(w508, nullptr, 0));
+set(js_global("window"), 2266, js_fn(w508, nullptr, 0));
 
 }
 /* kept, circle-avatar.js:6 */
 static V b577(V *E) {
-{ return b148(js_mcall1(js_global("localStorage"), 1034 | M_getItem << 16, E[0])); }
+{ return b148(js_mcall1(js_global("localStorage"), 1035 | M_getItem << 16, E[0])); }
 return UNDEF;
 }
 static V w577(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b577(E)); }
 /* keep, circle-avatar.js:6 */
 static V b578(V *E) {
-{ (void)js_mcall2(js_global("localStorage"), 1035 | M_setItem << 16, E[0], b146(get(E[1].o->v[0], 2282))); }
+{ (void)js_mcall2(js_global("localStorage"), 1036 | M_setItem << 16, E[0], b146(get(E[1].o->v[0], 2283))); }
 return UNDEF;
 }
 static V w578(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b578(E)); }
@@ -8119,12 +8122,12 @@ return UNDEF;
 static V w581(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b581(E)); }
 /* open, circle-avatar.js:7 */
 static V b579(V *E) {
-return ({ auto t_4006 = E[0].o->v[0]; tru(t_4006) ? t_4006 : ({ auto t_4007 = b508(js_objlit(KT[360], Vs({ ({ auto t_4008 = b577(E[1].o->v); tru(t_4008) ? t_4008 : b125(); }), N((float)(3)), B(false), E[2], E[3], js_fn(w580, Vs({ E[4] }), 1), js_fn(w581, Vs({ E[5], E[4] }), 2) }), 7)); bset(E[0].o, t_4007); t_4007; }); });
+return ({ auto t_4007 = E[0].o->v[0]; tru(t_4007) ? t_4007 : ({ auto t_4008 = b508(js_objlit(KT[360], Vs({ ({ auto t_4009 = b577(E[1].o->v); tru(t_4009) ? t_4009 : b125(); }), N((float)(3)), B(false), E[2], E[3], js_fn(w580, Vs({ E[4] }), 1), js_fn(w581, Vs({ E[5], E[4] }), 2) }), 7)); bset(E[0].o, t_4008); t_4008; }); });
 }
 static V w579(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b579(E)); }
 /* at, circle-avatar.js:7 */
 static V b582(V *E, float x_3961, float y_3962) {
-V t_4009 = js_mcall0(E[0], 1036 | M_none << 16); float cx_3963 = getn(t_4009, 2283); (void)cx_3963; float cy_3964 = getn(t_4009, 2284); (void)cy_3964; float R_3965 = getn(t_4009, 2285); (void)R_3965;
+V t_4010 = js_mcall0(E[0], 1037 | M_none << 16); float cx_3963 = getn(t_4010, 2284); (void)cx_3963; float cy_3964 = getn(t_4010, 2285); (void)cy_3964; float R_3965 = getn(t_4010, 2286); (void)R_3965;
 return js_arr2((((x_3961 - cx_3963) / R_3965) * (float)(180)), (((y_3962 - cy_3964) / R_3965) * (float)(180)));
 return UNDEF;
 }
@@ -8153,7 +8156,7 @@ return UNDEF;
 static V w587(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b587(E)); }
 /* a function, circle-avatar.js:10 */
 static V b585(V *E, V x_3970, V y_3971) {
-(void)({ V t_4013 = b579(E[0].o->v); js_mcall1(t_4013, 1029 | M_none << 16, b582(E[1].o->v, num(x_3970), num(y_3971))); });
+(void)({ V t_4014 = b579(E[0].o->v); js_mcall1(t_4014, 1030 | M_none << 16, b582(E[1].o->v, num(x_3970), num(y_3971))); });
 return js_objlit(KT[361], Vs({ js_fn(w586, Vs({ O(E[2].o), E[1] }), 2), js_fn(w587, Vs({ O(E[2].o), E[3] }), 2) }), 2);
 return UNDEF;
 }
@@ -8179,56 +8182,56 @@ return js_objlit(KT[362], Vs({ B(true), S(W[440]), B(true), js_arr(nullptr, 0), 
 static V w583(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b583(E)); }
 /* a function, circle-avatar.js:15 */
 static V b591(V *E, V him_3976, V base_3977) {
-return js_mcall1(E[0], 1044 | M_none << 16, base_3977);
+return js_mcall1(E[0], 1045 | M_none << 16, base_3977);
 }
 static V w591(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b591(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
 /* a function, circle-avatar.js:15 */
 static bool b592(V *E) {
-return ((num(js_mcall0(E[0], 1045 | M_none << 16)) > (float)(0)));
+return ((num(js_mcall0(E[0], 1046 | M_none << 16)) > (float)(0)));
 }
 static V w592(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b592(E)); }
 /* a function, circle-avatar.js:15 */
 static V b593(V *E, V him_3978, V base_3979) {
-return js_mcall1(E[0], 1046 | M_none << 16, base_3979);
+return js_mcall1(E[0], 1047 | M_none << 16, base_3979);
 }
 static V w593(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b593(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
 /* a function, circle-avatar.js:15 */
 static bool b594(V *E) {
-return ((num(js_mcall0(E[0], 1047 | M_none << 16)) > (float)(0)));
+return ((num(js_mcall0(E[0], 1048 | M_none << 16)) > (float)(0)));
 }
 static V w594(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b594(E)); }
 /* a function, circle-avatar.js:15 */
 static V b595(V *E, V dt_3980) {
-return js_mcall1(E[0], 1048 | M_none << 16, dt_3980);
+return js_mcall1(E[0], 1049 | M_none << 16, dt_3980);
 }
 static V w595(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b595(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, circle-avatar.js:15 */
 static V b596(V *E) {
-return js_mcall0(E[0], 1049 | M_none << 16);
+return js_mcall0(E[0], 1050 | M_none << 16);
 }
 static V w596(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b596(E)); }
 /* a function, circle-avatar.js:15 */
 static V b597(V *E) {
-return js_mcall0(E[0], 1050 | M_none << 16);
+return js_mcall0(E[0], 1051 | M_none << 16);
 }
 static V w597(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b597(E)); }
 /* a function, circle-avatar.js:15 */
 static V b598(V *E) {
-return js_mcall0(E[0], 1051 | M_none << 16);
+return js_mcall0(E[0], 1052 | M_none << 16);
 }
 static V w598(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b598(E)); }
 /* a function, circle-avatar.js:15 */
 static V b599(V *E) {
-return js_mcall0(E[0], 1052 | M_none << 16);
+return js_mcall0(E[0], 1053 | M_none << 16);
 }
 static V w599(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b599(E)); }
 /* a function, circle-avatar.js:15 */
 static V b600(V *E, V g_3981, V him_3982) {
 (void)js_mcall0(g_3981, 265 | M_save << 16);
-(void)js_mcall2(g_3981, 328 | M_translate << 16, js_mcall0(E[0], 1053 | M_none << 16), js_mcall0(E[0], 1054 | M_none << 16));
-(void)js_mcall1(g_3981, 329 | M_rotate << 16, js_mcall0(E[0], 1055 | M_none << 16));
-(void)js_mcall2(g_3981, 330 | M_scale << 16, js_mcall0(E[0], 1056 | M_none << 16), js_mcall0(E[0], 1056 | M_none << 16));
-(void)js_mcall2f(g_3981, 328 | M_translate << 16, (float)(0), (-num(js_mcall0(E[0], 1057 | M_none << 16))));
+(void)js_mcall2(g_3981, 328 | M_translate << 16, js_mcall0(E[0], 1054 | M_none << 16), js_mcall0(E[0], 1055 | M_none << 16));
+(void)js_mcall1(g_3981, 329 | M_rotate << 16, js_mcall0(E[0], 1056 | M_none << 16));
+(void)js_mcall2(g_3981, 330 | M_scale << 16, js_mcall0(E[0], 1057 | M_none << 16), js_mcall0(E[0], 1057 | M_none << 16));
+(void)js_mcall2f(g_3981, 328 | M_translate << 16, (float)(0), (-num(js_mcall0(E[0], 1058 | M_none << 16))));
 (void)js_call1(him_3982, g_3981);
 (void)js_mcall0(g_3981, 274 | M_restore << 16);
 return UNDEF;
@@ -8247,8 +8250,8 @@ return (true);
 static V w602(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b602()); }
 /* a function, circle-avatar.js:16 */
 static V b603(V *E, V him_3983, V base_3984) {
-V q_3985 = js_mcall2(get(js_global("window"), 2287), 1058 | M_none << 16, him_3983, get(E[0], 2288)); (void)q_3985;
-bset(E[1].o, (tru(q_3985) ? js_mcall(js_global("window"), W[1043], M_none, 4, Vs({ get(q_3985, 2289), get(q_3985, 2290), UNDEF, base_3984 })) : NUL_()));
+V q_3985 = js_mcall2(get(js_global("window"), 2288), 1059 | M_none << 16, him_3983, get(E[0], 2289)); (void)q_3985;
+bset(E[1].o, (tru(q_3985) ? js_mcall(js_global("window"), W[1044], M_none, 4, Vs({ get(q_3985, 2290), get(q_3985, 2291), UNDEF, base_3984 })) : NUL_()));
 return UNDEF;
 }
 static V w603(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b603(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
@@ -8260,7 +8263,7 @@ static V w604(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b
 /* a function, circle-avatar.js:16 */
 static V b605(V *E, V dt_3986) {
 if (tru(E[0].o->v[0])) { (void)js_mcall1(E[0].o->v[0], 191 | M_none << 16, dt_3986);
-if (tru(get(E[0].o->v[0], 2291))) { bset(E[0].o, NUL_()); } }
+if (tru(get(E[0].o->v[0], 2292))) { bset(E[0].o, NUL_()); } }
 return UNDEF;
 }
 static V w605(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b605(E, (n > 0 ? A[0] : UNDEF))); }
@@ -8272,29 +8275,29 @@ return UNDEF;
 static V w606(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b606(E)); }
 /* a function, circle-avatar.js:16 */
 static V b607(V *E) {
-return (tru(E[0].o->v[0]) ? idx(get(E[0].o->v[0], 2292), 0) : N((float)(0)));
+return (tru(E[0].o->v[0]) ? idx(get(E[0].o->v[0], 2293), 0) : N((float)(0)));
 }
 static V w607(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b607(E)); }
 /* a function, circle-avatar.js:16 */
 static V b608(V *E) {
-return (tru(E[0].o->v[0]) ? idx(get(E[0].o->v[0], 2293), 1) : N((float)(0)));
+return (tru(E[0].o->v[0]) ? idx(get(E[0].o->v[0], 2294), 1) : N((float)(0)));
 }
 static V w608(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b608(E)); }
 /* a function, circle-avatar.js:16 */
 static V b609(V *E) {
-return (tru(E[0].o->v[0]) ? get(E[0].o->v[0], 2294) : N((float)(9)));
+return (tru(E[0].o->v[0]) ? get(E[0].o->v[0], 2295) : N((float)(9)));
 }
 static V w609(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b609(E)); }
 /* a function, circle-avatar.js:16 */
 static V b610(V *E, V g_3987, V him_3988) {
-V m_3989 = js_mcall0(g_3987, 1063 | M_none << 16); (void)m_3989;
-if (tru(E[0].o->v[0])) { (void)js_mcall(E[0].o->v[0], W[354], M_none, 4, Vs({ g_3987, N(hyp(getn(m_3989, 2295), getn(m_3989, 2296))), him_3988, get(E[1], 2297) })); } else { (void)js_call1(him_3988, g_3987); }
+V m_3989 = js_mcall0(g_3987, 1064 | M_none << 16); (void)m_3989;
+if (tru(E[0].o->v[0])) { (void)js_mcall(E[0].o->v[0], W[354], M_none, 4, Vs({ g_3987, N(hyp(getn(m_3989, 2296), getn(m_3989, 2297))), him_3988, get(E[1], 2298) })); } else { (void)js_call1(him_3988, g_3987); }
 return UNDEF;
 }
 static V w610(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b610(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
 /* across, circle-avatar.js:14 */
 static V b590(V *E) {
-if (!tru(get(js_global("window"), 2286))) { return js_objlit(KT[363], Vs({ js_fn(w591, Vs({ E[0] }), 1), js_fn(w592, Vs({ E[0] }), 1), js_fn(w593, Vs({ E[0] }), 1), js_fn(w594, Vs({ E[0] }), 1), js_fn(w595, Vs({ E[0] }), 1), js_fn(w596, Vs({ E[0] }), 1), js_fn(w597, Vs({ E[0] }), 1), js_fn(w598, Vs({ E[0] }), 1), js_fn(w599, Vs({ E[0] }), 1), js_fn(w600, Vs({ E[0] }), 1) }), 10); }
+if (!tru(get(js_global("window"), 2287))) { return js_objlit(KT[363], Vs({ js_fn(w591, Vs({ E[0] }), 1), js_fn(w592, Vs({ E[0] }), 1), js_fn(w593, Vs({ E[0] }), 1), js_fn(w594, Vs({ E[0] }), 1), js_fn(w595, Vs({ E[0] }), 1), js_fn(w596, Vs({ E[0] }), 1), js_fn(w597, Vs({ E[0] }), 1), js_fn(w598, Vs({ E[0] }), 1), js_fn(w599, Vs({ E[0] }), 1), js_fn(w600, Vs({ E[0] }), 1) }), 10); }
 Obj *b_3975 = box(NUL_());
 return js_objlit(KT[363], Vs({ js_fn(w601, nullptr, 0), js_fn(w602, nullptr, 0), js_fn(w603, Vs({ E[0], O(b_3975) }), 2), js_fn(w604, Vs({ O(b_3975) }), 1), js_fn(w605, Vs({ O(b_3975) }), 1), js_fn(w606, Vs({ O(b_3975) }), 1), js_fn(w607, Vs({ O(b_3975) }), 1), js_fn(w608, Vs({ O(b_3975) }), 1), js_fn(w609, Vs({ O(b_3975) }), 1), js_fn(w610, Vs({ O(b_3975), E[0] }), 2) }), 10);
 return UNDEF;
@@ -8335,47 +8338,52 @@ static V b619(V *E) {
 return js_mcall0(E[0], 353 | M_none << 16);
 }
 static V w619(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b619(E)); }
+/* a function, circle-avatar.js:20 */
+static V b620(V *E, V yes_3998) {
+return js_mcall1(E[0], 990 | M_none << 16, yes_3998);
+}
+static V w620(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b620(E, (n > 0 ? A[0] : UNDEF))); }
 /* make, circle-avatar.js:20 */
 static V b614(V *E) {
 if (tru(E[0].o->v[0])) { (void)js_mcall0(E[0].o->v[0], 238 | M_none << 16); }
 bset(E[1].o, (tru(E[2]) ? N((float)((-1))) : js_mcall0(E[3], 13 | M_none << 16)));
 bset(E[4].o, js_mcall0(E[3], 989 | M_none << 16));
-V own_3997 = ({ auto t_4014 = b577(E[5].o->v); tru(t_4014) ? t_4014 : b125(); }); (void)own_3997;
+V own_3997 = ({ auto t_4015 = b577(E[5].o->v); tru(t_4015) ? t_4015 : b125(); }); (void)own_3997;
 (void)js_mcall1f(E[3], 319 | M_none << 16, b470(own_3997));
-bset(E[0].o, b484(js_objlit(KT[365], Vs({ own_3997, E[1].o->v[0], js_mcall0(E[3], 177 | M_none << 16), E[4].o->v[0], js_fn(w615, Vs({ E[3] }), 1), js_fn(w616, Vs({ E[3] }), 1), js_mcall0(E[3], 179 | M_none << 16), js_fn(w617, Vs({ E[3] }), 1), js_fn(w618, Vs({ E[3] }), 1), js_fn(w619, Vs({ E[3] }), 1), E[6], get(E[3], 2298), E[2], b590(E[7].o->v) }), 14)));
+bset(E[0].o, b484(js_objlit(KT[365], Vs({ own_3997, E[1].o->v[0], js_mcall0(E[3], 177 | M_none << 16), E[4].o->v[0], js_fn(w615, Vs({ E[3] }), 1), js_fn(w616, Vs({ E[3] }), 1), js_mcall0(E[3], 179 | M_none << 16), js_fn(w617, Vs({ E[3] }), 1), js_fn(w618, Vs({ E[3] }), 1), js_fn(w619, Vs({ E[3] }), 1), E[6], get(E[3], 2299), js_fn(w620, Vs({ E[3] }), 1), E[2], b590(E[7].o->v) }), 15)));
 return UNDEF;
 }
 static V w614(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b614(E)); }
 /* a function, circle-avatar.js:22 */
-static bool b620(V *E, V dt_3998) {
+static bool b621(V *E, V dt_3999) {
 if (((!tru(E[0]) && (!eq(E[1].o->v[0], js_mcall0(E[2], 13 | M_none << 16)))) || (!eq(E[3].o->v[0], js_mcall0(E[2], 989 | M_none << 16))))) { (void)b614(E[4].o->v); }
 (void)js_mcall1(E[5].o->v[0], 882 | M_none << 16, js_mcall0(E[2], 177 | M_none << 16));
-(void)js_mcall1(E[5].o->v[0], 191 | M_none << 16, dt_3998);
+(void)js_mcall1(E[5].o->v[0], 191 | M_none << 16, dt_3999);
 return (true);
 return 0;
 }
-static V w620(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b620(E, (n > 0 ? A[0] : UNDEF))); }
+static V w621(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b621(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, circle-avatar.js:22 */
-static V b621(V *E, V x_3999, float cx_4000, float cy_4001, float R_4002) {
-(void)js_mcall0(x_3999, 265 | M_save << 16);
-(void)js_mcall2f(x_3999, 328 | M_translate << 16, (cx_4000 - R_4002), (cy_4001 - R_4002));
-(void)js_mcall2f(x_3999, 330 | M_scale << 16, (R_4002 / (float)(180)), (R_4002 / (float)(180)));
-(void)js_mcall(E[0].o->v[0], W[354], M_none, 4, Vs({ x_3999, js_mcall0(E[1], 1064 | M_none << 16), js_mcall0(E[1], 1065 | M_none << 16), js_mcall0(E[1], 1066 | M_none << 16) }));
-(void)js_mcall0(x_3999, 274 | M_restore << 16);
+static V b622(V *E, V x_4000, float cx_4001, float cy_4002, float R_4003) {
+(void)js_mcall0(x_4000, 265 | M_save << 16);
+(void)js_mcall2f(x_4000, 328 | M_translate << 16, (cx_4001 - R_4003), (cy_4002 - R_4003));
+(void)js_mcall2f(x_4000, 330 | M_scale << 16, (R_4003 / (float)(180)), (R_4003 / (float)(180)));
+(void)js_mcall(E[0].o->v[0], W[354], M_none, 4, Vs({ x_4000, js_mcall0(E[1], 1065 | M_none << 16), js_mcall0(E[1], 1066 | M_none << 16), js_mcall0(E[1], 1067 | M_none << 16) }));
+(void)js_mcall0(x_4000, 274 | M_restore << 16);
 return UNDEF;
 }
-static V w621(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b621(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? num(A[1]) : NAN), (n > 2 ? num(A[2]) : NAN), (n > 3 ? num(A[3]) : NAN))); }
+static V w622(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b622(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? num(A[1]) : NAN), (n > 2 ? num(A[2]) : NAN), (n > 3 ? num(A[3]) : NAN))); }
 /* a function, circle-avatar.js:22 */
-static V b622() {
+static V b623() {
 
 return UNDEF;
 }
-static V w622(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b622()); }
+static V w623(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b623()); }
 /* a function, circle-avatar.js:22 */
-static V b623(V *E) {
+static V b624(V *E) {
 return js_mcall0(E[0].o->v[0], 939 | M_none << 16);
 }
-static V w623(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b623(E)); }
+static V w624(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b624(E)); }
 /* stage, circle-avatar.js:18 */
 static V b611(V *E, V nobody_3990) {
 V FACE_3991 = b4(js_objlit(KT[364], Vs({ js_fn(w612, Vs({ E[0] }), 1), js_fn(w613, nullptr, 0) }), 2)); (void)FACE_3991;
@@ -8384,41 +8392,41 @@ Obj *who_3993 = box(val(0));
 Obj *clock_3994 = box(val(0));
 V make_3995 = js_fn(w614, Vs({ O(S_3992), O(who_3993), nobody_3990, E[0], O(clock_3994), E[1], FACE_3991, E[2] }), 8); (void)make_3995;
 (void)b614(make_3995.o->v);
-return js_objlit(KT[366], Vs({ js_fn(w620, Vs({ nobody_3990, O(who_3993), E[0], O(clock_3994), make_3995, O(S_3992) }), 6), js_fn(w621, Vs({ O(S_3992), E[0] }), 2), js_fn(w622, nullptr, 0), js_fn(w623, Vs({ O(S_3992) }), 1) }), 4);
+return js_objlit(KT[366], Vs({ js_fn(w621, Vs({ nobody_3990, O(who_3993), E[0], O(clock_3994), make_3995, O(S_3992) }), 6), js_fn(w622, Vs({ O(S_3992), E[0] }), 2), js_fn(w623, nullptr, 0), js_fn(w624, Vs({ O(S_3992) }), 1) }), 4);
 return UNDEF;
 }
 static V w611(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b611(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, circle-avatar.js:24 */
-static bool b624(V *E) {
+static bool b625(V *E) {
 return !!tru(b577(E[0].o->v));
-}
-static V w624(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b624(E)); }
-/* a function, circle-avatar.js:24 */
-static V b625(V *E) {
-{ return ({ auto t_4015 = js_mcall1(js_global("localStorage"), 1034 | M_getItem << 16, E[0]); tru(t_4015) ? t_4015 : S(W[440]); }); }
-return UNDEF;
 }
 static V w625(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b625(E)); }
 /* a function, circle-avatar.js:24 */
-static float b626(V *E) {
-return b470(({ auto t_4016 = b577(E[0].o->v); tru(t_4016) ? t_4016 : b125(); }));
+static V b626(V *E) {
+{ return ({ auto t_4016 = js_mcall1(js_global("localStorage"), 1035 | M_getItem << 16, E[0]); tru(t_4016) ? t_4016 : S(W[440]); }); }
+return UNDEF;
 }
 static V w626(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b626(E)); }
 /* a function, circle-avatar.js:24 */
-static V b627(V *E) {
-return E[0].o->v[0];
+static float b627(V *E) {
+return b470(({ auto t_4017 = b577(E[0].o->v); tru(t_4017) ? t_4017 : b125(); }));
 }
 static V w627(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b627(E)); }
+/* a function, circle-avatar.js:24 */
+static V b628(V *E) {
+return E[0].o->v[0];
+}
+static V w628(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b628(E)); }
 /* a function, circle-avatar.js:3 */
 static V b576(V api_3948) {
 
-V KEY_3949 = S(W[1033]); (void)KEY_3949;
-V T_3950 = get(get(get(get(js_global("window"), 2266), 2267), 2268), 2269); (void)T_3950;
-V S_3951 = get(js_global("window"), 2270); (void)S_3951;
-V L_3952 = ({ V t_4003 = js_objlit(nullptr, nullptr, 0); js_assign(t_4003, get(S_3951, 2271)); js_put(t_4003, W[1008], get(get(S_3951, 2272), 2273)); js_put(t_4003, W[168], get(get(S_3951, 2274), 2275)); t_4003; }); (void)L_3952;
+V KEY_3949 = S(W[1034]); (void)KEY_3949;
+V T_3950 = get(get(get(get(js_global("window"), 2267), 2268), 2269), 2270); (void)T_3950;
+V S_3951 = get(js_global("window"), 2271); (void)S_3951;
+V L_3952 = ({ V t_4004 = js_objlit(nullptr, nullptr, 0); js_assign(t_4004, get(S_3951, 2272)); js_put(t_4004, W[1009], get(get(S_3951, 2273), 2274)); js_put(t_4004, W[168], get(get(S_3951, 2275), 2276)); t_4004; }); (void)L_3952;
 Obj *A_3953 = box(NUL_());
-(void)({ V t_4004 = get(get(js_global("window"), 2276), 2277); js_assign(t_4004, get(T_3950, 2278)); t_4004; });
-(void)({ V t_4005 = get(get(js_global("window"), 2279), 2280); js_assign(t_4005, get(T_3950, 2281)); t_4005; });
+(void)({ V t_4005 = get(get(js_global("window"), 2277), 2278); js_assign(t_4005, get(T_3950, 2279)); t_4005; });
+(void)({ V t_4006 = get(get(js_global("window"), 2280), 2281); js_assign(t_4006, get(T_3950, 2282)); t_4006; });
 V kept_3954 = js_fn(w577, Vs({ KEY_3949 }), 1); (void)kept_3954;
 V keep_3955 = js_fn(w578, Vs({ KEY_3949, O(A_3953) }), 2); (void)keep_3955;
 V open_3956 = js_fn(w579, Vs({ O(A_3953), kept_3954, T_3950, L_3952, api_3948, keep_3955 }), 6); (void)open_3956;
@@ -8426,14 +8434,14 @@ V at_3957 = js_fn(w582, Vs({ api_3948 }), 1); (void)at_3957;
 V page_3958 = js_fn(w583, Vs({ open_3956, at_3957, O(A_3953), keep_3955 }), 4); (void)page_3958;
 V across_3959 = js_fn(w590, Vs({ api_3948 }), 1); (void)across_3959;
 V stage_3960 = js_fn(w611, Vs({ api_3948, kept_3954, across_3959 }), 3); (void)stage_3960;
-return js_objlit(KT[368], Vs({ js_objlit(KT[367], Vs({ page_3958, stage_3960 }), 2), stage_3960, js_fn(w624, Vs({ kept_3954 }), 1), js_fn(w625, Vs({ KEY_3949 }), 1), js_fn(w626, Vs({ kept_3954 }), 1), js_fn(w627, Vs({ O(A_3953) }), 1) }), 6);
+return js_objlit(KT[368], Vs({ js_objlit(KT[367], Vs({ page_3958, stage_3960 }), 2), stage_3960, js_fn(w625, Vs({ kept_3954 }), 1), js_fn(w626, Vs({ KEY_3949 }), 1), js_fn(w627, Vs({ kept_3954 }), 1), js_fn(w628, Vs({ O(A_3953) }), 1) }), 6);
 return UNDEF;
 }
 static V w576(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b576((n > 0 ? A[0] : UNDEF))); }
 /* the script circle-avatar.js */
-static void s628(void) {
-set(js_global("window"), 2299, js_fn(w576, nullptr, 0));
+static void s629(void) {
+set(js_global("window"), 2300, js_fn(w576, nullptr, 0));
 
 }
-static void start(void) { const uint16_t *k = KI; const Str **o = KT_; for (int i = 0; i < 369; i++) { int n = *k++; KT[i] = o; while (n--) *o++ = W[*k++]; } for (int i = 0; i < 2300; i++) Q[i] = { W[QW[i]], 255 }; js_places = Q; js_tables = TABLE; js_words = W; js_keytabs = KT; for (V &g : G) g = UNDEF; s2(); s60(); s72(); s113(); s155(); s174(); s235(); s459(); s506(); s574(); s628(); }
-extern const JsPart js_avatar = { WS, W, 1071, G, 252, start };
+static void start(void) { const uint16_t *k = KI; const Str **o = KT_; for (int i = 0; i < 369; i++) { int n = *k++; KT[i] = o; while (n--) *o++ = W[*k++]; } for (int i = 0; i < 2301; i++) Q[i] = { W[QW[i]], 255 }; js_places = Q; js_tables = TABLE; js_words = W; js_keytabs = KT; for (V &g : G) g = UNDEF; s2(); s60(); s72(); s113(); s155(); s174(); s235(); s459(); s506(); s574(); s629(); }
+extern const JsPart js_avatar = { WS, W, 1072, G, 252, start };

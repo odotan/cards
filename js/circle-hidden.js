@@ -31,26 +31,26 @@ window.CIRCLE_HIDDEN = api => {
   const passNote = () => G.note(at.pass, nfkd, { covered: !at.seen }).says;
   const field = off => ({ id: 'order', y: T.y, h: T.h, w: T.w, rows: 3, cols: T.cols, mode: 'text', hint: TEXT.hidden.each_number_once, off, tidy: (t, i) => H().tidy(t, i), get: () => at.text, set: v => { at.text = v; at.note = ''; } });
   const S = {
-    hidden: () => ({ zoom: 1.6, title: LANG(TEXT.hidden.hidden_wallet), sub: H().about(), paint: (x, cx, cy, R) => { if (H().note()) say(x, tr(H().note()), cx, cy + .06 * R, R, api.theme().ink); }, live: () => H().on(),
+    hidden: () => ({ dense: true, zoom: 1.6, title: LANG(TEXT.hidden.hidden_wallet), sub: H().about(), paint: (x, cx, cy, R) => { if (H().note()) say(x, tr(H().note()), cx, cy + .06 * R, R, api.theme().ink); }, live: () => H().on(),
       balls: [{ label: TEXT.hidden.your_order, r: 60, c: 0, go: 'hidorder', pre: () => { at.note = ''; } }]
         .concat(H().on() ? [api.act(TEXT.hidden.remove_the_order, 'remove', at0.low, () => { H().drop(); at.text = H().tabbed(H().start()); api.said(LANG(TEXT.hidden.removed)); api.redraw(); })] : []) }),
-    hidorder: () => ({ zoom: 1.6, full: true, title: LANG(TEXT.hidden.your_order), sub: at.busy ? LANG(TEXT.hidden.tries_stories_until_one_fits, { n: H().average }) : LANG(TEXT.hidden.which_word_comes_first_second), paint: under, live: () => at.busy, leave: () => { at.stop = true; },
+    hidorder: () => ({ dense: true, zoom: 1.6, full: true, title: LANG(TEXT.hidden.your_order), sub: at.busy ? LANG(TEXT.hidden.tries_stories_until_one_fits, { n: H().average }) : LANG(TEXT.hidden.which_word_comes_first_second), paint: under, live: () => at.busy, leave: () => { at.stop = true; },
       fields: [field(at.busy)],
       balls: at.busy ? [{ label: TEXT.common.stop, r: 40, c: 1, bounce: T.bounce, act: () => { at.stop = true; } }]
         : [api.act(TEXT.hidden.another_order, 'again', at0.pair[0], () => { at.text = H().tabbed(H().random()); at.note = ''; api.redraw(); }), api.act(TEXT.common.type_my_own, 'write', at0.pair[1], () => api.focus(true), { types: true }), { label: TEXT.hidden.generate_hidden_wallet, r: 56, c: 0, from: 0, act: generate }] }),
     // the steps after a story was found, on their way to the open wallet, which is the end
     hidstory: () => ({ ...api.story(), title: LANG(TEXT.hidden.write_down_story), foot: LANG(TEXT.hidden.order_fits_story_as_dont), backAct: () => api.go('hidleave'), balls: [
       { label: TEXT.hidden.next_the_order, r: PM.use_r, c: 0, from: .6, go: 'hidkeep' }, api.copyWords(api.txt)] }),
-    hidkeep: () => ({ zoom: 1.6, title: LANG(TEXT.hidden.write_down_order), sub: LANG(TEXT.hidden.own_paper_kept_apart_from), paint: (x, cx, cy, R) => grid(x, H().tabbed((H().order() || []).join(' ')), cx, cy + T.shown * R, api.theme().ink), balls: [
+    hidkeep: () => ({ dense: true, zoom: 1.6, title: LANG(TEXT.hidden.write_down_order), sub: LANG(TEXT.hidden.own_paper_kept_apart_from), paint: (x, cx, cy, R) => grid(x, H().tabbed((H().order() || []).join(' ')), cx, cy + T.shown * R, api.theme().ink), balls: [
       { label: TEXT.hidden.open_the_wallet, r: 58, c: 0, go: 'wallet' }] }),
-    hidleave: () => ({ zoom: 1.35, title: LANG(TEXT.hidden.leave_this_wallet), mood: 'calm', sub: LANG(TEXT.hidden.lost_unless_both_story_order), balls: [
+    hidleave: () => ({ dense: true, zoom: 1.35, title: LANG(TEXT.hidden.leave_this_wallet), mood: 'calm', sub: LANG(TEXT.hidden.lost_unless_both_story_order), balls: [
       { label: TEXT.hidden.leave_it, r: 64, c: 1, act: () => { api.clear(); api.home(); } }] }),
     // one that somebody already has: the story, then the order
-    hidtype: () => ({ zoom: 2, title: LANG(TEXT.hidden.the_story), sub: LANG(TEXT.hidden.story_or_poem_hidden_wallet_or), editor: true, text: at.phrase, ...api.choiceOn(oldText), balls: [
+    hidtype: () => ({ dense: true, zoom: 2, title: LANG(TEXT.hidden.the_story), sub: LANG(TEXT.hidden.story_or_poem_hidden_wallet_or), editor: true, text: at.phrase, ...api.choiceOn(oldText), balls: [
       { label: TEXT.hidden.next_the_order, r: 58, c: 0, act: () => { const v = oldText.out().trim(); if (v) { at.phrase = v; at.note = ''; api.into('hidopen', TEXT.hidden.next_the_order); } } }] }),
-    hidopen: () => ({ zoom: 1.6, title: LANG(TEXT.hidden.the_order), sub: LANG(TEXT.hidden.numbers_from_other_paper_12_24), focus: true, paint: under, fields: [field(false)], balls: [
+    hidopen: () => ({ dense: true, zoom: 1.6, title: LANG(TEXT.hidden.the_order), sub: LANG(TEXT.hidden.numbers_from_other_paper_12_24), focus: true, paint: under, fields: [field(false)], balls: [
       { label: TEXT.hidden.open_the_wallet, r: 58, c: 0, act: openIt }] }),
-    passphrase: () => { const had = P().get(); return { zoom: 1.6, title: LANG(TEXT.hidden.passphrase), get sub() { return passText.shows() ? LANG(TEXT.hidden.extra_word_or_sentence_also) : passNote() || LANG(TEXT.hidden.extra_word_or_sentence_also); }, get sub_ink() { return !passText.shows() && !!passNote(); }, focus: true, ...api.choiceOn(passText),
+    passphrase: () => { const had = P().get(); return { dense: true, zoom: 1.6, title: LANG(TEXT.hidden.passphrase), get sub() { return passText.shows() ? LANG(TEXT.hidden.extra_word_or_sentence_also) : passNote() || LANG(TEXT.hidden.extra_word_or_sentence_also); }, get sub_ink() { return !passText.shows() && !!passNote(); }, focus: true, ...api.choiceOn(passText),
       paint: (x, cx, cy, R) => passText.shows() ? passText.paint(x, cx, cy, R) : say(x, LANG(TEXT.hidden.write_paper_exactly_as_typed), cx, Math.max(cy + .02 * R, api.headEnd() + .18 * R + 21 * k()), R, api.soft()),
       fields: [{ id: 'pass', y: -.24, h: .18, w: 1.24, hint: TEXT.hidden.passphrase, hides: () => !at.seen, get: () => at.pass, set: v => { at.pass = v; }, enter: () => usePass() }],
       balls: [api.act(at.seen ? TEXT.hidden.hide_letters : TEXT.hidden.show_letters, at.seen ? 'look' : 'hide', at0.eye, eye, { bare: true }), { label: had ? TEXT.hidden.use_this_passphrase : TEXT.hidden.add_passphrase, r: 64, c: 0, act: usePass }].concat(had ? [{ label: TEXT.hidden.remove_passphrase, r: 52, c: 1, act: () => { P().set(''); api.back(); } }] : []) }; },

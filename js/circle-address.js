@@ -3,7 +3,7 @@
    sizes are shared/styles.js address. Plain script, no library: js/circle-wallet.js uses window.CIRCLE_ADDRESS. */
 (() => {
   'use strict';
-  const FACE = 'Inter, -apple-system, system-ui, sans-serif', g = document.createElement('canvas').getContext('2d'), wide = new Map();
+  const FACE = window.LETTERS, g = document.createElement('canvas').getContext('2d'), wide = new Map();
   const letter = c => { let w = wide.get(c); if (w === undefined) { g.font = '500 16px ' + FACE; w = g.measureText(c).width / 16; wide.set(c, w); } return w; };   // in letters' sizes
   // where to cut it: answers the places, 0 to its length
   function cut(a, rows) {

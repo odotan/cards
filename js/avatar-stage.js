@@ -50,7 +50,7 @@
   // the full hour is near, or has just been: whoever is there juggles it, and the clock stays for it
   const HOUR_NEAR = window.HOUR_NEAR = (minute, second) => minute === 59 && second >= 46 || minute === 0 && second < 7;
   /* Across the glass, like Jonemo (js/bounce.js): first only his head is there, in a circle, then it gets small and bounces off the edge. trip: 0 none, 1 he comes close, 2 on his way, 3 all of him comes back; close: how far the circle has closed round his head.
-     While he is on his way he stands still, or his outline would not fit, and only his face moves. Over a clock his head stands in front of it, FRONT of that size all the time, and goes across from time to time; his outline is taken before the clock opens (seen: 0 not asked for, 1 on that picture, 2 done). opt.ride: see(him, base) takes the outline and keeps it, go(him, base), on(), step(dt), stop(), u(), v(), since(), paint(g, him) }, him(g) being his head round 0, 0 */
+     While he is on his way he stands still, or his outline would not fit, and only his face moves. Over a clock his head stands in front of it, FRONT of that size all the time, and goes across from time to time; his outline is taken before the clock opens (seen: 0 not asked for, 1 on that picture, 2 done). opt.juggles(yes): who it is juggles the digits from now on, and stands low. opt.ride: see(him, base) takes the outline and keeps it, go(him, base), on(), step(dt), stop(), u(), v(), since(), paint(g, him) }, him(g) being his head round 0, 0 */
   const HEAD = .8 * R, VIEW = ['head', 1.25], TRIP_S = 1.4, FRONT = window.SHARED_STYLES.live.front, soft = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
   window.AVATAR_STAGE = opt => {
     let B = null, cam = null, turn = 0, left = 1.2, clock = null, stands = null, held = 0, was = null, over = 1, juggled = false, no = any(5), trip = 0, tt = 0, close = 0, front = false, known = false, seen = 0; const life = alive(), DANCES = M.list.filter(m => m.group === 'Dance' && m.id !== 'prance'), JUMPS = M.list.filter(m => m.group === 'Jump');
@@ -61,7 +61,7 @@
     }
     function tell() {   // another clock each time; at a full hour he juggles it
       no++; const near = HOUR_NEAR(opt.minute(), opt.second()), face = near && stands ? 4 : Math.min(opt.clock > 5 ? no % 5 : opt.clock - 1, stands ? 4 : 3);   // nobody there, nobody juggles
-      juggled = face === 4; front = opt.who > 0 && !juggled; if (!front && trip) { opt.ride.stop(); trip = 0; }   // who juggles stands in the clock
+      juggled = face === 4; if (opt.juggles) opt.juggles(juggled ? 1 : 0); front = opt.who > 0 && !juggled; if (!front && trip) { opt.ride.stop(); trip = 0; }   // who juggles stands in the clock
       clock = window.CLOCK_FACE({ face, seconds: opt.seconds, glide: opt.glide, half: opt.half, hour: opt.hour, minute: opt.minute, second: opt.second, who: front ? null : stands }); held = 0;
     }
     function before(dt) {   // his head in front of the clock: he looks about, and across the glass he goes, as big as he is

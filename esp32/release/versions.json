@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.644",
+   "board": "big",
+   "file": "jonemo-big-v1.1.644.bin",
+   "sha256": "8755060903f5d822363a8b85a52249a094f0495c929f4f458711d72852317736",
+   "date": "2027-01-01",
+   "what": "The screensaver's lock at the bottom, and a small light bulb at the top"
+ },
+ {
    "version": "1.1.643",
    "board": "big",
    "file": "jonemo-big-v1.1.643.bin",
    "sha256": "7ba64395c55f8e6d93dc51fa5bb8e6c90dd5aa4829636191002af3ef321c3997",
    "date": "2027-01-01",
+   "signed": "2027-01-01T07:39:40Z",
    "what": "Avatars move more smoothly, and ten times more room for what comes next"
  },
  {

@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 785f51bef220a71046ffbeeb7a6b1cb33a4983c47c4e2802e54fbb5eb62d1023 */
+/* SHA-256 of shared/styles.js: d7e4c44f5c36572c9b96d6f09efe19c4263b8b74b87df333921291b69a9124f5 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -486,7 +486,7 @@
 #define STY_DOME_DELAY_MS 96
 #define STY_DOME_FADE_FROM 0.350f   /* its word fades in over this part of the rise */
 #define STY_DOME_FADE_TO 1.000f
-#define STY_DOME_WORD_PX 14   /* its message */
+#define STY_DOME_WORD_PX 18   /* its message */
 #define STY_METER_W 150
 #define STY_METER_H 8
 #define STY_METER_GAP 5
@@ -1127,7 +1127,7 @@
 #define STY_WAKE_WORDS_Y 117.0000f
 #define STY_WAKE_ROOM 105.0000f
 #define STY_WAKE_PACE 11.0000f
-#define STY_WAKE_STAY_S 8.0000f
+#define STY_WAKE_STAY_S 3.0000f
 #define STY_WAKE_SAYS_S 3.0000f
 #define STY_WAKE_SAYS_FADE_S 0.3500f
 #define STY_WAKE_STILL 9.0000f
@@ -1266,8 +1266,6 @@
 #define STY_GLASS 0.92800f   /* a length of the web app's circle on this glass */
 #define STY_SIGNS_ICON 25.0000f
 #define STY_SIGNS_LINE 1.7000f
-#define STY_SIGNS_TITLE_Y -0.6200f
-#define STY_SIGNS_TITLE_PX 20.0000f
 #define STY_SIGNS_TOP -0.4000f
 #define STY_SIGNS_ROW 0.3500f
 #define STY_SIGNS_ROW_FULL 0.2850f
@@ -1279,9 +1277,9 @@
 #define STY_SIGNS_UNDER 0.2100f
 #define STY_SIGNS_R 0.1500f
 #define STY_SIGNS_NAME_Y 0.1450f
-#define STY_SIGNS_NAME_PX 15.5000f
+#define STY_SIGNS_NAME_PX 16.7100f
 #define STY_SIGNS_PICK_R 12.5000f
-#define STY_SIGNS_WORD_PX 14.5000f
+#define STY_SIGNS_WORD_PX 16.7100f
 #define STY_SIGNS_WORD_PAD 9.0000f
 #define STY_SIGNS_WORDS_MOST 172.0000f
 #define STY_SIGNS_STEP_PX 19.0000f
@@ -1338,22 +1336,23 @@
 #define STY_SWAP_MARK_FILL 0.1400f
 #define STY_SWAP_MARK_LINE 0.7000f
 #define STY_SWAP_MARK_TAP 12.0000f
-#define STY_BULB_Y -131.0000f
-#define STY_BULB_SIZE 45.0000f
+#define STY_BULB_Y -156.0000f
+#define STY_BULB_CLOCK_Y -118.0000f
+#define STY_BULB_SIZE 22.0000f
 #define STY_BULB_LOCK 22.0000f
 #define STY_BULB_LOCK_Y -156.0000f
+#define STY_BULB_LOCK_LOW 92.0000f
 #define STY_BULB_LOCK_UP 2.4000f
 #define STY_BULB_LOCK_SIDE 2.2000f
 #define STY_BULB_CLEAR 1.6000f
 #define STY_BULB_TAP 44.0000f
-#define STY_BULB_STAY_S 4.0000f
 #define STY_BULB_FADE_S 0.3500f
 #define STY_BULB_IN_S 0.0900f
 #define STY_BULB_OUT_S 0.1700f
 #define STY_BULB_LOCK_MS 380.0000f
 #define STY_BULB_SAYS_S 2.0000f
-#define STY_BULB_ROOM0 -110.0000f
-#define STY_BULB_ROOM1 -136.0000f
+#define STY_BULB_ROOM0 -138.0000f
+#define STY_BULB_ROOM1 77.0000f
 /* the keyboard, main/keyboard.c, in px of the 360 glass from its middle: shared/styles.js typing says what each is */
 #define STY_TYPING_LAYERS { "qwertyuiopasdfghjklzxcvbnm", "1234567890-/:;()$&@\".,?!'+", "[]{}#%^*+=_\\|~<>`/-\".,?!'@" }
 #define STY_TYPING_MARKS { "abc", "123", "#+=" }

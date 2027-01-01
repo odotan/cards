@@ -82,7 +82,8 @@
   /* No word lies on the shaded edge of its circle: it is as wide here as js/circle-dome.js draws it, from the same two numbers (shared/styles.js dome edge, edge_most). shade: the edge of a circle of radius r;
      holds: how big a circle has to be for words that reach so far from its middle */
   const DE = window.SHARED_STYLES.dome, shade = r => Math.min(DE.edge / 50 * r, DE.edge_most), holds = far => Math.min(far / (1 - DE.edge / 50), far + DE.edge_most) + DE.word_air;
-  const corner = (x, y, w, h) => Math.hypot(Math.abs(x) + w / 2, Math.abs(y) + h / 2), LINE = 1.16, HIGH = .86;   // a line's height, and how much of it its letters fill, in letters' sizes
+  const corner = (x, y, w, h) => Math.hypot(Math.abs(x) + w / 2, Math.abs(y) + h / 2), LINE = 1.125, HIGH = .81;   // a line's height, and how much of it its letters fill, in letters' sizes: the device's own
+  const STEPS = [[12, 15], [14, 16], [16, 18], [18, 21], [20, 22], [22, 24], [24, 27], [28, 30], [40, 44]], lineOf = px => { const d = px * 360 / 390, q = STEPS.reduce((a, b) => Math.abs(b[0] - d) < Math.abs(a[0] - d) ? b : a); return px * q[1] / q[0]; };   // the height of a row of these letters there, which is not quite the same for each size: px of the 390 unit
   // wide(text, px): how wide it is, in radii. steps: letter sizes in px, each em radii high. Clear of the circle's own edge (at bx, by, of radius br) and of the glass's
   function within(name, steps, em, wide, bx, by, br) {
     let best = { room: -9 };
@@ -100,13 +101,14 @@
     const at = (px, npx, r) => { let best = null; for (const rows of breaks(name)) { const N = note ? note.rows(npx) : [], h = (LINE * (rows.length - 1) + HIGH) * px * em, H = h + (N.length ? N.length * npx * em * 1.25 : 0);
       const all = [...rows.map((t, i) => [wide(t, px), -H / 2 + (i * LINE + HIGH / 2) * px * em, px * HIGH]), ...N.map((t, i) => [note.wide(t, npx), -H / 2 + h + (i + .6) * npx * em * 1.25, npx * HIGH])], far = holds(Math.max(...all.map(([w, y, k]) => corner(0, y, w, k * em))));
       if (!best || far < best.r) best = { r: far, px, rows, notes: N, y: all.map(q => q[1]) }; if (r && best.r <= r) break; } return best; };   // as few lines as fit
-    return { least: at(steps[steps.length - 1], noteOf(0)).r, fit: r => { let q; for (const px of steps) { q = at(px, noteOf(px), r); if (q.r <= r) break; } return q; } };
+    const from = r => { const F = window.SHARED_STYLES.texts.name_from, i = F.findIndex(v => r >= v); return steps.slice(i < 0 ? F.length : i); };
+    return { least: (px = steps[steps.length - 1]) => at(px, noteOf(px)).r, fit: (r, all) => { let q; for (const px of all ? steps : from(r)) { q = at(px, noteOf(px), r); if (q.r <= r) break; } return q; } };
   }
   const SPOTS = []; for (let i = -14; i <= 14; i++) for (let j = -20; j <= 20; j++) SPOTS.push([i * .04, j * .04 - .02]); SPOTS.sort((a, b) => Math.hypot(a[0] * 1.6, a[1]) - Math.hypot(b[0] * 1.6, b[1]));
   // room for a block w wide and h high: the spot nearest the middle that is clear of every circle, or nothing
   const room = (circles, w, h, air, top = -1) => SPOTS.find(([x, y]) => y - h / 2 >= top && .93 - corner(x, y, w, h) >= air && circles.every(c => Math.hypot(Math.max(0, Math.abs(c.x - x) - w / 2), Math.max(0, Math.abs(c.y - y) - h / 2)) - c.r >= air));
 
-  /* The whole screen. list: { r }, { edge } or { above }, least: how small one inside may get, need: and where there is no room for them all, down to what its name takes; own: it keeps its size; coin: it is as big as it says, or smaller.
+  /* The whole screen. list: { r }, { edge } or { above }, least: how small one inside may get, need: and where there is no room for them all, down to what its name takes, low: and where there still is none, in the smallest letters; own: it keeps its size; coin: it is as big as it says, or smaller.
      head(circles): finds room for the screen's name among them, or answers nothing: then the ones inside get a little smaller and it is done again */
   function lay(list, size, head, full, apart = 0, ...more) {   // set wider apart than there is room for on this screen, they stand closer here: gap says how far apart, for how they move too
     const wide = LOOK.gap; let out; for (let f = 1; ; f /= 2) { LOOK.gap = wide * f; out = layAt(list, size, head, full, apart * f, ...more); out.gap = LOOK.gap; if (out.fits || f < .1 || (wide <= F.gap && !apart)) break; } LOOK.gap = wide; return out;
@@ -119,14 +121,14 @@
       if (rims.every((q, i) => Math.abs(Math.hypot(q.x, q.y) - (1 + q.r - q.d)) < .02 && rims.every((c, j) => j <= i || Math.hypot(q.x - c.x, q.y - c.y) > q.r + c.r - .02))) break;
     }
     let open = 0, all = 0; for (let i = -20; i <= 20; i++) for (let j = -20; j <= 20; j++) if (i * i + j * j < 400) { all++; if (![...stand, ...rims].some(c => Math.hypot(c.x - i / 20, c.y - j / 20) < c.r)) open++; }   // where many peek in there is less room inside, and the ones there are smaller for it
-    const grow = share ? Math.sqrt((full || M.inside) * Math.min(1, open / all / .7) / share) : 1, over = (a, b) => a.r + b.r - Math.hypot(a.x - b.x, a.y - b.y) > .01;
+    const own = list.radii && list.radii(Math.min(1, open / all / .7)), grow = share ? Math.sqrt((full || M.inside) * Math.min(1, open / all / .7) / share) : 1, over = (a, b) => a.r + b.r - Math.hypot(a.x - b.x, a.y - b.y) > .01;
     for (let n = 0, small = 1, tight = 1, had = -1; n < (full ? 24 : 14) + (F1 > 1 ? 8 : 0); n++, small *= .95) {
-      const sizes = () => I.map(q => ({ r: q.own ? q.r : Math.max(q.need || 0, (q.least || 0) * (q.need ? tight : 1) * Math.min(1, F1), Math.min(q.most || 1, q.coin ? q.r : q.r * grow) * F1 * small) })), sum = a => a.reduce((s, q) => s + q.r, 0); let ins = sizes(); while (sum(ins) === had && tight > .5) { tight *= .95; ins = sizes(); }   // none got smaller any more: then the smallest may be smaller too
+      const sizes = () => I.map((q, i) => ({ r: q.own ? q.r : Math.max((n < 11 ? q.need : q.low) || 0, (q.least || 0) * (q.need ? tight : 1) * Math.min(1, F1), (own && !q.coin ? own[i] : Math.min(q.most || 1, q.coin ? q.r : q.r * grow) * F1) * small) })), sum = a => a.reduce((s, q) => s + q.r, 0); let ins = sizes(); while (sum(ins) === had && tight > .5) { tight *= .95; ins = sizes(); }   // none got smaller any more: then the smallest may be smaller too
       had = sum(ins); const path = settle(ins, [...stand, ...rims], 0, bare), last = path[path.length - 1]; ins.forEach((q, i) => { q.x = last[i][0]; q.y = last[i][1]; });
       const at = list.map(q => q.above ? top : q.edge ? rims[E.indexOf(q)] : ins[I.indexOf(q)]), h = head([...at, ...rest]); out = { at, head: h, fall: (i, t) => { const k = I.indexOf(list[i]); if (k < 0) return null; const v = cl(t) * (path.length - 1), q = Math.min(Math.floor(v), Math.max(0, path.length - 2)), a = path[q][k], b = path[Math.min(q + 1, path.length - 1)][k], s = path.length - 1; return [lerp(a[0], b[0], v - q), lerp(a[1], b[1], v - q), (b[0] - a[0]) * s, (b[1] - a[1]) * s]; } };
       if (out.fits = h && !ins.some((q, i) => rims.some(c => over(q, c)) || stand.some(c => over(q, c)) || ins.some((c, j) => j > i && over(q, c)) || Math.hypot(q.x, q.y) + q.r > 1.01)) break;
     }
     return out;
   }
-  window.CIRCLE_MAP = { M, LOOK, look, drawn, breaks, edge, arc, bar, floor, restAt, above, line, settle, within, inside, noteOf, room, lay, shade, holds, LINE, HIGH, soft, lerp };
+  window.CIRCLE_MAP = { lineOf, M, LOOK, look, drawn, breaks, edge, arc, bar, floor, restAt, above, line, settle, within, inside, noteOf, room, lay, shade, holds, LINE, HIGH, soft, lerp };
 })();

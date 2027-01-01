@@ -3,6 +3,7 @@
 #pragma once
 #include "show.h"
 void wake_open(void);
+void wake_comes(show_light *l);                             /* the line comes by itself: it has just locked */
 bool wake_down(show_light *l, float x, float y), wake_move(show_light *l, float x, float y), wake_up(show_light *l, float x, float y, bool lost);   /* true: it is over */
 void wake_step(show_light *l, float dt);
 float wake_much(void);                                      /* how much of the line is there: he makes room for it */

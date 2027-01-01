@@ -801,6 +801,8 @@ LANG.words({   // the device's own texts, and those that have less room there; t
 "This transaction is from another wallet.": "Esta transacción es de otra cartera.",
 "Avatars and clocks move more smoothly": "Los avatares y relojes se mueven más fluidos",
 "Ten times more room for what comes next": "Diez veces más espacio para lo que viene",
+"Screensaver: the lock is at the bottom now": "Salvapantallas: el candado está abajo",
+"A small light bulb at the top keeps the screen on": "La bombilla de arriba deja la pantalla encendida",
 "Solana: see your SOL, receive it and send it": "Solana: ve tus SOL, recíbelos y envíalos",
 "Offline, Solana needs a go signal before it signs": "Sin conexión, Solana pide una señal antes de firmar",
 "Show your watch key again to see SOL online too": "Muestra otra vez tu clave de vista para ver SOL",

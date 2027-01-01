@@ -2,6 +2,17 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.644 (2027-01-01)
+
+The screensaver has its lock at the bottom and a small light bulb at the top
+- The lock stands just over "Swipe up to unlock" now, no longer on the clock's 12.
+- At the top is a small bulb in the same style, over a clock under its 12. A tap on it keeps the screen on, neither dimmed nor dark, and it stays there, lit, until the screensaver is left. Nothing of it is saved. The bulb of Settings > Display > Brightness is one of its own.
+- Both come with a touch and go after three seconds, and whoever plays there goes in front of them. A swipe up that starts on one of them unlocks too.
+- The line at the bottom and the room that is made for it now go together after three seconds, in the web app too.
+- Settings > the lock, with Start after on Never, or with neither an avatar nor a clock on the screensaver: a dark page with only the shut lock, until a swipe up. Until now the page for the PIN came at once.
+- The web app writes and lights its pages as the device does: with the same letters, Montserrat Medium, which the page brings along (writings it doesn't have, such as Hebrew, Arabic and Chinese, keep the system's); with the light from the top and no shadow under the circles; and with names, lines and circles in the device's sizes and places. Circles at its edge come as far in, and pages with words, a story or a list no longer write smaller than the others.
+- New words in the web app have the device's page, three columns as large as fits, and Next at the bottom. Scan says in the middle of its ring why there is no camera; that line was cut off.
+
 ## v1.1.643 (2027-01-01)
 
 An avatar moves more smoothly, and there is ten times more room for what comes next

@@ -242,3 +242,16 @@ What the puck knows about how English sounds. The program that reads them is Jon
 - SHA-256: data/scowl-pre.txt a5fe3f11682a6ab9d31f2ea2a185833b1a01be7af83409c671bd0756a870f6c7; english.words e48085d741f830fada2b20d38aaf80946910ad5a9633e74fcb5c95ad34f7e740
 - License: Kevin Atkinson's, which allows use, copying, changing and selling as long as its notice stays
 
+## Montserrat 7.200, the letters
+One weight, Medium. The device's letters are made from the same file by LVGL, and the web app's from it too, so both write alike.
+
+- Files: external/montserrat-7.200/Montserrat-Medium.ttf, unchanged, and LICENSE, its OFL.txt. css/montserrat-medium.woff2 is made from it by tools/letters-web.py: only the letters that the app's languages need, unchanged
+- Original repository: https://github.com/JulietaUla/Montserrat
+- Version: 7.200 (no release tag for it)
+- Commit: a0aeca3fbab402cecac327981c5987e5f7201f03, the first with this file, at "fonts/out roman/fonts_before/Montserrat-Medium.ttf", git blob 6e079f6984098cc53f68a24390936a73a6dcd944
+- The same file, byte for byte: scripts/built_in_font/Montserrat-Medium.ttf in LVGL 9.2.2
+- License: SIL Open Font License 1.1 (LICENSE)
+- Files (SHA-256):
+  - 421f26b23e2be6b98373d32acd3cb2897b154d4bf0a77d26534ce476e4cbed53  Montserrat-Medium.ttf
+  - 41f82bb4d24b304f30f7136bc47abdd083782e4265c984160f5649d1e78ea49c  LICENSE
+  - e5b428ae691c6c79eb2d3923a7c219595cc894455feeabd6e47a17fc1b24207b  css/montserrat-medium.woff2, made here

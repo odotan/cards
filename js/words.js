@@ -2,6 +2,11 @@
    a story, a phrase, the words of a seed, an address and an amount never go through it. Then how a sentence is cut into rows: at its spaces, and in Chinese and Japanese, which have none, between its words.
    Without lang/ (a copy of this page alone) all of it is English. Plain script, no library; loaded before the app's other scripts, right after lang/lang.js. */
 if (typeof LANG === 'undefined') window.LANG = Object.assign((t, more = {}) => t.replace(/\{(\w+)\}/g, (all, k) => k in more ? more[k] : all), { now: 'en', rtl: false, local: 'en-US', all: {}, missing: new Set(), many: (n, one, all) => LANG(n === 1 ? one : all, { n }), number: n => String(n), page() {}, change() {} });
+/* The letters of everything the app writes: the device's own, css/montserrat-medium.woff2 (one weight, whatever is asked for), and the system's for a writing that it doesn't have.
+   LETTERS_HERE: when they have come; LETTERS_READY: then too, or after a moment without them, so that the app opens all the same */
+window.LETTERS = 'Montserrat, -apple-system, system-ui, sans-serif';
+window.LETTERS_HERE = window.FontFace && document.fonts ? (f => { document.fonts.add(f); return f.load(); })(new FontFace('Montserrat', 'url(css/montserrat-medium.woff2' + (typeof ASSET_V === 'string' ? ASSET_V : '') + ')', { weight: '100 900' })) : Promise.reject();
+window.LETTERS_READY = Promise.race([window.LETTERS_HERE, new Promise(f => setTimeout(f, 2500))]).catch(() => {});
 window.WORDS = (() => {
   'use strict';
   const NOSPACE = ['zh', 'ja'].includes(LANG.now), JOINED = ['ar', 'hi'].includes(LANG.now), DENSE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u, RIGHT = /[\u0590-\u08FF\uFB1D-\uFEFC]/, Z = '\u200B';   // Z: no width; a piece that starts with it has no space before it

@@ -4,23 +4,23 @@
 #include "sign_icons.h"
 #include "signs.h"
 #include "styles_defaults.h"
-static struct { float k, left, t; bool lit, to, tapped, lock; } b = { .t = 9 };   /* k: how much of it is there, for so long yet; t: since it was tapped */
-void bulb_comes(bool lit) { b.lit = b.to = lit; b.left = STY_BULB_STAY_S; b.t = 9; b.tapped = b.lock = false; }
-void bulb_locks(void) { if (!b.lock) { b.k = 0; b.t = 9; b.tapped = false; } b.lock = true; b.left = .2f; }
-bool bulb_is_lock(void) { return b.lock && bulb_there(); }
-void bulb_flips(bool lit) { b.to = lit; b.left = STY_BULB_STAY_S; b.t = 0; b.tapped = true; }
-void bulb_stays(void) { b.left = LV_MAX(b.left, .05f); }
-void bulb_goes(void) { b.left = 0; }
-void bulb_ends(void) { b.left = b.k = 0; b.lock = false; }
-bool bulb_there(void) { return b.left > 0 || b.k > .02f; }
-float bulb_much(void) { return b.k; }
-bool bulb_lit(void) { return b.to; }
-bool bulb_tapped(void) { return b.tapped; }
-bool bulb_hit(float x, float y) { return b.left > 0 && !b.lock && fabsf(x) <= STY_BULB_TAP && y <= STY_BULB_Y + STY_BULB_TAP; }
-bool bulb_step(float dt) {
-    if (!bulb_there()) { b.k = 0; b.lock = false; return false; } const float k = b.k, t = b.t; b.left -= dt; b.t += dt; if (b.t >= STY_BULB_IN_S) b.lit = b.to;
-    b.k = LV_CLAMP(0.0f, b.k + (b.left > 0 ? dt : -dt) / STY_BULB_FADE_S, 1.0f); return b.k != k || t < STY_BULB_IN_S + STY_BULB_OUT_S;
-}
+#define STAYS .2f                                           /* whoever wants one of them there asks for it at every step */
+static struct { float k, left, t; bool lit, to; float lock, locked, y; } b = { .t = 9, .y = STY_BULB_Y };   /* k: how much of the bulb is there, for so long yet; t: since it was tapped; lock, locked: the same of the lock */
+void bulb_place(bool clock) { b.y = clock ? STY_BULB_CLOCK_Y : STY_BULB_Y; }
+float bulb_y(void) { return b.y; }
+void bulb_comes(bool lit) { b.lit = b.to = lit; b.left = STAYS; b.t = 9; }
+void bulb_locks(void) { b.locked = STAYS; }
+void bulb_flips(bool lit) { b.to = lit; b.left = STAYS; b.t = 0; }
+void bulb_stays(void) { b.left = LV_MAX(b.left, STAYS); }
+void bulb_goes(void) { b.left = b.locked = 0; }
+void bulb_ends(void) { b.left = b.k = b.locked = b.lock = 0; }
+bool bulb_up(void) { return b.left > 0 || b.k > .02f; }
+bool bulb_there(void) { return bulb_up() || b.locked > 0 || b.lock > .02f; }
+bool bulb_rests(void) { return (b.left > 0 ? b.k >= 1 && b.t >= STY_BULB_IN_S + STY_BULB_OUT_S : b.k <= 0) && b.lock == (b.locked > 0 ? 1 : 0); }
+float bulb_lock(void) { return b.lock; }
+bool bulb_hit(float x, float y) { return b.left > 0 && fabsf(x) <= STY_BULB_TAP && y <= b.y + STY_BULB_TAP; }
+static float fades(float k, float left, float dt) { k = LV_CLAMP(0.0f, k + (left > 0 ? dt : -dt) / STY_BULB_FADE_S, 1.0f); return k <= .02f && left <= 0 ? 0 : k; }
+void bulb_step(float dt) { b.left -= dt; b.locked -= dt; b.t += dt; if (b.t >= STY_BULB_IN_S) b.lit = b.to; b.k = fades(b.k, b.left, dt); b.lock = fades(b.lock, b.locked, dt); }
 static void sign_him(him_pic *p, int sign, bool full, float open, float y, float z, int ink, int page) {   /* open: of the lock, how far */
     him_push(p); him_shift(p, 180, 180 + y); him_scale(p, z, z); him_shift(p, -12, -12);
     for (int turn = 0; turn < 2; turn++) {                  /* first wider, in the page's colour, so that it stands clear of what goes on behind it */
@@ -30,8 +30,8 @@ static void sign_him(him_pic *p, int sign, bool full, float open, float y, float
     him_pop(p);
 }
 void bulb_draw(him_pic *p, int ink, int page) {
-    if (b.k <= .02f) return; const float q = 1 - LV_CLAMP(0.0f, (b.t - STY_BULB_IN_S) / STY_BULB_OUT_S, 1.0f); him_alpha(p, b.k);
-    if (b.lock) sign_him(p, SIGN_LOCK, true, 0, STY_BULB_LOCK_Y, STY_BULB_LOCK / 24, ink, page); else sign_him(p, b.lit ? SIGN_BULB_LIT : SIGN_BULB, b.lit, 0, STY_BULB_Y, STY_BULB_SIZE / 24 * (b.t < STY_BULB_IN_S ? 1 - .2f * b.t / STY_BULB_IN_S : 1 - .2f * q * q), ink, page);
+    if (b.lock > .02f) { him_alpha(p, b.lock); sign_him(p, SIGN_LOCK, true, 0, STY_BULB_LOCK_LOW, STY_BULB_LOCK / 24, ink, page); }
+    if (b.k > .02f) { const float q = 1 - LV_CLAMP(0.0f, (b.t - STY_BULB_IN_S) / STY_BULB_OUT_S, 1.0f); him_alpha(p, b.k); sign_him(p, b.lit ? SIGN_BULB_LIT : SIGN_BULB, b.lit, 0, b.y, STY_BULB_SIZE / 24 * (b.t < STY_BULB_IN_S ? 1 - .2f * b.t / STY_BULB_IN_S : 1 - .2f * q * q), ink, page); }
     him_alpha(p, 1);
 }
 void lock_draw(him_pic *p, float open, int ink, int page) { sign_him(p, SIGN_LOCK, true, open, STY_BULB_LOCK_Y, STY_BULB_LOCK / 24, ink, page); }

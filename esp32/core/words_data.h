@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: 854f5d30deefae9762d776f9808f506d00a79724047b87887492e510eeb21e79 */
+/* SHA-256 of shared/words.js: 56f5459680c99d64da7c9d92488ddd934438d3fc6c68d56aea5a4ed09d7faaa7 */
 #pragma once
 #include "lang.h"
 #define W_COMMON_BACK LT("Back")
@@ -96,7 +96,6 @@
 #define W_PAGES_STORY_OR_OWN_WORDS LT("a story or your own words")
 #define W_PAGES_POEM_STORY_OR_OWN_WORDS LT("A poem, a story or your own words")
 #define W_PAGES_TAP_AGAIN_OR_ROLL LT("Tap again, or swipe on it")
-#define W_PAGES_USE_THIS_TEXT LT("Use this text")
 #define W_PAGES_ANY_TEXT_WORKS_EACH_CHANGE LT("Any text works. Each change makes a different seed phrase.")
 #define W_PAGES_WORDS_INSTEAD_OF LT("Use words instead of %s, so you can type it on any Jonemo.")
 #define W_PAGES_DEVICE_CANT_TYPE_YET LT("The device can't type %s yet, only this app can.")
@@ -105,8 +104,6 @@
 #define W_PAGES_PHONE_TYPED_LONG LT("Your phone typed a long —. Use -- instead")
 #define W_PAGES_USE_THESE_WORDS LT("Use these words")
 #define W_PAGES_STANDARD_BIP39_WORDS LT("Standard BIP39 words")
-#define W_PAGES_WRITE_WORDS_DOWN_ORDER LT("Write the words down in this order.")
-#define W_PAGES_NEW_WORDS LT("New words")
 #define W_PAGES_UPDATE_JONEMO LT("Update Jonemo?")
 #define W_PAGES_NEWER_READY_HAVE_MINE_UPDATING LT("%s is ready, and you have %s. Updating closes the wallet that is open, so have your words on paper.")
 #define W_PAGES_UPDATE LT("Update")

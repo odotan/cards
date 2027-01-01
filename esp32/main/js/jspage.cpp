@@ -119,8 +119,10 @@ static void ride_bend(uint16_t *p) {                                       /* he
         uint32_t c = between(between(apart(q[0]), apart(q[1]), a), between(apart(q[BOX]), apart(q[BOX + 1]), a), b); if (rim < 1) c = between(apart(flat), c, (uint32_t)(rim * 32)); p[y * side + x] = (uint16_t)(c | c >> 16);
     }
 }
-static const struct { const char *name; V (*f)(V *, int, const V *); } ASKED[] = { { "who", a_who }, { "parts", a_parts }, { "clock", a_clock }, { "seconds", a_seconds }, { "glide", a_glide }, { "half", a_half }, { "room_x", a_room_x }, { "room_y", a_room_y }, { "room_k", a_room_k }, { "hour", a_hour }, { "minute", a_minute }, { "second", a_second }, { "has", a_has }, { "used", a_used }, { "use", a_use }, { "on", a_on }, { "bounce_go", a_bounce_go }, { "bounce_see", a_bounce_see }, { "bounce_seen", a_bounce_seen }, { "bounce_off", a_bounce_off }, { "bounce_step", a_bounce_step }, { "bounce_end", a_bounce_end }, { "bounce_on", a_bounce_on }, { "bounce_x", a_bounce_x }, { "bounce_y", a_bounce_y }, { "bounce_a", a_bounce_a }, { "bounce_k", a_bounce_k }, { "bounce_mid", a_bounce_mid }, { "bounce_u", a_bounce_u }, { "bounce_v", a_bounce_v }, { "bounce_since", a_bounce_since } };
+static volatile bool juggles_; static V a_juggles(V *, int, const V *a) { juggles_ = num(a[0]) != 0; return UNDEF; }
+static const struct { const char *name; V (*f)(V *, int, const V *); } ASKED[] = { { "who", a_who }, { "parts", a_parts }, { "clock", a_clock }, { "seconds", a_seconds }, { "glide", a_glide }, { "half", a_half }, { "room_x", a_room_x }, { "room_y", a_room_y }, { "room_k", a_room_k }, { "hour", a_hour }, { "minute", a_minute }, { "second", a_second }, { "juggles", a_juggles }, { "has", a_has }, { "used", a_used }, { "use", a_use }, { "on", a_on }, { "bounce_go", a_bounce_go }, { "bounce_see", a_bounce_see }, { "bounce_seen", a_bounce_seen }, { "bounce_off", a_bounce_off }, { "bounce_step", a_bounce_step }, { "bounce_end", a_bounce_end }, { "bounce_on", a_bounce_on }, { "bounce_x", a_bounce_x }, { "bounce_y", a_bounce_y }, { "bounce_a", a_bounce_a }, { "bounce_k", a_bounce_k }, { "bounce_mid", a_bounce_mid }, { "bounce_u", a_bounce_u }, { "bounce_v", a_bounce_v }, { "bounce_since", a_bounce_since } };
 void jspage_stage(const jspage_who *w) { st = *w; }
+bool jspage_juggles(void) { return juggles_; }
 void jspage_room(float x, float y, float k) { room_x = x; room_y = y; room_k = k; }
 int jspage_has(void) { return has_; }
 static struct { float x, y; int what; } hand[16]; static volatile unsigned h_in, h_out; static JsHold grip;
@@ -182,7 +184,7 @@ static bool still_;                                                       /* sto
 static void script_free(void) { ride_off(); js_close(); js_canvas_free(); words_free(); }
 static void memory_free(void) { if (!still_) script_free(); for (auto &p : pics) { heap_caps_free(p); p = NULL; } on = still_ = false; }
 bool jspage_open(const char *file, const char *name, int s) {
-    if (on) jspage_close(); side = s; stage_ = !strcmp(name, "stage"); js_canvas_ground = stage_ ? st.ground : NULL; js_canvas_ink[0] = st.ink[0]; js_canvas_ink[1] = st.ink[1]; js_canvas_pair = stage_ && st.pair; js_canvas_paper = st.paper; js_leaves = LEAVES;
+    if (on) jspage_close(); juggles_ = false; side = s; stage_ = !strcmp(name, "stage"); js_canvas_ground = stage_ ? st.ground : NULL; js_canvas_ink[0] = st.ink[0]; js_canvas_ink[1] = st.ink[1]; js_canvas_pair = stage_ && st.pair; js_canvas_paper = st.paper; js_leaves = LEAVES;
     if (heap_caps_get_free_size(MALLOC_CAP_SPIRAM) < ROOM_) ui_spare();     /* pictures that are only kept to be quick */
     back_ = 0; ready_ = 1; front_ = 2; fresh_ = any = false; h_in = h_out = 0; news = gone_ = asks_ = false; came_ = 0; pace_ = {}; for (auto &p : pics) if (!(p = (uint16_t *)BIG(s * s * 2))) { memory_free(); return false; } on = true; { char k[16]; store_key(file, k, sizeof k); store_find(k, kept, sizeof kept); }
 #ifdef ESP_PLATFORM

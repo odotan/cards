@@ -18,7 +18,7 @@ window.CAROUSEL = function (api) {
     const key = [q.pic ? 'pic ' + markOf.get(q.pic) : q.text, q.mark === undefined ? '' : [q.mark, q.fixed, Math.round(wide)], wt, pen, z, dpr, k()].join(), had = faces.get(key); if (had) return had; if (faces.size > 80) faces.clear();
     const c = document.createElement('canvas'), g = c.getContext('2d');
     if (q.pic) { const h = C.pic * z * 195 * k() * dpr; c.height = Math.ceil(h); c.width = Math.ceil(h * (q.ratio || 1)); q.pic(g, c.width, c.height, pen); c.pic = true; faces.set(key, c); return c; }
-    const px = C.px * z * k() * dpr, f = wt + ' ' + px + 'px Inter, -apple-system, system-ui, sans-serif'; g.font = f; if (q.mark !== undefined) return marked(q, c, g, f, px, wide, pen, key); const w = g.measureText(q.text).width;
+    const px = C.px * z * k() * dpr, f = wt + ' ' + px + 'px ' + window.LETTERS; g.font = f; if (q.mark !== undefined) return marked(q, c, g, f, px, wide, pen, key); const w = g.measureText(q.text).width;
     c.width = Math.max(1, Math.ceil(w) + 4); c.wide = w; c.height = Math.ceil(px * 1.3); g.font = f; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = pen; g.fillText(q.text, c.width / 2, c.height / 2 + px * .04); faces.set(key, c); return c;
   }
 
