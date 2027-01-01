@@ -28,11 +28,11 @@ window.CAROUSEL = function (api) {
   }
 
   /* spec: n() how many items; tapped(i): a tap on item i, which comes to the front with it; item(i) one of them, { text } or { pic, ratio }, small: a word among numbers, so big against them; at() the one in front; turned(i, done) another came to the front, done when a
-     finger let go of it there; up: one above another; swipe: only a swipe turns it, not a tap on one at the side; side(): how far from its middle such a tap has to be; loop: after the last comes the first; one that doesn't stops at its first and its last, gives a little and springs back; seam: a round one that is harder to pull past its last, where a flick stops; runs: a flick runs on (long lists); wide(): the room for a
+     finger let go of it there; up: one above another; swipe: only a swipe turns it, not a tap on one at the side; side(): how far from its middle such a tap has to be; loop: after the last comes the first; one that doesn't stops at its first and its last, gives a little and springs back; runs: a flick runs on (long lists); wide(): the room for a
      word, up; five: five in view, for a long list of words to look through; tall: five or six on a much bigger drum, on a screen that has the room; high, step_deg: a drum of that height, in parts of the glass's radius, with so much from one to the next; three otherwise; px: the writing's height on the puck's 360, and all of the wheel with it, 28 where it says nothing; wt: the writing's weight;
      ink(): its colour, where that isn't the screen's. at() of what it answers: where it stands, between two items too; lean(v): moved by something else, v items */
   function make(spec) {
-    const cv = document.createElement('canvas'), wt = spec.wt || '500', up = !!spec.up, D = kind(spec), Z = big(spec), finger = () => D.finger * Z * k(); let off = 0, v = 0, held = false, drawn = '', seen = 0, last = 0;   // off: how far the one in front is past its place, in items
+    const cv = document.createElement('canvas'), wt = spec.wt || '500', up = !!spec.up, D = kind(spec), Z = big(spec), finger = () => D.finger * Z * k(), most = spec.high ? 6 : 3; let off = 0, v = 0, held = false, drawn = '', seen = 0, last = 0;   // off: how far the one in front is past its place, in items
     const step = (i, d) => { const n = spec.n(); i += d; return spec.loop ? (i % n + n) % n : Math.max(0, Math.min(n - 1, i)); };
     const long = i => { const q = spec.item(step(i, 0)), f = faceOf(q, wt, spec.ink ? spec.ink() : api.theme().ink, Z * (q.small || 1)); return Math.min(C.room * Z, (f.wide || f.width) / k() / api.dpr()); };   // how long an item in front is, px of 390
     function apart(i) {                                    // beside each other, two that would touch stand further apart: how far that moves item i, in degrees
@@ -40,9 +40,9 @@ window.CAROUSEL = function (api) {
       const more = b => !spec.loop && (b < 0 || b >= n - 1) ? 0 : Math.max(0, wide((long(b) + long(b + 1)) / 2 + C.gap * Z) - D.step_deg);   // between b and the next
       for (let b = Math.floor(Math.min(i, p)); b < Math.max(i, p); b++) a += more(b) * Math.max(0, Math.min(b + 1, Math.max(i, p)) - Math.max(b, Math.min(i, p))); return i < p ? -a : a;
     }
-    const atSeam = way => (spec.seam || !spec.loop) && spec.at() === (way > 0 ? 0 : spec.n() - 1);   // way: 1 back over the first, -1 on past the last: there it gives only a little, or a round one with a seam is harder to pull
+    const atEnd = way => !spec.loop && spec.at() === (way > 0 ? 0 : spec.n() - 1);   // way: 1 back over the first, -1 on past the last: there it gives only a little
     function pull(by) {                                    // by a part of an item: each whole one it passes comes to the front
-      if (atSeam(Math.sign(off + by)) && Math.abs(off + by) > Math.abs(off)) { if (!held) { v = 0; return; } by *= C.seam.pull; }
+      if (atEnd(Math.sign(off + by)) && Math.abs(off + by) > Math.abs(off)) { if (!held) { v = 0; return; } by *= C.end_pull; }
       off += by; for (let q; off <= -.5 && (q = step(spec.at(), 1)) !== spec.at();) { spec.turned(q, false); off += 1; } for (let q; off >= .5 && (q = step(spec.at(), -1)) !== spec.at();) { spec.turned(q, false); off -= 1; }
       if (Math.abs(off) > .45 && step(spec.at(), off < 0 ? 1 : -1) === spec.at()) { off = Math.sign(off) * Math.min(.45, Math.abs(off)); v = 0; }   // at either end it stops
     }
@@ -59,11 +59,21 @@ window.CAROUSEL = function (api) {
     function draw(x, cx, cy, others = 1) {                 // others: how much is seen of those beside the one in front
       step_(); const by = nudged(); off += by; drawAt(x, cx, cy, others); off -= by;
     }
+    const middle = () => Math.round(off), held_ = (v, lo, hi) => Math.max(lo, Math.min(hi, v));   // on its way over several items, those around the front are others than those around at()
+    function stands(d, pen) {                              // the one d items after the one in front, and where it is drawn: deg from the front of the drum; null: none there
+      const i = spec.at() + d; if (!spec.loop && (i < 0 || i >= spec.n())) return null; const dpr = api.dpr(), z = Z * k() * dpr, rr = Math.round(radius(spec) * dpr), wide = up ? spec.wide() * dpr : 0;
+      const q = spec.item(step(i, 0)), f = faceOf(q, wt, pen || (spec.ink ? spec.ink() : api.theme().ink), Z * (q.small || 1), wide), fit = Math.min(1, up ? wide / f.width : C.room * z / (f.wide || f.width));   // one too long for its place is a little smaller
+      return { f, fit, deg: (d + off) * D.step_deg + apart(i) - nearer(f, fit, d + off, rr), half: up ? 0 : (f.wide || f.width) / 2 * fit / rr / RAD };
+    }
+    function under(p) {                                    // the one drawn nearest to a finger at p from the wheel's middle, in items from the one in front, wherever the wheel stands just now. 0 too where a finger is on none of them, and with tapped then null
+      const at = Math.asin(held_(p / radius(spec), -1, 1)) / RAD; let best = 0, far = Infinity;
+      for (let d = -most - middle(); d <= most - middle(); d++) { const q = stands(d); if (!q || Math.abs(q.deg) > C.seen_deg) continue; const by = Math.max(0, Math.abs(q.deg - at) - q.half * size(q.deg * RAD * out(D))); if (by < far) { far = by; best = d; } }
+      return spec.tapped && far > D.step_deg ? null : best;
+    }
     function drawAt(x, cx, cy, others) {
-      const pen = spec.ink ? spec.ink() : api.theme().ink, dpr = api.dpr(), r = radius(spec), rr = Math.round(r * dpr), wide = up ? spec.wide() : 0, hh = Math.round((up ? wide / 2 : C.px * Z * .7 * k()) * dpr), like = out(D), room = C.room * Z * k() * dpr, items = [];
-      for (let d = spec.high ? -6 : -3; d <= (spec.high ? 6 : 3); d++) {
-        const i = spec.at() + d, n = spec.n(); if (!spec.loop && (i < 0 || i >= n)) continue; const q = spec.item(step(i, 0)), f = faceOf(q, wt, pen, Z * (q.small || 1), up ? spec.wide() * dpr * C.px * Z * k() / (Z * C.px * k()) : 0), fit = Math.min(1, up ? wide * dpr / f.width : room / (f.wide || f.width));   // one too long for its place is a little smaller
-        const deg = (d + off) * D.step_deg + apart(i) - nearer(f, fit, d + off, rr);
+      const pen = spec.ink ? spec.ink() : api.theme().ink, dpr = api.dpr(), r = radius(spec), rr = Math.round(r * dpr), wide = up ? spec.wide() : 0, hh = Math.round((up ? wide / 2 : C.px * Z * .7 * k()) * dpr), like = out(D), items = [];
+      for (let d = -most - middle(); d <= most - middle(); d++) {
+        const q = stands(d, pen); if (!q) continue; const { f, fit, deg } = q;
         const u = Math.min(1, Math.abs(d + off)), by = u * u * (3 - 2 * u); if (Math.abs(deg) <= C.seen_deg) items.push([f, deg, fit * (1 + (1 / C.mag - 1) * by), 1 + (others - 1) * u]);
       }
       const key = [rr, hh, pen, ...items.map(q => q[1].toFixed(2) + ':' + q[2] + ':' + q[3].toFixed(2))].join('|');
@@ -82,14 +92,14 @@ window.CAROUSEL = function (api) {
     }
     let was = [];
     const near = (dx, dy) => { const st = finger(), wide = up ? spec.wide() / 2 + 20 * k() : 80 * Z * k(), high = up ? Math.max(1.6 * st, spec.tall || spec.high ? .94 * radius(spec) : 0) : 30 * k(); return Math.abs(dx) < wide && Math.abs(dy) < high; };   // dx, dy from its middle: does a finger there turn it
-    function turn(d) { const q = step(spec.at(), d), by = spec.loop ? -d : spec.at() - q; if (q === spec.at()) return false; v = 0; spec.turned(q, true); off = Math.max(-3, Math.min(3, -by)); return true; }   // one step, which it glides to
+    function turn(d) { const q = step(spec.at(), d), by = spec.loop ? -d : spec.at() - q; if (q === spec.at()) return false; v = 0; spec.turned(q, true); off = held_(off - by, -most, most); return true; }   // one step, which it glides to
     function grab(dx, dy) {                                // a finger on it, dx, dy from its middle
       const p0 = up ? dy : dx, h = [[performance.now(), p0]], ran = Math.abs(v) > C.runs.snap_speed; let last = p0, moved = 0; held = true; v = 0;
       return {
         move(qx, qy) { const p = up ? qy : qx, n = performance.now(); h.push([n, p]); while (h.length > 2 && n - h[0][0] > 90) h.shift(); moved = Math.max(moved, Math.abs(p - p0)); pull((p - last) / finger()); last = p; },
         up(lost) {
           held = false; if (lost) return; const n = performance.now();
-          if (moved < (spec.tapped ? C.tap_on : C.tap) * k() && !ran) { const by = Math.abs(p0) > finger() * .5 ? Math.sign(p0) * Math.max(1, Math.round(Math.asin(Math.min(1, Math.abs(p0) / radius(spec))) / RAD / D.step_deg)) : 0; if (spec.tapped) { const i = step(spec.at(), by); if (by) turn(by); spec.tapped(i); return; } if (!spec.swipe && Math.abs(p0) > (spec.side ? spec.side() : finger() * .5)) turn(up ? Math.sign(p0) * Math.max(1, Math.round(Math.asin(Math.min(1, Math.abs(p0) / radius(spec))) / RAD / D.step_deg)) : Math.sign(p0)); return; }   // a tap on one at the side brings that one in front
+          if (moved < (spec.tapped ? C.tap_on : C.tap) * k() && !ran) { const by = spec.side ? Math.abs(last) > spec.side() ? Math.sign(last) : 0 : under(last); if (by === null || spec.swipe) return; if (by) turn(by); if (spec.tapped) spec.tapped(spec.at()); return; }   // a tap on one at the side brings that one in front
           if (spec.runs && n - h[h.length - 1][0] <= 80) v = Math.max(-C.runs.fastest, Math.min(C.runs.fastest, (last - h[0][1]) / finger() / Math.max(.016, (n - h[0][0]) / 1000)));
           spec.turned(spec.at(), true);
         },
@@ -102,15 +112,15 @@ window.CAROUSEL = function (api) {
   }
   /* Whole pages turned one at a time by a finger anywhere on them (shared/styles.js leaf); the puck has the same in main/carousel.c. there(i): is there a page i. at: where it stands, between two pages as well;
      on: it is moving or held; goal: the page it comes to rest on */
-  function leaf(there, round) {                             // round(): how many there are, when they go round; the finger has to pull harder from the last to the first
+  function leaf(there) {
     const L = window.SHARED_STYLES.leaf, q = { on: false, held: false, at: 0, goal: 0, v: 0 }; let from = 0, base = 0, by = 0, h = [];
-    const end = s => there(base + s) ? base + s : base, tight = s => { const n = round ? round() : 0; return !!s && n > 0 && (((base + (s > 0 ? 1 : 0)) % n) + n) % n === 0 ? L.seam : 1; }, soft = d => L.give * (1 - Math.exp(-d / L.give / 2));
+    const end = s => there(base + s) ? base + s : base, soft = d => L.give * (1 - Math.exp(-d / L.give / 2));
     q.grab = i => { if (!q.on) q.at = q.goal = i; from = q.at; base = q.goal; by = q.v = 0; q.on = q.held = true; h = [[performance.now(), 0]]; };
     q.drag = d => {                                        // d: how far the finger has gone since, in pages, on to the next being more
-      const n = performance.now(), lo = end(-1), hi = end(1), o = from + d - base, p = base + o * tight(Math.sign(o)); by = d; h.push([n, d]); while (h.length > 2 && n - h[0][0] > 90) h.shift(); q.at = p > hi ? hi + soft(p - hi) : p < lo ? lo - soft(lo - p) : p;
+      const n = performance.now(), lo = end(-1), hi = end(1), p = from + d; by = d; h.push([n, d]); while (h.length > 2 && n - h[0][0] > 90) h.shift(); q.at = p > hi ? hi + soft(p - hi) : p < lo ? lo - soft(lo - p) : p;
     };
     q.letGo = lost => {
-      if (!q.held) return; q.held = false; const n = performance.now(), l = h[h.length - 1], o = q.at - base; let v = lost || n - l[0] > 80 ? 0 : (l[1] - h[0][1]) / Math.max(.016, (l[0] - h[0][0]) / 1000), s = Math.abs(o) > L.turn_at && o * by > 0 ? Math.sign(o) : 0; v *= tight(Math.sign(v));
+      if (!q.held) return; q.held = false; const n = performance.now(), l = h[h.length - 1], o = q.at - base; let v = lost || n - l[0] > 80 ? 0 : (l[1] - h[0][1]) / Math.max(.016, (l[0] - h[0][0]) / 1000), s = Math.abs(o) > L.turn_at && o * by > 0 ? Math.sign(o) : 0;
       if (Math.abs(v) > L.flick) s = v * o >= 0 || v * by > 0 ? Math.sign(v) : 0; if (lost) s = 0; q.goal = s ? end(s) : base; const way = q.goal - q.at, most = L.spring * Math.abs(way); q.v = v * way > 0 ? Math.max(-most, Math.min(most, v)) : 0;
     };
     q.go = (i, s) => { if (!q.on) q.at = q.goal = i; base = q.goal; q.goal = end(s); q.v = 0; q.on = true; q.held = false; };   // one step that way, with no finger

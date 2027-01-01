@@ -1,5 +1,5 @@
 // lang_data.mjs <app dir> [--left xx]: core/lang_data.h, every text of the device in the other languages. The English texts are the keys, as on the web, read out of the files that the other tools made in core/, so a new one can't be forgotten.
-// A translation comes from lang/device/xx.js, for what only the device says or where it has less room, and else from lang/xx.js, the web app's. A language whose texts are not all there is left out; --left xx lists what it lacks.
+// A translation comes from lang/device/xx.js, for what only the device says or where it has less room, and else from lang/xx.js, the web app's. A text without one stays English, and so does one whose English changed since: nobody has to translate with every change. What is missing is listed, language by language, in lang/device/missing.txt, for when they are all filled in at once; --left xx lists it for one.
 import fs from 'fs'; import zlib from 'zlib'; import path from 'path';
 const ROOT = process.argv[2], left = process.argv[3] === '--left' ? process.argv[4] : null, at = f => fs.readFileSync(path.join(ROOT, f), 'utf8'), core = f => at('esp32/core/' + f + '.h');
 const NUMBERS = new Set(['n', 'all', 'h', 'min', 'days', 'most', 'whole', 'tenth']);
@@ -26,14 +26,14 @@ const L = (() => { const src = at('lang/lang.js'), m = /const ALL = (\{[^}]*\})/
 const read = f => { let w = {}; if (fs.existsSync(path.join(ROOT, f))) new Function('LANG', at(f))({ words: q => { w = q; } }); return w; }, kinds = s => (s.match(/%[-0-9.*]*[a-z%]/g) || []).join(' '), flat = t => t.replace(/\n/g, ' ');
 const hash = t => { let h = 0x811c9dc5; for (const b of Buffer.from(t)) h = Math.imul(h ^ b, 0x01000193) >>> 0; return h; };
 const keys = [...texts.keys()].map(t => [hash(t), t]).sort((a, b) => a[0] - b[0]); keys.forEach((k, i) => { if (i && keys[i - 1][0] === k[0]) throw new Error('the same number for two texts: ' + k[1]); });
-const packs = [], RIGHT = ['he', 'ar'];
+const packs = [], lacks = [], RIGHT = ['he', 'ar'];
 for (const [code, name] of L.slice(1)) {
   const own = new Map(Object.entries(read(`lang/device/${code}.js`)).map(([k, v]) => [plain(k), plain(v)])), web = new Map(Object.entries(read(`lang/${code}.js`)).flatMap(([k, v]) => [[plain(k), plain(v)]])); if (!own.size && left !== code) continue;
   const say = t => own.get(t) ?? (t.includes('\n') ? undefined : web.get(t)), gone = [], odd = [];
-  const out = keys.map(([, t]) => { const s = say(t); if (!s) gone.push(t); else if (kinds(s) !== kinds(t)) odd.push(t); return s || ''; });
+  const out = keys.map(([, t]) => { const s = say(t); if (!s) gone.push(t); else if (kinds(s) !== kinds(t)) { odd.push(t); return ''; } return s || ''; });
   const extra = [...own.keys()].filter(t => !texts.has(t));
   if (left === code) { for (const t of gone) console.log(`${texts.get(t)}\t${JSON.stringify(t)}${t.includes('\n') && web.get(flat(t)) ? '\t' + web.get(flat(t)) : ''}`); for (const t of odd) console.log(`ODD PLACES\t${JSON.stringify(t)}\t${say(t)}`); for (const t of extra) console.log(`NOT USED\t${JSON.stringify(t)}`); process.exit(); }
-  if (gone.length || odd.length || extra.length) console.error(`${name}: ${gone.length} texts missing, ${odd.length} with other places, ${extra.length} not used any more (--left ${code})${gone.length || odd.length ? '; left out' : ''}`); if (gone.length || odd.length) continue;
+  lacks.push(`${name} (${code}): ${gone.length + odd.length}`, ...gone.concat(odd).map(t => JSON.stringify(t)), '');
   const raw = Buffer.from(out.join('\0') + '\0'), small = zlib.deflateRawSync(raw, { level: 9 }); packs.push({ code, name, raw: raw.length, small, right: RIGHT.includes(code), choose: CHOOSE[code] });
 }
 if (left) process.exit();
@@ -41,4 +41,5 @@ const o = ['/* lang_data.h - made by tools/lang_data.mjs from lang/ and the text
 o.push('static const uint32_t LANG_KEYS[LANG_TEXTS] = {'); for (let i = 0; i < keys.length; i += 12) o.push('    ' + keys.slice(i, i + 12).map(k => '0x' + k[0].toString(16)).join(', ') + ','); o.push('};');
 for (const p of packs) { o.push(`static const uint8_t LANG_PACK_${p.code}[] = {`); for (let i = 0; i < p.small.length; i += 32) o.push('    ' + [...p.small.subarray(i, i + 32)].join(',') + ','); o.push('};'); }
 o.push('typedef struct { const char *code, *name, *choose; const uint8_t *pack; uint32_t small, size; bool right; } lang_pack;   /* choose: the word of the area at the bottom while it stands in front; right: from right to left */', `#define LANGS_N ${packs.length + 1}`, 'static const lang_pack LANGS[LANGS_N] = {', `    { "en", ${JSON.stringify(L[0][1])}, "Choose", 0, 0, 0, false },`, ...packs.map(p => `    { "${p.code}", ${JSON.stringify(p.name)}, ${JSON.stringify(p.choose)}, LANG_PACK_${p.code}, ${p.small.length}, ${p.raw}, ${p.right} },`), '};');
+fs.writeFileSync(path.join(ROOT, 'lang/device/missing.txt'), 'Texts of the device that have no translation yet and show in English. Made by esp32/tools/lang_data.mjs\n\n' + lacks.join('\n'));
 console.log(o.join('\n')); for (const p of packs) console.error(`${p.name}: ${p.raw} bytes, ${p.small.length} packed`);

@@ -2,6 +2,17 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.649 (2027-01-01)
+
+Lists switch what is under the finger, and end where they end
+- Web app, Parts: a tap on a check mark switched another part, or one that isn't shown. The list leaves out the parts that the chosen avatar doesn't have, but a tapped row was looked up among all of them, so after each one left out it was one further off. It is now looked up in the list that is shown.
+- Every wheel, on the web app and the device, finds a tapped row in one shared way: the one drawn nearest to the finger, also while the wheel still moves. A tap beside the rows does nothing. Where two wheels are close together, the nearer one turns.
+- Lists of names stop at the first and the last with a soft give and no longer go round: languages, coins, and the words of a story. Only numbers that roll over go round: hours, minutes, days, months, and an angle.
+- Web app: Copy beside the words or a story asks first: "Copy your words?" "Other apps can read them." One circle, held for 2 seconds with the ring filling round the finger, and the words are copied as the finger lifts. A swipe up goes back, and nothing is copied. Skipping the check of a written copy takes two holds of 2 seconds, as on the device, no longer 5.
+- From a file takes only what we signed, as over the Wi-Fi: the signature, the version and the sum of the file are checked before anything is written. The signature lies in the file itself, its last 1,024 bytes, and is added when a version is signed. Files of older versions don't have it and are refused.
+- Update without PIN moved to Settings > General > Advanced, for as long as there are switches for testing. It holds for From a file too. Without those pages it counts as off.
+- A text that has no translation on the device yet shows in English, and the language stays. What is missing is listed in lang/device/missing.txt.
+
 ## v1.1.648 (2027-01-01)
 
 Software update has a switch to let updates in without the PIN

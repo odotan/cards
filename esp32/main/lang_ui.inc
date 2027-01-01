@@ -10,7 +10,7 @@ static void lang_turned(void *ctx, int i, bool done) {
 static void lang_gone(lv_event_t *e) { if (lv_event_get_target(e) == lg.s) lg.s = NULL; }
 static void lang_page(void) {
     lv_obj_t *const s = new_screen(); lg.s = s; lg.b = NULL; lg.at = lg.had = lang_now(); lv_obj_add_event_cb(s, lang_gone, LV_EVENT_DELETE, NULL); for (int i = 0; i < lang_count(); i++) letters_for(i);
-    lg.title = menu_heading(s, PAGE_LANGUAGE); carousel_make(s, LCD_R, LCD_R + (int)lrintf(STY_CAR_LANGUAGE_Y * LCD_R), &(carousel){ .n = lang_count(), .up = true, .tall = true, .runs = true, .loop = lang_count() > 6, .wide = (int)lrintf(STY_CAR_LANGUAGE_WIDE * LCD_R), .item = lang_item, .turned = lang_turned, .ink = LIGHT }, lg.at);
+    lg.title = menu_heading(s, PAGE_LANGUAGE); carousel_make(s, LCD_R, LCD_R + (int)lrintf(STY_CAR_LANGUAGE_Y * LCD_R), &(carousel){ .n = lang_count(), .up = true, .tall = true, .runs = true, .wide = (int)lrintf(STY_CAR_LANGUAGE_WIDE * LCD_R), .item = lang_item, .turned = lang_turned, .ink = LIGHT }, lg.at);
 }
 static void lang_used(lv_event_t *e) { lang_take(lg.at); lang_keep(lg.at); screen_general(NULL); }
 static void lang_left(lv_event_t *e) { lang_take(lg.had); screen_general(e); }

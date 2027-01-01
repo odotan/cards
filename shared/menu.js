@@ -1088,7 +1088,6 @@ window.SHARED_MENU = {
      },
      "about": "On: a new version goes on by itself after a countdown that a swipe up calls off, and he asks only where something would be lost. It turns the other one on, and goes off with it"
     },
-    {"id": "upd_no_pin", "label": "Update without PIN", "look": ["Silver", false], "row": "middle", "on": ["puck"], "when": "pin", "toggle": {"key": "upd_no_pin", "names": ["Off", "On"]}, "about": "Only while a PIN is set. Off: the PIN is asked for before a new version is taken. On: it goes as if there were none, and with Auto update by itself. Turning it on asks for the PIN"},
     {
      "id": "look_now",
      "label": "Check now",
@@ -1164,6 +1163,7 @@ window.SHARED_MENU = {
     {"id": "fps", "label": "Frame rate", "look": ["Silver", false], "on": ["puck"], "toggle": {"names": ["Off", "On"]}, "row": true},
     {"id": "view_size", "kind": "step", "label": "Size on screen", "look": ["Glacier", true], "on": ["web"], "row": true, "about": "Opens the slider for it"},
     {"id": "crash_send", "label": "Send crash reports", "look": ["Silver", true], "on": ["puck"], "toggle": {"key": "crash_send", "names": ["Off", "On"]}, "row": true, "when": "testing", "about": "After a crash or a freeze one report goes out the next time the device is on Wi-Fi anyway (main/crash.h says what is in it); what the last one said stands under the switches"},
+    {"id": "upd_no_pin", "label": "Update without PIN", "look": ["Silver", true], "on": ["puck"], "toggle": {"key": "upd_no_pin", "names": ["Off", "On"]}, "row": true, "when": "testing", "about": "Only while a PIN is set, and only as long as testing (under the screens) is true. Off: the PIN is asked for before a new version is taken. On: it goes as if there were none, over the Wi-Fi with Auto update by itself, and from a phone's file. Only a signed, newer one is taken either way. Turning it on asks for the PIN"},
     {"id": "show_tests", "label": "Developer options", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "show_tests", "names": ["Off", "On"]}, "row": true, "when": "testing", "about": "Off: the circle Developer is gone from General, and what was chosen there goes on working"}
    ]
   },

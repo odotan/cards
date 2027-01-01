@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: 92e973c740f091da61d91dd064c6f7a113ca04996d2222cea0142b36d6ebb0ff */
+/* SHA-256 of shared/words.js: 615d847d5ec23a46f6dcb51ee3381cdf159637c4caf5cfab8928f07a68db8c36 */
 #pragma once
 #include "lang.h"
 #define W_COMMON_BACK LT("Back")
@@ -34,6 +34,8 @@
 #define W_COMMON_STOP LT("Stop")
 #define W_COMMON_TYPE_MY_OWN LT("Type my own")
 #define W_COMMON_COPY LT("Copy")
+#define W_COMMON_COPY_YOUR_WORDS LT("Copy your words?")
+#define W_COMMON_OTHER_APPS_CAN_READ LT("Other apps can read them.")
 #define W_COMMON_COPIED LT("Copied")
 #define W_COMMON_WORDS_N_MORE LT("%s and %d more")
 #define W_COMMON_PLAY_TO_PUCK LT("Play to the device")
@@ -602,8 +604,6 @@
 #define W_LINE_ITS_WINDY "It's windy"
 #define W_LINE_ITS_LOVELY "It's lovely"
 #define W_WIFI_NAME_PASSWORD_WORD LT("%s   password %s")
-#define W_WIFI_SEND_AGAIN LT(". Send it again: the device needs it to start.")
-#define W_WIFI_NOTHING_CHANGED LT(", so nothing changed.")
 #define W_WIFI_FAULT LT("%s: %s, %d KB free, %d in one piece")
 #define W_WIFI_NETWORK LT("Network")
 #define W_WIFI_EVENTS LT("Events")
@@ -628,6 +628,9 @@
 #define W_WIFI_FORGET LT("Forget")
 #define W_WIFI_CHANGE LT("Change")
 #define W_WIFI_RECEIVING_JONEMO_VERSION_N LT("Receiving Jonemo %s\n%d%%")
+#define W_WIFI_WRITING_JONEMO_VERSION_N LT("Writing Jonemo %s\n%d%%")
+#define W_WIFI_FILE_NOT_SIGNED LT("That file isn't signed by us, so the device won't take it.")
+#define W_WIFI_FILE_NOT_NEWER LT("That file is no newer than what runs here.")
 #define W_WIFI_JOINING_NAME LT("Joining %s")
 #define W_WIFI_WI_FI_SET LT("Wi-Fi is set")
 #define W_WIFI_WI_FI LT("It's on your Wi-Fi")
@@ -641,11 +644,6 @@
 #define W_WIFI_FILE_WRONG_SIZE LT("The file is the wrong size.")
 #define W_WIFI_CANCELLED_ON_PUCK LT("Cancelled on the device")
 #define W_WIFI_UPLOAD_STOPPED_PART_WAY LT("The upload stopped part way")
-#define W_WIFI_NOT_FILE_PUCK LT("That is not a file for this device.")
-#define W_WIFI_FILE_VERSION_OLDER_THAN LT("That file is %s, older than this device's %s, so nothing changed.")
-#define W_WIFI_COULD_NOT_START_WRITING LT("Could not start writing.")
-#define W_WIFI_COULD_NOT_WRITE_NEW_VERSION LT("Could not write the new version.")
-#define W_WIFI_FILE_FAILED_CHECK LT("The file failed its check")
 #define W_WIFI_COULD_NOT_SWITCH_NEW_VERSION LT("Could not switch to the new version.")
 #define W_WIFI_PASSWORD_WAS_NOT_RIGHT LT("The password was not right.")
 #define W_WIFI_WRONG_PASSWORD LT("Wrong password")
@@ -670,6 +668,7 @@
 #define W_UPDATE_WHY_SKIPPED LT("You skipped the newest one")
 #define W_UPDATE_WHY_NO_COPY LT("A wallet has no copy yet, so it asks first")
 #define W_UPDATE_WHY_ASKS LT("Auto update is off, so it asks first")
+#define W_UPDATE_WHY_PIN LT("An update needs your PIN")
 #define W_UPDATE_STAY_OFFLINE LT("Staying offline?")
 #define W_UPDATE_STAY_OFFLINE_STEPS LT("Reset, go online, update, and reset again. Then enter your words from paper.")
 #define W_UPDATE_STAY_OFFLINE_RESET LT("Reset")

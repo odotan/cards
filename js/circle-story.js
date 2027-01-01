@@ -22,7 +22,7 @@ window.CIRCLE_STORY = function (api) {
   let picked = null;   // the marked word: its place among the changeable parts
   const marked = () => { if (!picked) return null; const f = P().first(picked.slot); return f < 0 || f === undefined ? null : { first: f, tok: on && on.slot === picked.slot ? on.tok : P().tokens(P().word(picked.slot)) }; }, isMarked = n => { const m = marked(); return !!m && n >= m.first && n < m.first + m.tok; };
   let on = null, hold = null;   // on: the word that is changing; hold: how the rows were broken, and how large, so that nothing moves to another row when a word is another one
-  const drum = api.carousel.make({ up: true, five: true, runs: true, get loop() { return !on || !on.seq ? at.list.length > 7 : false; }, wt: '600', wide: () => 1e3, n: () => on && on.seq ? on.seq.length : at.list.length, at: () => on && on.seq ? on.i : at.k,
+  const drum = api.carousel.make({ up: true, five: true, runs: true, wt: '600', wide: () => 1e3, n: () => on && on.seq ? on.seq.length : at.list.length, at: () => on && on.seq ? on.i : at.k,
     item: i => ({ text: (on && on.seq ? on.seq : at.list)[i] }), turned: i => { if (!on || on.seq) return; at.k = i; } });
   function start(n) { const v = api.storyView(); if (!v || !aim(n)) return null; drum.still(); on = { slot: at.slot, first: P().first(at.slot), tok: P().tokens(at.was), was: at.was, w: 0, dim: on ? on.dim : 0, seq: null, i: 0, t: 0, held: false }; if (!hold) hold = { px: v.px, split: v.split.map(q => q.slice()) }; if (at.slot >= 0) rows(on.tok, on.tok, on.first); return on; }   // a choice of more than one word turns in one row
   function rows(was, now, first) {                         // the word has fewer or more parts now: its row has them all

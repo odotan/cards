@@ -4,8 +4,7 @@
    above another. Its look and its feel are in shared/styles.js carousel, the same as the web app's js/carousel.js. */
 typedef struct {
     int n;                                                  /* how many items */
-    bool up, loop, runs;                                    /* one above another; after the last comes the first; a flick runs on (long lists) */
-    bool seam;                                              /* a round one with an end: harder to pull past it, and a flick stops there. One that isn't round stops at its first and its last, gives a little and springs back */
+    bool up, loop, runs;                                    /* one above another; after the last comes the first, for numbers that roll over; every list of names stops at its first and its last, gives a little and springs back; a flick runs on (long lists) */
     bool bare;                                              /* only its turning: its screen draws the items, where rolls says it stands */
     float (*side)(void *ctx);                               /* bare: how far from the middle a tap has to be to bring the one beside it, pixels */
     int high; float step_deg, beside, mag; bool band;       /* one of its own height: so high, so many degrees from one to the next, beside: the ink of those next to the one in front, which is mag times as big (0: as on every wheel, STY_CAR_MAG) and, with band, has a shade behind it */
@@ -41,8 +40,8 @@ void carousel_count(lv_obj_t *o, int n, int at);             /* another number o
 void carousel_look(lv_obj_t *o, float mag, float others);   /* all on it mag times as big, and of those beside the one in front so much to be seen, 0 to 1 */
 void carousel_ink(lv_obj_t *o, lv_color_t ink);              /* in another colour */
 bool carousel_turns(lv_obj_t *o);                            /* a finger is on it, or it is still running */
-/* Whole pages turned one at a time by a finger anywhere on them: how it moves, the same as js/carousel.js leaf (shared/styles.js leaf). lo, hi: the first page and the last; round: how many there are, when they go round, else 0 */
-typedef struct { bool on, held; float at, goal, v; int lo, hi, round; float from, base, by, h[8][2]; int n; } leaf_t;   /* on: it is moving or held; at: where it stands, between two pages as well; goal: the page it comes to rest on */
+/* Whole pages turned one at a time by a finger anywhere on them: how it moves, the same as js/carousel.js leaf (shared/styles.js leaf). lo, hi: the first page and the last */
+typedef struct { bool on, held; float at, goal, v; int lo, hi; float from, base, by, h[8][2]; int n; } leaf_t;   /* on: it is moving or held; at: where it stands, between two pages as well; goal: the page it comes to rest on */
 void leaf_grab(leaf_t *q, float i, uint32_t ms);             /* i: the page in front, when nothing moves; else it is taken where it is */
 void leaf_drag(leaf_t *q, float by, uint32_t ms);            /* by: how far the finger has gone since, in pages, on to the next being more */
 void leaf_let_go(leaf_t *q, bool lost, uint32_t ms);

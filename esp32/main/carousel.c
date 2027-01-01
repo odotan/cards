@@ -141,7 +141,7 @@ static float long_of(const wheel *q, int i) {               /* how long an item 
     char b[40]; const lv_image_dsc_t *pic = item_of(q, i, b, sizeof b); if (pic) return LV_MIN(STY_CAR_ROOM, pic->header.w * STY_CAR_PIC / (float)pic->header.h);
     lv_point_t sz; lv_text_get_size(&sz, b, &lv_font_montserrat_28, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE); return LV_MIN(STY_CAR_ROOM, sz.x * word_of(q, b));
 }
-/* apart: two beside each other that would touch stand further apart: how far that moves item i, which may be before 0 or past the last; tight: whether by pixels more go back over the first or on past the last, where a wheel gives only a little, or a round one with a seam is harder to pull */
+/* apart: two beside each other that would touch stand further apart: how far that moves item i, which may be before 0 or past the last; tight: whether by pixels more go back over the first or on past the last, where a wheel gives only a little */
 static float apart(const wheel *q, int i) {
     if (q->c.up || q->c.bare) return 0; const int n = q->c.n; const float p = q->at - q->off / (float)q->finger, lo = LV_MIN(i, p), hi = LV_MAX(i, p); float a = 0;
     for (int b = (int)floorf(lo); b < hi; b++) {
@@ -154,7 +154,23 @@ static float nearer(const wheel *q, const face *f, float by) {   /* a narrow one
     if (q->c.five || q->c.tall || q->c.high) return 0; const float len = q->c.up ? f->pic ? f->h * f->full : STY_CAR_EVEN_H : LV_MIN(STY_CAR_ROOM, f->w * f->full * word_of(q, f->t));
     return LV_CLAMP(-1.0f, by, 1.0f) * LV_MAX(0.0f, STY_CAR_EVEN - len) / 2 * size_at(q->step * 0.0174533f) * 57.29578f / STY_CAR_R;
 }
-static bool tight(const wheel *q, int by) { const int o = q->off + by; return (q->c.seam || !q->c.loop) && q->c.n && LV_ABS(o) > LV_ABS(q->off) && q->at == (o > 0 ? 0 : q->c.n - 1); }
+static bool tight(const wheel *q, int by) { const int o = q->off + by; return !q->c.loop && q->c.n && LV_ABS(o) > LV_ABS(q->off) && q->at == (o > 0 ? 0 : q->c.n - 1); }
+/* stands: the face of the one k items after the one in front, NULL where there is none; by: how far it is from the front, in items; deg: where it is drawn, in degrees from the front of the drum. under: the one drawn nearest to a finger at x from the wheel's middle, in items from the one in front, wherever the wheel stands just now; false: it is on none of them. As in js/carousel.js */
+static const face *stands(const wheel *q, int k, float *by, float *deg) {
+    if (!q->c.n || (!q->c.loop && (q->at + k < 0 || q->at + k >= q->c.n))) return NULL;   /* nothing past the ends */
+    char b[40]; const lv_image_dsc_t *const pic = item_of(q, q->at + k, b, sizeof b); box_wide = q->c.up ? (int)(q->c.wide / q->z) : 0; const face *const f = pic || b[0] ? face_of(b, pic, BIG(q)) : NULL; if (!f) return NULL;
+    *by = k + q->off / (float)q->finger; *deg = *by * q->step + apart(q, q->at + k) - nearer(q, f, *by); return f;
+}
+static int most_of(const wheel *q) { return q->c.high ? 6 : q->c.five || q->c.tall ? 4 : 2; }
+static int middle_of(const wheel *q) { return (int)lrintf(q->off / (float)q->finger); }   /* on its way over several items, those around the front are others than those around at */
+static bool under(const wheel *q, int x, int *k) {
+    const float at = asinf(LV_CLAMP(-1.0f, x / (float)q->r, 1.0f)) * 57.29578f; float far = 1e9f; *k = 0; const int c = middle_of(q);
+    for (int i = -most_of(q) - c; i <= most_of(q) - c; i++) {
+        float by, deg; const face *const f = stands(q, i, &by, &deg); if (!f || fabsf(deg) >= STY_CAR_SEEN_DEG) continue;
+        const float half = q->c.up ? 0 : f->w / 2.0f * fit_of(q, f) * size_at(deg * 0.0174533f * q->like) / q->r * 57.29578f, away = LV_MAX(0.0f, fabsf(deg - at) - half); if (away < far) { far = away; *k = i; }
+    }
+    return far <= q->step;
+}
 static void paint(wheel *q) {
     if (q->c.rolls && q->said != q->at - q->off / (float)q->finger) { q->said = q->at - q->off / (float)q->finger; q->c.rolls(q->c.ctx, q->said); }
     #if WHOLE
@@ -163,11 +179,9 @@ static void paint(wheel *q) {
     if (!q->px) return;
     memset(q->px, 0, q->w * q->h);                          /* how much ink is on each pixel; the canvas gives it its colour */
     #endif
-    const int most = q->c.high ? 6 : q->c.five || q->c.tall ? 4 : 2;
-    for (int k = -most; k <= most && q->c.n; k++) {
-        if (!q->c.loop && (q->at + k < 0 || q->at + k >= q->c.n)) continue;   /* nothing past the ends */
-        char b[40]; const lv_image_dsc_t *const pic = item_of(q, q->at + k, b, sizeof b); box_wide = q->c.up ? (int)(q->c.wide / q->z) : 0; const face *f = pic || b[0] ? face_of(b, pic, BIG(q)) : NULL; if (!f) continue;
-        const float by = k + q->off / (float)q->finger, deg = by * q->step + apart(q, q->at + k) - nearer(q, f, by);
+    const int most = most_of(q), c = middle_of(q);
+    for (int k = -most - c; k <= most - c; k++) {
+        float by, deg; const face *const f = stands(q, k, &by, &deg); if (!f) continue;
         if (fabsf(deg) >= STY_CAR_SEEN_DEG) continue;
         #if WHOLE
         if (n < 12 && lay_at(q, f, deg, &t[n])) n++;
@@ -212,15 +226,15 @@ static void touched(lv_obj_t *o, wheel *q, lv_event_code_t c, lv_point_t p) {
         int by = at - q->last; if (q->c.up && q->moved < tap_of(q) && LV_ABS(p.x - q->side) > STY_CAR_TAP && LV_ABS(by) < LV_ABS(p.x - q->side)) { q->lost = true; return; }   /* a word's list is also swiped sideways, by its screen: that finger is no tap when it lifts */
         q->last = at; q->moved = LV_MAX(q->moved, LV_ABS(at - q->first));
         const uint32_t ms = lv_tick_elaps(q->t); if (q->c.runs && ms >= 8) { q->v = 0.5f * q->v + 0.5f * by * 1000.0f / ms / q->finger; q->t = lv_tick_get(); }
-        if (by && tight(q, by)) { q->rest += by * STY_CAR_SEAM_PULL; by = (int)q->rest; q->rest -= by; } else q->rest = 0;
+        if (by && tight(q, by)) { q->rest += by * STY_CAR_END_PULL; by = (int)q->rest; q->rest -= by; } else q->rest = 0;
         pull(q, by); paint(q); return;
     }
     if (q->moved < tap_of(q) && !q->lost && !q->c.along && c == LV_EVENT_RELEASED) {   /* a tap on one at the side brings it in front */
         lv_area_t a; lv_obj_get_coords(o, &a); const int x = q->c.up ? p.y - (a.y1 + a.y2) / 2 : p.x - (a.x1 + a.x2) / 2, was = q->at;
-        q->at = step(q, q->at, q->c.bare ? (LV_ABS(x) > q->c.side(q->c.ctx) ? x > 0 ? 1 : -1 : 0) : q->c.high ? (int)lrintf(asinf(LV_CLAMP(-.99f, (x - q->off) / (float)q->r, .99f)) / .0174533f / q->c.step_deg) : LV_CLAMP(q->c.five || q->c.tall ? -2 : -1, (int)lrintf(x / (float)q->finger), q->c.five || q->c.tall ? 2 : 1));   /* on a high one the nearest, wherever it stands */
-        if (q->at == was && q->c.taps && LV_ABS(x) < q->finger / 2) q->at = step(q, was, 1);
-        if (q->at != was) { int by = q->at - was; if (q->c.loop && LV_ABS(by) > q->c.n / 2) by += by < 0 ? q->c.n : -q->c.n; q->off = LV_CLAMP(-2, by, 2) * q->finger; }   /* which it glides to */
-        if (q->at != was && q->c.turned) q->c.turned(q->c.ctx, q->at, false); if (q->c.tapped) q->c.tapped(q->c.ctx, q->at);
+        int by = 0; const bool on = q->c.bare || under(q, x, &by); if (q->c.bare) by = LV_ABS(x) > q->c.side(q->c.ctx) ? x > 0 ? 1 : -1 : 0; else if (!on && q->c.tapped) by = 0;
+        if (!by && on && q->c.taps) by = 1;
+        q->at = step(q, was, by); if (q->at != was) { if (!q->c.loop) by = q->at - was; q->off = LV_CLAMP(-most_of(q) * q->finger, q->off + by * q->finger, most_of(q) * q->finger); }   /* which it glides to */
+        if (q->at != was && q->c.turned) q->c.turned(q->c.ctx, q->at, false); if (q->c.tapped && on) q->c.tapped(q->c.ctx, q->at);
     }
     if (q->c.runs) {
         if (lv_tick_elaps(q->t) > 80 || q->moved < tap_of(q)) q->v = 0;
@@ -319,15 +333,14 @@ void carousel_line(lv_obj_t *o, char *b, size_t size) { wheel *q = lv_obj_get_us
 
 /* ---------- whole pages, one at a time ---------- */
 static float leaf_end(const leaf_t *q, int s) { const float p = q->base + s; return p < q->lo || p > q->hi ? q->base : p; }
-static float leaf_tight(const leaf_t *q, float way) { const int n = q->round, b = (int)lrintf(q->base) + (way > 0); return n > 0 && way != 0 && b % n == 0 ? STY_LEAF_SEAM : 1; }   /* from the last to the first a finger has to pull harder */
 static float leaf_soft(float d) { return STY_LEAF_GIVE * (1 - expf(-d / STY_LEAF_GIVE / 2)); }
 void leaf_grab(leaf_t *q, float i, uint32_t ms) { if (!q->on) q->at = q->goal = i; q->from = q->at; q->base = q->goal; q->by = q->v = 0; q->on = q->held = true; q->n = 1; q->h[0][0] = ms; q->h[0][1] = 0; }
 void leaf_drag(leaf_t *q, float by, uint32_t ms) {
-    const float lo = leaf_end(q, -1), hi = leaf_end(q, 1), o = q->from + by - q->base, p = q->base + o * leaf_tight(q, o); q->by = by; if (q->n == 8) { memmove(q->h, q->h + 1, 7 * sizeof q->h[0]); q->n--; } q->h[q->n][0] = ms; q->h[q->n++][1] = by;
+    const float lo = leaf_end(q, -1), hi = leaf_end(q, 1), p = q->from + by; q->by = by; if (q->n == 8) { memmove(q->h, q->h + 1, 7 * sizeof q->h[0]); q->n--; } q->h[q->n][0] = ms; q->h[q->n++][1] = by;
     while (q->n > 2 && ms - q->h[0][0] > 90) { memmove(q->h, q->h + 1, (q->n - 1) * sizeof q->h[0]); q->n--; } q->at = p > hi ? hi + leaf_soft(p - hi) : p < lo ? lo - leaf_soft(lo - p) : p;
 }
 void leaf_let_go(leaf_t *q, bool lost, uint32_t ms) {
-    if (!q->held) return; q->held = false; const float *l = q->h[q->n - 1], o = q->at - q->base; float v = lost || ms - l[0] > 80 ? 0 : (l[1] - q->h[0][1]) / LV_MAX(.016f, (l[0] - q->h[0][0]) / 1000); v *= leaf_tight(q, v); int s = fabsf(o) > STY_LEAF_TURN_AT && o * q->by > 0 ? (o > 0 ? 1 : -1) : 0;
+    if (!q->held) return; q->held = false; const float *l = q->h[q->n - 1], o = q->at - q->base; float v = lost || ms - l[0] > 80 ? 0 : (l[1] - q->h[0][1]) / LV_MAX(.016f, (l[0] - q->h[0][0]) / 1000); int s = fabsf(o) > STY_LEAF_TURN_AT && o * q->by > 0 ? (o > 0 ? 1 : -1) : 0;
     if (fabsf(v) > STY_LEAF_FLICK) s = v * o >= 0 || v * q->by > 0 ? (v > 0 ? 1 : -1) : 0; if (lost) s = 0; q->goal = s ? leaf_end(q, s) : q->base; const float way = q->goal - q->at, most = STY_LEAF_SPRING * fabsf(way); q->v = v * way > 0 ? LV_CLAMP(-most, v, most) : 0;
 }
 bool leaf_step(leaf_t *q, float dt) {

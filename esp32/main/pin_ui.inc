@@ -406,7 +406,7 @@ static void first_ask(void) {                               /* once, at the very
 /* A new version is only written once the PIN was typed for it, if there is one: looking needs none. One that can't be read by this version keeps nobody from a newer one. The memory that a PIN needs is the one a version comes through, so the PIN comes first, and then it
    downloads, is written and starts with nobody asked again */
 static bool upd_yes; static void upd_forget(void) { upd_yes = false; }
-static bool upd_free_on(void) { return setting_int("upd_no_pin", SET_DEF_UPD_NO_PIN) != 0; }   /* Update without PIN. Only what is signed and newer comes that way (newer.c); a file from a phone is always asked for */
+static bool upd_free_on(void) { return MENU_TESTING && setting_int("upd_no_pin", SET_DEF_UPD_NO_PIN) != 0; }   /* Update without PIN, for testing only: without the pages for that it is off, whatever was chosen; over the Wi-Fi and from a phone alike. Only what is signed and newer comes either way (newer.c) */
 static bool upd_needs_pin(void) { return pn.on && !pn.unread && !upd_yes && !upd_free_on(); }
 static void upd_pin(void (*then)(void), lv_event_cb_t back) {   /* then goes on with upd_yes set */
     static char t[48]; snprintf(t, sizeof t, MENU_PIN_INSTALLS, newer()->version); asks.does = NULL; asks.then = then; asks.back = back; asks.title = t; ask_page(NULL);

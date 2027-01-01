@@ -5,9 +5,8 @@
  * network the puck joins to look for new versions (main/newer.c), and > From a file, where a phone hands it one. The network is
  * named puck-XXXX and has a new password each time, shown as a QR code to join. The pages are at http://192.168.4.1/.
  *
- * A file is written to the other app slot (ESP-IDF OTA). Before anything is written the file must be a puck image (app description
- * magic and project name "puck"); at the end ESP-IDF checks the whole image (its checksum and SHA-256) before the puck switches to
- * it. If the new version then fails to start, the bootloader goes back to the old one (rollback).
+ * A file carries its notes in its last 1,024 bytes: the version and the sum of the rest, signed with our key (tools/sign-release.mjs). The page sends them first, and main/newer.c takes the file only as it takes one over the Wi-Fi:
+ * signed, with a higher number, whole, and for this board. If the new version then fails to start, the bootloader goes back to the old one (rollback).
  */
 #include <string.h>
 #include <stdio.h>
@@ -55,17 +54,19 @@ static const char PAGE[] =
 "<label class=f>Choose file<input id=f type=file accept='.bin'></label>"
 "<p id=info></p><button id=go disabled>Update</button><progress id=pr max=1 value=0 hidden></progress>"
 "<p id=out></p></div>"
-"<div class=card><p>Jonemo checks the file before it switches to it, and goes back to the old version "
+"<div class=card><p>Jonemo takes only a newer version that we signed, and goes back to the old one "
 "if the new one doesn't start.</p></div></main><script>"
 "var buf=null;fetch('/info').then(r=>r.json()).then(j=>cur.textContent=j.version);"
 "function str(u,o){var s='';for(var i=0;i<32&&u[o+i];i++)s+=String.fromCharCode(u[o+i]);return s}"
 "function app(u,o){return u[o+32]==0x32&&u[o+33]==0x54&&u[o+34]==0xCD&&u[o+35]==0xAB}"
-"f.onchange=async function(){out.textContent='';var a=new Uint8Array(await f.files[0].arrayBuffer()),o=-1;"
+"f.onchange=async function(){out.textContent='';go.disabled=true;var a=new Uint8Array(await f.files[0].arrayBuffer()),o=-1,n=null,e=a.length-1024;"
 "[0,0x10000,0x190000].forEach(x=>{if(o<0&&a.length>x+0x40&&app(a,x)&&str(a,x+80)=='puck')o=x});"
-"if(o<0){info.textContent='That is not a file for this device.';go.disabled=true;return}"
-"buf=a.subarray(o);info.textContent='This file is '+str(a,o+48)+' ('+Math.round(buf.length/1024)+' KB).';go.disabled=false};"
+"if(o<0){info.textContent='That is not a file for this device.';return}"
+"try{n=JSON.parse(new TextDecoder().decode(a.subarray(e)))}catch(x){}if(!n||!n.sig){info.textContent='That file isn\\u2019t signed, so the device won\\u2019t take it. Files from 1.1.649 on are.';return}"
+"buf=new Blob([a.subarray(e),a.subarray(0,e)]);info.textContent='This file is '+str(a,o+48)+' ('+Math.round(a.length/1024)+' KB).';go.disabled=false};"
 "go.onclick=function(){go.disabled=true;pr.hidden=false;out.textContent='Sending...';var x=new XMLHttpRequest();"
 "x.open('POST','/update');x.upload.onprogress=e=>{pr.value=e.loaded/e.total};"
+"x.upload.onload=()=>{out.textContent='Checking and writing...'};"
 "x.onload=()=>{out.textContent=x.status==200?'Done. The device is restarting with the new version.':'Not updated: '+x.responseText;"
 "if(x.status!=200)go.disabled=false};x.onerror=()=>{out.textContent='The connection to the device dropped. Try again.';go.disabled=false};"
 "x.send(buf)};"
@@ -114,8 +115,7 @@ static esp_err_t info_get(httpd_req_t *r) {
     httpd_resp_set_type(r, "application/json");
     return httpd_resp_send(r, b, HTTPD_RESP_USE_STRLEN);
 }
-static esp_err_t fail(httpd_req_t *r, esp_ota_handle_t h, const char *why) {
-    if (h) esp_ota_abort(h);
+static esp_err_t fail(httpd_req_t *r, const char *why) {
     snprintf(st.msg, sizeof st.msg, "%s", why);
     st.state = UPD_FAILED;
     httpd_resp_set_status(r, "400 Bad Request");
@@ -125,67 +125,19 @@ static esp_err_t fail(httpd_req_t *r, esp_ota_handle_t h, const char *why) {
 /* Cancel on the puck sets this; the upload loop sees it within a moment and throws the half-written copy
    away. Nothing switches over unless the whole file arrived, passed its check and nobody cancelled. */
 static volatile bool cancelling;
-#if UPDATER
-#define KEPT_SAYS W_WIFI_SEND_AGAIN   /* the version before is gone (newer.h) */
-#else
-#define KEPT_SAYS W_WIFI_NOTHING_CHANGED
-#endif
-static const char *kept(const char *why) { static char b[160]; snprintf(b, sizeof b, "%s%s", why, KEPT_SAYS); return b; }
 
-/* "0.0.11" -> 11 + 0 * 1000 + 0 * 1000000; anything unreadable counts as 0 */
-static long version_number(const char *v) {
-    long a = 0, b = 0, c = 0;
-    if (sscanf(v, "%ld.%ld.%ld", &a, &b, &c) < 3) return 0;
-    return a * 1000000 + b * 1000 + c;
-}
-
-static esp_err_t update_post(httpd_req_t *r) {
-    static EXT_RAM_BSS_ATTR char buf[4096];
-    esp_ota_handle_t h = 0;
-    const esp_partition_t *slot = esp_ota_get_next_update_partition(NULL);
-    if (!slot) return fail(r, 0, W_WIFI_PUCK_HAS_NO_SECOND_PLACE);
-    if (r->content_len < 0x1000 || r->content_len > APP_MOST(slot->size)) return fail(r, 0, W_WIFI_FILE_WRONG_SIZE);
-    st.total = r->content_len; st.got = 0; st.state = UPD_RECEIVING; st.new_version[0] = 0;
-    int left = r->content_len, waits = 0;
-    bool first = true;
-    cancelling = false;
-    while (left > 0) {
-        if (cancelling) return fail(r, h, kept(W_WIFI_CANCELLED_ON_PUCK));
-        int n = httpd_req_recv(r, buf, left < (int)sizeof buf ? left : (int)sizeof buf);
-        if (n == HTTPD_SOCK_ERR_TIMEOUT) { if (++waits >= 3) return fail(r, h, kept(W_WIFI_UPLOAD_STOPPED_PART_WAY)); continue; }
-        waits = 0;
-        if (n <= 0) return fail(r, h, kept(W_WIFI_UPLOAD_STOPPED_PART_WAY));
-        if (first) {
-            /* image header (24) + first segment header (8), then the app description */
-            const esp_app_desc_t *d = (const esp_app_desc_t *)(buf + 32);
-            if (n < 32 + (int)sizeof(esp_app_desc_t) || d->magic_word != ESP_APP_DESC_MAGIC_WORD || strncmp(d->project_name, "puck", 32) || ((const esp_image_header_t *)buf)->chip_id != CONFIG_IDF_FIRMWARE_CHIP_ID)   /* ours, and for this chip: the other board's file would never start */
-                return fail(r, 0, W_WIFI_NOT_FILE_PUCK);
-            snprintf(st.new_version, sizeof st.new_version, "%.32s", d->version);
-            if (version_number(st.new_version) < version_number(newer_have())) {   /* the wrong file, most likely */
-                char why[180];
-                snprintf(why, sizeof why, W_WIFI_FILE_VERSION_OLDER_THAN, st.new_version, newer_have());
-                return fail(r, 0, why);
-            }
-#if UPDATER
-            newer_dirt(true);
-#endif
-            if (esp_ota_begin(slot, OTA_WITH_SEQUENTIAL_WRITES, &h) != ESP_OK) return fail(r, 0, W_WIFI_COULD_NOT_START_WRITING);
-            first = false;
-        }
-        if (esp_ota_write(h, buf, n) != ESP_OK) return fail(r, h, W_WIFI_COULD_NOT_WRITE_NEW_VERSION);
-        left -= n; st.got += n;
+static esp_err_t update_post(httpd_req_t *r) {             /* the file's notes first, and then the rest of it: newer.c takes it as it takes one from the Wi-Fi */
+    static EXT_RAM_BSS_ATTR char buf[4096]; int left = r->content_len, waits = 0, in = 0; const char *bad = NULL; bool begun = false;
+    if (left <= NEWER_NOTES + 0x1000) return fail(r, W_WIFI_FILE_WRONG_SIZE); st.total = left - NEWER_NOTES; st.got = 0; st.new_version[0] = 0; cancelling = false;
+    while (left > 0 && !bad) {
+        if (cancelling) { bad = W_WIFI_CANCELLED_ON_PUCK; break; } const int most = begun ? (int)sizeof buf : NEWER_NOTES - in, n = httpd_req_recv(r, buf + in, left < most ? left : most);
+        if (n == HTTPD_SOCK_ERR_TIMEOUT) { if (++waits >= 3) bad = W_WIFI_UPLOAD_STOPPED_PART_WAY; continue; } waits = 0; if (n <= 0) { bad = W_WIFI_UPLOAD_STOPPED_PART_WAY; break; } left -= n;
+        if (begun) { bad = newer_hand_take((const uint8_t *)buf, n); st.got += n; continue; } if ((in += n) < NEWER_NOTES) continue;
+        buf[in] = 0; in = 0; begun = true; if (!(bad = newer_hand(buf, left))) { strlcpy(st.new_version, newer_hand_version(), sizeof st.new_version); st.state = UPD_RECEIVING; }
     }
-    if (cancelling) return fail(r, h, kept(W_WIFI_CANCELLED_ON_PUCK));
-    if (esp_ota_end(h) != ESP_OK) return fail(r, 0, kept(W_WIFI_FILE_FAILED_CHECK));
-#if UPDATER
-    newer_dirt(false);
-#endif
-    if (cancelling) return fail(r, 0, kept(W_WIFI_CANCELLED_ON_PUCK));
-    if (esp_ota_set_boot_partition(slot) != ESP_OK) return fail(r, 0, W_WIFI_COULD_NOT_SWITCH_NEW_VERSION);
-    httpd_resp_sendstr(r, "ok");
-    st.state = UPD_DONE;                                  /* the screen shows it and restarts the puck */
-    ESP_LOGI(TAG, "new version %s written to %s", st.new_version, slot->label);
-    return ESP_OK;
+    if (!bad && cancelling) bad = W_WIFI_CANCELLED_ON_PUCK; if (!bad) { st.got = 0; st.state = UPD_WRITING; bad = newer_hand_ends(&st.got); } if (begun) newer_hand_over(); if (bad) return fail(r, bad);
+    httpd_resp_sendstr(r, "ok"); st.state = UPD_DONE;       /* the screen shows it and restarts the puck */
+    ESP_LOGI(TAG, "new version %s written", st.new_version); return ESP_OK;
 }
 
 /* ---------------- which Wi-Fi to join ---------------- */

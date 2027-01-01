@@ -30,7 +30,7 @@ bool lang_take(int k) {
 }
 const char *lang_text(const char *en) {
     const char **const t = now; if (!t || !en) return en; uint32_t h = 0x811c9dc5; for (const uint8_t *q = (const uint8_t *)en; *q; q++) h = (h ^ *q) * 0x01000193;
-    for (int a = 0, b = LANG_TEXTS - 1; a <= b;) { const int m = (a + b) / 2; if (LANG_KEYS[m] == h) return t[m]; if (LANG_KEYS[m] < h) a = m + 1; else b = m - 1; }
+    for (int a = 0, b = LANG_TEXTS - 1; a <= b;) { const int m = (a + b) / 2; if (LANG_KEYS[m] == h) return *t[m] ? t[m] : en; if (LANG_KEYS[m] < h) a = m + 1; else b = m - 1; }
     #ifdef LANG_MISSED
     LANG_MISSED(en);
     #endif

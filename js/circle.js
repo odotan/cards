@@ -220,12 +220,12 @@
   const wList = w => w.list, wIndex = w => { const l = wList(w), v = w.get(); let i = l.indexOf(v); if (i < 0) i = Math.max(0, l.findIndex(q => q > v) - 1); if (i < 0) i = l.length - 1; return i; };
   const wheelY = (top, i, w) => w.spot ? H / 2 + w.spot[1] * D / 2 : w.big ? H / 2 + (w.big.y + w.big.step * i) * 195 * k() : top + (WH.top + i * WH.row) * k();
   const wheelX = w => W / 2 + (w.spot ? SIDE * w.spot[0] * D / 2 : w.label.length ? SIDE * (w.big || WE.rows).wheel_x * 195 * k() : 0), SIDE = LANG.rtl ? -1 : 1;   // beside its words, or in the middle
-  const wheelOf = w => w.car = w.car || CAR.make({ n: () => wList(w).length, at: () => wIndex(w), turned: (i, done) => { const v = wList(w)[i]; if (v !== w.get()) { w.set(v); idle = 0; } if (done && w.done) w.done(v); }, swipe: w.swipe, up: w.up, five: w.five, high: w.high, step_deg: w.step_deg, tapped: w.tapped, wide: () => w.wide * D / 2, px: w.px || w.big && w.big.px, loop: !!w.loop, runs: w.runs, item: i => { const v = wList(w)[i]; return w.item ? w.item(v) : { text: tr(w.show ? w.show(v) : v ? String(v) : TM.never), small: w.big && !v ? ST.carousel.word : 1 }; } });
+  const wheelOf = w => w.car = w.car || CAR.make({ n: () => wList(w).length, at: () => wIndex(w), turned: (i, done) => { const v = wList(w)[i]; if (v !== w.get()) { w.set(v); idle = 0; } if (done && w.done) w.done(v); }, swipe: w.swipe, up: w.up, five: w.five, high: w.high, step_deg: w.step_deg, tapped: w.tapped && (i => w.tapped(wList(w)[i])), wide: () => w.wide * D / 2, px: w.px || w.big && w.big.px, loop: !!w.loop, runs: w.runs, item: i => { const v = wList(w)[i]; return w.item ? w.item(v) : { text: tr(w.show ? w.show(v) : v ? String(v) : TM.never), small: w.big && !v ? ST.carousel.word : 1 }; } });
   const wheelWords = (w, y) => LANG.now === 'en' || !w.label.length ? w.label : (x.font = font('500', WH.label_px), balance(tr(w.label.join(' ')), Math.max(60 * k(), ROWS.half(y - H / 2, WH.label_lh * k(), D / 2) + (WE.rows.words_x * 195 - 6) * k())));   // its words, on as many rows as they need there
   function wheelAt(wx, wy) {                               // a finger there takes hold of one
-    if (!cur || !cur.wheels) return null; const top = H / 2 - Dto / 2;
-    for (let i = 0; i < cur.wheels.length; i++) { const w = cur.wheels[i]; if (w.on && !w.on()) continue; const X = wheelX(w), Y = wheelY(top, w.row || i, w), q = wheelOf(w); if (q.near(wx - X, wy - Y)) { const g = q.grab(wx - X, wy - Y); return { move: (a, c) => g.move(a - X, c - Y), up: (a, c, lost) => { g.up(lost); } }; } }
-    return null;
+    if (!cur || !cur.wheels) return null; const top = H / 2 - Dto / 2; let best = null;
+    cur.wheels.forEach((w, i) => { if (w.on && !w.on()) return; const X = wheelX(w), Y = wheelY(top, w.row || i, w), q = wheelOf(w), far = Math.hypot(wx - X, wy - Y); if (q.near(wx - X, wy - Y) && (!best || far < best.far)) best = { q, X, Y, far }; });   // of two that both reach there, the nearer one
+    if (!best) return null; const { q, X, Y } = best, g = q.grab(wx - X, wy - Y); return { move: (a, c) => g.move(a - X, c - Y), up: (a, c, lost) => { g.up(lost); } };
   }
   function drawWheels(cx, top, INK, SOFT) {
     cur.wheels.forEach((w, r) => {
@@ -1739,7 +1739,8 @@
   // v1.1.440: the icon alone, in the page's own ink, straight on the page; it doesn't move, and the finger's room round it is wider than it
   // what does its one thing where it stands: a sign, or a switch where on says how it is. at: its place on the page, none where the page lays its signs in rows itself
   const act = (label, icon, at, f, more) => ({ label, acts: more && more.on ? 'switch' : 'sign', ...(icon ? { icon: CW.sign(icon) } : {}), ...(at ? { fix: at, rf: SN.r } : { r: 0 }), act: f, ...more });
-  const copyWords = (list, at = ST.sign_at.words[1], more) => act(TEXT.common.copy, 'copy', at, async () => { await window.WALLET_UI.copyText(typeof list === 'function' ? list() : list); say(LANG(TEXT.common.copied)); tick(TEXT.common.copy, CW.sign('check')); }, more);
+  const copyWords = (list, at = ST.sign_at.words[1], more) => act(TEXT.common.copy, 'copy', at, () => RS.sure(LANG(TEXT.common.copy_your_words), LANG(TEXT.common.other_apps_can_read), () => {   // asked about first, and only what was held through is copied
+    const done = window.WALLET_UI.copyText(typeof list === 'function' ? list() : list); goBack(); done.then(ok => { if (!ok) return; say(LANG(TEXT.common.copied)); tick(TEXT.common.copy, CW.sign('check')); }); }, TEXT.common.copy), more);
   function drawWords(list, cx, cy, R, y0, y1, ink) {   // the words of a phrase, numbered and tabbed, as big as fits between y0 and y1: word_cols in main/ui.c. Answers where they end
     const WD = ST.words, C = WD.cols, n = list.length, rows = Math.ceil(n / C), np = WD.num_px, [page, pen] = pairOf(tints[stack.length - 1]), u = k() * PX; x.font = font('500', np); const num = x.measureText(n > 9 ? '24' : '9').width + 5 * u; let px, high, gap, wide;
     for (const p of WD.px) {

@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.649",
+   "board": "big",
+   "file": "jonemo-big-v1.1.649.bin",
+   "sha256": "97e34f2620f7d26f7db405538fdce39a0677aca63380213b0dfd8d5170e73db6",
+   "date": "2027-01-01",
+   "what": "Taps on Parts switch the right row, lists of names stop at both ends, From a file takes only signed versions, Update without PIN is in Advanced"
+ },
+ {
    "version": "1.1.648",
    "board": "big",
    "file": "jonemo-big-v1.1.648.bin",
    "sha256": "20289101046032d7cb3a055aa70007438d4d6ac5a7ddd3362a6aa3b2612d2590",
    "date": "2027-01-01",
+   "signed": "2027-01-01T15:09:06Z",
    "what": "Software update: a switch Update without PIN, only while a PIN is set, off at first"
  },
  {

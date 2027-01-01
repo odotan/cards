@@ -207,15 +207,20 @@ static bool app_take(const uint8_t *b, int at, int n, void *arg) {
     const bool good = esp_partition_write(slot, to, b, n) == ESP_OK; newer_spent(NEWER_WRITING, t0); return good;
 }
 static bool slot_good(void) { esp_image_metadata_t m; const esp_partition_pos_t p = { slot->address, slot->size }; return esp_image_verify(ESP_IMAGE_VERIFY, &p, &m) == ESP_OK; }
-static const char *load(const release_t *r) {
-    slot = esp_ota_get_next_update_partition(NULL); if (!slot) return W_UPDATE_THERE_NO_ROOM_NEW_VERSION; esp_ota_img_states_t now;
-    const int number = (int)release_number(r->version); esp_app_desc_t had;   /* loaded and checked once, and then it was called off: it lies there still */
-    if (setting_int("upd_ready", 0) == number && esp_ota_get_partition_description(slot, &had) == ESP_OK && !strncmp(had.version, r->version, sizeof had.version)) return NULL; if (setting_int("upd_ready", 0)) setting_save_int("upd_ready", 0);
+static const char *slot_ready(void) {                       /* may the other half be written now? */
+    esp_ota_img_states_t now; if (setting_int("upd_ready", 0)) setting_save_int("upd_ready", 0);
     if (esp_ota_get_state_partition(esp_ota_get_running_partition(), &now) == ESP_OK && now == ESP_OTA_IMG_PENDING_VERIFY) return W_UPDATE_JONEMO_COULD_NOT_WRITE;   /* this one hasn't shown yet that it runs: the one before it, in that slot, is still needed */
 #if CONFIG_IDF_TARGET_ESP32S3
     if (speech_packed()) { speech_unpack(&stop); if (stop) return W_UPDATE_STOPPED; }   /* they lie in the room this version needs */
 #endif
-    pour_t o = { .take = app_take, .sized = app_sized, .seen = app_seen, .here = app_here, .whole = true }; const char *bad;
+    return NULL;
+}
+static const char *load(const release_t *r) {
+    slot = esp_ota_get_next_update_partition(NULL); if (!slot) return W_UPDATE_THERE_NO_ROOM_NEW_VERSION;
+    const int number = (int)release_number(r->version); esp_app_desc_t had;   /* loaded and checked once, and then it was called off: it lies there still */
+    if (setting_int("upd_ready", 0) == number && esp_ota_get_partition_description(slot, &had) == ESP_OK && !strncmp(had.version, r->version, sizeof had.version)) return NULL;
+    const char *bad = slot_ready(); if (bad) return bad;
+    pour_t o = { .take = app_take, .sized = app_sized, .seen = app_seen, .here = app_here, .whole = true };
     do { times_begin(); memset(&into, 0, sizeof into); into.r = r; sha256_Init(&into.sha); st.got = st.put = 0; st.whole = st.writes = false; bad = pour(r->file, 0, 0, 0, TRIES, &o, &st.got); o.whole = false; } while (gave_up && !stop);
     if (into.bad) bad = into.bad; if (!bad) bad = app_here(); if (bad) return bad; if (!slot_good()) return W_UPDATE_NEW_VERSION_FAILED_CHECK; setting_save_int("upd_ready", number); times_keep();
 #if UPDATER
@@ -224,6 +229,31 @@ static const char *load(const release_t *r) {
     return NULL;
 }
 const char *newer_fetch(const char *file, int size, int from, int to, bool (*take)(const uint8_t *b, int at, int n, void *arg), void *arg, volatile int *got) { const pour_t o = { .take = take, .arg = arg }; st.whole = false; const char *const bad = pour(file, size, from, to, 8, &o, got); return bad && (!strcmp(bad, W_UPDATE_NEW_VERSION_NOT_THERE_YET) || !strcmp(bad, W_UPDATE_NEW_VERSION_CHANGED_WAY)) ? W_SPEECH_NOT_THERE : bad; }
+/* A new version that a phone hands over as a file (update.c): the same checks as over the Wi-Fi, in the same order. Its notes, which our key signed, and a higher number first; then all of it into the memory and against the signed sum; and only then the flash.
+   Where there isn't that much memory it takes turns with the flash here too, and is checked before anything changes over to it */
+static struct { release_t r; int size, at, have; bool on, whole; } hand;
+const char *newer_hand(const char *notes, int size) {
+    if (busy) return W_WIFI_JONEMO_BUSY_TRY_AGAIN; busy = hand.on = true; stop = false; if (!release_read(notes, &hand.r) || !release_ours(&hand.r)) return W_WIFI_FILE_NOT_SIGNED;
+    if (release_number(newer_have()) && !release_newer(hand.r.version, newer_have())) return W_WIFI_FILE_NOT_NEWER; if (!(slot = esp_ota_get_next_update_partition(NULL))) return W_WIFI_PUCK_HAS_NO_SECOND_PLACE;
+    const char *bad = app_sized(size); if (bad || (bad = slot_ready())) return bad; memset(&into, 0, sizeof into); into.r = &hand.r; sha256_Init(&into.sha); hand.size = size; hand.at = hand.have = 0; hand.whole = room_for(size, true); return room.n ? NULL : W_COMMON_NOT_ENOUGH_MEMORY;
+}
+const char *newer_hand_version(void) { return hand.r.version; }
+static const char *hand_put(volatile int *put) {
+    for (int p = 0; p < hand.have; p += room.size) { const int n = hand.have - p < room.size ? hand.have - p : room.size; if (stop) return W_UPDATE_STOPPED; if (!app_take(room.part[p / room.size], hand.at + p, n, NULL)) return into.bad ? into.bad : W_UPDATE_JONEMO_COULD_NOT_WRITE; if (put) *put = hand.at + p + n; if (hand.whole) room_part_back(p / room.size); vTaskDelay(1); }
+    hand.at += hand.have; hand.have = 0; return NULL;
+}
+const char *newer_hand_take(const uint8_t *b, int n) {
+    if (stop || (hand.whole && big_room_asked()) || n > hand.size - hand.at - hand.have) return W_UPDATE_STOPPED; app_seen(b, n);
+    while (n) { const int in = hand.have % room.size, k = n < room.size - in ? n : room.size - in; memcpy(room.part[hand.have / room.size] + in, b, (size_t)k); hand.have += k; b += k; n -= k; if (!hand.whole && hand.have == room.n * room.size) { const char *const bad = hand_put(NULL); if (bad) return bad; } } return NULL;
+}
+const char *newer_hand_ends(volatile int *put) {            /* NULL: it is written, whole, ours, and the next to start */
+    const char *bad = hand.at + hand.have != hand.size ? W_UPDATE_STOPPED : app_here(); if (bad || (bad = hand_put(put))) return bad; if (!slot_good()) return W_UPDATE_NEW_VERSION_FAILED_CHECK; if (stop) return W_UPDATE_STOPPED;
+#if UPDATER
+    newer_dirt(false); st.held = false;
+#endif
+    signed_note(&hand.r, false); tried((int)release_number(hand.r.version)); return esp_ota_set_boot_partition(slot) == ESP_OK ? NULL : W_WIFI_COULD_NOT_SWITCH_NEW_VERSION;
+}
+void newer_hand_over(void) { if (!hand.on) return; room_back(); memset(&hand, 0, sizeof hand); busy = false; }
 void newer_times(bool begin) { if (begin) times_begin(); else times_keep(); }
 /* One more on the count of updates: the version's number and big or small, nothing about this puck or whose it is. Told right before the restart into it, when it is written, checked and next to start,
    since a puck that holds a wallet may stay off the Wi-Fi afterwards. The update waits 3 s for it at most. Only when the counter surely didn't count it (it may not know a version of a minute ago yet) is it

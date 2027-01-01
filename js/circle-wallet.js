@@ -64,18 +64,18 @@ window.CIRCLE_WALLET = function (api) {
     const bits = api.getSet('coins') | 0; return coins().filter(c => bits >> bitOf(c.id) & 1);
   };
   const bitOf = id => (window.APP_COINS || coins()).findIndex(c => c.id === id), keep = list => api.putSet('coins', coins().reduce((b, c) => list.some(q => q.id === c.id) ? b | 1 << bitOf(c.id) : b & ~(1 << bitOf(c.id)), api.getSet('coins') | 0));   // a watch key has some of the coins only: the others stay as they were
-  const page = api.carousel.leaf(i => i >= 0 && i < many()), side = api.carousel.leaf(i => goes() || (i >= 0 && i < line().length), () => goes() ? line().length : 0);   // under a finger: the address, and the coin
+  const page = api.carousel.leaf(i => i >= 0 && i < many()), side = api.carousel.leaf(i => i >= 0 && i < line().length);   // under a finger: the address, and the coin
   const many = () => A() ? A().many(coinOf(now.coin)) : 1;   // a single pasted key has one address on each coin, and a watch key only Solana's first
   const on = p => A().on(coinOf(p.coin), p.i), isToken = p => !!UI().pay && UI().pay.token(on(p).at);   // where an address is: a dollar coin's turn through its networks
   const named = p => { const q = on(p); return { coin: isToken(p) ? UI().pay.on(q.at, UI().pay.unit(q.at)) : coinOf(p.coin).name, n: q.i + 1 }; };
   const addr = p => A().address(coinOf(p.coin), p.i), pairFor = id => api.turned((CC[id] || CC.btc).address), pairNow = () => pairFor(now.coin);
   const line = () => { const l = shown(); return l.some(c => c.id === now.coin) ? l : coins().filter(c => c.id === now.coin || l.some(q => q.id === c.id)); };   // the coins on the carousel
-  const goes = () => line().length >= ST.carousel.seam.from, nth = i => { const l = line(), n = l.length; return l[goes() ? (i % n + n) % n : Math.max(0, Math.min(n - 1, i))]; };   // from so many coins on they go round
+  const nth = i => { const l = line(); return l[Math.max(0, Math.min(l.length - 1, i))]; };
   const hexMix = (a, b, t) => hex(hx(a).map((v, i) => v + (hx(b)[i] - v) * t));
   // between two coins: the two, and how far it is from the first to the second
-  function between() { const l = line(), p = tops.at(), at = tops.turns() ? goes() ? p : Math.max(0, Math.min(l.length - 1, p)) : l.findIndex(c => c.id === now.coin), k = Math.floor(at + 1e-4), t = Math.max(0, at - k); return { a: nth(k).id, b: nth(k + 1).id, t: t < .002 ? 0 : t }; }
+  function between() { const l = line(), p = tops.at(), at = tops.turns() ? Math.max(0, Math.min(l.length - 1, p)) : l.findIndex(c => c.id === now.coin), k = Math.floor(at + 1e-4), t = Math.max(0, at - k); return { a: nth(k).id, b: nth(k + 1).id, t: t < .002 ? 0 : t }; }
   const paperNow = () => { const q = between(); return q.t ? hexMix(pairFor(q.a)[0], pairFor(q.b)[0], Math.round(q.t * 8) / 8) : pairNow()[0]; };   // the arc is in the page's writing colour, and what stands on it in the page's own
-  const tops = api.carousel.make({ runs: true, seam: true, get loop() { return goes(); }, n: () => line().length, at: () => Math.max(0, line().findIndex(c => c.id === now.coin)), item: i => ({ text: line()[i].id }), side: () => car.half,
+  const tops = api.carousel.make({ runs: true, n: () => line().length, at: () => Math.max(0, line().findIndex(c => c.id === now.coin)), item: i => ({ text: line()[i].id }), side: () => car.half,
     turned: i => { const c = line()[i].id; if (c === now.coin) return; now.coin = c; api.setTint(pairNow()); } });
   const NM = C.name, SIGNS_ROOM = 2 * C.marbles.share[0] - .2, RW = C.row, atRow = (a, l) => a.length >= AD.long.from ? AD.long.y + l * AD.long.gap : AD.code_y + l * AD.code_gap, rowsIn = a => a.length >= AD.long.from ? AD.long : { rows: AD.rows_code, gap: AD.code_gap, px: AD.code_px };   // the whole address under the code, only in a picture to share
   // One address, drawn once at the size it is shown: its code and its letters, only the ones at both ends; head: for a picture to share, all of them, and over the code the coin and the address's number
@@ -97,14 +97,12 @@ window.CIRCLE_WALLET = function (api) {
   /* The coins on the area at the top: the one in front, the ones beside it faint. at: where the coins stand.
      A coin on its way goes from its place beside to its place in the row, and its logo grows and gets its ink */
   function row(x, cx, cy, R, at, ink) {
-    const L = line(), N = L.length, on = goes(), nr = j => on ? (j % N + N) % N : j, i0 = on ? Math.round(at) : Math.max(0, Math.min(N - 1, Math.round(at))), mix = (a, b, u) => a + (b - a) * u, rim = Math.sqrt(1 - RW.y * RW.y) - RW.rim, y = cy + RW.y * R;
+    const L = line(), N = L.length, i0 = Math.max(0, Math.min(N - 1, Math.round(at))), mix = (a, b, u) => a + (b - a) * u, rim = Math.sqrt(1 - RW.y * RW.y) - RW.rim, y = cy + RW.y * R;
     const next = RW.logo / 2 + RW.apart + RW.side / 2; car.half = (RW.logo + RW.apart) / 2 * R; x.save(); x.fillStyle = ink;
-    const ends = {}, over = (j, s) => on && nr(Math.max(j, j - s)) === 0 ? RW.seam : 0;   // over: the last and the first stand between the one at j and the one before it, seen from the front
-    for (let j = on ? i0 - 2 : Math.max(0, i0 - 2); j <= (on ? i0 + 2 : Math.min(N - 1, i0 + 2)); j++) {
-      const id = L[nr(j)].id, s = Math.sign(j - at), d = j - at, far = Math.abs(d), u = Math.min(1, far), z = mix(RW.logo, RW.side, u), out = Math.max(0, far - 1); if (out >= 1) continue; const X = mix(0, on || L[j - s] ? s * (next + over(j, s)) : 0, u) + s * out * (RW.apart + RW.side + over(j - s, s)), a = mix(1, RW.faint, u) * (1 - out) * (u ? Math.max(0, Math.min(1, (rim - Math.abs(X) - z / 2) / RW.leave / u)) : 1); ends[j] = [X - z / 2, X + z / 2]; if (a <= .01) continue;
+    for (let j = Math.max(0, i0 - 2); j <= Math.min(N - 1, i0 + 2); j++) {
+      const id = L[j].id, s = Math.sign(j - at), d = j - at, far = Math.abs(d), u = Math.min(1, far), z = mix(RW.logo, RW.side, u), out = Math.max(0, far - 1); if (out >= 1) continue; const X = mix(0, L[j - s] ? s * next : 0, u) + s * out * (RW.apart + RW.side), a = mix(1, RW.faint, u) * (1 - out) * (u ? Math.max(0, Math.min(1, (rim - Math.abs(X) - z / 2) / RW.leave / u)) : 1); if (a <= .01) continue;
       x.save(); x.globalAlpha *= a; drawIcon(x, A().icon(id), cx + X * R, y, z * R, ink); x.restore();
     }
-    const S = ST.carousel.seam; for (const j in ends) { const b = +j; if (!on || nr(b) || !ends[b - 1]) continue; const X = (ends[b - 1][1] + ends[b][0]) / 2, a = Math.min(1, Math.max(0, (rim - Math.abs(X)) / RW.leave)); if (a <= .01) continue; x.save(); x.globalAlpha *= S.ink * a; x.fillRect(cx + (X - S.w / 2) * R, y - S.h / 2 * R, S.w * R, S.h * R); x.restore(); }   // where they start again
     x.restore();
   }
   const sumFont = px => '600 ' + px + 'px ' + window.LETTERS;
@@ -128,7 +126,7 @@ window.CIRCLE_WALLET = function (api) {
     const dt = Math.min(.05, api.dt()); tops.step(); if (page.on) { page.step(dt); now.i = Math.max(0, Math.min(many() - 1, Math.round(page.at))); } if (side.on) { const over = side.step(dt); tops.roll(side.at, over); }
     const q = between(), at = page.on ? page.at : now.i, k0 = Math.floor(at + .001), t = Math.max(0, at - k0), rest = !page.on && !side.on && !q.t && !tops.turns();
     const id = [A().id(), now.coin, now.i].join(); if (rest && id !== car.said) { car.said = id; api.said(sayNow()); }   // for a screen reader: the address in front, once
-    x.save(); x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.clip(); const own = api.still() && rest && x.getTransform().a, past = side.on && !goes() ? side.at - Math.max(0, Math.min(line().length - 1, side.at)) : 0;
+    x.save(); x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.clip(); const own = api.still() && rest && x.getTransform().a, past = side.on ? side.at - Math.max(0, Math.min(line().length - 1, side.at)) : 0;
     if (q.t) {   // from one coin to the next: the colour of the page goes over into the other's
       const other = q.a === now.coin ? q.b : q.a, much = q.a === now.coin ? q.t : 1 - q.t; x.save(); x.globalAlpha *= much; api.ground(cx, cy, R, pairFor(other)[0]); x.restore();
       two(x, sheet(q.a, left[q.a] || 0, R), sheet(q.b, left[q.b] || 0, R), q.t, cx, cy, R, true);
