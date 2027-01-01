@@ -3,7 +3,7 @@
    "version": "1.1.651",
    "board": "big",
    "file": "jonemo-big-v1.1.651.bin",
-   "sha256": "883b33ee56308117e0a59f602a1d288d269d28096fb632698e5e06bfcb943fc2",
+   "sha256": "6db19775927aed53353e9070780528e3f213f515538c74b03eb14143c25ba444",
    "date": "2027-01-01",
    "what": "USDC and USDT: a tap on the network's name opens a wheel with all of them and the amounts; swiping up and down goes through that network's addresses"
  },
