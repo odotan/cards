@@ -141,7 +141,13 @@ static void pin_act(bool (*does)(void), void (*then)(void), lv_event_cb_t back) 
 static void asks_again(lv_event_t *e) { ask_page(NULL); }
 static void lock_page(void) { asks.does = lock_opens; asks.then = lock_then; asks.back = NULL; asks.title = NULL; ask_page(NULL); }
 static void lock_go(lv_event_t *e) { lock_page(); }
-static void asks_way(lv_obj_t *s) { pn.page = NULL; if (asks.back) add_back(s, asks.back); else { no_back(s, "lock"); show_here(s, lock_go); sheet_none(s); pn.page = s; } }
+/* A swipe up on the lock: no PIN after all. What was typed is forgotten, no try is counted, the device stays locked, and what rests there comes back over it */
+static uint32_t lock_rests; static void lock_away(lv_event_t *e) { if (!pn.busy && pn.locked) lock_rests = LV_MAX(lv_tick_get(), 1u); }
+static void lock_waits(void) {                              /* as soon as the page that was pulled up is down again */
+    if (!lock_rests) return; if (!pn.locked || pn.busy || lv_tick_elaps(lock_rests) > 3000) { lock_rests = 0; return; } if (lv_screen_active() != pn.page || pull.on || lv_tick_elaps(lock_rests) < 60) return;
+    lock_rests = 0; if (show_start_rests()) pd_again(ask_title());
+}
+static void asks_way(lv_obj_t *s) { pn.page = NULL; if (asks.back) add_back(s, asks.back); else { add_back(s, lock_away); show_here(s, lock_go); sheet_none(s); pn.page = s; } }
 static void pin_forgot(lv_event_t *e) { if (pn.busy) return; rs.had = rs.what; rs.what = RS_MEMORY; rs.pin = true; rs_warn(); }   /* the very same page as General > Reset with Erase device memory on, but without the PIN */
 /* Over the page that the lock leads to stands the lock itself, and with the right PIN it opens before the page goes */
 static struct { lv_obj_t *o; him_pic *pic; lv_timer_t *t; uint32_t t0; } lk;
@@ -437,6 +443,7 @@ static void pin_lock_now(void) {
     pin_end(); forget_keys(); hd_watch_forget(); ed_watch_forget(); amounts_forget(); ap_forget(); pn.locked = true; show_anim = LV_SCR_LOAD_ANIM_NONE; screen_home(); if (stays) show_moves();
 }
 static void pin_watch(void) {                               /* from ui_poll */
+    lock_waits();
     cc_watch();
     static uint32_t t, rest; const uint32_t now = lv_tick_get(), n = (now - t) / 1000; if (n && !pn.busy) { t += n * 1000; if (pn.on) pin_seconds(n); }
     if (pn.busy && !pin_work_busy() && !fm.on && !pull.on) pin_came();

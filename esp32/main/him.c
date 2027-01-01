@@ -17,9 +17,10 @@
 #define WORDS (OPS / 32)
 #define CHUNK 8                                             /* so many sides of a shape are left out together where they are far from a row */
 #define PI 3.14159265f
+#define BODIES 2                                            /* his head with what is on it, and his head with what is beside it: one outline round both would fill the corners between them */
 #define BODY 24                                            /* so many ways are asked how far out he goes */
 enum { FILL, DISC, EYE };                                   /* a line is a fill too: its outline, with a dot where it ends and wherever it turns sharply */
-typedef struct { uint8_t kind; bool solid; uint8_t opa; uint16_t colour, at, n, dots; float x1, y1, x2, y2; } shape;   /* at, n: its points; the box it takes on the glass; then its dots, two points each: the middle and the radius; solid: a colour, or else the page */
+typedef struct { uint8_t kind; bool solid, back; uint8_t opa; uint16_t colour, at, n, dots; float x1, y1, x2, y2; } shape;   /* at, n: its points; the box it takes on the glass; then its dots, two points each: the middle and the radius; solid: a colour, or else the page; back: what stands behind him, as it was before he came */
 typedef struct { float x, y; } spot;
 typedef struct __attribute__((aligned(4))) { int16_t x, y; } point;                    /* on the glass, in 32nds of a pixel; x NONE: here one outline ends and the next begins */
 #define NONE INT16_MIN
@@ -37,7 +38,7 @@ typedef struct { float cx, cy, r, ax, bx, px, py, pr, mid, bend, half, all, show
 typedef struct { float a, b, c, d, x, y; } place;           /* where a point goes: a u + c v + x, b u + d v + y */
 struct him_pic {
     shape op[OPS]; int16_t far[PTS / CHUNK + 1][2]; uint32_t on[STRIPS][WORDS]; int ops, pts, room;   /* room: so many points it has a place for */
-    spot q[MOST]; place m, saved[6]; int depth; float alpha; uint16_t ink, page, ball; bool day, any_page; const uint16_t *ground; int ground_stride; int body, next; float out[BODY][3];   /* ground: him_ground; body: the shape that is filled behind him, or -1; next: the first one that isn't asked for yet; out: how far he goes each way, and which point that is */
+    spot q[MOST]; place m, saved[6]; int depth; float alpha; uint16_t ink, page, ball; bool day, any_page, any_back; const uint16_t *ground; int ground_stride; int body, next; float out[BODIES][BODY][3];   /* ground: him_ground; body: the first of the shapes that are filled behind him, or -1; next: the first one that isn't asked for yet; out: how far he goes each way, and which point that is */
     point pt[PTS];                                          /* the last thing in it: a short list ends sooner */
 };
 const him_pose HIM_REST = { .pr = STY_FACE_PUPIL, .bl = STY_FACE_REST_BL, .br = STY_FACE_REST_BR, .mw = STY_FACE_REST_MW, .mc = STY_FACE_REST_MC, .mo = STY_FACE_REST_MO, .lk = 1, .nk = 1 };
@@ -55,7 +56,7 @@ him_pic *him_new(bool quick) {
 }
 him_pic *him_new_short(int points) { him_pic *p = heap_caps_malloc(offsetof(him_pic, pt) + points * sizeof(point), OUTSIDE_MEM); if (p) { p->room = points; him_begin(p, lv_color_white(), lv_color_black()); } return p; }
 void him_begin(him_pic *p, lv_color_t ink, lv_color_t page) {
-    p->ops = p->pts = p->depth = 0; p->m = (place){ 1, 0, 0, 1, 0, 0 }; p->alpha = 1; p->any_page = false; p->ground = NULL; p->body = -1; p->ink = lv_color_to_u16(ink); p->page = lv_color_to_u16(page);
+    p->ops = p->pts = p->depth = 0; p->m = (place){ 1, 0, 0, 1, 0, 0 }; p->alpha = 1; p->any_page = p->any_back = false; p->ground = NULL; p->body = -1; p->ink = lv_color_to_u16(ink); p->page = lv_color_to_u16(page);
     p->day = lv_color_brightness(page) > lv_color_brightness(ink); p->ball = lv_color_to_u16(p->day ? page : ink);
 }
 void him_ground(him_pic *p, const uint16_t *ground, int stride) { p->ground = ground; p->ground_stride = stride; }
@@ -71,13 +72,13 @@ static float grows(const place *m) {                        /* how much longer a
 }
 static shape *add(him_pic *p, int kind, int colour) {
     if (p->ops >= OPS || p->alpha < .015f) return NULL;
-    shape *s = &p->op[p->ops]; *s = (shape){ .kind = (uint8_t)kind, .solid = colour != HIM_PAGE, .opa = (uint8_t)(p->alpha * 32 + .5f), .colour = colour == HIM_INK ? p->ink : (uint16_t)colour, .at = (uint16_t)p->pts, .x1 = 1e6f, .y1 = 1e6f, .x2 = -1e6f, .y2 = -1e6f };
+    shape *s = &p->op[p->ops]; *s = (shape){ .kind = (uint8_t)kind, .solid = colour != HIM_PAGE && colour != HIM_BACK, .back = colour == HIM_BACK, .opa = (uint8_t)(p->alpha * 32 + .5f), .colour = colour == HIM_INK ? p->ink : (uint16_t)colour, .at = (uint16_t)p->pts, .x1 = 1e6f, .y1 = 1e6f, .x2 = -1e6f, .y2 = -1e6f };
     return s;
 }
 /* a shape is ready: with this much more on every side it takes its place in the list, unless it is off the glass */
 static void keep(him_pic *p, shape *s, float more) {
     s->x1 -= more; s->y1 -= more; s->x2 += more; s->y2 += more; if (!(s->x1 < W && s->x2 > 0 && s->y1 < W && s->y2 > 0)) return;
-    p->pts = s->at + s->n + 2 * s->dots; p->ops++; if (!s->solid || s->kind == EYE) p->any_page = true;
+    p->pts = s->at + s->n + 2 * s->dots; p->ops++; if (s->back) p->any_back = true; else if (!s->solid || s->kind == EYE) p->any_page = true;
 }
 static inline void reach(shape *s, float x, float y) { if (x < s->x1) s->x1 = x; if (x > s->x2) s->x2 = x; if (y < s->y1) s->y1 = y; if (y > s->y2) s->y2 = y; }
 static inline point pack(float x, float y) { x *= 32; y *= 32; return (point){ (int16_t)(x < -32000 ? -32000 : x > 32000 ? 32000 : x < 0 ? x - .5f : x + .5f), (int16_t)(y < -32000 ? -32000 : y > 32000 ? 32000 : y < 0 ? y - .5f : y + .5f) }; }
@@ -147,24 +148,29 @@ void him_finish(him_pic *p) {
 static float ways[BODY][2];
 void him_body_open(him_pic *p) {
     if (!ways[0][0]) for (int i = 0; i < BODY; i++) { ways[i][0] = cosf(i * (2 * PI / BODY)); ways[i][1] = sinf(i * (2 * PI / BODY)); }
-    if (p->ops >= OPS || p->pts + BODY + 1 > p->room) return; shape *s = &p->op[p->ops]; *s = (shape){ .kind = FILL, .opa = 32, .at = (uint16_t)p->pts, .y1 = -2, .y2 = -1 };   /* above the glass until it is known */
-    p->body = p->ops++; p->pts += BODY + 1; p->next = p->ops; for (int i = 0; i < BODY; i++) p->out[i][0] = -1e6f;
+    if (p->ops + BODIES > OPS || p->pts + BODIES * (BODY + 1) > p->room) return; p->body = p->ops;
+    for (int k = 0; k < BODIES; k++) { p->op[p->ops++] = (shape){ .kind = FILL, .opa = 32, .at = (uint16_t)p->pts, .y1 = -2, .y2 = -1 }; p->pts += BODY + 1; for (int i = 0; i < BODY; i++) p->out[k][i][0] = -1e6f; }   /* above the glass until it is known */
+    p->next = p->ops;
 }
-static void body_at(him_pic *p, float x, float y, float r) { for (int i = 0; i < BODY; i++) { const float c = ways[i][0], s = ways[i][1], d = x * c + y * s + r; if (d > p->out[i][0]) { p->out[i][0] = d; p->out[i][1] = x + r * c; p->out[i][2] = y + r * s; } } }
+static void body_at(float (*out)[3], float x, float y, float r) { for (int i = 0; i < BODY; i++) { const float c = ways[i][0], s = ways[i][1], d = x * c + y * s + r; if (d > out[i][0]) { out[i][0] = d; out[i][1] = x + r * c; out[i][2] = y + r * s; } } }
+static void body_takes(const him_pic *p, const shape *s, float (*out)[3]) {
+    if (s->kind == EYE) { body_at(out, (s->x1 + s->x2) / 2, (s->y1 + s->y2) / 2, (s->x2 - s->x1) / 2 - .5f); return; }
+    float x1 = 1e6f, y1 = 1e6f, x2 = -1e6f, y2 = -1e6f; const point *q = p->pt + s->at, *const e = q + s->n; for (const point *a = q; a < e; a++) if (a->x != NONE) { x1 = LV_MIN(x1, a->x); x2 = LV_MAX(x2, a->x); y1 = LV_MIN(y1, a->y); y2 = LV_MAX(y2, a->y); }
+    bool far = false; const float cx = (x1 + x2) / 64, cy = (y1 + y2) / 64, r = hypotf(x2 - x1, y2 - y1) / 64; for (int i = 0; s->n && i < BODY && !far; i++) far = cx * ways[i][0] + cy * ways[i][1] + r > out[i][0];   /* one that can't reach further out isn't asked point by point */
+    if (far) for (const point *a = q; a < e; a++) if (a->x != NONE) body_at(out, a->x / 32.0f, a->y / 32.0f, 0);
+    for (int k = 0; k < s->dots; k++) body_at(out, e[2 * k].x / 32.0f, e[2 * k].y / 32.0f, e[2 * k + 1].x / 32.0f);
+}
 void him_body_skip(him_pic *p) { p->next = p->ops; }
-void him_body_take(him_pic *p) {
+void him_body_take(him_pic *p, unsigned to) {
     if (p->body < 0) return;
-    for (; p->next < p->ops; p->next++) {
-        const shape *s = &p->op[p->next]; if (!s->solid || s->opa < 16) continue; if (s->kind == EYE) { body_at(p, (s->x1 + s->x2) / 2, (s->y1 + s->y2) / 2, (s->x2 - s->x1) / 2 - .5f); continue; }
-        float x1 = 1e6f, y1 = 1e6f, x2 = -1e6f, y2 = -1e6f; const point *q = p->pt + s->at, *const e = q + s->n; for (const point *a = q; a < e; a++) if (a->x != NONE) { x1 = LV_MIN(x1, a->x); x2 = LV_MAX(x2, a->x); y1 = LV_MIN(y1, a->y); y2 = LV_MAX(y2, a->y); }
-        bool far = false; const float cx = (x1 + x2) / 64, cy = (y1 + y2) / 64, r = hypotf(x2 - x1, y2 - y1) / 64; for (int i = 0; s->n && i < BODY && !far; i++) far = cx * ways[i][0] + cy * ways[i][1] + r > p->out[i][0];   /* one that can't reach further out isn't asked point by point */
-        if (far) for (const point *a = q; a < e; a++) if (a->x != NONE) body_at(p, a->x / 32.0f, a->y / 32.0f, 0);
-        for (int k = 0; k < s->dots; k++) body_at(p, e[2 * k].x / 32.0f, e[2 * k].y / 32.0f, e[2 * k + 1].x / 32.0f);
-    }
+    for (; p->next < p->ops; p->next++) { const shape *s = &p->op[p->next]; if (!s->solid || s->opa < 16) continue; for (int k = 0; k < BODIES; k++) if (to & 1u << k) body_takes(p, s, p->out[k]); }
 }
 void him_body_shut(him_pic *p) {
-    if (p->body < 0) return; shape *const s = &p->op[p->body]; if (p->out[0][0] < -1e5f) return; s->x1 = s->y1 = 1e6f; s->x2 = s->y2 = -1e6f;
-    for (int i = 0; i <= BODY; i++) { const float *const o = p->out[i % BODY]; p->pt[s->at + i] = pack(o[1], o[2]); reach(s, o[1], o[2]); } s->n = BODY + 1; p->any_page = true;
+    if (p->body < 0) return;
+    for (int k = 0; k < BODIES; k++) {
+        shape *const s = &p->op[p->body + k]; const float (*const out)[3] = (const float (*)[3])p->out[k]; if (out[0][0] < -1e5f) continue; s->x1 = s->y1 = 1e6f; s->x2 = s->y2 = -1e6f;
+        for (int i = 0; i <= BODY; i++) { const float *const o = out[i % BODY]; p->pt[s->at + i] = pack(o[1], o[2]); reach(s, o[1], o[2]); } s->n = BODY + 1; p->any_page = true;
+    }
 }
 typedef struct { float cx, cy, top, low, *reach; int n; } reached;
 static void reach_at(reached *q, float x, float y) { if (y < q->top) q->top = y; if (y > q->low) q->low = y; if (!q->reach) return; const float u = x - q->cx, v = y - q->cy, r = sqrtf(u * u + v * v), a = atan2f(v, u); const int i = ((int)lroundf(a / (2 * PI) * q->n) + q->n) % q->n; if (r > q->reach[i]) { q->reach[i] = r; q->reach[q->n + i] = a; } }
@@ -284,13 +290,14 @@ static void FAST_CODE eye_row(const eye *q, uint16_t *px, const uint16_t *was, i
 #define fill_row wfill_row
 #endif
 void FAST_CODE him_rows(const him_pic *p, uint16_t *out, int stride, int x1, int y1, int x2, int y2) {
-    uint16_t kept[W]; if (x1 < 0 || y1 < 0 || x2 >= W || y2 >= W) return;
+    uint16_t kept[W], back[W]; if (x1 < 0 || y1 < 0 || x2 >= W || y2 >= W) return;
     for (int y = y1; y <= y2; y++, out += stride) {
-        const uint32_t *on = p->on[y / STRIP]; uint16_t *const px = out - x1; const uint16_t *const page = p->ground ? p->ground + y * p->ground_stride : kept; bool copied = !p->any_page || p->ground;
+        const uint32_t *on = p->on[y / STRIP]; uint16_t *const px = out - x1; const uint16_t *const page = p->ground ? p->ground + y * p->ground_stride : kept; bool copied = !p->any_page || p->ground, left = p->any_back; const int body = p->body < 0 ? -1 : p->body + BODIES - 1;
         for (int w = 0; w < WORDS; w++) for (uint32_t m = on[w]; m; m &= m - 1) {
             const shape *s = &p->op[w * 32 + __builtin_ctz(m)]; if (s->y1 >= y + 1 || s->y2 <= y) continue;
             if (!copied) { memcpy(kept + x1, out, 2 * (size_t)(x2 - x1 + 1)); copied = true; }   /* nothing is on this row yet */
-            if (s->kind == FILL) fill_row(p, s, px, page, x1, x2, y);
+            const int nth = (int)(s - p->op); if (left && nth > body) { memcpy(back + x1, out, 2 * (size_t)(x2 - x1 + 1)); left = false; }   /* what stands behind him, and what of it he covers as a whole */
+            if (s->kind == FILL) fill_row(p, s, px, s->back ? back : page, x1, x2, y);
 #if WHOLE
             else if (s->kind == DISC) { const fix R = p->pt[s->at + 1].x * 2048; wdisc_row(px, page, x1, x2, p->pt[s->at].x * 2048, p->pt[s->at].y * 2048, R, inv_of(R), s->colour, s->solid, s->opa, y); }
             else weye_row((const whole_eye *)&p->pt[s->at], px, page, x1, x2, s->opa, y);
@@ -434,7 +441,7 @@ void him_dress(him_pic *p, float cx, float y, float c, unsigned on, float ey, fl
             const float *q = spots[l->first + k], u = q[0], v = q[1], w = q[2]; const bool tie = w == 1;
             at[k][0] = cx + u * (tie ? c : hair ? (.5f + .5f * grow) * e : e); at[k][1] = tie ? y + v * c : ey + (hair ? ROOT - raise + (v - ROOT) * grow : v - (w == 2 ? rest : 0)) * e;
         }
-        const int tone = l->tone == 1 ? HIM_PAGE : HIM_INK; const float shown = p->alpha; if (l->kind) { him_line(p, at, l->n, l->w * e, tone); continue; }
+        const int tone = 1u << l->part & (HIM_UNDER_HAT | HIM_BESIDE_HAT) ? HIM_BACK : l->tone == 1 ? HIM_PAGE : HIM_INK; const float shown = p->alpha; if (l->kind) { him_line(p, at, l->n, l->w * e, tone); continue; }
         if (l->tone == 2) p->alpha *= STY_CLOTHES_HALF;
         him_fill(p, at, l->n, tone); p->alpha = shown; if (l->edge >= 0) stroke(p, at, l->n, STY_CLOTHES_EDGE * e, STY_CLOTHES_EDGE * e, l->edge ? HIM_PAGE : HIM_INK, true);
     }

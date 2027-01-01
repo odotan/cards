@@ -1,4 +1,5 @@
 /* jspage.cpp: see jspage.h */
+#include <sys/time.h>
 #include "jscanvas.h"
 #include "jspage.h"
 #include "avatar_code.h"
@@ -166,11 +167,13 @@ static void draw_task(void *) {                                            /* it
     on_draw = false; vTaskSuspend(NULL);
 }
 static void drawn(void) { xSemaphoreTake(idle, portMAX_DELAY); xSemaphoreGive(idle); }   /* waits until nobody draws any more */
+/* A clock that somebody plays over: from one picture of it to the next. Seconds that glide go on all the time, those that jump only at the start of each second, and in between, or with none, it can wait */
+static int64_t behind_us(void) { if (!st.seconds) return 200000; if (st.glide) return 60000; struct timeval t; gettimeofday(&t, NULL); const int64_t gone = t.tv_usec; return gone < 450000 ? 45000 : LV_MIN(200000, 1000000 - gone + 5000); }
 static void script_task(void *) {
     bool ok = begin(file_, name_) || again(file_, name_, drawn); int64_t was = esp_timer_get_time(), ended = 0;
     while (ok && !quit) {
         const int64_t now = esp_timer_get_time(); const float dt = (now - was) / 1e6f; was = now; if (ended) smooth_(&pace_.waits, now - ended); crash_busy(CRASH_PAGE, true); const bool all = one_picture(dt > .06f ? .06f : dt); crash_busy(CRASH_PAGE, false); ended = esp_timer_get_time(); if (!all) { ok = again(file_, name_, drawn); continue; }
-        xSemaphoreTake(idle, portMAX_DELAY); ride_now(); job = js_canvas_list(); xSemaphoreGive(work); if (!st.behind || !any) vTaskDelay(1); else for (int i = 0; i < 20 && !quit; i++) vTaskDelay(pdMS_TO_TICKS(10));
+        xSemaphoreTake(idle, portMAX_DELAY); ride_now(); job = js_canvas_list(); xSemaphoreGive(work); vTaskDelay(1); if (st.behind && any) while (!quit && esp_timer_get_time() - now < behind_us()) vTaskDelay(pdMS_TO_TICKS(5));
     }
     if (ok) { if (!setjmp(js_full)) js(page.v, "leave", 0, NULL); } else gone_ = true; js_full_on = false;
     xSemaphoreTake(idle, portMAX_DELAY); job = NULL; xSemaphoreGive(work); on_script = false; vTaskSuspend(NULL);

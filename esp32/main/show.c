@@ -725,19 +725,20 @@ static void pose(him_pose *q) {
 }
 static void whole(him_pic *p, bool solid) {                  /* all of him, without his hands and the marbles. solid: nothing that stands behind him shows between his parts */
     const float e = B.e.x, c = CLOTHES_PX * e / 15, n = neckY(), ey = eyeY(), ox = B.ox.x; const bool flying = B.flap.x >= .05f; if (solid) him_body_open(p);
-    if (on(P_TIE) && !flying) draw_tie(p);
+    if (on(P_TIE) && !flying) draw_tie(p); him_body_skip(p);   /* his tie is filled itself: round it nothing is hidden */
+    enum { ON_TOP = 1, BESIDE = 2 };
     #define LEAN him_push(p); him_shift(p, ox, pivot()); him_turn(p, B.lean.x); him_shift(p, 0, -pivot())
-    LEAN; if (on(P_HAIR)) him_dress(p, 0, n, c, HIM_HAIR, ey, e, h(), lift(), B.hair.x);
+    LEAN; if (on(P_HAIR)) { him_dress(p, 0, n, c, HIM_HAIR, ey, e, h(), lift(), B.hair.x); if (hat.is == H_HEAD) him_body_skip(p); else him_body_take(p, ON_TOP); }   /* under the cap it goes no further than the cap */
     if (on(P_HAT)) { him_pop(p); under_hat(p, HIM_BESIDE_HAT); LEAN; }
-    if (on(P_EARS)) him_dress(p, 0, n, c, HIM_EARS, ey, e, h(), 0, 1);
-    if (on(P_PHONES) && phones == PH_ON) him_dress(p, 0, n, c, HIM_PHONES, ey, e, h(), 0, 1);
+    if (on(P_EARS)) { him_dress(p, 0, n, c, HIM_EARS, ey, e, h(), 0, 1); him_body_take(p, BESIDE); }
+    if (on(P_PHONES) && phones == PH_ON) him_dress(p, 0, n, c, HIM_PHONES, ey, e, h(), 0, 1); him_body_take(p, BESIDE);
     if (on(P_HAT)) { him_pop(p); under_hat(p, HIM_UNDER_HAT); LEAN; }
     #undef LEAN
-    him_face(p, 0, ey, e, &seen, h(), false); him_body_take(p); if (phones == PH_HAND && on(P_PHONES)) him_dress(p, 0, n, c, HIM_PHONES, ey + phonesAt() * e, e, h(), 0, 1); him_pop(p);
+    him_face(p, 0, ey, e, &seen, h(), false); him_body_take(p, ON_TOP | BESIDE); if (phones == PH_HAND && on(P_PHONES)) him_dress(p, 0, n, c, HIM_PHONES, ey + phonesAt() * e, e, h(), 0, 1); him_pop(p);
     if (on(P_TIE) && flying) draw_tie(p);
     if (bubble.on) him_disc(p, ox, mouthY() + bubble.r * .6f, bubble.r, tone(bubble.c));
     him_body_skip(p); if (hat.is != H_GONE) draw_hat(p);
-    if (hat.is == H_HEAD) him_body_take(p); if (solid) him_body_shut(p);
+    if (hat.is == H_HEAD) him_body_take(p, ON_TOP); if (solid) him_body_shut(p);
 }
 static bool outline(float *mid, float *reach) {             /* as he stands there now, upright and at full size */
     pose(&seen); him_begin(style.pic, style.light, style.dark); him_push(style.pic); him_shift(style.pic, 180, 180); whole(style.pic, false); him_pop(style.pic); return him_reach(style.pic, 180, mid, reach, BOUNCE_N);

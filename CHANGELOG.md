@@ -2,6 +2,13 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.658 (2027-01-01)
+
+- The screensaver's clock, with Seconds on Glide, goes evenly behind Jonemo on the device: the picture of it was made five times a second, now it is made as often as its hand needs it, and no more often than that
+- Jonemo in front of the clock with a cap on and hair or headphones under it: no box of empty page around his head any more. What the cap hides of the hair and the headphones now gives back whatever stands behind him. Every part he can wear was looked at, and only the cap did it
+- The corners between his cap, his headphones and his tie no longer cover the clock either
+- The lock's PIN page: a swipe up goes back to the screensaver, or to the dark page where there is none. The device stays locked, what was typed is forgotten, and it isn't a wrong try
+
 ## v1.1.657 (2027-01-01)
 
 A guide that Jonemo acts out, the signature's check on the update page, check marks that pop in, and a fixed rule for where his eyes stand

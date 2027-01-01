@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.658",
+   "board": "big",
+   "file": "jonemo-big-v1.1.658.bin",
+   "sha256": "23aa3db4e1a7123ac78b13cf061b39e56ffc65a8ac3ebf85660248c762a03232",
+   "date": "2027-01-01",
+   "what": "The second hand glides, no box around the cap over the clock, and a swipe up on the PIN page goes back to the screensaver, still locked"
+ },
+ {
    "version": "1.1.657",
    "board": "big",
    "file": "jonemo-big-v1.1.657.bin",
    "sha256": "f041776b6999ca765539682ae82d4f30a409692fd93bfda8ad853f215e2dafc2",
    "date": "2027-01-01",
+   "signed": "2027-01-01T19:22:37Z",
    "what": "A moving guide \"What is Jonemo?\", the update page shows the signature's check, check marks pop in, and the eyes have three fixed places"
  },
  {
