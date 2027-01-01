@@ -69,6 +69,7 @@
 #include "lang.h"
 #include "misc/lv_bidi.h"
 #include "misc/lv_bidi_private.h"
+#include "misc/lv_text_private.h"
 #include "recorder.h"
 #include "address.h"
 #include "top_area.h"
@@ -777,7 +778,9 @@ static void waits_gone(lv_event_t *e) { if (lv_event_get_target(e) == lv_event_g
 static void waits_says(lv_obj_t *b, const char *t, int room) {   /* in the biggest letters it has room for, from its own size down */
     lv_obj_t *const l = lv_obj_get_child(b, 0), *const d = lv_obj_get_child(b, 1); const lv_font_t *f = lv_obj_get_style_text_font(b, 0); for (int k = 0; k < FITS && text_w(t, f) + text_w("...", f) > room; k++) if (lv_font_get_line_height(FIT_FONTS[k]) < lv_font_get_line_height(f)) f = FIT_FONTS[k];
     const int dots = text_w("...", f), w = LV_MIN(text_w(t, f), room - dots); if (strcmp(lv_label_get_text(l), t)) lv_label_set_text(l, t); lv_obj_set_style_text_font(l, f, 0); lv_obj_set_style_text_font(d, f, 0); lv_obj_set_width(l, w); lv_obj_update_layout(l);
-    uint32_t n = 0; for (const char *q = t; *q; q++) n += (*q & 0xC0) != 0x80; lv_point_t p; lv_label_get_letter_pos(l, n, &p); lv_obj_set_size(b, w + dots + 2, lv_obj_get_height(l)); lv_obj_set_pos(l, 0, 0); lv_obj_set_pos(d, p.x, p.y);   /* one that is too long even then goes on in a row under it, and the dots are behind its last word */
+    const char *last = t; int row = 0; for (const char *q = t; *q; row++) { last = q; const uint32_t n = lv_text_get_next_line(q, f, 0, w, NULL, LV_TEXT_FLAG_NONE); if (!n) break; q += n; }   /* one that is too long even then goes on in a row under it */
+    const int end = LV_MIN(text_w(last, f), w), y = lv_font_get_line_height(f) * LV_MAX(0, row - 1); const bool right = lv_bidi_detect_base_dir(t) == LV_BASE_DIR_RTL;   /* the dots are where that row ends: on its left in a language that runs from the right */
+    lv_obj_set_size(b, w + dots + 2, lv_obj_get_height(l)); lv_obj_set_width(d, dots); lv_obj_set_style_text_align(d, right ? LV_TEXT_ALIGN_RIGHT : LV_TEXT_ALIGN_LEFT, 0); lv_obj_set_pos(l, right ? dots + 2 : 0, 0); lv_obj_set_pos(d, right ? w + 2 - end : end, y);
 }
 static lv_obj_t *waits_line(lv_obj_t *s, const char *t, const lv_font_t *f, int room) {
     lv_obj_t *b = lv_obj_create(s); lv_obj_remove_style_all(b); lv_obj_remove_flag(b, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE); lv_obj_set_style_text_font(b, f, 0); for (int i = 0; i < 2; i++) lv_label_set_text(lv_label_create(b), "");

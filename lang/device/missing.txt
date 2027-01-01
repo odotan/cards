@@ -1,11 +1,12 @@
 Texts of the device that have no translation yet and show in English. Made by esp32/tools/lang_data.mjs
 
-Español (es): 20
+Español (es): 21
 "Web app: Copy asks first, hold to allow it"
 "Parts: a tap switches the row under your finger"
 "%s (bridged)"
 "German, French, Portuguese and Russian"
 "Writing Jonemo %s\n%d%%"
+"Hebrew and Arabic: the dots come after the last word"
 "Web app: Send has room for every switch"
 "That file is no newer than what runs here."
 "Web app: he stands in front of the edge's shade"
@@ -22,34 +23,40 @@ Español (es): 20
 "Copy your words?"
 "A hidden key is three soft rows, without a box"
 
-Português (pt): 5
+Português (pt): 6
 "German, French, Portuguese and Russian"
+"Hebrew and Arabic: the dots come after the last word"
 "Hebrew and Arabic, from right to left"
 "USDT on Base and Linea too"
 "Settings > General > Language"
 "Both say (bridged): a copy, not the issuer's own"
 
-Français (fr): 5
+Français (fr): 6
 "German, French, Portuguese and Russian"
+"Hebrew and Arabic: the dots come after the last word"
 "Hebrew and Arabic, from right to left"
 "USDT on Base and Linea too"
 "Settings > General > Language"
 "Both say (bridged): a copy, not the issuer's own"
 
-Deutsch (de): 5
+Deutsch (de): 6
 "German, French, Portuguese and Russian"
+"Hebrew and Arabic: the dots come after the last word"
 "Hebrew and Arabic, from right to left"
 "USDT on Base and Linea too"
 "Settings > General > Language"
 "Both say (bridged): a copy, not the issuer's own"
 
-Русский (ru): 5
+Русский (ru): 6
 "German, French, Portuguese and Russian"
+"Hebrew and Arabic: the dots come after the last word"
 "Hebrew and Arabic, from right to left"
 "USDT on Base and Linea too"
 "Settings > General > Language"
 "Both say (bridged): a copy, not the issuer's own"
 
-עברית (he): 0
+עברית (he): 1
+"Hebrew and Arabic: the dots come after the last word"
 
-العربية (ar): 0
+العربية (ar): 1
+"Hebrew and Arabic: the dots come after the last word"

@@ -2,6 +2,12 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.655 (2027-01-01)
+
+Hebrew and Arabic: the waiting dots come after the last word
+- A line that waits, such as "Looking for Wi-Fi", "Checking your PIN", "Waiting for an SD card" or "Joining" a network, shows three dots that come one by one. In Hebrew and Arabic they lay over a Latin word at the end of the line. They now stand on its left, where the line ends, and come one by one from there.
+- The cause: their place was taken from the last letter of the text, and in a line from right to left the last letter of "Wi-Fi" is not where the line ends. It is taken from the row itself now, in every language, for a line of two rows too.
+
 ## v1.1.654 (2027-01-01)
 
 Hebrew and Arabic on the device, from right to left

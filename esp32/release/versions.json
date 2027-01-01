@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.655",
+   "board": "big",
+   "file": "jonemo-big-v1.1.655.bin",
+   "sha256": "e9a5abdad0d9c84f17658a693ce35e95e12da16b7b74056f412bdbb2b85bb64c",
+   "date": "2027-01-01",
+   "what": "Hebrew and Arabic: the waiting dots come after the last word"
+ },
+ {
    "version": "1.1.654",
    "board": "big",
    "file": "jonemo-big-v1.1.654.bin",
    "sha256": "7f26ec70d202ed4ef9356cb3e6f9238c4128364d201e60068fcdad1a8d7d9477",
    "date": "2027-01-01",
+   "signed": "2027-01-01T16:59:23Z",
    "what": "Hebrew and Arabic on the device, from right to left"
  },
  {
