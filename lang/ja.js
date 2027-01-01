@@ -463,6 +463,7 @@ LANG.words({
 
 "Add to Home Screen": "ホーム画面に追加",
 "Eyebrows": "まゆ毛",
+"Eyelashes": "まつげ",
 "Nose": "鼻",
 "Mouth": "口",
 "Hair": "髪",

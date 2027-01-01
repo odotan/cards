@@ -15,7 +15,7 @@ window.CAROUSEL = function (api) {
   const faces = new Map(); let marks = 0; const markOf = new WeakMap();
   function faceOf(q, wt, pen, z = 1, wide = 0) {                  // q: { text }, with mark: a check mark before it, 0 to 1 how far it is chosen, and then the item is wide long, so that the marks stand one under the other, or { pic: (g, w, h, pen) => draws it, ratio: width by height }
     const dpr = api.dpr(); if (q.pic && !markOf.has(q.pic)) markOf.set(q.pic, ++marks);
-    const key = [q.pic ? 'pic ' + markOf.get(q.pic) : q.text, q.mark === undefined ? '' : [q.mark, Math.round(wide)], wt, pen, z, dpr, k()].join(), had = faces.get(key); if (had) return had; if (faces.size > 80) faces.clear();
+    const key = [q.pic ? 'pic ' + markOf.get(q.pic) : q.text, q.mark === undefined ? '' : [q.mark, q.fixed, Math.round(wide)], wt, pen, z, dpr, k()].join(), had = faces.get(key); if (had) return had; if (faces.size > 80) faces.clear();
     const c = document.createElement('canvas'), g = c.getContext('2d');
     if (q.pic) { const h = C.pic * z * 195 * k() * dpr; c.height = Math.ceil(h); c.width = Math.ceil(h * (q.ratio || 1)); q.pic(g, c.width, c.height, pen); c.pic = true; faces.set(key, c); return c; }
     const px = C.px * z * k() * dpr, f = wt + ' ' + px + 'px Inter, -apple-system, system-ui, sans-serif'; g.font = f; if (q.mark !== undefined) return marked(q, c, g, f, px, wide, pen, key); const w = g.measureText(q.text).width;
@@ -24,7 +24,7 @@ window.CAROUSEL = function (api) {
 
   function marked(q, c, g, f, px, wide, pen, key) {
     const K = window.SHARED_STYLES.checks, b = px * window.SHARED_STYLES.live.parts.mark, rtl = document.documentElement.dir === 'rtl', room = wide - b * 1.5, w = g.measureText(q.text).width; c.width = Math.ceil(wide); c.wide = wide; c.height = Math.ceil(px * 1.3); g.font = w > room ? f.replace(/[\d.]+px/, px * room / w + 'px') : f;
-    g.globalAlpha = K.name + (1 - K.name) * q.mark; g.fillStyle = pen; g.textAlign = rtl ? 'right' : 'left'; g.textBaseline = 'middle'; g.fillText(q.text, rtl ? wide - b * 1.4 : b * 1.4, c.height / 2 + px * .04); g.translate(rtl ? wide - b / 2 : b / 2, c.height / 2); api.mark(g, q.mark, pen, 1, b); faces.set(key, c); return c;
+    g.globalAlpha = K.name + (1 - K.name) * q.mark; g.fillStyle = pen; g.textAlign = rtl ? 'right' : 'left'; g.textBaseline = 'middle'; g.fillText(q.text, rtl ? wide - b * 1.4 : b * 1.4, c.height / 2 + px * .04); g.translate(rtl ? wide - b / 2 : b / 2, c.height / 2); api.mark(g, q.mark, pen, q.fixed ? K.fixed : 1, b); faces.set(key, c); return c;
   }
 
   /* spec: n() how many items; tapped(i): a tap on item i, which comes to the front with it; item(i) one of them, { text } or { pic, ratio }, small: a word among numbers, so big against them; at() the one in front; turned(i, done) another came to the front, done when a

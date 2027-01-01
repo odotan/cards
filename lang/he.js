@@ -463,6 +463,7 @@ LANG.words({
 
 "Add to Home Screen": "הוספה למסך הבית",
 "Eyebrows": "גבות",
+"Eyelashes": "ריסים",
 "Nose": "אף",
 "Mouth": "פה",
 "Hair": "שיער",

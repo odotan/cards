@@ -56,7 +56,7 @@
   let himWhole = () => false, ownEyes = () => null; const HE = window.CIRCLE_FACE({ eyes: () => ownEyes(), eye: window.AVATAR_EYE, on: key => getSet(key) === 1 && himWhole(), off: () => pageHas(3), time: () => { if (!pageHas(2)) return null; const d = new Date(), h = d.getHours(); return [HALF ? h % 12 || 12 : h, d.getMinutes(), !HALF]; } });   // on the pages his two eyes, or the time there, small; all of him is for the screensaver
   // v1.1.424: he starts with eyebrows and a mouth. Until then only what changed was saved and all the rest was off: someone who has been on
   // the Face page keeps what he had, and from now on all of it is saved with any change. v1.1.425: one Mouth, on or off; the Smile there was, a 2, is on
-  const FACE_KEYS = MENU.screens.parts.checks.flatMap(c => [c.key, c.with]).filter(q => q && q !== 'hands'), faceKeep = () => FACE_KEYS.forEach(q => putSet(q, getSet(q)));
+  const FACE_KEYS = MENU.screens.parts.checks.map(c => c.key).filter(q => q && q !== 'hands'), faceKeep = () => FACE_KEYS.forEach(q => putSet(q, getSet(q)));
   /* Only his eyes to start with since 1.1.426. Who still has exactly what 1.1.424 or 1.1.425 started with, eyebrows and a mouth and nothing else, gets that once too */
   try { const P = 'phraseToSeed.set.', had = q => localStorage.getItem(P + q); if (!(+had('face_v') >= 426)) { if (FACE_KEYS.every(q => had(q) !== null && (+had(q) > 0) === (q === 'brow' || q === 'mouth'))) ['smile', ...FACE_KEYS].forEach(q => localStorage.removeItem(P + q)); localStorage.setItem(P + 'face_v', '426'); } } catch (e) {}
   try { const P = 'phraseToSeed.set.', had = q => localStorage.getItem(P + q); if (['smile', ...FACE_KEYS].some(q => had(q) !== null)) { FACE_KEYS.forEach(q => { if (had(q) === null) putSet(q, 0); }); if (had('smile') === '1' || +had('mouth') > 1) putSet('mouth', 1); localStorage.removeItem(P + 'smile'); } } catch (e) {}
@@ -502,7 +502,7 @@
     face: () => saverPage(),
     avatars: () => LV.page('avatars', { balls: LV.balls('avatars', { parts: { go: 'parts' }, avatar: { go: 'avatar' } }) }),
     clocks: () => clockPage(),
-    parts: () => LV.page('parts', { wheels: [PART_ROWS], checks: PARTS, balls: [] }),
+    parts: () => LV.page('parts', { wheels: [PART_ROWS], checks: PARTS, balls: [], veil: partVeil }),
     page_face: () => ({ zoom: 1.25, map: true, title: menuTitle('page_face'), wheels: [PAGE_WHO], wheelBox: [LO.page_wheel[1], .34], balls: [] }),
     // v1.1.401: how the marbles move under a finger has its own place, out of Display
     // v1.1.394: Brightness is the puck's wheel screen, and the sleep sounds are gone
@@ -516,7 +516,7 @@
       act(TEXT.making.another, 'again', [PM.row.pair[0], PM.row.y], () => { CP.swap.free(); gen(); toStart(); redraw(); }, { flat: -1 }), copyWords(txt, [PM.row.pair[1], PM.row.y], { flat: 1 })] }),
     type: () => ({ zoom: 2, title: LANG(TEXT.common.your_words), get sub() { return typedNote().says || LANG(TEXT.pages.any_text_works_each_change); }, get sub_ink() { return !!typedNote().says; }, editor: true, ...(making() ? {} : choiceOn(oldWords)), balls: [
       { label: TEXT.pages.use_these_words, r: 68, c: 0, act: useTyped, dim: () => typedNote().stops ? .4 : 1 }] }),
-    mnem: () => ({ map: true, title: menuTitle('count'), sub: LANG(TEXT.pages.standard_bip39_words), balls: menuBalls('count', { twelve: { go: 'words', pre: () => newWords(128) }, twentyfour: { go: 'words', pre: () => newWords(256) } }) }),
+    mnem: () => ({ map: true, title: menuTitle('count'), sub: LANG(TEXT.pages.standard_bip39_words), balls: menuBalls('count', { twelve: { go: 'words', pre: () => newWords(128) }, twentyfour: { go: 'words', pre: () => newWords(256) } }).map((b, i) => ({ ...b, get pair() { const t = theme(); return [blend(t.paper, t.ink, i ? .28 : 1), i ? t.ink : t.paper]; } })) }),
     words: () => ({ zoom: 1.75, title: LANG(TEXT.common.n_words, { n: words.split(' ').length }), grid: words.split(' '), foot: LANG(TEXT.pages.write_words_down_order), backAct: () => go('words_drop'), balls: [
       act(TEXT.pages.new_words, 'again', ST.sign_at.words[0], () => { newWords(words.split(' ').length === 24 ? 256 : 128); redraw(); }),
       { label: TEXT.pages.use_these_words, r: PM.use_r, c: 0, from: .6, go: 'wallet', pre: () => { clearBox(); setBox(words); } },
@@ -907,7 +907,7 @@
     atWord = 0;
     hits.innerHTML = '';
     for (const b of balls) { const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_hit'; h.textContent = hitName(b); h.onclick = () => press(b); h.onfocus = () => { idle = 0; }; b.el = h; hits.append(h); }
-    if (cur && cur.checks) cur.checks.forEach((c, i) => { if (!partThere(c, i)) return; const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_word'; h.setAttribute('role', 'checkbox'); h.setAttribute('aria-checked', String(partOn(c, i))); h.dataset.check = i; h.textContent = tr(c.label); h.onclick = () => { checkFlip(i); const q = hits.querySelector('[data-check="' + i + '"]'); if (q) q.focus(); }; h.onfocus = () => { partAt = i; idle = 0; }; hits.append(h); });
+    if (cur && cur.checks) cur.checks.forEach((c, i) => { if (!partThere(c)) return; const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_word'; h.setAttribute('role', 'checkbox'); h.setAttribute('aria-checked', String(partOn(c))); h.dataset.check = i; h.textContent = partName(c); h.onclick = () => { checkFlip(i); const q = hits.querySelector('[data-check="' + i + '"]'); if (q) q.focus(); }; h.onfocus = () => { partAt = i; idle = 0; }; hits.append(h); });
     if (cur && cur.keys) for (const q of cur.keys()) { const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_word'; h.textContent = tr(q.label); h.onclick = () => { if (!film) q.act(); }; hits.append(h); }   // what a finger does on a page with no circles
     if (cur && cur.tapWord) cur.lines.join(' ').split(/\s+/).filter(Boolean).forEach((w, i) => { const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_word'; h.textContent = LANG(TEXT.pages.change_word, { word: w }); h.dataset.word = i; h.onclick = () => cur.tapWord && cur.tapWord(i); h.onfocus = () => { atWord = i + 1; toWord = true; }; h.onblur = () => { atWord = 0; }; hits.append(h); });
   }
@@ -1477,14 +1477,17 @@
     if (getSet('page_who') !== 1 || play && !play.av) return null; const id = AV.code(); if (ownKept.id !== id) { const P = window.AVATAR_PARTS, a = P.read(id); ownKept = { id, eyes: a && { s: a.eyes.s, c: P.color(a, 'eyes'), size: a.eyes.size } }; } return ownKept.eyes;
   };
   // Its page Parts, a wheel with a check mark at each name, shared/menu.js parts. Jonemo has a setting for each; the others one number with a bit for each
-  const CK = window.SHARED_STYLES.checks, partBit = i => Math.floor(getSet('av_parts') / 2 ** i) % 2 === 1;
-  const partThere = (c, i) => { const w = getSet('av_who'); return w === 0 ? !!c.key : w === 1 ? Math.floor(AV.has() / 2 ** i) % 2 === 1 : true; }, partOn = (c, i) => partThere(c, i) && (getSet('av_who') ? partBit(i) : getSet(c.key) === 1);
+  const CK = window.SHARED_STYLES.checks, partBit = (n, c) => Math.floor(n / 2 ** c.bit) % 2 === 1;
+  const partThere = c => { const w = getSet('av_who'); return !!c.fixed || (w ? c.bit >= 0 && (w > 1 || partBit(AV.has(), c)) : !!c.key); }, partOn = c => !!c.fixed || partThere(c) && (getSet('av_who') ? partBit(getSet('av_parts'), c) : getSet(c.key) === 1);
+  const partName = c => tr(!c.his || getSet('av_who') > 1 ? c.label : getSet('av_who') ? window.AVATAR_PARTS.part('neck').styles[Math.floor(AV.has() / 65536)] : c.his);   // what is at his neck is called by what it is, where that is known
+  let partShake = 0;
   function checkFlip(i) {
-    const c = PARTS[i], on = !partOn(c, i); flips[i] = performance.now(); if (getSet('av_who')) putSet('av_parts', getSet('av_parts') + (on ? 1 : -1) * 2 ** i); else { for (const q of [c.key, c.with]) if (q) putSet(q, on ? 1 : 0); faceKeep(); }
-    say(LANG(on ? TEXT.pages.name_on : TEXT.pages.name_off, { name: tr(c.label) }));
+    const c = PARTS[i], on = !partOn(c); if (c.fixed) { partShake = performance.now(); return; } flips[i] = performance.now(); if (getSet('av_who')) putSet('av_parts', getSet('av_parts') + (on ? 1 : -1) * 2 ** c.bit); else { putSet(c.key, on ? 1 : 0); faceKeep(); }
+    say(LANG(on ? TEXT.pages.name_on : TEXT.pages.name_off, { name: partName(c) }));
   }
-  let partAt = LO.parts.first; const flips = {}, partMark = i => { const on = partOn(PARTS[i], i) ? 1 : 0, f = flips[i]; if (!f || calm) return on; const t = (performance.now() - f) / CK.ms; if (t >= 1) { delete flips[i]; return on; } return Math.round(8 * inOut(on ? t : 1 - t)) / 8; };   // how far each one is chosen
-  const PART_ROWS = { up: true, label: [], unit: '', high: LO.parts.high, step_deg: LO.parts.step_deg, runs: true, px: LO.parts.wheel[3], wide: LO.parts.wheel[2], get list() { return PARTS.map((_, i) => i).filter(i => partThere(PARTS[i], i)); }, get: () => partAt, set: v => { partAt = v; }, item: i => ({ text: tr(PARTS[i].label), mark: partMark(i) }), tapped: i => checkFlip(i), spot: LO.parts.wheel };
+  let partAt = LO.parts.first; const flips = {}, partMark = i => { const on = partOn(PARTS[i]) ? 1 : 0, f = flips[i]; if (!f || calm) return on; const t = (performance.now() - f) / CK.ms; if (t >= 1) { delete flips[i]; return on; } return Math.round(8 * inOut(on ? t : 1 - t)) / 8; };   // how far each one is chosen
+  const PART_ROWS = { up: true, label: [], unit: '', high: LO.parts.high, step_deg: LO.parts.step_deg, runs: true, px: LO.parts.wheel[3], wide: LO.parts.wheel[2], get list() { return PARTS.map((_, i) => i).filter(i => partThere(PARTS[i])); }, get: () => partAt, set: v => { partAt = v; }, item: i => ({ text: partName(PARTS[i]), mark: partMark(i), fixed: PARTS[i].fixed ? 1 : 0 }), tapped: i => checkFlip(i), get spot() { const P = LO.parts.wheel, K = window.SHARED_STYLES.keep_page, t = (performance.now() - partShake) / K.wiggle_ms; return !partShake || t >= 1 || calm ? P : [P[0] + K.wiggle_px / 180 * Math.sin(6 * Math.PI * t) * (1 - t), ...P.slice(1)]; } };
+  function partVeil(g, cx, cy, R) { const [much, from, to] = LO.parts.veil, c = theme().paper, f = g.createLinearGradient(cx + SIDE * from * R, 0, cx + SIDE * to * R, 0); for (let i = 0; i <= 8; i++) f.addColorStop(i / 8, c + hex2(Math.round(255 * much * (1 - inOut(i / 8))))); g.save(); toRim(cx, cy, R); g.fillStyle = f; g.fillRect(cx - R, cy - R, 2 * R, 2 * R); g.restore(); }
   const blinkNow = () => { const all = LID.blink_down_ms + LID.blink_up_ms, gone = (1 - look.blink) * all; return calm || look.blink <= 0 ? 0 : gone < LID.blink_down_ms ? gone / LID.blink_down_ms : look.blink * all / LID.blink_up_ms; };
   const napStep = () => { eyeSleep = Math.max(0, Math.min(1, eyeSleep + lastDt * 1000 / (asleep ? LID.sleep_ms : -LID.wake_ms))); };
   function eyes(cx, top) {   // js/circle-face.js draws him; here is only what he does: he blinks, falls asleep and wakes, and looks about
@@ -1627,7 +1630,7 @@
     if (cur.editor) { const px = edPx(); ET.draw(x, { cx, y: editTop(R), w: Math.min(W - 32, R * 1.34), h: editHigh(R), px, font: '600 ' + px + 'px ' + getComputedStyle(ed).fontFamily, ink: INK, paper: th2 ? th2.paper : NAVY }); }
     if (cur.grid) { y = drawWords(cur.grid, cx, cy, R, top + ST.words.top[cur.grid.length > ST.words.many ? 1 : 0] * k(), INK) + 24 * k(); y += 10 * k(); }
     if (cur.foot && !cur.map && !cur.lines) { x.fillStyle = SOFT; x.font = font('500', ST.texts.say_px); y += 4 * k(); if (cur.footLow) y = cy + Math.min(R * 1.25, W - 24, H * .5) / 2 + 26 * k(); for (const l of rowsAt(cur.foot, y, sayRow(), ST.texts.say_px, Math.min(W - 48, R * 1.35))) { x.fillText(l, cx, y); y += sayRow(); } }
-    if (cur.wheels) drawWheels(cx, top, INK, SOFT);
+    if (cur.veil) cur.veil(x, cx, cy, R); if (cur.wheels) drawWheels(cx, top, INK, SOFT);
     if (cur.eyes && !bare && !(film && onSheet && !play)) clothes(cx, top);
     him.ask = null; if (cur.paint) { x.save(); cur.paint(x, cx, cy, R, drop, looking); x.restore(); } if (cur.says) cur.says(cy); if (!film) drawSays(cx, cy);
     x.globalAlpha = 1; if (!film && !bare && !looking && !first && !opening && !upNow() && him.open < .004 && !(hv.at && hv.at.pair)) { drawHim(cx, cy, R, a); behind = true; }

@@ -2,6 +2,15 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.636 (2027-01-01)
+
+Spin a seed has a smaller wheel under a pointer that stands outside it, and Parts shows him in the middle
+- Spin a seed phrase: the wheel is smaller and keeps clear of the shaded edge of the glass. The pointer stands outside it at the top, larger, and points down at the number that counts; it still flicks at each dot. While the wheel turns, the page says "You can touch it to stop it".
+- "How long should your seed phrase be?": the circles go in even shades from the page's light color to its dark one, as on the other first pages. The same in the app.
+- Parts: he stands in the middle with the list slightly over him. The names come in the order in which he puts things on: Eyes, which are always there, then Eyebrows, Mouth, Beard, Eyelashes, Nose, Cheeks, Glasses, Hair, Hands, Holding, Tie, Shirt, Pants, Shoes, Ears, Hat, Headphones. Eyebrows and eyelashes are two lines. His hands show on the page. For another avatar the line for the neck has the name of what it wears. The same in the app.
+- "On paper, always": the switch is on and can't be turned off, and has a color between the page's two that says so; a tap shakes it.
+- "Password or PIN?": "With a password, it's more secure, even if someone finds the card", and the same plain words about a PIN.
+
 ## v1.1.635 (2027-01-01)
 
 Buttons follow the finger at once again, and a lock in Settings locks the device right away

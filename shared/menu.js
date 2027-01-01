@@ -873,7 +873,7 @@ window.SHARED_MENU = {
   },
   "card_lock": {
    "title": "Lock this copy?",
-   "sub": "With a password it's safe even if someone finds the card",
+   "sub": "With a password, it's more secure, even if someone finds the card",
    "about": "Three ways to write a copy, each with a page that says what speaks for it and against it. The password is what is suggested, so it is the biggest and first. A password and a PIN go on with Next; only Not locked has the better way beside it once more. Where the setup was told Locked, only the first two are left, as a question: which",
    "items": [
     {"id": "lock_password", "label": "Password", "look": ["Burgundy", false], "r": 74, "on": ["puck"]},
@@ -881,7 +881,7 @@ window.SHARED_MENU = {
     {"id": "lock_open", "label": "Not locked", "look": ["Citrus", false], "r": 50, "on": ["puck"]}
    ],
    "words": {
-    "which": "Password or PIN?", "password": "With a password", "password_says": "Safe if you lose the card. If you forget the password, only your paper helps.", "pin": "With a PIN", "pin_says": "A computer can guess a PIN fast. A long password is safer. If you forget it, only your paper helps.",
+    "which": "Password or PIN?", "password": "With a password", "password_says": "More secure if you lose the card. If you forget the password, only your paper helps.", "pin": "With a PIN", "pin_says": "A computer can guess a PIN fast. A long password is safer. If you forget it, only your paper helps.",
     "open": "Not locked", "open_says": "Whoever has this card has your coins. It works even if you forget your PIN.", "dont": "Don't lock", "lock": "Lock it",
     "type": "Password", "least": "At least {n} letters", "again": "The same once more", "differ": "Not the same. Again", "pin_new": "PIN for this card", "pin_again": "The same PIN again", "pin_differ": "Not the same.\nPIN for this card",
     "locking": "Locking the copy", "done": "It's on the card", "done_password": "Write its password on paper too. Without it, this copy can't be opened.", "done_pin": "Write its PIN on paper too. Without it, this copy can't be opened.", "done_open": "Take the card out and keep it as safe as your paper.",
@@ -936,13 +936,14 @@ window.SHARED_MENU = {
   },
   "parts": {
    "title": "Parts",
-   "about": "Settings > Avatar > Parts: a wheel at the left of all of him, with a check mark at each name; a tap on one puts that part on or takes it off. part: which part of an avatar, js/avatar-parts.js, in the order of js/avatar-stage.js BOXES; an avatar's are kept as one number, av_parts, with a bit for each. key: Jonemo's own setting for it, with: another that goes along; one without a key is something he doesn't have. Only what the chosen one has is on the wheel, and with Random all of it",
+   "about": "Settings > Avatar > Parts: a wheel over all of him, with a check mark at each name; a tap on one puts that part on or takes it off. They stand in the order in which he puts them on in his show (js/circle-show.js STAGES), and what only an avatar has beside its neighbors. part: which part of an avatar, js/avatar-parts.js, bit: its place in js/avatar-stage.js BOXES; an avatar's are kept as one number, av_parts, with a bit for each. key: Jonemo's own setting for it; one without a key is something he doesn't have, one without a bit something only he has. fixed: always on. his: what it is called on him; on an avatar it is called what that one wears there. Only what the chosen one has is on the wheel, and with Random all of it",
    "items": [],
    "checks": [
-    { "key": "hair", "label": "Hair", "part": "hair" }, { "key": "brow", "with": "lash", "label": "Eyebrows", "part": "brows" }, { "key": "nose", "label": "Nose", "part": "nose" }, { "key": "mouth", "label": "Mouth", "part": "mouth" },
-    { "label": "Beard", "part": "beard" }, { "label": "Cheeks", "part": "marks" }, { "key": "ears", "label": "Ears", "part": "ears" }, { "label": "Glasses", "part": "glasses" },
-    { "key": "headphones", "label": "Headphones", "part": "phones" }, { "key": "hat", "label": "Hat", "part": "hat" }, { "label": "Shirt", "part": "shirt" }, { "key": "tie", "label": "Neck", "part": "neck" },
-    { "key": "hands", "label": "Hands", "part": "hands" }, { "label": "Pants", "part": "pants" }, { "label": "Shoes", "part": "shoes" }, { "label": "Holding", "part": "hold" }
+    { "label": "Eyes", "fixed": true }, { "key": "brow", "label": "Eyebrows", "part": "brows", "bit": 1 }, { "key": "mouth", "label": "Mouth", "part": "mouth", "bit": 3 }, { "label": "Beard", "part": "beard", "bit": 4 },
+    { "key": "lash", "label": "Eyelashes" }, { "key": "nose", "label": "Nose", "part": "nose", "bit": 2 }, { "label": "Cheeks", "part": "marks", "bit": 5 }, { "label": "Glasses", "part": "glasses", "bit": 7 },
+    { "key": "hair", "label": "Hair", "part": "hair", "bit": 0 }, { "key": "hands", "label": "Hands", "part": "hands", "bit": 12 }, { "label": "Holding", "part": "hold", "bit": 15 }, { "key": "tie", "label": "Neck", "his": "Tie", "part": "neck", "bit": 11 },
+    { "label": "Shirt", "part": "shirt", "bit": 10 }, { "label": "Pants", "part": "pants", "bit": 13 }, { "label": "Shoes", "part": "shoes", "bit": 14 }, { "key": "ears", "label": "Ears", "part": "ears", "bit": 6 },
+    { "key": "hat", "label": "Hat", "part": "hat", "bit": 9 }, { "key": "headphones", "label": "Headphones", "part": "phones", "bit": 8 }
    ]
   },
   "clock": {

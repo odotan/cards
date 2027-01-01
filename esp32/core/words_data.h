@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: 777c4b06f9b09c72e0fcd7557b8bf0de51f5c8ede417a0e77b56296c91874b9b */
+/* SHA-256 of shared/words.js: 823757ef8e2945e88be8ab1180f17928d36b3e43e00a21e0177cfd0e36e2a2b9 */
 #pragma once
 #include "lang.h"
 #define W_COMMON_BACK LT("Back")
@@ -228,7 +228,7 @@
 #define W_SPIN_SWIPE_AGAIN LT("Swipe again")
 #define W_SPIN_SPIN_A_SEED LT("Spin a seed phrase")
 #define W_SPIN_SWIPE_AROUND_SPIN LT("Swipe around\nto spin it")
-#define W_SPIN_HOLD_STILL_STOP_EACH_STOP_ADDS LT("Touch it to stop it")
+#define W_SPIN_HOLD_STILL_STOP_EACH_STOP_ADDS LT("You can touch it\nto stop it")
 #define W_SPIN_REAL_SWIPE LT("Give it a real swipe")
 #define W_SPIN_SPINS_DELETED LT("You made %d of %d spins. They will be deleted.")
 #define W_SPIN_ONE_SPIN_DELETED LT("You made 1 of %d spins. It will be deleted.")

@@ -19,20 +19,23 @@
     return { av: a, hide };
   }
 
-  // Which of the boxes he has anything for, as one number like on
-  window.AVATAR_HAS = av => { let n = 0, bit = 1; for (const id of BOXES) { if (av[id].s !== P.of(id, NOTHING[id] || 'None')) n += bit; bit *= 2; } return n; };
+  // Which of the boxes he has anything for, as one number like on, and over those bits what he wears at his neck
+  window.AVATAR_HAS = av => { let n = 0, bit = 1; for (const id of BOXES) { if (av[id].s !== P.of(id, NOTHING[id] || 'None')) n += bit; bit *= 2; } return n + bit * av.neck.s; };
 
   /* Who stands in the clock (js/clock-faces.js): Jonemo, FACE being js/circle-face.js, or an avatar's head, alive */
   const E = 30, PAGE = '#1C2841', LINES = ['#C8D3EB', PAGE];   // E: an eye's radius when Jonemo is as large as in his show; PAGE: the clock's page, LINES: his two colors, which are the page's own on the device (main/js/jscanvas.h)
   function jonemo(FACE) {
-    const life = alive(), B = { look: [0, 0], blink: 0 }, eyes = (g, x, y, r, lx, ly) => FACE.draw(g, x, y, r, { ...FACE.REST, px: lx, py: ly, lid: B.blink, lidR: B.blink }, {}, LINES[0], LINES[1], PAGE);
+    const H = window.SHARED_STYLES.live.hands, life = alive(), B = { look: [0, 0], blink: 0 }; let t = 0; const eyes = (g, x, y, r, lx, ly) => FACE.draw(g, x, y, r, { ...FACE.REST, px: lx, py: ly, lid: B.blink, lidR: B.blink }, {}, LINES[0], LINES[1], PAGE);
     const him = (g, x, y, k, p) => {
       const e = E * k, on = FACE.wears(), has = FACE.has(), q = { ...FACE.REST, ...p, lid: B.blink, lidR: B.blink }; g.save(); g.translate(x, y + (p.nod || 0)); if (p.lean) g.rotate(p.lean);
       if (on.length) FACE.dressed(g, 0, 0, e, on, LINES[0], LINES[1], PAGE, has, q); FACE.draw(g, 0, 0, e, q, has, LINES[0], LINES[1], PAGE); g.restore();
     };
     return {
-      step(dt) { life.step(B, dt, null); }, middle(g, r, eye, lx, ly) { eyes(g, 0, 0, eye, lx, ly); },
-      alone(g) { const on = FACE.wears(), has = FACE.has(), a = FACE.up(has, on), b = FACE.down(has, on), k = Math.min(1, .8 * R / Math.max(a, b) / E, 1.5 * R / (a + b) / E); him(g, 0, (a - b) / 2 * E * k, k, { px: B.look[0], py: B.look[1] }); },
+      step(dt) { t += dt; life.step(B, dt, null); }, middle(g, r, eye, lx, ly) { eyes(g, 0, 0, eye, lx, ly); },
+      alone(g) {
+        const on = FACE.wears(), has = FACE.has(), a = FACE.up(has, on), b = FACE.down(has, on), hands = FACE.hands(), far = FACE.out(on) + H.beside, k = Math.min(1, .8 * R / Math.max(a, b) / E, 1.5 * R / (a + b) / E, hands ? H.room * R / far / E : 1), e = E * k, y = (a - b) / 2 * e; him(g, 0, y, k, { px: B.look[0], py: B.look[1] });
+        if (hands) for (const side of [-1, 1]) window.HIS_HAND.draw(g, { x: side * far * e, y: y + (H.low + .12 * Math.sin(t * 1.7 + side)) * e, r: side * .1 * Math.sin(t * 1.3), side, U: window.HIS_HAND.size * e, shut: 0, point: 0 }, LINES[0], LINES[1]);
+      },
       him,
     };
   }

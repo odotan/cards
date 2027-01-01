@@ -463,6 +463,7 @@ LANG.words({
 
 "Add to Home Screen": "На экран «Домой»",
 "Eyebrows": "Брови",
+"Eyelashes": "Ресницы",
 "Nose": "Нос",
 "Mouth": "Рот",
 "Hair": "Волосы",

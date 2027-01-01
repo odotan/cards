@@ -244,7 +244,7 @@ window.TEXT = {
     swipe_again: "Swipe again",
     spin_a_seed: "Spin a seed phrase",
     swipe_around_spin: "Swipe around\nto spin it",
-    hold_still_stop_each_stop_adds: "Touch it to stop it",
+    hold_still_stop_each_stop_adds: "You can touch it\nto stop it",
     real_swipe: "Give it a real swipe",
     spins_deleted: "You made {n} of {all} spins. They will be deleted.",
     one_spin_deleted: "You made 1 of {all} spins. It will be deleted.",

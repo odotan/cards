@@ -1892,11 +1892,11 @@ static int sp_under(void) {                                 /* the number under 
     return (int)lrintf(a / (360.0f / SP_N)) % SP_N;
 }
 static void sp_plain(lv_layer_t *l) {                       /* the wheel without its ready dots, where there is no memory for them: a ring with a light side, a peg between any two numbers, and the pointer */
-    lv_draw_arc_dsc_t a; lv_draw_arc_dsc_init(&a); a.color = LIGHT; a.center = (lv_point_t){ LCD_R, LCD_R }; a.radius = LCD_R; a.width = (int)(LCD_R - STY_SPIN_LOOK_IN);
+    lv_draw_arc_dsc_t a; lv_draw_arc_dsc_init(&a); a.color = LIGHT; a.center = (lv_point_t){ LCD_R, LCD_R }; a.radius = (int)STY_SPIN_LOOK_OUT; a.width = (int)(STY_SPIN_LOOK_OUT - STY_SPIN_LOOK_IN);
     for (int i = 0; i < 24; i++) { const float at = sp_seen.ang - 90 + i * 15; a.opa = (lv_opa_t)(255 * (STY_SPIN_LOOK_SHADE0 + (STY_SPIN_LOOK_SHADE1 - STY_SPIN_LOOK_SHADE0) * powf(.5f + .5f * cosf(i * (float)M_PI / 12), 2))); a.start_angle = fmodf(at - 7.5f + 1080, 360); a.end_angle = fmodf(at + 7.5f + 1080, 360); lv_draw_arc(l, &a); }
     lv_draw_rect_dsc_t d; lv_draw_rect_dsc_init(&d); d.bg_color = LIGHT; d.radius = LV_RADIUS_CIRCLE;
     for (int i = 0; i < SP_N; i++) { const float at = (sp_seen.ang - 90 + (i + .5f) * 360 / SP_N) * (float)M_PI / 180; const int x = (int)(LCD_R + STY_SPIN_LOOK_PEG_AT * cosf(at)), y = (int)(LCD_R + STY_SPIN_LOOK_PEG_AT * sinf(at)); lv_draw_rect(l, &d, &(lv_area_t){ x - 3, y - 3, x + 3, y + 3 }); }
-    lv_draw_triangle_dsc_t t; lv_draw_triangle_dsc_init(&t); t.bg_color = LIGHT; t.p[0] = (lv_point_precise_t){ LCD_R - STY_SPIN_LOOK_TIP_W, 0 }; t.p[1] = (lv_point_precise_t){ LCD_R + STY_SPIN_LOOK_TIP_W, 0 }; t.p[2] = (lv_point_precise_t){ LCD_R + sp_seen.bend, STY_SPIN_LOOK_TIP }; lv_draw_triangle(l, &t);
+    lv_draw_triangle_dsc_t t; lv_draw_triangle_dsc_init(&t); t.bg_color = LIGHT; t.p[0] = (lv_point_precise_t){ LCD_R - STY_SPIN_LOOK_TIP_W, LCD_R - STY_SPIN_LOOK_TIP_AT }; t.p[1] = (lv_point_precise_t){ LCD_R + STY_SPIN_LOOK_TIP_W, LCD_R - STY_SPIN_LOOK_TIP_AT }; t.p[2] = (lv_point_precise_t){ LCD_R + sp_seen.bend, LCD_R - STY_SPIN_LOOK_TIP_AT + STY_SPIN_LOOK_TIP }; lv_draw_triangle(l, &t);
 }
 static void sp_draw(lv_event_t *e) {
     if (!spin_ring_there()) { sp_plain(lv_event_get_layer(e)); return; } int stride; lv_area_t c; uint16_t *const px = layer_at(e, &stride, &c); spin_ring_draw(px, stride, &c, sp_seen.ang, sp_seen.smear, sp_seen.bend, LIGHT, NAVY);
@@ -1909,7 +1909,7 @@ static void sp_room(bool first) {                           /* the wheel's ready
 static void sp_hints(const char *t) { if (strcmp(lv_label_get_text(sp_hint), t)) lv_label_set_text(sp_hint, t); }
 /* The pegs at the pointer: the one that comes takes its tip along until it has passed the middle, which is where the number changes too; then it springs back and shivers out. Where they come too fast for that, they hold it aside. */
 static float sp_push(float ang) {                            /* how far aside the nearest peg holds the tip */
-    const float at = ang * SP_N / 360 + .5f, x = (at - floorf(at + .5f)) * 6.2831853f * STY_SPIN_LOOK_PEG_AT / SP_N, k = STY_SPIN_LOOK_TIP / (LCD_R - STY_SPIN_LOOK_PEG_AT), by = LV_MAX(0.0f, STY_SPIN_PEGS_REACH - fabsf(x)) * k * k; return x > 0 ? -by : by;
+    const float at = ang * SP_N / 360 + .5f, x = (at - floorf(at + .5f)) * 6.2831853f * STY_SPIN_LOOK_PEG_AT / SP_N, k = STY_SPIN_LOOK_TIP / (STY_SPIN_LOOK_TIP_AT - STY_SPIN_LOOK_PEG_AT), by = LV_MAX(0.0f, STY_SPIN_PEGS_REACH - fabsf(x)) * k * k; return x > 0 ? -by : by;
 }
 static void sp_pegs(float dt, float from, float to, float v, float fast) {
     const float most = sp_push(180.0f / SP_N - .01f), w = 6.2831853f * STY_SPIN_PEGS_HZ; const int n = LV_CLAMP(1, (int)(dt * 500), 40); const float h = dt / n;
@@ -4149,9 +4149,11 @@ static void count_back(lv_event_t *e) {                     /* Back goes back on
     }
     else screen_create_puck(NULL);
 }
+static lv_color_t pd_shade(int k), pd_ink(int k);          /* the shades between the page's two colors, as the PIN's numbers have them */
 static void screen_count(int mode, const char *title, const char *foot) {
     count_mode = mode; static const menu_do does[] = { { "twelve", count_pick, 12 }, { "twentyfour", count_pick, 24 }, { "eighteen", count_pick, 18 }, { "fifteen", count_pick, 15 }, { "twentyone", count_pick, 21 } };
-    static EXT_RAM_BSS_ATTR menu_item it[6]; int n = menu_from("count", does, MENU_N(does), it, 5); it[n++] = menu_back(count_back);
+    static EXT_RAM_BSS_ATTR menu_item it[6]; int n = menu_from("count", does, MENU_N(does), it, 5);
+    for (int i = 0; i < n; i++) { const int k = (10 - 3 * (it[i].arg / 3 - 4) * 3 / 4) % 10; it[i].bg = lv_color_to_u32(pd_shade(k)) & 0xFFFFFF; it[i].ink = lv_color_to_u32(pd_ink(k)) & 0xFFFFFF; } it[n++] = menu_back(count_back);   /* from the page's ink, for the fewest words, on toward the page */
     lv_obj_t *s = new_screen(); marble_menu(s, title, it, n, foot);
     if (mode != 2) guide_here(mode ? GD_S_SCREEN_NEW : GD_S_SCREEN_TYPE_COUNT); show(s);   /* the wheel's page asks and explains by itself */
 }
@@ -6310,11 +6312,11 @@ static void screen_clock(lv_event_t *e) { clock_zone_page(NULL); }
 static inline uint16_t mix32(uint16_t a, uint16_t b, uint32_t m) {   /* m: how much of b, 0 to 32 */
     const uint32_t p = (a | (uint32_t)a << 16) & 0x07E0F81F, q = (b | (uint32_t)b << 16) & 0x07E0F81F, r = (p + ((q - p) * m >> 5)) & 0x07E0F81F; return (uint16_t)(r | r >> 16);
 }
-typedef struct { const char *key, *with, *label; } check_box; static const check_box parts_box[MENU_CHECKS_PARTS_N] = MENU_CHECKS_PARTS;
+typedef struct { const char *key, *label, *his; int8_t bit; bool fixed; } check_box; static const check_box parts_box[MENU_CHECKS_PARTS_N] = MENU_CHECKS_PARTS;
 static void him_unclothe(void), him_off(void), hv_put(lv_obj_t *s);
 /* A switch with its words beside it: shared/styles.js keep_page. How far it is over, 0 to 256, is kept with it */
 static void flip_draw(lv_event_t *e) {
-    lv_obj_t *o = lv_event_get_target(e); lv_area_t a; lv_obj_get_coords(o, &a); switch_draw(lv_event_get_layer(e), a.x1 + STY_SIGNS_SWITCH_W * STY_KEEP_SWITCH * STY_GLASS / 2, (a.y1 + a.y2 + 1) / 2.0f, STY_KEEP_SWITCH, (intptr_t)lv_obj_get_user_data(o) / 256.0f, LIGHT, NAVY, lv_obj_get_style_opa_recursive(o, 0));
+    lv_obj_t *o = lv_event_get_target(e); lv_area_t a; lv_obj_get_coords(o, &a); switch_draw(lv_event_get_layer(e), a.x1 + STY_SIGNS_SWITCH_W * STY_KEEP_SWITCH * STY_GLASS / 2, (a.y1 + a.y2 + 1) / 2.0f, STY_KEEP_SWITCH, (intptr_t)lv_obj_get_user_data(o) / 256.0f, lv_event_get_user_data(e) ? lv_color_mix(LIGHT, NAVY, (uint8_t)(255 * STY_CHECK_FIXED)) : LIGHT, NAVY, lv_obj_get_style_opa_recursive(o, 0));
 }
 static void flip_goes(void *o, int32_t v) { lv_obj_set_user_data(o, (void *)(intptr_t)v); lv_obj_set_style_text_opa(lv_obj_get_child(o, 0), (lv_opa_t)(255 * (STY_KEEP_OFF + (1 - STY_KEEP_OFF) * v / 256)), 0); lv_obj_invalidate(o); }
 static void flip_to(lv_obj_t *o, bool on) { lv_anim_t a; lv_anim_init(&a); lv_anim_set_var(&a, o); lv_anim_set_exec_cb(&a, flip_goes); lv_anim_set_values(&a, (int)(intptr_t)lv_obj_get_user_data(o), on ? 256 : 0); lv_anim_set_duration(&a, STY_KEEP_MS); lv_anim_set_path_cb(&a, lv_anim_path_ease_in_out); lv_anim_start(&a); }
@@ -6322,10 +6324,10 @@ static void flip_shakes(void *o, int32_t v) { lv_obj_set_style_translate_x(o, (i
 static void flip_wiggle(lv_obj_t *o) { lv_anim_t a; lv_anim_init(&a); lv_anim_set_var(&a, o); lv_anim_set_exec_cb(&a, flip_shakes); lv_anim_set_values(&a, 0, 1000); lv_anim_set_duration(&a, STY_KEEP_WIGGLE_MS); lv_anim_start(&a); }
 static void flip_comes(void *o, int32_t v) { lv_obj_set_style_opa(o, (lv_opa_t)v, 0); lv_obj_set_style_translate_x(o, -(int32_t)lrintf(STY_KEEP_COME_PX * (1 - v / 255.0f)), 0); lv_obj_update_flag(o, LV_OBJ_FLAG_HIDDEN, !v); }
 static void flip_shows(lv_obj_t *o, bool on) { const int now = lv_obj_has_flag(o, LV_OBJ_FLAG_HIDDEN) ? 0 : lv_obj_get_style_opa(o, 0); lv_obj_update_flag(o, LV_OBJ_FLAG_CLICKABLE, on); lv_anim_t a; lv_anim_init(&a); lv_anim_set_var(&a, o); lv_anim_set_exec_cb(&a, flip_comes); lv_anim_set_values(&a, now, on ? 255 : 0); lv_anim_set_duration(&a, STY_KEEP_COME_MS); lv_anim_set_path_cb(&a, lv_anim_path_ease_out); lv_anim_start(&a); }
-static lv_obj_t *flip_make(lv_obj_t *p, int i, const char *label, bool on, lv_event_cb_t cb, int x, int y, int room) {   /* x, y: its left end and its middle; its words take the tap too */
+static lv_obj_t *flip_make(lv_obj_t *p, int i, const char *label, bool on, lv_event_cb_t cb, int x, int y, int room) {   /* x, y: its left end and its middle; its words take the tap too. i: which; 0 is always on and looks it: its track half way between the page's colors */
     const int words = (int)lrintf(STY_SIGNS_SWITCH_W * STY_KEEP_SWITCH * STY_GLASS) + STY_KEEP_GAP; label = LT(label); const lv_font_t *const font = row_font(label, STY_KEEP_FONT, room - words);
     lv_obj_t *o = lv_obj_create(p); lv_obj_remove_style_all(o); lv_obj_remove_flag(o, LV_OBJ_FLAG_SCROLLABLE); lv_obj_add_flag(o, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_OVERFLOW_VISIBLE); lv_obj_set_size(o, room, STY_KEEP_ROW); lv_obj_set_pos(o, x, y - STY_KEEP_ROW / 2);
-    lv_obj_add_event_cb(o, flip_draw, LV_EVENT_DRAW_MAIN, NULL); lv_obj_add_event_cb(o, cb, LV_EVENT_CLICKED, (void *)(intptr_t)i);
+    lv_obj_add_event_cb(o, flip_draw, LV_EVENT_DRAW_MAIN, (void *)(intptr_t)!i); lv_obj_add_event_cb(o, cb, LV_EVENT_CLICKED, (void *)(intptr_t)i);
     lv_obj_t *l = lv_label_create(o); lv_label_set_text(l, label); lv_obj_set_style_text_font(l, font, 0); lv_obj_set_style_text_color(l, LIGHT, 0); lv_obj_align(l, LV_ALIGN_LEFT_MID, words, 0); flip_goes(o, on ? 256 : 0); return o;
 }
 static int face_key(const char *key) { int k = 0; while (k < F_N && strcmp(FACE_KEY[k], key)) k++; return k; }

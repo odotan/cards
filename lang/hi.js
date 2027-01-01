@@ -463,6 +463,7 @@ LANG.words({
 
 "Add to Home Screen": "होम स्क्रीन पर जोड़ें",
 "Eyebrows": "भौंहें",
+"Eyelashes": "पलकें",
 "Nose": "नाक",
 "Mouth": "मुँह",
 "Hair": "बाल",

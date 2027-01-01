@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: d352f3fd20e3827e16cd09bb676bdbfd0a68a0daf058e4a28a65432d76e654be */
+/* SHA-256 of shared/menu.js: 2ed7857b9ef59a4293abda2eb715b3f598fd6e290ef9eb6d5bdfc2a897f2e027 */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -22,6 +22,8 @@ static const uint8_t MENU_DEF_PLACE[MENU_PAL_N] = { 1, 2, 0, 3, 4, 5, 6, 7, 8 };
 static const uint8_t MENU_PAIR_PLACE[MENU_PAIRS] = { 1, 2, 0, 3, 4, 5, 6 };
 typedef struct { const char *id, *label; uint8_t ci, inv; const char *state[2]; const char *pick[4]; uint8_t pick_n, r; const char *why, *says[4]; float edge; bool arc; uint8_t sign; bool away, acts, box; uint8_t row; const char *under; } menu_look;      /* under: it is about that switch, and pale while that one is off; arc: it lies in the bottom arc, on a screen that has nothing to go back to; pick: the words of a picker, in its marble of radius r, and the line that stands there while it can not be chosen; ci: the place in the shared order; inv: the inverse look; state: a toggle's words for off and on, shown under its name */
 typedef struct { const char *key, *title; uint8_t n; const menu_look *items; bool alike; float inside; bool leads; } menu_screen;
+/* what an avatar can wear at his neck, by its number in js/avatar-parts.js */
+#define MENU_NECKS { "None", "Bow tie", "Tie", "Scarf", "Necklace", "Medal", "Bandana", "Cape", "Flowers", "Pearls" }
 static const menu_look MENU_I_home[] = { { "create", "Create a seed phrase", 0, 0 }, { "have", "I have a seed phrase", 1, 0 }, { "settings", "Settings", 2, 0, .arc = true } };
 static const menu_look MENU_I_create[] = { { "on_puck", "On this device", 2, 0 }, { "on_phone", "On another device", 1, 1 } };
 static const menu_look MENU_I_ways[] = { { "any", "Any text", 2, 0 }, { "spin", "Spin a seed phrase", 1, 0 }, { "mnem", "Mnemonic phrase", 5, 1 } };
@@ -42,8 +44,8 @@ static const menu_look MENU_I_card_wallet[] = { { "card_open", "Open it", 1, 0 }
 static const menu_look MENU_I_card_lock[] = { { "lock_password", "Password", 1, 0 }, { "lock_pin", "PIN", 3, 0 }, { "lock_open", "Not locked", 5, 0 } };
 static const menu_look MENU_I_face[] = { { "show_face", "Show avatar", 5, 0, { "Off", "On" }, .acts = true }, { "show_clock", "Show clock", 5, 0, { "Off", "On" }, .acts = true } };
 static const menu_look MENU_I_avatars[] = { { "parts", "Parts", 3, 0 }, { "avatar", "Create another avatar", 4, 1 } };
-#define MENU_CHECKS_PARTS { { "hair", "", "Hair" }, { "brow", "lash", "Eyebrows" }, { "nose", "", "Nose" }, { "mouth", "", "Mouth" }, { "", "", "Beard" }, { "", "", "Cheeks" }, { "ears", "", "Ears" }, { "", "", "Glasses" }, { "headphones", "", "Headphones" }, { "hat", "", "Hat" }, { "", "", "Shirt" }, { "tie", "", "Neck" }, { "hands", "", "Hands" }, { "", "", "Pants" }, { "", "", "Shoes" }, { "", "", "Holding" } }   /* a page of check marks: each box's setting and its words */
-#define MENU_CHECKS_PARTS_N 16
+#define MENU_CHECKS_PARTS { { "", "Eyes", NULL, -1, 1 }, { "brow", "Eyebrows", NULL, 1, 0 }, { "mouth", "Mouth", NULL, 3, 0 }, { "", "Beard", NULL, 4, 0 }, { "lash", "Eyelashes", NULL, -1, 0 }, { "nose", "Nose", NULL, 2, 0 }, { "", "Cheeks", NULL, 5, 0 }, { "", "Glasses", NULL, 7, 0 }, { "hair", "Hair", NULL, 0, 0 }, { "hands", "Hands", NULL, 12, 0 }, { "", "Holding", NULL, 15, 0 }, { "tie", "Neck", "Tie", 11, 0 }, { "", "Shirt", NULL, 10, 0 }, { "", "Pants", NULL, 13, 0 }, { "", "Shoes", NULL, 14, 0 }, { "ears", "Ears", NULL, 6, 0 }, { "hat", "Hat", NULL, 9, 0 }, { "headphones", "Headphones", NULL, 8, 0 } }   /* a page of check marks: each box's setting, its words, its words for Jonemo, its place in an avatar's number, always on */
+#define MENU_CHECKS_PARTS_N 18
 static const menu_look MENU_I_sound[] = { { "microphone", "Microphone", 0, 0 }, { "sound_test_puck", "Sound test", 4, 1 }, { "setup_again", "Set up again", 5, 0 }, { "speech", "Speech", 7, 1 } };
 static const menu_look MENU_I_security[] = { { "pin", "PIN code", 0, 0 }, { "backup", "Backup", 0, 1 }, { "forget", "Save seed phrase\nto device memory", 5, 0, { "Off", "On" }, .acts = true }, { "keep_card", "Save seed phrase\nto SD card", 5, 1, { "Off", "On" }, .acts = true }, { "add_wallet", "Add another wallet", 3, 0 } };
 static const menu_look MENU_I_update[] = { { "upd_look", "Auto check", 0, 0, { "Off", "On" }, .acts = true, .row = 2 }, { "upd_auto", "Auto update", 5, 1, { "Off", "On" }, .acts = true, .row = 2 }, { "look_now", "Check now", 0, 0 }, { "from_file", "From a file", 3, 1 } };
@@ -351,7 +353,7 @@ static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a seed phrase", 
 #define MENU_CARD_IN_ERASED_NOT_SAYS LT("The card may be locked. Look at the small switch on its side.")
 #define MENU_LOCK_WHICH LT("Password or PIN?")
 #define MENU_LOCK_PASSWORD LT("With a password")
-#define MENU_LOCK_PASSWORD_SAYS LT("Safe if you lose the card. If you forget the password, only your paper helps.")
+#define MENU_LOCK_PASSWORD_SAYS LT("More secure if you lose the card. If you forget the password, only your paper helps.")
 #define MENU_LOCK_PIN LT("With a PIN")
 #define MENU_LOCK_PIN_SAYS LT("A computer can guess a PIN fast. A long password is safer. If you forget it, only your paper helps.")
 #define MENU_LOCK_OPEN LT("Not locked")
@@ -378,7 +380,7 @@ static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a seed phrase", 
 #define MENU_LOCK_IS_LOCKED_SAYS LT("If you forget its password, it can't bring your coins back.")
 #define MENU_LOCK_PAPER LT("My paper")
 #define MENU_LOCK_ADD_OPEN LT("Add one not locked")
-#define MENU_LOCK_SUB LT("With a password it's safe even if someone finds the card")
+#define MENU_LOCK_SUB LT("With a password, it's more secure, even if someone finds the card")
 #define MENU_PIN_WAITS_N 5
 static const struct { uint16_t s; const char *name; } MENU_PIN_WAITS[] = { { 0, "Immediately" }, { 30, "30 seconds" }, { 60, "1 minute" }, { 120, "2 minutes" }, { 300, "5 minutes" } };
 #define MENU_ABOUT_VERSION LT("Version")

@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.636",
+   "board": "big",
+   "file": "jonemo-big-v1.1.636.bin",
+   "sha256": "06e15819ae542672a3cac70537d92287df3d4fa4b5be1d2889aa055ac763aaf1",
+   "date": "2027-01-01",
+   "what": "Spin a seed has a smaller wheel with its pointer outside, and Parts shows him in the middle"
+ },
+ {
    "version": "1.1.635",
    "board": "big",
    "file": "jonemo-big-v1.1.635.bin",
    "sha256": "161f03b34056c888455f75411ca70bb61160456c4daaabcb446da9b2dc908ce5",
    "date": "2027-01-01",
+   "signed": "2027-01-01T05:29:43Z",
    "what": "Buttons follow the finger at once again, a lock in Settings, and he touches the edge when he bounces"
  },
  {

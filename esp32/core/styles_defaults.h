@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 0d6397a9c856447b0ee87209df5930764f608f41edd88e4f1ebc9bae82580174 */
+/* SHA-256 of shared/styles.js: 1843d2987de36dd9411b3fe4fd9370c2808db14bdf881ec59b897961f8a4e9b5 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -717,6 +717,7 @@
 #define STY_CHECK_MS 280
 #define STY_CHECK_UNIT 46.000f
 #define STY_CHECK_FAINT 0.200f
+#define STY_CHECK_FIXED 0.500f
 #define STY_CHECK_NAME 0.700f
 #define STY_CHECK_PEN 6.500f
 #define STY_CHECK_MARK { { -16.000f, 1.000f }, { -4.500f, 12.500f }, { 16.500f, -11.500f } }
@@ -757,8 +758,9 @@
 #define STY_LIVE_AVATARS_STAND { 0.0000f, -0.1300f, 0.6200f }
 #define STY_LIVE_AVATARS_CIRCLES { { -0.3300f, 0.6600f, 0.2000f }, { 0.2400f, 0.6300f, 0.2600f } }
 #define STY_LIVE_AVATARS_SHADES { 0.4000f, 1.0000f }
-#define STY_LIVE_PARTS_STAND { 0.4500f, 0.0600f, 0.7200f }
+#define STY_LIVE_PARTS_STAND { 0.0800f, 0.0600f, 0.7200f }
 #define STY_LIVE_PARTS_WHEEL { -0.3900f, 0.0500f, 1.0000f, 22.0000f }
+#define STY_LIVE_PARTS_VEIL { 0.7500f, -0.8500f, 0.1000f }
 #define STY_LIVE_PARTS_MARK 1.1500f   /* against its words */
 #define STY_LIVE_PARTS_HIGH 1.4200f
 #define STY_LIVE_PARTS_FIRST 3
@@ -957,18 +959,20 @@
 #define STY_SPIN_PEGS_REACH 4.7000f
 #define STY_SPIN_PEGS_HZ 7.0000f
 #define STY_SPIN_PEGS_DAMP 0.2200f
-#define STY_SPIN_LOOK_IN 118.0000f
-#define STY_SPIN_LOOK_LANE 149.0000f
+#define STY_SPIN_LOOK_IN 110.0000f
+#define STY_SPIN_LOOK_OUT 153.0000f
+#define STY_SPIN_LOOK_LANE 127.0000f
 #define STY_SPIN_LOOK_FONT (&lv_font_montserrat_16)
-#define STY_SPIN_LOOK_SIZE 0.9300f
+#define STY_SPIN_LOOK_SIZE 0.8000f
 #define STY_SPIN_LOOK_SHADE0 0.1000f
 #define STY_SPIN_LOOK_SHADE1 0.3600f
-#define STY_SPIN_LOOK_PEG_AT 166.0000f
-#define STY_SPIN_LOOK_PEG_R 2.6000f
+#define STY_SPIN_LOOK_PEG_AT 147.0000f
+#define STY_SPIN_LOOK_PEG_R 2.3000f
 #define STY_SPIN_LOOK_PEG_INK 0.8000f
 #define STY_SPIN_LOOK_RIM 0.5000f
-#define STY_SPIN_LOOK_TIP 18.5000f
-#define STY_SPIN_LOOK_TIP_W 7.0000f
+#define STY_SPIN_LOOK_TIP_AT 170.0000f
+#define STY_SPIN_LOOK_TIP 29.0000f
+#define STY_SPIN_LOOK_TIP_W 9.5000f
 #define STY_SPIN_ROLL_HIGH 62.0000f
 #define STY_SPIN_ROLL_FADE 20.0000f
 #define STY_SPIN_ROLL_SPEED0 4.0000f
@@ -976,17 +980,17 @@
 #define STY_SPIN_ROLL_SMEAR0 4.0000f
 #define STY_SPIN_ROLL_SMEAR1 34.0000f
 #define STY_SPIN_ROLL_INK 0.8500f
-#define STY_SPIN_SAY_TITLE_Y -86.0000f
-#define STY_SPIN_SAY_TITLE_FONT (&lv_font_montserrat_16)
-#define STY_SPIN_SAY_AT_Y -60.0000f
-#define STY_SPIN_SAY_AT_FONT (&lv_font_montserrat_20)
-#define STY_SPIN_SAY_NUMBER_Y -10.0000f
+#define STY_SPIN_SAY_TITLE_Y -72.0000f
+#define STY_SPIN_SAY_TITLE_FONT (&lv_font_montserrat_14)
+#define STY_SPIN_SAY_AT_Y -48.0000f
+#define STY_SPIN_SAY_AT_FONT (&lv_font_montserrat_18)
+#define STY_SPIN_SAY_NUMBER_Y -8.0000f
 #define STY_SPIN_SAY_NUMBER_FONT &percent_48
-#define STY_SPIN_SAY_LAST_Y 36.0000f
-#define STY_SPIN_SAY_LAST_FONT (&lv_font_montserrat_16)
-#define STY_SPIN_SAY_HINT_Y 72.0000f
-#define STY_SPIN_SAY_HINT_FONT (&lv_font_montserrat_18)
-#define STY_SPIN_SAY_W 176.0000f
+#define STY_SPIN_SAY_LAST_Y 30.0000f
+#define STY_SPIN_SAY_LAST_FONT (&lv_font_montserrat_14)
+#define STY_SPIN_SAY_HINT_Y 60.0000f
+#define STY_SPIN_SAY_HINT_FONT (&lv_font_montserrat_14)
+#define STY_SPIN_SAY_W 190.0000f
 /* Settings > General > About: parts of the glass from its middle, and px */
 #define STY_ABOUT_TOP -0.5850f
 #define STY_ABOUT_LOW 0.6400f
