@@ -1,8 +1,8 @@
-/* about.inc, part of ui.c: Settings > General > About, as in the web app (js/circle-about.js): what is known about this puck, a line each, and under them Why is Jonemo safe?, which opens the page to read (long_page).
+/* about.inc, part of ui.c: Settings > General > About, as in the web app (js/circle-about.js): what is known about this puck, a line each, and under them What is Jonemo?, which plays the guide (tour.inc), and Why is Jonemo safe?, which opens the page to read (long_page).
    All of it stands in the middle of its room; what is longer, with the numbers that Frame rate shows, scrolls. Words: shared/menu.js about, shared/reading.js; sizes: shared/styles.js about */
 #define ABO_FACTS 10
 static struct {
-    lv_obj_t *s, *box, *title, *fact[ABO_FACTS], *more; lv_timer_t *t; int facts, tabs; bool has_card; float row_y; tab_row card;
+    lv_obj_t *s, *box, *title, *fact[ABO_FACTS], *what, *more; lv_timer_t *t; int facts, tabs; bool has_card; float row_y; tab_row card;
 } abo;
 #define ABO_HIGH ((int)lrintf((STY_ABOUT_LOW - STY_ABOUT_TOP) * LCD_R + 16))   /* the area starts half a letter over the name's middle */
 static tab_row about_card(void) {
@@ -30,7 +30,7 @@ static void abo_put(void) {                                  /* everything where
     float y = 8;
     abo_at(abo.title, y); y += STY_ABOUT_TITLE_GAP;
     for (int i = 0; i < abo.facts; i++) { abo_at(abo.fact[i], y); lv_obj_update_layout(abo.fact[i]); const int h = lv_font_get_line_height(STY_ABOUT_FACT_FONT); y += STY_ABOUT_FACT_GAP + lv_obj_get_height(abo.fact[i]) - h; }
-    abo_at(abo.more, y + STY_ABOUT_ROW_GAP);
+    abo_at(abo.what, y + STY_ABOUT_ROW_GAP); abo_at(abo.more, y + STY_ABOUT_ROW_GAP + STY_ABOUT_LINK_GAP);
     lv_obj_update_layout(abo.box); abo_fade();
 }
 #if NEWER_ON
@@ -55,6 +55,8 @@ static void abo_fact(const char *t) {
     abo.fact[abo.facts++] = abo_label(b, STY_ABOUT_FACT_FONT, STY_ABOUT_SOFT); abo.row_y += STY_ABOUT_FACT_GAP + (n - 1) * lh;
 }
 static void screen_about(lv_event_t *e);
+static void tour_from(lv_event_cb_t back);
+static void about_what(lv_event_t *e) { click_play(); tour_from(screen_about); }   /* the guide, which leads back here */
 static void about_why(lv_event_t *e) { long_page(MENU_ABOUT_WHY, READING_WHY_SAFE, MENU_N(READING_WHY_SAFE), screen_about); }
 static void screen_about(lv_event_t *e) {
     lv_obj_t *s = new_screen(); page_is(s, screen_about); abo_ends(); abo.s = s; lv_obj_add_event_cb(s, abo_gone, LV_EVENT_DELETE, NULL);
@@ -71,6 +73,6 @@ static void screen_about(lv_event_t *e) {
 #if CONFIG_PUCK_DEV_UPDATE
     if ((w = net_fault())) abo_fact(w);
 #endif
-    abo.more = tells_more(o, MENU_ABOUT_WHY, about_why);
+    abo.what = tells_more(o, LT(TOUR_LINE), about_what); abo.more = tells_more(o, MENU_ABOUT_WHY, about_why);
     add_back(s, screen_general); abo_put(); show(s);
 }

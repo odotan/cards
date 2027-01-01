@@ -587,7 +587,7 @@
   const oneBall = label => ({ label, c: 0, rf: ST.one_button.r });   // the only button of a page: a circle as all the others are
   const theStory = () => { const lines = txt().split('\n'), n = lines.filter(l => l.trim()).length; return { zoom: 2.2, lines, count: WORDS.many(n, TEXT.common.n_line, TEXT.common.n_lines) }; };   // the story as it is shown wherever it is to be read
   const switchAt = (X, Y, size, go, ink, paper) => { const a = x.globalAlpha; x.save(); x.translate(X, Y); x.scale(size, size); drawSwitch(go, ink, paper, a); x.restore(); x.globalAlpha = a; };
-  const PART = { newer: () => newer, headEnd: () => headOf().end,
+  const PART = { newer: () => newer, tour: () => TR.opens(), headEnd: () => headOf().end,
     busyAt: () => busyAt(),
     story: () => theStory(),
     hx: c => hx(c), mix: (a, b, t) => mix(a, b, t), blend: (a, b, t) => blend(a, b, t), font: (w, p) => font(w, p), k: () => k(), balance: (t, m) => balance(t, m), txt, dt: () => lastDt, theme: () => theme() || { paper: NAVY, ink: BACK_C },

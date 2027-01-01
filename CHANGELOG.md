@@ -2,6 +2,11 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.660 (2027-01-01)
+
+- Settings > General > About has the line What is Jonemo? above Why is Jonemo safe?, in the web app and on the device. It plays the guide at any time, with a seed on the device or a wallet open too. A tap, or its end, leads back to About
+- The screensaver's lit bulb on the device has all five rays from the start. While the lock stood at the bottom too, the list that holds the drawing of both was full, and the last two rays were left out until the lock had gone
+
 ## v1.1.659 (2027-01-01)
 
 - Settings > Display > Screensaver reads as rows, in the web app and on the device: every name ends at the glass's middle line, its check mark stands on that line, and what belongs to it begins on the other side. Name and value stand close together, one row clearly apart from the next. From right to left the same, mirrored

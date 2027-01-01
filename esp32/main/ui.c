@@ -8312,7 +8312,7 @@ static bool show_can(bool moving) {                         /* moving: whatever 
     if (!moving && (arr.timer || mm_glide_ms || mm_falling)) return false;
     if (s == mm_scr) for (int i = 0; i < MENU_MIDDLE_N; i++) if (!strcasecmp(mm_name, LT(MENU_MIDDLE[i]))) return false;
     if (way_plain()) return false;                          /* his show needs both pictures */
-    for (int k = 0; k < 2; k++) { if (shot_open(&fm.shot[0], NULL) && shot_open(&fm.shot[1], NULL) && (sw.pic || (sw.pic = him_new(true))) && (sw.eyes || (sw.eyes = him_new(false))) && (sw.asks || (sw.asks = him_new_short(400)))) return true; if (!k) ui_spare(); }   /* no memory: what is only kept to be quick goes first */
+    for (int k = 0; k < 2; k++) { if (shot_open(&fm.shot[0], NULL) && shot_open(&fm.shot[1], NULL) && (sw.pic || (sw.pic = him_new(true))) && (sw.eyes || (sw.eyes = him_new(false))) && (sw.asks || (sw.asks = him_new_short(1000)))) return true; if (!k) ui_spare(); }   /* no memory: what is only kept to be quick goes first */
     return false;
 }
 static void show_shut(void);

@@ -1,5 +1,5 @@
 /* circle-tour.js: What is Jonemo?, the guide on the first page: a few scenes, each a moving picture with a sentence under it. What is in them is shared/tour.js, the device plays the same in main/tour.c.
-   It comes by itself once, when nobody touches the first page for a while, and by the line there at any time. A swipe to the side turns to another scene, a tap ends it; only the words with a line under them open a page to read, and the way back from there leads to the same scene.
+   It comes by itself once, when nobody touches the first page for a while, and by the line there at any time; About has the same line (opens), with a wallet open too, and from there it leads back to About. A swipe to the side turns to another scene, a tap ends it; only the words with a line under them open a page to read, and the way back from there leads to the same scene.
    js/circle.js calls window.CIRCLE_TOUR(api) once; screens: tour and term; line: what the first page shows; step: once a frame there. */
 window.CIRCLE_TOUR = api => {
   'use strict';
@@ -59,7 +59,7 @@ window.CIRCLE_TOUR = api => {
   const line = (x, cx, cy, R) => { const k = R / 180, l = T.line, y = cy + l.y * k, a0 = x.globalAlpha; if (q.seen <= 0) { q.line = null; return; } x.font = api.font('500', l.px * k); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = api.theme().ink; const t = tr(l.text), w = x.measureText(t).width; x.globalAlpha = a0 * q.seen; x.fillText(t, cx, y); x.fillRect(cx - w / 2, y + A.under * k, w, Math.max(1, A.line * k)); x.globalAlpha = a0; q.line = { x: cx, y, w: w / 2 + A.touch * k }; };
   const onLine = (a, c) => { const { R } = api.circle(); return q.line && Math.abs(c - q.line.y) < A.touch * R / 180 && Math.abs(a - q.line.x) < q.line.w; };
   const home = { paint: line, spot: (a, c) => onLine(a, c) ? { move() {}, up(b, d, lost) { if (!lost && onLine(b === undefined ? a : b, d === undefined ? c : d)) { q.came = true; window.CLICK.play(); opens(); } } } : null, tick: dt => { q.seen = Math.max(0, Math.min(1, q.seen + (api.speaks() ? -dt : dt) / .25)); if (!q.came && api.here() && api.idle() >= T.line.wait_s) { q.came = true; opens(); } }, keys: () => [{ label: T.line.text, act: () => { q.came = true; opens(); } }] };
-  return { home, start, probe: q, circle: () => api.circle(), screens: {
+  return { home, start, opens, probe: q, circle: () => api.circle(), screens: {
     tour: () => ({ map: true, title: '', full: true, no_eyes: true, paint, grab, tick, balls: [], keys: () => [{ label: 'Next', act: () => turn(1) }] }),
     term: () => ({ map: true, clear: P.low, title: '', paint: read, grab: (a, c) => RO.grab(a, c), turns: R => ({ y: { at: RO.y / R, lo: 0, hi: RO.max / R, page: RO.page / R, to: v => RO.at(v * R) } }), balls: [] }) } };
 };

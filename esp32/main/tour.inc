@@ -1,4 +1,4 @@
-/* tour.inc, part of ui.c: What is Jonemo?, the guide on the first page, as in the web app (js/circle-tour.js). It comes by itself once, when nobody touches the first page for a while, and by the line there at any time. A swipe to the side turns to another scene, a tap ends it;
+/* tour.inc, part of ui.c: What is Jonemo?, the guide on the first page, as in the web app (js/circle-tour.js). It comes by itself once, when nobody touches the first page for a while, and by the line there at any time; About has the same line, with a seed too, and from there it leads back to About. A swipe to the side turns to another scene, a tap ends it;
    only the words with a line under them open a page to read, and the way back from there leads to the same scene. Its pictures: main/tour.c */
 static struct { lv_obj_t *o; lv_timer_t *t; int i, from; float at, was, in; uint32_t last; lv_point_t down; lv_area_t link; bool pressed, came; } tr;
 static tour_colors tour_look(void) {
@@ -18,8 +18,9 @@ static void tour_paint(lv_event_t *e) {
     lv_layer_t *const l = lv_event_get_layer(e); const tour_colors c = tour_look(); const float u = tr.in * 2; const bool old = tr.from >= 0 && u < 1; const int i = old ? tr.from : tr.i; const float much = old ? 1 - u : tr.from < 0 ? tr.in : u - 1;
     if (much <= .01f) return; tour_draw(l, &l->_clip_area, i, old ? tr.was : tr.at, &c, much); tour_words(l, i, much, !old && TOUR_SCENE[i].link);
 }
-static void screen_tour(lv_event_t *e);
-static void tour_turn(int d) { const int i = tr.i + d; if (i < 0) return; if (i >= TOUR_SCENES) { lv_display_trigger_activity(NULL); go_home(NULL); return; } tr.from = tr.i; tr.was = tr.at; tr.i = i; tr.at = tr.in = 0; memset(&tr.link, 0, sizeof tr.link); lv_obj_invalidate(tr.o); }
+static void screen_tour(lv_event_t *e); static lv_event_cb_t tour_back;   /* where it leads when it is over: the first page, or About */
+static void tour_leaves(void) { (tour_back ? tour_back : go_home)(NULL); }
+static void tour_turn(int d) { const int i = tr.i + d; if (i < 0) return; if (i >= TOUR_SCENES) { lv_display_trigger_activity(NULL); tour_leaves(); return; } tr.from = tr.i; tr.was = tr.at; tr.i = i; tr.at = tr.in = 0; memset(&tr.link, 0, sizeof tr.link); lv_obj_invalidate(tr.o); }
 static void tour_tick(lv_timer_t *t) {
     const uint32_t now = lv_tick_get(); const float dt = LV_MIN(now - tr.last, 200u) / 1000.0f; tr.last = now; if (!tr.o || lv_obj_get_screen(tr.o) != lv_screen_active() || arr.timer || fm.on || sw.on) return;
     lv_display_trigger_activity(NULL); const float was = tr.at; tr.at += dt; if (tr.in < 1) { tr.in = LV_MIN(1.0f, tr.in + dt / TOUR_FADE_S); lv_obj_invalidate(tr.o); } else tour_moved(tr.o, tr.i, was, tr.at); if (tr.at >= TOUR_SCENE[tr.i].s) tour_turn(1);
@@ -28,15 +29,16 @@ static void tour_reads(void) { const int k = TOUR_SCENE[tr.i].page; static readi
 static void tour_touch(lv_event_t *e) {
     const lv_event_code_t c = lv_event_get_code(e); lv_point_t p; lv_indev_get_point(lv_indev_active(), &p); if (c == LV_EVENT_PRESSED) { tr.down = p; tr.pressed = true; return; } if (!tr.pressed) return; tr.pressed = false; if (c != LV_EVENT_RELEASED || arr.timer || fm.on || pull.on || lv_obj_get_screen(tr.o) != lv_screen_active()) return;
     const int dx = p.x - tr.down.x, dy = p.y - tr.down.y, far = TOUR_SWIPE * LCD_R / 180; if (abs(dx) > far && abs(dx) > abs(dy)) { tour_turn(dx < 0 ? 1 : -1); return; } if (abs(dx) > far || abs(dy) > far) return;
-    if (tr.link.x2 && p.x >= tr.link.x1 && p.x <= tr.link.x2 && p.y >= tr.link.y1 && p.y <= tr.link.y2) tour_reads(); else go_home(NULL);
+    if (tr.link.x2 && p.x >= tr.link.x1 && p.x <= tr.link.x2 && p.y >= tr.link.y1 && p.y <= tr.link.y2) tour_reads(); else tour_leaves();
 }
 static void tour_gone(lv_event_t *e) { if (lv_event_get_target(e) != tr.o) return; lv_timer_delete(tr.t); tr.t = NULL; tr.o = NULL; }
 static void screen_tour(lv_event_t *e) {                    /* from where it stands: tour_opens begins anew */
     scr_bg = scr_ink = 0; lv_obj_t *const s = new_screen(); sheet_none(s); no_eyes(s); if (tr.t) { lv_timer_delete(tr.t); tr.t = NULL; } lv_obj_t *const o = tr.o = lv_obj_create(s); lv_obj_remove_style_all(o); lv_obj_set_size(o, 2 * LCD_R, 2 * LCD_R); lv_obj_remove_flag(o, LV_OBJ_FLAG_SCROLLABLE); lv_obj_add_flag(o, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_add_event_cb(o, tour_paint, LV_EVENT_DRAW_MAIN, NULL); lv_obj_add_event_cb(o, tour_gone, LV_EVENT_DELETE, NULL); static const lv_event_code_t when[3] = { LV_EVENT_PRESSED, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }; for (int i = 0; i < 3; i++) lv_obj_add_event_cb(o, tour_touch, when[i], NULL);
-    tr.pressed = false; tr.from = -1; tr.in = 1; memset(&tr.link, 0, sizeof tr.link); tr.last = lv_tick_get(); tr.t = lv_timer_create(tour_tick, 33, NULL); add_back(s, go_home); show(s); keep_awake = true;
+    tr.pressed = false; tr.from = -1; tr.in = 1; memset(&tr.link, 0, sizeof tr.link); tr.last = lv_tick_get(); tr.t = lv_timer_create(tour_tick, 33, NULL); add_back(s, tour_back ? tour_back : go_home); show(s); keep_awake = true;
 }
-static void tour_opens(lv_event_t *e) { tr.came = true; tr.i = 0; tr.at = 0; screen_tour(NULL); }
+static void tour_opens(lv_event_t *e) { tr.came = true; tr.i = 0; tr.at = 0; tour_back = NULL; screen_tour(NULL); }
+static void tour_from(lv_event_cb_t back) { tr.i = 0; tr.at = 0; tour_back = back; screen_tour(NULL); }   /* from another page, to which it leads back */
 static lv_obj_t *tour_l; static void tour_l_gone(lv_event_t *e) { if (lv_event_get_target(e) == tour_l) tour_l = NULL; }
 static void tour_l_step(void) {                              /* the line makes room for his mouth while he says something */
     static uint32_t last; const uint32_t dt = LV_MIN(lv_tick_elaps(last), 60u); last = lv_tick_get(); if (!tour_l || lv_obj_get_screen(tour_l) != lv_screen_active()) return; const int was = lv_obj_get_style_opa(tour_l, 0), to = guide_talking() ? 0 : 255, now = to > was ? LV_MIN(to, was + (int)dt) : LV_MAX(to, was - (int)dt);

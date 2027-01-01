@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: b79fad09459499366a4c130c08c692d706b25cbadd05eab8336eb652babe8fc0 */
+/* SHA-256 of shared/styles.js: 1803b86a6ac8cd2c494e812c57393060e6313661c080b027e5258328cef73968 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -1038,6 +1038,7 @@
 #define STY_ABOUT_TITLE_GAP 32.0000f
 #define STY_ABOUT_FACT_GAP 24.0000f
 #define STY_ABOUT_ROW_GAP 14.0000f
+#define STY_ABOUT_LINK_GAP 30.0000f
 #define STY_ABOUT_SOFT 0.8000f
 #define STY_SCROLL_FADE 31.4f   /* over how much a row fades where there is more */
 #define STY_ABOUT_TITLE_FONT (&lv_font_montserrat_24)
