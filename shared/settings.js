@@ -22,6 +22,7 @@ window.SHARED_SETTINGS = {
   "edge_size": { "default": 80, "from": 0, "to": 100, "screen": "Settings > General > Developer > Simulator", "note": "How big the circles are that peek in from the edge, a slider since 1.1.482. shared/styles.js edges has the sizes; 28, 52 and 80 are what Small, Medium and Large were" },
   "hand": { "default": 0, "values": [0, 1], "screen": "Settings > Display > Mirror", "note": "0: as drawn, 1: the circles stand the other way round, left and right, for a left hand" },
   "edge_gap": { "default": 0, "from": 0, "to": 100, "screen": "Settings > General > Developer > Simulator", "note": "How far apart those circles stand; 0: they touch" },
+  "glass": { "default": 0, "from": 0, "to": 100, "screen": "Settings > General > Developer > Simulator", "note": "How much of a circle's own color is gone, so that the page shows through it; its edge, its highlight and its words stay. Only the Simulator's circles and the two that are held to confirm something" },
   "edge_deep": { "default": 80, "from": 25, "to": 100, "screen": "Settings > General > Developer > Simulator", "note": "How far in those circles come" },
   "gap": { "default": 14, "from": 0, "to": 100, "screen": "Settings > General > Developer > Simulator", "note": "How far apart any two circles lie, in thousandths of the round screen's radius" },
   "size": { "default": 50, "from": 0, "to": 100, "screen": "Settings > General > Developer > Simulator", "note": "How big the circles inside are; as far as there is room, and never too small for their words" },

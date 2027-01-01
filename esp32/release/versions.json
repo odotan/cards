@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.646",
+   "board": "big",
+   "file": "jonemo-big-v1.1.646.bin",
+   "sha256": "bee04d91b972051775ad06ca4620e62ec40688670a2eacb45b9646ee5198ed84",
+   "date": "2027-01-01",
+   "what": "Small faces on his way across the glass, and circles of glass to try"
+ },
+ {
    "version": "1.1.645",
    "board": "big",
    "file": "jonemo-big-v1.1.645.bin",
    "sha256": "cc7eeccd0c66541771a6f40882cbc55fb2dedbf9edf7b1e722e01cc46af5a6ad",
    "date": "2027-01-01",
+   "signed": "2027-01-01T08:17:37Z",
    "what": "With a PIN on, an update asks for it before anything is written"
  },
  {

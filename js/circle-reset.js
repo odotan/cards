@@ -1,11 +1,12 @@
 /* circle-reset.js: Settings > General > Reset. Switches for what goes, and one button; then a page that says what that means, and one with a short line and two circles that bounce about (js/roam.js), each to be held for a while; then a
    countdown that can be called off. Nothing is erased before it is over. Words and rows: shared/menu.js reset, numbers: shared/styles.js erase. Jonemo has the same in main/ui.c.
-   js/circle.js calls window.CIRCLE_RESET(api) once; api.erase does the erasing. */
+   js/circle.js calls window.CIRCLE_RESET(api) once; api.erase does the erasing. sure(title, says, then): the page with the two circles for anything else that can't be undone; then() once both were held. */
 window.CIRCLE_RESET = api => {
   'use strict';
   const M = window.SHARED_MENU.screens.reset, E = window.SHARED_STYLES.erase, B = window.SHARED_STYLES.roam, H = window.CIRCLE_HOLD, T = M.words, ROWS = M.rows.filter(q => q.on.includes('web')), tr = window.WORDS.say;
   const on = {}, seen = {}; let dim = 0;                      // on: which switches are; seen: how far each one has slid; dim: how much of the button is lit
   let st = null;                                             // the page that asks: two: the circles, got: which are done, wait: how long the first still counts, on: the one under the finger, or -1, held for so many seconds; left: seconds of the countdown, null before it; part: of the ring round the one that calls it off
+  let asks = null;                                           // what another page asks: { title, says, then }
   const some = () => ROWS.some(q => on[q.id]), near = (a, b, pace) => api.calm() ? b : a + (b - a) * Math.min(1, api.dt() * pace);
   const pinFirst = then => then();                           // the place of the PIN code: one that is set is asked for before anything here goes on
   const rowY = (i, cy, R) => cy + (E.rows.y + (i + (2 - ROWS.length) / 2) * E.rows.step) * R;   // one alone stands halfway between where two do
@@ -27,6 +28,7 @@ window.CIRCLE_RESET = api => {
   const names = [T.keep, T.keep + ' 2'], HOLD = B.both.hold_s[0], signs = () => names.forEach((l, i) => { const b = api.balls().find(q => q.label === l); if (!b) return; b.icon = st.got[i] ? api.sign('check') : undefined; b.name = st.got[i] ? ' ' : LANG(T.keep); });
   function got(i) {
     if (st.got[i] || st.left !== null) return; st.got[i] = st.two[i].still = true; st.on = -1; st.wait = B.both.stays_s; window.CLICK.play(); signs(); if (!st.got.every(Boolean)) return;
+    if (asks) { const { then } = asks; asks = null; st.over = true; then(); return; }
     st.left = E.count_s; api.redraw();
   }
   const keep = i => ({ grab: () => { if (st.got[i] || st.on >= 0) return { move() {}, up() {} }; st.two[i].still = true; st.on = i; st.held = 0; rounds(i); signs(); return { move() {}, up() { if (!st || st.on !== i) return; st.two[i].still = false; st.on = -1; signs(); } }; } });
@@ -59,7 +61,10 @@ window.CIRCLE_RESET = api => {
       const px = E.count.lose_px, lh = 1.3 * px * R / 188; x.font = api.font('600', px); window.CIRCLE_ROWS.of(x, LANG(T.lose), { y: E.count.lose_y * R, lh, R, high: .38 * px * R / 188, most: E.count.lose_w * R }).forEach((t, i) => x.fillText(t, cx, cy + E.count.lose_y * R + i * lh)); }
     x.restore();
   }
+  const both = (paper, ink) => names.map((label, i) => ({ label, name: LANG(T.keep), rf: B.both.r[i] / 180, fix: at[i], still: true, pair: i ? [api.blend(paper, ink, .22), ink] : [ink, paper], dial: keep(i), glass: true, act: () => got(i) }));
+  const sure = (title, says, then) => { asks = { title, says, then }; start(); api.open('sure'); };
   const S = {
+    sure: () => { if (!st) start(); const [paper, ink] = api.pairNow(), a = asks || { title: '', says: '' }; place(); return { title: a.title, sub: a.says, mood: 'calm', paint: ask, leave: () => { st = null; }, balls: both(paper, ink) }; },
     reset: () => ({ zoom: 1.3, title: tr(M.title), paint: rows, grab, keys: () => ROWS.map(q => ({ label: q.label, act: () => flip(q) })),
       balls: [{ label: T.button, rf: E.button.r, pair: api.pairNow().slice().reverse(), into: api.pairNow(), dim: () => E.button.off + (1 - E.button.off) * dim, act: () => { if (some()) pinFirst(() => api.open('reset_warn')); } }] }),
     reset_warn: () => { const q = ROWS.find(q => on[q.id]) || ROWS[0]; return { zoom: 1.3, title: tr(q.ask), sub: tr(q.says) + api.also(), mood: 'calm', balls: [{ label: TEXT.common.next, rf: E.button.r, pair: api.pairNow().slice().reverse(), into: api.pairNow(), act: () => { start(); api.open('reset_ask'); } }] }; },   // it stands still: the circles of the next page fly over its words
@@ -67,8 +72,8 @@ window.CIRCLE_RESET = api => {
       if (!st) start(); const q = ROWS.find(q => on[q.id]) || ROWS[0], [paper, ink] = api.pairNow(), counts = st.left !== null, busy = () => st && st.left !== null; place();
       return { zoom: 1.3, get title() { return busy() ? '' : tr(q.ask); }, get sub() { return busy() ? '' : tr(q.line); }, mood: 'calm', paint: ask, leave: () => { st = null; },
         balls: counts ? [{ label: T.cancel, rf: E.hold.r, fix: [0, E.hold.y], still: true, pair: [ink, paper], dial: off, act: cancel }]
-          : names.map((label, i) => ({ label, name: LANG(T.keep), rf: B.both.r[i] / 180, fix: at[i], still: true, pair: i ? [api.blend(paper, ink, .22), ink] : [ink, paper], dial: keep(i), act: () => got(i) })) };
+          : both(paper, ink) };
     },
   };
-  return { screens: S, fresh: () => { for (const q of ROWS) { on[q.id] = false; seen[q.id] = 0; } dim = 0; }, probe: { at: () => st, on } };
+  return { screens: S, sure, fresh: () => { for (const q of ROWS) { on[q.id] = false; seen[q.id] = 0; } dim = 0; }, probe: { at: () => st, on } };
 };

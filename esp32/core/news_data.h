@@ -1,6 +1,7 @@
 /* news_data.h - made by tools/news_data.mjs from the app's shared/news.js. Do not edit by hand. */
 #pragma once
 static const struct { const char *v, *line[3]; } NEWS[] = {
+    { "1.1.646", { "He winks, yawns and blows gum on his way", "Simulator: Glass, for circles you can see through", "Web app: check your copy, and spin a seed phrase" } },
     { "1.1.645", { "With a PIN on, an update asks for it first" } },
     { "1.1.644", { "Screensaver: the lock is at the bottom now", "A small light bulb at the top keeps the screen on" } },
     { "1.1.643", { "Avatars and clocks move more smoothly", "Ten times more room for what comes next" } },
@@ -10,5 +11,4 @@ static const struct { const char *v, *line[3]; } NEWS[] = {
     { "1.1.639", { "With the clock, he's smaller and in front of it", "The stripes just slide out again", "The open lock looks open now" } },
     { "1.1.638", { "New versions say when they were released", "A taller wheel for when your PIN is asked for", "He lies right against the edge when he bounces" } },
     { "1.1.637", { "The clock and Jonemo are on the screensaver together", "The stripes at the top and bottom flow out the same way", "The lock in Settings shuts and shows the screensaver" } },
-    { "1.1.636", { "A smaller wheel in Spin a seed, pointer outside it", "Parts: he's in the middle, with hands and a tie", "The switch for paper shows that it can't be turned off" } },
 };

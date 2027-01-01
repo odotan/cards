@@ -119,11 +119,11 @@ window.SHARED_MENU = {
  },
  "middle": {
   "about": "The screens in the middle of something with a next step: making or bringing a wallet, typing words, paying, signing. The screensaver never moves their circles about, on the puck and in the web app. The light goes down and off as elsewhere. By the ids of bottom_arc.pages",
-  "pages": ["create", "have", "on_puck", "on_phone", "any", "story", "poem", "type", "count", "words", "mnem", "letters", "paper", "hidden", "hidorder", "hidstory", "hidkeep", "hidleave", "words_drop", "hidtype", "hidopen", "passphrase", "send", "sendcheck", "puckpay", "puckseed", "ready", "replace", "remove", "keyask", "pin_copy", "card_lock", "pin_new", "reset", "reset_warn", "reset_ask"]
+  "pages": ["create", "have", "on_puck", "on_phone", "any", "story", "poem", "type", "count", "spin_count", "spin", "spin_drop", "words", "mnem", "letters", "paper", "hidden", "hidorder", "hidstory", "hidkeep", "hidleave", "words_drop", "hidtype", "hidopen", "passphrase", "send", "sendcheck", "puckpay", "puckseed", "ready", "replace", "remove", "keyask", "pin_copy", "card_lock", "pin_new", "reset", "reset_warn", "reset_ask"]
  },
  "sheet": {
   "about": "The sheet with Settings comes down from the top edge over every page but these, by the web app's own ids: Settings itself, and where a finger types, turns or plays, the camera looks, something is heard or signed, or a code fills the glass. Jonemo marks its own in main/ui.c, sheet_none",
-  "none": ["settings", "type", "letters", "paper", "hidorder", "hidtype", "hidopen", "passphrase", "send", "scan", "sound_test", "puckseed", "recording", "sendcheck", "puckpay", "payqr", "watchkey", "key", "calm", "globe", "mycol", "lines", "circle", "soft", "swap", "swap_slot", "swap_people", "sim", "keyboard", "size", "carry", "reset_warn", "reset_ask"]
+  "none": ["settings", "type", "letters", "paper", "hidorder", "hidtype", "hidopen", "passphrase", "send", "scan", "sound_test", "puckseed", "recording", "sendcheck", "puckpay", "payqr", "watchkey", "key", "calm", "globe", "mycol", "spin", "lines", "circle", "soft", "swap", "swap_slot", "swap_people", "sim", "keyboard", "size", "carry", "reset_warn", "reset_ask"]
  },
  "swipes": {
   "about": "The first steps, after the first setup of Jonemo, circles, then what comes from the top. Each goes on by what it teaches: a tap on the circle, and Settings pulled down. Over Settings the lesson stays, here and on, in the web app too the first time that Settings is pulled down there: its circles are quiet until the swipe up, the way back, which leads on. The guide says both swipes again where they are used first (shared/guide.js pull, back)",
@@ -309,6 +309,8 @@ window.SHARED_MENU = {
    "poem": "Poem",
    "type": "Your own text",
    "count": "How many words?",
+   "spin_count": "How many words?",
+   "spin": "Spin a seed phrase",
    "words": "Your words",
    "mnem": "Mnemonic phrase",
    "address": "Address",
@@ -552,7 +554,7 @@ window.SHARED_MENU = {
    "about": "How the seed is made. On Jonemo its title is On Jonemo",
    "items": [
     { "id": "any", "label": "Any text", "look": ["Deep Blue", false], "r": 92, "on": ["web", "puck"] },
-    { "id": "spin", "label": "Spin a seed phrase", "look": ["Burgundy", false], "on": ["puck"] },
+    { "id": "spin", "label": "Spin a seed phrase", "look": ["Burgundy", false], "on": ["web", "puck"] },
     { "id": "mnem", "label": "Mnemonic phrase", "look": ["Citrus", true], "r": 68, "on": ["web", "puck"] }
    ]
   },
@@ -572,9 +574,9 @@ window.SHARED_MENU = {
    "items": [
     { "id": "twelve", "label": "12 words", "look": ["Citrus", false], "r": 86, "puck_r": 54, "on": ["web", "puck"] },
     { "id": "twentyfour", "label": "24 words", "look": ["Burgundy", true], "r": 64, "puck_r": 49, "on": ["web", "puck"] },
-    { "id": "eighteen", "label": "18 words", "look": ["Sage", false], "puck_r": 32, "on": ["puck"] },
-    { "id": "fifteen", "label": "15 words", "look": ["Indigo", true], "puck_r": 32, "on": ["puck"] },
-    { "id": "twentyone", "label": "21 words", "look": ["Lavender", false], "puck_r": 32, "on": ["puck"] }
+    { "id": "eighteen", "label": "18 words", "look": ["Sage", false], "puck_r": 32, "on": ["web", "puck"] },
+    { "id": "fifteen", "label": "15 words", "look": ["Indigo", true], "puck_r": 32, "on": ["web", "puck"] },
+    { "id": "twentyone", "label": "21 words", "look": ["Lavender", false], "puck_r": 32, "on": ["web", "puck"] }
    ]
   },
   "have": {
@@ -1340,7 +1342,7 @@ window.SHARED_MENU = {
   "sim": { "title": "Simulator", "items": [], "least": 0.12, "demo": ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"], "reset": "Defaults",
    "rows": [
     { "id": "gravity", "label": "Gravity" }, { "id": "bounce", "label": "Bounce" }, { "id": "glide", "label": "Glide" }, { "id": "attract", "label": "Attraction" }, { "id": "reach", "label": "Pull reach" },
-    { "id": "gap", "label": "Gap" }, { "id": "size", "label": "Size" }, { "id": "edge_size", "label": "Edge size" }, { "id": "edge_deep", "label": "Edge depth" }, { "id": "edge_gap", "label": "Edge gap" }
+    { "id": "gap", "label": "Gap" }, { "id": "size", "label": "Size" }, { "id": "edge_size", "label": "Edge size" }, { "id": "edge_deep", "label": "Edge depth" }, { "id": "edge_gap", "label": "Edge gap" }, { "id": "glass", "label": "Glass" }
    ],
    "about": "General > Developer > Simulator: how the circles move and lie, tried on real ones. In place of Interaction, Edge circles and Sliders" },
   "avatar": {

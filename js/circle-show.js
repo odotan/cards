@@ -295,6 +295,21 @@ window.SHOW = (FACE, may, got) => {
     for (let i = 0; i < balls.length; i++) for (let j = i + 1; j < balls.length; j++) { const a = balls[i], b = balls[j]; if (a.is !== 'free' || b.is !== 'free') continue; const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), g = a.r + b.r - d; if (g <= 0 || d < .01) continue; const nx = dx / d, ny = dy / d, v = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny; a.x -= nx * g / 2; a.y -= ny * g / 2; b.x += nx * g / 2; b.y += ny * g / 2; if (v < 0) { a.vx += v * nx; a.vy += v * ny; b.vx -= v * nx; b.vy -= v * ny; } }
     balls = balls.filter(b => b.is !== 'gone');
   }
+  /* On his way across the glass: every touch of the edge startles him, and in between, once each and in any order, he winks at you, yawns and blows a bubble of gum, which bursts by itself or at the edge.
+     What needs room or his hands stays at full size. His outline is taken anew as long as his face moves (step, below), so what sticks out touches the edge and is never cut. passes in main/show.c */
+  let pass = null;
+  const passBegin = () => { const does = ['wink', ...on('mouth') ? ['yawn', 'gum'] : []]; for (let i = does.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [does[i], does[j]] = [does[j], does[i]]; } pass = { does, at: 0, on: false, t: 0, w: 9 }; };
+  function passes(dt) {
+    const [x, y] = ride.toward, w = ride.bumped, goes = !!(x || y), lasts = { wink: .6, yawn: 1.35, gum: 1.5 }; if (w < pass.w || !goes) { if (pass.on) pass.at++; pass.on = false; pass.t = 0; bubble = null; } else pass.t += dt; pass.w = w;
+    face({ px: x * .63, py: y * .63, pr: S.face.pupil, mx: 0, lid: 0, lidR: 0, bl: 0, br: 0, mw: .9, mc: .8, mo: 0 });
+    if (w < .7) { face({ pr: .34, bl: .9, br: .9, mw: .4, mc: 0, mo: .34 }); return; }   // startled
+    const u = pass.t - (w < 9 ? .95 : .4), is = pass.does[pass.at]; if (!goes || u < 0 || !is) return; if (u >= lasts[is]) { if (pass.on) pass.at++; pass.on = false; pass.t = -99; return; }
+    pass.on = true;
+    if (is === 'wink') face({ px: 0, py: 0, lidR: u < .42 ? 1 : 0, br: -.2, bl: .4, mx: .14, mc: 1, mw: 1 });
+    else if (is === 'yawn') { const wide = u > .2 && u < 1, lid = wide ? .9 : .5, b = wide ? .6 : .2; face({ lid, lidR: lid, bl: b, br: b, mw: wide ? .72 : .4, mo: wide ? .95 : .2, mc: 0 }); }
+    else if (u < 1.2 && !ride.over.length) { bubble = bubble || { r: 0, to: 0, v: 0, c: pick(MARBLES) }; bubble.to = u < .35 ? 14 : u < .75 ? 26 : u < 1.05 ? 38 : 46; face({ px: 0, py: .6, bl: u * .5, br: u * .5, pr: S.face.pupil + u * .05, mw: .28, mc: 0, mo: .1 }); }
+    else { bubble = null; if (u < 1.2) pass.t += 1.2 - u; const lid = u < 1.32 ? 1 : 0; face({ lid, lidR: lid, pr: .34, bl: .9, br: .9, mw: .3, mo: .3, mc: 0 }); }
+  }
   function step(dt) {
     if (day !== dayTo) { day += Math.sign(dayTo - day) * Math.min(Math.abs(dayTo - day), dt / .35); DARK = blend(S.pair[0], S.pair[1], day); INK = blend(S.pair[1], S.pair[0], day); }
     dt *= 1 + PACE * stage; tm += dt; fit(); if (asleep) F.lid.to = F.lidR.to = 1;
@@ -305,7 +320,7 @@ window.SHOW = (FACE, may, got) => {
     if (look.free && !talk && now === 'rest' && tm > lipsAt) lips();
     if (look.free) { if (tm > wanderAt) { wander = [rnd(-.95, .95), rnd(-.75, .75)]; if (Math.random() < .25) wander = [0, .05]; wanderAt = tm + rnd(1, 2.8); } F.px.to = wander[0]; F.py.to = wander[1]; }
     else { const [x, y] = look.at(), dx = x - B.ox.x, dy = y - eyeY(), d = Math.hypot(dx, dy), f = d < 1 ? 0 : Math.min(1, d / 95) / d; F.px.to = dx * f; F.py.to = dy * f; }
-    if (ride) { const [u, v] = ride.toward, w = ride.bumped, o = w < .7; F.px.to = u * .63; F.py.to = v * .63; F.lid.to = F.lidR.to = 0; F.bl.to = F.br.to = o ? .5 : 0; F.mw.to = o ? .5 : .9; F.mc.to = o ? .2 : .8; F.mo.to = o ? .1 : 0; }
+    if (ride) passes(dt / (1 + PACE * stage));
     if (talk) { if (tm > sylAt) { const gap = Math.random() < .16; F.mo.to = gap ? .02 : rnd(.14, .5) * talk; F.mw.to = gap ? .7 : rnd(.45, .95); F.mc.to = rnd(.1, .7); sylAt = tm + (gap ? rnd(.2, .34) : rnd(.09, .17)); if (Math.random() < .3) { F.bl.to = rnd(0, .4); F.br.to = rnd(0, .4); B.nod.v += rnd(20, 55); } } talking = true; }
     else if (talking) { talking = false; F.mo.to = 0; }
     if (beat) { const b = tm / beatLen; if (Math.floor(b) !== tap) { tap = Math.floor(b); B.nod.v += 95; B.lean.to = (tap % 2 ? 1 : -1) * (now === 'finish' ? .13 : .085); if (now === 'music') R.curl.to = tap % 2 ? .3 : 0; } }
@@ -355,7 +370,7 @@ window.SHOW = (FACE, may, got) => {
   }
   // into the bounce: he stands still from here on, or his outline would not fit, and only his face moves
   function stands() { for (const k of ['ox', 'oy', 'nod', 'lean', 'low', 'shake', 'tx', 'ty', 'flap', 'turn']) B[k].x = B[k].to = B[k].v = 0; if (hat.is === 'head') { [hat.x, hat.y, hat.r] = seat(); hat.v = { x: 0, y: 0, r: 0 }; } }
-  function measure() { stands(); const q = app.BOUNCE.outline(whole, window.fresh); ride = q && app.BOUNCE(q.reach, q.mid, undefined, SIZE); return !!ride; }
+  function measure() { stands(); passBegin(); const q = app.BOUNCE.outline(whole, window.fresh); ride = q && app.BOUNCE(q.reach, q.mid, undefined, SIZE); return !!ride; }
   function draw(x, W, o = {}) {
     page = o.page || (() => DARK);
     const k = W / 360; x.setTransform(k, 0, 0, k, W / 2, W / 2); x.globalAlpha = 1; x.clearRect(-180, -180, 360, 360); x.save(); x.beginPath(); x.arc(0, 0, 180, 0, TAU); x.clip(); if (!o.page) { x.fillStyle = DARK; x.fillRect(-180, -180, 360, 360); } if (o.within) { x.beginPath(); x.arc(...o.within, 0, TAU); x.clip(); } if (o.place) { x.translate(o.place.x, o.place.y); x.scale(o.place.k, o.place.k); }
@@ -372,7 +387,7 @@ window.SHOW = (FACE, may, got) => {
     // out of the app's screen and back into it, with the same eyes: the pose they have now, taken over from the app's; and settled: he is where he belongs, with nothing still on its way
     take(p) { for (const k in F) if (p[k] !== undefined) { F[k].x = p[k]; F[k].v = 0; } }, settled() { still(); }, get pose() { return seen; },
     step(dt) { if (paused) return; if (!home && !asleep && !ride) told += dt; for (let n = Math.max(1, Math.ceil(dt * 120)), i = 0; i < n; i++) step(dt / n);
-      if (ride && ride.bumped < 2 && !(++looks % 4)) { const o = app.BOUNCE.outline(whole, window.fresh, ride.mid); if (o) ride.shape(o.reach); } }, draw, start: () => goTo(0), goTo, STAGES, get stage() { return stage; }, get eye() { const [x, y] = turn(0, eyeY()); if (!ride) return [x * SIZE, y * SIZE, B.e.x * SIZE, 0]; const q = ride.place, v = (y - ride.mid) * q.k; return [q.x - Math.sin(q.a) * v, q.y + Math.cos(q.a) * v, B.e.x * q.k, q.a]; }, land() { if (ride) ride.end(); }, get tieGap() { return tieY() + .02 * TIE.unit - mouthLow(); }, get got() { return got; }, get balls() { return balls.length; }, get flying() { return juggle ? juggle.balls.filter(b => b.y < 60).map(b => ({ x: b.x, y: b.y, r: b.r, head: Math.min(...[-1, 1].map(u => { const [X, Y] = turn(u * S.face.apart * B.e.x, eyeY()); return Math.hypot(b.x - X, b.y - Y) - b.r - B.e.x; })) })) : []; },
+      if (ride && (ride.bumped < 2 || pass.on) && !(++looks % 4)) { const o = app.BOUNCE.outline(whole, window.fresh, ride.mid); if (o) ride.shape(o.reach); } }, draw, start: () => goTo(0), goTo, STAGES, get stage() { return stage; }, get eye() { const [x, y] = turn(0, eyeY()); if (!ride) return [x * SIZE, y * SIZE, B.e.x * SIZE, 0]; const q = ride.place, v = (y - ride.mid) * q.k; return [q.x - Math.sin(q.a) * v, q.y + Math.cos(q.a) * v, B.e.x * q.k, q.a]; }, land() { if (ride) ride.end(); }, get tieGap() { return tieY() + .02 * TIE.unit - mouthLow(); }, get got() { return got; }, get balls() { return balls.length; }, get flying() { return juggle ? juggle.balls.filter(b => b.y < 60).map(b => ({ x: b.x, y: b.y, r: b.r, head: Math.min(...[-1, 1].map(u => { const [X, Y] = turn(u * S.face.apart * B.e.x, eyeY()); return Math.hypot(b.x - X, b.y - Y) - b.r - B.e.x; })) })) : []; },
     touch(x, y) { if (!held) { held = true; drop(); F.bl.to = F.br.to = .35; F.pr.to = .5; B.nod.v -= 50; } touched = tm; see(() => [x, y]); }, release() { held = false; touched = tm; },
     // out of the show: as he is before it, his eyes and what is his own; and into it from there, with his eyes already up
     rest() { awake(); if (home) return; drop(); clean(); balls = []; ball = null; queue = null; stage = 0; recent = []; F.lk.x = F.nk.x = B.hair.x = 1; home = true; asleep = false; if (!held) { see(null); calm(); } },

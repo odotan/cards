@@ -363,18 +363,22 @@ static void dome_now(lv_obj_t *s) {
 #define IS_BALL LV_OBJ_FLAG_USER_2
 #define PICS 72
 #define PICS_LEAVE (700 * 1024)                             /* so much of the outside memory stays free for the page itself: its lists, codes and words. The ready pictures give way first */
+/* Simulator > Glass: how much of its own color is gone from a circle that is made of glass, in per cent; its edge, its highlight and its words stay. Only those marked with it: the Simulator's own and the two that are held */
+static int set_glass;
+#define IS_GLASS LV_OBJ_FLAG_USER_3
+static int glass_of(const lv_obj_t *o) { return lv_obj_has_flag(o, IS_GLASS) ? set_glass : 0; }
 static EXT_RAM_BSS_ATTR struct { lv_image_dsc_t img; uint32_t rgb, used; int16_t w; int k; } pics[PICS]; static uint32_t pics_at;
 static void pics_spare(void) { for (int i = 0; i < PICS; i++) { free((void *)pics[i].img.data); pics[i].img.data = NULL; pics[i].used = 0; } }
 static int balls_dome(void) { return flat ? 0 : set_dome; }
-static const lv_image_dsc_t *ball_pic(int w, lv_color_t c) {
-    const uint32_t rgb = lv_color_to_u32(c) & 0xFFFFFF; const int k = balls_dome(), as = k; int old = 0; size_t all = 0;
+static const lv_image_dsc_t *ball_pic(int w, lv_color_t c, int glass) {
+    const uint32_t rgb = lv_color_to_u32(c) & 0xFFFFFF; const int k = balls_dome(), as = k + 4 * glass; int old = 0; size_t all = 0;
     if (w < 8 || w > 2 * LCD_R || !k) return NULL;
     for (int i = 0; i < PICS; i++) { if (pics[i].img.data && pics[i].w == w && pics[i].rgb == rgb && pics[i].k == as) { pics[i].used = ++pics_at; return &pics[i].img; } if (pics[i].used < pics[old].used) old = i; all += pics[i].img.data ? pics[i].img.data_size : 0; }
     const size_t size = 3 * (size_t)w * w;
     while (all + size > 1500000 || (ROOMY && all && heap_caps_get_free_size(OUTSIDE_MEM) < size + PICS_LEAVE)) { int o = -1; for (int i = 0; i < PICS; i++) if (pics[i].img.data && (o < 0 || pics[i].used < pics[o].used)) o = i; if (o < 0) break; all -= pics[o].img.data_size; free((void *)pics[o].img.data); pics[o].img.data = NULL; pics[o].used = 0; old = o; }
     free((void *)pics[old].img.data); pics[old].img.data = NULL; pics[old].used = 0;
     uint8_t *px = heap_caps_malloc(size, OUTSIDE_MEM); if (!px && ROOMY) { pics_spare(); px = heap_caps_malloc(size, OUTSIDE_MEM); } if (!px) return NULL;   /* none left: the other ready pictures go, this page's are made again as they are drawn */
-    if (!dome_ball(px, w, rgb, k)) { free(px); return NULL; }
+    if (!dome_ball(px, w, rgb, k, glass / 100.0f)) { free(px); return NULL; }
     pics[old].img = (lv_image_dsc_t){ .header = { .magic = LV_IMAGE_HEADER_MAGIC, .cf = LV_COLOR_FORMAT_RGB565A8, .w = (uint16_t)w, .h = (uint16_t)w, .stride = (uint16_t)(2 * w) }, .data_size = size, .data = px };
     lv_image_cache_drop(&pics[old].img); pics[old].rgb = rgb; pics[old].w = (int16_t)w; pics[old].k = as; pics[old].used = ++pics_at;
     return &pics[old].img;
@@ -382,11 +386,11 @@ static const lv_image_dsc_t *ball_pic(int w, lv_color_t c) {
 static void film_spare(void);
 void ui_spare(void) { pics_spare(); film_spare(); }   /* the ready pictures give their memory back; they are made again when needed */
 static int ball_full(lv_obj_t *o);                          /* how wide it is when it's done growing */
-static void ball_paint(lv_layer_t *layer, const lv_area_t *a, int full, lv_color_t c, lv_opa_t opa) {   /* the picture of a ball that is full across, to fill a */
-    const int w = lv_area_get_width(a); const lv_image_dsc_t *p = w > 0 ? ball_pic(full, c) : NULL; if (!p) { if (w >= 8 && balls_dome()) { lv_draw_rect_dsc_t r; lv_draw_rect_dsc_init(&r); r.bg_color = c; r.bg_opa = opa; r.radius = LV_RADIUS_CIRCLE; lv_draw_rect(layer, &r, a); } return; }   /* no memory for its picture: a plain circle */
+static void ball_paint(lv_layer_t *layer, const lv_area_t *a, int full, lv_color_t c, lv_opa_t opa, int glass) {   /* the picture of a ball that is full across, to fill a */
+    const int w = lv_area_get_width(a); const lv_image_dsc_t *p = w > 0 ? ball_pic(full, c, glass) : NULL; if (!p) { if (w >= 8 && balls_dome()) { lv_draw_rect_dsc_t r; lv_draw_rect_dsc_init(&r); r.bg_color = c; r.bg_opa = (lv_opa_t)(opa * (100 - glass) / 100); r.radius = LV_RADIUS_CIRCLE; lv_draw_rect(layer, &r, a); } return; }   /* no memory for its picture: a plain circle */
     if (layer->color_format == LV_COLOR_FORMAT_RGB565) {   /* straight into the picture: LVGL's own way to draw one smaller took half of all the time (1.1.423 to 1.1.425) */
         const lv_area_t *c = &layer->_clip_area, *b = &layer->buf_area; const int stride = layer->draw_buf->header.stride / 2;
-        dome_put((uint16_t *)layer->draw_buf->data + (c->y1 - b->y1) * stride + (c->x1 - b->x1), stride, c->x1, c->y1, c->x2, c->y2, (const uint16_t *)p->data, full, a->x1, a->y1, w, opa); return;
+        (glass ? dome_put_clear : dome_put)((uint16_t *)layer->draw_buf->data + (c->y1 - b->y1) * stride + (c->x1 - b->x1), stride, c->x1, c->y1, c->x2, c->y2, (const uint16_t *)p->data, full, a->x1, a->y1, w, opa); return;
     }
     lv_draw_image_dsc_t d; lv_draw_image_dsc_init(&d); d.src = p; d.opa = opa; lv_area_t at = *a;
     if (w != full) { d.scale_x = d.scale_y = 256 * w / full; d.pivot.x = d.pivot.y = 0; d.antialias = 1; at.x2 = at.x1 + full - 1; at.y2 = at.y1 + full - 1; }
@@ -395,16 +399,20 @@ static void ball_paint(lv_layer_t *layer, const lv_area_t *a, int full, lv_color
 static void ball_draw(lv_event_t *e) {
     lv_obj_t *o = lv_event_get_target(e); if (!balls_dome()) return;
     lv_area_t a; lv_obj_get_coords(o, &a); int full = ball_full(o); if (!full) full = (int)(intptr_t)lv_event_get_user_data(e);
-    ball_paint(lv_event_get_layer(e), &a, full ? full : lv_area_get_width(&a), lv_obj_get_style_bg_color(o, LV_PART_MAIN), lv_obj_get_style_opa(o, LV_PART_MAIN));
+    ball_paint(lv_event_get_layer(e), &a, full ? full : lv_area_get_width(&a), lv_obj_get_style_bg_color(o, LV_PART_MAIN), lv_obj_get_style_opa(o, LV_PART_MAIN), glass_of(o));
 }
 static void ball_shade(lv_obj_t *o) {                       /* as Flat look is now */
-    const int k = balls_dome(); lv_obj_set_style_bg_opa(o, k ? LV_OPA_TRANSP : LV_OPA_COVER, 0);
+    const int k = balls_dome(); lv_obj_set_style_bg_opa(o, k ? LV_OPA_TRANSP : (lv_opa_t)(255 * LV_MAX(STY_SIM_GLASS_FLAT, 100 - glass_of(o)) / 100), 0);
     if (k) lv_obj_set_style_bg_grad_dir(o, LV_GRAD_DIR_NONE, 0);
 }
 static void came_note(lv_event_t *e);
 static void ball_make(lv_obj_t *o, int full) {              /* full: its full width where it opens smaller, 0 for as wide as it is */
     if (!lv_obj_has_flag(o, IS_BALL)) { lv_obj_add_flag(o, IS_BALL); lv_obj_add_event_cb(o, ball_draw, LV_EVENT_DRAW_MAIN_BEGIN, (void *)(intptr_t)full); if (lv_obj_check_type(o, &lv_button_class)) for (int i = 0; i < 2; i++) lv_obj_add_event_cb(o, came_note, (i ? LV_EVENT_CLICKED : LV_EVENT_SHORT_CLICKED) | LV_EVENT_PREPROCESS, NULL); }
     ball_shade(o);
+}
+static void glass_make(lv_obj_t *o, uint32_t bg, uint32_t ink, uint32_t page, uint32_t page_ink) {   /* its words in its own ink as long as they read well, then in the page's, which shows through */
+    lv_obj_add_flag(o, IS_GLASS); const uint32_t seen = lv_color_to_u32(lv_color_mix(lv_color_hex(page), lv_color_hex(bg), (uint8_t)(255 * glass_of(o) / 100))) & 0xFFFFFF; const lv_color_t c = lv_color_hex(dome_reads(seen, ink, page_ink) ? ink : page_ink);
+    for (uint32_t i = 0; i < lv_obj_get_child_count(o); i++) { lv_obj_t *const l = lv_obj_get_child(o, i); if (lv_obj_check_type(l, &lv_label_class)) lv_obj_set_style_text_color(l, c, 0); } if (lv_obj_has_flag(o, IS_BALL)) ball_shade(o); lv_obj_invalidate(o);
 }
 static bool ball_like(lv_obj_t *o) {                        /* a filled round button that isn't the arc */
     const int32_t w = lv_obj_get_style_width(o, 0); return w > 0 && w == lv_obj_get_style_height(o, 0) && w <= 2 * LCD_R && lv_obj_get_style_radius(o, 0) == LV_RADIUS_CIRCLE && lv_obj_get_style_bg_opa(o, 0) == LV_OPA_COVER;
@@ -6209,11 +6217,12 @@ static void say_pull(char *b, size_t n, int v) {            /* as the web app's 
 static struct { const char *key; int *at; int def, lo, hi, steps; char toss; } SIMS[MENU_SIM_N] = {   /* lo, hi: what it is at either end of its slider; toss: 1 up, 2 sideways too */
     [MENU_SIM_GRAVITY] = { "fall_time", &set_fall, SET_DEF_FALL_TIME, 160, 10, 30, 1 }, [MENU_SIM_BOUNCE] = { "elastic", &set_elastic, SET_DEF_ELASTIC, 0, 10, 10, 1 }, [MENU_SIM_GLIDE] = { "inertia", &set_inertia, SET_DEF_INERTIA, 1, 5, 4, 2 },
     [MENU_SIM_ATTRACT] = { "attract", &cs.attract, SET_DEF_ATTRACT, 0, 100, 100, 1 }, [MENU_SIM_REACH] = { "reach", &cs.reach, SET_DEF_REACH, SET_LO_REACH, 100, 100 - SET_LO_REACH, 1 }, [MENU_SIM_GAP] = { "gap", &cs.gap, SET_DEF_GAP, 0, 100, 100, 0 }, [MENU_SIM_SIZE] = { "size", &set_size, SET_DEF_SIZE, 0, 100, 100, 0 },
-    [MENU_SIM_EDGE_SIZE] = { "edge_size", &cs.size, SET_DEF_EDGE_SIZE, 0, 100, 100, 0 }, [MENU_SIM_EDGE_DEEP] = { "edge_deep", &cs.deep, SET_DEF_EDGE_DEEP, SET_LO_EDGE_DEEP, 100, 100 - SET_LO_EDGE_DEEP, 0 }, [MENU_SIM_EDGE_GAP] = { "edge_gap", &cs.edge_gap, SET_DEF_EDGE_GAP, 0, 100, 100, 0 } };
+    [MENU_SIM_EDGE_SIZE] = { "edge_size", &cs.size, SET_DEF_EDGE_SIZE, 0, 100, 100, 0 }, [MENU_SIM_EDGE_DEEP] = { "edge_deep", &cs.deep, SET_DEF_EDGE_DEEP, SET_LO_EDGE_DEEP, 100, 100 - SET_LO_EDGE_DEEP, 0 }, [MENU_SIM_EDGE_GAP] = { "edge_gap", &cs.edge_gap, SET_DEF_EDGE_GAP, 0, 100, 100, 0 }, [MENU_SIM_GLASS] = { "glass", &set_glass, SET_DEF_GLASS, 0, 100, 20, 0 } };
 static void sim_load(void) { for (int i = 0; i < MENU_SIM_N; i++) { const int a = LV_MIN(SIMS[i].lo, SIMS[i].hi), b = LV_MAX(SIMS[i].lo, SIMS[i].hi); *SIMS[i].at = LV_CLAMP(a, setting_int(SIMS[i].key, SIMS[i].def), b); } }
 static struct { lv_obj_t *scr, *names, *dots, *slide; lv_timer_t *t; int at, due; float seen, by; lv_point_t p0; uint32_t tossed, last; bool held; } sim;   /* seen: which one stands there now, on its way to at; by: as far as a finger has moved it */
 static void sim_text(int k, char *b, size_t n) { const int v = *SIMS[k].at; if (k == MENU_SIM_GRAVITY) say_pull(b, n, v); else snprintf(b, n, "%d", k == MENU_SIM_BOUNCE ? 10 * v : v); }
-static void sim_done(int k) { if (SIMS[k].toss) sim.due = SIMS[k].toss; else { look_now(); mm_now(); } }
+static void sim_glass(void) { const uint32_t page = mm_cur_bg ? mm_cur_bg : PAL(0, 1), ink = mm_cur_bg ? mm_cur_ink : PAL(0, 0); for (int i = 0; i < mm_n; i++) if (!mm[i].home) glass_make(mm[i].b, mm[i].bg, mm[i].ink, page, ink); }
+static void sim_done(int k) { if (k == MENU_SIM_GLASS) sim_glass(); else if (SIMS[k].toss) sim.due = SIMS[k].toss; else { look_now(); mm_now(); } }
 static float sim_get(void *x) { return (*SIMS[sim.at].at - SIMS[sim.at].lo) / (float)(SIMS[sim.at].hi - SIMS[sim.at].lo); }
 static void sim_set(void *x, float v, bool done) {
     const int k = sim.at, to = SIMS[k].lo + (int)lrintf(v * SIMS[k].steps) * (SIMS[k].hi - SIMS[k].lo) / SIMS[k].steps;
@@ -6251,7 +6260,7 @@ static void sim_turn(lv_event_t *e) {                        /* a finger on the 
 }
 static void sim_reset(lv_event_t *e) {
     click_play(); int toss = 0; for (int i = 0; i < MENU_SIM_N; i++) { if (*SIMS[i].at != SIMS[i].def) toss |= SIMS[i].toss; *SIMS[i].at = SIMS[i].def; setting_save_int(SIMS[i].key, SIMS[i].def); }
-    look_now(); mm_now(); if (toss) sim.due = 1; slider_again(sim.slide); lv_obj_invalidate(sim.names);
+    look_now(); mm_now(); sim_glass(); if (toss) sim.due = 1; slider_again(sim.slide); lv_obj_invalidate(sim.names);
 }
 static void sim_gone(lv_event_t *e) { if (lv_event_get_target(e) != sim.scr) return; if (sim.t) lv_timer_delete(sim.t); memset(&sim, 0, sizeof sim); }
 static void sim_none(lv_event_t *e) {}
@@ -6260,7 +6269,7 @@ static lv_obj_t *sim_band(lv_obj_t *s, float x0, float x1, float y0, float y1, l
 }
 static void screen_sim(lv_event_t *e) {
     static const char *const word[] = MENU_SIM_DEMO; static const uint8_t look[] = { 1, 3, 4, 5, 6, 2 }; int n = 0; for (int i = 0; i < 6; i++) sim_items[n++] = (menu_item){ .label = LT(word[i]), .go = sim_none, .look = look[i] + 1, .inv = i % 2 > 0, .here = true, .edge = i < 4 ? 0 : .9f }; sim_items[n++] = menu_back(screen_advanced);
-    lv_obj_t *s = new_screen(); sheet_none(s); mm_called = menu_title("sim"); marble_menu(s, NULL, sim_items, n, NULL); if (sim.t) lv_timer_delete(sim.t); memset(&sim, 0, sizeof sim); sim.scr = s; sim.last = sim.tossed = lv_tick_get(); lv_obj_add_event_cb(s, sim_gone, LV_EVENT_DELETE, NULL);
+    lv_obj_t *s = new_screen(); sheet_none(s); mm_called = menu_title("sim"); marble_menu(s, NULL, sim_items, n, NULL); sim_glass(); if (sim.t) lv_timer_delete(sim.t); memset(&sim, 0, sizeof sim); sim.scr = s; sim.last = sim.tossed = lv_tick_get(); lv_obj_add_event_cb(s, sim_gone, LV_EVENT_DELETE, NULL);
     lv_obj_t *t = text(s, menu_title("sim"), &lv_font_montserrat_18, 160); lv_obj_update_layout(t); lv_obj_align(t, LV_ALIGN_CENTER, 0, (int)(STY_SIM_TITLE_Y * LCD_R));
     static const float at[2] = STY_SIM_RESET; act_sign(s, MENU_SIM_RESET, SIGN_AGAIN, sim_reset, LCD_R * (1 + at[0]), LCD_R * (1 + at[1]) - 6, .8f);
     sim.dots = sim_band(s, STY_SIM_X - .3f, STY_SIM_X + .3f, STY_SIM_DOTS_Y - .02f, STY_SIM_DOTS_Y + .02f, sim_dots); sim.names = sim_band(s, -.72f, at[0] - .19f, STY_SIM_NAME_Y - .1f, (STY_SIM_NAME_Y + STY_SIM_Y) / 2 + .01f, sim_names);
@@ -6538,7 +6547,7 @@ static const float BOTH_R[2] = STY_ROAM_BOTH_R;
 static lv_obj_t *both_words(lv_obj_t *s, const char *ask, const char *line) { lv_obj_t *const c = body_with(s, HOLD_BODY, MOOD_CALM); lv_obj_add_flag(c, BODY_WHOLE); headline(c, ask, &lv_font_montserrat_24, 260); text(c, line, &lv_font_montserrat_20, 260); return c; }
 static void both_sign(lv_event_t *e) {
     const both_t *q = lv_event_get_user_data(e); lv_obj_t *const o = lv_event_get_target(e); const int i = o == q->o[1]; if (!(q->got >> i & 1)) return;
-    lv_area_t a; lv_obj_get_coords(o, &a); sign_draw(lv_event_get_layer(e), SIGN_CHECK, (a.x1 + a.x2 + 1) / 2.0f, (a.y1 + a.y2 + 1) / 2.0f, STY_ROAM_BOTH_CHECK * BOTH_R[i] / BOTH_R[0] * GLASS_PX, i ? LIGHT : NAVY, LV_OPA_COVER);
+    lv_area_t a; lv_obj_get_coords(o, &a); sign_draw(lv_event_get_layer(e), SIGN_CHECK, (a.x1 + a.x2 + 1) / 2.0f, (a.y1 + a.y2 + 1) / 2.0f, STY_ROAM_BOTH_CHECK * BOTH_R[i] / BOTH_R[0] * GLASS_PX, lv_obj_get_style_text_color(lv_obj_get_child(o, 0), 0), LV_OPA_COVER);
 }
 static void both_shows(both_t *q) {
     const int on = q->on; lv_obj_update_flag(q->ring, LV_OBJ_FLAG_HIDDEN, on < 0); lv_obj_update_flag(q->count, LV_OBJ_FLAG_HIDDEN, on < 0); q->b[BOTH_RING].gone = q->b[BOTH_DISC].gone = on < 0;
@@ -6567,6 +6576,7 @@ static void both_make(lv_obj_t *s, both_t *q, lv_obj_t *hide, bool soon) {   /* 
         lv_obj_t *const o = q->o[i] = act_base(s, (int)lrintf(BOTH_R[i] * GLASS_PX), NULL, LV_EVENT_CLICKED, i); static const lv_event_code_t on[] = { LV_EVENT_PRESSED, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }; for (int k = 0; k < 3; k++) lv_obj_add_event_cb(o, both_press, on[k], q);
         lv_obj_add_event_cb(o, arc_shade, LV_EVENT_DRAW_MAIN, NULL); lv_obj_add_event_cb(o, both_sign, LV_EVENT_DRAW_POST, q); lv_obj_set_ext_click_area(o, (int)(STY_ROAM_BOTH_SLACK * GLASS_PX));
         lv_obj_t *const l = lv_label_create(o); lv_label_set_text(l, MENU_RESET_KEEP); lv_obj_set_style_text_font(l, i ? &lv_font_montserrat_16 : &lv_font_montserrat_18, 0); lv_obj_set_style_text_color(l, i ? LIGHT : NAVY, 0); lv_obj_center(l); roam_put(&q->b[i], at[i][0], at[i][1], BOTH_R[i], STY_ROAM_CALM); roam_shows(o, &q->b[i]);
+        const uint32_t page = lv_color_to_u32(NAVY) & 0xFFFFFF, light = lv_color_to_u32(LIGHT) & 0xFFFFFF; glass_make(o, lv_color_to_u32(lv_obj_get_style_bg_color(o, 0)) & 0xFFFFFF, i ? light : page, page, light);
     }
     lv_obj_t *const d = q->count = lv_label_create(s); const int D = (int)lrintf(2 * STY_ROAM_OUT_DISC * GLASS_PX); lv_obj_set_size(d, D, D); lv_obj_set_style_radius(d, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_color(d, LIGHT, 0); lv_obj_set_style_bg_opa(d, LV_OPA_COVER, 0); lv_obj_set_style_text_color(d, NAVY, 0);
     lv_obj_set_style_text_font(d, STY_ROAM_OUT_FONT, 0); lv_obj_set_style_text_align(d, LV_TEXT_ALIGN_CENTER, 0); lv_obj_set_style_pad_top(d, (D - lv_font_get_line_height(STY_ROAM_OUT_FONT)) / 2, 0); both_shows(q);

@@ -35,5 +35,5 @@ window.STORY = (() => {
     const s = parts[i].slot; s.text = word;
     parts.forEach((q, n) => { if (q.slot === s) { q.text = word; if (/^an? $/.test(parts[n - 1]?.text || '')) parts[n - 1].text = an(word) + ' '; } if (q.they === s && they(word)) q.text = they(word); });
   }
-  return { make, text, fits, put, an, GAP };
+  return { make, text, fits, put, an, many, GAP };
 })();

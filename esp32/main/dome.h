@@ -22,5 +22,7 @@ void dome_rim_set(dome_rim *q, float cx, float cy, float R, int look, int streng
 void dome_rim_wide(dome_rim *q, float most, float much, uint32_t rgb);   /* so many dots wide, much of its strength, in the two tones of that color whatever lies under it */
 void dome_rim_plain(dome_rim *q, float lit, float deep);     /* toward white and black, that far, and not to each colour's own tones: for what has another colour in every dot, as the globe */
 void dome_rim_row(const dome_rim *q, uint16_t *px, int x1, int x2, int y);   /* over the pixels x1 to x2 of row y; px: where the row's pixel 0 is or would be */
-bool dome_ball(uint8_t *out, int w, uint32_t rgb, int strength);   /* a marble or a coin, w across: w * w of RGB565, then w * w of cover, as LVGL's RGB565A8 */
+bool dome_reads(uint32_t on, uint32_t a, uint32_t b);          /* on that colour a reads at least as well as b */
+bool dome_ball(uint8_t *out, int w, uint32_t rgb, int strength, float clear);   /* a marble or a coin, w across: w * w of RGB565, then w * w of cover, as LVGL's RGB565A8. clear: how much of its own colour is gone, 0 to 1; its edge and its highlight stay */
+void dome_put_clear(uint16_t *px, int stride, int x1, int y1, int x2, int y2, const uint16_t *pic, int full, int x0, int y0, int w, int opa);   /* dome_put for one that is see-through */
 void dome_put(uint16_t *px, int stride, int x1, int y1, int x2, int y2, const uint16_t *pic, int full, int x0, int y0, int w, int opa);   /* that picture, w across at x0, y0, into x1 to x2, y1 to y2; px is x1, y1; opa 0 to 255 */

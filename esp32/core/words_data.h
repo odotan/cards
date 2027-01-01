@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: ce6242cecf006ad491fa1567aa96834967b1bc739c7a27395d107895fa9af875 */
+/* SHA-256 of shared/words.js: 9c45809de8c5de1c04e69db4e68a53cf1ac02b190eb06766096e7d434deac900 */
 #pragma once
 #include "lang.h"
 #define W_COMMON_BACK LT("Back")
@@ -102,7 +102,6 @@
 #define W_PAGES_DEVICE_CANT_TYPE_ALL_YET LT("The device can't type all of it yet, only this app can.")
 #define W_PAGES_PHONE_TYPED_CURLY LT("Your phone typed a curly %s. Use the plain %s instead")
 #define W_PAGES_PHONE_TYPED_LONG LT("Your phone typed a long —. Use -- instead")
-#define W_PAGES_USE_THESE_WORDS LT("Use these words")
 #define W_PAGES_STANDARD_BIP39_WORDS LT("Standard BIP39 words")
 #define W_PAGES_UPDATE_JONEMO LT("Update Jonemo?")
 #define W_PAGES_NEWER_READY_HAVE_MINE_UPDATING LT("%s is ready, and you have %s. Updating closes the wallet that is open, so have your words on paper.")

@@ -1,5 +1,5 @@
 /* settings_defaults.h - made by tools/settings_data.mjs from the app's shared/settings.js. Do not edit by hand. */
-/* SHA-256 of shared/settings.js: 0130ab74ae2675d5e310363cdf739ed46f6e44dfcc51e9046e5597bbad7ce537 */
+/* SHA-256 of shared/settings.js: 464a01fd2120baa93cf280ed81d887c83abcc12b7d6faecd961ef394e34f402f */
 #pragma once
 #define SET_DEF_BRIGHTNESS 50
 #define SET_LO_BRIGHTNESS 1
@@ -25,6 +25,8 @@
 #define SET_DEF_HAND 0
 #define SET_DEF_EDGE_GAP 0
 #define SET_LO_EDGE_GAP 0
+#define SET_DEF_GLASS 0
+#define SET_LO_GLASS 0
 #define SET_DEF_EDGE_DEEP 80
 #define SET_LO_EDGE_DEEP 25
 #define SET_DEF_GAP 14
@@ -85,7 +87,7 @@
 #define SET_SLEEP_V_WAS { 30.00f, 30.00f, 60.00f, 60.00f }
 #define SET_SLEEP_V_WAS_5 { 5.00f, 10.00f, 20.00f, 30.00f }
 #define SET_SLEEP_V_WAS_6 { 20.00f, 30.00f, 60.00f, 60.00f }
-#define SET_RESETS "brightness", "bulb", "caps", "crash_send", "show_tests", "keys_move", "bar_on", "bar_look", "bar_fades", "flat", "guide", "light", "edge_size", "hand", "edge_gap", "edge_deep", "gap", "size", "attract", "reach", "circle_size", "brow", "lash", "nose", "mouth", "tie", "hair", "hat", "headphones", "ears", "hands", "av_who", "show_face", "av_parts", "show_clock", "clock_face", "show_secs", "secs", "glide", "page_who", "inertia", "fall_time", "elastic", "tapzoom", "dim_on", "sleep_s", "saver_on", "saver_s", "off_on", "off_s", "qr_s", "qr_ends"
+#define SET_RESETS "brightness", "bulb", "caps", "crash_send", "show_tests", "keys_move", "bar_on", "bar_look", "bar_fades", "flat", "guide", "light", "edge_size", "hand", "edge_gap", "glass", "edge_deep", "gap", "size", "attract", "reach", "circle_size", "brow", "lash", "nose", "mouth", "tie", "hair", "hat", "headphones", "ears", "hands", "av_who", "show_face", "av_parts", "show_clock", "clock_face", "show_secs", "secs", "glide", "page_who", "inertia", "fall_time", "elastic", "tapzoom", "dim_on", "sleep_s", "saver_on", "saver_s", "off_on", "off_s", "qr_s", "qr_ends"
 #define SET_TESTING 1   /* whether what is only there while Jonemo is made is there */
 #define SET_BASE_DARK 0x1C2840
 #define SET_BASE_LIGHT 0xC8D3EA

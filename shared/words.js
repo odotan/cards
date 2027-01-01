@@ -106,7 +106,6 @@ window.TEXT = {
     device_cant_type_all_yet: "The device can’t type all of it yet, only this app can.",
     phone_typed_curly: "Your phone typed a curly {c}. Use the plain {p} instead",
     phone_typed_long: "Your phone typed a long —. Use -- instead",
-    use_these_words: "Use these words",
     standard_bip39_words: "Standard BIP39 words",
     update_jonemo: "Update Jonemo?",
     newer_ready_have_mine_updating: "{newer} is ready, and you have {mine}. Updating closes the wallet that is open, so have your words on paper.",

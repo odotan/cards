@@ -617,6 +617,22 @@ static void roam(float dt) {                                /* the marbles that 
     sweep(GONE);
 }
 static void head_spring(float *x, float *v, float to, float w, float z, float dt) { *v += ((to - *x) * w * w - 2 * z * w * *v) * dt; *x += *v * dt; }
+/* On his way across the glass: every touch of the edge startles him, and in between, once each and in any order, he winks at you, yawns and blows a bubble of gum, which bursts by itself or at the edge.
+   What needs room or his hands stays at full size. His outline is taken anew as long as his face moves (show_step), so what sticks out touches the edge and is never cut. */
+enum { WINKS, YAWNS, BLOWS, PASSES };
+static struct { uint8_t does[PASSES], n, at; bool on; float t, w; } pass;   /* which are left from at on; on: one is under way; t: since the last touch, or since he set out; w: that of the step before */
+static void pass_begin(void) { pass.n = pass.at = 0; pass.on = false; pass.t = 0; pass.w = 9; pass.does[pass.n++] = WINKS; if (on(P_MOUTH)) { pass.does[pass.n++] = YAWNS; pass.does[pass.n++] = BLOWS; } for (int i = pass.n - 1; i > 0; i--) { const int j = pick(i + 1); const uint8_t d = pass.does[i]; pass.does[i] = pass.does[j]; pass.does[j] = d; } }
+static void passes(float dt) {
+    float o[2]; bounce_toward(o); const float w = bounce_since(); const bool goes = o[0] != 0 || o[1] != 0; if (w < pass.w || !goes) { if (pass.on) pass.at++; pass.on = false; pass.t = 0; bubble.on = false; } else pass.t += dt; pass.w = w;
+    F.px.to = o[0] * .63f; F.py.to = o[1] * .63f; F.pr.to = STY_FACE_PUPIL; F.mx.to = 0; lids(0); brows(0); F.mw.to = .9f; F.mc.to = .8f; F.mo.to = 0;
+    if (w < .7f) { F.pr.to = .34f; brows(.9f); F.mw.to = .4f; F.mc.to = 0; F.mo.to = .34f; return; }   /* startled */
+    const float u = pass.t - (w < 9 ? .95f : .4f); if (!goes || u < 0 || pass.at >= pass.n) return; const int is = pass.does[pass.at]; static const float lasts[PASSES] = { .6f, 1.35f, 1.5f }; if (u >= lasts[is]) { pass.at = pass.on ? pass.at + 1 : pass.at; pass.on = false; pass.t = -99; return; }
+    pass.on = true;
+    if (is == WINKS) { F.px.to = F.py.to = 0; F.lidR.to = u < .42f; F.br.to = -.2f; F.bl.to = .4f; F.mx.to = .14f; F.mc.to = F.mw.to = 1; }
+    else if (is == YAWNS) { const bool wide = u > .2f && u < 1; lids(wide ? .9f : .5f); brows(wide ? .6f : .2f); F.mw.to = wide ? .72f : .4f; F.mo.to = wide ? .95f : .2f; F.mc.to = 0; }
+    else if (u < 1.2f && !(bounce_in(o), o[0] != 0 || o[1] != 0)) { if (!bubble.on) { bubble.on = true; bubble.r = bubble.v = 0; bubble.c = pick(COLOURS); } bubble.to = u < .35f ? 14 : u < .75f ? 26 : u < 1.05f ? 38 : 46; F.px.to = 0; F.py.to = .6f; brows(u * .5f); F.pr.to = STY_FACE_PUPIL + u * .05f; F.mw.to = .28f; F.mc.to = 0; F.mo.to = .1f; }
+    else { bubble.on = false; if (u < 1.2f) pass.t += 1.2f - u; lids(u < 1.32f); F.pr.to = .34f; brows(.9f); F.mw.to = F.mo.to = .3f; F.mc.to = 0; }
+}
 static void step(float dt) {
     if (day != dayTo) { const float left = fabsf(dayTo - day); day = left <= dt / .35f ? dayTo : day + (dayTo > day ? dt : -dt) / .35f; }
     dt *= 1 + PACE * stage; tm += dt; fit(); if (asleep) lids(1);
@@ -627,7 +643,7 @@ static void step(float dt) {
     if (!look.f && talk <= 0 && now == REST && tm > lipsAt) lips();
     if (!look.f) { if (tm > wanderAt) { wander[0] = rnd(-.95f, .95f); wander[1] = rnd(-.75f, .75f); if (style.random() < .25f) { wander[0] = 0; wander[1] = .05f; } wanderAt = tm + rnd(1, 2.8f); } F.px.to = wander[0]; F.py.to = wander[1]; }
     else { float o[2]; look.f(&look, o); const float dx = o[0] - B.ox.x, dy = o[1] - eyeY(), d = hypotf(dx, dy), f = d < 1 ? 0 : small(1, d / 95) / d; F.px.to = dx * f; F.py.to = dy * f; }
-    if (rides()) { float o[2]; bounce_toward(o); const float w = bounce_since(); const bool f = w < .7f; F.px.to = o[0] * .63f; F.py.to = o[1] * .63f; lids(0); brows(f ? .5f : 0); F.mw.to = f ? .5f : .9f; F.mc.to = f ? .2f : .8f; F.mo.to = f ? .1f : 0; }
+    if (rides()) passes(dt / (1 + PACE * stage));
     if (talk > 0) {
         if (tm > sylAt) {
             const bool gap = style.random() < .16f; F.mo.to = gap ? .02f : rnd(.14f, .5f) * talk; F.mw.to = gap ? .7f : rnd(.45f, .95f); F.mc.to = rnd(.1f, .7f); sylAt = tm + (gap ? rnd(.2f, .34f) : rnd(.09f, .17f));
@@ -726,7 +742,7 @@ static void whole(him_pic *p, bool solid) {                  /* all of him, with
 static bool outline(float *mid, float *reach) {             /* as he stands there now, upright and at full size */
     pose(&seen); him_begin(style.pic, style.light, style.dark); him_push(style.pic); him_shift(style.pic, 180, 180); whole(style.pic, false); him_pop(style.pic); return him_reach(style.pic, 180, mid, reach, BOUNCE_N);
 }
-static bool measure(void) { float mid = 0, reach[2 * BOUNCE_N]; if (!style.pic) return false; stands(); return outline(&mid, reach) && bounce_start(reach, mid - 180, style.size, style.random); }   /* and off he goes */
+static bool measure(void) { float mid = 0, reach[2 * BOUNCE_N]; if (!style.pic) return false; stands(); pass_begin(); return outline(&mid, reach) && bounce_start(reach, mid - 180, style.size, style.random); }   /* and off he goes */
 void show_at(him_pic *p, float x, float y, float k) { const bounce_place *const q = bounce_at(); pose(&seen); him_push(p); him_shift(p, x, y); him_turn(p, q->a); him_scale(p, q->k * k, q->k * k); him_shift(p, 0, -bounce_mid()); whole(p, style.solid); him_pop(p); }
 void show_draw(him_pic *p, bool placed, float x, float y, float k) {
     if (rides()) { const bounce_place *const q = bounce_at(); if (!placed) { x = y = 0; k = 1; } show_at(p, 180 + x + q->x * k, 180 + y + q->y * k, k); return; }
@@ -770,7 +786,7 @@ void show_take(const him_pose *p) {
 void show_settled(void) { still(); }
 #define SETTLES_S 2                                         /* so long after a touch his face still moves */
 void show_step(float dt) { if (dt <= 0) return; if (dt > .05f) dt = .05f; if (!home && !asleep && !rides()) told += dt; int n = (int)ceilf(dt * 120); if (n < 1) n = 1; for (int i = 0; i < n; i++) step(dt / n);
-    if (rides() && bounce_since() < SETTLES_S) { float mid = 180 + bounce_mid(), reach[2 * BOUNCE_N]; if (outline(&mid, reach)) bounce_shape(reach); }   /* his brows and his mouth move at a touch, and what is drawn has to reach the edge, not what he was before */
+    if (rides() && (bounce_since() < SETTLES_S || pass.on)) { float mid = 180 + bounce_mid(), reach[2 * BOUNCE_N]; if (outline(&mid, reach)) bounce_shape(reach); }   /* his brows and his mouth move at a touch, and what is drawn has to reach the edge, not what he was before */
 }
 void show_eye(float *x, float *y, float *e) {
     float o[2]; turn(0, eyeY(), o); *x = o[0]; *y = o[1]; *e = B.e.x; if (!rides()) { *x *= style.size; *y *= style.size; *e *= style.size; return; } const bounce_place *const q = bounce_at(); const float v = (*y - bounce_mid()) * q->k; *x = q->x - sinf(q->a) * v; *y = q->y + cosf(q->a) * v; *e *= q->k;

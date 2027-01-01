@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 2519abe37019f1545ef7f82c35f9951e2f1ed8f938cc5341dec5c783db089fa9 */
+/* SHA-256 of shared/styles.js: 307effc06ab9a42a498a059cb0f531277ccaa4356709c7bc521fbe504aac8806 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -1234,12 +1234,13 @@
 #define STY_PULL_GAP 0.1000f
 #define STY_PULL_FILL { 0.6000f, 1.4000f }
 #define STY_SIM_INSIDE 0.170f
+#define STY_SIM_GLASS_FLAT 12
 #define STY_SIM_TOSS_MS 650
 #define STY_SIM_RESET { 0.4900f, -0.5400f }
 #define STY_SIM_TITLE_Y -0.8300f
-#define STY_SIM_X -0.1300f
+#define STY_SIM_X -0.1500f
 #define STY_SIM_Y -0.4900f
-#define STY_SIM_LEN 0.7200f
+#define STY_SIM_LEN 0.6600f
 #define STY_SIM_REACH 0.0900f
 #define STY_SIM_NAME_Y -0.6500f
 #define STY_SIM_APART 0.9500f

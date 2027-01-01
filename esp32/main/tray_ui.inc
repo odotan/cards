@@ -109,7 +109,7 @@ static void swp_word(const glass_pic *q, const char *t, float x, float y, float 
 }
 static void swp_ball(const glass_pic *q, lv_layer_t *la, float x, float y, float r, uint32_t c) {
     if (r <= 0 || !swp_seen(q, x, y, r)) return; const int w = LV_MAX(2, (int)lrintf(2 * r * LCD_F)), X = (int)lrintf(LCD_R + (x - r) * LCD_F), Y = (int)lrintf(LCD_R + (y - r) * LCD_F); const lv_area_t a = { X, Y, X + w - 1, Y + w - 1 };
-    if (balls_dome() && w >= 8) { ball_paint(la, &a, w, lv_color_hex(c), LV_OPA_COVER); return; } const uint16_t v = lv_color_to_u16(lv_color_hex(c)); for (int i = LV_MAX(q->y1, Y - 1); i <= LV_MIN(q->y2, Y + w); i++) swap_disc_row(LCD_R + x * LCD_F, LCD_R + y * LCD_F, r * LCD_F, q->px + i * q->stride, q->x1, q->x2, i, v);
+    if (balls_dome() && w >= 8) { ball_paint(la, &a, w, lv_color_hex(c), LV_OPA_COVER, 0); return; } const uint16_t v = lv_color_to_u16(lv_color_hex(c)); for (int i = LV_MAX(q->y1, Y - 1); i <= LV_MIN(q->y2, Y + w); i++) swap_disc_row(LCD_R + x * LCD_F, LCD_R + y * LCD_F, r * LCD_F, q->px + i * q->stride, q->x1, q->x2, i, v);
 }
 static void swp_logo(const glass_pic *q, int c, float x, float y, float size, uint32_t ink) { const lv_image_dsc_t *const p = COIN_LOGO[c]; if ((int)p->header.stride == (int)p->header.w) mask_on(q, p->data, p->header.w, p->header.h, x, y, LV_MIN(1.0f, size * LCD_F / p->header.h), ink, 1); }
 static void swp_coin(const glass_pic *q, lv_layer_t *la, float x, float y, float r, int coin, int step) {

@@ -98,6 +98,7 @@ uint32_t dome_ink(uint32_t rgb) {
     const bool dark = contrast(l, lum(o)) >= contrast(l, lum(end)); const float k = dark ? kd : kp; for (int i = 0; i < 4; i++) { unlab((dark ? deep : pale)[i], v[1] * k, v[2] * k, o); if (contrast(l, lum(o)) >= 7) break; }
     uint32_t c = 0; for (int i = 0; i < 3; i++) c = c << 8 | (uint32_t)(o[i] * 255 + 0.5f); return c;
 }
+bool dome_reads(uint32_t on, uint32_t a, uint32_t b) { float l[3]; const uint32_t q[3] = { on, a, b }; for (int i = 0; i < 3; i++) { const float c[3] = { (q[i] >> 16 & 255) / 255.0f, (q[i] >> 8 & 255) / 255.0f, (q[i] & 255) / 255.0f }; l[i] = lum(c); } return contrast(l[0], l[1]) >= contrast(l[0], l[2]); }
 static inline uint32_t tone_of(uint16_t c, int which) { const uint16_t t = tones[which * 65536 + c]; return t ? t : new_tone(c, which); }
 
 /* ---------- the glass ---------- */
@@ -226,6 +227,17 @@ void FAST_CODE dome_put(uint16_t *px, int stride, int x1, int y1, int x2, int y2
         }
     }
 }
+void dome_put_clear(uint16_t *px, int stride, int x1, int y1, int x2, int y2, const uint16_t *pic, int full, int x0, int y0, int w, int opa) {
+    const float R = w / 2.0f; const uint32_t step = ((uint32_t)full << 16) / (uint32_t)w; const uint8_t *const cover = (const uint8_t *)(pic + full * full); const int xa = x1 > x0 ? x1 : x0, xb = x2 < x0 + w - 1 ? x2 : x0 + w - 1, ya = y1 > y0 ? y1 : y0, yb = y2 < y0 + w - 1 ? y2 : y0 + w - 1;
+    for (int y = ya; y <= yb; y++) {
+        uint16_t *const q = px + (y - y1) * stride - x1; const int row = (int)(((uint32_t)(y - y0) * step + step / 2) >> 16) * full; const float Y = y - y0 + 0.5f - R;
+        for (int x = xa; x <= xb; x++) {
+            const int i = row + (int)(((uint32_t)(x - x0) * step + step / 2) >> 16); uint32_t n = ((uint32_t)cover[i] * (uint32_t)opa * 32 + 32512) / 65025; if (!n) continue;
+            if (full != w) { const float X = x - x0 + 0.5f - R, in = R + 0.5f - sqrtf(X * X + Y * Y); if (in <= 0) continue; if (in < 1) n = (uint32_t)(in * n + 0.5f); }
+            q[x] = under(q[x], pic[i], n, 0x02008010u);
+        }
+    }
+}
 /* Its curve is worked out once for a size, each step the mean over a pixel's width, or a thin highlight would break into dots; so a picture of any size takes
    a few thousandths of a second (up to 1.1.425 every pixel's curve was worked out from nine spots in it, 200 for a big coin). */
 static struct { int w, look; float from, per, hi[RAMP + 1], low[RAMP + 1], per_r[RAMP + 1]; } bends[4]; static int bends_at;   /* in steps of the distance squared; per_r: one over the distance */
@@ -238,7 +250,7 @@ static int bend_of(int w, int look) {
     }
     return i;
 }
-bool dome_ball(uint8_t *out, int w, uint32_t rgb, int strength) {
+bool dome_ball(uint8_t *out, int w, uint32_t rgb, int strength, float clear) {
     if (!tones || strength < 1 || strength > 3) return false;
     const int look = dome_look(rgb), at = bend_of(w, look); const float *const hi = bends[at].hi, *const low = bends[at].low, *const per_r = bends[at].per_r, *const to = to_light[look], *const off = off_light[look]; const float R = w / 2.0f, one = 1 / R, from = bends[at].from * R, from2 = from * from, per = bends[at].per * one * one, lx = STY_CURVE_LIGHT_X * one, ly = STY_CURVE_LIGHT_Y * one;
     const float c[3] = { (rgb >> 16 & 255) / 255.0f, (rgb >> 8 & 255) / 255.0f, (rgb & 255) / 255.0f }; float t[2][3]; tone(c, DEEP, t[0]); tone(c, look == DOME_DARK ? LIT_DARK : LIT, t[1]);
@@ -250,11 +262,12 @@ bool dome_ball(uint8_t *out, int w, uint32_t rgb, int strength) {
         const float Y = y + 0.5f - R, YY = Y * Y, f2 = from2 - YY, i2 = (R - 1) * (R - 1) - YY, lit_y = Y * ly; const uint8_t *const dot = dots[y & 7]; uint16_t flat[8]; for (int x = 0; x < 8; x++) flat[x] = BALL_PX(way[0], 0, dot[x] * 32 + 16);
         const int a = f2 > 0 ? (int)(R - sqrtf(f2)) + 1 : w, b = f2 > 0 ? w - 1 - a : -1, in = i2 > 0 ? (int)(R - sqrtf(i2)) + 1 : w;   /* from a to b nothing is curved; from in to its other side the circle covers all of a pixel */
         for (int x = 0; x < w; x++) {
-            if (x == a && b >= a) { memset(cover + a, 255, b - a + 1); for (; x <= b; x++) px[x] = flat[x & 7]; x = b; continue; }
+            if (x == a && b >= a) { memset(cover + a, (int)(255 * (1 - clear)), b - a + 1); for (; x <= b; x++) px[x] = flat[x & 7]; x = b; continue; }
             const float X = x + 0.5f - R, L2 = X * X + YY; cover[x] = x >= in && x < w - in ? 255 : (uint8_t)(255 * clamp1(R + 0.5f - sqrtf(L2)));   /* a colour outside the circle too: dome_put takes the nearest one for its own rim */
-            int i = (int)((L2 - from2) * per + 0.5f); if (i > RAMP) i = RAMP; if (i <= 0) { px[x] = flat[x & 7]; continue; }
+            int i = (int)((L2 - from2) * per + 0.5f); if (i > RAMP) i = RAMP; if (i <= 0) { px[x] = flat[x & 7]; cover[x] = (uint8_t)(cover[x] * (1 - clear)); continue; }
             int f = FACE((X * lx + lit_y) * per_r[i]); if (f < 0) f = 0; else if (f > FACES) f = FACES;
-            const float v = 127 * (hi[i] * to[f] - low[i] * off[f]); const bool up = v > 0; int far = (int)((up ? v : -v) + 0.5f); if (far > 127) far = 127; px[x] = BALL_PX(way[up], far, dot[x & 7] * 32 + 16);
+            const float v = 127 * (hi[i] * to[f] - low[i] * off[f]); const bool up = v > 0; int far = (int)((up ? v : -v) + 0.5f); if (far > 127) far = 127; if (clear > 0) { const float q = far * strengths[strength] / 127, all = 1 - clear * (1 - q); cover[x] = (uint8_t)(cover[x] * all); if (all > 0) far = (int)(far / all); }   /* the tone lies on what is left of the colour */
+            px[x] = BALL_PX(way[up], far, dot[x & 7] * 32 + 16);
         }
     }
     return true;

@@ -2,6 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.646 (2027-01-01)
+
+Small faces on his way across the glass, and circles of glass to try
+- Screensaver: when he touches the edge he is startled, and in between, once each and in any order, he winks at you, yawns and blows a bubble of gum, which bursts by itself or at the edge. The web app has it too.
+- Settings > General > Developer > Simulator has an eleventh setting, Glass: 0 is solid, as until now, and up to 100 a circle loses its own color and the page shows through it; its edge, its highlight and its words stay. The words change to the page's color where their own would be hard to read. It is for the Simulator's circles and the two that are held to confirm something. Not for all circles yet: each one's words and logo would have to change with it.
+- The Simulator's slider is a little shorter, clear of Defaults.
+- "Check your copy" in the web app too: after the words, a story or your own text are written down, it asks for three words out of them. It can be skipped.
+- New seed phrases of 15, 18 and 21 words in the web app too.
+- Spin a seed phrase in the web app too: the same wheel as on the device.
+
 ## v1.1.645 (2027-01-01)
 
 With a PIN on, an update asks for it before anything is written
