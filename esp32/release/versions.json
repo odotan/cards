@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.662",
+   "board": "big",
+   "file": "jonemo-big-v1.1.662.bin",
+   "sha256": "66e80fd752d97ce81e05b6fee6225810a5367cbe66505502333b872f25930d28",
+   "date": "2027-01-01",
+   "what": "Settings > Display > On every page has check marks for Eyes and Clock, both can be on, and the clock is Digital or Analog in three sizes"
+ },
+ {
    "version": "1.1.661",
    "board": "big",
    "file": "jonemo-big-v1.1.661.bin",
    "sha256": "6b28022c4686eeac0923ed9ca1bf98fd67798986a093fc61d1eacc1c4f4cb972",
    "date": "2027-01-01",
+   "signed": "2027-01-01T20:46:39Z",
    "what": "The PIN pad shows the digit typed last for a second, the first wrong PIN costs no wait, and the bulb on the screensaver has three steps: off, low and high"
  },
  {
