@@ -1,5 +1,5 @@
 /* reading_data.h - made by tools/reading_data.mjs from the app's shared/reading.js. Do not edit by hand. */
-/* SHA-256 of shared/reading.js: 108c77c42b020aa376895bba6bf1774d9703b9cad5ee361a4d6988d4b29fbcf4 */
+/* SHA-256 of shared/reading.js: fa50018ca3bbacdb8852c1e976c02c91e7fcb4d57457c06b0c1fecf239d0a816 */
 #pragma once
 #include <stdbool.h>
 typedef struct { const char *p; int needs; bool lead; } reading_part; /* needs: what the board must have for it (main/boards.h), 0 for any; lead: in larger letters, only the first */
@@ -26,6 +26,6 @@ static const reading_part READING_ONLINE[] = {
     { "To update an offline device: reset it, go online, update, and reset it again. Then enter your words from your paper.", 0, false },
     { "You can go online later, in Settings. To be offline again after that, reset the device and make a new seed phrase. The old one was online.", 0, false },
     { "Yes: online is easier.", 0, true },
-    { "Online, this device shows your amounts, makes a payment, signs it and sends it, all by itself.", 0, false },
+    { "Online, this device shows your amounts by itself. A payment is still made and sent on your phone or computer, and signed here.", 0, false },
     { "The risk: your private keys are on a device that is on the internet. Through a fault in the software, somebody far away could get at them.", 0, false },
 };

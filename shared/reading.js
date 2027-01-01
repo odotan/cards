@@ -6,7 +6,7 @@ window.SHARED_READING = {
  "why_safe": [
   {"p": "Your phrase and your keys are worked out in this page, on this device. The page never sends them anywhere.", "on": ["web"]},
   {"p": "The page goes online to look for a new version, to see what is on your addresses, and to send a payment. The sites it asks see your addresses, never your phrase or your keys.", "on": ["web"]},
-  {"p": "For the most safety, use an old phone or laptop. Open this page there once, then turn its internet off for good. It makes wallets and signs payments offline. Another device makes each payment and sends it, and between the two it travels as QR codes.", "on": ["web"]},
+  {"p": "For the most safety, use an old phone. Open this page there once, for a minute, then leave it in airplane mode for good. The page opens without internet from then on, makes wallets and signs payments. Your other phone makes each payment and sends it. Between the two it travels as QR codes, or there as sound that only the two can understand.", "on": ["web"]},
   {"p": "Write your phrase on paper. The paper is the backup if this device breaks or gets lost.", "on": ["web"]},
   {"p": "Your phrase and your keys are made on the device. They leave it only when you ask for a copy.", "on": ["puck"]},
   {"p": "Another device makes a payment and plays it to this one as sound. This one shows what it pays and to whom. It signs only when you hold the button, and shows the signed payment as a QR code for the other device to send.", "on": ["puck"], "needs": "mic"},
@@ -30,7 +30,7 @@ window.SHARED_READING = {
   {"p": "To update an offline device: reset it, go online, update, and reset it again. Then enter your words from your paper.", "on": ["puck"]},
   {"p": "You can go online later, in Settings. To be offline again after that, reset the device and make a new seed phrase. The old one was online.", "on": ["puck"]},
   {"p": "Yes: online is easier.", "on": ["puck"], "lead": true},
-  {"p": "Online, this device shows your amounts, makes a payment, signs it and sends it, all by itself.", "on": ["puck"]},
+  {"p": "Online, this device shows your amounts by itself. A payment is still made and sent on your phone or computer, and signed here.", "on": ["puck"]},
   {"p": "The risk: your private keys are on a device that is on the internet. Through a fault in the software, somebody far away could get at them.", "on": ["puck"]}
  ]
 };

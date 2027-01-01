@@ -362,6 +362,13 @@
     // paying from a watch key in the circle: what the puck is asked to sign, the same as sound or as QR codes, and what comes back
     rows: (info, p) => unsignedRows(W().COINS[info.coin.id], p.built, p.target), text: p => p.built.text, parts: p => W().toParts(p.built.text),
     signed: (info, p, text) => readBack(p.built, info.coin.id, text), broadcast: (s, p) => p.built.sol ? W().sendSolana(p.built, s) : W().broadcast(s.id, s.hex),
+    // a payment that another device made, to be signed here: read and checked against the open wallet. go: the go signal, for Solana
+    read(text) {
+      const m = window.APP_STATE().master, r = W().readPayment(text, m), sol = window.APP_COINS.find(c => c.id === 'sol'); if (r.sol && window.APP_WALLET.address(sol, r.sol.i) !== r.sol.from) throw new Error(TEXT.pay.another_wallet);
+      const from = r.sol ? r.sol.from : r.from; return { text, sol: r.sol, rows: summaryRows(r), from, warnings: r.warnings };
+    },
+    sign: (q, go) => q.sol ? W().signSolana({ sol: q.sol, stamp: { hash: W().readStamp(go) } }, window.APP_WALLET.key(window.APP_COINS.find(c => c.id === 'sol'), q.sol.i)) : W().signPayment(q.text, window.APP_STATE().master).text,
+    cut: text => W().toParts(text),
     inTwo: p => !!p.built.sol,   // Solana: first the payment, then the go signal to sign it by (js/wallet.js, 7)
     async go(p, tell) { await W().solStamp(p.built, tell); return W().stampText(p.built); },
     async send(p) {

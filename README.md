@@ -20,6 +20,7 @@ There is one page, `index.html`, with one version (PAGE_VERSION in it) and one c
 | `js/wallet.js` | Coins, payments, signing, block explorers and animated QR codes |
 | `js/sound.js` | Plays a payment or a test message to the puck as sound (ggwave frames) |
 | `js/update.js` | Checks the live page for a newer version and reloads when nothing is in progress |
+| `js/keep.js`, `sw.js` | Keep a whole, checked copy of the page on the phone, so that it opens without internet |
 | `js/wallet-ui.js` | Receive and Send on each card, the watch key, Verify it yourself, Why this is the safest wallet |
 | `js/circle.js` | The circle: its screens, marbles, eyes and settings |
 | `js/qr.js` | Every QR code on the screen: each square a whole number of the screen's own pixels |

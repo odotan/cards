@@ -357,7 +357,7 @@ async function buildEthPayment(coin, { from, to, amount, speed = 'normal' }) {
   const more = coin.more ? await ethMore(coin, body) : 0n, fee = gas * maxFee + more, value = t ? send : amount === 'max' ? from.balance - fee : amount;
   if (value <= 0n || (t && fee > from.balance)) throw fault(TEXT.pay.not_enough_coin_pay_network, { coin: home.unit });
   if (!t && value + fee > from.balance) throw fault(TEXT.pay.not_enough_eth_needs_needed_at, { coin: coin.unit, needed: sum(value + fee, coin) });
-  return { text: 'CARDS:SIGN1:ETH:' + toB32(enc.encode(JSON.stringify({ ...body, value: value.toString() }))), fee, amount: value, change: 0n, inputs: 1 };
+  return { text: 'CARDS:SIGN1:ETH:' + toB32(enc.encode(JSON.stringify({ ...body, value: value.toString() }))), fee, amount: value, change: 0n, inputs: 1, from: from.address };
 }
 
 const joined = (...a) => { const o = new Uint8Array(a.reduce((s, b) => s + b.length, 0)); let p = 0; for (const b of a) { o.set(b, p); p += b.length; } return o; };
@@ -525,7 +525,10 @@ function checkSigned(unsignedText, signedText, built) {      // built: what made
     // The signed list starts with exactly the fields of the unsigned payment, then the signature.
     const body = ethFields(b).map(rlp), want = body.reduce((s, x) => s + hex.encode(x), '');
     const hl = raw[1] >= 0xf8 ? 1 + raw[1] - 0xf7 : 1;
-    if (raw[0] !== 2 || hex.encode(raw.slice(1 + hl, 1 + hl + want.length / 2)) !== want) throw new Error(TEXT.pay.signed_payment_not_one_phone);
+    let at = 1 + hl + want.length / 2; if (raw[0] !== 2 || hex.encode(raw.slice(1 + hl, at)) !== want) throw new Error(TEXT.pay.signed_payment_not_one_phone);
+    const num = () => { const c = raw[at++]; if (c < 0x80) return BigInt(c); const v = raw.slice(at, at += c - 0x80); return v.length ? BigInt('0x' + hex.encode(v)) : 0n; }; let own = '';   // whose signature it is: another wallet's would pay from its own address
+    try { const odd = Number(num()), r = num(), s = num(); own = ethAddress(new secp256k1.Signature(r, s).addRecoveryBit(odd).recoverPublicKey(keccak_256(Uint8Array.of(2, ...rlp(ethFields(b))))).toRawBytes(true)); } catch (e) {}
+    if (!own || (built && built.from && own.toLowerCase() !== built.from.toLowerCase())) throw new Error(TEXT.pay.signed_payment_not_one_phone);
     return true;
   }
   const a = btc.Transaction.fromPSBT(fromB32(u[3])), b = btc.Transaction.fromRaw(fromB32(sg[3]), { allowUnknownOutputs: true });
@@ -595,6 +598,7 @@ async function buildSolToken(coin, { from, to, amount, speed }) {
   return { text: 'CARDS:SIGN1:SOL:' + toB32(enc.encode(JSON.stringify(b))), fee, amount: value, change: 0n, inputs: 1, sol: b, had, stamp: null };
 }
 const stampText = built => 'CARDS:STAMP1:SOL:' + toB32(built.stamp.hash);
+function readStamp(text) { const p = String(text).trim().toUpperCase().split(':'), b = p[0] === 'CARDS' && p[1] === 'STAMP1' && p[2] === 'SOL' ? fromB32(p[3] || '') : []; if (b.length !== 32) throw new Error(TEXT.pay.not_go_signal); return b; }
 /* What became of the payment with the go signal that it has: 'paid', 'gone' (it ran out, and didn't go through) or 'open'. First how far
    the chain is, then what it holds, and that from a place that is at least as far: the other way round, one that goes through in between looks gone. */
 async function solFate(built) {
@@ -758,6 +762,6 @@ function partJoiner() {
 const WALLET = { COINS, COIN_ORDER, formatAmount, parseAmount, makeViewKey, parseViewKey, accountKeys, addressAt, fullPath,
   addressInfo, scanChain, unspent, rawTx, feeRates, broadcast, checkAddress, buildUtxoPayment, buildEthPayment,
   readPayment, signPayment, readSigned, checkSigned, isOffline, toParts, partJoiner, ethAddress, HDKey,
-  buildSolPayment, buildXrpPayment, buildTronPayment, xrpWithTag, solStamp, stampText, signSolana, sendSolana, solMessage, solFate, addressesIn, SOL_SHOWN };
+  buildSolPayment, buildXrpPayment, buildTronPayment, xrpWithTag, solStamp, readStamp, stampText, signSolana, sendSolana, solMessage, solFate, addressesIn, SOL_SHOWN };
 if (typeof window !== 'undefined') window.WALLET = WALLET;
 export default WALLET;

@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.656",
+   "board": "big",
+   "file": "jonemo-big-v1.1.656.bin",
+   "sha256": "14024e447f75ec9f2be866b3194b898e8f26bd98ebe63cb21b0c389a7f2446f8",
+   "date": "2027-01-01",
+   "what": "The web app signs a payment that another device made, by QR code or encrypted sound, and opens without internet"
+ },
+ {
    "version": "1.1.655",
    "board": "big",
    "file": "jonemo-big-v1.1.655.bin",
    "sha256": "ff45a61997aaf3d72a5f05b8da1f37d66893fa75670588efa50562cced46374e",
    "date": "2027-01-01",
+   "signed": "2027-01-01T18:18:22Z",
    "what": "Hebrew and Arabic: the waiting dots come after the last word"
  },
  {

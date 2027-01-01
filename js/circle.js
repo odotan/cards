@@ -389,7 +389,7 @@
   const lookOf = (q, inv, ci) => { const c = inv ? [q[1], q[0]] : [q[0], q[1]]; if (ci !== undefined) { c.ci = ci; c.inv = inv; } return c; };
   function repaint(c) { const P = pal(); return Array.isArray(c) && c.ci !== undefined ? lookOf(P[c.ci % P.length], c.inv, c.ci) : c; }
   // A page with a full-size code is dark on light, in dark mode and out of it, as on the puck: a scanner may not read one the other way round. An address has its coin's own colors
-  const CODE_PAGES = new Set(['key', 'watchkey', 'payqr', 'hear']);
+  const CODE_PAGES = new Set(['key', 'watchkey', 'payqr', 'goqr', 'signedqr', 'hear']);
   // The story has two colors of its own, violet and its inverse (shared/styles.js story.pair), as long as the palette is the app's
   const STORY_PAGES = new Set(['story', 'hidstory']), ownPair = name => PM.pair && STORY_PAGES.has(name) && samePairs(presetPairs({}), rawPal()) ? turned(PM.pair) : null;
   const storyBalls = { use: () => { const q = ownPair('story'); return q && [q[1], q[0]]; }, other: () => ownPair('story') && MENU.palette.pairs[PM.other] };
@@ -565,7 +565,7 @@
     coinOut: b => coinOut(b), meterHigh: () => HE.meterHigh(k()), headEnd: () => headOf().end, free: () => !film && !arr && !touches.size && !balls.some(b => b.away),
     dropUnder: n => { dropped = stack.splice(-1 - n, n); tints.splice(-1 - n, n); saved.splice(stack.length - 1, n); },   // the n screens under this one go, so Back passes them by
     repair: (coin, pair) => { const b = balls.find(q => q.coin === coin); if (b) b.pair = pair; },
-    copyWords: l => copyWords(l), tick: (l, i) => tick(l, i), act: (...a) => act(...a), note: (l, t) => { const b = balls.find(q => q.label === l); if (b) b.note = t; }, player: o => SO.player(o),
+    copyWords: l => copyWords(l), tick: (l, i) => tick(l, i), act: (...a) => act(...a), note: (l, t) => { const b = balls.find(q => q.label === l); if (b) b.note = t; }, player: o => SO.player(o), ear: () => EAR,
     said: t => say(t), open: (n, pair) => goFrom(n, pair), lookIn: (...a) => lookIn(...a), here: () => !film, awake: () => { idle = 0; }, name: (l, t) => { const b = balls.find(q => q.label === l); if (b) { b.name = LANG(t); if (b.el) b.el.textContent = hitName(b); } },   // name: what a circle says now, its label staying what it is known by
   }) : null;
   const pageGround = (cx, cy, R, c) => { const g = circGrad; circGrad = pageFill(cx, cy, R, c); x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.fillStyle = circGrad; x.fill(); if (domeOf()) window.CIRCLE_DOME.lay(x, cx, cy, R, c, domeOf(), cur.codeBox); circGrad = g; };   // a page's own ground, in another colour
@@ -689,9 +689,10 @@
       if (!r.done) { camMsg = ''; camPart = [r.have, r.total]; redraw(); return; }
       if (/^WIFI:/i.test(String(r.text))) { camJoin = U.camera.joiner(); camMsg = MENU.codes.in_app; camPart = null; redraw(); return; }   // a page can't join a Wi-Fi
       done = true; const to = scanTo; scanTo = null;
-      setTimeout(() => { camStop(); if (to) to(String(r.text).trim()); else { pendingScan = txt(); setBox(String(r.text).trim()); } goBack(); }, 500);
+      setTimeout(() => { camStop(); if (to) to(String(r.text).trim()); else if (/^CARDS:SIGN1:/i.test(String(r.text).trim())) { signScanned(String(r.text).trim()); return; } else { pendingScan = txt(); setBox(String(r.text).trim()); } goBack(); }, 500);
     });
   }
+  function signScanned(t) { const open = window.APP_WALLET.kind() === 'words'; if (open) CW.openSign(t); const q = theme(); goFrom(open ? 'signtx' : 'signfirst', q ? [q.paper, q.ink] : [NAVY, BACK_C]); PART.dropUnder(1); }   // a payment to sign, scanned where a phrase is: with a wallet open it is checked at once
   function camStop() { if (camView) { try { camView.stop(); } catch (e) {} } camView = null; if (camBox) camBox.remove(); camBox = null; }
   const camWide = R => camPart && !camMsg ? Math.min(R * .93, W - 24, high * .5) : Math.min(R * 1.25, W - 24, high * .5);   // smaller while the parts of a long code are counted under it
   function placeCam() {

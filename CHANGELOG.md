@@ -2,6 +2,18 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.656 (2027-01-01)
+
+The web app signs a payment that another device made, and opens without internet
+- Two phones can now do what a phone and the device do: one online with only the watch key, one in airplane mode with the seed phrase, both with this same page. New in Your wallet: Sign a transaction. The online phone makes the payment; the other one scans its code, or hears it.
+- It shows how much, the whole address it goes to, and the network fee, all read from the payment itself, and warns of a fee that is out of proportion. Hold the circle for five seconds to sign. The signed transaction then stands there as a code; the online phone scans it, checks it against the payment that it made, shows it, and sends it.
+- Sound goes only encrypted. The offline phone shows its lock code, the online one scans it, then plays. Without the lock a payment isn't played any more: "Play without it" is gone. As QR codes it still goes without one.
+- Solana works too, in two steps: the payment first, then a go signal that is good for half a minute, as a code or as sound.
+- A payment of another wallet is refused before it can be signed. For coins with one sender, such as Ethereum, the online phone now also checks that the signature is from the address that pays.
+- The page keeps a whole copy of itself, some 5 MB, and opens without internet once it was opened there. Every file of the copy is checked against RELEASE.sha256 first. With internet the page always comes from the network, so an online phone stays on the newest version. New files: sw.js and js/keep.js.
+- Two texts promised too much. The web app's "For the most safety" now says airplane mode, and how the two phones work together. The device's page says that it shows amounts by itself, while a payment is still made and sent on a phone or computer.
+- Scanned or heard texts that don't fit are now called "not from Jonemo", no longer "not from Cards".
+
 ## v1.1.655 (2027-01-01)
 
 Hebrew and Arabic: the waiting dots come after the last word
