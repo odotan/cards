@@ -69,10 +69,11 @@ static int settle(circle_at *c, int n, const fixed *s, int ns, bool bar, const f
         for (int k = 0; k < 7; k++) if (!stands(s, ns, sinf(top[k]) * m, -cosf(top[k]) * m, o->r)) from(o->other[o->others++], top[k], o->r, m);
         o->at = i ? NEVER : 0;
     }
-    const int most = (int)(STY_MAP_MOST * STEPS) + 2, every = STEPS / 60; int kept = 0; if (f) { f->n = n; f->every = every; if (ROOMY) f->xy = heap_caps_malloc((most / every + 2) * n * 2 * sizeof(float), OUTSIDE_MEM); }
+    const float until = STY_MAP_MOST + 0.25f * (n > 16 ? n - 16 : 0);   /* many coins need longer until all are in */
+    const int most = (int)(until * STEPS) + 2, every = STEPS / 60; int kept = 0; if (f) { f->n = n; f->every = every; if (ROOMY) f->xy = heap_caps_malloc((most / every + 2) * n * 2 * sizeof(float), OUTSIDE_MEM); }
 #define KEEP() if (f && f->xy) { for (int q = 0; q < n; q++) { f->xy[kept * n * 2 + q * 2] = b[q].x; f->xy[kept * n * 2 + q * 2 + 1] = b[q].y; } kept++; }
     KEEP(); int step = 0; float quiet = 0, last = 0; const float calm[3] = { expf(-STY_MAP_CALM_1 * H), expf(-STY_MAP_CALM_2 * H), expf(-12 * H) };
-    for (float t = 0; t < STY_MAP_MOST && quiet < 0.1f; t += H) {
+    for (float t = 0; t < until && quiet < 0.1f; t += H) {
         int no = 0; ball *next = NULL; for (int i = 0; i < n; i++) { if (t >= b[i].at) on[no++] = &b[i]; else if (!next) next = &b[i]; }
         const float gone = t - last; float was[CIRCLES_MAX][2]; for (int i = 0; i < n; i++) { was[i][0] = b[i].x; was[i][1] = b[i].y; }
         if (next) {

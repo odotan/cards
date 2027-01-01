@@ -32,7 +32,8 @@ int main(int argc, char **argv) {
         char a[40];
         if (s.coin->kind == KIND_ACCOUNT) { printf("coin %s from %s to %s value %s feemax %s\n", APP_COINS[s.net->coin].id, s.eth_from, s.eth_to, s.eth_value, s.eth_fee_max); return 0; }
         printf("coin %s inputs %d\n", s.coin->tag, s.n_inputs);
-        for (int i = 0; i < s.n_sends; i++) { format_units(s.sends[i].amount, s.coin->decimals, a, sizeof a); printf("send %s %s\n", s.sends[i].address, a); }
+        if (s.coin->kind == KIND_XRP) { if (s.has_tag) printf("tag %u\n", (unsigned)s.tag); else puts("no tag"); }
+        for (int i = 0; i < s.n_sends; i++) { format_units(s.sends[i].amount, s.token ? s.token->decimals : s.coin->decimals, a, sizeof a); printf("send %s %s\n", s.sends[i].address, a); }
         format_units(s.change, s.coin->decimals, a, sizeof a); printf("change %s\n", a);
         format_units(s.fee, s.coin->decimals, a, sizeof a); printf("fee %s\n", a);
         printf("warn %d %d %d\n", s.warn_big_fee, s.warn_all_change, s.warn_unknown_output);

@@ -5,10 +5,9 @@
 #include <stddef.h>
 #include <stdint.h>
 #include "puck_wallet.h"
-#include "amounts_data.h"
 
 enum { AC_BTC, AC_ETH, AC_XRP, AC_SOL, AC_TRX, AC_DOGE, AC_XLM, AC_ZEC, AC_LTC, AC_NEAR, AC_ATOM, AC_ALGO, AC_KAS,
-       AC_VET, AC_DASH, AC_RUNE, NETWORK_COINS, AC_COUNT };   /* a new one goes to the end: the setting "coins" has a bit for each */
+       AC_VET, AC_DASH, AC_RUNE, NETWORK_COINS, TOKEN_COINS, AC_COUNT };   /* a new one goes to the end: the setting "coins" has a bit for each */
 typedef struct {
     const char *id;        /* the app's id: "btc" */
     const char *name;      /* the app's short name: "Bitcoin" */
@@ -17,6 +16,13 @@ typedef struct {
 extern const app_coin APP_COINS[AC_COUNT];
 /* Ethereum and the networks like it, from shared/amounts.js. They share its keys, its addresses and the way it is paid with, and the chain number in a payment says which one it is for */
 const network *network_of(uint64_t chain);
+/* A dollar coin's i-th address is one on one of its networks: first address 1 on each, then address 2 on each but Solana, and on. Gives the network's coin and the address there; NULL: no such coin, and nothing changes */
+bool tron_hash(const char *address, uint8_t out[20]);   /* the 20 bytes in a Tron address; false: it is none */
+const token *token_at(int *coin, uint32_t *i);
+const token *token_of(int net, const char *at);      /* by its program's address on that network */
+int amount_of(int coin, uint32_t i);                 /* what main/amounts.c knows an amount by: the coin, and for a dollar coin its network too */
+const token *amount_token(int what, int *net, const char **at);
+bool sol_token_account(const char *owner, const char *mint, char *out, size_t cap);   /* where a Solana address holds a dollar coin */
 const network *network_at(int coin);                 /* NULL: another kind of coin */
 
 /* The SLIP-10 ed25519 master key, from the same 64-byte BIP-39 seed as the BIP-32 master. */

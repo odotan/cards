@@ -1,12 +1,14 @@
 /* amounts_data.h - made by tools/amounts_data.mjs from shared/amounts.js. Do not edit by hand. */
 #pragma once
-enum { AMOUNTS_MEMPOOL, AMOUNTS_BLOCKCYPHER, AMOUNTS_INSIGHT, AMOUNTS_RPC, AMOUNTS_SOLANA };
+enum { AMOUNTS_MEMPOOL, AMOUNTS_BLOCKCYPHER, AMOUNTS_INSIGHT, AMOUNTS_RPC, AMOUNTS_SOLANA, AMOUNTS_XRPL, AMOUNTS_TRON };
 #define AMOUNTS_SITES { \
     { AC_BTC, AMOUNTS_MEMPOOL, 8, "https://mempool.space/api" }, \
     { AC_LTC, AMOUNTS_MEMPOOL, 8, "https://litecoinspace.org/api" }, \
     { AC_DOGE, AMOUNTS_BLOCKCYPHER, 8, "https://api.blockcypher.com/v1/doge/main" }, \
     { AC_DASH, AMOUNTS_INSIGHT, 8, "https://insight.dash.org/insight-api" }, \
     { AC_ETH, AMOUNTS_RPC, 18, "https://ethereum-rpc.publicnode.com" }, \
+    { AC_XRP, AMOUNTS_XRPL, 6, "https://xrplcluster.com" }, \
+    { AC_TRX, AMOUNTS_TRON, 6, "https://api.trongrid.io" }, \
     { AC_SOL, AMOUNTS_SOLANA, 9, "https://solana-rpc.publicnode.com" }, \
     { AC_BASE, AMOUNTS_RPC, 18, "https://base-rpc.publicnode.com" }, \
     { AC_ARB, AMOUNTS_RPC, 18, "https://arbitrum-one-rpc.publicnode.com" }, \
@@ -21,3 +23,11 @@ enum { AMOUNTS_MEMPOOL, AMOUNTS_BLOCKCYPHER, AMOUNTS_INSIGHT, AMOUNTS_RPC, AMOUN
 #define NETWORK_NAMES [AC_BASE] = { "base", "Base", false }, [AC_ARB] = { "arb", "Arbitrum", false }, [AC_OP] = { "op", "Optimism", false }, [AC_POL] = { "pol", "Polygon", false }, [AC_BNB] = { "bnb", "BNB Chain", false }, [AC_AVAX] = { "avax", "Avalanche", false }, [AC_LINEA] = { "linea", "Linea", false }, [AC_ZKSYNC] = { "zksync", "zkSync", false }
 #define NETWORK_TYPES [AC_BASE] = 60, [AC_ARB] = 60, [AC_OP] = 60, [AC_POL] = 60, [AC_BNB] = 60, [AC_AVAX] = 60, [AC_LINEA] = 60, [AC_ZKSYNC] = 60
 #define NETWORKS { { AC_ETH, 1, "ETH", "Ethereum", false }, { AC_BASE, 8453, "ETH", "Base", true }, { AC_ARB, 42161, "ETH", "Arbitrum", false }, { AC_OP, 10, "ETH", "Optimism", true }, { AC_POL, 137, "POL", "Polygon", false }, { AC_BNB, 56, "BNB", "BNB Chain", false }, { AC_AVAX, 43114, "AVAX", "Avalanche", false }, { AC_LINEA, 59144, "ETH", "Linea", false }, { AC_ZKSYNC, 324, "ETH", "zkSync", false } }
+#define TOKEN_COINS AC_USDC, AC_USDT
+#define TOKEN_NAMES [AC_USDC] = { "usdc", "USDC", false }, [AC_USDT] = { "usdt", "USDT", false }
+#define TOKEN_TYPES [AC_USDC] = 60, [AC_USDT] = 60
+#define TOKENS_ON 9
+#define TOKENS { \
+    { AC_USDC, "USDC", 6, 9, { { AC_ETH, "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" }, { AC_BASE, "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" }, { AC_ARB, "0xaf88d065e77c8cC2239327C5EDb3A432268e5831" }, { AC_OP, "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85" }, { AC_POL, "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359" }, { AC_AVAX, "0xB97EF9Ef8734C71904D8002F8b6Bc66Dd9c48a6E" }, { AC_LINEA, "0x176211869cA2b568f2A7D4EE941E073a821EE1ff" }, { AC_ZKSYNC, "0x1d17CBcF0D6D143135aE902365D2E5e2A16538D4" }, { AC_SOL, "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" } } }, \
+    { AC_USDT, "USDT", 6, 7, { { AC_ETH, "0xdAC17F958D2ee523a2206206994597C13D831ec7" }, { AC_TRX, "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t" }, { AC_ARB, "0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9" }, { AC_OP, "0x01bFF41798a0BcF287b996046Ca68b395DbC1071" }, { AC_POL, "0xc2132D05D31c914a87C6611C10748AEb04B58e8F" }, { AC_AVAX, "0x9702230A8Ea53601f5cD2dc00fDBc13d4dF4A8c7" }, { AC_SOL, "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB" } } }, \
+}

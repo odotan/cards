@@ -71,8 +71,8 @@
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
     const PAGE_NAME = 'Jonemo';
-    const PAGE_VERSION = 'v1.1.641';   /* every save gets the next number and its own entry in CHANGELOG.md */
-    const PAGE_RELEASED = '2027-01-01T06:47Z';   /* when it was put online, UTC */
+    const PAGE_VERSION = 'v1.1.642';   /* every save gets the next number and its own entry in CHANGELOG.md */
+    const PAGE_RELEASED = '2027-01-01T07:07Z';   /* when it was put online, UTC */
     document.title = PAGE_NAME + ' (' + PAGE_VERSION + ')';
     document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('pageTitle').textContent = PAGE_NAME + ' (' + PAGE_VERSION + ')';
@@ -1018,7 +1018,7 @@
         drawDots(row);
       }
       function addressAt(row, i) {
-        if (window.VIEWMODE) return window.WALLET.addressAt(row.coin.id, window.VIEWMODE.keys[row.coin.id], 0, i);   // a watch key: addresses from the account public keys
+        if (window.VIEWMODE) { const q = window.APP_WALLET.on(row.coin, i); return window.WALLET.addressAt(q.id, window.VIEWMODE.keys[q.id], 0, q.i); }   // a watch key: addresses from the account public keys
         if (window.KEYMODE) return row.coin.encode(window.KEYMODE.key);   // v1.0.210: the pasted key itself, on this coin
         return window.APP_COIN_ADDRESS(row.coin, seedBytes, i, master);   // v1.0.133: shared with js/page.js, so ed25519 coins work too
       }
@@ -1029,14 +1029,16 @@
         kind: function () { if (window.PHRASE_BUSY) return null; if (performance.now() - this._t > 60 || !this._t) { syncPage(); this._t = performance.now(); } return window.VIEWMODE ? 'watch' : window.KEYMODE ? 'key' : master ? 'words' : null; },
         id: function () { const w = window.VIEWMODE || window.KEYMODE || master; if (w !== this._w) { this._w = w; this._n = (this._n || 0) + 1; } return this._n; },
         coins: function () { const all = window.APP_COINS || []; return window.VIEWMODE ? all.filter(function (c) { return window.VIEWMODE.keys[c.id]; }) : all.slice(); },
+        // what stands i-th under a coin: { id: whose address it is, i: its number there, at: the coin in js/wallet.js COINS }. Another one than asked for only with a dollar coin
+        on: function (coin, i) { return window.TOKEN_AT(coin.id, i, ['sol', 'trx'].filter(function (n) { return window.KEYMODE || window.VIEWMODE && !window.VIEWMODE.keys[n]; })) || { id: coin.id, i: i, at: coin.id }; },
         address: function (coin, i) { return addressAt({ coin: coin }, i); },
         secret: function (coin, i) {
           if (window.VIEWMODE) return null;
-          const pk = window.KEYMODE ? window.KEYMODE.key : window.APP_COIN_KEY(coin, seedBytes, i, master), sec = window.APP_COIN_SECRET(coin, pk);
+          const pk = window.KEYMODE ? window.KEYMODE.key : window.APP_COIN_KEY(coin, seedBytes, i, master), sec = window.APP_COIN_SECRET(coin, pk, i);
           return { kind: sec.kind, text: sec.text, path: window.KEYMODE ? '' : window.APP_COIN_PATH(coin, i) };
         },
         key: function (coin, i) { return window.KEYMODE ? window.KEYMODE.key : window.APP_COIN_KEY(coin, seedBytes, i, master); },   // to sign with, for a coin whose keys don't come from master
-        many: function (coin) { return window.KEYMODE ? 1 : window.VIEWMODE ? window.WALLET.addressesIn(window.VIEWMODE, coin.id) : 10000; },
+        many: function (coin) { return window.KEYMODE ? Object.keys((window.SHARED_TOKENS[coin.id] || { on: { one: 1 } }).on).filter(function (n) { return n !== 'sol' && n !== 'trx'; }).length : window.VIEWMODE ? window.WALLET.addressesIn(window.VIEWMODE, coin.id) : 10000; },
         path: function (coin, i) { return window.APP_COIN_PATH(coin, i); },
         words: function () { return master ? $('a_seed').textContent.trim() : ''; },
         icon: coinIcon,
@@ -1165,7 +1167,7 @@
           algo: sv('<path d="M4 20.5L12 3.5l8 17M7.5 15.5l11-5"/>'),
           near: sv('<path d="M6 19.5v-15l12 15v-15"/>'),
         };
-        const net = (window.SHARED_AMOUNTS[id] || {}).logo; if (net) return '<svg viewBox="' + net[0] + '"><path fill="currentColor" fill-rule="evenodd" d="' + net[1] + '"/></svg>';
+        const net = (window.SHARED_AMOUNTS[id] || window.SHARED_TOKENS[id] || {}).logo; if (net) return '<svg viewBox="' + net[0] + '"><path fill="currentColor" fill-rule="evenodd" d="' + net[1] + '"/></svg>';
         return icons[id] || '';
       }
       // v1.0.233: the back of an address card: its derivation path and private key, worked out only while the back is showing and removed when it flips back
@@ -1175,7 +1177,7 @@
         const coin = row.coin; let pk, path = null;
         if (window.KEYMODE) pk = window.KEYMODE.key;
         else { if (!seedBytes || !window.APP_COIN_KEY) return null; pk = window.APP_COIN_KEY(coin, seedBytes, i, master); path = window.APP_COIN_PATH(coin, i); }
-        const sec = window.APP_COIN_SECRET ? window.APP_COIN_SECRET(coin, pk) : { kind: 'hex', text: keyHex(pk) };
+        const sec = window.APP_COIN_SECRET ? window.APP_COIN_SECRET(coin, pk, i) : { kind: 'hex', text: keyHex(pk) };
         const back = document.createElement('div'); back.className = 'a_back';
         // v1.0.249: like the front, a QR on the left (here of the private key) and the text in lines beside it
         { const qw = document.createElement('div'); qw.className = 'a_backQr'; qw.setAttribute('role', 'img'); qw.setAttribute('aria-label', 'QR code of the private key'); qw._code = CODES.box(qw, [sec.text]); CODES.forget(sec.text); back.append(qw); }   // js/qr.js draws it, in whole pixels of the screen

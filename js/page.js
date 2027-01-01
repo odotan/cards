@@ -486,26 +486,30 @@ window.addEventListener('DOMContentLoaded', function () {
         encode: pk => bech32.encode('thor', bech32.toWords(hash160(pk))) },
       // The networks like Ethereum (shared/amounts.js): the same keys and addresses. New coins go to the end, as the setting "coins" has a bit for each.
       ...Object.entries(window.SHARED_AMOUNTS).filter(([id, q]) => q.chain && id !== 'eth').map(([id, q]) => ({ id, short: q.name, name: q.name, path: "m/44'/60'/0'/0/0", encode: ethereumAddress })),
+      ...Object.entries(window.SHARED_TOKENS).map(([id, t]) => ({ id, short: t.name, name: t.name, path: "m/44'/60'/0'/0/0", encode: ethereumAddress })),   // the dollar coins: their addresses are their networks' (home)
     ];
+    const home = (coin, i) => { const q = window.TOKEN_AT(coin.id, i); return q ? [COIN_BY_ID[q.id], q.i] : [coin, i]; };
     const COIN_BY_ID = Object.fromEntries(COINS.map(c => [c.id, c]));
     window.APP_COINS = COINS;  // shared with app.html, which lists more addresses per coin
 
     // The private key of address i for a coin, from the 64-byte BIP-39 seed.
     // hd is the BIP-32 master key, if the caller already has it.
     function coinKey(coin, seed, i, hd) {
+      [coin, i] = home(coin, i);
       const path = coin.pathAt ? coin.pathAt(i) : coin.path.replace(/\/0$/, '/' + i);
       if (coin.curve === 'ed25519') return slip10Ed25519(seed, path);
       return (hd || HDKey.fromMasterSeed(seed)).derive(path).privateKey;
     }
     // Address i for a coin. Shared with the phone app in index.html.
-    const coinAddress = (coin, seed, i, hd) => coin.encode(coinKey(coin, seed, i, hd));
+    const coinAddress = (coin, seed, i, hd) => home(coin, i)[0].encode(coinKey(coin, seed, i, hd));
     window.APP_COIN_ADDRESS = coinAddress;
     // v1.0.233: for the back of an address card in the phone app: the derivation path of address i, its private key, and that key in the coin's usual format.
     // Worked out on the page when the card is flipped, and never stored or sent anywhere.
     window.APP_COIN_KEY = coinKey;
-    window.APP_COIN_PATH = (coin, i) => coin.pathAt ? coin.pathAt(i) : coin.path.replace(/\/0$/, '/' + i);
+    window.APP_COIN_PATH = (c, n) => { const [coin, i] = home(c, n); return coin.pathAt ? coin.pathAt(i) : coin.path.replace(/\/0$/, '/' + i); };
     const WIF_VERSION = { btc: 0x80, ltc: 0xb0, doge: 0x9e, dash: 0xcc, zec: 0x80 };
-    window.APP_COIN_SECRET = (coin, pk) => {
+    window.APP_COIN_SECRET = (c, pk, i = 0) => {
+      const coin = home(c, i)[0];
       if (WIF_VERSION[coin.id] !== undefined) return { kind: 'WIF', text: base58Check.encode(Uint8Array.from([WIF_VERSION[coin.id], ...pk, 1])) };
       if (coin.id === 'sol') return { kind: 'base58', text: base58.encode(Uint8Array.from([...pk, ...edPub(pk)])) };
       return { kind: 'hex', text: toHex(pk) };

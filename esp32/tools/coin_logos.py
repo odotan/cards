@@ -60,7 +60,7 @@ def atom():   # Cosmos: a dot and three ellipses at 0, 60 and 120 degrees, strok
     return m
 logos = {'BTC': fill(BTC), 'ETH': fill(ETH), 'DOGE': fill(DOGE), 'LTC': glyph('\u0141'), 'SOL': fill(SOL), 'RUNE': fill(RUNE), 'ATOM': atom()}
 for k, (d, w) in STROKE.items(): logos[k] = stroke((B24, d), w)
-NETS = json.loads(subprocess.check_output(['node', '-e', 'globalThis.window={};eval(require("fs").readFileSync(process.argv[1],"utf8"));console.log(JSON.stringify(window.SHARED_AMOUNTS))', os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../shared/amounts.js')]))   # the networks like Ethereum, after the others
+NETS = json.loads(subprocess.check_output(['node', '-e', 'globalThis.window={};eval(require("fs").readFileSync(process.argv[1],"utf8"));console.log(JSON.stringify({...window.SHARED_AMOUNTS,...window.SHARED_TOKENS}))', os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../shared/amounts.js')]))   # the networks like Ethereum and the dollar coins, after the others
 NETS = {k.upper(): q['logo'] for k, q in NETS.items() if 'logo' in q}
 for k, q in NETS.items(): logos[k] = fill(q)
 print('/* Made by tools/coin_logos.py from the app\'s own coin drawings (index.html, coinIcon). Alpha only:\n   the screen tints each one in the card\'s ink colour. */\n#include "lvgl.h"\n')

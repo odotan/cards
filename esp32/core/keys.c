@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <ctype.h>
 #include "puck_wallet.h"
+#include "internal.h"
 #include "bignum.h"
 #include "ecdsa.h"
 #include "secp256k1.h"
@@ -26,6 +27,8 @@ const coin_info COINS[COIN_COUNT] = {
     [COIN_LTC]  = { COIN_LTC,  "LTC",  "Litecoin", "LTC",  8,  KIND_UTXO,    SCRIPT_P2PKH,  { HARD(44), HARD(2),  HARD(0) }, 0x30, 0x32, "ltc" },
     [COIN_DASH] = { COIN_DASH, "DASH", "Dash",     "DASH", 8,  KIND_UTXO,    SCRIPT_P2PKH,  { HARD(44), HARD(5),  HARD(0) }, 0x4c, 0x10, "dash" },
     [COIN_SOL]  = { COIN_SOL,  "SOL",  "Solana",   "SOL",  9,  KIND_SOLANA,  SCRIPT_NONE,   { HARD(44), HARD(501), HARD(0) }, 0,   0,    NULL },   /* ed25519: core/coins.c has its keys */
+    [COIN_XRP]  = { COIN_XRP,  "XRP",  "XRP",      "XRP",  6,  KIND_XRP,     SCRIPT_NONE,   { HARD(44), HARD(144), HARD(0) }, 0,   0,    NULL },
+    [COIN_TRX]  = { COIN_TRX,  "TRX",  "Tron",     "TRX",  6,  KIND_TRON,    SCRIPT_NONE,   { HARD(44), HARD(195), HARD(0) }, 0,   0,    NULL },
 };
 
 const coin_info *coin_by_tag(const char *tag) {
@@ -200,18 +203,19 @@ bool view_key(const hd_node *master, const uint8_t sol[32], char *out, size_t ca
     if (w < 0 || (size_t)w >= cap) return false;
     size_t o = (size_t)w;
     for (int i = 0; i < COIN_KEYED; i++) {
-        hd_node acct; uint8_t x[78];
+        hd_node acct; uint8_t x[65];
         if (!hd_path(master, COINS[i].account, 3, &acct)) return false;
-        hd_xpub78(&acct, x);
+        memcpy(x, acct.pub, 33); memcpy(x + 33, acct.chain, 32);
         hd_wipe(&acct);
         int k = snprintf(out + o, cap - o, ":%s.", COINS[i].tag);
         if (k < 0 || (size_t)k >= cap - o) return false;
         o += (size_t)k;
-        size_t e = b32_encode(x, 78, out + o, cap - o);
+        size_t e = b32_encode(x, 65, out + o, cap - o);
         if (!e) return false;
         o += e;
     }
-    if (sol) { const int k = snprintf(out + o, cap - o, ":%s.", COINS[COIN_SOL].tag); if (k < 0 || (size_t)k >= cap - o || !b32_encode(sol, 32, out + o + k, cap - o - (size_t)k)) return false; }
+    if (sol) { const int k = snprintf(out + o, cap - o, ":%s.", COINS[COIN_SOL].tag); if (k < 0 || (size_t)k >= cap - o || !b32_encode(sol, 32, out + o + k, cap - o - (size_t)k)) return false; o = strlen(out); }
+    for (int i = COIN_XRP; i <= COIN_TRX; i++) { const uint32_t *const a = COINS[i].account, p[5] = { a[0], a[1], a[2], 0, 0 }; hd_node n; uint8_t h[20]; if (!hd_path(master, p, 5, &n)) return false; if (i == COIN_XRP) hash160_of(n.pub, h); else tron_hash_of(n.pub, h); hd_wipe(&n); const int k = snprintf(out + o, cap - o, ":%s.", COINS[i].tag); if (k < 0 || (size_t)k >= cap - o || !b32_encode(h, 20, out + o + k, cap - o - (size_t)k)) return false; o = strlen(out); }
     return true;
 }
 

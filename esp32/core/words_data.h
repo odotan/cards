@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: c6e803fbbe294a87b97f10d2ac14fa9f84635d15fcdf28cd5a49cb6a19c46939 */
+/* SHA-256 of shared/words.js: 854f5d30deefae9762d776f9808f506d00a79724047b87887492e510eeb21e79 */
 #pragma once
 #include "lang.h"
 #define W_COMMON_BACK LT("Back")
@@ -366,6 +366,9 @@
 #define W_WALLET_FROM_N LT("From #%d")
 #define W_WALLET_ADDRESS_TO_PAY LT("Address to pay")
 #define W_WALLET_AMOUNT_IN_COIN LT("Amount in %s")
+#define W_WALLET_DESTINATION_TAG LT("Destination tag")
+#define W_WALLET_TAG_IF_GIVEN LT("Tag (if any)")
+#define W_WALLET_EVERYTHING LT("Everything")
 #define W_WALLET_EVERYTHING_LESS_FEE LT("Everything, less the fee")
 #define W_WALLET_SCAN_ADDRESS LT("Scan address")
 #define W_WALLET_ALL_OF_IT LT("All of it")
@@ -479,6 +482,10 @@
 #define W_PAY_NOT_ENOUGH_COIN_PAY_NETWORK LT("Not enough %s to pay the network fee")
 #define W_PAY_AMOUNT_TOO_SMALL_SEND_COIN LT("That amount is too small to send on %s")
 #define W_PAY_NOT_ENOUGH_COIN_HAVE_HAD_NEEDS LT("Not enough %s: you have %s, and this needs %s with the fee")
+#define W_PAY_NEEDS_TAG LT("This address needs a destination tag. Ask whoever gave you the address")
+#define W_PAY_TAG_IS_NUMBER LT("A destination tag is a whole number, up to 4294967295")
+#define W_PAY_HAS_TO_STAY LT("%s %s has to stay on your address. You can send up to %d")
+#define W_PAY_NOT_ENOUGH_COIN_HAVE LT("Not enough %s: you have %s")
 #define W_PAY_NOT_ENOUGH_ETH_NEEDS_NEEDED_AT LT("Not enough %s: this needs %s at most, with the fee")
 #define W_PAY_NOT_PAYMENT_SIGN_FROM_CARDS LT("This is not a payment to sign from Cards")
 #define W_PAY_PAGE_CANNOT_SIGN_COIN_YET LT("This page cannot sign %s yet")
@@ -489,6 +496,7 @@
 #define W_PAY_ONE_OUTPUT_GOES_KIND_ADDRESS LT("One output goes to a kind of address this page cannot read.")
 #define W_PAY_PAYMENT_SENDS_OUT_MORE_THAN LT("This payment sends out more than it spends")
 #define W_PAY_NETWORK_FEE_MORE_THAN_TENTH LT("The network fee is more than a tenth of the amount sent.")
+#define W_PAY_FEE_FAR_TOO_HIGH LT("Fee far too high")
 #define W_PAY_EVERYTHING_GOES_BACK_OWN LT("Everything goes back to your own change address.")
 #define W_PAY_NOT_SIGNED_PAYMENT_FROM_CARDS LT("This is not a signed payment from Cards")
 #define W_PAY_UNKNOWN_COIN_COIN LT("Unknown coin %s")
@@ -507,6 +515,8 @@
 #define W_SIGN_CHECK_BEFORE_SIGN LT("Check before you sign")
 #define W_SIGN_FEE_AT_MOST_FEE LT("Fee at most %s")
 #define W_SIGN_FEE_ABOUT_FEE LT("Fee about %s")
+#define W_SIGN_TAG_N LT("Destination tag %s")
+#define W_SIGN_NO_TAG LT("No destination tag")
 #define W_SIGN_FROM_ADDRESS_N LT("From your address %d to")
 #define W_SIGN_FEE_FEE_UNIT LT("Fee %s %s")
 #define W_SIGN_HOLD_TO_SIGN LT("Hold to sign")
@@ -527,6 +537,7 @@
 #define W_SIGNING_SENT LT("Sent?")
 #define W_SIGNING_ONCE_APP_HAS_SENT_TRANSACTION LT("Once the app has sent the transaction, wipe the device, or sign another transaction first.")
 #define W_SIGNING_ANOTHER_TRANSACTION LT("Sign another")
+#define W_PAYMENT_UNKNOWN_TOKEN LT("Jonemo doesn't know the coin in this transaction.")
 #define W_PAYMENT_ANOTHER_NETWORK LT("This transaction is for another Ethereum network (chain %d).")
 #define W_PAYMENT_NOT_TRANSACTION_SIGN_FROM LT("This is not a transaction to sign from Jonemo.")
 #define W_PAYMENT_TRANSACTION_HAS_NO_COIN LT("This transaction has no coin.")

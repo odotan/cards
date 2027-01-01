@@ -1,5 +1,6 @@
 /* Addresses and private keys for every coin the phone app shows, made exactly as js/page.js makes them. */
 #include <string.h>
+#include <strings.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include "coins.h"
@@ -21,18 +22,29 @@ const app_coin APP_COINS[AC_COUNT] = {
     [AC_XLM] = { "xlm", "Stellar", true },    [AC_ZEC] = { "zec", "Zcash", false },    [AC_LTC] = { "ltc", "Litecoin", false },
     [AC_NEAR] = { "near", "NEAR", true },     [AC_ATOM] = { "atom", "Cosmos", false }, [AC_ALGO] = { "algo", "Algorand", true },
     [AC_KAS] = { "kas", "Kaspa", false },     [AC_VET] = { "vet", "VeChain", false },  [AC_DASH] = { "dash", "Dash", false },
-    [AC_RUNE] = { "rune", "THORChain", false }, NETWORK_NAMES
+    [AC_RUNE] = { "rune", "THORChain", false }, NETWORK_NAMES, TOKEN_NAMES
 };
 /* secp256k1 coins: m/purpose'/coin'/0'/0/i */
 static const uint32_t COIN_TYPE[AC_COUNT] = { [AC_BTC] = 0, [AC_ETH] = 60, [AC_XRP] = 144, [AC_SOL] = 501, [AC_TRX] = 195,
     [AC_DOGE] = 3, [AC_XLM] = 148, [AC_ZEC] = 133, [AC_LTC] = 2, [AC_NEAR] = 397, [AC_ATOM] = 118, [AC_ALGO] = 283,
-    [AC_KAS] = 111111, [AC_VET] = 818, [AC_DASH] = 5, [AC_RUNE] = 931, NETWORK_TYPES };
+    [AC_KAS] = 111111, [AC_VET] = 818, [AC_DASH] = 5, [AC_RUNE] = 931, NETWORK_TYPES, TOKEN_TYPES };
 static const network NETS[] = NETWORKS;
 #define EACH_NET(q) for (const network *q = NETS; q < NETS + sizeof NETS / sizeof *NETS; q++)
 const network *network_of(uint64_t chain) { EACH_NET(q) if (q->chain == chain) return q; return NULL; }
 const network *network_at(int coin) { EACH_NET(q) if (q->coin == coin) return q; return NULL; }
 
 /* the path as numbers; ed25519 paths are all hardened, as SLIP-10 needs */
+static const token TOK[] = TOKENS;
+enum { N_TOK = sizeof TOK / sizeof *TOK, WHAT = 128, WHAT_EACH = 16 }; _Static_assert((int)AC_COUNT <= (int)WHAT && TOKENS_ON <= (int)WHAT_EACH && WHAT + N_TOK * WHAT_EACH <= 256, "an amount is known by a byte");
+#define ONCE(net) ((net) == AC_SOL || (net) == AC_TRX)   /* networks where a dollar coin has address 1 alone: a watch key has no more of them */
+static const token *token_in(int c, uint32_t i, int *k, uint32_t *at) {
+    for (const token *t = TOK; t < TOK + N_TOK; t++) if (t->coin == c) { const uint32_t n = t->n; uint32_t m = 0; for (uint32_t j = 0; j < n; j++) m += !ONCE(t->on[j].net); if (i < n) { *k = (int)i; *at = 0; return t; } uint32_t q = (i - n) % m; *at = 1 + (i - n) / m; for (*k = 0; ONCE(t->on[*k].net) || q--; ++*k) {} return t; } return NULL;
+}
+const token *token_at(int *c, uint32_t *i) { int k; uint32_t n; const token *const t = token_in(*c, *i, &k, &n); if (t) { *c = t->on[k].net; *i = n; } return t; }
+const token *token_of(int net, const char *at) { for (const token *t = TOK; t < TOK + N_TOK; t++) for (int k = 0; k < t->n; k++) if (t->on[k].net == net && !(t->on[k].at[0] == '0' ? strcasecmp(t->on[k].at, at) : strcmp(t->on[k].at, at))) return t; return NULL; }
+int amount_of(int c, uint32_t i) { int k; uint32_t n; const token *const t = token_in(c, i, &k, &n); return t ? WHAT + (int)(t - TOK) * WHAT_EACH + k : c; }
+const token *amount_token(int what, int *net, const char **at) { if (what < WHAT || what >= WHAT + N_TOK * WHAT_EACH) return NULL; const token *const t = &TOK[(what - WHAT) / WHAT_EACH]; const int k = (what - WHAT) % WHAT_EACH; if (k >= t->n) return NULL; *net = t->on[k].net; *at = t->on[k].at; return t; }
+
 static int path_of(int c, uint32_t i, uint32_t p[5]) {
     uint32_t t = COIN_TYPE[c];
     switch (c) {
@@ -43,7 +55,7 @@ static int path_of(int c, uint32_t i, uint32_t p[5]) {
     }
 }
 void app_path_text(int c, uint32_t i, char *out, size_t cap) {
-    uint32_t p[5]; int n = path_of(c, i, p); size_t o = 0;
+    token_at(&c, &i); uint32_t p[5]; int n = path_of(c, i, p); size_t o = 0;
     o += snprintf(out, cap, "m");
     for (int k = 0; k < n && o < cap; k++)
         o += snprintf(out + o, cap - o, "/%u%s", (unsigned)(p[k] & 0x7fffffffu), (p[k] & 0x80000000u) ? "'" : "");
@@ -85,6 +97,12 @@ static bool xrp58(const uint8_t *d, size_t n, char *out, size_t cap) {
     for (char *s = out; *s; s++) *s = R[strchr(B, *s) - B];
     return true;
 }
+bool xrp_hash(const char *a, uint8_t out[20]) {                /* back again, with its checksum looked at */
+    static const char R[] = "rpshnaf39wBUDNEGHJKLM4PQRST7VWXYZ2bcdeCg65jkm8oFqi1tuvAxyz", B[] = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"; char t[40], back[48]; uint8_t b[25]; size_t n = strlen(a), len = sizeof b; if (n < 25 || n > 35) return false;
+    for (size_t i = 0; i <= n; i++) { const char *p = a[i] ? strchr(R, a[i]) : NULL; if (a[i] && !p) return false; t[i] = a[i] ? B[p - R] : 0; } if (!b58tobin(b, &len, t) || len != 25 || b[0]) return false;
+    if (!xrp58(b, 21, back, sizeof back) || strcmp(back, a)) return false; memcpy(out, b + 1, 20); return true;
+}
+void hash160_of(const uint8_t pub[33], uint8_t out[20]) { h160(pub, 33, out); }
 /* SHA-512/256: SHA-512 with its own starting values, cut to 32 bytes (FIPS 180-4), for Algorand */
 static void sha512_256(const uint8_t *in, size_t n, uint8_t out[32]) {
     static const uint64_t IV[8] = { 0x22312194FC2BF72CULL, 0x9F555FA3C84C64C2ULL, 0x2393B86B6F53B151ULL, 0x963877195940EABDULL,
@@ -138,7 +156,7 @@ bool app_key(const hd_node *m, const ed_node *ed, int c, uint32_t i, uint8_t key
 
 bool app_address(const hd_node *m, const ed_node *ed, int c, uint32_t i, char *out, size_t cap) {
     uint8_t key[32], pub[33], b[64], w[80]; size_t wn; bool ok = false;
-    if (c < 0 || c >= AC_COUNT || cap < 100 || !key_of(m, ed, c, i, key, pub)) return false;
+    token_at(&c, &i); if (c < 0 || c >= AC_COUNT || cap < 100 || !key_of(m, ed, c, i, key, pub)) return false;
     memzero(key, sizeof key);
     if (network_at(c)) { eth_like(pub, out); memzero(key, sizeof key); return true; }
     switch (c) {
@@ -163,7 +181,7 @@ bool app_address(const hd_node *m, const ed_node *ed, int c, uint32_t i, char *o
 
 bool app_secret(const hd_node *m, const ed_node *ed, int c, uint32_t i, char *out, size_t cap, const char **kind) {
     uint8_t key[32], pub[33], b[64];
-    if (c < 0 || c >= AC_COUNT || cap < 130 || hd_is_shut(m) || !key_of(m, ed, c, i, key, pub)) return false;
+    token_at(&c, &i); if (c < 0 || c >= AC_COUNT || cap < 130 || hd_is_shut(m) || !key_of(m, ed, c, i, key, pub)) return false;
     bool ok = true;
     int wif = c == AC_BTC || c == AC_ZEC ? 0x80 : c == AC_LTC ? 0xb0 : c == AC_DOGE ? 0x9e : c == AC_DASH ? 0xcc : -1;
     if (wif >= 0) { b[0] = wif; memcpy(b + 1, key, 32); b[33] = 1; ok = b58chk(b, 34, out, cap); *kind = "WIF"; }

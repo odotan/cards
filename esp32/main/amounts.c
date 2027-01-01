@@ -24,7 +24,7 @@ static uint32_t now(void) { return lv_tick_get() / 1000 + 1; }
 
 typedef struct { int coin, how, decimals; const char *at; } site;
 static const site SITES[] = AMOUNTS_SITES;
-static const site *site_of(int coin) { for (size_t i = 0; i < sizeof SITES / sizeof SITES[0]; i++) if (SITES[i].coin == coin) return &SITES[i]; return NULL; }
+static const site *site_of(int coin) { const char *at; amount_token(coin, &coin, &at); for (size_t i = 0; i < sizeof SITES / sizeof SITES[0]; i++) if (SITES[i].coin == coin) return &SITES[i]; return NULL; }
 bool amounts_can(int coin) { return site_of(coin) != NULL; }
 
 /* The last ones, each with the time it was asked and answered. The small puck's two programs hand it to each other over a restart, so it has to stand at the same place in both, which the build looks after */
@@ -62,27 +62,38 @@ static bool number(const char *s, const char *key, int64_t *v) {   /* the whole 
     char k[40]; const int l = snprintf(k, sizeof k, "\"%s\"", key); const char *p = strstr(s, k); if (!p) return false; p += l; while (*p == ' ' || *p == ':' || *p == '\n' || *p == '\t') p++; char *e; *v = strtoll(p, &e, 10); return e != p && *e != '.' && *e != 'e' && *e != 'E';
 }
 bool amounts_read(int coin, const char *s, char *b, size_t n) {
-    const site *q = site_of(coin); if (!q) return false; char units[48]; int64_t sum = 0;
-    if (q->how == AMOUNTS_RPC) {                            /* hexadecimal, longer than 64 bits can hold */
-        const char *p = strstr(s, "\"result\""); if (!p || !(p = strstr(p, "0x"))) return false; p += 2; uint8_t d[40] = { 0 }; int nd = 1, digits = 0;
+    const site *q = site_of(coin); if (!q) return false; char units[48]; int64_t sum = 0; int net; const char *at; const token *const t = amount_token(coin, &net, &at);
+    if (q->how == AMOUNTS_RPC || q->how == AMOUNTS_TRON) {                            /* hexadecimal, longer than 64 bits can hold */
+        const char *p = strstr(s, "\"result\""); if (!p || !(p = strstr(p, "0x"))) return false; p += 2; while (*p == '0' && p[1] != '"') p++; uint8_t d[40] = { 0 }; int nd = 1, digits = 0;
         for (; *p && *p != '"'; p++) { const int v = *p >= '0' && *p <= '9' ? *p - '0' : (*p | 32) >= 'a' && (*p | 32) <= 'f' ? (*p | 32) - 'a' + 10 : -1; if (v < 0 || ++digits > 31) return false; int c = v; for (int i = 0; i < nd; i++) { c += d[i] * 16; d[i] = (uint8_t)(c % 10); c /= 10; } while (c) { d[nd++] = (uint8_t)(c % 10); c /= 10; } }
         if (!digits || *p != '"') return false; for (int i = 0; i < nd; i++) units[i] = (char)('0' + d[nd - 1 - i]); units[nd] = 0;
     } else {
-        if (q->how == AMOUNTS_SOLANA) { if (!strstr(s, "\"context\"") || !number(s, "value", &sum)) return false; }
+        if (q->how == AMOUNTS_SOLANA && t) {                /* no account for that coin yet: nothing is there */
+            const char *p = strstr(s, "\"amount\""); if (!p) { if (!strstr(s, "could not find account")) return false; } else { p += 8; while (*p == ' ' || *p == ':' || *p == '"') p++; char *e; sum = strtoll(p, &e, 10); if (e == p || *e != '"') return false; }
+        } else if (q->how == AMOUNTS_XRPL) {                /* nothing was ever sent there */
+            const char *p = strstr(s, "\"Balance\""); if (!p) { if (!strstr(s, "actNotFound")) return false; } else { p += 9; while (*p == ' ' || *p == ':' || *p == '"') p++; char *e; sum = strtoll(p, &e, 10); if (e == p || *e != '"') return false; }
+        } else if (q->how == AMOUNTS_SOLANA) { if (!strstr(s, "\"context\"") || !number(s, "value", &sum)) return false; }
         else if (q->how == AMOUNTS_BLOCKCYPHER) { if (!number(s, "final_balance", &sum)) return false; }
         else if (q->how == AMOUNTS_INSIGHT) { int64_t wait = 0; if (!number(s, "balanceSat", &sum) || !number(s, "unconfirmedBalanceSat", &wait)) return false; sum += wait; }
         else for (int k = 0; k < 2; k++) { const char *p = strstr(s, k ? "\"mempool_stats\"" : "\"chain_stats\""); int64_t in, out; if (!p || !number(p, "funded_txo_sum", &in) || !number(p, "spent_txo_sum", &out)) return false; sum += in - out; }
         if (sum < 0) return false; snprintf(units, sizeof units, "%lld", (long long)sum);
     }
-    return whole(units, q->decimals, b, n);
+    return whole(units, t ? t->decimals : q->decimals, b, n);
 }
 
 #if defined ESP_PLATFORM && CONFIG_ESP_WIFI_ENABLED && CONFIG_PUCK_DEV_UPDATE
 #include "esp_http_client.h"
 #include "esp_crt_bundle.h"
 static bool ask(int coin, const char *a, char *b, size_t n) {
-    enum { CAP = 2048 }; const site *q = site_of(coin); if (!q) return false; char u[192], post[176] = ""; char *s = malloc(CAP); if (!s) return false; int len = 0, k; bool ok = false;
-    if (q->how == AMOUNTS_RPC || q->how == AMOUNTS_SOLANA) { snprintf(u, sizeof u, "%s", q->at); snprintf(post, sizeof post, q->how == AMOUNTS_SOLANA ? "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"getBalance\",\"params\":[\"%s\"]}" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"eth_getBalance\",\"params\":[\"%s\",\"latest\"]}", a); } else snprintf(u, sizeof u, q->how == AMOUNTS_MEMPOOL ? "%s/address/%s" : q->how == AMOUNTS_INSIGHT ? "%s/addr/%s?noTxList=1" : "%s/addrs/%s/balance", q->at, a);
+    enum { CAP = 2048 }; const site *q = site_of(coin); if (!q) return false; char u[192], post[320] = ""; char *s = malloc(CAP); if (!s) return false; int len = 0, k; bool ok = false;
+    int net; const char *at; const token *const t = amount_token(coin, &net, &at); char place[48];
+    if (q->how == AMOUNTS_TRON) {                           /* Ethereum's questions, with the 20 bytes that are in Tron's addresses */
+        char me[41], it[41] = ""; uint8_t h[20]; if (!tron_hash(a, h)) { free(s); return false; } for (int i = 0; i < 20; i++) snprintf(me + 2 * i, 3, "%02x", h[i]); if (t && tron_hash(at, h)) for (int i = 0; i < 20; i++) snprintf(it + 2 * i, 3, "%02x", h[i]);
+        snprintf(u, sizeof u, "%s/jsonrpc", q->at); if (t) snprintf(post, sizeof post, "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"eth_call\",\"params\":[{\"to\":\"0x%s\",\"data\":\"0x70a08231%024d%s\"},\"latest\"]}", it, 0, me); else snprintf(post, sizeof post, "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"eth_getBalance\",\"params\":[\"0x%s\",\"latest\"]}", me);
+    } else if (t && q->how == AMOUNTS_RPC) { snprintf(u, sizeof u, "%s", q->at); snprintf(post, sizeof post, "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"eth_call\",\"params\":[{\"to\":\"%s\",\"data\":\"0x70a08231%024d%s\"},\"latest\"]}", at, 0, a + 2); }   /* balanceOf(address) */
+    else if (t) { if (!sol_token_account(a, at, place, sizeof place)) { free(s); return false; } snprintf(u, sizeof u, "%s", q->at); snprintf(post, sizeof post, "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"getTokenAccountBalance\",\"params\":[\"%s\"]}", place); }
+    else if (q->how == AMOUNTS_XRPL) { snprintf(u, sizeof u, "%s/", q->at); snprintf(post, sizeof post, "{\"method\":\"account_info\",\"params\":[{\"account\":\"%s\",\"ledger_index\":\"validated\"}]}", a); }
+    else if (q->how == AMOUNTS_RPC || q->how == AMOUNTS_SOLANA) { snprintf(u, sizeof u, "%s", q->at); snprintf(post, sizeof post, q->how == AMOUNTS_SOLANA ? "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"getBalance\",\"params\":[\"%s\"]}" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"eth_getBalance\",\"params\":[\"%s\",\"latest\"]}", a); } else snprintf(u, sizeof u, q->how == AMOUNTS_MEMPOOL ? "%s/address/%s" : q->how == AMOUNTS_INSIGHT ? "%s/addr/%s?noTxList=1" : "%s/addrs/%s/balance", q->at, a);
     const esp_http_client_config_t c = { .url = u, .method = post[0] ? HTTP_METHOD_POST : HTTP_METHOD_GET, .crt_bundle_attach = esp_crt_bundle_attach, .timeout_ms = 10000, .buffer_size = 2048, .user_agent = "Jonemo", .disable_auto_redirect = true }; esp_http_client_handle_t h = esp_http_client_init(&c);
     if (h) {
         const int out = (int)strlen(post); if (out) esp_http_client_set_header(h, "Content-Type", "application/json");

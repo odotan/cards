@@ -2,6 +2,21 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.642 (2027-01-01)
+
+USDC, USDT, XRP and Tron: see, receive and send them, on the device and in the app
+- USDC and USDT are a coin each, to start with under Other coins. A swipe up or down goes through the networks: address 1 on each of them, then address 2. The page says which one it is, as "200 USDC on Base".
+- USDC is there on Ethereum, Base, Arbitrum, Optimism, Polygon, Avalanche, Linea, zkSync and Solana; USDT on Ethereum, Arbitrum, Optimism, Polygon, Avalanche, Solana and Tron. These are the networks that their issuers name, with the addresses from the issuers' own pages. Copies that others put out, as on BNB Chain, aren't in it.
+- The device knows those addresses itself. It makes the payment from who gets how much and refuses any other coin or network. The fee is in the network's own coin, and the page says so if there is too little of it. On Solana the payment goes in two steps as with SOL, and opening a place for a coin that the receiver never had is in the fee.
+- A QR code that asks for a dollar coin gives who gets it, not the coin's own address.
+- XRP: amount, receiving and sending. The send page has one more line, "Tag (if any)", for the number that an exchange gives along with its address. It is read out of a QR code and out of an address that has it inside (X...). An address that asks for a tag isn't paid without one, and the device shows the tag before signing, or "No destination tag".
+- XRP keeps a least amount on each address, and a new address has to get at least that much. Both are asked of the network, and the page says so.
+- Tron: amount, receiving and sending of TRX, and USDT on it, which stands second under USDT. Tron has one fee for everybody, so there is nothing to choose. Sending TRX is often free; the first payment to a new address costs 1.1 TRX more. Sending USDT takes TRX: the page and the device show the most it can take, and what isn't needed stays.
+- The watch key has XRP's and Tron's address too, so show it once more. Its code is as easy to scan as before, since the coins' keys in it are shorter now. Older watch keys go on working, without these two.
+- "Fee far too high": for XRP, Solana and Tron the device and the app warn of a fee far over what these networks ever ask, however large the amount is. The warning for a fee over a tenth of the amount stays.
+- Check before you sign: a long fee stands under the address. "Don't sign" covered its first letters.
+- My coins and Other coins show every circle in full also with all 26 coins there. Until now the last one or two stayed half outside the glass.
+
 ## v1.1.641 (2027-01-01)
 
 Base, Arbitrum, Optimism, Polygon, BNB Chain, Avalanche, Linea and zkSync. Larger digits for the PIN, a larger avatar with the clock, and a clock that keeps its size

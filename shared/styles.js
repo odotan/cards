@@ -211,6 +211,10 @@ window.SHARED_STYLES = {
    "source": "the Linea logo in trustwallet/assets, in its two brand colors: near-black on cyan, since BNB Chain is near-black already" },
   "zksync": { "fill": "#4E529A", "ink": "#FFFFFF", "inverse": ["#ECECF8", "#4E529A"], "address": ["#4E529A", "#FFFFFF"],
    "source": "the darker of the two arrows in the ZKsync logo in trustwallet/assets; the lighter one, #8C8DFC, is close to Ethereum's and too light under white" },
+  "usdc": { "fill": "#2775CA", "ink": "#FFFFFF", "inverse": ["#E5EFF9", "#2775CA"], "address": ["#2775CA", "#FFFFFF"],
+   "source": "the USDC logo in trustwallet/assets, Circle's blue for it. White on blue; the ring and the dollar sign of the mark, without the disc they stand on" },
+  "usdt": { "fill": "#26A17B", "ink": "#FFFFFF", "inverse": ["#E3F5EF", "#26A17B"], "address": ["#26A17B", "#FFFFFF"],
+   "source": "the Tether logo in trustwallet/assets, Tether's green. The mark is the newer one of 0xa3k5/web3icons, which has no circle" },
   "note": "Each coin in its own logo's colours, in the order of the coin list. fill and ink are the marble and its logo and letters: the official pair. inverse is the marble as a tap turns it. White is right here, on the coins only, but not one white for all: 12 of the 16 have a white logo, so tapped they would all be the same. Each of those has its own white, a breath of its coin's color, told apart side by side. address is the coin's open screen, the page and everything on it, the code too: the marble's own two colors, the page deepened just until they stand 3.3 to 1 or better, as in his pick for Bitcoin. A light code on a color is read by the phones' cameras and by the app's own scanner. source says where the colours are from; more in the puck's docs/coin-colors.json"
  },
  "typed_signs": {

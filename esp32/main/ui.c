@@ -1642,26 +1642,32 @@ static void hold_cb(lv_event_t *e) {
     }
 }
 
+static void check_sum(lv_obj_t *c, const char *sum, const char *unit, const char *net) {   /* "1.5 USDC on Base", in one row if it fits large enough */
+    char a[64], b[128]; snprintf(a, sizeof a, "%s %s", sum, unit); snprintf(b, sizeof b, W_WALLET_COIN_ON_NETWORK, a, net); enum { WIDE = 236 };
+    if (text_w(b, &lv_font_montserrat_28) <= WIDE) text(c, b, &lv_font_montserrat_28, 260); else if (text_w(b, &lv_font_montserrat_22) <= WIDE) text(c, b, &lv_font_montserrat_22, 260);
+    else { text(c, sum, text_w(sum, &lv_font_montserrat_28) <= WIDE ? &lv_font_montserrat_28 : text_w(sum, &lv_font_montserrat_22) <= WIDE ? &lv_font_montserrat_22 : &lv_font_montserrat_18, 260); snprintf(b, sizeof b, W_WALLET_COIN_ON_NETWORK, unit, net); text(c, b, &lv_font_montserrat_20, 260); }
+}
+enum { FEE_WIDE = 204 }; static bool fee_late(const char *t) { return text_w(t, &lv_font_montserrat_18) > FEE_WIDE; }   /* beside "Don't sign" there is room for so much; a longer one stands under the address */
 static void screen_check(const pay_summary *p) {
     lv_obj_t *s = new_screen(), *c = body_with(s, DOME_TOP - 2, MOOD_CALM); sheet_none(s);   /* the amount and the whole address in sight: Hold to sign is on the arc, not over them */ lv_obj_set_style_pad_row(c, 3, 0);
     char a[64], b[160];
     held_title(c, W_SIGN_CHECK_BEFORE_SIGN, &lv_font_montserrat_20);
     const coin_info *coin = p->coin; const bool eth = coin->kind == KIND_ACCOUNT;   /* what is wrong with it comes first, and all that decides is in view */
     if (!heard_locked) text(c, MENU_CHECK_OPEN, &lv_font_montserrat_18, 260);
+    if (!eth && p->warn_odd_fee) text(c, W_PAY_FEE_FAR_TOO_HIGH, &lv_font_montserrat_18, 260);
     if (!eth && p->warn_big_fee) text(c, MENU_CHECK_BIG_FEE, &lv_font_montserrat_18, 260);
     if (!eth && p->warn_all_change) text(c, MENU_CHECK_ALL_BACK, &lv_font_montserrat_18, 260);
     if (!eth && p->warn_unknown_output) text(c, MENU_CHECK_UNKNOWN, &lv_font_montserrat_18, 260);
     if (eth) {
-        snprintf(a, sizeof a, "%s %s", p->eth_value, p->net->unit); snprintf(b, sizeof b, W_WALLET_COIN_ON_NETWORK, a, p->net->name); enum { WIDE = 236 };
-        if (text_w(b, &lv_font_montserrat_28) <= WIDE) text(c, b, &lv_font_montserrat_28, 260); else if (text_w(b, &lv_font_montserrat_22) <= WIDE) text(c, b, &lv_font_montserrat_22, 260);
-        else { text(c, p->eth_value, text_w(p->eth_value, &lv_font_montserrat_28) <= WIDE ? &lv_font_montserrat_28 : text_w(p->eth_value, &lv_font_montserrat_22) <= WIDE ? &lv_font_montserrat_22 : &lv_font_montserrat_18, 260); snprintf(b, sizeof b, W_WALLET_COIN_ON_NETWORK, p->net->unit, p->net->name); text(c, b, &lv_font_montserrat_20, 260); }
-        snprintf(a, sizeof a, "%s %s", p->eth_fee_max, p->net->unit); snprintf(b, sizeof b, p->net->more ? W_SIGN_FEE_ABOUT_FEE : W_SIGN_FEE_AT_MOST_FEE, a); text(c, b, &lv_font_montserrat_18, 260);
-        snprintf(b, sizeof b, W_SIGN_FROM_ADDRESS_N, (unsigned)p->eth_index + 1); text(c, b, &lv_font_montserrat_18, 230); address_rows(c, p->eth_to);
+        check_sum(c, p->eth_value, p->token ? p->token->unit : p->net->unit, p->net->name);
+        snprintf(a, sizeof a, "%s %s", p->eth_fee_max, p->net->unit); snprintf(b, sizeof b, p->fee_about ? W_SIGN_FEE_ABOUT_FEE : W_SIGN_FEE_AT_MOST_FEE, a); const bool late = fee_late(b); if (!late) text(c, b, &lv_font_montserrat_18, FEE_WIDE);
+        char from[64]; snprintf(from, sizeof from, W_SIGN_FROM_ADDRESS_N, (unsigned)p->eth_index + 1); text(c, from, &lv_font_montserrat_18, 230); address_rows(c, p->eth_to); if (late) text(c, b, &lv_font_montserrat_18, 260);
     } else {
         for (int i = 0; i < p->n_sends; i++) {
-            format_units(p->sends[i].amount, coin->decimals, a, sizeof a); snprintf(b, sizeof b, "%s %s", a, coin->unit); text(c, b, &lv_font_montserrat_28, 260);
-            if (p->n_sends == 1) { format_units(p->fee, coin->decimals, a, sizeof a); snprintf(b, sizeof b, W_SIGN_FEE_FEE_UNIT, a, coin->unit); text(c, b, &lv_font_montserrat_18, 204); }
-            text(c, W_COMMON_TO, &lv_font_montserrat_18, 220); address_rows(c, p->sends[i].address);
+            char f[160] = ""; bool late = false;
+            format_units(p->sends[i].amount, p->token ? p->token->decimals : coin->decimals, a, sizeof a); if (p->token) check_sum(c, a, p->token->unit, coin->name); else { snprintf(b, sizeof b, "%s %s", a, coin->unit); text(c, b, &lv_font_montserrat_28, 260); }
+            if (p->n_sends == 1) { format_units(p->fee, coin->decimals, a, sizeof a); if (p->fee_about || p->fee_most) { char q[72]; snprintf(q, sizeof q, "%s %s", a, coin->unit); snprintf(f, sizeof f, p->fee_most ? W_SIGN_FEE_AT_MOST_FEE : W_SIGN_FEE_ABOUT_FEE, q); } else snprintf(f, sizeof f, W_SIGN_FEE_FEE_UNIT, a, coin->unit); late = fee_late(f); if (!late) text(c, f, &lv_font_montserrat_18, FEE_WIDE); }
+            text(c, W_COMMON_TO, &lv_font_montserrat_18, 220); address_rows(c, p->sends[i].address); if (coin->kind == KIND_XRP) { char q[12]; snprintf(q, sizeof q, "%u", (unsigned)p->tag); if (p->has_tag) snprintf(b, sizeof b, W_SIGN_TAG_N, q); text(c, p->has_tag ? b : W_SIGN_NO_TAG, &lv_font_montserrat_18, 240); } if (late) text(c, f, &lv_font_montserrat_18, 260);
         }
         if (p->n_sends != 1) { format_units(p->fee, coin->decimals, a, sizeof a); snprintf(b, sizeof b, W_SIGN_FEE_FEE_UNIT, a, coin->unit); text(c, b, &lv_font_montserrat_18, 240); }
     }
@@ -3384,6 +3390,7 @@ static void mm_tick(lv_timer_t *t) {
                     edge_back(&b->vx, &b->vy, nx, ny, rest && !ever ? 0 : e);
                 }
             }
+            else if (by > 0 && !b->in && b->lay && !b->home && !b->rim && !mm_gliding && !b->out && !b->held) { const float o = LV_MIN(by, (mm_hurry ? 12 : 1.2f) * dt * LCD_R); b->x -= nx * o; b->y -= ny * o; }   /* many coins: one that came to rest on the others before all of it was on the glass is pushed in, slowly */
             float ux, uy; const float deep = arc.bar && !b->home && !b->rim && !mm_gliding && !b->out && b->in ? LCD_R * circles_floor((b->x - LCD_R) / LCD_R, (b->y - LCD_R) / LCD_R, b->r / LCD_R, circles_gap(), BAR_FLOOR, &ux, &uy) : 0;
             if (deep > 0) { const float vn = -(b->vx * ux + b->vy * uy), o = mm_hurry ? deep : LV_MIN(deep, 1.2f * dt * LCD_R); const bool rest = vn <= slow; b->x += ux * o; b->y += uy * o; b->lay |= rest; b->touch |= rest; if (vn > 0) { const float ee = rest && !ever ? 0 : e; b->vx += (1 + ee) * vn * ux; b->vy += (1 + ee) * vn * uy; } }   /* the home bar is a floor; one that it comes up under is lifted, never thrown off it */
             if (b->out && d < lim) b->out = false;
@@ -4797,13 +4804,16 @@ static void row_put(lv_obj_t *l, const char *t, const lv_font_t *f, float y, flo
 }
 static void ap_foot(void) {
     const int f = (int)floorf(ap_at[0] + 1e-4f), i = ap_nth(f), j = ap_nth(f + 1), i0 = (int)floorf(ap_at[1] + .001f); const float t = LV_CLAMP(0.0f, ap_at[0] - f, 1.0f), v = LV_MAX(0.0f, ap_at[1] - i0), s = t > .002f ? t : v, much = fabsf(1 - 2 * s);   /* on the way from one to the next, the one goes out and the other comes in */
-    const int c = ap_coins[t > .5f ? j : i], n = LV_CLAMP(0, t > .002f ? ap_index[c] : i0 + (v > .5f), ap_last(c)); const char *const name = APP_COINS[c].name; char sum[24] = "", b[56]; bool fresh = true, three = false; const ap_page *p = ap_find(c, n); if (!p || p->state < AP_CODED || !amounts_get(c, p->text, sum, sizeof sum, &fresh)) sum[0] = 0;
-    const network *const net = network_at(c); const bool on = net && net->chain != 1; if (sum[0] && on) { char q[24]; snprintf(q, sizeof q, "%s %s", sum, net->unit); snprintf(b, sizeof b, W_WALLET_COIN_ON_NETWORK, q, name); } else snprintf(b, sizeof b, sum[0] ? "%s %s" : "%s%s", sum, name);
-    if (sum[0] && text_w(b, &lv_font_montserrat_22) > STY_ADR_NAME_WIDE) { three = true; while (strchr(sum, '.') && text_w(sum, &lv_font_montserrat_18) > STY_ADR_NAME_WIDE) { char *e = sum + strlen(sum) - 1; *e = 0; if (e > sum && e[-1] == '.') e[-1] = 0; } if (on) { strncat(sum, " ", sizeof sum - strlen(sum) - 1); strncat(sum, net->unit, sizeof sum - strlen(sum) - 1); } }
+    const int c = ap_coins[t > .5f ? j : i], n = LV_CLAMP(0, t > .002f ? ap_index[c] : i0 + (v > .5f), ap_last(c)); int c_ = c; uint32_t n_ = (uint32_t)n; const token *const tok = token_at(&c_, &n_); const char *const name = APP_COINS[c_].name; char sum[24] = "", b[56]; bool fresh = true, three = false; const ap_page *p = ap_find(c, n); if (!p || p->state < AP_CODED || !amounts_get(amount_of(c, n), p->text, sum, sizeof sum, &fresh)) sum[0] = 0;
+    const network *const net = network_at(c); const bool on = tok || (net && net->chain != 1); const char *const unit = tok ? tok->unit : on ? net->unit : ""; if (on && (sum[0] || tok)) { char q[32]; snprintf(q, sizeof q, sum[0] ? "%s %s" : "%s%s", sum, unit); snprintf(b, sizeof b, W_WALLET_COIN_ON_NETWORK, q, name); } else snprintf(b, sizeof b, sum[0] ? "%s %s" : "%s%s", sum, name);
+    if (sum[0] && text_w(b, &lv_font_montserrat_22) > STY_ADR_NAME_WIDE) { three = true; while (strchr(sum, '.') && text_w(sum, &lv_font_montserrat_18) > STY_ADR_NAME_WIDE) { char *e = sum + strlen(sum) - 1; *e = 0; if (e > sum && e[-1] == '.') e[-1] = 0; } if (on) { strncat(sum, " ", sizeof sum - strlen(sum) - 1); strncat(sum, unit, sizeof sum - strlen(sum) - 1); } }
     const float old = fresh ? 1 : STY_ADR_OLD; row_put(ap_sum_l, three ? sum : "", &lv_font_montserrat_18, STY_ADR_LINE_Y - 2 * STY_ADR_THREE_GAP, much * old); row_put(ap_name, three ? name : b, three ? &lv_font_montserrat_18 : &lv_font_montserrat_22, STY_ADR_LINE_Y - (three ? STY_ADR_THREE_GAP : STY_ADR_NAME_GAP), much * (three ? 1 : old));
-    if (ap_said && lv_tick_get() < ap_said) return; ap_said = 0; snprintf(b, sizeof b, W_WALLET_ADDRESS_N, n + 1); row_put(ap_line, b, &lv_font_montserrat_18, STY_ADR_LINE_Y, much);
+    if (ap_said && lv_tick_get() < ap_said) return; ap_said = 0; snprintf(b, sizeof b, W_WALLET_ADDRESS_N, (int)n_ + 1); row_put(ap_line, b, &lv_font_montserrat_18, STY_ADR_LINE_Y, much);
 }
-static bool ap_sends(int c) { return network_at(c) || coin_by_tag(APP_COINS[c].id); }   /* it can sign a payment of that coin */
+static const char *ap_named(int c, int i, int *n) {         /* "USDC on Base", or the coin's name, and the number of the address there */
+    static char b[40]; uint32_t k = (uint32_t)i; const token *const t = token_at(&c, &k); *n = (int)k + 1; if (t) snprintf(b, sizeof b, W_WALLET_COIN_ON_NETWORK, t->unit, APP_COINS[c].name); else snprintf(b, sizeof b, "%s", APP_COINS[c].name); return b;
+}
+static bool ap_sends(int c) { uint32_t i = 0; return token_at(&c, &i) || network_at(c) || coin_by_tag(APP_COINS[c].id); }   /* it can sign a payment of that coin */
 static void ap_send_shows(void) { if (mm_n > 0 && mm_scr == ap_scr) { const lv_opa_t o = ap_sends(addr_coin) ? LV_OPA_COVER : (lv_opa_t)(255 * STY_ADR_OFF); if (lv_obj_get_style_opa(mm[0].b, 0) != o) lv_obj_set_style_opa(mm[0].b, o, 0); } }
 static void ap_arc_step(void) { ap_row_step(); ap_foot(); ap_send_shows(); }
 /* What is on the address in front is asked about once it has stood still a moment, while the page is up. The big puck joins the Wi-Fi for that, if it knows one; the small one notes it for its updater */
@@ -4820,7 +4830,7 @@ static bool money_on(void) {
 static void ap_money_tick(lv_timer_t *tm) {
     static uint32_t turn; static int was[2]; const bool rest = !ap_leaf.on && !ap_side.on && !fm.on && !carousel_turns(ap_wheel); const uint32_t now = lv_tick_get(); if (!rest || was[0] != addr_coin || was[1] != addr_index) { ap_quiet = now; was[0] = addr_coin; was[1] = addr_index; }
     if (turn != amounts_turn() || (ap_said && now >= ap_said)) { turn = amounts_turn(); if (ap_timer) lv_timer_resume(ap_timer); } if (!ap_net || !rest || now - ap_quiet < 500) return;
-    const ap_page *p = ap_find(addr_coin, addr_index); if (p && p->state >= AP_CODED) amounts_want(addr_coin, p->text);
+    const ap_page *p = ap_find(addr_coin, addr_index); if (p && p->state >= AP_CODED) amounts_want(amount_of(addr_coin, (uint32_t)addr_index), p->text);
 #if UPD_LINE
     if (amounts_due() && !newer_online()) newer_start(NEWER_SUMS);
 #endif
@@ -4954,7 +4964,7 @@ static void address_back(lv_event_t *e) {
     if (!app_address(&master, &edm, addr_coin, (uint32_t)addr_index, ab.text, sizeof ab.text)) snprintf(ab.text, sizeof ab.text, "?");
     const int len = (int)strlen(ab.text), rows = (len + STY_ADB_PER * STY_ADB_ROW - 1) / (STY_ADB_PER * STY_ADB_ROW); ab.lng = len >= STY_ADB_LONG; const float end = (ab.lng ? STY_ADB_Y_L + (rows - 1) * STY_ADB_LINE_L + STY_ADB_AFTER_L : STY_ADB_Y + (rows - 1) * STY_ADB_LINE + STY_ADB_AFTER); ab.f = address_groups(ab.text, STY_ADB_PER, ab.lng ? STY_ADB_PX_L : STY_ADB_PX, (ab.lng ? STY_ADB_ONE_L : STY_ADB_ONE) - STY_ADB_FREE); ab.w = (int)lrintf(STY_VEIL_W); ab.y = (int)lrintf(end); ab.h = (int)lrintf(STY_VEIL_LOW) - ab.y; ab_veil();
     lv_obj_t *all = lv_obj_create(s); lv_obj_remove_style_all(all); lv_obj_remove_flag(all, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE); lv_obj_set_size(all, 2 * LCD_R, 2 * LCD_R); lv_obj_set_style_text_color(all, lv_color_hex(ink), 0); lv_obj_add_event_cb(all, ab_draw, LV_EVENT_DRAW_MAIN, NULL); hv_drawn(all, ab_drawn);
-    snprintf(b, sizeof b, W_WALLET_COIN_ADDRESS_N, APP_COINS[addr_coin].name, addr_index + 1); const lv_font_t *f; const int ny = title_at(b, 0, (int)STY_ADB_NAME_Y, &f); own_row(s, b, f, ny, ink, .98f * LCD_R); app_path_text(addr_coin, (uint32_t)addr_index, b, sizeof b); own_row(s, b, &lv_font_montserrat_18, ny + STY_ADB_PATH_Y - STY_ADB_NAME_Y, ink, .98f * LCD_R);
+    int nth; const char *const named = ap_named(addr_coin, addr_index, &nth); snprintf(b, sizeof b, W_WALLET_COIN_ADDRESS_N, named, nth); const lv_font_t *f; const int ny = title_at(b, 0, (int)STY_ADB_NAME_Y, &f); own_row(s, b, f, ny, ink, .98f * LCD_R); app_path_text(addr_coin, (uint32_t)addr_index, b, sizeof b); own_row(s, b, &lv_font_montserrat_18, ny + STY_ADB_PATH_Y - STY_ADB_NAME_Y, ink, .98f * LCD_R);
     mm_called = PAGE_ADDRESS_BACK; mm_placed = at; marble_menu(s, NULL, items, n, NULL); round_sign(0, SIGN_LOOK);
     show(s);
 }
@@ -4974,7 +4984,7 @@ static void key_show_now(void) {
     lv_obj_t *s = new_screen(); keep_awake = true; lv_obj_set_style_bg_color(s, lv_color_hex(bg), 0); lv_obj_set_style_bg_grad_dir(s, LV_GRAD_DIR_NONE, 0);
     if (!app_secret(&master, &edm, addr_coin, (uint32_t)addr_index, k, sizeof k, &kind)) snprintf(k, sizeof k, "?");
     const size_t n = strlen(k); const bool l1 = n >= STY_KEY_LONG, l2 = n >= STY_KEY_LONGEST; const float rim = STY_KEY_RING_R - .9f * STY_KEY_RING_W;
-    snprintf(b, sizeof b, W_ADDRESSES_COIN_N_PRIVATE_KEY, APP_COINS[addr_coin].name, addr_index + 1); own_row(s, b, &lv_font_montserrat_18, STY_KEY_NAME_Y, ink, rim);
+    int nth; const char *const named = ap_named(addr_coin, addr_index, &nth); snprintf(b, sizeof b, W_ADDRESSES_COIN_N_PRIVATE_KEY, named, nth); own_row(s, b, &lv_font_montserrat_18, STY_KEY_NAME_Y, ink, rim);
     app_path_text(addr_coin, (uint32_t)addr_index, path, sizeof path); { const size_t at = strlen(path); snprintf(path + at, sizeof path - at, ", %s", kind); } own_row(s, path, &lv_font_montserrat_18, STY_KEY_PATH_Y, ink, rim);
     const int box = (int)lrintf(l2 ? STY_KEY_CODE_LL : STY_KEY_CODE); if (key_qr_draw(s, k, box, (int)lrintf((l2 ? STY_KEY_CODE_Y_LL : STY_KEY_CODE_Y) - box / 2.0f), bg, ink)) { key_cv = lv_obj_get_child(s, -1); lv_obj_add_event_cb(key_cv, wipe_key_qr, LV_EVENT_DELETE, NULL); }
     lv_obj_t *r = code_rows(s, k, l1 ? STY_KEY_PER_L : STY_KEY_PER, l1 ? &mono_16 : &mono_18, l2 ? STY_KEY_TEXT_Y_LL : STY_KEY_TEXT_Y, l1 ? STY_KEY_LINE_L : STY_KEY_LINE, ink); lv_obj_add_event_cb(r, wipe_label, LV_EVENT_DELETE, NULL); memzero(k, sizeof k);

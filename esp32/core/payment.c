@@ -333,7 +333,7 @@ static void rlp_u256(wr *w, const u256 *v) { const uint8_t *p; size_t n = u256_m
 static void rlp_u64(wr *w, uint64_t v) { u256 x; memset(&x, 0, sizeof(x)); for (int i = 0; i < 8; i++) x.b[31 - i] = (uint8_t)(v >> (8 * i)); rlp_u256(w, &x); }
 
 /* The app's Ethereum payment: {"i":0,"chainId":1,"nonce":3,"prio":"..","maxFee":"..","gas":"21000","to":"0x..","value":".."} */
-typedef struct { uint64_t i, chain, nonce; u256 prio, maxfee, gas, value; uint8_t to[20]; char to_text[43]; } eth_pay;
+typedef struct { uint64_t i, chain, nonce; u256 prio, maxfee, gas, value; uint8_t to[20], token[20]; char to_text[43], token_text[43]; } eth_pay;   /* with "token" in it, a dollar coin: value is in its units, and the network's message is made here, a call of its program */
 
 bool json_get(const char *js, const char *key, char *out, size_t cap) {
     char pat[24]; snprintf(pat, sizeof(pat), "\"%s\"", key);
@@ -374,6 +374,7 @@ static bool parse_eth(const uint8_t *d, size_t n, eth_pay *e, char *err, size_t 
     }
     eth_checksum_address(e->to, e->to_text);
     if (upper && lower && strcmp(v + 2, e->to_text + 2)) ERR(W_PAYMENT_ETHEREUM_ADDRESS_HAS_TYPO);
+    if (json_get(js, "token", v, sizeof v)) { const network *const q = network_of(e->chain); const token *const t = q ? token_of(q->coin, v) : NULL; if (!t) ERR(W_PAYMENT_UNKNOWN_TOKEN); snprintf(e->token_text, sizeof e->token_text, "%s", v); for (int k = 0; k < 20; k++) { const char hx[3] = { v[2 + 2 * k], v[3 + 2 * k], 0 }; e->token[k] = (uint8_t)strtoul(hx, NULL, 16); } }
     return true;
 fail:
     return false;
@@ -381,6 +382,9 @@ fail:
 static void eth_fields(wr *w, const eth_pay *e) {        /* [chainId, nonce, tip, maxFee, gas, to, value, data, accessList] */
     rlp_u64(w, e->chain); rlp_u64(w, e->nonce);
     rlp_u256(w, &e->prio); rlp_u256(w, &e->maxfee); rlp_u256(w, &e->gas);
+    if (e->token_text[0]) {                                 /* to the coin's program, no ether, and as data: transfer(to, value) */
+        uint8_t d[68] = { 0xa9, 0x05, 0x9c, 0xbb }; memcpy(d + 16, e->to, 20); memcpy(d + 36, e->value.b, 32); const u256 none = { 0 }; const uint8_t no_list = 0xc0; rlp_bytes(w, e->token, 20); rlp_u256(w, &none); rlp_bytes(w, d, sizeof d); put(w, &no_list, 1); return;
+    }
     rlp_bytes(w, e->to, 20); rlp_u256(w, &e->value);
     uint8_t empty_bytes = 0x80, empty_list = 0xc0; put(w, &empty_bytes, 1); put(w, &empty_list, 1);
 }
@@ -402,7 +406,8 @@ static bool read_eth(const uint8_t *d, size_t n, const hd_node *master, pay_summ
     s->eth_index = (uint32_t)e->i;
     eth_address_of(k.pub, s->eth_from);
     snprintf(s->eth_to, sizeof s->eth_to, "%s", e->to_text);
-    u256_format(&e->value, 18, s->eth_value, sizeof s->eth_value);
+    s->token = e->token_text[0] ? token_of(s->net->coin, e->token_text) : NULL; s->fee_about = s->net->more;
+    u256_format(&e->value, s->token ? s->token->decimals : 18, s->eth_value, sizeof s->eth_value);
     u256_format(&fee, 18, s->eth_fee_max, sizeof s->eth_fee_max);
     s->n_sends = 1;
     snprintf(s->sends[0].address, MAX_ADDR, "%s", e->to_text);
@@ -506,6 +511,8 @@ bool payment_read(const char *text, const hd_node *master, const ed_node *ed, pa
     if (!d) return false;
     if (c->kind == KIND_ACCOUNT) { eth_pay e; ok = read_eth(d, n, master, out, &e, NULL, err, errlen); }
     else if (c->kind == KIND_SOLANA) ok = sol_read(d, n, master, ed, out, err, errlen);
+    else if (c->kind == KIND_XRP) ok = xrp_read(d, n, master, out, err, errlen);
+    else if (c->kind == KIND_TRON) ok = tron_read(d, n, master, out, err, errlen);
     else {
         psbt_t *p = malloc(sizeof(psbt_t));
         if (!p) { snprintf(err, errlen, W_PAYMENT_NOT_ENOUGH_MEMORY_TRANSACTION); free(d); return false; }
@@ -670,7 +677,9 @@ bool payment_sign(const char *text, const hd_node *master, char *out, size_t cap
     if (c->kind == KIND_ACCOUNT) {
         eth_pay e; hd_node k;
         if (read_eth(d, n, master, &s, &e, &k, err, errlen)) { ok = sign_eth(&e, &k, out, cap, txid, err, errlen); hd_wipe(&k); }
-    } else if (c->kind != KIND_UTXO) snprintf(err, errlen, W_PAYMENT_JONEMO_CANNOT_SIGN_COIN_YET, c->tag);   /* Solana: payment_keep */
+    } else if (c->kind == KIND_XRP) ok = xrp_sign(d, n, master, out, cap, txid, err, errlen);
+    else if (c->kind == KIND_TRON) ok = tron_sign(d, n, master, out, cap, txid, err, errlen);
+    else if (c->kind != KIND_UTXO) snprintf(err, errlen, W_PAYMENT_JONEMO_CANNOT_SIGN_COIN_YET, c->tag);   /* Solana: payment_keep */
     else {
         psbt_t *p = malloc(sizeof(psbt_t));
         if (!p) { snprintf(err, errlen, W_PAYMENT_NOT_ENOUGH_MEMORY_TRANSACTION); free(d); return false; }

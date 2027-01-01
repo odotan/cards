@@ -66,6 +66,8 @@ window.CIRCLE_WALLET = function (api) {
   const bitOf = id => (window.APP_COINS || coins()).findIndex(c => c.id === id), keep = list => api.putSet('coins', coins().reduce((b, c) => list.some(q => q.id === c.id) ? b | 1 << bitOf(c.id) : b & ~(1 << bitOf(c.id)), api.getSet('coins') | 0));   // a watch key has some of the coins only: the others stay as they were
   const page = api.carousel.leaf(i => i >= 0 && i < many()), side = api.carousel.leaf(i => goes() || (i >= 0 && i < line().length), () => goes() ? line().length : 0);   // under a finger: the address, and the coin
   const many = () => A() ? A().many(coinOf(now.coin)) : 1;   // a single pasted key has one address on each coin, and a watch key only Solana's first
+  const on = p => A().on(coinOf(p.coin), p.i), isToken = p => !!UI().pay && UI().pay.token(on(p).at);   // where an address is: a dollar coin's turn through its networks
+  const named = p => { const q = on(p); return { coin: isToken(p) ? UI().pay.on(q.at, UI().pay.unit(q.at)) : coinOf(p.coin).name, n: q.i + 1 }; };
   const addr = p => A().address(coinOf(p.coin), p.i), pairFor = id => api.turned((CC[id] || CC.btc).address), pairNow = () => pairFor(now.coin);
   const line = () => { const l = shown(); return l.some(c => c.id === now.coin) ? l : coins().filter(c => c.id === now.coin || l.some(q => q.id === c.id)); };   // the coins on the carousel
   const goes = () => line().length >= ST.carousel.seam.from, nth = i => { const l = line(), n = l.length; return l[goes() ? (i % n + n) % n : Math.max(0, Math.min(n - 1, i))]; };   // from so many coins on they go round
@@ -81,7 +83,7 @@ window.CIRCLE_WALLET = function (api) {
     const u = own || api.dpr(), ink = pairFor(id)[1], key = [A().id(), id, i, Math.round(R * u), ink, head].join(), had = car.sheets.get(key) || (car.fine && car.fine.key === key && car.fine); if (had) return had;
     if (car.sheets.size > 12) car.sheets.delete(car.sheets.keys().next().value);
     const q = R * u, a = addr({ coin: id, i }), W = rowsIn(a), cv = document.createElement('canvas'), g = cv.getContext('2d'), m = Math.ceil((AD.code_room.web / 2 + .02) * q), y0 = Math.floor((head ? C.head_y - C.logo : C.code_top - .01) * q); cv.width = 2 * m; cv.height = Math.ceil((head ? atRow(a, W.rows - 1) + W.gap : C.short.y + C.short.px) * q) - y0; g.translate(m, -y0); g.fillStyle = ink;
-    if (head) { const t = '#' + (i + 1), y = C.head_y * q, z = C.logo * q; g.font = '600 ' + C.head_px * q + 'px Inter, system-ui, sans-serif'; const w = g.measureText(t).width + z * 1.3; drawIcon(g, A().icon(id), -w / 2 + z / 2, y, z, ink); g.fillStyle = ink; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(t, -w / 2 + z * 1.3, y); }
+    if (head) { const t = isToken({ coin: id, i }) ? named({ coin: id, i }).coin : '#' + (i + 1), y = C.head_y * q, z = C.logo * q; g.font = '600 ' + C.head_px * q + 'px Inter, system-ui, sans-serif'; const w = g.measureText(t).width + z * 1.3; drawIcon(g, A().icon(id), -w / 2 + z / 2, y, z, ink); g.fillStyle = ink; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(t, -w / 2 + z * 1.3, y); }
     const top = C.code_top * q, box = C.code_bottom * q - top, code = window.CODES.make(a, 'M'), c = Math.max(1, Math.floor(box / code.n + 1e-6)); window.CODES.squares(g, code, Math.round(-code.n * c / 2), Math.round(top + (box - code.n * c) / 2), c);
     if (head) AA.draw(g, AA.fit(a, W.rows, W.px * q, AD.code_room.web * q), 0, atRow(a, 0) * q, W.gap * q, ink); else AA.drawShort(g, AA.short(a, C.short.px * q, code.n * c, C.short.least), 0, C.short.y * q, ink);
     const made = { cv, key, px: u, m, y0 }; if (own && own !== api.dpr()) car.fine = made; else car.sheets.set(key, made); return made;   // one drawn for a zoomed view is enough
@@ -114,12 +116,12 @@ window.CIRCLE_WALLET = function (api) {
   /* At the foot: what is on the address with its coin's name, and its number. at: where the addresses stand; rest: nothing is being turned */
   function paintName(x, cx, cy, R, q, at, rest) {
     const i0 = Math.floor(at + .001), v = Math.max(0, at - i0), s = q.t || v, near = s > .5, id = q.t && near ? q.b : q.a, n = q.t ? left[id] || 0 : i0 + (near ? 1 : 0), much = Math.abs(1 - 2 * s), said = flash.t > performance.now() ? flash.text : ''; if (n < 0 || n >= many()) return;   // on the way from one to the next, the one goes out and the other comes in
-    const sum = sumOn(id, n, rest), name = coinOf(id).name, net = (UI().pay && UI().pay.net(id)) || '', w = t => x.measureText(t).width / R, a0 = x.globalAlpha * much; x.save(); x.fillStyle = pairFor(id)[1]; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = sumFont(NM.px * R); let t = sum ? sum.text : '', L = [t ? net ? LANG(TEXT.wallet.coin_on_network, { coin: t + ' ' + net, network: name }) : t + ' ' + name : name];
+    const sum = sumOn(id, n, rest), where = on({ coin: id, i: n }), tok = isToken({ coin: id, i: n }), name = tok ? coinOf(where.id).name : coinOf(id).name, net = (UI().pay && UI().pay.net(where.at)) || '', w = t => x.measureText(t).width / R, a0 = x.globalAlpha * much; x.save(); x.fillStyle = pairFor(id)[1]; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = sumFont(NM.px * R); let t = sum ? sum.text : '', L = [t || tok ? net ? LANG(TEXT.wallet.coin_on_network, { coin: (t ? t + ' ' : '') + net, network: name }) : t + ' ' + name : name];
     if (w(L[0]) > NM.wide) { const u = net && ' ' + net; while (t.includes('.') && w(t + u) > NM.wide) t = t.slice(0, -1).replace(/\.$/, ''); L = [t + u, name]; }
     const three = L.length > 1, gap = three ? NM.three[1] : NM.gap; if (three) x.font = sumFont(NM.three[0] * R); const y0 = NM.line_y - L.length * gap; L.forEach((l, k) => { x.globalAlpha = a0 * (t && !k && !sum.live ? NM.old : 1); x.fillText(l, cx, cy + (y0 + k * gap) * R); }); x.globalAlpha = a0;
-    const px = NM.line_px * R, l = said || LANG(TEXT.wallet.address_n, { n: n + 1 }), room = flash.wide && said ? NM.said : SIGNS_ROOM; x.font = '500 ' + px + 'px Inter, system-ui, sans-serif'; if (w(l) > room) x.font = '500 ' + px * room / w(l) + 'px Inter, system-ui, sans-serif'; x.fillText(l, cx, cy + NM.line_y * R); x.restore();
+    const px = NM.line_px * R, l = said || LANG(TEXT.wallet.address_n, { n: where.i + 1 }), room = flash.wide && said ? NM.said : SIGNS_ROOM; x.font = '500 ' + px + 'px Inter, system-ui, sans-serif'; if (w(l) > room) x.font = '500 ' + px * room / w(l) + 'px Inter, system-ui, sans-serif'; x.fillText(l, cx, cy + NM.line_y * R); x.restore();
   }
-  const tr = window.WORDS.say, why = e => window.WORDS.why(e), sayNow = () => LANG(TEXT.wallet.coin_address_n, { coin: coinOf(now.coin).name, n: now.i + 1 }) + ': ' + addr(now);
+  const tr = window.WORDS.say, why = e => window.WORDS.why(e), sayNow = () => LANG(TEXT.wallet.coin_address_n, named(now)) + ': ' + addr(now);
   const turnTo = s => { side.stop(); page.go(now.i, s); };   // 1: the next address, -1: the one before
   function paintAddress(x, cx, cy, R) {
     if (!A().kind()) return;                               // the wallet is still being worked out: its address shows when it is there
@@ -157,21 +159,22 @@ window.CIRCLE_WALLET = function (api) {
   const flash = { text: '', t: 0, wide: false }, asked = {}; let still = '', since = 0;
   const say = (text, wide = false) => { Object.assign(flash, { text, wide, t: performance.now() + (wide ? 2000 : 1400) }); api.said(text); };   // wide: the signs beside it go for that time
   function sumOn(coin, i, rest) {                          // { text, live } or null: with nothing known its place stays empty. rest: nothing is being turned, so the one in front may be asked about
-    const B = UI().balances; if (!B || !B.can(coin)) return null; const a = addr({ coin, i }); if (rest && coin === now.coin && i === now.i) ask(B, a); const v = B.seen(coin, a); return v ? { text: B.sum(coin, v), live: v.live } : null;
+    const B = UI().balances, id = on({ coin, i }).at; if (!B || !B.can(id)) return null; const a = addr({ coin, i }); if (rest && coin === now.coin && i === now.i) ask(B, a); const v = B.seen(id, a); return v ? { text: B.sum(id, v), live: v.live } : null;
   }
   function ask(B, a) {
-    const n = performance.now(), coin = now.coin, k = coin + a, q = asked[k] || (asked[k] = { t: -1e9, bad: false, on: false }); if (still !== k) { still = k; since = n; } if (q.on || navigator.onLine === false || n - since < 500 || n - q.t < (q.bad ? 30000 : 300000)) return;
+    const n = performance.now(), coin = on(now).at, k = coin + a, q = asked[k] || (asked[k] = { t: -1e9, bad: false, on: false }); if (still !== k) { still = k; since = n; } if (q.on || navigator.onLine === false || n - since < 500 || n - q.t < (q.bad ? 30000 : 300000)) return;
     q.on = true; q.t = n; B.check(coin, a).then(v => { q.bad = false; api.said(B.text(coin, v)); }, () => { q.bad = true; B.missed(coin, a); }).then(() => { q.on = false; });
   }
 
   /* ---------- send ---------- */
-  const form = { to: '', amount: '', max: false, speed: 'normal', from: null, note: '', busy: false, made: null, done: null };
-  const info = () => ({ coin: coinOf(form.from.coin), index: form.from.i, address: addr(form.from), colors: api.pairNow() });
-  function openSend() { Object.assign(form, { to: '', amount: '', max: false, speed: 'normal', from: { coin: now.coin, i: now.i }, note: '', busy: false, made: null, done: null }); }
+  const form = { to: '', tag: '', amount: '', max: false, speed: 'normal', from: null, note: '', busy: false, made: null, done: null };
+  const info = () => ({ coin: { ...coinOf(form.from.coin), id: on(form.from).at }, index: on(form.from).i, address: addr(form.from), colors: api.pairNow() });
+  function setTo(v) { form.to = v.replace(/\s+/g, ''); form.note = ''; const q = UI().pay.tagged(on(form.from).at) && UI().pay.withTag(form.to); if (q) { form.to = q.address; if (q.tag) form.tag = q.tag; api.redraw(true); } }   // an XRP address can have its tag in it
+  function openSend() { Object.assign(form, { to: '', tag: '', amount: '', max: false, speed: 'normal', from: { coin: now.coin, i: now.i }, note: '', busy: false, made: null, done: null }); }
   async function check() {
     if (form.busy) return; form.busy = true; form.note = LANG(TEXT.wallet.working_it_out); api.redraw();
     try {
-      const p = await UI().pay.make(info(), form.to, form.max ? 'max' : form.amount, form.speed); form.note = '';
+      const p = await UI().pay.make(info(), form.to, form.max ? 'max' : form.amount, form.speed, form.tag); form.note = '';
       form.made = p; form.busy = false; if (p.watch) puck.open(); api.into(p.watch ? 'puckpay' : 'sendcheck', TEXT.wallet.check_it); return;
     } catch (e) { form.note = UI().pay.error(e); }
     form.busy = false; api.redraw();
@@ -234,12 +237,14 @@ window.CIRCLE_WALLET = function (api) {
   }
   // The picker, as the camera's lens picker (shared/styles.js picker): plain words, the one on in a grey round shape.
   const SPEED = { slow: TEXT.wallet.slow, normal: TEXT.wallet.normal, fast: TEXT.wallet.fast };
-  function pickerAt() { const { cx, cy, R } = api.circle(), l = UI().pay.speeds(form.from.coin), w = 76 * k(); return l.map((s, i) => ({ s, x: cx + (i - (l.length - 1) / 2) * w, y: cy + .2 * R, w, h: 34 * k() })); }
+  const lower = () => form.from && UI().pay.tagged(on(form.from).at) ? .09 : 0;   // with a tag there is one row more
+  function pickerAt() { const { cx, cy, R } = api.circle(), l = UI().pay.speeds(on(form.from).at), w = 76 * k(); return l.map((s, i) => ({ s, x: cx + (i - (l.length - 1) / 2) * w, y: cy + (.2 + lower()) * R, w, h: 34 * k() })); }
   function paintSend(x, cx, cy, R) {
     const ink = api.theme().ink, soft = api.soft(); x.textAlign = 'center'; x.textBaseline = 'middle';
     if (form.busy && api.says(.15 * R, form.note, 'work')) return;   // in the fee's place: it can't be changed now
     if (form.note) { lines(x, form.note, cx, cy + .1 * R, R * 1.4, ST.texts.note_px[0], ink); return; }   // in the fee's place too, until a tap on it or a letter typed takes it away
-    x.font = font('500', ST.texts.note_px[1]); x.fillStyle = soft; x.fillText(LANG(TEXT.wallet.fee), cx, cy + .07 * R);
+    if (!pickerAt().length) return;                       // Tron has one fee for everybody
+    x.font = font('500', ST.texts.note_px[1]); x.fillStyle = soft; x.fillText(LANG(TEXT.wallet.fee), cx, cy + (.07 + lower()) * R);
     for (const q of pickerAt()) { const on = form.speed === q.s; if (on) { x.fillStyle = PK.on.background; x.beginPath(); x.roundRect(q.x - q.w / 2 + 3, q.y - q.h / 2, q.w - 6, q.h, q.h / 2); x.fill(); }
       x.fillStyle = on ? api.lightInk() : ink; x.font = font(on ? '600' : '500', on ? 17 : 16); { const t = tr(SPEED[q.s]), wide = x.measureText(t).width; if (LANG.now !== 'en' && wide > q.w - 12) x.font = font(on ? '600' : '500', 16 * (q.w - 12) / wide); x.fillText(t, q.x, q.y); } }
   }
@@ -278,7 +283,7 @@ window.CIRCLE_WALLET = function (api) {
   }
   function paintBack(x, cx, cy, R) {
     if (!kind()) return; const ink = api.pairNow()[1], a = addr(now), { Q, top, low } = fieldAt(), said = performance.now() - done.t < K.said_s * 1000;
-    twoRows(x, said ? done.a : LANG(TEXT.wallet.coin_address_n, { coin: coinOf(now.coin).name, n: now.i + 1 }), said ? done.b : pathNow(), cx, cy, R, B.name_y, B.name_px, B.path_y, B.path_px, ink); AA.groups(x, a, { ...B, ...Q }, cx, cy + Q.y * R, R, ink); if (!hasKey()) return;
+    twoRows(x, said ? done.a : LANG(TEXT.wallet.coin_address_n, named(now)), said ? done.b : pathNow(), cx, cy, R, B.name_y, B.name_px, B.path_y, B.path_px, ink); AA.groups(x, a, { ...B, ...Q }, cx, cy + Q.y * R, R, ink); if (!hasKey()) return;
     const u = x.getTransform().a || 1, w = Math.max(1, Math.round(V.w * R * u)), h = Math.max(1, Math.round((low - top) * R * u)); x.save(); x.beginPath(); x.roundRect(cx - V.w / 2 * R, cy + top * R, V.w * R, (low - top) * R, V.round * R); x.clip(); x.drawImage(marks(w, h, R * u, ink), cx - V.w / 2 * R, cy + top * R, V.w * R, (low - top) * R); x.restore();
   }
   const eyePair = () => api.lookIn('address', 'key');   // the question and the warnings are in the eye's own colors
@@ -289,7 +294,7 @@ window.CIRCLE_WALLET = function (api) {
     if (performance.now() > hideAt && api.here()) { hideAt = Infinity; closeKey(1); return; } if (!secret) return; giveStep(); const ink = api.pairNow()[1];
     if (give.how) { const i = give.how === 'copy' ? 0 : 1; H.ring(x, cx + signX(i) * R, cy + K.signs[1] * R, R, give.ready ? 1 : give.part, ink, K.give_r); if (!give.ready) { paintGive(x, cx, cy, R, ink); ring(x, cx, cy, R, leftOf(K.show_s), ink); return; } }
     const t = secret.text, said = performance.now() - done.t < K.said_s * 1000, Q = { ...K, ...(t.length >= K.long.from ? K.long : {}), ...(t.length >= K.longest.from ? K.longest : {}) }, code = window.CODES.make(t, 'L'), u = x.getTransform(), c = Math.max(1, Math.floor(Q.code * R * u.a / code.n)) / u.a, o = code.n * c / 2;
-    twoRows(x, said ? done.a : give.ready ? LANG(GIVES[give.ready].tap) : LANG(TEXT.addresses.coin_n_private_key, { coin: coinOf(now.coin).name, n: now.i + 1 }), said ? done.b : give.ready ? '' : [secret.path, secret.kind].filter(Boolean).join(', '), cx, cy, R, K.name_y, K.px, K.path_y, K.px, ink, K.ring.r - .9 * K.ring.w);
+    twoRows(x, said ? done.a : give.ready ? LANG(GIVES[give.ready].tap) : LANG(TEXT.addresses.coin_n_private_key, named(now)), said ? done.b : give.ready ? '' : [secret.path, secret.kind].filter(Boolean).join(', '), cx, cy, R, K.name_y, K.px, K.path_y, K.px, ink, K.ring.r - .9 * K.ring.w);
     x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = ink; window.CODES.squares(x, code, Math.round(u.e + (cx - o) * u.a), Math.round(u.f + (cy + Q.code_y * R - o) * u.a), c * u.a); x.restore();
     x.fillStyle = ink; x.textAlign = 'center'; x.font = MONO(Q.text_px * R); t.match(new RegExp('.{1,' + Q.per + '}', 'g')).forEach((l, i) => x.fillText(l, cx, cy + (Q.text_y + i * Q.line) * R)); ring(x, cx, cy, R, leftOf(K.show_s), ink);
   }
@@ -354,7 +359,7 @@ window.CIRCLE_WALLET = function (api) {
       paint: (x, cx, cy, R) => { if (others().length) { read = 0; inside(x, cx, cy, R, [TEXT.common.tap_coin_add], CO.line_y, CO.line_px); return; }
         inside(x, cx, cy, R, TEXT.addresses.youve_added_all_coins.split('\n'), 0, CO.words_px); if (!read && api.free()) read = performance.now(); if (read && performance.now() - read > CO.read_ms && api.free()) { read = Infinity; api.back(); } },
       balls: others().map(c => coinBall(c, { here: true, act: b => { b.pair = coinPair(c.id, true); api.coinOut(b); } })) }),
-    address: () => { const sends = () => !!(UI().pay && UI().pay.can(now.coin)); return { zoom: 1.1, title: '', code: true, live: () => now.coin, codeBox: [(C.code_top + C.short.y) / 2 - .02, C.code_top, (C.short.y - C.code_top) / 2, C.code_bottom], wheelBox: [(TOP.stop - 1) / 2, (TOP.stop + 1) / 2], paint: paintAddress, turns: turnsBoth, grab: grabAddress, all_over: true, signs: () => flash.wide && flash.t > performance.now() ? 0 : Math.max(0, 1 - 4 * Math.min(between().t, 1 - between().t)),   // on the way to another coin the two bare signs make room for the letters
+    address: () => { const sends = () => !!(UI().pay && UI().pay.can(on(now).at)); return { zoom: 1.1, title: '', code: true, live: () => now.coin, codeBox: [(C.code_top + C.short.y) / 2 - .02, C.code_top, (C.short.y - C.code_top) / 2, C.code_bottom], wheelBox: [(TOP.stop - 1) / 2, (TOP.stop + 1) / 2], paint: paintAddress, turns: turnsBoth, grab: grabAddress, all_over: true, signs: () => flash.wide && flash.t > performance.now() ? 0 : Math.max(0, 1 - 4 * Math.min(between().t, 1 - between().t)),   // on the way to another coin the two bare signs make room for the letters
       balls: menu('address', { send: { go: 'send', pre: openSend }, copy: { act: copy }, share: { act: share }, key: { go: BACK, into: backPair() } }).map(b => ({ ...b, icon: ICON({ send: 'send', copy: 'copy', share: 'share' }[b.id] || 'eye'), bare: b.acts === 'sign', acts: undefined, rf: b.acts === 'sign' ? C.marbles.r : C.marbles.big, fix: C.marbles[b.id], still: true,
         ...(b.go === 'send' ? { dim: () => sends() ? 1 : C.marbles.off, ...(sends() ? {} : { go: undefined, act: () => say(LANG(TEXT.wallet.only_receiving), true) }) } : {}) })) }; },
     [BACK]: () => ({ zoom: 1.1, title: '', code: true, paint: paintBack, balls: [...(hasKey() ? [{ label: TEXT.common.show_key, rf: B.both.show_r, fix: B.both.show, still: true, pair: api.pairNow().slice().reverse(), into: eyePair(), go: 'keyask' }] : []), { ...menu('address', { send: {}, copy: {}, share: {}, key: {} }).find(b => b.id === 'key'), icon: EYE, rf: B.eye_r, fix: hasKey() ? B.both.eye : B.eye, still: true, go: undefined, act: () => api.back() }] }),
@@ -367,11 +372,12 @@ window.CIRCLE_WALLET = function (api) {
     bipwords: () => { const w = A().words().split(/\s+/); return { zoom: 1.6, title: LANG(TEXT.common.n_words, { n: w.length }), grid: w, foot: (own => LANG(own ? TEXT.wallet.made_from_yours : UI().passphrase() ? TEXT.wallet.these_words_passphrase_open : TEXT.wallet.these_words_open_wallet_other, { n: w.length }))(api.txt().toLowerCase().split(/\s+/).filter(Boolean).join(' ') !== w.join(' ')), balls: [api.copyWords(w.join(' '))] }; },
     remove: () => ({ zoom: 1.3, title: kind() === 'watch' ? LANG(TEXT.wallet.forget_watch_key) : api.many().several() ? LANG(TEXT.wallet.remove_name, { name: api.many().name() }) : LANG(TEXT.wallet.remove_this_wallet), mood: 'calm', sub: LANG(kind() === 'watch' ? TEXT.wallet.page_stops_showing_addresses : TEXT.wallet.goes_from_page_phrase_words), balls: [
       { label: kind() === 'watch' ? TEXT.wallet.forget_it : TEXT.wallet.remove_it, r: 62, c: 1, act: () => { const w = kind() === 'watch'; if (window.APP_CLEAR) window.APP_CLEAR(); api.hid().clear(); if (UI().forgetWatchKey && w) UI().forgetWatchKey(); if (api.many().several()) api.many().remove(); api.home(LANG(w ? TEXT.wallet.watch_key_forgotten : TEXT.wallet.wallet_removed)); } }] }),
-    send: () => { const id = form.from.coin, unit = UI().pay.unit(id); return { zoom: 1.45, title: LANG(TEXT.wallet.send_coin, { coin: UI().pay.on(id, unit) }), sub: LANG(TEXT.wallet.from_n, { n: form.from.i + 1 }) + (UI().balances.seen(id, addr(form.from)) ? ', ' + UI().balances.text(id, UI().balances.seen(id, addr(form.from))) : ''), paint: paintSend,
-      fields: [{ id: 'to', y: -.5, h: .3, w: 1.42, rows: 2, hint: TEXT.wallet.address_to_pay, get: () => form.to, set: v => { form.to = v.replace(/\s+/g, ''); form.note = ''; } },
-        { id: 'amount', y: -.14, h: .15, w: .9, mode: 'decimal', hint: LANG(TEXT.wallet.amount_in_coin, { coin: unit }), off: form.max, get: () => form.max ? LANG(TEXT.wallet.everything_less_fee) : form.amount, set: v => { form.amount = v.replace(',', '.'); form.note = ''; } }],
+    send: () => { const id = on(form.from).at, unit = UI().pay.unit(id); return { zoom: 1.45, title: LANG(TEXT.wallet.send_coin, { coin: UI().pay.on(id, unit) }), sub: LANG(TEXT.wallet.from_n, { n: on(form.from).i + 1 }) + (UI().balances.seen(id, addr(form.from)) ? ', ' + UI().balances.text(id, UI().balances.seen(id, addr(form.from))) : ''), paint: paintSend,
+      fields: [{ id: 'to', y: UI().pay.tagged(id) ? -.53 : -.5, h: .3, w: 1.42, rows: 2, hint: TEXT.wallet.address_to_pay, get: () => form.to, set: v => setTo(v) },
+        ...(UI().pay.tagged(id) ? [{ id: 'tag', y: -.24, h: .14, w: .9, mode: 'numeric', hint: LANG(TEXT.wallet.tag_if_given), get: () => form.tag, set: v => { form.tag = v.replace(/\D/g, ''); form.note = ''; } }] : []),
+        { id: 'amount', y: UI().pay.tagged(id) ? -.06 : -.14, h: .15, w: .9, mode: 'decimal', hint: LANG(TEXT.wallet.amount_in_coin, { coin: unit }), off: form.max, get: () => form.max ? LANG(isToken(form.from) ? TEXT.wallet.everything : TEXT.wallet.everything_less_fee) : form.amount, set: v => { form.amount = v.replace(',', '.'); form.note = ''; } }],
       grab: (wx, wy) => { if (form.note && !form.busy) { const { cy, R } = api.circle(); return wy > cy && wy < cy + .45 * R ? { move() {}, up(a, b, lost) { if (!lost) { form.note = ''; api.redraw(); } } } : null; } const q = pickerAt().find(b => Math.abs(b.x - wx) < b.w / 2 && Math.abs(b.y - wy) < b.h * .8); return q ? { move() {}, up(a, b, lost) { if (!lost) { form.speed = q.s; } } } : null; },
-      balls: [{ label: TEXT.wallet.check_it, r: 50, c: 0, act: check }, { label: TEXT.wallet.scan_address, r: 40, c: 4, go: 'scan', pre: () => api.scanFor(t => { const p = UI().pay.parseUri(t); form.to = p.address; if (p.amount) { form.amount = p.amount; form.max = false; } }) },
+      balls: [{ label: TEXT.wallet.check_it, r: 50, c: 0, act: check }, { label: TEXT.wallet.scan_address, r: 40, c: 4, go: 'scan', pre: () => api.scanFor(t => { const p = UI().pay.parseUri(t); setTo(p.address); if (p.tag && UI().pay.tagged(id)) form.tag = p.tag; if (p.amount) { form.amount = p.amount; form.max = false; } }) },
         api.act(TEXT.wallet.all_of_it, null, ST.sign_at.send, () => { form.max = !form.max; api.redraw(true); }, { on: () => form.max })] }; },
     sendcheck: () => ({ zoom: 1.5, title: LANG(TEXT.wallet.check_before_send), mood: 'calm', paint: paintCheck, balls: [{ label: TEXT.wallet.send_it, r: 50, c: 0, act: sendIt }] }),
     puckpay: () => { const st = puck.step, play = label => api.act(label, 'play', ST.sign_at.pay, () => puck.player().play()), scan = (label, r, c, f) => ({ label, r, c, go: 'scan', pre: () => api.scanFor(t => { try { f(t); } catch (e) { puck.status = why(e); } }) }),

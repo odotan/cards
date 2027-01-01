@@ -327,12 +327,14 @@
   const { fault, why, list } = window.WORDS, netError = e => W().isOffline(e) ? LANG(TEXT.panel.cant_reach_network_device) : why(e);
 
   // Makes the payment, unsigned, from this one address; the change comes back to it. 
-  async function buildPayment(info, target, amt, speed) {
+  async function buildPayment(info, target, amt, speed, tag) {
     const coin = W().COINS[info.coin.id], st = window.APP_STATE();
-    if (coin.kind === 'solana') return W().buildSolPayment({ from: { index: info.index, address: info.address }, to: target, amount: amt, speed });
+    if (coin.kind === 'xrp') return W().buildXrpPayment({ from: { index: info.index, address: info.address }, to: target, tag, amount: amt, speed });
+    if (coin.kind === 'tron') return W().buildTronPayment({ coin, from: { index: info.index, address: info.address }, to: target, amount: amt });
+    if (coin.kind === 'solana') return W().buildSolPayment({ coin, from: { index: info.index, address: info.address }, to: target, amount: amt, speed });
     const view = st.view || { fingerprint: st.master.fingerprint, keys: W().accountKeys(st.master) };
     if (coin.kind === 'account') {
-      const a = await W().addressInfo(coin.id, info.address);
+      const a = await W().addressInfo(coin.home || coin.id, info.address);
       return W().buildEthPayment(coin, { from: { index: info.index, address: info.address, nonce: a.nonce, balance: a.balance }, to: target, amount: amt, speed });
     }
     const [rates, list] = await Promise.all([W().feeRates(coin.id), W().unspent(coin.id, info.address)]);
@@ -344,13 +346,15 @@
   const pay = {
     can: id => !!(W() && W().COINS[id]),
     unit: id => W().COINS[id].unit,
-    net: id => { const c = W() && W().COINS[id]; return c && c.chainId > 1 ? c.unit : ''; },   // the letters of what a network like Ethereum is paid in; '' for a coin with no such name beside it
+    net: id => { const c = W() && W().COINS[id]; return c && (c.chainId > 1 || c.token) ? c.unit : ''; },   // the letters of what a network like Ethereum is paid in; '' for a coin with no such name beside it
+    tagged: id => !!(W() && W().COINS[id] && W().COINS[id].kind === 'xrp'), withTag: t => W().xrpWithTag(t),   // an address that many share needs a number beside it
+    token: id => !!(W() && W().COINS[id] && W().COINS[id].token),
     on: (id, sum) => onNetwork(W().COINS[id], sum),
-    speeds: id => W().COINS[id].kind === 'utxo' ? ['slow', 'normal', 'fast'] : ['normal', 'fast'],
+    speeds: id => W().COINS[id].kind === 'tron' ? [] : W().COINS[id].kind === 'utxo' ? ['slow', 'normal', 'fast'] : ['normal', 'fast'],
     parseUri, error: netError,
-    async make(info, to, amount, speed) {   // amount: what was typed, or 'max' for everything
+    async make(info, to, amount, speed, tag) {   // amount: what was typed, or 'max' for everything
       const id = info.coin.id, target = String(to).trim(); W().checkAddress(id, target);
-      const built = await buildPayment(info, target, amount === 'max' ? 'max' : W().parseAmount(amount, W().COINS[id].decimals), speed);
+      const built = await buildPayment(info, target, amount === 'max' ? 'max' : W().parseAmount(amount, W().COINS[id].decimals), speed, tag);
       const st = window.APP_STATE(); if (st.view) return { built, target, watch: true };
       const r = W().readPayment(built.text, st.master);   // read back from the payment itself, not from what was typed
       return { built, target, rows: summaryRows(r), warnings: r.warnings };
@@ -374,29 +378,32 @@
   };
 
   function parseUri(text) {
-    let t = String(text).trim(), amount = null;
-    t = t.replace(/^(bitcoin|litecoin|dogecoin|dash|ethereum|solana):/i, '');
-    const q = t.indexOf('?'); if (q >= 0) { const m = /(?:^|&)amount=([0-9.]+)/.exec(t.slice(q + 1)), wei = /(?:^|&)value=(\d+(?:\.\d+)?)(?:e(\d+))?(?:&|$)/i.exec(t.slice(q + 1)); if (m) amount = m[1]; else if (wei) try { amount = W().formatAmount(W().parseAmount(wei[1], +(wei[2] || 0)), 18, 18); } catch (e) {} t = t.slice(0, q); }   // value: Ethereum's, in its smallest unit
-    return { address: t.replace(/@\d+$/, ''), amount };
+    let t = String(text).trim(), amount = null, tag = '';
+    t = t.replace(/^(bitcoin|litecoin|dogecoin|dash|ethereum|solana|ripple|xrpl|xrp|tron):/i, '');
+    const call = /^(0x[0-9a-f]{40})(@\d+)?\/transfer\?(.*&)?address=(0x[0-9a-f]{40})/i.exec(t); if (call) return { address: call[4], amount: null };   // a dollar coin's: the address in front is its program's, never who gets it
+    const q = t.indexOf('?'); if (q >= 0) { const d = /(?:^|&)dt=(\d{1,10})(?:&|$)/.exec(t.slice(q + 1)); if (d) tag = d[1]; const m = /(?:^|&)amount=([0-9.]+)/.exec(t.slice(q + 1)), wei = /(?:^|&)value=(\d+(?:\.\d+)?)(?:e(\d+))?(?:&|$)/i.exec(t.slice(q + 1)); if (m) amount = m[1]; else if (wei) try { amount = W().formatAmount(W().parseAmount(wei[1], +(wei[2] || 0)), 18, 18); } catch (e) {} t = t.slice(0, q); }   // value: Ethereum's, in its smallest unit
+    return { address: t.replace(/@\d+$/, ''), amount, tag };
   }
-  const onNetwork = (coin, sum) => coin.chainId ? LANG(TEXT.wallet.coin_on_network, { coin: sum, network: coin.name }) : sum;
+  const feeIn = coin => coin.token ? W().COINS[coin.home] : coin;   // a dollar coin's fee is in its network's own coin
+  const onNetwork = (coin, sum) => coin.chainId || coin.token ? LANG(TEXT.wallet.coin_on_network, { coin: sum, network: coin.name }) : sum;
   // What the payment does, read from the payment itself (not from what the form asked for).
   function summaryRows(r) {
     const rows = [];
     r.sends.forEach((s, i) => { rows.push([TEXT.panel.pay, onNetwork(r.coin, fmt(r.coin, s.amount))]); rows.push([r.sends.length > 1 ? LANG(TEXT.panel.to_n, { n: i + 1 }) : TEXT.common.to, s.address, true]); });
+    if (r.tag !== undefined) rows.push([TEXT.wallet.destination_tag, String(r.tag)]);
     if (r.change > 0n) rows.push([TEXT.panel.back_address, fmt(r.coin, r.change)]);
-    rows.push([r.coin.more ? TEXT.panel.network_fee_about : r.feeIsMax ? TEXT.panel.network_fee_at_most : TEXT.panel.network_fee, fmt(r.coin, r.fee)]);
-    rows.push([TEXT.panel.total_leaving, fmt(r.coin, r.total)]);
+    rows.push([r.feeAbout ? TEXT.panel.network_fee_about : r.feeIsMax ? TEXT.panel.network_fee_at_most : TEXT.panel.network_fee, fmt(feeIn(r.coin), r.fee)]);
+    if (r.total !== null) rows.push([TEXT.panel.total_leaving, fmt(r.coin, r.total)]);
     return rows;
   }
 
   // Two devices, on the online one (a watch key is pasted): show the payment, then scan the signed payment and send it.
   function readBack(built, id, text) {   // the signed payment, read and checked against the one this page made
     let s; try { s = W().readSigned(text); } catch (e) { throw /^(This|Unknown)/.test(e.message) ? e : new Error(TEXT.panel.isnt_whole_signed_payment_scan); }
-    if (s.id !== id) throw fault(TEXT.panel.signed_payment_coin_not_other, { coin: W().COINS[s.id].name, other: W().COINS[id].name });
+    if (s.id !== (W().COINS[id].home || id)) throw fault(TEXT.panel.signed_payment_coin_not_other, { coin: W().COINS[s.id].name, other: W().COINS[id].name });
     W().checkSigned(built.text, text, built); return s;
   }
-  const unsignedRows = (coin, built, target) => [[TEXT.panel.pay, onNetwork(coin, fmt(coin, built.amount))], [TEXT.common.to, target, true], [coin.kind === 'account' ? TEXT.panel.network_fee_at_most : TEXT.panel.network_fee, fmt(coin, built.fee)]].concat(built.change ? [[TEXT.panel.back_address, fmt(coin, built.change)]] : []);
+  const unsignedRows = (coin, built, target) => [[TEXT.panel.pay, onNetwork(coin, fmt(coin, built.amount))], [TEXT.common.to, target, true], ...(built.tag === undefined ? [] : [[TEXT.wallet.destination_tag, String(built.tag)]]), [coin.kind === 'account' ? TEXT.panel.network_fee_at_most : TEXT.panel.network_fee, fmt(feeIn(coin), built.fee)]].concat(built.change ? [[TEXT.panel.back_address, fmt(coin, built.change)]] : []);
 
   /* ---------- the balance on each card (v1.0.274) ----------
      Nothing shows until the balance has been seen once. While online it is checked when the card appears and every

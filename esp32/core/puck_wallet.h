@@ -5,7 +5,7 @@
  * computer (tests/host) against the wallet in the Phrase to seed app (js/wallet.js).
  *
  * It speaks the app's own formats:
- *   CARDS:VIEW1:<fingerprint>:BTC.<b32>:ETH.<b32>:...:SOL.<b32>   watch key (account xpubs, and Solana's first address), shown as a QR
+ *   CARDS:VIEW1:<fingerprint>:BTC.<b32>:ETH.<b32>:...:SOL.<b32>:XRP.<b32>:TRX.<b32>   watch key (the public half of the accounts' keys, and Solana's, XRP's and Tron's first address), shown as a QR
  *   CARDS:SIGN1:<COIN>:<b32>                             payment to sign (PSBT, or JSON for Ethereum and Solana)
  *   CARDS:STAMP1:SOL:<b32>                               the go signal for a Solana payment that was checked
  *   CARDS:TX1:<COIN>:<b32>                               signed payment, shown as a QR
@@ -22,8 +22,8 @@ extern "C" {
 #endif
 
 /* ---------- coins ---------- */
-typedef enum { COIN_BTC = 0, COIN_ETH, COIN_DOGE, COIN_LTC, COIN_DASH, COIN_KEYED, COIN_SOL = COIN_KEYED, COIN_COUNT } coin_id;   /* those before COIN_KEYED have an account key (BIP-32), which the watch key holds */
-typedef enum { KIND_UTXO, KIND_ACCOUNT, KIND_SOLANA } coin_kind;
+typedef enum { COIN_BTC = 0, COIN_ETH, COIN_DOGE, COIN_LTC, COIN_DASH, COIN_KEYED, COIN_SOL = COIN_KEYED, COIN_XRP, COIN_TRX, COIN_COUNT } coin_id;   /* those before COIN_KEYED have an account key (BIP-32), which the watch key holds */
+typedef enum { KIND_UTXO, KIND_ACCOUNT, KIND_SOLANA, KIND_XRP, KIND_TRON } coin_kind;
 typedef enum { SCRIPT_P2WPKH, SCRIPT_P2PKH, SCRIPT_NONE } coin_script;
 
 typedef struct {
@@ -41,7 +41,9 @@ typedef struct {
 } coin_info;
 
 extern const coin_info COINS[COIN_COUNT];
+#include "amounts_data.h"
 typedef struct { int coin; uint32_t chain; const char *unit, *name; bool more; } network;   /* more: it takes a little beside the fee in the payment, for writing it to Ethereum */
+typedef struct { int coin; const char *unit; int decimals, n; struct { int net; const char *at; } on[TOKENS_ON]; } token;   /* a dollar coin: the networks it is on, and the address of its program on each */
 const coin_info *coin_by_tag(const char *tag);   /* "btc" or "BTC" */
 
 /* ---------- keys (BIP-32, secp256k1 only) ---------- */
@@ -90,10 +92,14 @@ typedef struct {
     pay_line sends[MAX_IO];
     uint64_t change, fee, total;
     int n_inputs;
-    bool warn_big_fee, warn_all_change, warn_unknown_output;
+    bool warn_big_fee, warn_odd_fee, warn_all_change, warn_unknown_output;   /* odd: far over what the network ever asks, whatever the amount */
     /* Ethereum: amounts are 256-bit, kept as big-endian bytes and shown as text */
     char eth_from[48], eth_to[48], eth_value[48], eth_fee_max[48];
     uint32_t eth_index; const network *net;
+    const token *token;          /* or NULL: what is sent is this, and the fee is in the network's own coin */
+    bool has_tag; uint32_t tag;  /* XRP: the number that says whose it is where many share an address */
+    bool fee_most;               /* fee is the most that it takes */
+    bool fee_about;              /* the network may take a little more or less */
 } pay_summary;
 
 /* Where the short hashes of what was signed are kept (payment.c): without these only until a restart */

@@ -1051,6 +1051,7 @@
       };
       const dx = b.x - cx, dy = b.y - cy, d = Math.hypot(dx, dy) || .01;
       const past = window.EDGE.past(dx, dy, b.r, R); if (past && !b.out && (b.in || dy > -R / 3)) hit(past.nx, past.ny, () => { b.x -= past.nx * past.by; b.y -= past.ny * past.by; });
+      else if (past && !b.out && !b.in && b.lay && !b.g) { const o = Math.min(past.by, (hurry ? 12 : 1.2) * h * R); b.x -= past.nx * o; b.y -= past.ny * o; }   // many coins: one that came to rest on the others before all of it was on the glass is pushed in, slowly
       if (onBar && !b.out && b.in) { const q = MAP.floor((b.x - cx) / R, (b.y - cy) / R, b.r / R, barGap, barUp()); if (q) hit(-q.ux, -q.uy, () => { const o = Math.min(q.deep, 1.2 * h) * R; b.x += q.ux * o; b.y += q.uy * o; }); }   // the home bar is a floor; one that it comes up under is lifted, never thrown off it
       if (!b.out && Math.abs(b.x - cx) > side) { const s = b.x < cx ? -1 : 1; hit(s, 0, () => { b.x = cx + s * side; }); }
       if (d < lim) { b.in = true; if (b.out && Math.abs(dx) < side) b.out = false; }

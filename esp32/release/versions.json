@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.642",
+   "board": "big",
+   "file": "jonemo-big-v1.1.642.bin",
+   "sha256": "e003fe73fb71c81c87dc937d517d017b498c3c9c543fd6920b60c658b0915d33",
+   "date": "2027-01-01",
+   "what": "USDC, USDT, XRP and Tron: see, receive and send them"
+ },
+ {
    "version": "1.1.641",
    "board": "big",
    "file": "jonemo-big-v1.1.641.bin",
    "sha256": "9d9f892236b0b84ac5c69cdc56d602ba42d113f56cad075316d0763c7182118b",
    "date": "2027-01-01",
+   "signed": "2027-01-01T06:50:34Z",
    "what": "Eight networks like Ethereum, larger digits for the PIN, and a larger avatar with a clock that keeps its size"
  },
  {

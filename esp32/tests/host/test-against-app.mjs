@@ -3,7 +3,7 @@
 // Run: PUCK=/path/to/puck_host SITE=<the cards repo, one level above esp32/> IMAPFILE=importmap-cards.json \
 //      node --import ./register.mjs esp32/tests/host/test-against-app.mjs
 import path from 'path'; import { pathToFileURL } from 'url'; import { execFileSync } from 'child_process';
-{ const w = {}; new Function('window', (await import('fs')).readFileSync(path.resolve(process.env.SITE, 'shared/amounts.js'), 'utf8'))(w); globalThis.SHARED_AMOUNTS = w.SHARED_AMOUNTS; }   // and its networks
+{ const w = {}; new Function('window', (await import('fs')).readFileSync(path.resolve(process.env.SITE, 'shared/amounts.js'), 'utf8'))(w); globalThis.SHARED_AMOUNTS = w.SHARED_AMOUNTS; globalThis.SHARED_TOKENS = w.SHARED_TOKENS; }   // and its networks
 const W = (await import(pathToFileURL(path.resolve(process.env.SITE, 'js/wallet.js')).href)).default;
 { const w = {}; new Function('window', (await import('fs')).readFileSync(path.resolve(process.env.SITE, 'shared/words.js'), 'utf8'))(w); globalThis.TEXT = w.TEXT; }   // the app's sentences
 const { mnemonicToSeedSync } = await import('@scure/bip39');
@@ -38,9 +38,9 @@ for (const words of ['abandon abandon abandon abandon abandon abandon abandon ab
     const rd = puck(words, 'read', text); const jr = W.readPayment(text, master);
     if (jr.coin.kind !== 'account') {
       const fee = (rd.match(/^fee (\S+)/m) || [])[1];
-      ok(fee === W.formatAmount(jr.fee, 8), tag + ': ' + name + ' fee shown ' + fee);
+      ok(fee === W.formatAmount(jr.fee, jr.coin.decimals), tag + ': ' + name + ' fee shown ' + fee);
       const sends = [...rd.matchAll(/^send (\S+) (\S+)/gm)].map(m => m[1] + ' ' + m[2]).join('|');
-      ok(sends === jr.sends.map(s => s.address + ' ' + W.formatAmount(s.amount, 8)).join('|'), tag + ': ' + name + ' payees shown ' + sends);
+      ok(sends === jr.sends.map(s => s.address + ' ' + W.formatAmount(s.amount, jr.coin.decimals)).join('|'), tag + ': ' + name + ' payees shown ' + sends);
     } else ok(rd.includes('to ' + jr.sends[0].address), tag + ': ' + name + ' payee shown');
     const snd = puck(words, 'sound', text).split('\n');
     ok(snd[1] === text.trim().toUpperCase().replace(/^(CARDS:SIGN1:)([a-z]+)/i, (m, a, b) => a + b.toUpperCase()), tag + ': ' + name + ' travels by sound and back (' + snd[0] + ')');
@@ -75,11 +75,20 @@ for (const words of ['abandon abandon abandon abandon abandon abandon abandon ab
     const built = { sol: b, text, stamp: { hash: new Uint8Array(32).map((_, i) => 7 * i + 1) } }, { base58 } = await import('@scure/base'), key = base58.decode(sol[1][5]).slice(0, 32), js = W.signSolana(built, key), rd = puck(words, 'read', text);
     ok(puck(words, 'twostep', text + '|' + W.stampText(built)) === js && W.checkSigned(text, js, built), tag + ': SOL signature is the app\'s, and there is only one'); ok(rd === shut(words, 'read', text) && /^send 9WzDX\w+ 1\.234567891$/m.test(rd) && /^fee 0\.00000512$/m.test(rd), tag + ': SOL payee, amount and fee shown');
     ok(/another wallet/.test(puck(words, 'read', 'CARDS:SIGN1:SOL:' + base32nopad.encode(new TextEncoder().encode(JSON.stringify({ ...b, i: 0 }))))), tag + ': SOL from another address is refused'); }
+  // Tron, and USDT on it
+  for (const more of [{ fee: '0' }, { fee: '1100000' }, { fee: '8380625', token: SHARED_TOKENS.usdt.on.trx, limit: '8035625' }]) { const t = 'CARDS:SIGN1:TRX:' + base32nopad.encode(new TextEncoder().encode(JSON.stringify({ i: 1, to: 'TJRabPrwbZy45sbavfcjinPJC18kjpRTv8', value: '1250000', ref: 'b4f1', hash: '8877665544332211', exp: 1798808400000, time: 1798786800000, ...more }))); same('TRX, fee ' + more.fee, t); }
+  // XRP, with and without the number beside the address
+  for (const tag of [undefined, 0, 4294967295]) { const t = 'CARDS:SIGN1:XRP:' + base32nopad.encode(new TextEncoder().encode(JSON.stringify({ i: 1, to: 'rPT1Sjq2YGrBMTttX4GZHjKu9dyfzbpAYe', value: '1250000', fee: '12', seq: 77, last: 99005400, ...(tag === undefined ? {} : { tag }) }))); same('XRP, tag ' + tag, t); ok(new RegExp(tag === undefined ? '^no tag$' : '^tag ' + tag + '$', 'm').test(puck(words, 'read', t)), 'XRP tag ' + tag + ' shown'); }
   // Ethereum
   const body = { i: 0, chainId: 1, nonce: 5, prio: '1000000000', maxFee: '30000000000', gas: '21000', to: '0x9858EfFD232B4033E47d90003D41EC34EcaEda94', value: '1500000000000000' };
   same('ETH', 'CARDS:SIGN1:ETH:' + base32nopad.encode(new TextEncoder().encode(JSON.stringify(body))));
   // and the networks like it, each with its own number in the payment
-  for (const c of Object.values(W.COINS).filter(c => c.chainId > 1)) { const t = 'CARDS:SIGN1:ETH:' + base32nopad.encode(new TextEncoder().encode(JSON.stringify({ ...body, chainId: c.chainId, gas: '29491' }))); same(c.name, t); ok(W.readSigned(W.signPayment(t, master).text).id === c.id && puck(words, 'read', t).includes('coin ' + c.id + ' '), tag + ': ' + c.name + ' is told from its number'); }
+  for (const c of Object.values(W.COINS).filter(c => c.chainId > 1 && !c.token)) { const t = 'CARDS:SIGN1:ETH:' + base32nopad.encode(new TextEncoder().encode(JSON.stringify({ ...body, chainId: c.chainId, gas: '29491' }))); same(c.name, t); ok(W.readSigned(W.signPayment(t, master).text).id === c.id && puck(words, 'read', t).includes('coin ' + c.id + ' '), tag + ': ' + c.name + ' is told from its number'); }
+  // the dollar coins on each of their networks; one with another network's address of them is refused
+  for (const c of Object.values(W.COINS).filter(c => c.token && c.chainId)) { const t = 'CARDS:SIGN1:ETH:' + base32nopad.encode(new TextEncoder().encode(JSON.stringify({ ...body, chainId: c.chainId, gas: '65000', value: '1250000', token: c.token }))); same(c.id, t); ok(/ value 1\.25 /.test(puck(words, 'read', t)) && W.readPayment(t, master).id === c.id, tag + ': ' + c.id + ' amount and network'); }
+  ok(/know the coin/.test(puck(words, 'read', 'CARDS:SIGN1:ETH:' + base32nopad.encode(new TextEncoder().encode(JSON.stringify({ ...body, token: W.COINS['usdc.base'].token }))))), tag + ': an unknown token is refused');
+  for (const id of ['usdc.sol', 'usdt.sol']) for (const open of [{}, { open: '754475' }]) { const b = { i: 1, from: sol[1][2], to: '9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM', value: '1250000', cu: 60000, price: '200000', token: W.COINS[id].token, ...open }, text = 'CARDS:SIGN1:SOL:' + base32nopad.encode(new TextEncoder().encode(JSON.stringify(b)));
+    const built = { sol: b, text, stamp: { hash: new Uint8Array(32).fill(7) } }, { base58 } = await import('@scure/base'), js = W.signSolana(built, base58.decode(sol[1][5]).slice(0, 32)); ok(puck(words, 'twostep', text + '|' + W.stampText(built)) === js && W.checkSigned(text, js, built) && /^send 9WzDX\w+ 1\.25$/m.test(puck(words, 'read', text)), tag + ': ' + id + (open.open ? ', with a new place' : '')); }
   ok(/another Ethereum network/.test(puck(words, 'read', 'CARDS:SIGN1:ETH:' + base32nopad.encode(new TextEncoder().encode(JSON.stringify({ ...body, chainId: 534352 }))))), tag + ': a network it doesn\'t know is refused');
   const body2 = { ...body, i: 2, nonce: 0, value: '123456789012345678901', to: '0x0000000000000000000000000000000000000001' };
   same('ETH address 2, big amount', 'CARDS:SIGN1:ETH:' + base32nopad.encode(new TextEncoder().encode(JSON.stringify(body2))));
@@ -95,7 +104,7 @@ for (const words of ['abandon abandon abandon abandon abandon abandon abandon ab
   const words = 'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about';
   const master = HDKey.fromMasterSeed(mnemonicToSeedSync(words, 'paper only'));
   const v = execFileSync(process.env.PUCK, [words, 'view'], { encoding: 'utf8', env: { ...process.env, PASSPHRASE: 'paper only' } }).trim();
-  ok(v.startsWith(W.makeViewKey(master) + ':SOL.'), 'passphrase: watch key is the same as the app\'s');
+  ok(/:SOL\./.test(v) && v.replace(/:SOL\.\w+/, '') === W.makeViewKey(master), 'passphrase: watch key is the same as the app\'s');
 }
 // long text cut into the puck's QR parts joins back in the app's joiner
 const long = 'CARDS:TX1:BTC:' + 'A'.repeat(900);
