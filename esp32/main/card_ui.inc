@@ -93,6 +93,10 @@ static void cc_dont(lv_event_t *e) {
 }
 static void cc_open_way(lv_event_t *e) { cc_way(MENU_LOCK_OPEN, MENU_LOCK_OPEN_SAYS, MENU_LOCK_DONT, cc_dont, MENU_LOCK_LOCK, cc_password); }
 static void cc_lock(lv_event_t *e) {
+    if (cc_then && !setting_int("card_open", -1)) {           /* the setup was told that it is locked: only with what */
+        lv_obj_t *s = new_screen(), *c = body_with(s, BODY_MAIN, MOOD_REST); sheet_none(s); headline(c, MENU_LOCK_WHICH, &lv_font_montserrat_24, 250); text(c, MENU_LOCK_SUB, &lv_font_montserrat_18, 250);
+        round_choice(button(s, "PIN", cc_pin_way, LV_EVENT_CLICKED, true), false, true); round_choice(button(s, MENU_LOCK_TYPE, cc_password_way, LV_EVENT_CLICKED, false), true, false); add_back(s, cc_lock_leave); cc_page(s); show(s); return;
+    }
     static const menu_do does[] = { { "lock_password", cc_password_way }, { "lock_pin", cc_pin_way }, { "lock_open", cc_open_way } }; static EXT_RAM_BSS_ATTR menu_item it[4]; int n = menu_from("card_lock", does, 3, it, 3); it[n++] = menu_back(cc_lock_leave);
     lv_obj_t *s = new_screen(); sheet_none(s); marble_menu(s, menu_title("card_lock"), it, n, MENU_LOCK_SUB); cc_page(s); show(s);
 }
@@ -147,10 +151,10 @@ static void cc_kept(void) { if (sd_check()) card_page(false, MOOD_GOOD, MENU_COP
 static void cc_keep_in(void) {
     if (!pending_text) { cc_keep_leave(NULL); return; } if (!sd_check()) { card_page(true, MOOD_REST, MENU_COPY_CARD_PUT, W_KEEP_CARD_COPY, MENU_COPY_CARD_WAIT_IN, cc_keep_in, cc_keep_leave, cc_later); return; }
     cc.adds = false; cc.n = card_copies(cc.c, CARD_COPIES + 1); if (cc.n >= CARD_COPIES) { static char full[80]; snprintf(full, sizeof full, MENU_COPY_CARD_OTHER_SAYS, CARD_COPIES); card_page(false, MOOD_CALM, MENU_COPY_CARD_OTHER, full, MENU_COPY_CARD_WAIT_OTHER, cc_keep_in, cc_keep_leave, cc_later); return; }
-    const char *const nl = strchr(pending_text, '\n'); snprintf(cc.words, sizeof cc.words, "%.*s", nl ? (int)(nl - pending_text) : (int)strlen(pending_text), pending_text); snprintf(cc.pass, sizeof cc.pass, "%s", nl ? nl + 1 : ""); cc_lock(NULL);
+    const char *const nl = strchr(pending_text, '\n'); snprintf(cc.words, sizeof cc.words, "%.*s", nl ? (int)(nl - pending_text) : (int)strlen(pending_text), pending_text); snprintf(cc.pass, sizeof cc.pass, "%s", nl ? nl + 1 : ""); if (setting_int("card_open", -1) > 0) cc_dont(NULL); else cc_lock(NULL);   /* the setup said so already */
 }
 static void card_keep(void (*then)(void)) { cc_then = then; cc_keep_in(); }
 static bool card_asks(void) { return !have_seed && forget_on() && setting_int("keep_card", 0) && board_has(HAS_CARD); }
 static void card_start(void) { if (sd_check()) { load_from_card(NULL); return; } card_page(true, MOOD_REST, MENU_COPY_CARD_PUT, W_KEEP_CARD_START, MENU_COPY_CARD_WAIT_IN, card_start, done_cb, NULL); }
 static bool card_wants(void) { return setting_int("keep_card", 0) != 0; }
-static void card_flip(lv_event_t *e) { const bool on = !card_wants(); setting_save_int("keep_card", on); if (on && have_seed) screen_export(NULL); }   /* Settings > Security: with a wallet open its copy is made at once */
+static void card_flip(lv_event_t *e) { const bool on = !card_wants(); setting_save_int("keep_card", on); setting_save_int("card_open", -1); if (on && have_seed) screen_export(NULL); }   /* Settings > Security: with a wallet open its copy is made at once */

@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: f2922cbd42c19fd3bc024dc5554da65bfdc37ccfb487bb233b727eee599365bb */
+/* SHA-256 of shared/menu.js: 6f04813e27e005f897956a55887f049dd369562db2cc32ab8577caf7153fc2b5 */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -289,9 +289,9 @@ static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a seed phrase", 
 #define MENU_PIN_FORGET_TOO LT("This turns the PIN off too.")
 #define MENU_COPY_SUB LT("10 wrong PINs erase the seed phrase from this device. Where would you like to keep a copy?")
 #define MENU_COPY_SUB_OF LT("10 wrong PINs erase the wallets from this device. Where would you like to keep a copy of %s?")
-#define MENU_COPY_ASKS LT("Then what is word %d?")
+#define MENU_COPY_ASKS LT("What is word %d?")
 #define MENU_COPY_ASKS_TEXT LT("Fill in the blank:\n\"%s _____\"")
-#define MENU_COPY_TEST LT("Written down?")
+#define MENU_COPY_TEST LT("Check your copy")
 #define MENU_COPY_SKIPS LT("Skip the check")
 #define MENU_COPY_ACTS LT(" skip continue ok okay cancel ignore next back done yes no enter exit close open save send start stop delete remove erase reset confirm accept agree approve return select undo retry repeat update finish forget hold wait tap swipe press push pull go ")
 #define MENU_COPY_TEST_SKIP LT("Go on without the check?")
@@ -345,10 +345,11 @@ static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a seed phrase", 
 #define MENU_CARD_IN_ERASE_SAYS LT("Only this copy on the card goes. The device and your paper stay as they are.")
 #define MENU_CARD_IN_ERASED_NOT LT("Not erased")
 #define MENU_CARD_IN_ERASED_NOT_SAYS LT("The card may be locked. Look at the small switch on its side.")
+#define MENU_LOCK_WHICH LT("Password or PIN?")
 #define MENU_LOCK_PASSWORD LT("With a password")
 #define MENU_LOCK_PASSWORD_SAYS LT("Safe if you lose the card. If you forget the password, only your paper helps.")
 #define MENU_LOCK_PIN LT("With a PIN")
-#define MENU_LOCK_PIN_SAYS LT("A computer can guess it fast, so don't use your device's own PIN. If you forget it, only your paper helps.")
+#define MENU_LOCK_PIN_SAYS LT("Choose a PIN you use nowhere else. A computer can guess it fast. If you forget it, only your paper helps.")
 #define MENU_LOCK_OPEN LT("Not locked")
 #define MENU_LOCK_OPEN_SAYS LT("Whoever has this card has your coins. It works even if you forget your PIN.")
 #define MENU_LOCK_USE_PIN LT("Use a PIN")

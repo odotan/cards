@@ -840,7 +840,7 @@ window.SHARED_MENU = {
     {"id": "copy_skip", "label": "Skip for now", "look": ["Indigo", true], "r": 58, "on": ["puck"]}
    ],
    "words": {
-    "sub": "10 wrong PINs erase the seed phrase from this device. Where would you like to keep a copy?", "sub_of": "10 wrong PINs erase the wallets from this device. Where would you like to keep a copy of {name}?", "asks": "Then what is word {n}?", "asks_text": "Fill in the blank:\n\"{word} _____\"", "test": "Written down?", "skips": "Skip the check", "acts": " skip continue ok okay cancel ignore next back done yes no enter exit close open save send start stop delete remove erase reset confirm accept agree approve return select undo retry repeat update finish forget hold wait tap swipe press push pull go ", "test_skip": "Go on without the check?", "test_skip_says": "One wrong word on your paper, and your coins are gone.", "text": "Your text", "text_says": "Write it exactly like this", "with_pass": "Its passphrase has to be there too.",
+    "sub": "10 wrong PINs erase the seed phrase from this device. Where would you like to keep a copy?", "sub_of": "10 wrong PINs erase the wallets from this device. Where would you like to keep a copy of {name}?", "asks": "What is word {n}?", "asks_text": "Fill in the blank:\n\"{word} _____\"", "test": "Check your copy", "skips": "Skip the check", "acts": " skip continue ok okay cancel ignore next back done yes no enter exit close open save send start stop delete remove erase reset confirm accept agree approve return select undo retry repeat update finish forget hold wait tap swipe press push pull go ", "test_skip": "Go on without the check?", "test_skip_says": "One wrong word on your paper, and your coins are gone.", "text": "Your text", "text_says": "Write it exactly like this", "with_pass": "Its passphrase has to be there too.",
     "wrong": "Not that word", "wrong_says": "Compare your paper once more. Then there are three new questions.", "right": "Your copy is good", "right_says": "It brings {name} back if anything happens to the device.",
     "skip": "Go on without a copy?", "skip_says": "If the device gets lost, breaks or is erased, your coins are gone for good.", "skip_says_of": "If the device gets lost, breaks or is erased, the coins in {name} are gone for good.", "none": "{name} has no copy yet", "none_short": "No copy yet",
     "card_none": "No SD card", "card_put": "Put in an SD card", "card_none_says": "Put one in, and it goes on by itself.", "card_wait_in": "Waiting for an SD card", "card_wait_other": "Waiting for another card", "card_wait_out": "Waiting for the card", "card_other": "This card is full", "card_other_says": "It already holds {n} wallets. Use another one.",
@@ -873,14 +873,14 @@ window.SHARED_MENU = {
   "card_lock": {
    "title": "Lock this copy?",
    "sub": "With a password it's safe even if someone finds the card",
-   "about": "Three ways to write a copy, each with a page that says what speaks for it and against it. The password is what is suggested, so it is the biggest and first. A PIN and Not locked have the better way beside them once more",
+   "about": "Three ways to write a copy, each with a page that says what speaks for it and against it. The password is what is suggested, so it is the biggest and first. A PIN and Not locked have the better way beside them once more. Where the setup was told Locked, only the first two are left, as a question: which",
    "items": [
     {"id": "lock_password", "label": "Password", "look": ["Burgundy", false], "r": 74, "on": ["puck"]},
     {"id": "lock_pin", "label": "PIN", "look": ["Lavender", false], "r": 50, "on": ["puck"]},
     {"id": "lock_open", "label": "Not locked", "look": ["Citrus", false], "r": 50, "on": ["puck"]}
    ],
    "words": {
-    "password": "With a password", "password_says": "Safe if you lose the card. If you forget the password, only your paper helps.", "pin": "With a PIN", "pin_says": "A computer can guess it fast, so don't use your device's own PIN. If you forget it, only your paper helps.",
+    "which": "Password or PIN?", "password": "With a password", "password_says": "Safe if you lose the card. If you forget the password, only your paper helps.", "pin": "With a PIN", "pin_says": "Choose a PIN you use nowhere else. A computer can guess it fast. If you forget it, only your paper helps.",
     "open": "Not locked", "open_says": "Whoever has this card has your coins. It works even if you forget your PIN.", "use_pin": "Use a PIN", "use_password": "Use a password", "dont": "Don't lock", "lock": "Lock it",
     "type": "Password", "least": "At least {n} letters", "again": "The same once more", "differ": "Not the same. Again", "pin_new": "PIN for this card", "pin_again": "The same PIN again", "pin_differ": "Not the same.\nPIN for this card", "pin_easy": "Too easy to guess.\nAnother PIN",
     "locking": "Locking the copy", "done": "It's on the card", "done_password": "Write its password on paper too. Without it, this copy can't be opened.", "done_pin": "Write its PIN on paper too. Without it, this copy can't be opened.", "done_open": "Take the card out and keep it as safe as your paper.",

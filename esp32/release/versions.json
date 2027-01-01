@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.633",
+   "board": "big",
+   "file": "jonemo-big-v1.1.633.bin",
+   "sha256": "348abaea4a02f4ca7efa0184501001cf5685b7656561463b75e4017a1a7dfb43",
+   "date": "2027-01-01",
+   "what": "A swipe that starts on a button goes to the page, the setup asks where a copy is kept with switches and a lock, and the wheel of Spin a seed phrase always shows"
+ },
+ {
    "version": "1.1.632",
    "board": "big",
    "file": "jonemo-big-v1.1.632.bin",
    "sha256": "43c7c7a5bbc8d7a13d2fb1abb027da9cb58f6118059b830522c69a16f110902c",
    "date": "2027-01-01",
+   "signed": "2027-01-01T04:25:13Z",
    "what": "A held circle counts down on its own page, Create another avatar goes one part a swipe, and the seed phrase is explained anew"
  },
  {

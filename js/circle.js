@@ -1839,11 +1839,12 @@
     if (blank && !blank.pan && touches.size < 2 && (e.buttons || e.pointerType === 'touch')) { const q = cv.getBoundingClientRect(), [a, c] = toWorld(blank.x - q.left, blank.y - q.top); if (pullFrom(null, a, c, ...pt(e))) return; if (!big()) return; }   // all of it is in sight: there is nowhere to move it to
     if (blank && touches.size < 2 && (e.buttons || e.pointerType === 'touch')) { const dx = e.clientX - (blank.lx || blank.x), dy = e.clientY - (blank.ly || blank.y); if (blank.pan || Math.hypot(e.clientX - blank.x, e.clientY - blank.y) > (big() ? 10 : 1.5 * FG.start * D / 2)) { blank.pan = true; panX += dx; panY += dy; clampPan(); layoutEditor(); } blank.lx = e.clientX; blank.ly = e.clientY; return; }
     if (drag && drag.b.acts) { const [a, c] = pt(e); if (!drag.no) pullFrom(null, drag.sx, drag.sy, a, c); return; }   // a sign stays where it is; a swipe that starts on it is Back all the same
-    if (drag && (cur.map || lowAt(drag.sy, true)) && !drag.free) {   // it moves the circle once it has gone a little way
-      const [a, c] = pt(e), dx = a - drag.sx, dy = c - drag.sy; if (Math.hypot(dx, dy) < FG.start * D / 2) return; drag.free = moved = true;
+    if (drag && !drag.free) {   // a circle is picked up by a finger that has rested on it. One that moves sooner goes by: it is the page's, as if no circle were there
+      const [a, c] = pt(e), { b, sx, sy } = drag; if (Math.hypot(a - sx, c - sy) < FG.start * D / 2) return;
+      if (drag.by || performance.now() - drag.t < FG.rest_ms) { drag.by = true; if (pullFrom(null, sx, sy, a, c) || b.big || !cur.grab || cur.lines || zt < 1) return; drag = down = null; moved = true; custom = fromLow(sx, sy); custom.move(a, c); return; }
+      drag.free = moved = true;
     }
-    if (drag && cur.all_over && drag.b.fix) { const [a, c] = pt(e); if (Math.hypot(a - drag.sx, c - drag.sy) < 9) return; const g = cur.grab(drag.sx, drag.sy); if (g) { drag = down = null; moved = true; custom = g; g.move(a, c); return; } }   // a swipe that starts on a small circle there is the page's too
-    if (!drag) return; if (!cur.map) moved = true; const [a, c] = pt(e), n = when(e), b = drag.b, s = Math.max(.008, (n - drag.lt) / 1000);
+    if (!drag) return; const [a, c] = pt(e), n = when(e), b = drag.b, s = Math.max(.008, (n - drag.lt) / 1000);
     b.vx = (a - drag.lx) / s; b.vy = (c - drag.ly) / s; b.x = a + drag.ox; b.y = c + drag.oy; drag.lx = a; drag.ly = c; drag.lt = n;
     drag.hist.push([n, a, c]); while (drag.hist.length > 2 && n - drag.hist[0][0] > 100) drag.hist.shift();
   }
@@ -1896,11 +1897,12 @@
     if (drag && drag.wheel) { const how = AW.leave(when(e)), b = drag.b; if (how !== 'up') { drag = down = null; if (how === 'tap') { lastTap = 0; press(b); } return; } }   // turned, or tapped, as an arc without one
     if (!drag) return; let [a, c] = pt(e); const b = drag.b, fixed = b.back || b.rim || b.acts, quick = (fixed || performance.now() - drag.t < 400) && Math.hypot(a - drag.sx, c - drag.sy) < 10;
     if (isBack(b) && !quick && drag.sy - c > .35 * Math.hypot(a - drag.sx, c - drag.sy)) { drag = down = null; press(b); return; }   // up from the arc, over before it had come far
+    if (b.big && mycSwipe(a - drag.sx, c - drag.sy)) { drag = null; down = null; b.vx = b.vy = 0; return; }   // on the big color of My colors
+    if (drag.by) { drag = down = null; b.vx = b.vy = 0; return; }   // it went by
     if (!quick && b.coin && cur.hole && overHole(holeOf(), b)) { drag = down = null; coinOut(b); return; }   // let go over the circle it goes into
     if (!quick && !fixed) {   // the speed over the last tenth of a second, so a finger that stopped before lifting leaves the marble still
       const n = when(e), h = drag.hist.filter(q => n - q[0] <= 100), o = h[0] || [n, a, c], t = Math.max(.03, (n - o[0]) / 1000); throwBall(b, (a - o[1]) / t, (c - o[2]) / t);
     }
-    if (b.big && mycSwipe(a - drag.sx, c - drag.sy)) { drag = null; down = null; b.vx = b.vy = 0; return; }   // on the big color of My colors
     const under = drag.under; drag = null; down = null; if (b.pick) b.at = a; if (quick) { b.vx = b.vy = 0; if (isBack(b)) { if (under) { lastTap = 0; press(under); } return; } lastTap = 0; press(b); }   // a tap on the home bar does nothing, but for the circle that lies there
   }
 

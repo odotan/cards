@@ -23,17 +23,15 @@ window.SHARED_READING = {
   {"p": "The same words always make the same seed. A copy of your words on paper is the best backup of your coins.", "on": ["puck"]}
  ],
  "online": [
-  {"p": "Online is easier.", "on": ["puck"], "lead": true},
-  {"p": "Online, this device shows your amounts, makes a payment, signs it and sends it, all by itself.", "on": ["puck"]},
-  {"p": "The risk: your private keys are on a device that is on the internet. Through a fault in the software, somebody far away could get at them.", "on": ["puck"]}
- ],
- "offline": [
-  {"p": "Offline is safer.", "on": ["puck"], "lead": true},
-  {"p": "Offline, this device never joins a Wi-Fi. Another one, a phone or a computer, goes online for it.", "on": ["puck"]},
+  {"p": "No: offline is safer.", "on": ["puck"], "lead": true},
+  {"p": "In cold storage, this device never joins a Wi-Fi. Another one, a phone or a computer, goes online for it.", "on": ["puck"]},
   {"p": "That one only ever gets your watch key. With it, it sees your coins and prepares a payment, but it can't spend anything.", "on": ["puck"]},
   {"p": "This device shows you the payment and signs it once you agree. Your words and your private keys never leave it.", "on": ["puck"]},
   {"p": "To update an offline device: reset it, go online, update, and reset it again. Then enter your words from your paper.", "on": ["puck"]},
-  {"p": "You can go online later, in Settings. To be offline again after that, reset the device and make a new seed phrase. The old one was online.", "on": ["puck"]}
+  {"p": "You can go online later, in Settings. To be offline again after that, reset the device and make a new seed phrase. The old one was online.", "on": ["puck"]},
+  {"p": "Yes: online is easier.", "on": ["puck"], "lead": true},
+  {"p": "Online, this device shows your amounts, makes a payment, signs it and sends it, all by itself.", "on": ["puck"]},
+  {"p": "The risk: your private keys are on a device that is on the internet. Through a fault in the software, somebody far away could get at them.", "on": ["puck"]}
  ]
 };
 /* END-SHARED-READING-JSON */

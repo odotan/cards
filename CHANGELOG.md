@@ -2,6 +2,18 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.633 (2027-01-01)
+
+A swipe goes to the page even where it starts on a button, and the first setup asks in plainer words
+- A quick swipe that starts on a round button is a swipe of the page: up from the bottom goes back. The button stays where it is and isn't pressed. It is picked up once the finger has rested on it for 0.3 seconds, and can then be carried or thrown as before. In the app too.
+- Spin a seed phrase: the wheel could stay out of sight when memory was short, while its number went on. It now takes half the memory, in small pieces, what is only kept to be quick gives way to it, and if there still is none, a plain wheel is drawn and the other one comes as soon as it can.
+- While that wheel is too fast to be read, blurred numbers roll through the place of the number, the way the wheel goes, and pass into the real ones as it slows down.
+- Its page before asks "How long should your seed phrase be?" and says how the wheel picks the words. Going back after the first spin asks first, and Keep spinning goes on with every spin that counted.
+- The first setup, "Where will you keep a copy?": a switch before each line, paper's always on, and a second one, Locked, beside the device and the SD card once they are on. Without it the device keeps the seed phrase without a PIN and doesn't ask for one, and the card gets a copy that isn't locked. The line under them says what the row tapped last means.
+- With Locked on, the card's page asks "Password or PIN?" and nothing else. Its page about a PIN no longer speaks of a PIN for the device, which there may not be yet.
+- The page about going online asks "Should this device go online?" and answers it with No and Yes, each in two lines; one arrow unfolds one text about both.
+- After the words are written down: "Check your copy" and "What is word 6?".
+
 ## v1.1.632 (2027-01-01)
 
 A held circle counts down on its own page, and the seed phrase is explained anew

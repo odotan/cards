@@ -5,5 +5,7 @@
 #include <stdint.h>
 #include "lvgl.h"
 bool spin_ring_open(int n);                                  /* numbers 1 to n. false: there is no room for it */
+bool spin_ring_there(void);
+void spin_roll_draw(uint16_t *px, int stride, const lv_area_t *c, int y, float at, float smear, float opa, lv_color_t ink);   /* the strip of numbers, its place's middle at y; at: which of them is there, 1 from one to the next; smear: px */
 void spin_ring_shut(void);
 void spin_ring_draw(uint16_t *px, int stride, const lv_area_t *c, float ang, float smear, float bend, lv_color_t ink, lv_color_t page);   /* ang, smear: degrees; bend: how many pixels the pegs push the tip of the pointer at the top aside, to the right over nothing */

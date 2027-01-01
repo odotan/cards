@@ -1,5 +1,5 @@
 /* reading_data.h - made by tools/reading_data.mjs from the app's shared/reading.js. Do not edit by hand. */
-/* SHA-256 of shared/reading.js: 630b8b1f135d755c19db3d60c7d8d38f05abc810422c6e772305fc447273c2c5 */
+/* SHA-256 of shared/reading.js: 108c77c42b020aa376895bba6bf1774d9703b9cad5ee361a4d6988d4b29fbcf4 */
 #pragma once
 #include <stdbool.h>
 typedef struct { const char *p; int needs; bool lead; } reading_part; /* needs: what the board must have for it (main/boards.h), 0 for any; lead: in larger letters, only the first */
@@ -19,15 +19,13 @@ static const reading_part READING_SEED_WORDS[] = {
     { "The same words always make the same seed. A copy of your words on paper is the best backup of your coins.", 0, false },
 };
 static const reading_part READING_ONLINE[] = {
-    { "Online is easier.", 0, true },
-    { "Online, this device shows your amounts, makes a payment, signs it and sends it, all by itself.", 0, false },
-    { "The risk: your private keys are on a device that is on the internet. Through a fault in the software, somebody far away could get at them.", 0, false },
-};
-static const reading_part READING_OFFLINE[] = {
-    { "Offline is safer.", 0, true },
-    { "Offline, this device never joins a Wi-Fi. Another one, a phone or a computer, goes online for it.", 0, false },
+    { "No: offline is safer.", 0, true },
+    { "In cold storage, this device never joins a Wi-Fi. Another one, a phone or a computer, goes online for it.", 0, false },
     { "That one only ever gets your watch key. With it, it sees your coins and prepares a payment, but it can't spend anything.", 0, false },
     { "This device shows you the payment and signs it once you agree. Your words and your private keys never leave it.", 0, false },
     { "To update an offline device: reset it, go online, update, and reset it again. Then enter your words from your paper.", 0, false },
     { "You can go online later, in Settings. To be offline again after that, reset the device and make a new seed phrase. The old one was online.", 0, false },
+    { "Yes: online is easier.", 0, true },
+    { "Online, this device shows your amounts, makes a payment, signs it and sends it, all by itself.", 0, false },
+    { "The risk: your private keys are on a device that is on the internet. Through a fault in the software, somebody far away could get at them.", 0, false },
 };
