@@ -118,7 +118,7 @@ static lv_obj_t *pd_make(const char *title, pin_kind kind, int least, int places
 }
 
 /* ---- what the PIN is asked for ---- */
-static struct { bool (*does)(void); void (*then)(void); lv_event_cb_t back; } asks;   /* does: beside the screen, as soon as it was right, with the key; then: on the screen; back: where its page leads, NULL on the lock, which leads nowhere */
+static struct { bool (*does)(void); void (*then)(void); lv_event_cb_t back; const char *title; } asks;   /* title: what it is for, NULL: nothing special; does: beside the screen, as soon as it was right, with the key; then: on the screen; back: where its page leads, NULL on the lock, which leads nowhere */
 static struct { char pin[PIN_MOST + 1]; bool (*does)(void); lv_obj_t *from; pin_answer a; bool ok, sets; } job;
 static struct { lv_obj_t *s, *l; lv_timer_t *t; uint32_t shown; } wp;
 static void ask_page(const char *title), wait_page(void), pin_done(void);
@@ -133,13 +133,13 @@ static void job_ask(void *x) { job.a = pin_ask(job.pin, pn.key); memzero(job.pin
 static bool job_start(pin_job what, int looks, bool trial, const char *says) {   /* the page's ring fills meanwhile */
     if (pn.busy) return false; ap_wait(); job.from = pd.s; job.ok = false; pn.busy = true; pn.late = false; ears_shut(); ui_spare(); if (!pin_work_start(what, NULL, looks, trial)) { pn.busy = false; return false; } pd_works(says); return true;
 }
-static const char *ask_title(void) { return asks.back ? MENU_PIN_YOURS : MENU_PIN_LOCKED; }   /* the lock leads nowhere, so it says what it is */
+static const char *ask_title(void) { return asks.title ? asks.title : asks.back ? MENU_PIN_YOURS : MENU_PIN_LOCKED; }   /* the lock leads nowhere, so it says what it is */
 static void ask_typed(void) { snprintf(job.pin, sizeof job.pin, "%s", pd.text); job.does = asks.does; job.sets = false; if (!job_start(job_ask, 1, false, MENU_PIN_CHECKS)) { memzero(job.pin, sizeof job.pin); pd_again(ask_title()); } }
 static void pin_act(bool (*does)(void), void (*then)(void), lv_event_cb_t back) {
-    if (!pn.on || pn.unread) { then(); return; } asks.does = does; asks.then = then; asks.back = back; ask_page(NULL);
+    if (!pn.on || pn.unread) { then(); return; } asks.does = does; asks.then = then; asks.back = back; asks.title = NULL; ask_page(NULL);
 }
 static void asks_again(lv_event_t *e) { ask_page(NULL); }
-static void lock_page(void) { asks.does = lock_opens; asks.then = lock_then; asks.back = NULL; ask_page(NULL); }
+static void lock_page(void) { asks.does = lock_opens; asks.then = lock_then; asks.back = NULL; asks.title = NULL; ask_page(NULL); }
 static void lock_go(lv_event_t *e) { lock_page(); }
 static void asks_way(lv_obj_t *s) { pn.page = NULL; if (asks.back) add_back(s, asks.back); else { no_back(s, "lock"); show_here(s, lock_go); sheet_none(s); pn.page = s; } }
 static void pin_forgot(lv_event_t *e) { if (pn.busy) return; rs.had = rs.what; rs.what = RS_MEMORY; rs.pin = true; rs_warn(); }   /* the very same page as General > Reset with Erase device memory on, but without the PIN */
@@ -402,6 +402,17 @@ static void first_ask(void) {                               /* once, at the very
     lv_obj_t *s = new_screen(); sheet_none(s); lv_obj_t *c = body_with(s, PILL_Y - 56, MOOD_REST); headline(c, MENU_PIN_FIRST, &lv_font_montserrat_20, 230); lv_obj_align(pill(s, MENU_PIN_FIRST_NO, first_no, LV_EVENT_CLICKED), LV_ALIGN_TOP_MID, 0, PILL_Y - 50); round_main(s, MENU_PIN_SET, first_yes, LV_EVENT_CLICKED); add_back(s, first_before); show(s);
 }
 
+#if UPDATES
+/* A new version is only written once the PIN was typed for it, if there is one: looking needs none. One that can't be read by this version keeps nobody from a newer one. The memory that a PIN needs is the one a version comes through, so the PIN comes first, and then it
+   downloads, is written and starts with nobody asked again */
+static bool upd_yes; static void upd_forget(void) { upd_yes = false; }
+static bool upd_needs_pin(void) { return pn.on && !pn.unread && !upd_yes; }
+static void upd_pin(void (*then)(void), lv_event_cb_t back) {   /* then goes on with upd_yes set */
+    static char t[48]; snprintf(t, sizeof t, MENU_PIN_INSTALLS, newer()->version); asks.does = NULL; asks.then = then; asks.back = back; asks.title = t; ask_page(NULL);
+}
+#else
+static void upd_forget(void) {}
+#endif
 /* ---- the lock ---- */
 static bool rec_busy(void) {
 #if ROOMY
@@ -419,6 +430,7 @@ static void words_away(void) {                              /* every word, passp
 }
 static void cc_watch(void), cc_wipe(void);
 static void pin_lock_now(void) {
+    upd_forget();
     const bool stays = show_stays(); if (!stays) show_shut(); ap_wait(); if (listen_status || ring) { sound_stop(); sound_partial(false); seal_forget(); test_text = NULL; key_qr = key_hint = NULL; ring = NULL; listen_status = NULL; }
     if (story_timer) { lv_timer_delete(story_timer); story_timer = NULL; } words_away(); copy_end(); cc_wipe(); memzero(np.pin, sizeof np.pin); pd_empty();
     pin_end(); forget_keys(); hd_watch_forget(); ed_watch_forget(); amounts_forget(); ap_forget(); pn.locked = true; show_anim = LV_SCR_LOAD_ANIM_NONE; screen_home(); if (stays) show_moves();

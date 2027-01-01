@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: 56f5459680c99d64da7c9d92488ddd934438d3fc6c68d56aea5a4ed09d7faaa7 */
+/* SHA-256 of shared/words.js: ce6242cecf006ad491fa1567aa96834967b1bc739c7a27395d107895fa9af875 */
 #pragma once
 #include "lang.h"
 #define W_COMMON_BACK LT("Back")
@@ -671,6 +671,7 @@
 #define W_UPDATE_WHY_SKIPPED LT("You skipped the newest one")
 #define W_UPDATE_WHY_NO_COPY LT("A wallet has no copy yet, so it asks first")
 #define W_UPDATE_WHY_ASKS LT("Auto update is off, so it asks first")
+#define W_UPDATE_WHY_PIN LT("An update needs your PIN")
 #define W_UPDATE_STAY_OFFLINE LT("Staying offline?")
 #define W_UPDATE_STAY_OFFLINE_STEPS LT("Reset, go online, update, and reset again. Then enter your words from paper.")
 #define W_UPDATE_STAY_OFFLINE_RESET LT("Reset")

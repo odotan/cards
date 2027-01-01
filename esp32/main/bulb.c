@@ -5,9 +5,10 @@
 #include "signs.h"
 #include "styles_defaults.h"
 #define STAYS .2f                                           /* whoever wants one of them there asks for it at every step */
-static struct { float k, left, t; bool lit, to; float lock, locked, y; } b = { .t = 9, .y = STY_BULB_Y };   /* k: how much of the bulb is there, for so long yet; t: since it was tapped; lock, locked: the same of the lock */
-void bulb_place(bool clock) { b.y = clock ? STY_BULB_CLOCK_Y : STY_BULB_Y; }
+static struct { float k, left, t; bool lit, to; float lock, locked, y, low; } b = { .t = 9, .y = STY_BULB_Y, .low = STY_BULB_LOCK_LOW };   /* k: how much of the bulb is there, for so long yet; t: since it was tapped; lock, locked: the same of the lock */
+void bulb_place(bool clock) { b.y = clock ? STY_BULB_CLOCK_Y : STY_BULB_Y; b.low = STY_BULB_LOCK_LOW - (clock ? STY_WAKE_CLOCK_UP : 0); }
 float bulb_y(void) { return b.y; }
+float bulb_low(void) { return b.low; }
 void bulb_comes(bool lit) { b.lit = b.to = lit; b.left = STAYS; b.t = 9; }
 void bulb_locks(void) { b.locked = STAYS; }
 void bulb_flips(bool lit) { b.to = lit; b.left = STAYS; b.t = 0; }
@@ -30,7 +31,7 @@ static void sign_him(him_pic *p, int sign, bool full, float open, float y, float
     him_pop(p);
 }
 void bulb_draw(him_pic *p, int ink, int page) {
-    if (b.lock > .02f) { him_alpha(p, b.lock); sign_him(p, SIGN_LOCK, true, 0, STY_BULB_LOCK_LOW, STY_BULB_LOCK / 24, ink, page); }
+    if (b.lock > .02f) { him_alpha(p, b.lock); sign_him(p, SIGN_LOCK, true, 0, b.low, STY_BULB_LOCK / 24, ink, page); }
     if (b.k > .02f) { const float q = 1 - LV_CLAMP(0.0f, (b.t - STY_BULB_IN_S) / STY_BULB_OUT_S, 1.0f); him_alpha(p, b.k); sign_him(p, b.lit ? SIGN_BULB_LIT : SIGN_BULB, b.lit, 0, b.y, STY_BULB_SIZE / 24 * (b.t < STY_BULB_IN_S ? 1 - .2f * b.t / STY_BULB_IN_S : 1 - .2f * q * q), ink, page); }
     him_alpha(p, 1);
 }

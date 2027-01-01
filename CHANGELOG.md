@@ -2,6 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.645 (2027-01-01)
+
+With a PIN on, an update asks for it before anything is written
+- Looking for a new version needs no PIN. A new version is offered with its number and date; "Update" asks for the PIN, whose page says which version it installs, and then it downloads, writes and restarts without asking again. Without the PIN nothing is downloaded or written, and the version stays offered.
+- The PIN comes before the download and not between download and writing: checking a PIN takes two megabytes of memory on purpose, and the new version waits in the same memory until it is written.
+- Auto update with a PIN on: nothing is installed while nobody is there. The new version is offered once somebody uses the device and nothing else is going on, and goes away again after half a minute without a touch. Software update says that an update needs the PIN.
+- A file from a phone asks for the PIN first too. Without a PIN everything is as it was.
+- If a look for a new version is still going on when the download is to start, the download waits for it. Until now it broke off.
+- Screensaver: over a clock the line "Swipe up to unlock" and its lock stand a little higher, clear of the marks at 5 and 7, and the clock fades under them.
+
 ## v1.1.644 (2027-01-01)
 
 The screensaver has its lock at the bottom and a small light bulb at the top

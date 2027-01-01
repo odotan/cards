@@ -822,7 +822,7 @@ window.SHARED_MENU = {
     "why": "It keeps out whoever picks the device up. Someone with a computer can still get in.", "set": "Set a PIN",
     "none_kept": "Save seed phrase to device memory is off, so none is kept here and there is nothing to lock.",
     "first": "Would you like to set up a PIN code?", "first_no": "Not now",
-    "yours": "Your PIN", "locked": "Locked", "new": "New PIN", "again": "Confirm your PIN", "again_says": "Enter the same PIN again", "differ": "Not the same.\nNew PIN", "forgot": "Forgot your PIN?", "ok": "OK", "least": "Type at least {n} digits", "some": "{n} of at least {n}", "have": "{n} digits.\nTap OK, or add more", "most_there": "{n} digits, that's the most", "hardens": "Hardening your PIN", "checks": "Checking your PIN",
+    "yours": "Your PIN", "installs": "Your PIN installs {t}", "locked": "Locked", "new": "New PIN", "again": "Confirm your PIN", "again_says": "Enter the same PIN again", "differ": "Not the same.\nNew PIN", "forgot": "Forgot your PIN?", "ok": "OK", "least": "Type at least {n} digits", "some": "{n} of at least {n}", "have": "{n} digits.\nTap OK, or add more", "most_there": "{n} digits, that's the most", "hardens": "Hardening your PIN", "checks": "Checking your PIN",
     "easy": "Easy to guess", "easy_says": "This is one of the first that anyone tries.", "easy_no": "Pick another", "easy_yes": "Use it",
     "done": "Your PIN is on", "done_says": "If you forget it, you have to reset the device. Then only your backup can restore your coins.", "changed": "New PIN set", "changed_says": "If you forget it, you have to reset the device. Then only your backup can restore your coins.",
     "failed": "Not changed", "failed_says": "Jonemo could not write it down. Everything is as it was. Try again.",

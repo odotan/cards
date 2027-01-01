@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: d7e4c44f5c36572c9b96d6f09efe19c4263b8b74b87df333921291b69a9124f5 */
+/* SHA-256 of shared/styles.js: 2519abe37019f1545ef7f82c35f9951e2f1ed8f938cc5341dec5c783db089fa9 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -1125,6 +1125,10 @@
 #define STY_BOUNCE_BACK 0.3000f
 /* the line that says how to wake him, main/wake.c */
 #define STY_WAKE_WORDS_Y 117.0000f
+#define STY_WAKE_CLOCK_UP 11.0000f
+#define STY_WAKE_CLEARS0 12.0000f
+#define STY_WAKE_CLEARS1 5.0000f
+#define STY_WAKE_CLEARS2 9.0000f
 #define STY_WAKE_ROOM 105.0000f
 #define STY_WAKE_PACE 11.0000f
 #define STY_WAKE_STAY_S 3.0000f

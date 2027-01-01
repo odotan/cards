@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: f1fbea6b457514af57af192f3e7015e368a91895d33b66d6f1aefa069577984d */
+/* SHA-256 of shared/menu.js: 0774f1aa97b536ae203a5b12138b4117f47fb09c9f145f0d2760ddc2df4b37be */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -254,6 +254,7 @@ static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a seed phrase", 
 #define MENU_PIN_FIRST LT("Would you like to set up a PIN code?")
 #define MENU_PIN_FIRST_NO LT("Not now")
 #define MENU_PIN_YOURS LT("Your PIN")
+#define MENU_PIN_INSTALLS LT("Your PIN installs %s")
 #define MENU_PIN_LOCKED LT("Locked")
 #define MENU_PIN_NEW LT("New PIN")
 #define MENU_PIN_AGAIN LT("Confirm your PIN")
