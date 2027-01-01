@@ -1,6 +1,7 @@
 /* news_data.h - made by tools/news_data.mjs from the app's shared/news.js. Do not edit by hand. */
 #pragma once
 static const struct { const char *v, *line[3]; } NEWS[] = {
+    { "1.1.661", { "PIN: the digit you typed shows for a second", "First wrong PIN: try again without a wait", "The bulb has three steps: off, low, high" } },
     { "1.1.660", { "About: What is Jonemo? plays the guide", "The lit bulb has all five rays at once" } },
     { "1.1.659", { "Screensaver settings in clear rows", "Seconds: on or off, Jump or Glide", "Avatar page: swipe for the next one" } },
     { "1.1.658", { "The second hand glides evenly", "No more box around his cap", "PIN page: swipe up to stay locked" } },
@@ -10,5 +11,4 @@ static const struct { const char *v, *line[3]; } NEWS[] = {
     { "1.1.654", { "Hebrew and Arabic, from right to left", "Settings > General > Language" } },
     { "1.1.653", { "German, French, Portuguese and Russian", "Settings > General > Language" } },
     { "1.1.652", { "USDT on Base and Linea too", "Both say (bridged): a copy, not the issuer's own" } },
-    { "1.1.651", { "USDC and USDT: tap the network's name to change it", "The wheel shows what is on each network", "Swipe up and down for that network's addresses" } },
 };

@@ -5,11 +5,11 @@
 #include "signs.h"
 #include "styles_defaults.h"
 #define STAYS .2f                                           /* whoever wants one of them there asks for it at every step */
-static struct { float k, left, t; bool lit, to; float lock, locked; } b = { .t = 9 };   /* k: how much of the bulb is there, for so long yet; t: since it was tapped; lock, locked: the same of the lock */
+static struct { float k, left, t; int lit, to; float lock, locked; } b = { .t = 9 };   /* k: how much of the bulb is there, for so long yet; t: since it was tapped; lock, locked: the same of the lock */
 float bulb_seen(void) { return b.k; }
-void bulb_comes(bool lit) { b.lit = b.to = lit; b.left = STAYS; b.t = 9; }
+void bulb_comes(int lit) { b.lit = b.to = lit; b.left = STAYS; b.t = 9; }
 void bulb_locks(void) { b.locked = STAYS; }
-void bulb_flips(bool lit) { b.to = lit; b.left = STAYS; b.t = 0; }
+void bulb_flips(int lit) { b.to = lit; b.left = STAYS; b.t = 0; }
 void bulb_stays(void) { b.left = LV_MAX(b.left, STAYS); }
 void bulb_goes(void) { b.left = b.locked = 0; }
 void bulb_ends(void) { b.left = b.k = b.locked = b.lock = 0; }
@@ -30,7 +30,7 @@ static void sign_him(him_pic *p, int sign, bool full, float open, float y, float
 }
 void bulb_draw(him_pic *p, int ink, int page) {
     if (b.lock > .02f) { him_alpha(p, b.lock); sign_him(p, SIGN_LOCK, true, 0, STY_BULB_LOW, STY_BULB_LOW_SIZE / 24, ink, page); }
-    if (b.k > .02f) { const float q = 1 - LV_CLAMP(0.0f, (b.t - STY_BULB_IN_S) / STY_BULB_OUT_S, 1.0f); him_alpha(p, b.k); sign_him(p, b.lit ? SIGN_BULB_LIT : SIGN_BULB, b.lit, 0, STY_BULB_Y, STY_BULB_SIZE / 24 * (b.t < STY_BULB_IN_S ? 1 - .2f * b.t / STY_BULB_IN_S : 1 - .2f * q * q), ink, page); }
+    if (b.k > .02f) { const float q = 1 - LV_CLAMP(0.0f, (b.t - STY_BULB_IN_S) / STY_BULB_OUT_S, 1.0f); him_alpha(p, b.k); sign_him(p, b.lit > 1 ? SIGN_BULB_LIT : b.lit ? SIGN_BULB_LOW : SIGN_BULB, b.lit > 0, 0, STY_BULB_Y, STY_BULB_SIZE / 24 * (b.t < STY_BULB_IN_S ? 1 - .2f * b.t / STY_BULB_IN_S : 1 - .2f * q * q), ink, page); }
     him_alpha(p, 1);
 }
 void lock_draw(him_pic *p, float open, int ink, int page) { sign_him(p, SIGN_LOCK, true, open, STY_BULB_LOCK_Y, STY_BULB_LOCK / 24, ink, page); }

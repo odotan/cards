@@ -2,6 +2,12 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.661 (2027-01-01)
+
+- The PIN pad on the device shows the digit typed last in its place for a second, then it is a dot like the others, and the next digit typed makes it a dot at once. The numbers lie somewhere else each time, so this is how a finger knows that it hit the right one. Whoever looks on can read that one digit for that second
+- After the first wrong PIN there is no wait any more: the page says how many tries are left and the numbers fall anew. From the second wrong one on the waits are the ones there were, in the same order: 30 seconds, 30 seconds, 5 minutes, 10 minutes, 1 hour, 4 hours, 1 day and 5 days. The wait of 10 days, which came last, is gone with that, and the tenth wrong PIN erases as before
+- The screensaver's bulb on the device has three steps, a tap for the next, each until the screensaver is left. Off, with no rays: the light dims and the device locks as Brightness and Require PIN say. Low, with three rays: the light dims and stays dimmed, and nothing turns off or locks. High, with five rays: the light stays up and nothing locks. A lit bulb stays in view. The line in the middle says which step it is for three seconds, and for off what will happen and when, as in Dims in 10 sec, locks in 40 sec. Once the bulb is off again, the time until the lock begins anew
+
 ## v1.1.660 (2027-01-01)
 
 - Settings > General > About has the line What is Jonemo? above Why is Jonemo safe?, in the web app and on the device. It plays the guide at any time, with a seed on the device or a wallet open too. A tap, or its end, leads back to About

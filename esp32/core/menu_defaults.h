@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: eeab3a864050d00f7dc978bcd170c84be4a1e3146c816c1831020e4fc9e19094 */
+/* SHA-256 of shared/menu.js: a7f50d85ee4771892399b6c474de0941630f454b8b173550671db9b3cf26304b */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -107,8 +107,17 @@ static const char *const MENU_SIM_NAMES[] = { "Gravity", "Bounce", "Glide", "Att
 #define MENU_CLOCK_SECS_IS LT("Seconds: %s")
 #define MENU_PAGE_WHO { "Jonemo", "My avatar", "Clock", "Off" }
 #define MENU_PAGE_WHO_N 4
-#define MENU_SHOW_BULB_KEPT LT("Screen stays on")
-#define MENU_SHOW_BULB_SLEEPS LT("Screen will sleep")
+#define MENU_SHOW_BULB_LOW LT("Stays dimmed, never locks")
+#define MENU_SHOW_BULB_HIGH LT("Stays bright, never locks")
+#define MENU_SHOW_BULB_DIMMED LT("Stays dimmed")
+#define MENU_SHOW_BULB_BRIGHT LT("Stays bright")
+#define MENU_SHOW_BULB_DIMS_LOCKS LT("Dims in %s, locks in %s")
+#define MENU_SHOW_BULB_OFF_LOCKS LT("Off in %s, locks in %s")
+#define MENU_SHOW_BULB_DIMS LT("Dims in %s")
+#define MENU_SHOW_BULB_OFF LT("Turns off in %s")
+#define MENU_SHOW_BULB_LOCKS LT("Locks in %s")
+#define MENU_SHOW_SECS LT("%d sec")
+#define MENU_SHOW_MINS LT("%d min")
 #define MENU_SHOW_RESTS LT("The light dims by itself")
 #define MENU_SHOW_GOES LT("The light goes off by itself")
 #define MENU_SHOW_KEEPS LT("The light stays on")
@@ -287,6 +296,7 @@ static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a seed phrase", 
 #define MENU_PIN_NEXT LT("Next try in %s")
 #define MENU_PIN_LEFT LT("%d tries left")
 #define MENU_PIN_LEFT_ONE LT("1 try left")
+#define MENU_PIN_WRONG_LEFT LT("Not that one, %d left")
 #define MENU_PIN_LAST LT("After that, the seed phrase kept here is erased.")
 #define MENU_PIN_PLUGGED LT("Keep it plugged in")
 #define MENU_PIN_SAME LT("Same one again")

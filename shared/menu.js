@@ -130,10 +130,10 @@ window.SHARED_MENU = {
   "circles": "Circles open\na new screen", "tap": "Tap one to go on", "down": "Swipe down from the top\nfor Settings", "try": "Try it", "here": "These are your settings", "on": "Swipe up to go back"
  },
  "show": {
-  "about": "The words that a touch brings up over his show (js/circle-wake.js; on the puck main/wake.c). wake: how he wakes up, with a finger, once a tap has brought that line. It never comes without a finger. Nothing is said before the light goes down. rests, goes and keeps stand under the bulb on Settings > Display > Brightness: it dims, it only goes off, and it does neither, or the bulb is lit. The web app has only wake: the phone has its own light",
+  "about": "The words that a touch brings up over his show (js/circle-wake.js; on the puck main/wake.c). wake: how he wakes up, with a finger, once a tap has brought that line. It never comes without a finger. Nothing is said before the light goes down. The bulb_ words and secs, mins: what a tap on the bulb over his show says of the step it went to, only on the device: low and high while a PIN could lock, dimmed and bright while none can; with the bulb off, what the light and the lock will do and after how long, a and b being times in secs or mins. rests, goes and keeps stand under the bulb on Settings > Display > Brightness: it dims, it only goes off, and it does neither, or the bulb is lit. The web app has only wake: the phone has its own light",
   "wake": "Swipe up to unlock",
-  "bulb_kept": "Screen stays on",
-  "bulb_sleeps": "Screen will sleep",
+  "bulb_low": "Stays dimmed, never locks", "bulb_high": "Stays bright, never locks", "bulb_dimmed": "Stays dimmed", "bulb_bright": "Stays bright",
+  "bulb_dims_locks": "Dims in {a}, locks in {b}", "bulb_off_locks": "Off in {a}, locks in {b}", "bulb_dims": "Dims in {a}", "bulb_off": "Turns off in {a}", "bulb_locks": "Locks in {a}", "secs": "{n} sec", "mins": "{n} min",
   "rests": "The light dims by itself", "goes": "The light goes off by itself", "keeps": "The light stays on"
  },
  "bottom_arc": {
@@ -831,7 +831,7 @@ window.SHARED_MENU = {
     "easy": "Easy to guess", "easy_says": "This is one of the first that anyone tries.", "easy_no": "Pick another", "easy_yes": "Use it",
     "done": "Your PIN is on", "done_says": "If you forget it, you have to reset the device. Then only your backup can restore your coins.", "changed": "New PIN set", "changed_says": "If you forget it, you have to reset the device. Then only your backup can restore your coins.",
     "failed": "Not changed", "failed_says": "Jonemo could not write it down. Everything is as it was. Try again.",
-    "wrong": "Not that one", "next": "Next try in {t}", "left": "{n} tries left", "left_one": "1 try left", "last": "After that, the seed phrase kept here is erased.", "plugged": "Keep it plugged in", "same": "Same one again", "forgot_long": "Forgot PIN",
+    "wrong": "Not that one", "next": "Next try in {t}", "left": "{n} tries left", "left_one": "1 try left", "wrong_left": "Not that one, {n} left", "last": "After that, the seed phrase kept here is erased.", "plugged": "Keep it plugged in", "same": "Same one again", "forgot_long": "Forgot PIN",
     "no_room": "Not enough memory", "no_room_says": "Wait a moment and try again. If this stays, turn the device off and on.", "no_room_button": "Try again",
     "fault": "Not checked", "fault_says": "Jonemo could not write the try down, so it did not look. This did not count.",
     "gone": "Erased", "gone_says": "That was the tenth wrong PIN. The seed phrase is gone from the device. Only your written words bring it back.",

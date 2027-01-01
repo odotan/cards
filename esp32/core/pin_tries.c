@@ -3,8 +3,8 @@
 #include "sha2.h"
 #include "rand.h"
 #include "memzero.h"
-/* The wait after the first wrong PIN, the second and so on. After the tenth nothing is left to wait for */
-const uint32_t PIN_WAIT_S[PIN_TRIES - 1] = { 30, 30, 5 * 60, 10 * 60, 3600, 4 * 3600, 24 * 3600, 5 * 24 * 3600, 10 * 24 * 3600 };
+/* The wait after the first wrong PIN, the second and so on: none after the first, which is a slip of the finger more often than a guess. After the tenth nothing is left to wait for */
+const uint32_t PIN_WAIT_S[PIN_TRIES - 1] = { 0, 30, 30, 5 * 60, 10 * 60, 3600, 4 * 3600, 24 * 3600, 5 * 24 * 3600 };
 #define SAVE_S 60                                           /* what is left is written so often; the cable pulled in between makes the wait longer by that at most, never shorter */
 
 void tries_start(pin_tries *t, const pin_store *s) {

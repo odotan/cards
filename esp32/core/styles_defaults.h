@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 1803b86a6ac8cd2c494e812c57393060e6313661c080b027e5258328cef73968 */
+/* SHA-256 of shared/styles.js: ed0b98c1c4c3ae88215c1ed100e40374bd8b75f178bf4080246a87088b830c24 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -812,6 +812,7 @@
 #define STY_PIN_WAIT_SUB_Y 99
 #define STY_PIN_WAIT_SAYS_Y 268
 #define STY_PIN_DOTS_Y -0.5750f
+#define STY_PIN_SHOWS_S 1.0000f
 #define STY_PIN_LOW_Y -0.4750f
 #define STY_PIN_DOES_Y 0.0000f
 #define STY_PIN_IDLE_S 300
@@ -840,6 +841,7 @@
 #define STY_PIN_TWO_FONT (&lv_font_montserrat_18)
 #define STY_PIN_LOW_FONT (&lv_font_montserrat_16)
 #define STY_PIN_DOES_FONT (&lv_font_montserrat_18)
+#define STY_PIN_SHOWN_FONT (&lv_font_montserrat_18)
 #define STY_PIN_DOT 14
 #define STY_PIN_DOT_GAP 23
 #define STY_PIN_DOTS 289
@@ -1368,7 +1370,8 @@
 #define STY_BULB_IN_S 0.0900f
 #define STY_BULB_OUT_S 0.1700f
 #define STY_BULB_LOCK_MS 380.0000f
-#define STY_BULB_SAYS_S 2.0000f
+#define STY_BULB_SAYS_S 3.0000f
+#define STY_BULB_SAYS_W 262.0000f
 #define STY_BULB_ROOM0 -122.0000f
 #define STY_BULB_ROOM1 90.0000f
 /* the keyboard, main/keyboard.c, in px of the 360 glass from its middle: shared/styles.js typing says what each is */

@@ -9,9 +9,9 @@
    its circle only gets a little smaller: another color just then would show it to whoever looks on. Six digits are checked with the sixth. For any other length there is an OK,
    gray until enough is typed, and there is always one that takes the last digit back, gray while there is none. Those two don't fall: they stand low in the middle, always there. */
 static struct {
-    lv_obj_t *s, *title, *dots, *low, *ring, *ball[PIN_KEYS]; lv_timer_t *t; uint32_t t0, last; int n, held, deals; pin_kind kind; bool lies; lv_point_t p0;
+    lv_obj_t *s, *title, *dots, *low, *ring, *ball[PIN_KEYS]; lv_timer_t *t; uint32_t t0, last; int n, held, deals; pin_kind kind; bool lies; lv_point_t p0; uint32_t shown;
     float part, r[PIN_KEYS], x[PIN_KEYS], y[PIN_KEYS], seen[PIN_KEYS]; uint8_t is[PIN_KEYS]; int keys, least, most, places; float lit[2]; circle_fall fall; lv_obj_t *does; bool counts, acts; void (*typed)(void); uint32_t again; char text[PIN_MOST + 1];
-} pd;   /* again: when the one that takes a digit back, held, takes the next; held: the one under a finger, or -1; deals: how many bad piles there were; lies: all lie still, and may be typed; part, over: how much of the ring shows, and how long the work takes; seen: how big each is just now, of its size; least: with so many digits there is something for the OK to do; most: and no more than that; places: so many empty ones are shown; lit: how far those two are from gray; counts: the words under the dots say how many there are; acts: those words can be pressed; does: what is being done with the PIN */
+} pd;   /* shown: since then the digit typed last stands in its place as itself, 0: as a dot like the others; again: when the one that takes a digit back, held, takes the next; held: the one under a finger, or -1; deals: how many bad piles there were; lies: all lie still, and may be typed; part, over: how much of the ring shows, and how long the work takes; seen: how big each is just now, of its size; least: with so many digits there is something for the OK to do; most: and no more than that; places: so many empty ones are shown; lit: how far those two are from gray; counts: the words under the dots say how many there are; acts: those words can be pressed; does: what is being done with the PIN */
 static float pd_at(float y) { return LCD_R + y * LCD_F; }
 static int pd_gap(int n) { return LV_MIN((int)(STY_PIN_DOT_GAP * STY_GLASS), (int)(STY_PIN_DOTS * STY_GLASS) / LV_MAX(n, 1)); }   /* from one dot to the next, whole pixels, so that each is round */
 static float pd_title_y(void) { return pd.acts ? STY_PIN_ASK_TITLE_Y : STY_PIN_TITLE_Y; }
@@ -22,7 +22,7 @@ static void pd_counts(void) {                               /* the dots, and for
     if (!pd.n) snprintf(w, sizeof w, MENU_PIN_LEAST, pd.least); else if (pd.n < pd.least) snprintf(w, sizeof w, MENU_PIN_SOME, pd.n, pd.least); else snprintf(w, sizeof w, pd.n == PIN_NEW_MOST ? MENU_PIN_MOST_THERE : MENU_PIN_HAVE, pd.n);
     if (strcmp(lv_label_get_text(pd.low), w)) { lv_label_set_text(pd.low, w); pd_low_at(); }
 }
-static void pd_empty(void) { memzero(pd.text, sizeof pd.text); pd.n = 0; pd_counts(); }
+static void pd_empty(void) { memzero(pd.text, sizeof pd.text); pd.n = 0; pd.shown = 0; pd_counts(); }
 static void pd_shut(void) { if (pd.t) lv_timer_delete(pd.t); heap_caps_free(pd.fall.xy); memzero(&pd, sizeof pd); pd.held = -1; }
 static void pd_gone(lv_event_t *e) { if (lv_event_get_target(e) == pd.s) pd_shut(); }
 static void pd_put(int i) {
@@ -35,13 +35,20 @@ static void pd_says(const char *t) {                        /* the title: on one
 static void pd_dots(lv_event_t *e) {                        /* six places where there are six, or have to be, and all that is typed, on one line. Nothing says how long the right one is where it isn't six */
     const int n = LV_MAX(pd.places, pd.n), gap = pd_gap(n), size = LV_MIN((int)(STY_PIN_DOT * STY_GLASS), (gap * 7 + 6) / 9); lv_area_t a; lv_obj_get_coords(pd.dots, &a);
     lv_draw_rect_dsc_t d; lv_draw_rect_dsc_init(&d); d.radius = LV_RADIUS_CIRCLE; d.border_color = d.bg_color = LIGHT; d.border_width = 1;
-    for (int i = 0; i < n; i++) { const int x = LCD_R - ((n - 1) * gap + size) / 2 + i * gap, y = (a.y1 + a.y2 + 1 - size) / 2; d.bg_opa = i < pd.n ? LV_OPA_COVER : LV_OPA_TRANSP; const lv_area_t o = { x, y, x + size - 1, y + size - 1 }; lv_draw_rect(lv_event_get_layer(e), &d, &o); }
+    for (int i = 0; i < n; i++) {
+        const int x = LCD_R - ((n - 1) * gap + size) / 2 + i * gap, y = (a.y1 + a.y2 + 1 - size) / 2; d.bg_opa = i < pd.n ? LV_OPA_COVER : LV_OPA_TRANSP; const lv_area_t o = { x, y, x + size - 1, y + size - 1 };
+        if (pd.shown && i == pd.n - 1) {                    /* the one typed last is read for a moment: the numbers lie somewhere else each time, so a finger can't be sure of itself */
+            const lv_font_t *const f = STY_PIN_SHOWN_FONT; const int h = lv_font_get_line_height(f), mid = (a.y1 + a.y2 + 1) / 2; lv_draw_label_dsc_t t; lv_draw_label_dsc_init(&t); t.font = f; t.color = LIGHT; t.align = LV_TEXT_ALIGN_CENTER; const char c[2] = { pd.text[i], 0 }; t.text = c; t.text_local = 1;
+            const lv_area_t w = { x + size / 2 - gap, mid - h / 2, x + size / 2 + gap - 1, mid - h / 2 + h - 1 }; lv_draw_label(lv_event_get_layer(e), &t, &w); continue;
+        }
+        lv_draw_rect(lv_event_get_layer(e), &d, &o);
+    }
 }
 static bool pd_ok(void) { return pd.kind != PIN_SIX && pd.n >= pd.least && !pn.busy; }   /* there is something for the OK to do */
 static bool pd_can(int k) { return k < PIN_ERASE || (k == PIN_OK ? pd_ok() : pd.n > 0); }   /* it does something just now */
 static void pd_type(int k) {
-    if (k == PIN_OK) { if (pd_ok()) { click_play(); pd.typed(); } return; } if (k == PIN_ERASE) { if (pd.n) { pd.text[--pd.n] = 0; pd_counts(); click_play(); } return; }
-    if (pd.n >= (pd.kind == PIN_SIX ? 6 : pd.most)) return; pd.text[pd.n++] = (char)('0' + k); pd.text[pd.n] = 0; pd_counts(); click_play();
+    if (k == PIN_OK) { if (pd_ok()) { click_play(); pd.typed(); } return; } if (k == PIN_ERASE) { if (pd.n) { pd.text[--pd.n] = 0; pd.shown = 0; pd_counts(); click_play(); } return; }
+    if (pd.n >= (pd.kind == PIN_SIX ? 6 : pd.most)) return; pd.text[pd.n++] = (char)('0' + k); pd.text[pd.n] = 0; pd.shown = LV_MAX(lv_tick_get(), 1u); pd_counts(); click_play();
     if (pd.kind == PIN_SIX && pd.n == 6) pd.typed();
 }
 static const uint16_t PD_AGAIN[2] = STY_TYPING_AGAIN;       /* as on the keyboard: at once, and on while it is held */
@@ -84,6 +91,7 @@ static void ears_shut(void) { const hear_state h = hear_now(); if (h == HEAR_LIS
 #endif
 static void pd_tick(lv_timer_t *t) {
     const float dt = LV_MIN(.05f, lv_tick_elaps(pd.last) / 1000.0f); pd.last = lv_tick_get(); if (fm.on || lv_screen_active() != pd.s || sleep_stage >= 2) return;
+    if (pd.shown && lv_tick_elaps(pd.shown) >= (uint32_t)(STY_PIN_SHOWS_S * 1000)) { pd.shown = 0; lv_obj_invalidate(pd.dots); }   /* the digit typed last becomes a dot like the others */
     if (!pd.lies && pd.deals >= 0) { pd_falls(); return; }
     if (!pd.lies) {
         const float at = lv_tick_elaps(pd.t0) * .06f * STY_PIN_FAST, last = pd.fall.steps - 1; pd.lies = at >= last; const int a = (int)LV_MIN(at, last), b = LV_MIN(a + 1, (int)last); const float f = LV_MIN(at, last) - a;
@@ -200,7 +208,7 @@ static void pin_came(void) {                                /* the work beside t
     case PIN_JUST_NOW: pd_again(MENU_PIN_SAME); return;
     case PIN_AGAIN: { lv_obj_t *s = new_screen(), *c = body_with(s, BODY_MAIN, MOOD_CALM); headline(c, MENU_PIN_NO_ROOM, &lv_font_montserrat_24, 240); text(c, MENU_PIN_NO_ROOM_SAYS, &lv_font_montserrat_18, 250); round_main(s, MENU_PIN_NO_ROOM_BUTTON, asks_again, LV_EVENT_CLICKED); asks_way(s); show(s); return; }
     case PIN_FAULT: note_ok(MOOD_CARE, MENU_PIN_FAULT, MENU_PIN_FAULT_SAYS, asks_again); return;
-    default: wait_page(); return;
+    default: if (pin_wait_s()) { wait_page(); return; } { char b[64]; snprintf(b, sizeof b, MENU_PIN_WRONG_LEFT, pin_tries_left()); pd_again(b); } return;   /* the first wrong one costs no wait: the numbers anew, and how many tries are left */
     }
 }
 
@@ -447,9 +455,9 @@ static void pin_watch(void) {                               /* from ui_poll */
     cc_watch();
     static uint32_t t, rest; const uint32_t now = lv_tick_get(), n = (now - t) / 1000; if (n && !pn.busy) { t += n * 1000; if (pn.on) pin_seconds(n); }
     if (pn.busy && !pin_work_busy() && !fm.on && !pull.on) pin_came();
-    const int rests_s = locks_from(); const bool rests = eyes_asleep || show_rests() || sleep_stage, off = sleep_stage >= 2 || (rests && (rest || sleep_stage || lv_display_get_inactive_time(NULL) >= 1000u * rests_s)); if (!off) rest = 0; else if (!rest) rest = now ? now : 1;   /* since when he rests: from when the light goes down, a little after the screensaver has come, or his eyes shut on a page where he can't play it; or the dark */
+    const int rests_s = locks_from(); const bool rests = eyes_asleep || show_rests() || sleep_stage, off = sleep_stage >= 2 || (rests && (rest || sleep_stage || lv_display_get_inactive_time(NULL) >= 1000u * rests_s)); if (!off || show_holds()) rest = 0; else if (!rest) rest = now ? now : 1;   /* since when he rests: from when the light goes down, a little after the screensaver has come, or his eyes shut on a page where he can't play it; or the dark */
     if (!pn.on || pn.locked || pn.busy || !have_seed || fm.on || pull.on || rec_busy()) return; for (int k = 0; k < SEEDS; k++) if (wal[k].on && !wal[k].kept) return;   /* one that is only here would be gone for good */
     const int32_t idle = (int32_t)lv_display_get_inactive_time(NULL), wait = setting_int("pin_wait", SET_DEF_PIN_WAIT) * 1000; int32_t left;   /* ms until it locks, if nobody touches it */
     if (pin_making()) left = STY_PIN_MAKING_S * 1000 - idle; else if (off) left = LV_MAX(wait - (int32_t)(now - rest), show_starts() ? 1 : 0); else { left = STY_PIN_IDLE_S * 1000 - idle; if ((light_goes() || he_rests()) && idle < rests_s * 1000) left = LV_MIN(left, rests_s * 1000 - idle + wait); }
-    if (left <= 0) pin_lock_now();
+    if (left <= 0 && !show_holds()) pin_lock_now();   /* never under a lit bulb */
 }
