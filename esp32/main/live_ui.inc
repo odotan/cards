@@ -1,8 +1,8 @@
 /* live_ui.inc: the pages that lay themselves out round the screensaver and the avatar, a part of ui.c. shared/styles.js live.
    Three of them, Settings > Avatar, its Parts, and the screensaver's Clock, are live: behind what stands on them somebody is drawn, alive, by js/avatar-stage.js through js/jspage.h. He stays in his place */
-static struct { lv_obj_t *scr, *wheel; lv_timer_t *t; int side; const float *stand; uint32_t flip, last; int flipped; bool clock, held, parts; float dx; lv_obj_t *name, *secs, *dots, *side_dots, *veil; uint32_t since; int seen; lv_color_t paper; } lp;   /* flip, flipped: when which part went on or off; clock: the page is the clock's, parts: it is Parts; dx: how far the one on it is beside its place, held: under a finger; veil: the page's color under what is written on the clock's; since: when that was last asked for, seen: how much of it shows, 0 to 16 */
+static struct { lv_obj_t *scr, *wheel; lv_timer_t *t; int side; const float *stand; uint32_t flip, last; int flipped; bool clock, held, parts; float dx; lv_obj_t *name, *secs, *dots, *side_dots, *veil; uint32_t since; int seen; lv_color_t paper, ink; } lp;   /* flip, flipped: when which part went on or off; clock: the page is the clock's, parts: it is Parts; dx: how far the one on it is beside its place, held: under a finger; veil: the page's color under what is written on the clock's; paper, ink: the page's own two colors, for what is drawn later, when NAVY and LIGHT are those of the page that came after it was made; since: when that was last asked for, seen: how much of it shows, 0 to 16 */
 static void live_gone(lv_event_t *e) { if (lv_event_get_target(e) != lp.scr) return; lv_timer_delete(lp.t); memset(&lp, 0, sizeof lp); }
-static void live_stage(void) { jspage_who w = saver_is(); w.who = lp.clock ? saver_who() : av_who; w.clock = lp.clock ? clock_face + 1 : 0; jspage_stage(&w); }
+static void live_stage(void) { jspage_who w = saver_is(); w.who = lp.clock ? saver_who() : av_who; w.clock = lp.clock ? clock_face + 1 : 0; if (lp.clock || !av_who) { w.pair = true; w.paper = lv_color_to_u32(lp.paper) & 0xFFFFFF; w.ink[0] = lv_color_to_u32(lp.ink) & 0xFFFFFF; w.ink[1] = lv_color_to_u32(lv_color_mix(lp.ink, lp.paper, 140)) & 0xFFFFFF; } jspage_stage(&w); }
 static void live_room(void) { jspage_room(180 * (lp.side * lp.stand[0] + lp.dx), 180 * lp.stand[1], lp.stand[2]); }
 static void clocks_seen(int to) {                            /* the name, the dots and the signs, and what lies under them */
     if (to == lp.seen) return; lp.seen = to; lv_obj_t *const o[] = { lp.name, lp.secs, lp.dots, lp.side_dots }; for (int i = 0; i < 4; i++) { lv_obj_set_style_opa(o[i], (lv_opa_t)(255 * to / 16), 0); lv_obj_invalidate(o[i]); } lv_obj_invalidate(lp.veil);
@@ -15,7 +15,7 @@ static void live_tick(lv_timer_t *t) {
 }
 static lv_obj_t *live_page(const char *id, const float *stand) {   /* an avatar has a light page of his own, Jonemo and a clock the dark one */
     const bool clock = !strcmp(id, "clocks");
-    lv_obj_t *const s = jp_under("CIRCLE_AVATAR", "stage", !clock && av_who > 0); memset(&lp, 0, sizeof lp); lp.scr = s; lp.clock = clock; lp.last = lv_tick_get(); lp.stand = stand; lp.side = cs.turned ? -1 : 1;
+    lv_obj_t *const s = jp_under("CIRCLE_AVATAR", "stage", !clock && av_who > 0); memset(&lp, 0, sizeof lp); lp.scr = s; lp.clock = clock; lp.last = lv_tick_get(); lp.stand = stand; lp.side = cs.turned ? -1 : 1; lp.paper = NAVY; lp.ink = LIGHT;
     lv_obj_add_event_cb(s, live_gone, LV_EVENT_DELETE, NULL); if (!clock) name_mid(s, id, STY_LIVE_TITLE_Y); live_room(); live_stage(); jp_starts(); return s;
 }
 static void live_shows(void (*back)(lv_event_t *), void (*here)(lv_event_t *)) { lp.t = lv_timer_create(live_tick, 16, NULL); show_here(lp.scr, here); jp_shows(back); }   /* all that stands on it is there */
@@ -28,24 +28,24 @@ static int clock_is(void) { return clock_there(clock_face) ? clock_face : 3; }
 QUICK static void clocks_veil(lv_event_t *e) {
     static uint8_t low[2 * LCD_R], out[2 * LCD_R], tall[2 * LCD_R]; static bool made; lv_layer_t *const la = lv_event_get_layer(e); const lv_area_t *const c = &la->_clip_area, *const b = &la->buf_area; if (la->color_format != LV_COLOR_FORMAT_RGB565 || !lp.seen) return;
     if (!made) { static const float l[2] = STY_LIVE_VEIL_LOW, s[2] = STY_LIVE_VEIL_SIDE, t[2] = STY_LIVE_VEIL_TALL; for (int i = 0; i < 2 * LCD_R; i++) { const float q = (i + .5f - LCD_R) / LCD_R; low[i] = (uint8_t)lrintf(32 * STY_LIVE_VEIL_MUCH * ease_soft((q - l[0]) / (l[1] - l[0]))); out[i] = (uint8_t)lrintf(32 * STY_LIVE_VEIL_MUCH * ease_soft((q - s[0]) / (s[1] - s[0]))); tall[i] = (uint8_t)lrintf(32 * ease_soft((t[0] - fabsf(q)) / (t[0] - t[1]))); } made = true; }
-    const uint32_t g = lv_color_to_u16(NAVY), q = (g | g << 16) & 0x07E0F81F; for (int y = LV_MAX(0, c->y1); y <= LV_MIN(2 * LCD_R - 1, c->y2); y++) {
+    const uint32_t g = lv_color_to_u16(lp.paper), q = (g | g << 16) & 0x07E0F81F; for (int y = LV_MAX(0, c->y1); y <= LV_MIN(2 * LCD_R - 1, c->y2); y++) {
         if (!low[y] && !tall[y]) continue; uint16_t *px = (uint16_t *)la->draw_buf->data + (y - b->y1) * (int)(la->draw_buf->header.stride / 2) + c->x1 - b->x1;
         for (int x = c->x1; x <= c->x2; x++, px++) { const int m = LV_MAX(low[y], out[lp.side < 0 ? 2 * LCD_R - 1 - x : x] * tall[y] / 32) * lp.seen / 16; if (!m) continue; const uint32_t p = (*px | (uint32_t)*px << 16) & 0x07E0F81F, r = ((p * (32 - m) + q * m) >> 5) & 0x07E0F81F; *px = (uint16_t)(r | r >> 16); }
     }
 }
 static void clocks_dots(lv_event_t *e) {
     static const float dot[2] = STY_LIVE_CLOCKS_DOT; lv_layer_t *const la = lv_event_get_layer(e); int n = 0, k = 0; for (int i = 0; i < MENU_CLOCKS_N; i++) n += clock_there(i); const float r = dot[0] * LCD_R;
-    for (int i = 0; i < MENU_CLOCKS_N; i++) if (clock_there(i)) { const float x = LCD_R + lp.side * (k++ - (n - 1) / 2.0f) * dot[1] * LCD_R, y = LCD_R * (1 + STY_LIVE_CLOCKS_DOTS_Y); lv_draw_rect_dsc_t d; lv_draw_rect_dsc_init(&d); d.radius = LV_RADIUS_CIRCLE; d.bg_opa = (lv_opa_t)(255 * lp.seen / 16); d.bg_color = lv_color_mix(LIGHT, NAVY, i == clock_is() ? 255 : (uint8_t)(255 * STY_LIVE_CLOCKS_OFF)); lv_draw_rect(la, &d, &(lv_area_t){ (int)lrintf(x - r), (int)lrintf(y - r), (int)lrintf(x + r), (int)lrintf(y + r) }); }
+    for (int i = 0; i < MENU_CLOCKS_N; i++) if (clock_there(i)) { const float x = LCD_R + lp.side * (k++ - (n - 1) / 2.0f) * dot[1] * LCD_R, y = LCD_R * (1 + STY_LIVE_CLOCKS_DOTS_Y); lv_draw_rect_dsc_t d; lv_draw_rect_dsc_init(&d); d.radius = LV_RADIUS_CIRCLE; d.bg_opa = (lv_opa_t)(255 * lp.seen / 16); d.bg_color = lv_color_mix(lp.ink, lp.paper, i == clock_is() ? 255 : (uint8_t)(255 * STY_LIVE_CLOCKS_OFF)); lv_draw_rect(la, &d, &(lv_area_t){ (int)lrintf(x - r), (int)lrintf(y - r), (int)lrintf(x + r), (int)lrintf(y + r) }); }
 }
 static void secs_dots(lv_event_t *e) {   /* a column of them beside the clock, as the row under it, and over and under it what says that a finger goes up and down */
     static const float dot[2] = STY_LIVE_CLOCKS_DOT, sg[3] = STY_LIVE_SECS_SIGN, stand[3] = STY_LIVE_CLOCKS_STAND; lv_layer_t *const la = lv_event_get_layer(e); const float r = dot[0] * LCD_R, x = LCD_R * (1 + lp.side * STY_LIVE_SECS_X), y = LCD_R * (1 + stand[1]), edge = ((MENU_CLOCK_SECS_N - 1) / 2.0f * dot[1] + STY_LIVE_SECS_SIGN_GAP) * LCD_R;
-    for (int i = 0; i < MENU_CLOCK_SECS_N; i++) { const float Y = y + (i - (MENU_CLOCK_SECS_N - 1) / 2.0f) * dot[1] * LCD_R; lv_draw_rect_dsc_t d; lv_draw_rect_dsc_init(&d); d.radius = LV_RADIUS_CIRCLE; d.bg_opa = (lv_opa_t)(255 * lp.seen / 16); d.bg_color = lv_color_mix(LIGHT, NAVY, i == secs_is() ? 255 : (uint8_t)(255 * STY_LIVE_CLOCKS_OFF)); lv_draw_rect(la, &d, &(lv_area_t){ (int)lrintf(x - r), (int)lrintf(Y - r), (int)lrintf(x + r), (int)lrintf(Y + r) }); }
-    lv_draw_line_dsc_t l; lv_draw_line_dsc_init(&l); l.color = LIGHT; l.width = LV_MAX(2, (int)lrintf(sg[2] * LCD_R)); l.round_start = l.round_end = 1; l.opa = (lv_opa_t)(255 * lp.seen / 16);
+    for (int i = 0; i < MENU_CLOCK_SECS_N; i++) { const float Y = y + (i - (MENU_CLOCK_SECS_N - 1) / 2.0f) * dot[1] * LCD_R; lv_draw_rect_dsc_t d; lv_draw_rect_dsc_init(&d); d.radius = LV_RADIUS_CIRCLE; d.bg_opa = (lv_opa_t)(255 * lp.seen / 16); d.bg_color = lv_color_mix(lp.ink, lp.paper, i == secs_is() ? 255 : (uint8_t)(255 * STY_LIVE_CLOCKS_OFF)); lv_draw_rect(la, &d, &(lv_area_t){ (int)lrintf(x - r), (int)lrintf(Y - r), (int)lrintf(x + r), (int)lrintf(Y + r) }); }
+    lv_draw_line_dsc_t l; lv_draw_line_dsc_init(&l); l.color = lp.ink; l.width = LV_MAX(2, (int)lrintf(sg[2] * LCD_R)); l.round_start = l.round_end = 1; l.opa = (lv_opa_t)(255 * lp.seen / 16);
     for (int q = -1; q < 2; q += 2) for (int k = -1; k < 2; k += 2) { l.p1.x = x + k * sg[0] * LCD_R; l.p1.y = y + q * (edge - sg[1] * LCD_R); l.p2.x = x; l.p2.y = y + q * (edge + sg[1] * LCD_R); lv_draw_line(la, &l); }
 }
-static void clocks_name(void) {   /* the clock's, and beside it, smaller, what shows its seconds */
-    lv_label_set_text(lp.name, LT(clock_names[clock_is()])); lv_label_set_text(lp.secs, LT(secs_names[secs_is()])); const int a = text_w(LT(clock_names[clock_is()]), STY_LIVE_CLOCKS_FONT), b = text_w(LT(secs_names[secs_is()]), STY_LIVE_SECS_FONT), gap = (int)lrintf(STY_LIVE_SECS_GAP * LCD_R), y = (int)lrintf(STY_LIVE_CLOCKS_NAME_Y * LCD_R);
-    lv_obj_align(lp.name, LV_ALIGN_CENTER, -(b + gap) / 2, y); lv_obj_align(lp.secs, LV_ALIGN_CENTER, (a + gap) / 2, y); lv_obj_invalidate(lp.dots); lv_obj_invalidate(lp.side_dots);
+static void clocks_name(void) {   /* the clock's, and under it, smaller, what shows its seconds */
+    lv_label_set_text(lp.name, LT(clock_names[clock_is()])); char b[48]; snprintf(b, sizeof b, secs_is() ? MENU_CLOCK_SECS_IS : "%s", LT(secs_names[secs_is()])); lv_label_set_text(lp.secs, b);
+    lv_obj_align(lp.name, LV_ALIGN_CENTER, 0, (int)lrintf(STY_LIVE_CLOCKS_NAME_Y * LCD_R)); lv_obj_align(lp.secs, LV_ALIGN_CENTER, 0, (int)lrintf(STY_LIVE_SECS_Y * LCD_R)); lv_obj_invalidate(lp.dots); lv_obj_invalidate(lp.side_dots);
 }
 static bool secs_go(int by) { const int to = secs_is() + by; if (to < 0 || to >= MENU_CLOCK_SECS_N) return false; setting_save_int("show_secs", set_secs = to > 0); if (to) setting_save_int("secs", clock_secs = to); click_play(); live_stage(); clocks_name(); return true; }
 static void clocks_finger(lv_event_t *e) {
@@ -105,17 +105,17 @@ static lv_obj_t *side_veil(lv_obj_t *s, int side) {
     static const float v[3] = STY_LIVE_PARTS_VEIL; const int w = (int)lrintf(LCD_R * (1 + v[2])); lv_obj_t *const o = lv_obj_create(s); lv_obj_remove_style_all(o); lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE); lv_obj_set_size(o, w, 2 * LCD_R); lv_obj_set_pos(o, side < 0 ? 2 * LCD_R - w : 0, 0); return o;
 }
 static void screen_parts(lv_event_t *e) {
-    static const float stand[3] = STY_LIVE_PARTS_STAND, w[4] = STY_LIVE_PARTS_WHEEL; lv_obj_t *const s = live_page("parts", stand); lp.parts = true; lp.paper = NAVY; part_list(); lv_obj_add_event_cb(side_veil(s, lp.side), veil_draw, LV_EVENT_DRAW_MAIN, NULL);
+    static const float stand[3] = STY_LIVE_PARTS_STAND, w[4] = STY_LIVE_PARTS_WHEEL; lv_obj_t *const s = live_page("parts", stand); lp.parts = true; part_list(); lv_obj_add_event_cb(side_veil(s, lp.side), veil_draw, LV_EVENT_DRAW_MAIN, NULL);
     lp.wheel = carousel_make(s, (int)lrintf(LCD_R * (1 + lp.side * w[0])), (int)lrintf(LCD_R * (1 + w[1])), &(carousel){ .n = part_n, .up = true, .high = (int)lrintf(STY_LIVE_PARTS_HIGH * LCD_R), .step_deg = STY_LIVE_PARTS_STEP, .runs = true, .wide = (int)lrintf(w[2] * LCD_R), .px = (int)w[3], .item = part_item, .tapped = part_tapped, .ink = LIGHT }, LV_MIN(STY_LIVE_PARTS_FIRST, part_n - 1)); live_shows(screen_avatars, screen_parts);
 }
-/* Settings > Display > Screensaver: three rows, a name or a switch at the left and its wheel at the right. A wheel whose switch is off is small and faint; switched on, it grows in */
-enum { SV_AFTER, SV_WHO, SV_KIND, SV_ROWS };
-static struct { lv_obj_t *s, *wheel[SV_ROWS], *sign[SV_ROWS], *unset; float on[SV_ROWS]; lv_timer_t *t; uint32_t last; } sr;   /* on: how far each wheel has grown in */
+/* Settings > Display > Screensaver: four rows, a name or a switch at the left and its wheel at the right. A wheel whose switch is off is small and faint; switched on, it grows in */
+enum { SV_AFTER, SV_WHO, SV_KIND, SV_GLIDE, SV_ROWS };
+static struct { lv_obj_t *s, *wheel[SV_ROWS], *sign[SV_ROWS], *unset, *dial, *word; float on[SV_ROWS]; lv_timer_t *t, *turns; uint32_t last; } sr;   /* on: how far each wheel has grown in */
 static bool saver_him_on(void) { return saver_him; }
 static bool show_clock_on(void) { return set_clock; }
-static bool row_on(int k) { return k == SV_AFTER ? saver_him || set_clock : k == SV_WHO ? saver_him : set_clock; }
+static bool row_on(int k) { return k == SV_AFTER ? saver_him || set_clock : k == SV_WHO ? saver_him : k == SV_KIND ? set_clock : set_clock && set_secs; }
 static void row_look(int k) {
-    const float u = ease_soft(sr.on[k]); carousel_look(sr.wheel[k], mixf(STY_SAVER_SMALL, 1, u), u); carousel_ink(sr.wheel[k], lv_color_mix(LIGHT, NAVY, (uint8_t)lrintf(255 * mixf(STY_SAVER_OFF, 1, u)))); lv_obj_update_flag(sr.wheel[k], LV_OBJ_FLAG_CLICKABLE, row_on(k));
+    const float u = ease_soft(sr.on[k]); carousel_look(sr.wheel[k], mixf(STY_SAVER_SMALL, 1, u), u); carousel_ink(sr.wheel[k], lv_color_mix(LIGHT, NAVY, (uint8_t)lrintf(255 * mixf(STY_SAVER_OFF, 1, u)))); if (k == SV_GLIDE) { const lv_opa_t o = (lv_opa_t)lrintf(255 * mixf(STY_SAVER_OFF, 1, u)); lv_obj_set_style_opa(sr.word, o, 0); lv_obj_set_style_opa(sr.dial, o, 0); } lv_obj_update_flag(sr.wheel[k], LV_OBJ_FLAG_CLICKABLE, row_on(k));
 }
 static void rows_step(lv_timer_t *t) {
     const float dt = LV_MIN(lv_tick_elaps(sr.last), 60u) / (float)STY_CHANGE_MS; sr.last = lv_tick_get(); bool more = false;
@@ -123,28 +123,38 @@ static void rows_step(lv_timer_t *t) {
 }
 static void rows_unset(void) { const bool un = set_clock && !clock_known(); lv_obj_update_flag(sr.unset, LV_OBJ_FLAG_HIDDEN, !un); lv_obj_update_flag(sr.wheel[SV_KIND], LV_OBJ_FLAG_HIDDEN, un); }   /* no clock while the time isn't known */
 static void rows_change(void) { rows_unset(); for (int k = 0; k < SV_ROWS; k++) if (sr.sign[k]) sign_again(sr.sign[k], set_caps != 0); if (!sr.t) { sr.last = lv_tick_get(); sr.t = lv_timer_create(rows_step, 16, NULL); } }
-static void rows_gone(lv_event_t *e) { if (lv_event_get_target(e) != sr.s) return; if (sr.t) lv_timer_delete(sr.t); memset(&sr, 0, sizeof sr); }
+static void rows_gone(lv_event_t *e) { if (lv_event_get_target(e) != sr.s) return; if (sr.t) lv_timer_delete(sr.t); if (sr.turns) lv_timer_delete(sr.turns); memset(&sr, 0, sizeof sr); }
+static float dial_at(void) { const uint32_t ms = lv_tick_get(); const float s = ms / 1000 % 60, f = ms % 1000 / 1000.0f; return clock_glide ? s + f : s - 1 + ease_soft(LV_MIN(1.0f, f / .14f)); }
+static void dial_draw(lv_event_t *e) {                       /* a second hand that goes the way that is chosen */
+    static const float d[2] = STY_SAVER_DIAL; lv_area_t a; lv_obj_get_coords(sr.dial, &a); const float x = (a.x1 + a.x2 + 1) / 2.0f, y = (a.y1 + a.y2 + 1) / 2.0f, t = dial_at() * 6.2831853f / 60; lv_draw_line_dsc_t l; lv_draw_line_dsc_init(&l); l.color = LIGHT; l.width = (int)lrintf(2 * d[1] * LCD_R * .5f) + 1; l.round_start = l.round_end = 1; l.opa = lv_obj_get_style_opa(sr.dial, 0);
+    lv_draw_arc_dsc_t c; lv_draw_arc_dsc_init(&c); c.color = LIGHT; c.width = 2; c.opa = l.opa; c.center.x = (int)x; c.center.y = (int)y; c.radius = (int)lrintf(d[0] * LCD_R); c.start_angle = 0; c.end_angle = 360; lv_draw_arc(lv_event_get_layer(e), &c);
+    l.p1.x = x; l.p1.y = y; l.p2.x = x + sinf(t) * (d[0] * LCD_R - 4); l.p2.y = y - cosf(t) * (d[0] * LCD_R - 4); lv_draw_line(lv_event_get_layer(e), &l);
+}
+static void dial_turns(lv_timer_t *t) { static float was; const float at = dial_at(); if (at == was || fm.on || show_on()) return; was = at; lv_obj_invalidate(sr.dial); }
 static void saver_him_flip(lv_event_t *e) { click_play(); saver_him = !saver_him; carousel_set(sr.wheel[SV_KIND], 0); setting_save_int("show_face", saver_him); rows_change(); }
 static void show_clock_flip(lv_event_t *e) { click_play(); set_clock = !set_clock; setting_save_int("show_clock", set_clock); rows_change(); }
 static void avatar_first(void *back) { avatar_back = (lv_event_cb_t)back; screen_avatar(NULL); }   /* he has made none yet */
 static void row_item(void *ctx, int i, char *b, size_t n, const lv_image_dsc_t **pic) {
-    static const char *const who[MENU_FACE_WHO_N] = MENU_FACE_WHO; const int k = (int)(intptr_t)ctx, v = k == SV_AFTER ? secs_of(3, i) : 0;
-    if (v) snprintf(b, n, "%d %s", v, MENU_TIMING_UNIT); else if (k == SV_KIND) snprintf(b, n, "%s " LV_SYMBOL_RIGHT, LT(clock_names[clock_is()])); else strlcpy(b, k == SV_AFTER ? MENU_TIMING_NEVER : LT(who[i]), n);
+    static const char *const who[MENU_FACE_WHO_N] = MENU_FACE_WHO, *const ways[] = MENU_FACE_GLIDES; const int k = (int)(intptr_t)ctx, v = k == SV_AFTER ? secs_of(3, i) : 0;
+    if (v) snprintf(b, n, "%d %s", v, MENU_TIMING_UNIT); else if (k == SV_KIND) snprintf(b, n, "%s " LV_SYMBOL_RIGHT, LT(clock_names[clock_is()])); else strlcpy(b, k == SV_AFTER ? MENU_TIMING_NEVER : LT((k == SV_GLIDE ? ways : who)[i]), n);
 }
 static void row_turned(void *ctx, int i, bool done) {
-    const int k = (int)(intptr_t)ctx; if (k == SV_AFTER) { tm_turned((void *)(intptr_t)3, i, done); return; } if (!done || k == SV_KIND) return;
+    const int k = (int)(intptr_t)ctx; if (k == SV_AFTER) { tm_turned((void *)(intptr_t)3, i, done); return; } if (k == SV_GLIDE) { if (i != clock_glide) { clock_glide = i; lv_obj_invalidate(sr.dial); } if (done) setting_save_int("glide", i); return; } if (!done || k == SV_KIND) return;
     if (i != av_who) { av_who = i; setting_save_int("av_who", i); if (i == 1 && !jspage_kept("CIRCLE_AVATAR")) lv_async_call(avatar_first, (void *)screen_face); }
 }
 static void clock_opens(void *ctx, int i) { came.how = CAME_IN; lv_async_call((lv_async_cb_t)screen_clocks, NULL); }   /* a tap on the clock's name */
 static void saver_now(lv_event_t *e) { came.how = CAME_NOWHERE; click_play(); show_now(); }
 static void screen_face(lv_event_t *e) {
     static const menu_do does[] = { { "show_face", saver_him_flip, 0, saver_him_on }, { "show_clock", show_clock_flip, 0, show_clock_on } }; static EXT_RAM_BSS_ATTR menu_item it[2]; menu_from("face", does, MENU_N(does), it, 2);
-    static const float y[SV_ROWS] = STY_SAVER_ROWS; lv_obj_t *const s = new_screen(); memset(&sr, 0, sizeof sr); sr.s = s; lv_obj_add_event_cb(s, rows_gone, LV_EVENT_DELETE, NULL); no_eyes(s); name_mid(s, "face", STY_LIVE_TITLE_Y);
-    const int side = cs.turned ? -1 : 1, n[SV_ROWS] = { SECS[3].n + 1, MENU_FACE_WHO_N, 1 }, at[SV_ROWS] = { tm_at(3), av_who, 0 }; const float x0 = LCD_R * (1 + side * STY_SAVER_LEFT), x1 = LCD_R * (1 + side * STY_SAVER_RIGHT);
+    static const float y[SV_ROWS] = STY_SAVER_ROWS, wh[3] = STY_SAVER_WHEEL; lv_obj_t *const s = new_screen(); if (sr.t) lv_timer_delete(sr.t); if (sr.turns) lv_timer_delete(sr.turns); memset(&sr, 0, sizeof sr); sr.s = s; lv_obj_add_event_cb(s, rows_gone, LV_EVENT_DELETE, NULL); no_eyes(s); name_mid(s, "face", STY_LIVE_TITLE_Y);
+    const int side = cs.turned ? -1 : 1, n[SV_ROWS] = { SECS[3].n + 1, MENU_FACE_WHO_N, 1, 2 }, at[SV_ROWS] = { tm_at(3), av_who, 0, clock_glide }; const float x0 = LCD_R * (1 + side * STY_SAVER_LEFT), x1 = LCD_R * (1 + side * STY_SAVER_RIGHT);
     for (int k = 0; k < SV_ROWS; k++) {
         const float Y = LCD_R * (1 + y[k]); if (k == SV_AFTER) { lv_obj_t *const l = text(s, MENU_FACE_AFTER, &lv_font_montserrat_16, 140); lv_obj_set_style_text_color(l, LIGHT, 0); lv_obj_align(l, LV_ALIGN_CENTER, (int)lrintf(x0) - LCD_R, (int)lrintf(Y) - LCD_R); }
+        else if (k == SV_GLIDE) {   /* where the others have their switch there is the hand, as high, and its name under it */
+            static const float d[2] = STY_SAVER_DIAL; const int w = 2 * (int)lrintf(d[0] * LCD_R) + 4; sr.dial = lv_obj_create(s); lv_obj_remove_style_all(sr.dial); lv_obj_set_size(sr.dial, w, w); lv_obj_remove_flag(sr.dial, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE); lv_obj_align(sr.dial, LV_ALIGN_CENTER, (int)lrintf(x0) - LCD_R, (int)lrintf(Y - LCD_R * STY_SAVER_UP) - LCD_R); lv_obj_add_event_cb(sr.dial, dial_draw, LV_EVENT_DRAW_MAIN, NULL); sr.turns = lv_timer_create(dial_turns, 33, NULL);
+            char up[64]; name_caps(up, sizeof up, MENU_FACE_GLIDE); sr.word = text(s, up, &lv_font_montserrat_16, 140); lv_obj_set_style_text_color(sr.word, LIGHT, 0); lv_obj_align(sr.word, LV_ALIGN_CENTER, (int)lrintf(x0) - LCD_R, (int)lrintf(Y + LCD_R * (d[0] + .035f)) - LCD_R); }
         else { const menu_item *const m = &it[k - 1]; const sign_what w = { .label = m->label, .caps = set_caps != 0, .on = m->on }; lv_obj_t *const g = sr.sign[k] = sign_make(s, &w, x0, Y - LCD_R * STY_SAVER_UP, LIGHT, NAVY); lv_obj_add_event_cb(g, m->go, LV_EVENT_CLICKED, NULL); }
-        sr.wheel[k] = carousel_make(s, (int)lrintf(x1), (int)lrintf(Y), &(carousel){ .n = n[k], .up = true, .wide = (int)lrintf(STY_SAVER_WIDE * LCD_R), .px = STY_SAVER_PX, .item = row_item, .turned = row_turned, .tapped = k == SV_KIND ? clock_opens : NULL, .ctx = (void *)(intptr_t)k, .ink = LIGHT }, at[k]); sr.on[k] = row_on(k); row_look(k);
+        sr.wheel[k] = carousel_make(s, (int)lrintf(x1), (int)lrintf(Y), &(carousel){ .n = n[k], .up = true, .high = (int)lrintf(wh[0] * LCD_R), .step_deg = wh[1], .beside = wh[2], .wide = (int)lrintf(STY_SAVER_WIDE * LCD_R), .px = STY_SAVER_PX, .item = row_item, .turned = row_turned, .tapped = k == SV_KIND ? clock_opens : NULL, .ctx = (void *)(intptr_t)k, .ink = LIGHT }, at[k]); sr.on[k] = row_on(k); row_look(k);
     }
     sr.unset = text(s, MENU_FACE_UNSET, &lv_font_montserrat_16, (int)lrintf(STY_SAVER_WIDE * LCD_R)); lv_obj_set_style_text_color(sr.unset, LIGHT, 0); lv_obj_align(sr.unset, LV_ALIGN_CENTER, (int)lrintf(x1) - LCD_R, (int)lrintf(LCD_R * y[SV_KIND])); rows_unset();
     low_next(s, MENU_FACE_PREVIEW, saver_now, screen_screen); show_here(s, screen_face); show(s);

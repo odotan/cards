@@ -88,7 +88,7 @@ static int settle(circle_at *c, int n, const fixed *s, int ns, bool bar, const f
         }
         for (int i = 0; i < no; i++) { ball *o = on[i]; o->vy += G * H * (late ? 3 : 1); const float q = calm[late ? 2 : t - o->at > STY_MAP_CALM_AT]; o->vx *= q; o->vy *= q; o->x += o->vx * H; o->y += o->vy * H; }
         /* which can touch in this step at all: the others need no look in every round */
-        uint8_t pa[CIRCLES_MAX * (CIRCLES_MAX - 1) / 2][2], sa[CIRCLES_MAX * (CIRCLES_MAX + 1)][2]; int np = 0, nq = 0;
+        static EXT_RAM_BSS_ATTR uint8_t pa[CIRCLES_MAX * (CIRCLES_MAX - 1) / 2][2], sa[CIRCLES_MAX * (CIRCLES_MAX + 1)][2]; int np = 0, nq = 0;
         #define NEAR 0.12f
         for (int i = 0; i < no; i++) {
             for (int j = i + 1; j < no; j++) { const float dx = on[j]->x - on[i]->x, dy = on[j]->y - on[i]->y, m = on[i]->r + on[j]->r + GAP + NEAR; if (dx * dx + dy * dy < m * m) { pa[np][0] = (uint8_t)i; pa[np++][1] = (uint8_t)j; } }

@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: 90be115bbabe1cb648260f29a827f438fc7f6eb9c8b7bc0631b0363840922f44 */
+/* SHA-256 of shared/words.js: c6e803fbbe294a87b97f10d2ac14fa9f84635d15fcdf28cd5a49cb6a19c46939 */
 #pragma once
 #include "lang.h"
 #define W_COMMON_BACK LT("Back")
@@ -382,6 +382,7 @@
 #define W_WALLET_PLAY_MY_PUCK LT("Play to my device")
 #define W_WALLET_SCAN_SIGN LT("Scan it to sign")
 #define W_WALLET_SENT LT("Sent")
+#define W_WALLET_COIN_ON_NETWORK LT("%s on %s")
 #define W_WALLET_PAYMENT_WENT_THROUGH LT("The payment went through.")
 #define W_WALLET_PAYMENT_WAY_TAKES_FEW_MINUTES LT("The payment is on its way. It takes a few minutes to confirm.")
 #define W_WALLET_IF_CHOSE_USE_ONCE_PUCK_WIPE LT("If you chose Use once on the device, wipe it now.")
@@ -397,6 +398,7 @@
 #define W_PANEL_TO_N LT("To (%d)")
 #define W_PANEL_BACK_ADDRESS LT("Back to this address")
 #define W_PANEL_NETWORK_FEE_AT_MOST LT("Network fee, at most")
+#define W_PANEL_NETWORK_FEE_ABOUT LT("Network fee, about")
 #define W_PANEL_NETWORK_FEE LT("Network fee")
 #define W_PANEL_TOTAL_LEAVING LT("Total leaving")
 #define W_PANEL_ISNT_WHOLE_SIGNED_PAYMENT_SCAN LT("That isn't a whole signed payment. Scan it again.")
@@ -477,7 +479,7 @@
 #define W_PAY_NOT_ENOUGH_COIN_PAY_NETWORK LT("Not enough %s to pay the network fee")
 #define W_PAY_AMOUNT_TOO_SMALL_SEND_COIN LT("That amount is too small to send on %s")
 #define W_PAY_NOT_ENOUGH_COIN_HAVE_HAD_NEEDS LT("Not enough %s: you have %s, and this needs %s with the fee")
-#define W_PAY_NOT_ENOUGH_ETH_NEEDS_NEEDED_AT LT("Not enough ETH: this needs %s at most, with the fee")
+#define W_PAY_NOT_ENOUGH_ETH_NEEDS_NEEDED_AT LT("Not enough %s: this needs %s at most, with the fee")
 #define W_PAY_NOT_PAYMENT_SIGN_FROM_CARDS LT("This is not a payment to sign from Cards")
 #define W_PAY_PAGE_CANNOT_SIGN_COIN_YET LT("This page cannot sign %s yet")
 #define W_PAY_PAYMENT_ANOTHER_ETHEREUM LT("This payment is for another Ethereum network (chain %d)")
@@ -503,8 +505,8 @@
 #define W_SIGN_TRANSACTION_SIGNED LT("Transaction signed")
 #define W_SIGN_SIGNING LT("Signing")
 #define W_SIGN_CHECK_BEFORE_SIGN LT("Check before you sign")
-#define W_SIGN_AMOUNT_ETH LT("%s eth")
-#define W_SIGN_FEE_AT_MOST_FEE_ETH LT("Fee at most %s ETH")
+#define W_SIGN_FEE_AT_MOST_FEE LT("Fee at most %s")
+#define W_SIGN_FEE_ABOUT_FEE LT("Fee about %s")
 #define W_SIGN_FROM_ADDRESS_N LT("From your address %d to")
 #define W_SIGN_FEE_FEE_UNIT LT("Fee %s %s")
 #define W_SIGN_HOLD_TO_SIGN LT("Hold to sign")

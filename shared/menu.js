@@ -282,6 +282,7 @@ window.SHARED_MENU = {
    "pin": "PIN code",
    "pin_wait": "Require PIN",
    "pin_copy": "Your copy",
+   "backup": "Backup",
    "card_wallets": "On this card",
    "card_wallet": "Copy",
    "card_lock": "Lock this copy?",
@@ -331,6 +332,7 @@ window.SHARED_MENU = {
  "conflict": "If a look is already used on the screen, or matches the screen's own colour, take the same colour's other look, then the next colour in palette order with the same look.",
  "toggle": "A setting with two states flips on a tap of its marble, with no screen of its own, and shows its state under its name. key is the setting it changes, 0 or 1; names are the words for 0 and 1. asks: a change that deletes something opens a question first",
  "kinds": "What an item does. A circle opens a screen, and that is an item with none of these. toggle: a switch, or a sign where it has an icon. pick: a few strengths side by side. kind sign: one thing, done at once. kind step: a value that goes on to the next with each tap. Those four are drawn with no circle, in rows under the screen's name (shared/styles.js signs), and act right there",
+ "steps": "Every circle of the page is clearly smaller than the one before it, as shared/styles.js map step says, whatever its r",
  "puck_r": "A circle's radius on the device, px of 180, where it is not to go by its place in the list; as much smaller as the others there where the page is full, down to 85 of 100",
  "pick": "A setting with a few strengths: its marble holds the picker (shared/styles.js picker, picker.in_marble), the one on in a grey circle with its mark, and a tap on another chooses it, with no screen of its own. key is the setting, names the words for 0, 1, 2...; a word that isn't a number gets no mark, and whole words stand in a grey bar as long as they are (signs word_pad). not_with: while that setting is on, why stands in place of the picker and a tap changes nothing",
  "testing": true,
@@ -592,7 +594,6 @@ window.SHARED_MENU = {
    "title": "Wallets",
    "about": "Only with two or more; before the circle here comes one for each wallet (js/circle-many.js; the device has six at most)",
    "items": [
-    {"id": "copy_now", "label": "Copy it now", "look": ["Citrus", false], "r": 58, "on": ["puck"], "about": "Only while one of them has no copy: Skip for now of pin_copy"},
     {"id": "delete_wallet", "label": "Delete the open one", "look": ["Burgundy", true], "r": 48, "on": ["puck"], "about": "The same page as Reset, for this one seed"},
     {
      "id": "add_wallet",
@@ -769,12 +770,13 @@ window.SHARED_MENU = {
   },
   "general": {
    "title": "General",
+   "steps": true,
    "items": [
-    {"id": "about", "label": "About", "look": ["Glacier", false], "r": 58, "puck_r": 48, "on": ["web", "puck"]},
-    {"id": "update", "label": "Software update", "look": ["Deep Blue", true], "r": 64, "puck_r": 54, "on": ["puck"]},
-    {"id": "clock", "label": "Date & Time", "look": ["Lavender", true], "r": 60, "puck_r": 48, "on": ["puck"]},
-    {"id": "reset", "label": "Reset", "look": ["Burgundy", true], "r": 56, "puck_r": 46, "on": ["web", "puck"]},
-    {"id": "language", "label": "Language", "look": ["Citrus", false], "r": 54, "puck_r": 44, "on": ["web", "puck"], "about": "Left out as long as there is only one"},
+    {"id": "update", "label": "Software update", "look": ["Deep Blue", true], "r": 64, "on": ["puck"]},
+    {"id": "about", "label": "About", "look": ["Glacier", false], "r": 58, "on": ["web", "puck"]},
+    {"id": "clock", "label": "Date & Time", "look": ["Lavender", true], "r": 60, "on": ["puck"]},
+    {"id": "language", "label": "Language", "look": ["Citrus", false], "r": 54, "on": ["web", "puck"], "about": "Left out as long as there is only one"},
+    {"id": "reset", "label": "Reset", "look": ["Burgundy", true], "r": 56, "on": ["web", "puck"]},
     {"id": "home_screen", "label": "Add to Home Screen", "look": ["Lavender", false], "r": 52, "on": ["web"], "when": "can_add", "about": "Only where it can be done, and not once the app runs from there (js/circle-add.js)"},
     {"id": "advanced", "label": "Advanced", "look": ["Starlight", false], "r": 50, "on": ["web", "puck"], "when": "testing", "about": "All the switches that aren't the user's"},
     {"id": "testing", "label": "Developer", "look": ["Sage", true], "r": 46, "on": ["web", "puck"], "when": "show_tests", "about": "The last and the smallest: experiments that most likely go"}
@@ -782,16 +784,17 @@ window.SHARED_MENU = {
   },
   "screen": {
    "title": "Display",
+   "steps": true,
    "about": "Everything about how it looks",
    "items": [
     {"id": "flat", "label": "Flat look", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "flat", "names": ["Off", "On"]}},
     {"id": "light", "label": "Invert colors", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "light", "names": ["Off", "On"]}, "about": "The two colors of every circle change places. Off to start with: 0 in shared/settings.js light, the dark first screen"},
     {"id": "hand", "label": "Mirror", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "hand", "names": ["Off", "On"]}, "about": "The circles stand the other way round, left and right"},
-    {"id": "colors", "label": "Colors", "look": ["Citrus", false], "r": 62, "puck_r": 42, "on": ["web", "puck"]},
-    {"id": "face", "label": "Screensaver", "look": ["Burgundy", false], "r": 64, "puck_r": 54, "on": ["web", "puck"]},
-    {"id": "timing", "label": "Brightness", "look": ["Glacier", false], "r": 60, "puck_r": 50, "on": ["web", "puck"]},
-    {"id": "page_face", "label": "On every page", "look": ["Sage", true], "r": 58, "puck_r": 42, "on": ["web", "puck"]},
-    {"id": "rotation", "label": "Rotation", "look": ["Lavender", true], "r": 56, "puck_r": 42, "on": ["puck"]},
+    {"id": "face", "label": "Screensaver", "look": ["Burgundy", false], "r": 64, "on": ["web", "puck"]},
+    {"id": "timing", "label": "Brightness", "look": ["Glacier", false], "r": 60, "on": ["web", "puck"]},
+    {"id": "colors", "label": "Colors", "look": ["Citrus", false], "r": 62, "on": ["web", "puck"]},
+    {"id": "page_face", "label": "On every page", "look": ["Sage", true], "r": 58, "on": ["web", "puck"]},
+    {"id": "rotation", "label": "Rotation", "look": ["Lavender", true], "r": 56, "on": ["puck"]},
     {"id": "guide", "label": "Show tips", "look": ["Indigo", false], "on": ["web", "puck"], "toggle": { "key": "guide", "names": ["Off", "On"] }, "about": "He comes up and says what to do on each screen"}
    ]
   },
@@ -834,7 +837,7 @@ window.SHARED_MENU = {
   },
   "pin_copy": {
    "title": "Your copy",
-   "about": "Before a PIN goes on, and before another wallet goes behind it: the tenth wrong PIN erases all of them, so each should be on paper or on an SD card first. Skip for now goes on without one, by the two circles of shared/styles.js roam; that wallet is named under Wallets, with Copy it now, until there is one. A wallet that came from the card in the puck is not asked about",
+   "about": "Before a PIN goes on, and before another wallet goes behind it: the tenth wrong PIN erases all of them, so each should be on paper or on an SD card first. Skip for now goes on without one, by the two circles of shared/styles.js roam; Backup says so, with Copy it now, until there is one. A wallet that came from the card in the puck is not asked about",
    "items": [
     {"id": "copy_paper", "label": "On paper", "look": ["Glacier", false], "r": 70, "on": ["puck"]},
     {"id": "copy_card", "label": "SD card", "look": ["Sage", false], "r": 58, "on": ["puck"]},
@@ -848,6 +851,14 @@ window.SHARED_MENU = {
     "card_none": "No SD card", "card_put": "Put in an SD card", "card_none_says": "Put one in, and it goes on by itself.", "card_wait_in": "Waiting for an SD card", "card_wait_other": "Waiting for another card", "card_wait_out": "Waiting for the card", "card_other": "This card is full", "card_other_says": "It already holds {n} wallets. Use another one.",
     "card_failed": "Not written", "card_failed_says": "The copy on the SD card could not be read back. Try another card.", "card_out": "Now take the card out", "card_out_says": "The words on it can be read by anyone. Keep it as safe as paper."
    }
+  },
+  "backup": {
+   "title": "Backup",
+   "about": "Only while a wallet has no copy, which the page names; else Backup is card_wallets at once",
+   "items": [
+    {"id": "copy_now", "label": "Copy it now", "look": ["Citrus", false], "r": 66, "on": ["puck"], "about": "Where to keep the copy: screens.pin_copy"},
+    {"id": "card_list", "label": "SD card", "look": ["Sage", false], "r": 50, "on": ["puck"], "about": "screens.card_wallets"}
+   ]
   },
   "card_wallets": {
    "title": "On this card",
@@ -906,9 +917,10 @@ window.SHARED_MENU = {
    "title": "Screensaver",
    "after": { "label": ["Start after"], "key": "saver_s", "on_key": "saver_on" },
    "who": ["Jonemo", "My avatar", "Random"],
+   "glide": { "label": "Seconds", "ways": ["Jump", "Glide"] },
    "unset": "Set Date & Time first",
    "preview": "Preview",
-   "about": "Settings > Display > Screensaver: three rows of one shape, a name or a switch at the left and the wheel that belongs to it at the right, shared/styles.js live.saver. After how many seconds it starts (after). Show avatar: who it is (who), Jonemo, the avatar made in Create another avatar, which opens by itself when there is none yet, or somebody new each time. Show clock: the name of the chosen one, and a tap on it opens the page clocks; in its place unset, while Jonemo doesn't know the time. With both an avatar and a clock whoever it is stands in the clock; with neither the screensaver never starts. A wheel whose switch is off is small and faint, and grows in when it is switched on. preview: the area at the foot, which starts the screensaver at once; any touch ends it",
+   "about": "Settings > Display > Screensaver: four rows of one shape, a name or a switch at the left and the wheel that belongs to it at the right, shared/styles.js live.saver. After how many seconds it starts (after). Show avatar: who it is (who), Jonemo, the avatar made in Create another avatar, which opens by itself when there is none yet, or somebody new each time. Seconds (glide): whether they jump from one to the next or go evenly, which a small hand at its name does at once; pale while there is no clock or it has no seconds. Show clock: the name of the chosen one, and a tap on it opens the page clocks; in its place unset, while Jonemo doesn't know the time. With both an avatar and a clock whoever it is stands in the clock; with neither the screensaver never starts. A wheel whose switch is off is small and faint, and grows in when it is switched on. preview: the area at the foot, which starts the screensaver at once; any touch ends it",
    "items": [
     { "id": "show_face", "label": "Show avatar", "look": ["Citrus", false], "on": ["web", "puck"], "toggle": { "key": "show_face", "names": ["Off", "On"] } },
     { "id": "show_clock", "label": "Show clock", "look": ["Citrus", false], "on": ["web", "puck"], "toggle": { "key": "show_clock", "names": ["Off", "On"] } }
@@ -918,6 +930,7 @@ window.SHARED_MENU = {
    "title": "Clock",
    "names": ["Hands", "Classic", "Orbit", "Digits", "Juggler", "Random"],
    "secs": ["No seconds", "Ball", "Fill", "Hand"],
+   "secs_is": "Seconds: {name}",
    "about": "Settings > Display > Screensaver, a tap on the clock's name: one clock at a time, alive and nearly as big as the glass, its name and a dot for each under it. A finger sideways brings the next one, and the one that shows is the one chosen. A finger up or down changes how it shows the seconds (secs, the ways of js/clock-faces.js), at once and for every clock, Random too; no list goes round. names: in the order of js/clock-faces.js, and Random, another one every minute, last. Juggler needs somebody who juggles, and is left out while Show avatar is off",
    "items": []
   },
@@ -1016,7 +1029,7 @@ window.SHARED_MENU = {
    "about": "What keeps the wallet safe. The PIN code is only on Jonemo: the web app keeps no seed, so there is nothing for it to lock. pin says On or Off under its name",
    "items": [
     {"id": "pin", "label": "PIN code", "look": ["Glacier", false], "r": 60, "on": ["puck"]},
-    {"id": "backup", "label": "Backup", "look": ["Glacier", true], "r": 60, "on": ["puck"], "about": "The copies of wallets on the SD card: screens.card_wallets"},
+    {"id": "backup", "label": "Backup", "look": ["Glacier", true], "r": 60, "on": ["puck"], "about": "The copies of wallets on the SD card: screens.card_wallets. No copy yet stands under its name while a wallet has none, and then screens.backup comes first"},
     {"id": "forget", "label": "Save seed phrase\nto device memory", "look": ["Citrus", false], "on": ["puck"], "toggle": {"key": "forget", "names": ["Off", "On"], "asks": "The switch shows the setting turned round: on while forget is 0. Off, a seed lives in working memory only and is gone at a restart or when the power goes; turning it off deletes the seed kept on the device, so with one kept it asks first. The first setup asks the same (words.js keep) and sets it"}},
     {"id": "keep_card", "label": "Save seed phrase\nto SD card", "look": ["Citrus", true], "on": ["puck"], "toggle": {"key": "keep_card", "names": ["Off", "On"]}, "about": "On, every seed phrase that is made or entered gets a copy on an SD card, and where none is kept on the device a start asks for the card. The first setup asks the same. Turned on with a wallet open, its copy is made at once"},
     {"id": "add_wallet", "label": "Add another wallet", "look": ["Lavender", false], "r": 60, "on": ["web", "puck"], "when": "open", "about": "One wallet is the usual way, and only here can there be more: with two or more this circle is Wallets. when: only with a wallet open"}
@@ -1143,7 +1156,6 @@ window.SHARED_MENU = {
     {"id": "letters", "label": "Capitals", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "caps", "names": ["Off", "On"]}, "row": true},
     {"id": "tapzoom", "kind": "step", "label": "Double-tap zoom", "look": ["Citrus", true], "on": ["web"], "row": true},
     {"id": "keys_move", "label": "Growing keys", "look": ["Silver", true], "on": ["puck"], "toggle": {"key": "keys_move", "names": ["Off", "On"]}, "row": true, "about": "Where the words of a seed phrase are typed, the letters that can come next get larger and the others a little smaller, and none of them moves. Off: the others are only paler"},
-    {"id": "glide", "label": "Gliding seconds", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "glide", "names": ["Off", "On"]}, "row": true, "about": "On the clocks of the screensaver. Off: they jump from one second to the next"},
     {"id": "fps", "label": "Frame rate", "look": ["Silver", false], "on": ["puck"], "toggle": {"names": ["Off", "On"]}, "row": true},
     {"id": "view_size", "kind": "step", "label": "Size on screen", "look": ["Glacier", true], "on": ["web"], "row": true, "about": "Opens the slider for it"},
     {"id": "crash_send", "label": "Send crash reports", "look": ["Silver", true], "on": ["puck"], "toggle": {"key": "crash_send", "names": ["Off", "On"]}, "row": true, "when": "testing", "about": "After a crash or a freeze one report goes out the next time the device is on Wi-Fi anyway (main/crash.h says what is in it); what the last one said stands under the switches"},
@@ -1152,18 +1164,19 @@ window.SHARED_MENU = {
   },
   "testing": {
    "title": "Developer",
+   "steps": true,
    "about": "Settings > General > Developer: only circles, purely experiments and what tries the app itself. None of it will be in the final version, where testing (under the screens) is false",
    "items": [
-    {"id": "swap", "label": "Swap tray", "look": ["Glacier", false], "r": 58, "puck_r": 46, "on": ["web", "puck"], "about": "Sample coins only"},
-    {"id": "recorder", "label": "Voice recorder", "look": ["Burgundy", true], "r": 60, "puck_r": 50, "on": ["web", "puck"]},
-    {"id": "line", "label": "Line stories", "look": ["Deep Blue", false], "r": 56, "puck_r": 45, "on": ["web", "puck"], "about": "The fellow who is one line acts out poems made on the spot"},
-    {"id": "simulator", "label": "Simulator", "look": ["Lavender", true], "r": 60, "puck_r": 51, "on": ["web", "puck"], "about": "Every setting of how the circles move and lie, on one screen"},
-    {"id": "load_times", "label": "Update times", "look": ["Citrus", true], "r": 52, "puck_r": 46, "on": ["puck"], "about": "How long the last download, a new version or the speech files, took to fetch, to make room for and to write"},
-    {"id": "sound", "label": "Sound", "look": ["Sage", true], "r": 50, "puck_r": 42, "on": ["web", "puck"]},
-    {"id": "game", "label": "Game", "look": ["Burgundy", false], "r": 48, "puck_r": 40, "on": ["web", "puck"]},
-    {"id": "ipod", "label": "Music", "look": ["Lavender", false], "r": 48, "puck_r": 40, "on": ["web", "puck"]},
+    {"id": "swap", "label": "Swap tray", "look": ["Glacier", false], "r": 58, "on": ["web", "puck"], "about": "Sample coins only"},
+    {"id": "recorder", "label": "Voice recorder", "look": ["Burgundy", true], "r": 60, "on": ["web", "puck"]},
+    {"id": "line", "label": "Line stories", "look": ["Deep Blue", false], "r": 56, "on": ["web", "puck"], "about": "The fellow who is one line acts out poems made on the spot"},
+    {"id": "simulator", "label": "Simulator", "look": ["Lavender", true], "r": 60, "on": ["web", "puck"], "about": "Every setting of how the circles move and lie, on one screen"},
+    {"id": "load_times", "label": "Update times", "look": ["Citrus", true], "r": 52, "on": ["puck"], "about": "How long the last download, a new version or the speech files, took to fetch, to make room for and to write"},
+    {"id": "sound", "label": "Sound", "look": ["Sage", true], "r": 50, "on": ["web", "puck"]},
+    {"id": "game", "label": "Game", "look": ["Burgundy", false], "r": 48, "on": ["web", "puck"]},
+    {"id": "ipod", "label": "Music", "look": ["Lavender", false], "r": 48, "on": ["web", "puck"]},
     {"id": "video", "label": "Video", "look": ["Glacier", true], "r": 48, "on": ["web"]},
-    {"id": "sing", "label": "Sing", "look": ["Citrus", false], "r": 46, "puck_r": 36, "on": ["web", "puck"]}
+    {"id": "sing", "label": "Sing", "look": ["Citrus", false], "r": 46, "on": ["web", "puck"]}
    ]
   },
   "speech": {

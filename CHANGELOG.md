@@ -2,6 +2,21 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.641 (2027-01-01)
+
+Base, Arbitrum, Optimism, Polygon, BNB Chain, Avalanche, Linea and zkSync. Larger digits for the PIN, a larger avatar with the clock, and a clock that keeps its size
+- Eight networks like Ethereum: amounts, addresses and sending. Each is a coin of its own with its own logo and colors, to start with under Other coins. They share Ethereum's addresses, so a watch key that is there already shows them too.
+- The address page says what is on it and on which network, as "1.2 ETH on Base". Before signing and before sending, the device and the app say the network's name beside the amount, read from the number in the payment itself. A network they don't know is refused.
+- Fees on them: the gas is asked from the network, so that Arbitrum's and zkSync's own way of counting is right, and a payment to an address that is a program doesn't run out. Base and Optimism take a little more for writing the payment to Ethereum: it is kept free when everything is sent, and the fee there says "about".
+- A QR code that asks for an amount of ether is read in the right unit. Sending all of a long amount no longer breaks over five lines on the device's check page.
+- The PIN: the digits are a quarter wider, half as much again in area, on every page where a PIN is typed. Title, dots and "Forgot?" are closer together at the top, and no digit lies on his eyes.
+- Screensaver with a clock: My avatar and Random stand in front of it as large as Jonemo does, and go across the glass over it. They were a small head in the middle of the dial.
+- The clock keeps one size and one place. With an avatar it shrank each time the lock or the line at the bottom came, and grew again as they went.
+- The clock's own page has one pair of colors, the base pair, and Invert colors turns all of it over. Its names and dots had the colors of the page before it. Its second line says "Seconds: Hand", "Seconds: Ball" and so on.
+- Settings > Display > Screensaver has a fourth row, Seconds: Jump or Glide, with a small hand that goes that way at once. It was Gliding seconds under Advanced; the setting is kept.
+- Settings > Security: "No copy yet" stands on Backup, where a copy is made, and no longer on Wallets. Backup then opens with "Copy it now". With several wallets, each that has no copy says so.
+- General, Display and Developer: each circle is smaller than the one before it, in even steps. General starts with Software update, About, Date & Time.
+
 ## v1.1.640 (2027-01-01)
 
 Solana: amounts, and sending, from the app and from a device that stays offline. Create another avatar has a large Select circle

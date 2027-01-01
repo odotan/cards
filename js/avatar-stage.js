@@ -50,10 +50,10 @@
   // the full hour is near, or has just been: whoever is there juggles it, and the clock stays for it
   const HOUR_NEAR = window.HOUR_NEAR = (minute, second) => minute === 59 && second >= 46 || minute === 0 && second < 7;
   /* Across the glass, like Jonemo (js/bounce.js): first only his head is there, in a circle, then it gets small and bounces off the edge. trip: 0 none, 1 he comes close, 2 on his way, 3 all of him comes back; close: how far the circle has closed round his head.
-     While he is on his way he stands still, or his outline would not fit, and only his face moves. opt.ride: { go(him), on(), step(dt), stop(), u(), v(), since(), paint(g, him) }, him(g) being his head round 0, 0 */
-  const HEAD = .8 * R, VIEW = ['head', 1.25], TRIP_S = 1.4, soft = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+     While he is on his way he stands still, or his outline would not fit, and only his face moves. Over a clock his head stands in front of it, FRONT of that size all the time, and goes across from time to time; his outline is taken before the clock opens (seen: 0 not asked for, 1 on that picture, 2 done). opt.ride: see(him, base) takes the outline and keeps it, go(him, base), on(), step(dt), stop(), u(), v(), since(), paint(g, him) }, him(g) being his head round 0, 0 */
+  const HEAD = .8 * R, VIEW = ['head', 1.25], TRIP_S = 1.4, FRONT = window.SHARED_STYLES.live.front, soft = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
   window.AVATAR_STAGE = opt => {
-    let B = null, cam = null, turn = 0, left = 1.2, clock = null, stands = null, held = 0, was = null, over = 1, juggled = false, no = any(5), trip = 0, tt = 0, close = 0; const life = alive(), DANCES = M.list.filter(m => m.group === 'Dance' && m.id !== 'prance'), JUMPS = M.list.filter(m => m.group === 'Jump');
+    let B = null, cam = null, turn = 0, left = 1.2, clock = null, stands = null, held = 0, was = null, over = 1, juggled = false, no = any(5), trip = 0, tt = 0, close = 0, front = false, known = false, seen = 0; const life = alive(), DANCES = M.list.filter(m => m.group === 'Dance' && m.id !== 'prance'), JUMPS = M.list.filter(m => m.group === 'Jump');
     let whole = null; function put(av) { whole = av; const l = less(av, opt.parts); if (B) B.set(l.av); else B = Y.make(l.av); B.hide = l.hide; }
     const him = g => { g.save(); g.beginPath(); g.arc(0, 0, HEAD, 0, 7); g.clip(); V.draw(g, B, V.camera(B, VIEW, HEAD, 0, 0), null); g.restore(); };
     function next() {   // dance, prance, jump, across the glass, and around again
@@ -61,21 +61,28 @@
     }
     function tell() {   // another clock each time; at a full hour he juggles it
       no++; const near = HOUR_NEAR(opt.minute(), opt.second()), face = near && stands ? 4 : Math.min(opt.clock > 5 ? no % 5 : opt.clock - 1, stands ? 4 : 3);   // nobody there, nobody juggles
-      clock = window.CLOCK_FACE({ face, seconds: opt.seconds, glide: opt.glide, half: opt.half, hour: opt.hour, minute: opt.minute, second: opt.second, who: stands }); held = 0; juggled = face === 4;
+      juggled = face === 4; front = opt.who > 0 && !juggled; if (!front && trip) { opt.ride.stop(); trip = 0; }   // who juggles stands in the clock
+      clock = window.CLOCK_FACE({ face, seconds: opt.seconds, glide: opt.glide, half: opt.half, hour: opt.hour, minute: opt.minute, second: opt.second, who: front ? null : stands }); held = 0;
+    }
+    function before(dt) {   // his head in front of the clock: he looks about, and across the glass he goes, as big as he is
+      const s = Math.min(1, dt * 12), at = B.look || [0, 0]; if (trip === 2) opt.ride.step(dt); if (trip === 2 && !opt.ride.on()) { trip = 0; left = FRONT.stays_s; }
+      if (trip === 2) { B.look = [mix(at[0], opt.ride.u(), s), mix(at[1], opt.ride.v(), s)]; B.blink = opt.ride.since() < .24 ? 1 : 0; return; }
+      B.step(dt); life.step(B, dt, null); left -= dt; if (left < 0 && seen === 2) { trip = 2; B.blink = 0; opt.ride.go(him, FRONT.size); }
     }
     function change() { was = clock; tell(); over = 0; }   // over the one there is now
 
     if (opt.who > 0) { put(opt.who === 2 ? P.random(1 + any(999999)) : opt.avatar); B.play(idle); B.step(.05); }
-    if (opt.who >= 0 && (opt.clock || !opt.who)) stands = opt.who ? other(B) : jonemo(opt.FACE); if (opt.clock) tell(); const dark = opt.who <= 0 || !!opt.clock;
+    if (opt.who >= 0 && (opt.clock || !opt.who)) stands = opt.who ? other(B) : jonemo(opt.FACE); if (opt.clock) tell(); if (front) { over = 0; left = FRONT.stays_s / 2; } const dark = opt.who <= 0 || !!opt.clock;
     return {
       step(dt) {
         dt = Math.min(.05, dt);
         if (dark) {
-          held += dt; over = Math.min(1, over + dt / OPENS_S); if (over >= 1) was = null; if (stands) stands.step(dt); if (!clock) return;
+          if (front && !seen) { opt.ride.see(him, FRONT.size); seen = 1; return; } if (seen === 1) { if (opt.ride.seen()) seen = 2; else return; }
+          held += dt; over = Math.min(1, over + dt / OPENS_S); if (over >= 1) was = null; if (front) before(dt); else if (stands) stands.step(dt); if (!clock) return;
           const hour = HOUR_NEAR(opt.minute(), opt.second()); if (!was && (hour ? stands && !juggled : held > FACE_S && (opt.clock > 5 || juggled && opt.clock !== 5))) change(); clock.step(dt); if (was) was.step(dt); return;
         }
         if (trip === 2) { opt.ride.step(dt); const n = Math.min(1, dt * 12), was = B.look || [0, 0]; B.look = [mix(was[0], opt.ride.u(), n), mix(was[1], opt.ride.v(), n)]; B.blink = opt.ride.since() < .24 ? 1 : 0; if (!opt.ride.on()) { trip = 3; tt = 0; } return; }
-        if (trip) { tt += dt; const p = soft(tt / TRIP_S); close = trip === 1 ? p : 1 - p; if (tt > TRIP_S + .3) { if (trip === 1) { trip = 2; B.blink = 0; opt.ride.go(him); return; } trip = 0; left = .5; } } else { left -= dt; if (left < 0) next(); }
+        if (trip) { tt += dt; const p = soft(tt / TRIP_S); close = trip === 1 ? p : 1 - p; if (tt > TRIP_S + .3) { if (trip === 1) { trip = 2; B.blink = 0; opt.ride.go(him, 1); return; } trip = 0; left = .5; } } else { left -= dt; if (left < 0) next(); }
         B.step(dt); life.step(B, dt, null);
         const to = trip === 1 ? V.camera(B, VIEW, HEAD, R, R) : V.camera(B, ['all'], .86 * R, R, .95 * R, 1), k = Math.min(1, dt * 5); if (!cam) cam = { ...to }; else { cam.S = mix(cam.S, to.S, k); cam.x = mix(cam.x, to.x, k); cam.y = mix(cam.y, to.y, k); }
       },
@@ -83,7 +90,8 @@
       paint(g, x, y, k) {   // x, y, k: how far beside and under the middle and how big all of it is, while something stands beside it
         g.save(); g.beginPath(); g.arc(R, R, R, 0, 7); g.clip(); const page = () => { if (opt.bare) { g.clearRect(0, 0, 2 * R, 2 * R); return; } g.fillStyle = dark ? PAGE : V.LIGHT; g.fillRect(0, 0, 2 * R, 2 * R); }; page(); const it = f => { g.save(); g.translate(R + x, R + y); g.scale(k, k); f(); g.restore(); };
         if (!dark) { if (cam) it(() => { if (trip === 2) opt.ride.paint(g, him); else { if (close > 0) { g.beginPath(); g.arc(0, 0, mix(1.5 * R, HEAD, close), 0, 7); g.clip(); } g.translate(-R, -R); V.draw(g, B, cam, null); } }); g.restore(); return; }
-        if (was) { it(() => was.paint(g)); g.beginPath(); g.arc(R, R, Math.max(1, R * over * over * (3 - 2 * over)), 0, 7); g.clip(); page(); } if (clock) it(() => clock.paint(g)); else if (stands) it(() => stands.alone(g)); if (opt.glass && !opt.bare) opt.glass(g); g.restore();
+        const head = () => it(() => { if (trip === 2) opt.ride.paint(g, him); else { g.scale(FRONT.size, FRONT.size); him(g); } }); if (seen === 1) { head(); g.restore(); return; }
+        g.save(); if (over < 1) { if (was) it(() => was.paint(g)); g.beginPath(); g.arc(R, R, Math.max(1, R * over * over * (3 - 2 * over)), 0, 7); g.clip(); page(); } if (clock) it(() => clock.paint(g)); else if (stands) it(() => stands.alone(g)); g.restore(); if (front) head(); if (opt.glass && !opt.bare) opt.glass(g); g.restore();
       },
       dark: () => dark, end: () => { opt.ride.stop(); },   // dark: it stands on the dark page of a clock and of Jonemo
     };

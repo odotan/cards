@@ -262,7 +262,7 @@ LANG.words({
 "Not enough {coin} to pay the network fee": "Nicht genug {coin} für die Netzwerkgebühr",
 "That amount is too small to send on {coin}": "Dieser Betrag ist zu klein, um ihn mit {coin} zu senden",
 "Not enough {coin}: you have {had}, and this needs {needed} with the fee": "Nicht genug {coin}: Du hast {had}, und nötig sind {needed} mit Gebühr",
-"Not enough ETH: this needs {needed} at most, with the fee": "Nicht genug ETH: Nötig sind höchstens {needed}, mit Gebühr",
+"Not enough {coin}: this needs {needed} at most, with the fee": "Nicht genug {coin}: Nötig sind höchstens {needed}, mit Gebühr",
 "This is not a payment to sign from Cards": "Das ist keine Zahlung aus Cards, die man signieren kann",
 "This page cannot sign {coin} yet": "Diese Seite kann {coin} noch nicht signieren",
 "This payment is for another Ethereum network (chain {n})": "Diese Zahlung ist für ein anderes Ethereum-Netzwerk (Chain {n})",
@@ -900,7 +900,7 @@ LANG.words({
 "Flippers": "Flossen",
 "Ballet shoes": "Ballettschuhe",
 "Bunny slippers": "Hasenpuschen",
-"Avatar": "Avatar", "Classic": "Klassisch", "Orbit": "Umlaufbahn", "Digits": "Ziffern", "Juggler": "Jongleur", "Preview": "Vorschau", "Gliding seconds": "Gleitende Sekunden", "No seconds": "Ohne Sekunden", "Show clock": "Uhr zeigen", "Ball": "Ball", "On every page": "Auf jeder Seite", "Fill": "Füllung", "Hand": "Zeiger", 
+"Avatar": "Avatar", "Classic": "Klassisch", "Orbit": "Umlaufbahn", "Digits": "Ziffern", "Juggler": "Jongleur", "Preview": "Vorschau", "Seconds: {name}": "Sekunden: {name}", "Seconds": "Sekunden", "No seconds": "Ohne Sekunden", "Show clock": "Uhr zeigen", "Ball": "Ball", "On every page": "Auf jeder Seite", "Fill": "Füllung", "Hand": "Zeiger", 
 "of": "von", "Holding": "In der Hand", "Parts": "Teile", "My avatar": "Mein Avatar",
 "Balloon": "Ballon",
 "Microphone": "Mikrofon",
@@ -1020,5 +1020,7 @@ LANG.words({
 "Nobody can tell yet whether it was sent. Look at this address online before you pay again.": "Noch lässt sich nicht sagen, ob es gesendet wurde. Sieh dir diese Adresse online an, bevor du noch einmal zahlst.",
 "This payment already went through.": "Diese Zahlung ist schon durchgegangen.",
 "It took too long, so nothing was sent. Start again.": "Es hat zu lange gedauert, darum wurde nichts gesendet. Fang noch einmal an.",
-"The payment went through.": "Die Zahlung ist durchgegangen."
+"The payment went through.": "Die Zahlung ist durchgegangen.",
+"{coin} on {network}": "{coin} auf {network}",
+"Network fee, about": "Netzwerkgebühr, etwa",
 });

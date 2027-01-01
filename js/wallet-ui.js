@@ -333,7 +333,7 @@
     const view = st.view || { fingerprint: st.master.fingerprint, keys: W().accountKeys(st.master) };
     if (coin.kind === 'account') {
       const a = await W().addressInfo(coin.id, info.address);
-      return W().buildEthPayment(view, { from: { index: info.index, address: info.address, nonce: a.nonce, balance: a.balance }, to: target, amount: amt, speed });
+      return W().buildEthPayment(coin, { from: { index: info.index, address: info.address, nonce: a.nonce, balance: a.balance }, to: target, amount: amt, speed });
     }
     const [rates, list] = await Promise.all([W().feeRates(coin.id), W().unspent(coin.id, info.address)]);
     if (!list.length) throw fault(TEXT.panel.address_has_no_coin_send_yet, { coin: coin.unit });
@@ -344,6 +344,8 @@
   const pay = {
     can: id => !!(W() && W().COINS[id]),
     unit: id => W().COINS[id].unit,
+    net: id => { const c = W() && W().COINS[id]; return c && c.chainId > 1 ? c.unit : ''; },   // the letters of what a network like Ethereum is paid in; '' for a coin with no such name beside it
+    on: (id, sum) => onNetwork(W().COINS[id], sum),
     speeds: id => W().COINS[id].kind === 'utxo' ? ['slow', 'normal', 'fast'] : ['normal', 'fast'],
     parseUri, error: netError,
     async make(info, to, amount, speed) {   // amount: what was typed, or 'max' for everything
@@ -365,24 +367,25 @@
   // The balance of an address, for the circle: null for a coin that can't be looked up here.
   const balances = {
     can: id => !!(W() && W().COINS[id]),
-    seen: a => balGet(a),
+    seen: (id, a) => balGet(balKey(id, a)),
     text: (id, v) => fmt(W().COINS[id], BigInt(v.b)), sum: (id, v) => W().formatAmount(BigInt(v.b), W().COINS[id].decimals),   // sum: without the coin's letters
-    async check(id, a) { const r = await W().addressInfo(id, a), v = { b: String(r.balance), t: Date.now(), live: true }; balPut(a, v); return v; },
-    missed(a) { const v = balGet(a); if (v) balPut(a, Object.assign({}, v, { live: false })); },
+    async check(id, a) { const r = await W().addressInfo(id, a), v = { b: String(r.balance), t: Date.now(), live: true }; balPut(balKey(id, a), v); return v; },
+    missed(id, a) { const k = balKey(id, a), v = balGet(k); if (v) balPut(k, Object.assign({}, v, { live: false })); },
   };
 
   function parseUri(text) {
     let t = String(text).trim(), amount = null;
     t = t.replace(/^(bitcoin|litecoin|dogecoin|dash|ethereum|solana):/i, '');
-    const q = t.indexOf('?'); if (q >= 0) { const m = /(?:^|&)(?:amount|value)=([0-9.]+)/.exec(t.slice(q + 1)); if (m) amount = m[1]; t = t.slice(0, q); }
+    const q = t.indexOf('?'); if (q >= 0) { const m = /(?:^|&)amount=([0-9.]+)/.exec(t.slice(q + 1)), wei = /(?:^|&)value=(\d+(?:\.\d+)?)(?:e(\d+))?(?:&|$)/i.exec(t.slice(q + 1)); if (m) amount = m[1]; else if (wei) try { amount = W().formatAmount(W().parseAmount(wei[1], +(wei[2] || 0)), 18, 18); } catch (e) {} t = t.slice(0, q); }   // value: Ethereum's, in its smallest unit
     return { address: t.replace(/@\d+$/, ''), amount };
   }
+  const onNetwork = (coin, sum) => coin.chainId ? LANG(TEXT.wallet.coin_on_network, { coin: sum, network: coin.name }) : sum;
   // What the payment does, read from the payment itself (not from what the form asked for).
   function summaryRows(r) {
     const rows = [];
-    r.sends.forEach((s, i) => { rows.push([TEXT.panel.pay, fmt(r.coin, s.amount)]); rows.push([r.sends.length > 1 ? LANG(TEXT.panel.to_n, { n: i + 1 }) : TEXT.common.to, s.address, true]); });
+    r.sends.forEach((s, i) => { rows.push([TEXT.panel.pay, onNetwork(r.coin, fmt(r.coin, s.amount))]); rows.push([r.sends.length > 1 ? LANG(TEXT.panel.to_n, { n: i + 1 }) : TEXT.common.to, s.address, true]); });
     if (r.change > 0n) rows.push([TEXT.panel.back_address, fmt(r.coin, r.change)]);
-    rows.push([r.feeIsMax ? TEXT.panel.network_fee_at_most : TEXT.panel.network_fee, fmt(r.coin, r.fee)]);
+    rows.push([r.coin.more ? TEXT.panel.network_fee_about : r.feeIsMax ? TEXT.panel.network_fee_at_most : TEXT.panel.network_fee, fmt(r.coin, r.fee)]);
     rows.push([TEXT.panel.total_leaving, fmt(r.coin, r.total)]);
     return rows;
   }
@@ -393,7 +396,7 @@
     if (s.id !== id) throw fault(TEXT.panel.signed_payment_coin_not_other, { coin: W().COINS[s.id].name, other: W().COINS[id].name });
     W().checkSigned(built.text, text, built); return s;
   }
-  const unsignedRows = (coin, built, target) => [[TEXT.panel.pay, fmt(coin, built.amount)], [TEXT.common.to, target, true], [coin.kind === 'account' ? TEXT.panel.network_fee_at_most : TEXT.panel.network_fee, fmt(coin, built.fee)]].concat(built.change ? [[TEXT.panel.back_address, fmt(coin, built.change)]] : []);
+  const unsignedRows = (coin, built, target) => [[TEXT.panel.pay, onNetwork(coin, fmt(coin, built.amount))], [TEXT.common.to, target, true], [coin.kind === 'account' ? TEXT.panel.network_fee_at_most : TEXT.panel.network_fee, fmt(coin, built.fee)]].concat(built.change ? [[TEXT.panel.back_address, fmt(coin, built.change)]] : []);
 
   /* ---------- the balance on each card (v1.0.274) ----------
      Nothing shows until the balance has been seen once. While online it is checked when the card appears and every
@@ -401,6 +404,7 @@
      when it was seen. For a watch key the balances are kept on this device with the watch key; for a phrase they are
      kept only while the page is open, so an offline device keeps no record of its addresses. */
   const BAL_STORE = 'phraseToSeed.balances', balMem = new Map();
+  const balKey = (id, a) => pay.net(id) ? id + ':' + a : a;   // one address stands on every network like Ethereum, with another amount on each
   const balGet = a => { if (balMem.has(a)) return balMem.get(a); try { const all = JSON.parse(localStorage.getItem(BAL_STORE) || '{}'); return all[a] || null; } catch (e) { return null; } };
   const balPut = (a, v) => {
     balMem.set(a, v);

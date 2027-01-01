@@ -1,6 +1,7 @@
 """Draws the app's coin logos (the same one-colour drawings as index.html's coinIcon) into small alpha-only
 LVGL images, so the puck's address screens show the same logo, tinted in the card's ink colour.
-python tools/coin_logos.py > main/coin_logos.c   (needs: pip install svg.path opencv-python-headless numpy pillow)"""
+python tools/coin_logos.py > main/coin_logos.c   (needs: pip install svg.path opencv-python-headless numpy pillow, and node)"""
+import json, os, subprocess
 import numpy as np, cv2
 from svg.path import parse_path
 from PIL import Image, ImageDraw, ImageFont
@@ -59,11 +60,14 @@ def atom():   # Cosmos: a dot and three ellipses at 0, 60 and 120 degrees, strok
     return m
 logos = {'BTC': fill(BTC), 'ETH': fill(ETH), 'DOGE': fill(DOGE), 'LTC': glyph('\u0141'), 'SOL': fill(SOL), 'RUNE': fill(RUNE), 'ATOM': atom()}
 for k, (d, w) in STROKE.items(): logos[k] = stroke((B24, d), w)
+NETS = json.loads(subprocess.check_output(['node', '-e', 'globalThis.window={};eval(require("fs").readFileSync(process.argv[1],"utf8"));console.log(JSON.stringify(window.SHARED_AMOUNTS))', os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../shared/amounts.js')]))   # the networks like Ethereum, after the others
+NETS = {k.upper(): q['logo'] for k, q in NETS.items() if 'logo' in q}
+for k, q in NETS.items(): logos[k] = fill(q)
 print('/* Made by tools/coin_logos.py from the app\'s own coin drawings (index.html, coinIcon). Alpha only:\n   the screen tints each one in the card\'s ink colour. */\n#include "lvgl.h"\n')
 for k, m in logos.items():
     a = cv2.resize(m, (S, S), interpolation=cv2.INTER_AREA)
     cv2.imwrite(f'/tmp/logo-{k}.png', a)
     print(f'static const uint8_t logo_{k.lower()}_px[] = {{\n' + ',\n'.join(', '.join(str(v) for v in row) for row in a) + '\n};')
     print(f'const lv_image_dsc_t logo_{k.lower()} = {{ .header = {{ .magic = LV_IMAGE_HEADER_MAGIC, .cf = LV_COLOR_FORMAT_A8, .w = {S}, .h = {S}, .stride = {S} }},\n    .data_size = sizeof logo_{k.lower()}_px, .data = logo_{k.lower()}_px }};\n')
-order = ['BTC', 'ETH', 'XRP', 'SOL', 'TRX', 'DOGE', 'XLM', 'ZEC', 'LTC', 'NEAR', 'ATOM', 'ALGO', 'KAS', 'VET', 'DASH', 'RUNE']   # the app's order, core/coins.h
-print('/* in the app\'s order, as core/coins.h numbers the coins */\nconst lv_image_dsc_t *const COIN_LOGO[16] = { ' + ', '.join('&logo_' + k.lower() for k in order) + ' };')
+order = ['BTC', 'ETH', 'XRP', 'SOL', 'TRX', 'DOGE', 'XLM', 'ZEC', 'LTC', 'NEAR', 'ATOM', 'ALGO', 'KAS', 'VET', 'DASH', 'RUNE'] + list(NETS)   # the app's order, core/coins.h
+print('/* in the app\'s order, as core/coins.h numbers the coins */\nconst lv_image_dsc_t *const COIN_LOGO[] = { ' + ', '.join('&logo_' + k.lower() for k in order) + ' };')

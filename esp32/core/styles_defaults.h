@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: e08f44f24a39dc7e05175eb3e3968d0307c83706bc931cdfb7a21c9c1290dae9 */
+/* SHA-256 of shared/styles.js: 260fadf21f6fa8fd9d664ce2dd57b93e36e7a7f6e338dd43e67665b1acfb8389 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -275,10 +275,10 @@
 #define STY_LEAF_SPRING 12.000f
 #define STY_LEAF_GIVE 0.250f
 #define STY_LEAF_SEAM 0.650f
-#define STY_COIN_FILLS { 0xF7931A, 0x627EEA, 0x23292F, 0x9945FF, 0xDC062B, 0xC2A633, 0xFDDA24, 0xF4B728, 0x345D9D, 0x00EC97, 0x2E3148, 0x2D2DF1, 0x70C7BA, 0x15BDFF, 0x008DE4, 0x1C2731 }   /* btc eth xrp sol trx doge xlm zec ltc near atom algo kas vet dash rune */
-#define STY_COIN_INKS { 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0x000000, 0x231F20, 0xFFFFFF, 0x000000, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0x33FF99 }
-#define STY_COIN_INVERSE { { 0xFDE8DA, 0xC17314 }, { 0xE7E8FE, 0x627EEA }, { 0xF6F9FC, 0x23292F }, { 0xF5EAFD, 0x9945FF }, { 0xFCECEC, 0xDC062B }, { 0xF7F6E0, 0xA38B2B }, { 0x000000, 0xFDDA24 }, { 0x231F20, 0xF4B728 }, { 0xE4EAF2, 0x345D9D }, { 0x000000, 0x00EC97 }, { 0xF3F2F7, 0x2E3148 }, { 0xEAEFFE, 0x2D2DF1 }, { 0xE8F9F3, 0x55978D }, { 0xE1F5FE, 0x1093C7 }, { 0xD9EEFF, 0x008ADF }, { 0x33FF99, 0x1C2731 } }   /* as a tap turns it: fill, ink */
-#define STY_COIN_ADDRESS { { 0xD9730A, 0xFFFFFF }, { 0x627EEA, 0xFFFFFF }, { 0x23292F, 0xFFFFFF }, { 0x9945FF, 0xFFFFFF }, { 0xDC062B, 0xFFFFFF }, { 0xA48C2B, 0xFFFFFF }, { 0xFDDA24, 0x0F0F0F }, { 0xF4B728, 0x231F20 }, { 0x345D9D, 0xFFFFFF }, { 0x00EC97, 0x000000 }, { 0x2E3148, 0xFFFFFF }, { 0x2D2DF1, 0xFFFFFF }, { 0x56998F, 0xFFFFFF }, { 0x1198CD, 0xFFFFFF }, { 0x008DE4, 0xFFFFFF }, { 0x1C2731, 0x33FF99 } }   /* its address screen: fill, ink */
+#define STY_COIN_FILLS { 0xF7931A, 0x627EEA, 0x23292F, 0x9945FF, 0xDC062B, 0xC2A633, 0xFDDA24, 0xF4B728, 0x345D9D, 0x00EC97, 0x2E3148, 0x2D2DF1, 0x70C7BA, 0x15BDFF, 0x008DE4, 0x1C2731, 0x0000FF, 0x213147, 0xFF0420, 0x7B3FE4, 0x0B0E11, 0xE84142, 0x61DFFF, 0x4E529A }   /* btc eth xrp sol trx doge xlm zec ltc near atom algo kas vet dash rune base arb op pol bnb avax linea zksync */
+#define STY_COIN_INKS { 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0x000000, 0x231F20, 0xFFFFFF, 0x000000, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0x33FF99, 0xFFFFFF, 0x12AAFF, 0xFFFFFF, 0xFFFFFF, 0xF0B90B, 0xFFFFFF, 0x121212, 0xFFFFFF }
+#define STY_COIN_INVERSE { { 0xFDE8DA, 0xC17314 }, { 0xE7E8FE, 0x627EEA }, { 0xF6F9FC, 0x23292F }, { 0xF5EAFD, 0x9945FF }, { 0xFCECEC, 0xDC062B }, { 0xF7F6E0, 0xA38B2B }, { 0x000000, 0xFDDA24 }, { 0x231F20, 0xF4B728 }, { 0xE4EAF2, 0x345D9D }, { 0x000000, 0x00EC97 }, { 0xF3F2F7, 0x2E3148 }, { 0xEAEFFE, 0x2D2DF1 }, { 0xE8F9F3, 0x55978D }, { 0xE1F5FE, 0x1093C7 }, { 0xD9EEFF, 0x008ADF }, { 0x33FF99, 0x1C2731 }, { 0xE6E6FF, 0x0000FF }, { 0x12AAFF, 0x213147 }, { 0xFFE5E8, 0xFF0420 }, { 0xF0E9FD, 0x7B3FE4 }, { 0xF0B90B, 0x0B0E11 }, { 0xFDEBEB, 0xE84142 }, { 0x121212, 0x61DFFF }, { 0xECECF8, 0x4E529A } }   /* as a tap turns it: fill, ink */
+#define STY_COIN_ADDRESS { { 0xD9730A, 0xFFFFFF }, { 0x627EEA, 0xFFFFFF }, { 0x23292F, 0xFFFFFF }, { 0x9945FF, 0xFFFFFF }, { 0xDC062B, 0xFFFFFF }, { 0xA48C2B, 0xFFFFFF }, { 0xFDDA24, 0x0F0F0F }, { 0xF4B728, 0x231F20 }, { 0x345D9D, 0xFFFFFF }, { 0x00EC97, 0x000000 }, { 0x2E3148, 0xFFFFFF }, { 0x2D2DF1, 0xFFFFFF }, { 0x56998F, 0xFFFFFF }, { 0x1198CD, 0xFFFFFF }, { 0x008DE4, 0xFFFFFF }, { 0x1C2731, 0x33FF99 }, { 0x0000FF, 0xFFFFFF }, { 0x213147, 0x12AAFF }, { 0xFF0420, 0xFFFFFF }, { 0x7B3FE4, 0xFFFFFF }, { 0x0B0E11, 0xF0B90B }, { 0xE84142, 0xFFFFFF }, { 0x121212, 0x61DFFF }, { 0x4E529A, 0xFFFFFF } }   /* its address screen: fill, ink */
 #define STY_CAR_STEP_DEG 48.920f
 #define STY_CAR_SEEN_DEG 80.000f
 #define STY_CAR_END_SIZE 0.300f
@@ -342,6 +342,10 @@
 #define STY_MAP_LEADS 1.1000f
 #define STY_MAP_WORDS_LEAST 0.2200f
 #define STY_MAP_ALIKE_MOST 0.3110f   /* the biggest of the circles under rows of switches, in radii of the glass */
+#define STY_MAP_STEP 0.1430f
+#define STY_MAP_STEP_LEAST 0.0400f
+#define STY_MAP_STEP_INSIDE 0.5200f
+#define STY_MAP_STEP_GIVE 0.0220f
 #define STY_MAP_ALIKE_STEP 0.1430f   /* and each next one is so much smaller: no two the same */
 #define STY_ARC_R 1.3900f
 #define STY_ARC_TOP 0.7200f
@@ -727,7 +731,9 @@
 /* shared/styles.js live: parts of the glass from its middle */
 #define STY_LIVE_TITLE_Y -136.800f
 #define STY_LIVE_PAGE_WHEEL { 0.0000f, 0.1200f, 0.7000f, 24.0000f }
-#define STY_SAVER_ROWS { -0.4600f, -0.1000f, 0.2600f }
+#define STY_SAVER_ROWS { -0.5200f, -0.2250f, 0.0700f, 0.3650f }
+#define STY_SAVER_WHEEL { 0.2900f, 45.0000f, 0.4500f }
+#define STY_SAVER_DIAL { 0.0700f, 0.0120f }
 #define STY_SAVER_LEFT -0.3800f
 #define STY_SAVER_RIGHT 0.3800f
 #define STY_SAVER_WIDE 0.7400f
@@ -738,12 +744,12 @@
 #define STY_LIVE_CLOCKS_STAND { 0.0000f, 0.0000f, 1.0000f }
 #define STY_LIVE_CLOCKS_DOT { 0.0160f, 0.0700f }
 #define STY_LIVE_CLOCKS_FONT (&lv_font_montserrat_18)
-#define STY_LIVE_VEIL_LOW { 0.3800f, 0.5800f }
+#define STY_LIVE_VEIL_LOW { 0.3200f, 0.5000f }
 #define STY_LIVE_VEIL_SIDE { 0.6200f, 0.8200f }
 #define STY_LIVE_VEIL_TALL { 0.4400f, 0.2400f }
 #define STY_LIVE_VEIL_MUCH 1.0000f
-#define STY_LIVE_CLOCKS_NAME_Y 0.7200f
-#define STY_LIVE_CLOCKS_DOTS_Y 0.6100f
+#define STY_LIVE_CLOCKS_NAME_Y 0.6550f
+#define STY_LIVE_CLOCKS_DOTS_Y 0.5500f
 #define STY_LIVE_CLOCKS_OFF 0.3500f
 #define STY_LIVE_CLOCKS_GO 0.1600f
 #define STY_LIVE_CLOCKS_END 0.3000f
@@ -752,9 +758,9 @@
 #define STY_LIVE_CLOCKS_STAYS_S 2.0000f
 #define STY_LIVE_CLOCKS_FADES_S 0.4000f
 #define STY_LIVE_SECS_X 0.8700f
+#define STY_LIVE_SECS_Y 0.7900f
 #define STY_LIVE_SECS_STEP 0.2000f
-#define STY_LIVE_SECS_INK 0.6200f
-#define STY_LIVE_SECS_GAP 0.0550f
+#define STY_LIVE_SECS_INK 0.7500f
 #define STY_LIVE_SECS_SIGN_GAP 0.0750f
 #define STY_LIVE_SECS_SIGN { 0.0360f, 0.0180f, 0.0120f }
 #define STY_LIVE_SECS_FONT (&lv_font_montserrat_14)
@@ -774,26 +780,28 @@
 #define STY_LIVE_SMALL_COLON 0.3400f
 #define STY_LIVE_SMALL_DOT 0.0900f
 /* the PIN: parts of the glass from its middle */
-#define STY_PIN_LEAST 0.1500f
-#define STY_PIN_MOST 0.1650f
-#define STY_PIN_MOST_OK 0.1650f
-#define STY_PIN_LEVEL -0.1200f
-#define STY_PIN_ACT_R 0.2050f
+#define STY_PIN_LEAST 0.1850f
+#define STY_PIN_MOST 0.2050f
+#define STY_PIN_MOST_OK 0.2050f
+#define STY_PIN_LEVEL -0.3900f
+#define STY_PIN_ACT_R 0.1750f
 #define STY_PIN_IN 0.5000f
 #define STY_PIN_HEAD_X 0.6200f
-#define STY_PIN_HEAD_Y -0.2000f
+#define STY_PIN_HEAD_Y -0.3900f
+#define STY_PIN_EYES_X 0.1600f
+#define STY_PIN_EYES_Y -0.2150f
 #define STY_PIN_FAST 1.6000f
-#define STY_PIN_DEALS 16
+#define STY_PIN_DEALS 24
 #define STY_PIN_HELD 0.8600f
 #define STY_PIN_FREE 0.1600f
-#define STY_PIN_TITLE_Y -0.6800f
-#define STY_PIN_ASK_TITLE_Y -0.7450f
-#define STY_PIN_ASK_LOW_Y -0.6220f
-#define STY_PIN_TWO_Y -0.7150f
+#define STY_PIN_TITLE_Y -0.7250f
+#define STY_PIN_ASK_TITLE_Y -0.7900f
+#define STY_PIN_ASK_LOW_Y -0.6750f
+#define STY_PIN_TWO_Y -0.7450f
 #define STY_PIN_WAIT_SUB_Y 99
 #define STY_PIN_WAIT_SAYS_Y 268
-#define STY_PIN_DOTS_Y -0.5200f
-#define STY_PIN_LOW_Y -0.2950f
+#define STY_PIN_DOTS_Y -0.5750f
+#define STY_PIN_LOW_Y -0.4750f
 #define STY_PIN_DOES_Y 0.0000f
 #define STY_PIN_IDLE_S 300
 #define STY_PIN_MAKING_S 1800
@@ -819,16 +827,16 @@
 #define STY_PIN_WAIT_WHEEL_WIDE 1.2500f
 #define STY_PIN_TITLE_FONT (&lv_font_montserrat_22)
 #define STY_PIN_TWO_FONT (&lv_font_montserrat_18)
-#define STY_PIN_LOW_FONT (&lv_font_montserrat_22)
+#define STY_PIN_LOW_FONT (&lv_font_montserrat_16)
 #define STY_PIN_DOES_FONT (&lv_font_montserrat_18)
 #define STY_PIN_DOT 14
 #define STY_PIN_DOT_GAP 23
 #define STY_PIN_DOTS 289
 #define STY_PIN_OK_LOOK { 0xA3BE8C, 0x283917 }
 #define STY_PIN_ERASE_LOOK { 0x411A23, 0xEAC8CF }
-#define STY_PIN_ACT_X 0.2150f
-#define STY_PIN_ACT_Y 0.7100f
-#define STY_PIN_ACT_PX 44.0f
+#define STY_PIN_ACT_X 0.1900f
+#define STY_PIN_ACT_Y 0.7750f
+#define STY_PIN_ACT_PX 38.0f
 /* Connect to Wi-Fi, the page after it, and the page of a new version */
 #define STY_JOIN_FONT (&lv_font_montserrat_18)
 #define STY_JOIN_TITLE_Y -0.5870f

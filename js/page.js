@@ -484,6 +484,8 @@ window.addEventListener('DOMContentLoaded', function () {
         encode: pk => base58Encode(0x4c, hash160(pk)) },
       { id: 'rune',       short: 'THORChain',        name: 'THORChain',              path: "m/44'/931'/0'/0/0",
         encode: pk => bech32.encode('thor', bech32.toWords(hash160(pk))) },
+      // The networks like Ethereum (shared/amounts.js): the same keys and addresses. New coins go to the end, as the setting "coins" has a bit for each.
+      ...Object.entries(window.SHARED_AMOUNTS).filter(([id, q]) => q.chain && id !== 'eth').map(([id, q]) => ({ id, short: q.name, name: q.name, path: "m/44'/60'/0'/0/0", encode: ethereumAddress })),
     ];
     const COIN_BY_ID = Object.fromEntries(COINS.map(c => [c.id, c]));
     window.APP_COINS = COINS;  // shared with app.html, which lists more addresses per coin

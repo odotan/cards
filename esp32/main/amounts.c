@@ -35,22 +35,22 @@ static RTC_NOINIT_ATTR struct { uint32_t mark, sum, turn; item it[ITEMS]; } amou
 static uint32_t sum_of(void) { const uint8_t *p = (const uint8_t *)&amounts_tab.turn; uint32_t h = 2166136261u; for (size_t i = 0; i < sizeof amounts_tab - offsetof(__typeof__(amounts_tab), turn); i++) h = (h ^ p[i]) * 16777619u; return h; }
 static void good(void) { static bool looked; if (looked) return; looked = true; if (amounts_tab.mark == MARK && amounts_tab.sum == sum_of()) return; memset(&amounts_tab, 0, sizeof amounts_tab); amounts_tab.mark = MARK; amounts_tab.sum = sum_of(); }   /* after the power was off there is anything in it */
 static void done(void) { amounts_tab.sum = sum_of(); }
-static item *find(const char *a) { for (int i = 0; i < ITEMS; i++) if (amounts_tab.it[i].used && !strcmp(amounts_tab.it[i].address, a)) return &amounts_tab.it[i]; return NULL; }
+static item *find(int coin, const char *a) { for (int i = 0; i < ITEMS; i++) if (amounts_tab.it[i].used && amounts_tab.it[i].coin == coin && !strcmp(amounts_tab.it[i].address, a)) return &amounts_tab.it[i]; return NULL; }
 
 void amounts_want(int coin, const char *a) {
-    if (!site_of(coin) || !a[0] || strlen(a) >= sizeof amounts_tab.it[0].address) return; LOCK(); good(); const uint32_t t = now(); item *p = find(a);
+    if (!site_of(coin) || !a[0] || strlen(a) >= sizeof amounts_tab.it[0].address) return; LOCK(); good(); const uint32_t t = now(); item *p = find(coin, a);
     if (!p) { p = &amounts_tab.it[0]; for (int i = 1; i < ITEMS; i++) if (amounts_tab.it[i].used < p->used) p = &amounts_tab.it[i]; memset(p, 0, sizeof *p); p->coin = (uint8_t)coin; strcpy(p->address, a); }
     const bool want = p->want || !p->asked || t < p->asked || t - p->asked >= (p->bad ? AMOUNTS_AGAIN_S : AMOUNTS_EACH_S); if (p->used != t || want != p->want) { p->used = t; p->want = want; done(); } FREE();
 }
-bool amounts_get(const char *a, char *b, size_t n, bool *fresh) {
-    b[0] = 0; LOCK(); good(); const item *p = find(a); const bool ok = p && p->seen; if (ok) { snprintf(b, n, "%s", p->text); const uint32_t t = now(); *fresh = t >= p->seen && t - p->seen < AMOUNTS_FRESH_S; } FREE(); return ok;
+bool amounts_get(int coin, const char *a, char *b, size_t n, bool *fresh) {
+    b[0] = 0; LOCK(); good(); const item *p = find(coin, a); const bool ok = p && p->seen; if (ok) { snprintf(b, n, "%s", p->text); const uint32_t t = now(); *fresh = t >= p->seen && t - p->seen < AMOUNTS_FRESH_S; } FREE(); return ok;
 }
 bool amounts_due(void) { LOCK(); good(); bool any = false; for (int i = 0; i < ITEMS; i++) any |= amounts_tab.it[i].want; FREE(); return any; }
 void amounts_drop(void) { LOCK(); good(); for (int i = 0; i < ITEMS; i++) if (amounts_tab.it[i].want) { amounts_tab.it[i].want = 0; amounts_tab.it[i].bad = 1; amounts_tab.it[i].asked = now(); } done(); FREE(); }
 void amounts_forget(void) { LOCK(); good(); memset(amounts_tab.it, 0, sizeof amounts_tab.it); amounts_tab.turn++; done(); FREE(); }
 uint32_t amounts_turn(void) { return amounts_tab.turn; }
-void amounts_put(const char *a, const char *text) {
-    LOCK(); good(); item *p = find(a); if (p) { const uint32_t t = now(); p->asked = t; p->want = 0; p->bad = !text; if (text) { p->seen = t; snprintf(p->text, sizeof p->text, "%s", text); } amounts_tab.turn++; done(); } FREE();
+void amounts_put(int coin, const char *a, const char *text) {
+    LOCK(); good(); item *p = find(coin, a); if (p) { const uint32_t t = now(); p->asked = t; p->want = 0; p->bad = !text; if (text) { p->seen = t; snprintf(p->text, sizeof p->text, "%s", text); } amounts_tab.turn++; done(); } FREE();
 }
 
 /* From the smallest units, in decimal digits, to whole coins: up to eight digits after the point, cut and never rounded up, with no zeros at the end; the same as js/wallet.js formatAmount */
@@ -95,7 +95,7 @@ void amounts_ask(volatile bool *stop, int wait_ms) {
     TickType_t t0 = xTaskGetTickCount(); while (!*stop) {
         item w = { 0 }; LOCK(); good(); for (int i = 0; i < ITEMS; i++) if (amounts_tab.it[i].want && amounts_tab.it[i].used > w.used) w = amounts_tab.it[i]; FREE();   /* the one in front last comes first */
         if (!w.used) { if (xTaskGetTickCount() - t0 >= pdMS_TO_TICKS(wait_ms)) return; vTaskDelay(pdMS_TO_TICKS(100)); continue; }
-        char b[24]; const bool ok = ask(w.coin, w.address, b, sizeof b); amounts_put(w.address, ok ? b : NULL); t0 = xTaskGetTickCount(); vTaskDelay(pdMS_TO_TICKS(350));   /* some of them allow three questions a second */
+        char b[24]; const bool ok = ask(w.coin, w.address, b, sizeof b); amounts_put(w.coin, w.address, ok ? b : NULL); t0 = xTaskGetTickCount(); vTaskDelay(pdMS_TO_TICKS(350));   /* some of them allow three questions a second */
     }
 }
 #else

@@ -5,15 +5,19 @@
 #include <stddef.h>
 #include <stdint.h>
 #include "puck_wallet.h"
+#include "amounts_data.h"
 
 enum { AC_BTC, AC_ETH, AC_XRP, AC_SOL, AC_TRX, AC_DOGE, AC_XLM, AC_ZEC, AC_LTC, AC_NEAR, AC_ATOM, AC_ALGO, AC_KAS,
-       AC_VET, AC_DASH, AC_RUNE, AC_COUNT };
+       AC_VET, AC_DASH, AC_RUNE, NETWORK_COINS, AC_COUNT };   /* a new one goes to the end: the setting "coins" has a bit for each */
 typedef struct {
     const char *id;        /* the app's id: "btc" */
     const char *name;      /* the app's short name: "Bitcoin" */
     bool ed25519;          /* SLIP-10 ed25519 (Solana, Stellar, NEAR, Algorand), else BIP-32 secp256k1 */
 } app_coin;
 extern const app_coin APP_COINS[AC_COUNT];
+/* Ethereum and the networks like it, from shared/amounts.js. They share its keys, its addresses and the way it is paid with, and the chain number in a payment says which one it is for */
+const network *network_of(uint64_t chain);
+const network *network_at(int coin);                 /* NULL: another kind of coin */
 
 /* The SLIP-10 ed25519 master key, from the same 64-byte BIP-39 seed as the BIP-32 master. */
 typedef struct { uint8_t key[32], chain[32]; } ed_node;

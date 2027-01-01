@@ -1,5 +1,5 @@
 /* settings_defaults.h - made by tools/settings_data.mjs from the app's shared/settings.js. Do not edit by hand. */
-/* SHA-256 of shared/settings.js: 8ebb8796b660eb84da1d70f180f24ab75bb56cd10534d2ba342a6965874a4151 */
+/* SHA-256 of shared/settings.js: 0130ab74ae2675d5e310363cdf739ed46f6e44dfcc51e9046e5597bbad7ce537 */
 #pragma once
 #define SET_DEF_BRIGHTNESS 50
 #define SET_LO_BRIGHTNESS 1

@@ -38,10 +38,10 @@ typedef struct {
     uint8_t p2pkh;         /* base58 version of a pay-to-public-key-hash address */
     uint8_t p2sh;          /* base58 version of a pay-to-script-hash address */
     const char *hrp;       /* bech32 prefix */
-    uint32_t chain_id;     /* Ethereum only */
 } coin_info;
 
 extern const coin_info COINS[COIN_COUNT];
+typedef struct { int coin; uint32_t chain; const char *unit, *name; bool more; } network;   /* more: it takes a little beside the fee in the payment, for writing it to Ethereum */
 const coin_info *coin_by_tag(const char *tag);   /* "btc" or "BTC" */
 
 /* ---------- keys (BIP-32, secp256k1 only) ---------- */
@@ -93,7 +93,7 @@ typedef struct {
     bool warn_big_fee, warn_all_change, warn_unknown_output;
     /* Ethereum: amounts are 256-bit, kept as big-endian bytes and shown as text */
     char eth_from[48], eth_to[48], eth_value[48], eth_fee_max[48];
-    uint32_t eth_index;
+    uint32_t eth_index; const network *net;
 } pay_summary;
 
 /* Where the short hashes of what was signed are kept (payment.c): without these only until a restart */

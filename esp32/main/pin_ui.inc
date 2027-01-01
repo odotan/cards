@@ -319,9 +319,9 @@ static void copy_ask(void (*then)(void), lv_event_cb_t back) {   /* the wallet t
 
 /* the copy of a kept wallet that has none yet, from Wallets */
 static bool late_reads(void) { return kept_read(cp.k, cp.words, sizeof cp.words, cp.pass, sizeof cp.pass); }
-static void late_done(void) { char b[80]; snprintf(b, sizeof b, MENU_COPY_RIGHT_SAYS, wal_name(late_k)); copy_lacks_set(late_k, false); note_ok(MOOD_GOOD, MENU_COPY_RIGHT, b, screen_wallets); }
-static void late_starts(void) { if (!pn.on && !late_reads()) { copy_end(); note_ok(MOOD_CARE, W_SEED_NOT_OPENED, W_SEED_WALLET_COULD_NOT_READ_ONE, screen_wallets); return; } copy_page(); }
-static void copy_late(lv_event_t *e) { late_k = copy_lacking(); if (late_k < 0) return; copy_end(); cp.late = true; cp.k = late_k; cp.then = late_done; cp.back = screen_wallets; pin_act(late_reads, late_starts, screen_wallets); }
+static void late_done(void) { char b[80]; snprintf(b, sizeof b, MENU_COPY_RIGHT_SAYS, wal_name(late_k)); copy_lacks_set(late_k, false); note_ok(MOOD_GOOD, MENU_COPY_RIGHT, b, screen_set_seed); }
+static void late_starts(void) { if (!pn.on && !late_reads()) { copy_end(); note_ok(MOOD_CARE, W_SEED_NOT_OPENED, W_SEED_WALLET_COULD_NOT_READ_ONE, screen_export); return; } copy_page(); }
+static void copy_late(lv_event_t *e) { late_k = copy_lacking(); if (late_k < 0) return; copy_end(); cp.late = true; cp.k = late_k; cp.then = late_done; cp.back = screen_export; pin_act(late_reads, late_starts, screen_export); }
 
 /* ---- setting one, another one, and none ---- */
 static struct { bool change, first, seed; pin_kind kind; char pin[PIN_MOST + 1]; } np;   /* change: the old one was typed just now, and its key is held; first: from the question of the very first start; seed: with the wallet that waits, which is kept behind it at once */

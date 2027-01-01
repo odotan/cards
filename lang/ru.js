@@ -262,7 +262,7 @@ LANG.words({
 "Not enough {coin} to pay the network fee": "Не хватает {coin} на комиссию сети",
 "That amount is too small to send on {coin}": "Сумма слишком мала, чтобы отправить её в {coin}",
 "Not enough {coin}: you have {had}, and this needs {needed} with the fee": "Не хватает {coin}: у тебя {had}, а нужно {needed} вместе с комиссией",
-"Not enough ETH: this needs {needed} at most, with the fee": "Не хватает ETH: нужно не больше {needed} вместе с комиссией",
+"Not enough {coin}: this needs {needed} at most, with the fee": "Не хватает {coin}: нужно не больше {needed} вместе с комиссией",
 "This is not a payment to sign from Cards": "Это не платёж на подпись из Cards",
 "This page cannot sign {coin} yet": "Эта страница пока не умеет подписывать {coin}",
 "This payment is for another Ethereum network (chain {n})": "Этот платёж для другой сети Ethereum (сеть {n})",
@@ -900,7 +900,7 @@ LANG.words({
 "Flippers": "Ласты",
 "Ballet shoes": "Пуанты",
 "Bunny slippers": "Тапки-зайцы",
-"Avatar": "Аватар", "Classic": "Классика", "Orbit": "Орбита", "Digits": "Цифры", "Juggler": "Жонглёр", "Preview": "Просмотр", "Gliding seconds": "Плавные секунды", "No seconds": "Без секунд", "Show clock": "Показывать часы", "Ball": "Шарик", "On every page": "На каждой странице", "Fill": "Заполнение", "Hand": "Стрелка", 
+"Avatar": "Аватар", "Classic": "Классика", "Orbit": "Орбита", "Digits": "Цифры", "Juggler": "Жонглёр", "Preview": "Просмотр", "Seconds: {name}": "Секунды: {name}", "Seconds": "Секунды", "No seconds": "Без секунд", "Show clock": "Показывать часы", "Ball": "Шарик", "On every page": "На каждой странице", "Fill": "Заполнение", "Hand": "Стрелка", 
 "of": "из", "Holding": "В руке", "Parts": "Детали", "My avatar": "Мой аватар",
 "Balloon": "Воздушный шар",
 "Microphone": "Микрофон",
@@ -1020,5 +1020,7 @@ LANG.words({
 "Nobody can tell yet whether it was sent. Look at this address online before you pay again.": "Пока нельзя сказать, отправлено ли это. Посмотрите этот адрес в сети, прежде чем платить снова.",
 "This payment already went through.": "Этот платёж уже прошёл.",
 "It took too long, so nothing was sent. Start again.": "Прошло слишком много времени, поэтому ничего не отправлено. Начните заново.",
-"The payment went through.": "Платёж прошёл."
+"The payment went through.": "Платёж прошёл.",
+"{coin} on {network}": "{coin} в сети {network}",
+"Network fee, about": "Комиссия сети, около",
 });

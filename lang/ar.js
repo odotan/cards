@@ -262,7 +262,7 @@ LANG.words({
 "Not enough {coin} to pay the network fee": "لا يوجد ما يكفي من {coin} لدفع رسوم الشبكة",
 "That amount is too small to send on {coin}": "هذا المبلغ أصغر من أن يُرسل على {coin}",
 "Not enough {coin}: you have {had}, and this needs {needed} with the fee": "لا يوجد ما يكفي من {coin}: لديكم {had}، والمطلوب {needed} مع الرسوم",
-"Not enough ETH: this needs {needed} at most, with the fee": "لا يوجد ما يكفي من ETH: المطلوب {needed} على الأكثر، مع الرسوم",
+"Not enough {coin}: this needs {needed} at most, with the fee": "لا يوجد ما يكفي من {coin}: المطلوب {needed} على الأكثر، مع الرسوم",
 "This is not a payment to sign from Cards": "هذه ليست دفعة للتوقيع من Cards",
 "This page cannot sign {coin} yet": "لا تستطيع هذه الصفحة توقيع {coin} بعد",
 "This payment is for another Ethereum network (chain {n})": "هذه الدفعة لشبكة Ethereum أخرى (السلسلة {n})",
@@ -900,7 +900,7 @@ LANG.words({
 "Flippers": "زعانف",
 "Ballet shoes": "حذاء باليه",
 "Bunny slippers": "شبشب أرنب",
-"Avatar": "الشخصية", "Classic": "كلاسيكي", "Orbit": "مدار", "Digits": "أرقام", "Juggler": "بهلوان", "Preview": "معاينة", "Gliding seconds": "ثوانٍ انسيابية", "No seconds": "بدون ثوانٍ", "Show clock": "إظهار الساعة", "Ball": "كرة", "On every page": "في كل صفحة", "Fill": "امتلاء", "Hand": "عقرب", 
+"Avatar": "الشخصية", "Classic": "كلاسيكي", "Orbit": "مدار", "Digits": "أرقام", "Juggler": "بهلوان", "Preview": "معاينة", "Seconds: {name}": "الثواني: {name}", "Seconds": "الثواني", "No seconds": "بدون ثوانٍ", "Show clock": "إظهار الساعة", "Ball": "كرة", "On every page": "في كل صفحة", "Fill": "امتلاء", "Hand": "عقرب", 
 "of": "من", "Holding": "في اليد", "Parts": "الأجزاء", "My avatar": "صورتي الرمزية",
 "Balloon": "بالون",
 "Microphone": "ميكروفون",
@@ -1020,5 +1020,7 @@ LANG.words({
 "Nobody can tell yet whether it was sent. Look at this address online before you pay again.": "لا يمكن بعد معرفة ما إذا كان قد أُرسل. انظر إلى هذا العنوان على الإنترنت قبل أن تدفع مرة أخرى.",
 "This payment already went through.": "تمت هذه الدفعة بالفعل.",
 "It took too long, so nothing was sent. Start again.": "استغرق الأمر وقتًا طويلًا، لذا لم يُرسل شيء. ابدأ من جديد.",
-"The payment went through.": "تمت الدفعة."
+"The payment went through.": "تمت الدفعة.",
+"{coin} on {network}": "{coin} على {network}",
+"Network fee, about": "رسوم الشبكة، تقريبًا",
 });

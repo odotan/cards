@@ -71,8 +71,8 @@
     /* Page version: the one place the version is written in code.
        The browser title and the heading are filled in from it. */
     const PAGE_NAME = 'Jonemo';
-    const PAGE_VERSION = 'v1.1.640';   /* every save gets the next number and its own entry in CHANGELOG.md */
-    const PAGE_RELEASED = '2027-01-01T06:31Z';   /* when it was put online, UTC */
+    const PAGE_VERSION = 'v1.1.641';   /* every save gets the next number and its own entry in CHANGELOG.md */
+    const PAGE_RELEASED = '2027-01-01T06:47Z';   /* when it was put online, UTC */
     document.title = PAGE_NAME + ' (' + PAGE_VERSION + ')';
     document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('pageTitle').textContent = PAGE_NAME + ' (' + PAGE_VERSION + ')';
@@ -1165,6 +1165,7 @@
           algo: sv('<path d="M4 20.5L12 3.5l8 17M7.5 15.5l11-5"/>'),
           near: sv('<path d="M6 19.5v-15l12 15v-15"/>'),
         };
+        const net = (window.SHARED_AMOUNTS[id] || {}).logo; if (net) return '<svg viewBox="' + net[0] + '"><path fill="currentColor" fill-rule="evenodd" d="' + net[1] + '"/></svg>';
         return icons[id] || '';
       }
       // v1.0.233: the back of an address card: its derivation path and private key, worked out only while the back is showing and removed when it flips back

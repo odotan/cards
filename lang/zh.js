@@ -262,7 +262,7 @@ LANG.words({
 "Not enough {coin} to pay the network fee": "{coin} 不够支付网络手续费",
 "That amount is too small to send on {coin}": "这个金额太小，没法用 {coin} 发送",
 "Not enough {coin}: you have {had}, and this needs {needed} with the fee": "{coin} 不够：你有 {had}，连手续费一共需要 {needed}",
-"Not enough ETH: this needs {needed} at most, with the fee": "ETH 不够：连手续费最多需要 {needed}",
+"Not enough {coin}: this needs {needed} at most, with the fee": "{coin} 不够：连手续费最多需要 {needed}",
 "This is not a payment to sign from Cards": "这不是来自 Cards 的待签名付款",
 "This page cannot sign {coin} yet": "这个页面还不能为 {coin} 签名",
 "This payment is for another Ethereum network (chain {n})": "这笔付款属于另一个 Ethereum 网络（链 {n}）",
@@ -900,7 +900,7 @@ LANG.words({
 "Flippers": "脚蹼",
 "Ballet shoes": "芭蕾舞鞋",
 "Bunny slippers": "兔子拖鞋",
-"Avatar": "头像", "Classic": "经典", "Orbit": "轨道", "Digits": "数字", "Juggler": "杂耍", "Preview": "预览", "Gliding seconds": "平滑秒针", "No seconds": "不显示秒", "Show clock": "显示时钟", "Ball": "小球", "On every page": "每个页面上", "Fill": "填充", "Hand": "指针", 
+"Avatar": "头像", "Classic": "经典", "Orbit": "轨道", "Digits": "数字", "Juggler": "杂耍", "Preview": "预览", "Seconds: {name}": "秒: {name}", "Seconds": "秒", "No seconds": "不显示秒", "Show clock": "显示时钟", "Ball": "小球", "On every page": "每个页面上", "Fill": "填充", "Hand": "指针", 
 "of": "/", "Holding": "手里拿着", "Parts": "部件", "My avatar": "我的头像",
 "Balloon": "气球",
 "Microphone": "麦克风",
@@ -1020,5 +1020,7 @@ LANG.words({
 "Nobody can tell yet whether it was sent. Look at this address online before you pay again.": "目前还无法确定是否已发送。再次付款前，请先在网上查看这个地址。",
 "This payment already went through.": "这笔付款已经完成。",
 "It took too long, so nothing was sent. Start again.": "时间太久，什么都没有发送。请重新开始。",
-"The payment went through.": "付款已完成。"
+"The payment went through.": "付款已完成。",
+"{coin} on {network}": "{network} 上的 {coin}",
+"Network fee, about": "网络手续费，约",
 });

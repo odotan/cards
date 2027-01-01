@@ -1254,7 +1254,7 @@ static bool wal_open(int k) {                                /* false: the one b
     ok = ok && wal_aside() && load_seed(w, p); memzero(w, sizeof w); memzero(p, sizeof p); if (!ok) { if (have_seed) { drop_text(&wal[wal_at].words); drop_text(&wal[wal_at].pass); } return false; }
     drop_text(&wal[k].words); drop_text(&wal[k].pass); wal_open_is(k); seed_once = !wal[k].kept; return true;
 }
-/* the wallets that were kept without a copy, one bit for each: Wallets says so until there is one */
+/* the wallets that were kept without a copy, one bit for each: Backup says so until there is one */
 static bool copy_skipped; static int late_k;                /* copy_skipped: the one that comes in now is one of them */
 static bool copy_lacks(int k) { return wal[k].on && wal[k].kept && setting_int("no_copy", 0) >> k & 1; }
 static void copy_lacks_set(int k, bool on) { const int was = setting_int("no_copy", 0), is = on ? was | 1 << k : was & ~(1 << k); if (is != was) setting_save_int("no_copy", is); }
@@ -1652,8 +1652,10 @@ static void screen_check(const pay_summary *p) {
     if (!eth && p->warn_all_change) text(c, MENU_CHECK_ALL_BACK, &lv_font_montserrat_18, 260);
     if (!eth && p->warn_unknown_output) text(c, MENU_CHECK_UNKNOWN, &lv_font_montserrat_18, 260);
     if (eth) {
-        snprintf(b, sizeof b, W_SIGN_AMOUNT_ETH, p->eth_value); text(c, b, &lv_font_montserrat_28, 260);
-        snprintf(b, sizeof b, W_SIGN_FEE_AT_MOST_FEE_ETH, p->eth_fee_max); text(c, b, &lv_font_montserrat_18, 260);
+        snprintf(a, sizeof a, "%s %s", p->eth_value, p->net->unit); snprintf(b, sizeof b, W_WALLET_COIN_ON_NETWORK, a, p->net->name); enum { WIDE = 236 };
+        if (text_w(b, &lv_font_montserrat_28) <= WIDE) text(c, b, &lv_font_montserrat_28, 260); else if (text_w(b, &lv_font_montserrat_22) <= WIDE) text(c, b, &lv_font_montserrat_22, 260);
+        else { text(c, p->eth_value, text_w(p->eth_value, &lv_font_montserrat_28) <= WIDE ? &lv_font_montserrat_28 : text_w(p->eth_value, &lv_font_montserrat_22) <= WIDE ? &lv_font_montserrat_22 : &lv_font_montserrat_18, 260); snprintf(b, sizeof b, W_WALLET_COIN_ON_NETWORK, p->net->unit, p->net->name); text(c, b, &lv_font_montserrat_20, 260); }
+        snprintf(a, sizeof a, "%s %s", p->eth_fee_max, p->net->unit); snprintf(b, sizeof b, p->net->more ? W_SIGN_FEE_ABOUT_FEE : W_SIGN_FEE_AT_MOST_FEE, a); text(c, b, &lv_font_montserrat_18, 260);
         snprintf(b, sizeof b, W_SIGN_FROM_ADDRESS_N, (unsigned)p->eth_index + 1); text(c, b, &lv_font_montserrat_18, 230); address_rows(c, p->eth_to);
     } else {
         for (int i = 0; i < p->n_sends; i++) {
@@ -3177,7 +3179,7 @@ static void pull_end(lv_point_t p, bool let_go) {
    The choices are round buttons of different sizes, the first and biggest the way most people go. They drop
    in from the top one after another, bounce off each other and the round edge like rubber marbles in a bowl,
    and settle at the bottom. They can be tapped while they fall. The same drop every time: no randomness. */
-#define MM_MAX 18                                  /* up to 7 choices sized by importance; more (coins) all alike */
+#define MM_MAX CIRCLES_MAX                                  /* up to 7 choices sized by importance; more (coins) all alike */
 /* The app's palette (PASTELS in index.html: seven colours, light and dark of each). The puck's own navy and
    light blue are Deep Blue's pair. A marble takes one pair: the light colour with the dark one for its words. */
 typedef struct { lv_obj_t *b; float x, y, vx, vy, r; int t0; bool in, held, pinned, thrown, home; float r_to; uint32_t bg, ink; bool touch, lay, may_out, out, aimed; float glide, pull; float ax, ay; bool sign; bool rim, still; float sx, sy, sr, gx, gy, gr; } mm_ball;   /* home: the arc, Back; rim: a circle at the edge of the glass; still: it stays where it is, and a finger that moves on it is the page's; sx, sy, sr: where those two stand, gx, gy, gr: where one glides from */
@@ -3748,8 +3750,8 @@ static float name_in(words_t *q, const char *name, const lv_font_t *f, float r) 
 #define COIN_LEAST 24.6f                                    /* its ticker, in the smallest letters there are, clear of its edge */
 static float mm_tight = 1;                                  /* how much smaller than usual the smallest may be, on a screen with more circles than fit (map_lay) */
 static int mm_least(const menu_item *it) {                  /* big enough for all of its name at 16 pt, and never tiny */
-    if (it->icon) return 0; static EXT_RAM_BSS_ATTR struct { uint32_t of; int r; } had[64]; uint32_t h = 2166136261u ^ (uint32_t)(set_caps != 0); for (const char *p = it->label; *p; p++) h = (h ^ (uint8_t)*p) * 16777619u; if (!h) h = 1;
-    typeof(had[0]) *const c = &had[h % 64]; if (c->of != h) { char up[64]; name_caps(up, sizeof up, it->label); c->r = (int)ceilf(name_in(NULL, up, strlen(up) > 7 && !strchr(up, ' ') ? &lv_font_montserrat_14 : &lv_font_montserrat_16, 0)); c->of = h; } return LV_MAX(c->r, (int)lrintf((it >= sim_items && it < sim_items + 8 ? MENU_SIM_LEAST : STY_MAP_WORDS_LEAST) * mm_tight * LV_MIN(1.0f, look_fill()) * LCD_R));
+    if (it->icon) return 0; static EXT_RAM_BSS_ATTR struct { uint32_t of; int r; } had[64]; const bool steps = it->of && it->of->steps; uint32_t h = 2166136261u ^ (uint32_t)(set_caps != 0) ^ (uint32_t)steps << 1; for (const char *p = it->label; *p; p++) h = (h ^ (uint8_t)*p) * 16777619u; if (!h) h = 1;
+    typeof(had[0]) *const c = &had[h % 64]; if (c->of != h) { char up[64]; name_caps(up, sizeof up, it->label); c->r = (int)ceilf(name_in(NULL, up, strlen(up) > 7 && !strchr(up, ' ') ? steps ? &lv_font_montserrat_12 : &lv_font_montserrat_14 : steps ? &lv_font_montserrat_14 : &lv_font_montserrat_16, 0)); c->of = h; } return LV_MAX(c->r, (int)lrintf((it >= sim_items && it < sim_items + 8 ? MENU_SIM_LEAST : STY_MAP_WORDS_LEAST) * mm_tight * LV_MIN(1.0f, look_fill()) * LCD_R));
 }
 static EXT_RAM_BSS_ATTR menu_item set_items[MM_MAX];
 #ifndef MENU_SETTINGS_INSIDE_NOW
@@ -3757,8 +3759,16 @@ static EXT_RAM_BSS_ATTR menu_item set_items[MM_MAX];
 #endif
 static float mm_share(const menu_item *items) { return items == set_items ? MENU_SETTINGS_INSIDE_NOW : items == sim_items ? STY_SIM_INSIDE : items[0].of && items[0].of->inside > 0 ? items[0].of->inside : STY_MAP_INSIDE; }   /* how much of the glass the ones inside take together; Settings is fuller (shared/menu.js inside) */
 static float map_open(const menu_item *items, int n);
+/* A menu whose circles get smaller one after another, in even steps, as large as the glass allows: the clearest steps with which each still holds its name (shared/styles.js map step) */
+static bool mm_steps(const menu_item *items, int n, float *out) {
+    if (!n || !items[0].of || !items[0].of->steps) return false; int at[MM_MAX], m = 0; for (int i = 0; i < n; i++) { out[i] = 0; if (!is_sign(&items[i]) && !in_arc(&items[i]) && !items[i].arc && !items[i].edge) at[m++] = i; }
+    const float open = map_open(items, n), fill = look_fill(); for (float q = 1 - STY_MAP_STEP; ; q += .01f) {
+        const bool last = q > 1 - STY_MAP_STEP_LEAST; float sum = 0, r = 1, had = 1e6f; for (int j = 0; j < m; j++, r *= q) sum += r * r; bool ok = true; r = LV_MIN(STY_MARBLE_MAX_R / (float)LCD_R, sqrtf(STY_MAP_STEP_INSIDE * open / LV_MAX(1.0f, sum))) * LCD_R * fill;
+        for (int j = 0; j < m; j++, r *= q) { const float least = mm_least(&items[at[j]]); ok &= r + STY_MAP_STEP_GIVE * LCD_R >= least; out[at[j]] = had = LV_MIN(had, LV_MAX(r, least)); } if (ok || last) return true;
+    }
+}
 static void mm_radii(const menu_item *items, int n, float *out) {   /* the ones that lie inside, by their place in the list, together their share of the glass */
-    float area = 0; int prev = 999, m = n, j = 0; for (int i = 0; i < n; i++) m -= is_sign(&items[i]); const bool alike = m < n || (n && items[0].of && items[0].of->alike);   /* the signs have rows of their own, and the circles under them are all alike */
+    if (mm_steps(items, n, out)) return; float area = 0; int prev = 999, m = n, j = 0; for (int i = 0; i < n; i++) m -= is_sign(&items[i]); const bool alike = m < n || (n && items[0].of && items[0].of->alike);   /* the signs have rows of their own, and the circles under them are all alike */
     for (int i = 0; i < n; i++) if (!is_sign(&items[i]) && !in_arc(&items[i]) && !items[i].arc && !items[i].edge) { const float r = items == sim_items ? 60 - 5 * j : items[i].r ? items[i].r : alike ? 40 : MM_SIZE(m, j); area += r * r; j++; } j = 0;
     const float open = area > 0 ? map_open(items, n) : 1, grow = LV_MAX(sqrtf(open), sqrtf(mm_share(items) * open * LCD_R * LCD_R / LV_MAX(1.0f, area)));   /* Never this full; room to move without jostling */
     const float fill = look_fill(); int coins = 0, coin = 0; for (int i = 0; i < n; i++) coins += (items[i].icon || items[i].drops) && !items[i].r;
@@ -3932,7 +3942,7 @@ static void arc_name(lv_obj_t *l, const char *t, float nearer) {   /* the words 
 static void mm_word(const menu_item *it, int i) {
     if (mm[i].sign) { sign_again(mm[i].b, set_caps != 0); return; }
     lv_obj_t *b = mm[i].b, *l = lv_obj_get_child(b, 0); int r = (int)lrintf(mm[i].rim || mm_gliding ? mm[i].sr : mm[i].r);   /* as big as it will be: on its way it can be smaller */
-    static const lv_font_t *const steps[] = { &lv_font_montserrat_20, &lv_font_montserrat_18, &lv_font_montserrat_16, &lv_font_montserrat_14 };   /* the last one for a long word, as mm_least has it */
+    static const lv_font_t *const steps[] = { &lv_font_montserrat_20, &lv_font_montserrat_18, &lv_font_montserrat_16, &lv_font_montserrat_14, &lv_font_montserrat_12 };   /* the last ones for a long word, as mm_least has it */
     char up[64]; name_caps(up, sizeof up, it->label); lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0); if (it->icon) lv_label_set_text(l, up);
     if (it->arc) { arc_name(l, up, 0); return; }
     if (mm[i].rim) {                                        /* one at the edge: clear of its own edge and of the glass's */
@@ -3942,7 +3952,7 @@ static void mm_word(const menu_item *it, int i) {
     }
     lv_obj_set_width(l, LV_SIZE_CONTENT); lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP);
     if (it->icon) { int k = r >= 70 ? 0 : r >= 50 ? 1 : 2; while (k < 2 && words_hold(corner_far(0, 0, text_w(up, steps[k]), .72f * lv_font_get_line_height(steps[k]))) > r) k++; lv_obj_set_style_text_font(l, steps[k], 0); lv_obj_center(l); return; }
-    words_t q = { 0 }; for (int k = r >= 70 ? 0 : r >= 50 ? 1 : 2; k < 4 && name_in(&q, up, steps[k], r) > r; k++) ;
+    words_t q = { 0 }; for (int k = r >= 70 ? 0 : r >= 50 ? 1 : 2; k < 5 && name_in(&q, up, steps[k], r) > r; k++) ;
     lv_label_set_text(l, q.text); lv_obj_set_style_text_font(l, q.font, 0);
     lv_obj_center(l);
 }
@@ -4136,7 +4146,9 @@ static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *it
 
 static void mm_note(int i, const char *t) {                  /* a small line or two under a circle's name */
     lv_obj_t *const b = mm[i].b, *l = lv_label_create(b); int rows = 1; for (const char *q = t; *q; q++) rows += *q == '\n'; lv_obj_t *const name = lv_obj_get_child(b, 0); lv_obj_update_layout(b); const int more = LV_MAX(0, lv_obj_get_height(name) - lv_font_get_line_height(lv_obj_get_style_text_font(name, 0))) / 2; lv_obj_set_style_translate_y(name, -7 * rows, 0); lv_label_set_text(l, t);
-    lv_obj_set_style_text_font(l, &lv_font_montserrat_16, 0); lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0); lv_obj_set_style_text_color(l, lv_color_hex(mm[i].ink), 0); lv_obj_set_style_text_opa(l, 178, 0); lv_obj_align(l, LV_ALIGN_CENTER, 0, (rows > 1 ? 13 : 11) + more);
+    static const lv_font_t *const step[] = { &lv_font_montserrat_16, &lv_font_montserrat_14, &lv_font_montserrat_12 }; int k = 0; const char *last = strrchr(t, '\n'); last = last ? last + 1 : t;   /* smaller where the circle is too narrow for its lowest row */
+    const float r = mm[i].sr - 4, y = (rows > 1 ? 13 : 11) + more + 8.0f * rows; while (k < 2 && y < r && text_w(last, step[k]) > 2 * sqrtf(r * r - y * y)) k++;
+    lv_obj_set_style_text_font(l, step[k], 0); lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0); lv_obj_set_style_text_color(l, lv_color_hex(mm[i].ink), 0); lv_obj_set_style_text_opa(l, 178, 0); lv_obj_align(l, LV_ALIGN_CENTER, 0, (rows > 1 ? 13 : 11) + more);
 }
 static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *items, int n, const char *foot);
 /* How many words: every BIP-39 length, 12, 15, 18, 21 or 24, for typing, a new seed or spinning one. */
@@ -4785,13 +4797,13 @@ static void row_put(lv_obj_t *l, const char *t, const lv_font_t *f, float y, flo
 }
 static void ap_foot(void) {
     const int f = (int)floorf(ap_at[0] + 1e-4f), i = ap_nth(f), j = ap_nth(f + 1), i0 = (int)floorf(ap_at[1] + .001f); const float t = LV_CLAMP(0.0f, ap_at[0] - f, 1.0f), v = LV_MAX(0.0f, ap_at[1] - i0), s = t > .002f ? t : v, much = fabsf(1 - 2 * s);   /* on the way from one to the next, the one goes out and the other comes in */
-    const int c = ap_coins[t > .5f ? j : i], n = LV_CLAMP(0, t > .002f ? ap_index[c] : i0 + (v > .5f), ap_last(c)); const char *const name = APP_COINS[c].name; char sum[24] = "", b[56]; bool fresh = true, three = false; const ap_page *p = ap_find(c, n); if (!p || p->state < AP_CODED || !amounts_get(p->text, sum, sizeof sum, &fresh)) sum[0] = 0;
-    snprintf(b, sizeof b, sum[0] ? "%s %s" : "%s%s", sum, name);
-    if (sum[0] && text_w(b, &lv_font_montserrat_22) > STY_ADR_NAME_WIDE) { three = true; while (strchr(sum, '.') && text_w(sum, &lv_font_montserrat_18) > STY_ADR_NAME_WIDE) { char *e = sum + strlen(sum) - 1; *e = 0; if (e > sum && e[-1] == '.') e[-1] = 0; } }
+    const int c = ap_coins[t > .5f ? j : i], n = LV_CLAMP(0, t > .002f ? ap_index[c] : i0 + (v > .5f), ap_last(c)); const char *const name = APP_COINS[c].name; char sum[24] = "", b[56]; bool fresh = true, three = false; const ap_page *p = ap_find(c, n); if (!p || p->state < AP_CODED || !amounts_get(c, p->text, sum, sizeof sum, &fresh)) sum[0] = 0;
+    const network *const net = network_at(c); const bool on = net && net->chain != 1; if (sum[0] && on) { char q[24]; snprintf(q, sizeof q, "%s %s", sum, net->unit); snprintf(b, sizeof b, W_WALLET_COIN_ON_NETWORK, q, name); } else snprintf(b, sizeof b, sum[0] ? "%s %s" : "%s%s", sum, name);
+    if (sum[0] && text_w(b, &lv_font_montserrat_22) > STY_ADR_NAME_WIDE) { three = true; while (strchr(sum, '.') && text_w(sum, &lv_font_montserrat_18) > STY_ADR_NAME_WIDE) { char *e = sum + strlen(sum) - 1; *e = 0; if (e > sum && e[-1] == '.') e[-1] = 0; } if (on) { strncat(sum, " ", sizeof sum - strlen(sum) - 1); strncat(sum, net->unit, sizeof sum - strlen(sum) - 1); } }
     const float old = fresh ? 1 : STY_ADR_OLD; row_put(ap_sum_l, three ? sum : "", &lv_font_montserrat_18, STY_ADR_LINE_Y - 2 * STY_ADR_THREE_GAP, much * old); row_put(ap_name, three ? name : b, three ? &lv_font_montserrat_18 : &lv_font_montserrat_22, STY_ADR_LINE_Y - (three ? STY_ADR_THREE_GAP : STY_ADR_NAME_GAP), much * (three ? 1 : old));
     if (ap_said && lv_tick_get() < ap_said) return; ap_said = 0; snprintf(b, sizeof b, W_WALLET_ADDRESS_N, n + 1); row_put(ap_line, b, &lv_font_montserrat_18, STY_ADR_LINE_Y, much);
 }
-static bool ap_sends(int c) { return coin_by_tag(APP_COINS[c].id) != NULL; }   /* it can sign a payment of that coin */
+static bool ap_sends(int c) { return network_at(c) || coin_by_tag(APP_COINS[c].id); }   /* it can sign a payment of that coin */
 static void ap_send_shows(void) { if (mm_n > 0 && mm_scr == ap_scr) { const lv_opa_t o = ap_sends(addr_coin) ? LV_OPA_COVER : (lv_opa_t)(255 * STY_ADR_OFF); if (lv_obj_get_style_opa(mm[0].b, 0) != o) lv_obj_set_style_opa(mm[0].b, o, 0); } }
 static void ap_arc_step(void) { ap_row_step(); ap_foot(); ap_send_shows(); }
 /* What is on the address in front is asked about once it has stood still a moment, while the page is up. The big puck joins the Wi-Fi for that, if it knows one; the small one notes it for its updater */
@@ -5013,14 +5025,15 @@ static bool coin_away(int c) {                             /* dropped into Other
     if (!addr_pick) { if (head_scr == mm_scr && head_l) lv_obj_add_flag(head_l, LV_OBJ_FLAG_HIDDEN); coins_say(mm_scr, W_ADDRESSES_PULL_DOWN_ADD_COINS); }
     return true;
 }
+static const char *coin_tick(int c) {                       /* under its logo: the letters it goes by */
+    static EXT_RAM_BSS_ATTR char t[AC_COUNT][8]; snprintf(t[c], sizeof t[c], "%s", APP_COINS[c].id); for (char *q = t[c]; *q; q++) *q = (char)toupper((unsigned char)*q); return t[c];
+}
 static int addresses_rows(menu_item *to) {
     int n = 0;
     /* Marbles, each coin in its own colour; tap one for its address card. Other coins brings in the ones not here. */
     for (int i = 0; i < AC_COUNT; i++) {
         if (!coin_shown(i)) continue;
-        static char tick[AC_COUNT][8];
-        snprintf(tick[i], sizeof tick[i], "%s", APP_COINS[i].id); for (char *q = tick[i]; *q; q++) *q = (char)toupper((unsigned char)*q);
-        to[n++] = (menu_item){ tick[i], screen_address, i, COIN_LOGO[i], coin_own(i, 0), coin_own(i, 1) };
+        to[n++] = (menu_item){ coin_tick(i), screen_address, i, COIN_LOGO[i], coin_own(i, 0), coin_own(i, 1) };
     }
     to[n++] = (menu_item){ W_COMMON_OTHER_COINS, screen_pick_coins, 0, .arc = 2 };   /* the circle above: unseen, where the sheet at the top hangs */
     to[n++] = (menu_item){ W_COMMON_BACK, done_cb, 0 };
@@ -5050,7 +5063,6 @@ static void screen_addresses(lv_event_t *e) {
 }
 /* Other coins, the circle above: every coin that isn't under Addresses. A tap on one adds it: its colours turn round and it goes down through the arc, to the others
 . With the last one gone it says so, and goes back by itself. */
-static char pick_text[AC_COUNT][8];
 static EXT_RAM_BSS_ATTR menu_item pick_items[AC_COUNT + 1];
 static lv_timer_t *pick_back; static lv_obj_t *pick_line;
 static void pick_leave(lv_event_t *e) { click_play(); screen_addresses(NULL); }
@@ -5078,9 +5090,7 @@ static void screen_pick_coins(lv_event_t *e) {
     lv_obj_t *s = new_screen(); page_is(s, screen_pick_coins); int n = 0;
     for (int i = 0; i < AC_COUNT; i++) {
         if (coin_shown(i)) continue;
-        snprintf(pick_text[i], sizeof pick_text[i], "%s", APP_COINS[i].id);   /* the ticker: it fits a small marble */
-        for (char *q = pick_text[i]; *q; q++) *q = (char)toupper((unsigned char)*q);
-        pick_items[n++] = (menu_item){ pick_text[i], pick_tap, i, COIN_LOGO[i], coin_own(i, 0), coin_own(i, 1), .here = true };
+        pick_items[n++] = (menu_item){ coin_tick(i), pick_tap, i, COIN_LOGO[i], coin_own(i, 0), coin_own(i, 1), .here = true };
     }
     const lv_event_cb_t under = over_back_at(pick_under); pick_items[n++] = (menu_item){ W_COMMON_BACK, under ? under : pick_leave, 0 };   /* it came from the top over My coins: up it goes again */
     mm_called = W_COMMON_OTHER_COINS; marble_menu(s, NULL, pick_items, n, NULL); lv_obj_add_event_cb(s, pick_gone, LV_EVENT_DELETE, s);
@@ -5897,16 +5907,16 @@ static void wal_name_done(void) { char *a = wal_typed, *z; while (*a == ' ') a++
 static void wal_tap(lv_event_t *e) { const int k = menu_arg; if (k == wal_at) { snprintf(wal_typed, sizeof wal_typed, "%s", wal_name(k)); show(lv_obj_get_screen(type_page((keyboard){ .title = MENU_MANY_NAME, .word = MENU_PIN_OK, .hint = wal_name(k), .text = wal_typed, .room = sizeof wal_typed, .least = 1, .done = wal_name_done }, screen_wallets))); return; } wal_to = k; pin_act(wal_goes, wal_gone, screen_wallets); }
 static void wal_create(lv_event_t *e) { wal_adding = true; screen_create(NULL); }
 static void wal_have(lv_event_t *e) { wal_adding = true; screen_have(NULL); }
-static bool wal_paged(void) { return wal_several() || copy_lacking() >= 0; }   /* Wallets is there with two, or to say that the one has no copy */
-static void copy_late(lv_event_t *e);
 static void screen_another(lv_event_t *e) {
-    static const menu_do does[] = { { "create", wal_create }, { "have", wal_have } }; static EXT_RAM_BSS_ATTR menu_item it[3]; int n = menu_from("another", does, MENU_N(does), it, 2); it[n++] = menu_back(wal_paged() ? screen_wallets : screen_set_seed); wal_adding = false;
+    static const menu_do does[] = { { "create", wal_create }, { "have", wal_have } }; static EXT_RAM_BSS_ATTR menu_item it[3]; int n = menu_from("another", does, MENU_N(does), it, 2); it[n++] = menu_back(wal_several() ? screen_wallets : screen_set_seed); wal_adding = false;
     lv_obj_t *s = new_screen(); page_is(s, screen_another); marble_menu(s, menu_title("another"), it, n, MENU_MANY_SUB); show(s);
 }
 static void screen_wallets(lv_event_t *e) {
-    static EXT_RAM_BSS_ATTR menu_item it[SEEDS + 4]; const int lacks = copy_lacking(); static char none[80]; const menu_do does[] = { { "copy_now", lacks >= 0 ? copy_late : NULL }, { "delete_wallet", wal_delete }, { "add_wallet", wal_count() < SEEDS ? screen_another : NULL } }; int n = 0, open = 0; wal_adding = false;
+    static EXT_RAM_BSS_ATTR menu_item it[SEEDS + 3]; const menu_do does[] = { { "delete_wallet", wal_delete }, { "add_wallet", wal_count() < SEEDS ? screen_another : NULL } }; int n = 0, open = 0; wal_adding = false;
     for (int k = 0; k < SEEDS; k++) if (wal[k].on) { static char name[SEEDS][WAL_NAME]; snprintf(name[k], sizeof name[k], "%s", wal_name(k)); if (k == wal_at) open = n; it[n++] = (menu_item){ name[k], wal_tap, k, .look = (uint8_t)(1 + MENU_MANY_LOOKS[k % MENU_N(MENU_MANY_LOOKS)]), .inv = k != wal_at, .here = k != wal_at, .r = 58 }; }
-    n += menu_from("wallets", does, 3, it + n, 3); if (lacks >= 0) snprintf(none, sizeof none, MENU_COPY_NONE, wal_name(lacks)); it[n++] = menu_back(screen_set_seed); lv_obj_t *s = new_screen(); page_is(s, screen_wallets); marble_menu(s, menu_title("wallets"), it, n, lacks >= 0 ? none : NULL); mm_note(open, MENU_MANY_OPEN); show(s);
+    n += menu_from("wallets", does, MENU_N(does), it + n, 2); it[n++] = menu_back(screen_set_seed); lv_obj_t *s = new_screen(); page_is(s, screen_wallets); marble_menu(s, menu_title("wallets"), it, n, NULL);
+    for (int i = 0; i < n; i++) if (it[i].go == wal_tap) { char t[60] = ""; if (i == open) snprintf(t, sizeof t, "%s%s", MENU_MANY_OPEN, copy_lacks(it[i].arg) ? "\n" : ""); if (copy_lacks(it[i].arg)) strlcat(t, MENU_COPY_NONE_SHORT, sizeof t); if (t[0]) mm_note(i, t); }
+    show(s);
 }
 static void screen_pin(lv_event_t *e), pin_holds(lv_obj_t *s), asks_again(lv_event_t *e);
 static bool card_wants(void); static void card_flip(lv_event_t *e);
@@ -5914,8 +5924,8 @@ static void screen_security_wallets(lv_event_t *e) {}      /* stands for one of 
 static void screen_set_seed(lv_event_t *e) {
     static const menu_do does[] = { { "pin", screen_pin, 0 }, { "backup", screen_export, 0 }, { "forget", forget_flip, 0, seed_saved, forget_asks }, { "keep_card", card_flip, 0, card_wants }, { "add_wallet", screen_security_wallets } };
     static EXT_RAM_BSS_ATTR menu_item it[MM_MAX]; int n = menu_from("security", does, MENU_N(does), it, MM_MAX - 1); it[n++] = menu_back(settings_back); wal_adding = false;
-    for (int i = 0; i < n; i++) if (it[i].go == screen_security_wallets) { if (!have_seed) { memmove(&it[i], &it[i + 1], (size_t)(--n - i) * sizeof *it); break; } it[i].go = wal_paged() ? screen_wallets : screen_another; if (wal_paged()) it[i].label = menu_title("wallets"); }
-    lv_obj_t *s = new_screen(); page_is(s, screen_set_seed); marble_menu(s, menu_title("security"), it, n, NULL); for (int i = 0; i < n; i++) if (it[i].go == screen_pin) mm_note(i, pn.on ? MENU_PIN_ON : MENU_PIN_OFF); else if (it[i].go == screen_wallets && copy_lacking() >= 0) mm_note(i, MENU_COPY_NONE_SHORT); show(s);
+    for (int i = 0; i < n; i++) if (it[i].go == screen_security_wallets) { if (!have_seed) { memmove(&it[i], &it[i + 1], (size_t)(--n - i) * sizeof *it); break; } it[i].go = wal_several() ? screen_wallets : screen_another; if (wal_several()) it[i].label = menu_title("wallets"); }
+    lv_obj_t *s = new_screen(); page_is(s, screen_set_seed); marble_menu(s, menu_title("security"), it, n, NULL); for (int i = 0; i < n; i++) if (it[i].go == screen_pin) mm_note(i, pn.on ? MENU_PIN_ON : MENU_PIN_OFF); else if (it[i].go == screen_export && copy_lacking() >= 0) mm_note(i, MENU_COPY_NONE_SHORT); show(s);
 }
 static void screen_testing(lv_event_t *e);
 static void home_logo(lv_obj_t *s, int cx, int cy);
@@ -6427,15 +6437,13 @@ static void screen_testing(lv_event_t *e) {
 static bool tests_shown(void) { return MENU_TESTING && setting_int("show_tests", SET_DEF_SHOW_TESTS); }
 static void screen_advanced(lv_event_t *e);
 static void tests_flip(lv_event_t *e) { setting_save_int("show_tests", !tests_shown()); mm_again(); }
-static bool glide_on(void) { return clock_glide; }
-static void glide_flip(lv_event_t *e) { clock_glide = !clock_glide; setting_save_int("glide", clock_glide); }
 #if SET_TESTING
 static bool crash_on(void) { return setting_int("crash_send", SET_DEF_CRASH_SEND); }
 static void crash_flip(lv_event_t *e) { setting_save_int("crash_send", !crash_on()); if (!crash_on()) crash_went(); }   /* off: what waited stays here */
 #endif
 static void screen_advanced(lv_event_t *e) {
     const menu_do does[] = { { "bar_on", bar_on_flip, 0, bar_there }, { "bar_look", bar_look_flip, 0, bar_is_solid }, { "bar_fades", bar_fades_flip, 0, bar_fades_on }, { "letters", letters_flip, 0, letters_on }, { "keys_move", keys_move_flip, 0, keys_move_on }, 
-        { "glide", glide_flip, 0, glide_on }, { "fps", fps_toggle, 0, fps_on },
+        { "fps", fps_toggle, 0, fps_on },
 #if SET_TESTING
         { "crash_send", MENU_TESTING ? crash_flip : NULL, 0, crash_on },
 #endif
@@ -8287,7 +8295,7 @@ static bool show_plain(void) {
 static void show_picture(void) {                            /* over the screen: the page fades in, then he on it */
     float x, y, e; show_eye(&x, &y, &e); const float u = sw.u, E = mixf(sw.e, e, u), X = mixf(sw.x, x, u), Y = mixf(sw.y, y, u), k = E / e;
     show_room(); const float s = sw.small, l = sw.low; sw.bent = false; sw.ground = sw.here ? sw.under : fm.shot[1].px;
-    if (sw.av) { him_begin(sw.pic, sw.ink, sw.paper); him_finish(sw.pic); him_begin(sw.eyes, sw.ink, sw.paper); him_finish(sw.eyes); sw.eyes_too = sw.head = false; jspage_room(0, l * 180 / LCD_R, s); } else {
+    if (sw.av) { him_begin(sw.pic, sw.ink, sw.paper); him_finish(sw.pic); him_begin(sw.eyes, sw.ink, sw.paper); him_finish(sw.eyes); sw.eyes_too = sw.head = false; jspage_room(0, clock_way() ? 0 : l * 180 / LCD_R, clock_way() ? 1 : s); } else {   /* a clock keeps its size and its place, whatever comes and goes at the edges */
 #if ROOMY
     sw.bent = show_bent((X - x * k) * s, (Y - y * k) * s + l, k * s);
 #endif
@@ -8533,7 +8541,7 @@ static arc_to arc_leads(lv_event_cb_t back, lv_color_t own) {
 #if ROOMY
         { screen_recorder, PAGE_RECORDER }, { rc_back, PAGE_RECORDER }, { rl_back, NULL, back_older }, { rv_back, PAGE_RECORDINGS }, { rv_page, NULL, back_recording }, { rc_clock_back, PAGE_RECORDING },
 #endif
-        { screen_set_seed, PAGE_SECURITY }, { screen_pin, PAGE_PIN }, { asks_again, PAGE_PIN }, { new_leave, PAGE_PIN }, { new_done, PAGE_PIN }, { again_back, PAGE_PIN }, { first_before, PAGE_SETTINGS }, { clock_again, menu_title("clock") }, { offer_again, W_COMMON_WI_FI }, { copy_back, PAGE_PIN_COPY }, { copy_again, PAGE_PIN_COPY }, { copy_leave, NULL, back_copy }, { cc_list_again, PAGE_CARD_WALLETS }, { cc_one_again, NULL, back_card }, { cc_lock_again, PAGE_CARD_LOCK }, { cc_lock_leave, PAGE_SECURITY }, { confirm_again, PAGE_MNEM }, { screen_wallets, NULL, back_wallets }, { flow_ready, PAGE_READY }, { dont_sign_cb, PAGE_READY },
+        { screen_set_seed, PAGE_SECURITY }, { screen_pin, PAGE_PIN }, { asks_again, PAGE_PIN }, { new_leave, PAGE_PIN }, { new_done, PAGE_PIN }, { again_back, PAGE_PIN }, { first_before, PAGE_SETTINGS }, { clock_again, menu_title("clock") }, { offer_again, W_COMMON_WI_FI }, { copy_back, PAGE_PIN_COPY }, { copy_again, PAGE_PIN_COPY }, { copy_leave, NULL, back_copy }, { cc_list_again, PAGE_CARD_WALLETS }, { screen_export, PAGE_BACKUP }, { cc_one_again, NULL, back_card }, { cc_lock_again, PAGE_CARD_LOCK }, { cc_lock_leave, PAGE_SECURITY }, { confirm_again, PAGE_MNEM }, { screen_wallets, NULL, back_wallets }, { flow_ready, PAGE_READY }, { dont_sign_cb, PAGE_READY },
 #endif
     };
     if (back == done_cb

@@ -15,7 +15,7 @@ void js_canvas_free(void);
 extern const uint16_t *js_canvas_ground;
 #define JS_CANVAS_INK 0xC8D3EB                                             /* and with that page comes its second color, for what is written on it: this one, a step beside the base light blue, is that, and the next one is half of it */
 #define JS_CANVAS_HALF 0x7A859D
-extern uint32_t js_canvas_ink[2];
+extern uint32_t js_canvas_ink[2], js_canvas_paper; extern bool js_canvas_pair;      /* without a picture of the page the two colors can still be others: pair, and paper in place of the page's */
 extern int js_canvas_shapes;                                               /* how many shapes the last one had */
 /* the words, from whoever has the letters: x and y as the canvas means them; align: 0 left, 1 middle, 2 right */
 typedef void (*js_canvas_text_t)(uint16_t *pic, int w, int h, const char *s, float x, float y, float px, int weight, int align, int middle, uint32_t argb, float alpha); extern js_canvas_text_t js_canvas_text;

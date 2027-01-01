@@ -262,7 +262,7 @@ LANG.words({
 "Not enough {coin} to pay the network fee": "नेटवर्क फ़ीस देने के लिए काफ़ी {coin} नहीं है",
 "That amount is too small to send on {coin}": "{coin} पर भेजने के लिए यह रकम बहुत छोटी है",
 "Not enough {coin}: you have {had}, and this needs {needed} with the fee": "काफ़ी {coin} नहीं है: आपके पास {had} है, और इसके लिए फ़ीस समेत {needed} चाहिए",
-"Not enough ETH: this needs {needed} at most, with the fee": "काफ़ी ETH नहीं है: इसके लिए फ़ीस समेत ज़्यादा से ज़्यादा {needed} चाहिए",
+"Not enough {coin}: this needs {needed} at most, with the fee": "काफ़ी {coin} नहीं है: इसके लिए फ़ीस समेत ज़्यादा से ज़्यादा {needed} चाहिए",
 "This is not a payment to sign from Cards": "यह Cards से साइन के लिए आया पेमेंट नहीं है",
 "This page cannot sign {coin} yet": "यह पेज अभी {coin} पर साइन नहीं कर सकता",
 "This payment is for another Ethereum network (chain {n})": "यह पेमेंट किसी दूसरे Ethereum नेटवर्क के लिए है (चेन {n})",
@@ -900,7 +900,7 @@ LANG.words({
 "Flippers": "फ़्लिपर",
 "Ballet shoes": "बैले जूते",
 "Bunny slippers": "खरगोश चप्पल",
-"Avatar": "अवतार", "Classic": "क्लासिक", "Orbit": "कक्षा", "Digits": "अंक", "Juggler": "बाज़ीगर", "Preview": "पूर्वावलोकन", "Gliding seconds": "सरकते सेकंड", "No seconds": "बिना सेकंड", "Show clock": "घड़ी दिखाएँ", "Ball": "गेंद", "On every page": "हर पेज पर", "Fill": "भरना", "Hand": "सुई", 
+"Avatar": "अवतार", "Classic": "क्लासिक", "Orbit": "कक्षा", "Digits": "अंक", "Juggler": "बाज़ीगर", "Preview": "पूर्वावलोकन", "Seconds: {name}": "सेकंड: {name}", "Seconds": "सेकंड", "No seconds": "बिना सेकंड", "Show clock": "घड़ी दिखाएँ", "Ball": "गेंद", "On every page": "हर पेज पर", "Fill": "भरना", "Hand": "सुई", 
 "of": "/", "Holding": "हाथ में", "Parts": "हिस्से", "My avatar": "मेरा अवतार",
 "Balloon": "गुब्बारा",
 "Microphone": "माइक",
@@ -1020,5 +1020,7 @@ LANG.words({
 "Nobody can tell yet whether it was sent. Look at this address online before you pay again.": "अभी पता नहीं चल सकता कि यह भेजा गया या नहीं। दोबारा भुगतान करने से पहले इस पते को ऑनलाइन देखें।",
 "This payment already went through.": "यह भुगतान पहले ही हो चुका है।",
 "It took too long, so nothing was sent. Start again.": "बहुत देर हो गई, इसलिए कुछ नहीं भेजा गया। फिर से शुरू करें।",
-"The payment went through.": "भुगतान हो गया।"
+"The payment went through.": "भुगतान हो गया।",
+"{coin} on {network}": "{network} पर {coin}",
+"Network fee, about": "नेटवर्क फ़ीस, लगभग",
 });

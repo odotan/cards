@@ -21,12 +21,16 @@ const app_coin APP_COINS[AC_COUNT] = {
     [AC_XLM] = { "xlm", "Stellar", true },    [AC_ZEC] = { "zec", "Zcash", false },    [AC_LTC] = { "ltc", "Litecoin", false },
     [AC_NEAR] = { "near", "NEAR", true },     [AC_ATOM] = { "atom", "Cosmos", false }, [AC_ALGO] = { "algo", "Algorand", true },
     [AC_KAS] = { "kas", "Kaspa", false },     [AC_VET] = { "vet", "VeChain", false },  [AC_DASH] = { "dash", "Dash", false },
-    [AC_RUNE] = { "rune", "THORChain", false },
+    [AC_RUNE] = { "rune", "THORChain", false }, NETWORK_NAMES
 };
 /* secp256k1 coins: m/purpose'/coin'/0'/0/i */
 static const uint32_t COIN_TYPE[AC_COUNT] = { [AC_BTC] = 0, [AC_ETH] = 60, [AC_XRP] = 144, [AC_SOL] = 501, [AC_TRX] = 195,
     [AC_DOGE] = 3, [AC_XLM] = 148, [AC_ZEC] = 133, [AC_LTC] = 2, [AC_NEAR] = 397, [AC_ATOM] = 118, [AC_ALGO] = 283,
-    [AC_KAS] = 111111, [AC_VET] = 818, [AC_DASH] = 5, [AC_RUNE] = 931 };
+    [AC_KAS] = 111111, [AC_VET] = 818, [AC_DASH] = 5, [AC_RUNE] = 931, NETWORK_TYPES };
+static const network NETS[] = NETWORKS;
+#define EACH_NET(q) for (const network *q = NETS; q < NETS + sizeof NETS / sizeof *NETS; q++)
+const network *network_of(uint64_t chain) { EACH_NET(q) if (q->chain == chain) return q; return NULL; }
+const network *network_at(int coin) { EACH_NET(q) if (q->coin == coin) return q; return NULL; }
 
 /* the path as numbers; ed25519 paths are all hardened, as SLIP-10 needs */
 static int path_of(int c, uint32_t i, uint32_t p[5]) {
@@ -136,6 +140,7 @@ bool app_address(const hd_node *m, const ed_node *ed, int c, uint32_t i, char *o
     uint8_t key[32], pub[33], b[64], w[80]; size_t wn; bool ok = false;
     if (c < 0 || c >= AC_COUNT || cap < 100 || !key_of(m, ed, c, i, key, pub)) return false;
     memzero(key, sizeof key);
+    if (network_at(c)) { eth_like(pub, out); memzero(key, sizeof key); return true; }
     switch (c) {
     case AC_BTC: h160(pub, 33, b + 1); w[0] = 0; ok = to5(b + 1, 20, w + 1, &wn, sizeof w - 1) && bech32_encode(out, "bc", w, wn + 1, BECH32_ENCODING_BECH32); break;
     case AC_ETH: case AC_VET: eth_like(pub, out); ok = true; break;

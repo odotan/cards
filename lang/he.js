@@ -262,7 +262,7 @@ LANG.words({
 "Not enough {coin} to pay the network fee": "אין מספיק {coin} לעמלת הרשת",
 "That amount is too small to send on {coin}": "הסכום הזה קטן מדי לשליחה ב-{coin}",
 "Not enough {coin}: you have {had}, and this needs {needed} with the fee": "אין מספיק {coin}: יש לכם {had}, וצריך {needed} כולל העמלה",
-"Not enough ETH: this needs {needed} at most, with the fee": "אין מספיק ETH: צריך לכל היותר {needed}, כולל העמלה",
+"Not enough {coin}: this needs {needed} at most, with the fee": "אין מספיק {coin}: צריך לכל היותר {needed}, כולל העמלה",
 "This is not a payment to sign from Cards": "זה לא תשלום לחתימה מ״כרטיסים״",
 "This page cannot sign {coin} yet": "העמוד הזה עוד לא יכול לחתום על {coin}",
 "This payment is for another Ethereum network (chain {n})": "התשלום הזה הוא לרשת Ethereum אחרת (רשת {n})",
@@ -900,7 +900,7 @@ LANG.words({
 "Flippers": "סנפירים",
 "Ballet shoes": "נעלי בלט",
 "Bunny slippers": "נעלי ארנב",
-"Avatar": "אווטאר", "Classic": "קלאסי", "Orbit": "מסלול", "Digits": "ספרות", "Juggler": "להטוטן", "Preview": "תצוגה מקדימה", "Gliding seconds": "שניות רציפות", "No seconds": "בלי שניות", "Show clock": "הצגת שעון", "Ball": "כדור", "On every page": "בכל עמוד", "Fill": "מילוי", "Hand": "מחוג", 
+"Avatar": "אווטאר", "Classic": "קלאסי", "Orbit": "מסלול", "Digits": "ספרות", "Juggler": "להטוטן", "Preview": "תצוגה מקדימה", "Seconds: {name}": "שניות: {name}", "Seconds": "שניות", "No seconds": "בלי שניות", "Show clock": "הצגת שעון", "Ball": "כדור", "On every page": "בכל עמוד", "Fill": "מילוי", "Hand": "מחוג", 
 "of": "מתוך", "Holding": "ביד", "Parts": "חלקים", "My avatar": "האווטאר שלי",
 "Balloon": "בלון",
 "Microphone": "מיקרופון",
@@ -1020,5 +1020,7 @@ LANG.words({
 "Nobody can tell yet whether it was sent. Look at this address online before you pay again.": "עדיין אי אפשר לדעת אם זה נשלח. הסתכלו על הכתובת הזאת ברשת לפני שמשלמים שוב.",
 "This payment already went through.": "התשלום הזה כבר עבר.",
 "It took too long, so nothing was sent. Start again.": "זה לקח יותר מדי זמן, ולכן שום דבר לא נשלח. התחילו מחדש.",
-"The payment went through.": "התשלום עבר."
+"The payment went through.": "התשלום עבר.",
+"{coin} on {network}": "{coin} ברשת {network}",
+"Network fee, about": "עמלת רשת, בערך",
 });

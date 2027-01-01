@@ -3,6 +3,7 @@
 // Run: PUCK=/path/to/puck_host SITE=<the cards repo, one level above esp32/> IMAPFILE=importmap-cards.json \
 //      node --import ./register.mjs esp32/tests/host/test-against-app.mjs
 import path from 'path'; import { pathToFileURL } from 'url'; import { execFileSync } from 'child_process';
+{ const w = {}; new Function('window', (await import('fs')).readFileSync(path.resolve(process.env.SITE, 'shared/amounts.js'), 'utf8'))(w); globalThis.SHARED_AMOUNTS = w.SHARED_AMOUNTS; }   // and its networks
 const W = (await import(pathToFileURL(path.resolve(process.env.SITE, 'js/wallet.js')).href)).default;
 { const w = {}; new Function('window', (await import('fs')).readFileSync(path.resolve(process.env.SITE, 'shared/words.js'), 'utf8'))(w); globalThis.TEXT = w.TEXT; }   // the app's sentences
 const { mnemonicToSeedSync } = await import('@scure/bip39');
@@ -77,6 +78,9 @@ for (const words of ['abandon abandon abandon abandon abandon abandon abandon ab
   // Ethereum
   const body = { i: 0, chainId: 1, nonce: 5, prio: '1000000000', maxFee: '30000000000', gas: '21000', to: '0x9858EfFD232B4033E47d90003D41EC34EcaEda94', value: '1500000000000000' };
   same('ETH', 'CARDS:SIGN1:ETH:' + base32nopad.encode(new TextEncoder().encode(JSON.stringify(body))));
+  // and the networks like it, each with its own number in the payment
+  for (const c of Object.values(W.COINS).filter(c => c.chainId > 1)) { const t = 'CARDS:SIGN1:ETH:' + base32nopad.encode(new TextEncoder().encode(JSON.stringify({ ...body, chainId: c.chainId, gas: '29491' }))); same(c.name, t); ok(W.readSigned(W.signPayment(t, master).text).id === c.id && puck(words, 'read', t).includes('coin ' + c.id + ' '), tag + ': ' + c.name + ' is told from its number'); }
+  ok(/another Ethereum network/.test(puck(words, 'read', 'CARDS:SIGN1:ETH:' + base32nopad.encode(new TextEncoder().encode(JSON.stringify({ ...body, chainId: 534352 }))))), tag + ': a network it doesn\'t know is refused');
   const body2 = { ...body, i: 2, nonce: 0, value: '123456789012345678901', to: '0x0000000000000000000000000000000000000001' };
   same('ETH address 2, big amount', 'CARDS:SIGN1:ETH:' + base32nopad.encode(new TextEncoder().encode(JSON.stringify(body2))));
 

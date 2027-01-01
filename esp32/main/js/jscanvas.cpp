@@ -87,7 +87,7 @@ static inline void part(float x0, float x1, float h) {                     /* a 
     acc[i + 1] += s * (1.5f - (x0 - i)) - a; for (int k = i + 2; k < j; k++) acc[k] += s; float g = x1 - j, b = .5f * s * g * g, all = a + (s * (1.5f - (x0 - i)) - a) + s * (j - i - 2); acc[j] += h - all - b; acc[j + 1] += b;
 }
 static inline uint16_t blend(uint16_t d, uint32_t c, int a) { uint32_t x = (d | (uint32_t)d << 16) & 0x07E0F81Fu; a = (a + 4) >> 3; return (uint16_t)((x = (x + (((c - x) * a) >> 5)) & 0x07E0F81Fu) | x >> 16); }
-const uint16_t *js_canvas_ground; uint32_t js_canvas_ink[2];
+const uint16_t *js_canvas_ground; uint32_t js_canvas_ink[2], js_canvas_paper; bool js_canvas_pair;
 static inline uint32_t wide_(uint16_t c) { return (c | (uint32_t)c << 16) & 0x07E0F81Fu; }
 typedef struct { const uint8_t *cl; const uint16_t *g; uint8_t *mask; uint16_t *o; uint32_t wide; uint16_t col; float alpha; } Ink;
 static inline void dot(const Ink *k, int x, float c) {
@@ -100,7 +100,7 @@ static inline void run(const Ink *k, int x, int e, float c) {               /* c
     if (a >= 252) { if (((uintptr_t)o & 2) && o < z) *o++ = k->col; const uint32_t two = k->col | (uint32_t)k->col << 16; for (; o + 1 < z; o += 2) *(uint32_t *)o = two; if (o < z) *o = k->col; } else if (a > 3) for (; o < z; o++) *o = blend(*o, k->wide, a);
 }
 static void paint(uint32_t argb, uint8_t *mask) {                          /* all edges at hand, in one colour; or into a mask */
-    if (!ned) return; if (js_canvas_ground && !mask) { const uint32_t c = argb & 0xFFFFFF; if (c == JS_CANVAS_INK || c == JS_CANVAS_HALF) argb = (argb & 0xFF000000u) | js_canvas_ink[c == JS_CANVAS_HALF]; }
+    if (!ned) return; if ((js_canvas_ground || js_canvas_pair) && !mask) { const uint32_t c = argb & 0xFFFFFF; if (c == JS_CANVAS_GROUND && !js_canvas_ground) argb = (argb & 0xFF000000u) | js_canvas_paper; else if (c == JS_CANVAS_INK || c == JS_CANVAS_HALF) argb = (argb & 0xFF000000u) | js_canvas_ink[c == JS_CANVAS_HALF]; }
     Ink in; in.alpha = (argb >> 24) / 255.f * st.alpha; in.col = (uint16_t)((argb >> 8 & 0xF800) | (argb >> 5 & 0x7E0) | (argb >> 3 & 0x1F)); in.wide = (in.col | (uint32_t)in.col << 16) & 0x07E0F81Fu; js_canvas_shapes++; if (!mask && !pic) return; const int cy0 = mask || st.cy0 > first_ ? st.cy0 : first_, cy1 = mask || st.cy1 < last_row ? st.cy1 : last_row; if (cy0 >= cy1) return;
     JS_OUT static int head[HMAX]; int top = H, end = 0;                           /* the edges that begin on each row */
     for (int i = 0; i < ned; i++) { const int y = ed[i].y0 < cy0 ? cy0 : (int)ed[i].y0; if (ed[i].y1 <= cy0 || y >= cy1) continue; if (y < top) { for (int k = y; k < (end ? top : y + 1); k++) head[k] = -1; top = y; if (!end) end = y + 1; } while (y >= end) head[end++] = -1; ed[i].next = head[y]; head[y] = i; }

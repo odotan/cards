@@ -45,7 +45,13 @@ static void cc_list(void) {
 static void (*cc_then)(void); static void cc_kept(void), cc_keep_in(void);   /* the copy that the setup's answer wants, before its wallet is taken: on from there. NULL: from a menu */
 static void cc_list_again(lv_event_t *e) { if (cc_then) cc_keep_in(); else if (cc.adds && sd_check() && !card_copies_any()) screen_set_seed(NULL); else cc_list(); }
 static void cc_start(void) { if (!sd_check()) { card_in_page(MENU_COPY_CARD_NONE_SAYS, cc_start, screen_set_seed); return; } if (card_copies_any()) { cc_list(); return; } cc.n = 0; cc_add(NULL); }
+static void copy_late(lv_event_t *e);
+static void cc_here(lv_event_t *e) { cc_start(); }
 static void screen_export(lv_event_t *e) { cc_then = NULL;             /* Settings > Security > Backup */
+    const int lacks = copy_lacking(); if (lacks >= 0) {
+        static const menu_do does[] = { { "card_list", cc_here }, { "copy_now", copy_late } }; static EXT_RAM_BSS_ATTR menu_item it[3]; int n = menu_from("backup", does, MENU_N(does), it, 2); it[n++] = menu_back(screen_set_seed); cc.adds = true;
+        static char none[80]; snprintf(none, sizeof none, MENU_COPY_NONE, wal_name(lacks)); lv_obj_t *s = new_screen(); page_is(s, screen_export); marble_menu(s, menu_title("backup"), it, n, none); show(s); return;
+    }
     cc.adds = true; if (!have_seed) { screen_note(MOOD_HUH, W_CARD_NO_SEED, W_CARD_BRING_SEED_PUCK_FIRST, screen_set_seed); return; } cc_start();
 }
 static void load_from_card(lv_event_t *e) { cc_then = NULL; cc.adds = false; cc_list(); }

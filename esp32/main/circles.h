@@ -4,7 +4,7 @@
 /* circles.c: where the circles of a screen stand, and how they fall there: the map of circles. The numbers are shared/styles.js map and edges; js/circle-map.js is the
    web app's. Lengths are in radii of the glass, from its middle, y down. Nothing has a fixed place: the ones that peek in from the edge come in first and roll along
    it, then the ones inside fall between them, always the same way, so a screen's circles always end in the same places. */
-#define CIRCLES_MAX 18
+#define CIRCLES_MAX 30
 typedef struct { float r, d, edge; float x, y; bool above, bare; } circle_at;  /* bare, on the first one: the page has no bottom arc, as Home; edge: the weight of one that peeks in from the edge, 0 for one that lies inside: r and d are worked out from it. r: its radius; d: how far it peeks in from the edge, 0 for one that lies inside; x, y: its place, worked out here; above: it is the circle above this one, and shows as the arc at the top; with d, it is a floor instead, its top that far under the middle */
 typedef struct { int n, steps, every; float *xy; const int16_t *ready; bool over; } circle_fall;   /* the way they fell: steps pictures of n places, worked out just now, or ready in the flash in 8192ths. over: shown the other way round, left for right */
 static inline bool fall_there(const circle_fall *f) { return (f->xy || f->ready) && f->steps > 1; }

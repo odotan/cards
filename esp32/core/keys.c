@@ -20,12 +20,12 @@
 
 /* The same order as the app's COIN_ORDER (market cap): btc, eth, doge, ltc, dash. */
 const coin_info COINS[COIN_COUNT] = {
-    [COIN_BTC]  = { COIN_BTC,  "BTC",  "Bitcoin",  "BTC",  8,  KIND_UTXO,    SCRIPT_P2WPKH, { HARD(84), HARD(0),  HARD(0) }, 0x00, 0x05, "bc",   0 },
-    [COIN_ETH]  = { COIN_ETH,  "ETH",  "Ethereum", "ETH",  18, KIND_ACCOUNT, SCRIPT_NONE,   { HARD(44), HARD(60), HARD(0) }, 0,    0,    NULL,   1 },
-    [COIN_DOGE] = { COIN_DOGE, "DOGE", "Dogecoin", "DOGE", 8,  KIND_UTXO,    SCRIPT_P2PKH,  { HARD(44), HARD(3),  HARD(0) }, 0x1e, 0x16, "doge", 0 },
-    [COIN_LTC]  = { COIN_LTC,  "LTC",  "Litecoin", "LTC",  8,  KIND_UTXO,    SCRIPT_P2PKH,  { HARD(44), HARD(2),  HARD(0) }, 0x30, 0x32, "ltc",  0 },
-    [COIN_DASH] = { COIN_DASH, "DASH", "Dash",     "DASH", 8,  KIND_UTXO,    SCRIPT_P2PKH,  { HARD(44), HARD(5),  HARD(0) }, 0x4c, 0x10, "dash", 0 },
-    [COIN_SOL]  = { COIN_SOL,  "SOL",  "Solana",   "SOL",  9,  KIND_SOLANA,  SCRIPT_NONE,   { HARD(44), HARD(501), HARD(0) }, 0,   0,    NULL,   0 },   /* ed25519: core/coins.c has its keys */
+    [COIN_BTC]  = { COIN_BTC,  "BTC",  "Bitcoin",  "BTC",  8,  KIND_UTXO,    SCRIPT_P2WPKH, { HARD(84), HARD(0),  HARD(0) }, 0x00, 0x05, "bc" },
+    [COIN_ETH]  = { COIN_ETH,  "ETH",  "Ethereum", "ETH",  18, KIND_ACCOUNT, SCRIPT_NONE,   { HARD(44), HARD(60), HARD(0) }, 0,    0,    NULL },
+    [COIN_DOGE] = { COIN_DOGE, "DOGE", "Dogecoin", "DOGE", 8,  KIND_UTXO,    SCRIPT_P2PKH,  { HARD(44), HARD(3),  HARD(0) }, 0x1e, 0x16, "doge" },
+    [COIN_LTC]  = { COIN_LTC,  "LTC",  "Litecoin", "LTC",  8,  KIND_UTXO,    SCRIPT_P2PKH,  { HARD(44), HARD(2),  HARD(0) }, 0x30, 0x32, "ltc" },
+    [COIN_DASH] = { COIN_DASH, "DASH", "Dash",     "DASH", 8,  KIND_UTXO,    SCRIPT_P2PKH,  { HARD(44), HARD(5),  HARD(0) }, 0x4c, 0x10, "dash" },
+    [COIN_SOL]  = { COIN_SOL,  "SOL",  "Solana",   "SOL",  9,  KIND_SOLANA,  SCRIPT_NONE,   { HARD(44), HARD(501), HARD(0) }, 0,   0,    NULL },   /* ed25519: core/coins.c has its keys */
 };
 
 const coin_info *coin_by_tag(const char *tag) {

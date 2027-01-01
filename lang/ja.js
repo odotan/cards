@@ -262,7 +262,7 @@ LANG.words({
 "Not enough {coin} to pay the network fee": "ネットワーク手数料を払うための{coin}が足りません",
 "That amount is too small to send on {coin}": "{coin}で送るには金額が小さすぎます",
 "Not enough {coin}: you have {had}, and this needs {needed} with the fee": "{coin}が足りません。残高は{had}で、手数料込みで{needed}必要です",
-"Not enough ETH: this needs {needed} at most, with the fee": "ETHが足りません。手数料込みで最大{needed}必要です",
+"Not enough {coin}: this needs {needed} at most, with the fee": "{coin}が足りません。手数料込みで最大{needed}必要です",
 "This is not a payment to sign from Cards": "これはCardsの署名用の支払いではありません",
 "This page cannot sign {coin} yet": "このページは、まだ{coin}に署名できません",
 "This payment is for another Ethereum network (chain {n})": "この支払いは別のEthereumネットワーク用です（チェーン {n}）",
@@ -900,7 +900,7 @@ LANG.words({
 "Flippers": "足ひれ",
 "Ballet shoes": "バレエ靴",
 "Bunny slippers": "うさスリッパ",
-"Avatar": "アバター", "Classic": "クラシック", "Orbit": "軌道", "Digits": "数字", "Juggler": "ジャグラー", "Preview": "プレビュー", "Gliding seconds": "なめらかな秒", "No seconds": "秒なし", "Show clock": "時計を表示", "Ball": "玉", "On every page": "すべてのページに", "Fill": "塗りつぶし", "Hand": "針", 
+"Avatar": "アバター", "Classic": "クラシック", "Orbit": "軌道", "Digits": "数字", "Juggler": "ジャグラー", "Preview": "プレビュー", "Seconds: {name}": "秒: {name}", "Seconds": "秒", "No seconds": "秒なし", "Show clock": "時計を表示", "Ball": "玉", "On every page": "すべてのページに", "Fill": "塗りつぶし", "Hand": "針", 
 "of": "/", "Holding": "手に持つ物", "Parts": "パーツ", "My avatar": "自分のアバター",
 "Balloon": "風船",
 "Microphone": "マイク",
@@ -1020,5 +1020,7 @@ LANG.words({
 "Nobody can tell yet whether it was sent. Look at this address online before you pay again.": "送信されたかどうかはまだ分かりません。もう一度支払う前に、このアドレスをオンラインで確認してください。",
 "This payment already went through.": "この支払いはすでに完了しています。",
 "It took too long, so nothing was sent. Start again.": "時間がかかりすぎたため、何も送信されませんでした。もう一度始めてください。",
-"The payment went through.": "支払いが完了しました。"
+"The payment went through.": "支払いが完了しました。",
+"{coin} on {network}": "{network}の{coin}",
+"Network fee, about": "ネットワーク手数料（およそ）",
 });

@@ -79,12 +79,14 @@ static volatile bool used_, uses_; ASKS(used, used_) static V a_use(V *, int, co
 void jspage_used(bool yes) { if (!uses_) used_ = yes; } bool jspage_uses(void) { const bool u = uses_; uses_ = false; return u; }
 static V a_has(V *, int n, const V *a) { if (n) has_ = (int)num(a[0]); return UNDEF; }
 static V a_on(V *, int n, const V *a) { return N(n && a[0].t == T_STR && st.on && st.on(a[0].s->c)); }
-/* An avatar on his way across the glass (js/avatar-stage.js, bounce.c). measure: the next picture has only his head, as it stands in the middle, and his outline is taken from it; bent, x, y, k: does the picture that is drawn now need its dent, and where its middle is and how big it is */
+/* An avatar on his way across the glass (js/avatar-stage.js, bounce.c). measure: the next picture has only his head, as it stands in the middle, and his outline is taken from it; bent, x, y, k: does the picture that is drawn now need its dent (over a clock he has none: what is behind him would be gone there), and where its middle is and how big it is */
 #define BOX 240
-static struct { volatile int phase; volatile bool known; float reach[2 * BOUNCE_N], mid; uint16_t *box; float x, y, k; struct { bool measure, bent; float x, y, k, in[2]; bounce_place at; float far; } now; } rd;   /* phase: 0 none, 1 to be measured, 2 on his way */
+static struct { volatile int phase; volatile bool known, see, seen; float base; float reach[2 * BOUNCE_N], mid; uint16_t *box; float x, y, k; struct { bool measure, bent; float x, y, k, in[2]; bounce_place at; float far; } now; } rd;   /* phase: 0 none, 1 to be measured, 2 on his way */
 static float dice(void) { return esp_random() / 4294967296.0f; }
-static V a_bounce_go(V *, int, const V *) { bounce_off(); rd.known = false; rd.phase = 1; return UNDEF; }
-static V a_bounce_step(V *, int n, const V *a) { if (rd.phase == 1 && rd.known) { rd.known = false; rd.phase = bounce_start(rd.reach, rd.mid, 1, dice) ? 2 : 0; } if (rd.phase == 2 && n) { const float dt = num(a[0]); for (int i = 0; i < 6; i++) bounce_step(dt / 6); if (!bounce_on()) rd.phase = 0; } return UNDEF; }
+static V a_bounce_see(V *, int, const V *a) { rd.base = (float)num(a[0]); rd.known = rd.seen = false; rd.see = true; return UNDEF; }   /* with a clock: his outline is taken once, before the clock is there, at the size he keeps */
+static V a_bounce_seen(V *, int, const V *) { if (rd.see && rd.known) { rd.see = false; rd.seen = true; } return N(rd.seen); }
+static V a_bounce_go(V *, int, const V *a) { bounce_off(); if (rd.seen) rd.known = true; else { rd.base = (float)num(a[0]); rd.known = false; } rd.phase = 1; return UNDEF; }
+static V a_bounce_step(V *, int n, const V *a) { if (rd.phase == 1 && rd.known) { rd.known = false; rd.phase = bounce_start(rd.reach, rd.mid, rd.base, dice) ? 2 : 0; } if (rd.phase == 2 && n) { const float dt = num(a[0]); for (int i = 0; i < 6; i++) bounce_step(dt / 6); if (!bounce_on()) rd.phase = 0; } return UNDEF; }
 static V a_bounce_off(V *, int, const V *) { bounce_off(); rd.phase = 0; rd.known = false; return UNDEF; }
 static V a_bounce_end(V *, int, const V *) { if (rd.phase == 2) bounce_end(); return UNDEF; }
 static float ride_in(int i) { float o[2] = { 0, 0 }; if (rd.phase == 2 && bounce_far() * room_k < BOX / 2 - 3) bounce_in(o); return o[i]; }
@@ -93,9 +95,9 @@ static const bounce_place *ride_at(void) { static const bounce_place none = { 0,
 ASKS(bounce_on, rd.phase > 0) ASKS(bounce_x, ride_at()->x + ride_in(0)) ASKS(bounce_y, ride_at()->y + ride_in(1)) ASKS(bounce_a, ride_at()->a) ASKS(bounce_k, ride_at()->k) ASKS(bounce_mid, rd.phase == 2 ? bounce_mid() : 0) ASKS(bounce_u, ride_to(0)) ASKS(bounce_v, ride_to(1)) ASKS(bounce_since, rd.phase == 2 ? bounce_since() : 9)
 static float room_put(float *o, float v) { *o = v; return v; }
 ASKS(room_x, room_put(&rd.x, room_x)) ASKS(room_y, room_put(&rd.y, room_y)) ASKS(room_k, room_put(&rd.k, room_k))
-static void ride_off(void) { if (rd.phase == 2) bounce_off(); rd.phase = 0; rd.known = false; rd.now.measure = rd.now.bent = false; heap_caps_free(rd.box); rd.box = NULL; }
+static void ride_off(void) { if (rd.phase == 2) bounce_off(); rd.phase = 0; rd.known = rd.see = rd.seen = false; rd.now.measure = rd.now.bent = false; heap_caps_free(rd.box); rd.box = NULL; }
 static void ride_now(void) {                                               /* what the picture that was just made needs; while nobody draws */
-    rd.now.measure = rd.phase == 1 && !rd.known; rd.now.x = rd.x; rd.now.y = rd.y; rd.now.k = rd.k; rd.now.bent = rd.phase == 2 && bounce_ready(); if (!rd.now.bent) return;
+    rd.now.measure = (rd.phase == 1 || rd.see) && !rd.known; rd.now.x = rd.x; rd.now.y = rd.y; rd.now.k = rd.now.measure ? rd.k * rd.base : rd.k; rd.now.bent = rd.phase == 2 && !rd.seen && bounce_ready(); if (!rd.now.bent) return;
     bounce_in(rd.now.in); rd.now.at = *bounce_at(); rd.now.far = bounce_far(); if (rd.now.far * rd.now.k >= BOX / 2 - 3 || !(rd.box || (rd.box = (uint16_t *)BIG(BOX * BOX * 2)))) rd.now.bent = false;
 }
 static inline uint32_t apart(uint16_t c) { return (c | (uint32_t)c << 16) & 0x07E0F81Fu; }
@@ -116,7 +118,7 @@ static void ride_bend(uint16_t *p) {                                       /* he
         uint32_t c = between(between(apart(q[0]), apart(q[1]), a), between(apart(q[BOX]), apart(q[BOX + 1]), a), b); if (rim < 1) c = between(apart(flat), c, (uint32_t)(rim * 32)); p[y * side + x] = (uint16_t)(c | c >> 16);
     }
 }
-static const struct { const char *name; V (*f)(V *, int, const V *); } ASKED[] = { { "who", a_who }, { "parts", a_parts }, { "clock", a_clock }, { "seconds", a_seconds }, { "glide", a_glide }, { "half", a_half }, { "room_x", a_room_x }, { "room_y", a_room_y }, { "room_k", a_room_k }, { "hour", a_hour }, { "minute", a_minute }, { "second", a_second }, { "has", a_has }, { "used", a_used }, { "use", a_use }, { "on", a_on }, { "bounce_go", a_bounce_go }, { "bounce_off", a_bounce_off }, { "bounce_step", a_bounce_step }, { "bounce_end", a_bounce_end }, { "bounce_on", a_bounce_on }, { "bounce_x", a_bounce_x }, { "bounce_y", a_bounce_y }, { "bounce_a", a_bounce_a }, { "bounce_k", a_bounce_k }, { "bounce_mid", a_bounce_mid }, { "bounce_u", a_bounce_u }, { "bounce_v", a_bounce_v }, { "bounce_since", a_bounce_since } };
+static const struct { const char *name; V (*f)(V *, int, const V *); } ASKED[] = { { "who", a_who }, { "parts", a_parts }, { "clock", a_clock }, { "seconds", a_seconds }, { "glide", a_glide }, { "half", a_half }, { "room_x", a_room_x }, { "room_y", a_room_y }, { "room_k", a_room_k }, { "hour", a_hour }, { "minute", a_minute }, { "second", a_second }, { "has", a_has }, { "used", a_used }, { "use", a_use }, { "on", a_on }, { "bounce_go", a_bounce_go }, { "bounce_see", a_bounce_see }, { "bounce_seen", a_bounce_seen }, { "bounce_off", a_bounce_off }, { "bounce_step", a_bounce_step }, { "bounce_end", a_bounce_end }, { "bounce_on", a_bounce_on }, { "bounce_x", a_bounce_x }, { "bounce_y", a_bounce_y }, { "bounce_a", a_bounce_a }, { "bounce_k", a_bounce_k }, { "bounce_mid", a_bounce_mid }, { "bounce_u", a_bounce_u }, { "bounce_v", a_bounce_v }, { "bounce_since", a_bounce_since } };
 void jspage_stage(const jspage_who *w) { st = *w; }
 void jspage_room(float x, float y, float k) { room_x = x; room_y = y; room_k = k; }
 int jspage_has(void) { return has_; }
@@ -179,7 +181,7 @@ static bool still_;                                                       /* sto
 static void script_free(void) { ride_off(); js_close(); js_canvas_free(); words_free(); }
 static void memory_free(void) { if (!still_) script_free(); for (auto &p : pics) { heap_caps_free(p); p = NULL; } on = still_ = false; }
 bool jspage_open(const char *file, const char *name, int s) {
-    if (on) jspage_close(); side = s; stage_ = !strcmp(name, "stage"); js_canvas_ground = stage_ ? st.ground : NULL; js_canvas_ink[0] = st.ink[0]; js_canvas_ink[1] = st.ink[1]; js_leaves = LEAVES;
+    if (on) jspage_close(); side = s; stage_ = !strcmp(name, "stage"); js_canvas_ground = stage_ ? st.ground : NULL; js_canvas_ink[0] = st.ink[0]; js_canvas_ink[1] = st.ink[1]; js_canvas_pair = stage_ && st.pair; js_canvas_paper = st.paper; js_leaves = LEAVES;
     if (heap_caps_get_free_size(MALLOC_CAP_SPIRAM) < ROOM_) ui_spare();     /* pictures that are only kept to be quick */
     back_ = 0; ready_ = 1; front_ = 2; fresh_ = any = false; h_in = h_out = 0; news = gone_ = asks_ = false; came_ = 0; pace_ = {}; for (auto &p : pics) if (!(p = (uint16_t *)BIG(s * s * 2))) { memory_free(); return false; } on = true; { char k[16]; store_key(file, k, sizeof k); store_find(k, kept, sizeof kept); }
 #ifdef ESP_PLATFORM

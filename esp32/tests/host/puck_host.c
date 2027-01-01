@@ -30,7 +30,7 @@ int main(int argc, char **argv) {
         pay_summary s;
         if (!payment_read(text, &m, &ed, &s, err, sizeof err)) { printf("ERR %s\n", err); return 1; }
         char a[40];
-        if (s.coin->kind == KIND_ACCOUNT) { printf("coin ETH from %s to %s value %s feemax %s\n", s.eth_from, s.eth_to, s.eth_value, s.eth_fee_max); return 0; }
+        if (s.coin->kind == KIND_ACCOUNT) { printf("coin %s from %s to %s value %s feemax %s\n", APP_COINS[s.net->coin].id, s.eth_from, s.eth_to, s.eth_value, s.eth_fee_max); return 0; }
         printf("coin %s inputs %d\n", s.coin->tag, s.n_inputs);
         for (int i = 0; i < s.n_sends; i++) { format_units(s.sends[i].amount, s.coin->decimals, a, sizeof a); printf("send %s %s\n", s.sends[i].address, a); }
         format_units(s.change, s.coin->decimals, a, sizeof a); printf("change %s\n", a);

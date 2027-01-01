@@ -114,8 +114,8 @@ window.CIRCLE_WALLET = function (api) {
   /* At the foot: what is on the address with its coin's name, and its number. at: where the addresses stand; rest: nothing is being turned */
   function paintName(x, cx, cy, R, q, at, rest) {
     const i0 = Math.floor(at + .001), v = Math.max(0, at - i0), s = q.t || v, near = s > .5, id = q.t && near ? q.b : q.a, n = q.t ? left[id] || 0 : i0 + (near ? 1 : 0), much = Math.abs(1 - 2 * s), said = flash.t > performance.now() ? flash.text : ''; if (n < 0 || n >= many()) return;   // on the way from one to the next, the one goes out and the other comes in
-    const sum = sumOn(id, n, rest), name = coinOf(id).name, w = t => x.measureText(t).width / R, a0 = x.globalAlpha * much; x.save(); x.fillStyle = pairFor(id)[1]; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = sumFont(NM.px * R); let t = sum ? sum.text : '', L = [t ? t + ' ' + name : name];
-    if (w(L[0]) > NM.wide) { while (t.includes('.') && w(t) > NM.wide) t = t.slice(0, -1).replace(/\.$/, ''); L = [t, name]; }
+    const sum = sumOn(id, n, rest), name = coinOf(id).name, net = (UI().pay && UI().pay.net(id)) || '', w = t => x.measureText(t).width / R, a0 = x.globalAlpha * much; x.save(); x.fillStyle = pairFor(id)[1]; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = sumFont(NM.px * R); let t = sum ? sum.text : '', L = [t ? net ? LANG(TEXT.wallet.coin_on_network, { coin: t + ' ' + net, network: name }) : t + ' ' + name : name];
+    if (w(L[0]) > NM.wide) { const u = net && ' ' + net; while (t.includes('.') && w(t + u) > NM.wide) t = t.slice(0, -1).replace(/\.$/, ''); L = [t + u, name]; }
     const three = L.length > 1, gap = three ? NM.three[1] : NM.gap; if (three) x.font = sumFont(NM.three[0] * R); const y0 = NM.line_y - L.length * gap; L.forEach((l, k) => { x.globalAlpha = a0 * (t && !k && !sum.live ? NM.old : 1); x.fillText(l, cx, cy + (y0 + k * gap) * R); }); x.globalAlpha = a0;
     const px = NM.line_px * R, l = said || LANG(TEXT.wallet.address_n, { n: n + 1 }), room = flash.wide && said ? NM.said : SIGNS_ROOM; x.font = '500 ' + px + 'px Inter, system-ui, sans-serif'; if (w(l) > room) x.font = '500 ' + px * room / w(l) + 'px Inter, system-ui, sans-serif'; x.fillText(l, cx, cy + NM.line_y * R); x.restore();
   }
@@ -157,11 +157,11 @@ window.CIRCLE_WALLET = function (api) {
   const flash = { text: '', t: 0, wide: false }, asked = {}; let still = '', since = 0;
   const say = (text, wide = false) => { Object.assign(flash, { text, wide, t: performance.now() + (wide ? 2000 : 1400) }); api.said(text); };   // wide: the signs beside it go for that time
   function sumOn(coin, i, rest) {                          // { text, live } or null: with nothing known its place stays empty. rest: nothing is being turned, so the one in front may be asked about
-    const B = UI().balances; if (!B || !B.can(coin)) return null; const a = addr({ coin, i }); if (rest && coin === now.coin && i === now.i) ask(B, a); const v = B.seen(a); return v ? { text: B.sum(coin, v), live: v.live } : null;
+    const B = UI().balances; if (!B || !B.can(coin)) return null; const a = addr({ coin, i }); if (rest && coin === now.coin && i === now.i) ask(B, a); const v = B.seen(coin, a); return v ? { text: B.sum(coin, v), live: v.live } : null;
   }
   function ask(B, a) {
-    const n = performance.now(), q = asked[a] || (asked[a] = { t: -1e9, bad: false, on: false }); if (still !== a) { still = a; since = n; } if (q.on || navigator.onLine === false || n - since < 500 || n - q.t < (q.bad ? 30000 : 300000)) return;
-    q.on = true; q.t = n; const coin = now.coin; B.check(coin, a).then(v => { q.bad = false; api.said(B.text(coin, v)); }, () => { q.bad = true; B.missed(a); }).then(() => { q.on = false; });
+    const n = performance.now(), coin = now.coin, k = coin + a, q = asked[k] || (asked[k] = { t: -1e9, bad: false, on: false }); if (still !== k) { still = k; since = n; } if (q.on || navigator.onLine === false || n - since < 500 || n - q.t < (q.bad ? 30000 : 300000)) return;
+    q.on = true; q.t = n; B.check(coin, a).then(v => { q.bad = false; api.said(B.text(coin, v)); }, () => { q.bad = true; B.missed(coin, a); }).then(() => { q.on = false; });
   }
 
   /* ---------- send ---------- */
@@ -250,7 +250,7 @@ window.CIRCLE_WALLET = function (api) {
     list.forEach(([name, v, mono], i) => {
       const N = font('500', ST.texts.note_px[0]), V = font('600', i ? 15 : 21), t = tr(name);
       if (mono) { at(t, N, soft, cx); y += 19 * k(); const q = AA.fit(v, AD.rows, TO_PX * k(), AD.room * 195 * k()), h = AA.line(q.px); AA.draw(x, q, cx, y + 2 * k(), h, ink); y += h * q.text.length + 6 * k(); return; }
-      if (!i) { at(v, V, ink, cx); y += 24 * k(); return; } const gap = 7 * k(), a = wide(t, N), b = wide(v, V), all = a + gap + b;
+      if (!i) { at(v, wide(v, V) > 1.7 * R ? font('600', 21 * 1.7 * R / wide(v, V)) : V, ink, cx); y += 24 * k(); return; } const gap = 7 * k(), a = wide(t, N), b = wide(v, V), all = a + gap + b;
       if (all > 1.7 * R) { at(t, N, soft, cx); y += 18 * k(); at(v, V, ink, cx); } else { at(t, N, soft, cx - all / 2 + a / 2); at(v, V, ink, cx + all / 2 - b / 2); } y += 21 * k();
     });
     return y;
@@ -367,7 +367,7 @@ window.CIRCLE_WALLET = function (api) {
     bipwords: () => { const w = A().words().split(/\s+/); return { zoom: 1.6, title: LANG(TEXT.common.n_words, { n: w.length }), grid: w, foot: (own => LANG(own ? TEXT.wallet.made_from_yours : UI().passphrase() ? TEXT.wallet.these_words_passphrase_open : TEXT.wallet.these_words_open_wallet_other, { n: w.length }))(api.txt().toLowerCase().split(/\s+/).filter(Boolean).join(' ') !== w.join(' ')), balls: [api.copyWords(w.join(' '))] }; },
     remove: () => ({ zoom: 1.3, title: kind() === 'watch' ? LANG(TEXT.wallet.forget_watch_key) : api.many().several() ? LANG(TEXT.wallet.remove_name, { name: api.many().name() }) : LANG(TEXT.wallet.remove_this_wallet), mood: 'calm', sub: LANG(kind() === 'watch' ? TEXT.wallet.page_stops_showing_addresses : TEXT.wallet.goes_from_page_phrase_words), balls: [
       { label: kind() === 'watch' ? TEXT.wallet.forget_it : TEXT.wallet.remove_it, r: 62, c: 1, act: () => { const w = kind() === 'watch'; if (window.APP_CLEAR) window.APP_CLEAR(); api.hid().clear(); if (UI().forgetWatchKey && w) UI().forgetWatchKey(); if (api.many().several()) api.many().remove(); api.home(LANG(w ? TEXT.wallet.watch_key_forgotten : TEXT.wallet.wallet_removed)); } }] }),
-    send: () => { const id = form.from.coin, unit = UI().pay.unit(id); return { zoom: 1.45, title: LANG(TEXT.wallet.send_coin, { coin: unit }), sub: LANG(TEXT.wallet.from_n, { n: form.from.i + 1 }) + (UI().balances.seen(addr(form.from)) ? ', ' + UI().balances.text(id, UI().balances.seen(addr(form.from))) : ''), paint: paintSend,
+    send: () => { const id = form.from.coin, unit = UI().pay.unit(id); return { zoom: 1.45, title: LANG(TEXT.wallet.send_coin, { coin: UI().pay.on(id, unit) }), sub: LANG(TEXT.wallet.from_n, { n: form.from.i + 1 }) + (UI().balances.seen(id, addr(form.from)) ? ', ' + UI().balances.text(id, UI().balances.seen(id, addr(form.from))) : ''), paint: paintSend,
       fields: [{ id: 'to', y: -.5, h: .3, w: 1.42, rows: 2, hint: TEXT.wallet.address_to_pay, get: () => form.to, set: v => { form.to = v.replace(/\s+/g, ''); form.note = ''; } },
         { id: 'amount', y: -.14, h: .15, w: .9, mode: 'decimal', hint: LANG(TEXT.wallet.amount_in_coin, { coin: unit }), off: form.max, get: () => form.max ? LANG(TEXT.wallet.everything_less_fee) : form.amount, set: v => { form.amount = v.replace(',', '.'); form.note = ''; } }],
       grab: (wx, wy) => { if (form.note && !form.busy) { const { cy, R } = api.circle(); return wy > cy && wy < cy + .45 * R ? { move() {}, up(a, b, lost) { if (!lost) { form.note = ''; api.redraw(); } } } : null; } const q = pickerAt().find(b => Math.abs(b.x - wx) < b.w / 2 && Math.abs(b.y - wy) < b.h * .8); return q ? { move() {}, up(a, b, lost) { if (!lost) { form.speed = q.s; } } } : null; },

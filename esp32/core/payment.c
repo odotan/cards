@@ -389,7 +389,7 @@ static void eth_fields(wr *w, const eth_pay *e) {        /* [chainId, nonce, tip
 
 static bool read_eth(const uint8_t *d, size_t n, const hd_node *master, pay_summary *s, eth_pay *e, hd_node *key, char *err, size_t errlen) {
     if (!parse_eth(d, n, e, err, errlen)) return false;
-    if (e->chain != COINS[COIN_ETH].chain_id) ERR(W_PAYMENT_ANOTHER_NETWORK, (int)e->chain);
+    if (!(s->net = network_of(e->chain))) ERR(W_PAYMENT_ANOTHER_NETWORK, (int)e->chain);
     if (e->i > 0x7fffffff) ERR(W_PAYMENT_TRANSACTION_USES_ADDRESS);
     uint32_t path[5] = { COINS[COIN_ETH].account[0], COINS[COIN_ETH].account[1], COINS[COIN_ETH].account[2], 0, (uint32_t)e->i };
     hd_node k;

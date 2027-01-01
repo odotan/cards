@@ -4,7 +4,7 @@
 #include <math.h>
 #include <string.h>
 #define WORDS_MAX 24
-#define CIRCLES 18
+#define CIRCLES 30
 #define GLASS 180
 #define EDGE 173.7f                                          /* the words stay inside this, from the middle */
 static const lv_font_t *const FONT[] = { &lv_font_montserrat_22, &lv_font_montserrat_20, &lv_font_montserrat_18 };

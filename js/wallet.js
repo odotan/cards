@@ -51,11 +51,13 @@ const COINS = {
     network: { bech32: 'doge', pubKeyHash: 0x1e, scriptHash: 0x16, wif: 0x9e }, txLink: 'https://live.blockcypher.com/doge/tx/', addrLink: 'https://live.blockcypher.com/doge/address/', dust: 1000000n, version: 1 },
   dash: { id: 'dash', name: 'Dash', unit: 'DASH', kind: 'utxo', script: 'p2pkh', account: "m/44'/5'/0'",
     network: { bech32: 'dash', pubKeyHash: 0x4c, scriptHash: 0x10, wif: 0xcc }, txLink: 'https://insight.dash.org/insight/tx/', addrLink: 'https://insight.dash.org/insight/address/', dust: 5460n, version: 1 },
-  eth: { id: 'eth', name: 'Ethereum', unit: 'ETH', kind: 'account', account: "m/44'/60'/0'", chainId: 1,
-    txLink: 'https://etherscan.io/tx/', addrLink: 'https://etherscan.io/address/' },
+  eth: { id: 'eth', name: 'Ethereum', unit: 'ETH', kind: 'account', account: "m/44'/60'/0'" },
   sol: { id: 'sol', name: 'Solana', unit: 'SOL', kind: 'solana', txLink: 'https://explorer.solana.com/tx/', addrLink: 'https://explorer.solana.com/address/' },
 };
-for (const id in COINS) { const q = ((globalThis.window || globalThis).SHARED_AMOUNTS || {})[id]; if (q) Object.assign(COINS[id], { api: q.how, base: q.at, rpc: q.at, decimals: q.decimals }); }   // shared/amounts.js, the devices' too
+const SITES = (globalThis.window || globalThis).SHARED_AMOUNTS || {};   // shared/amounts.js, the devices' too
+for (const id in SITES) { const q = SITES[id]; if (q.chain) COINS[id] = { ...COINS.eth, id, name: q.name, unit: q.unit, chainId: q.chain, more: !!q.more, txLink: q.site + '/tx/', addrLink: q.site + '/address/' }; if (COINS[id]) Object.assign(COINS[id], { api: q.how, base: q.at, rpc: q.at, decimals: q.decimals }); }
+const networkOf = chain => Object.values(COINS).find(c => c.chainId === Number(chain));   // Ethereum and the networks like it: a payment says by its number which one it is for
+const withNetworks = keys => { if (keys.eth) for (const id in COINS) if (COINS[id].kind === 'account') keys[id] = keys.eth; return keys; };   // they share Ethereum's account
 const COIN_ORDER = ['btc', 'eth', 'doge', 'ltc', 'dash'];   // those with an account key in the view key, in the order of the coin list in index.html (market cap)
 const SOL_SHOWN = 1;   // so many Solana addresses go into the view key: with one more it no longer fits one code on the device
 
@@ -92,7 +94,7 @@ const fpHex = n => (n >>> 0).toString(16).padStart(8, '0').toUpperCase();
 function accountKeys(master) {
   const out = {};
   for (const id of COIN_ORDER) out[id] = master.derive(COINS[id].account);
-  return out;
+  return withNetworks(out);
 }
 function makeViewKey(master, sol = []) {                     // sol: Solana's addresses, from the first on
   const keys = accountKeys(master);
@@ -107,7 +109,7 @@ function parseViewKey(text) {
   const view = { fingerprint: parseInt(p[2], 16), keys: {}, text: p.join(':') };
   for (const part of p.slice(3)) {
     const [name, data] = part.split('.'); const id = (name || '').toLowerCase();
-    if (!COINS[id]) continue;   // a newer page may add coins this page doesn't know yet
+    if (!COINS[id] || COINS[id].chainId > 1) continue;   // a newer page may add coins this page doesn't know yet
     if (COINS[id].kind === 'solana') { const b = fromB32(data); if (!b.length || b.length % 32) throw fault(TEXT.pay.coin_key_not_account_key, { coin: COINS[id].name }); view.keys[id] = Array.from({ length: b.length / 32 }, (_, i) => base58.encode(b.slice(32 * i, 32 * i + 32))); continue; }
     const key = HDKey.fromExtendedKey(b58c.encode(fromB32(data)));
     if (key.privateKey) throw new Error(TEXT.pay.key_can_spend_only_view_only);
@@ -115,7 +117,7 @@ function parseViewKey(text) {
     view.keys[id] = key;
   }
   if (!Object.keys(view.keys).length) throw new Error(TEXT.pay.no_coins_found_view_only_key);
-  return view;
+  withNetworks(view.keys); return view;
 }
 
 /* -------------------------------------------------------
@@ -308,19 +310,22 @@ async function buildUtxoPayment(id, view, { coins, to, amount, feeRate, changeIn
   return { text: 'CARDS:SIGN1:' + id.toUpperCase() + ':' + toB32(tx.toPSBT()), fee, amount: send, change, inputs: picked.length };
 }
 
-/* Build an unsigned Ethereum payment (EIP-1559). from: { index, address, nonce, balance }. */
-async function buildEthPayment(view, { from, to, amount, speed = 'normal' }) {
-  const coin = COINS.eth;
-  checkAddress('eth', to);
-  const [block, tip] = await Promise.all([ethRpc(coin, 'eth_getBlockByNumber', ['latest', false]), ethRpc(coin, 'eth_maxPriorityFeePerGas', [])]);
-  const base = BigInt(block.baseFeePerGas);
-  const prio = BigInt(tip) * (speed === 'fast' ? 2n : 1n) + 1n;
-  const maxFee = base * 2n + prio, gas = 21000n;
-  const value = amount === 'max' ? from.balance - gas * maxFee : amount;
-  if (value <= 0n) throw fault(TEXT.pay.not_enough_coin_pay_network, { coin: 'ETH' });
-  if (value + gas * maxFee > from.balance) throw fault(TEXT.pay.not_enough_eth_needs_needed_at, { needed: formatAmount(value + gas * maxFee, 18) + ' ETH' });
-  const body = { i: from.index, chainId: coin.chainId, nonce: from.nonce, prio: prio.toString(), maxFee: maxFee.toString(), gas: gas.toString(), to, value: value.toString() };
-  return { text: 'CARDS:SIGN1:ETH:' + toB32(enc.encode(JSON.stringify(body))), fee: gas * maxFee, amount: value, change: 0n, inputs: 1 };
+/* Build an unsigned payment for Ethereum or a network like it (EIP-1559). from: { index, address, nonce, balance }.
+   The gas is asked for, as an address may be a program's, which needs more, and some networks count what it costs to write the payment to Ethereum as gas. Others take that beside the fee (more): it is kept free here, twice what it costs now. */
+const ORACLE = '0x420000000000000000000000000000000000000F';
+async function ethMore(coin, b) {
+  const tx = joined(Uint8Array.of(2), rlp(ethFields(b))), word = n => hex.decode(n.toString(16).padStart(64, '0')), data = joined(keccak_256(enc.encode('getL1Fee(bytes)')).slice(0, 4), word(32), word(tx.length), tx, new Uint8Array((32 - tx.length % 32) % 32));
+  return 2n * BigInt(await ethRpc(coin, 'eth_call', [{ to: ORACLE, data: '0x' + hex.encode(data) }, 'latest']));
+}
+async function buildEthPayment(coin, { from, to, amount, speed = 'normal' }) {
+  checkAddress(coin.id, to);
+  const [block, tip, need] = await Promise.all([ethRpc(coin, 'eth_getBlockByNumber', ['latest', false]), ethRpc(coin, 'eth_maxPriorityFeePerGas', []), from.balance > 0n ? ethRpc(coin, 'eth_estimateGas', [{ from: from.address, to, value: '0x1' }]) : '0x5208']);
+  const base = BigInt(block.baseFeePerGas), prio = BigInt(tip) * (speed === 'fast' ? 2n : 1n) + 1n, maxFee = base * 2n + prio, gas = BigInt(need) > 21000n ? BigInt(need) * 6n / 5n : 21000n;
+  const body = { i: from.index, chainId: coin.chainId, nonce: from.nonce, prio: prio.toString(), maxFee: maxFee.toString(), gas: gas.toString(), to, value: (amount === 'max' ? from.balance : amount).toString() };
+  const more = coin.more ? await ethMore(coin, body) : 0n, fee = gas * maxFee + more, value = amount === 'max' ? from.balance - fee : amount;
+  if (value <= 0n) throw fault(TEXT.pay.not_enough_coin_pay_network, { coin: coin.unit });
+  if (value + fee > from.balance) throw fault(TEXT.pay.not_enough_eth_needs_needed_at, { coin: coin.unit, needed: formatAmount(value + fee, 18) + ' ' + coin.unit });
+  return { text: 'CARDS:SIGN1:ETH:' + toB32(enc.encode(JSON.stringify({ ...body, value: value.toString() }))), fee, amount: value, change: 0n, inputs: 1 };
 }
 
 const joined = (...a) => { const o = new Uint8Array(a.reduce((s, b) => s + b.length, 0)); let p = 0; for (const b of a) { o.set(b, p); p += b.length; } return o; };
@@ -354,11 +359,11 @@ function readPayment(text, master) {
   }
   if (coin.kind === 'account') {
     const b = JSON.parse(dec.decode(data));
-    if (b.chainId !== coin.chainId) throw fault(TEXT.pay.payment_another_ethereum, { n: b.chainId });
+    const net = networkOf(b.chainId); if (id !== 'eth' || !net) throw fault(TEXT.pay.payment_another_ethereum, { n: b.chainId });
     const key = master.derive(fullPath('eth', 0, b.i));
     const value = BigInt(b.value), fee = BigInt(b.gas) * BigInt(b.maxFee);
     checkAddress('eth', b.to);
-    return { id, coin, from: ethAddress(key.publicKey), sends: [{ address: b.to, amount: value }], change: 0n, fee, feeIsMax: true, total: value + fee, warnings, eth: b };
+    return { id: net.id, coin: net, from: ethAddress(key.publicKey), sends: [{ address: b.to, amount: value }], change: 0n, fee, feeIsMax: true, total: value + fee, warnings, eth: b };
   }
   const tx = btc.Transaction.fromPSBT(data);
   const fp = master.fingerprint;
@@ -428,6 +433,8 @@ function signPayment(text, master) {
   tx.finalize();
   return { text: 'CARDS:TX1:' + r.id.toUpperCase() + ':' + toB32(tx.extract()), txid: tx.id, summary: r };
 }
+// The network's number in a signed payment of Ethereum's kind: the first thing in its list
+function chainIn(raw) { const at = raw[1] >= 0xf8 ? 2 + raw[1] - 0xf7 : 2, n = raw[at]; return raw[0] !== 2 ? 0 : n < 0x80 ? n : raw.slice(at + 1, at + 1 + n - 0x80).reduce((s, b) => s * 256 + b, 0); }
 // Read a signed payment on the online phone: { id, hex, txid }
 function readSigned(text) {
   const p = String(text).trim().toUpperCase().split(':');
@@ -435,7 +442,7 @@ function readSigned(text) {
   const id = (p[2] || '').toLowerCase(); if (!COINS[id]) throw fault(TEXT.pay.unknown_coin_coin, { coin: p[2] });
   const raw = fromB32(p[3] || '');
   if (COINS[id].kind === 'solana') { if (raw.length !== 64) throw new Error(TEXT.pay.not_signed_payment_from_cards); return { id, sig: raw, txid: base58.encode(raw) }; }
-  if (COINS[id].kind === 'account') return { id, hex: '0x' + hex.encode(raw), txid: '0x' + hex.encode(keccak_256(raw)) };
+  if (COINS[id].kind === 'account') { const net = networkOf(chainIn(raw)); if (!net) throw fault(TEXT.pay.payment_another_ethereum, { n: chainIn(raw) }); return { id: net.id, hex: '0x' + hex.encode(raw), txid: '0x' + hex.encode(keccak_256(raw)) }; }
   const tx = btc.Transaction.fromRaw(raw, { allowUnknownOutputs: true });
   return { id, hex: hex.encode(raw), txid: tx.id };
 }

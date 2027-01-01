@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.641",
+   "board": "big",
+   "file": "jonemo-big-v1.1.641.bin",
+   "sha256": "9d9f892236b0b84ac5c69cdc56d602ba42d113f56cad075316d0763c7182118b",
+   "date": "2027-01-01",
+   "what": "Eight networks like Ethereum, larger digits for the PIN, and a larger avatar with a clock that keeps its size"
+ },
+ {
    "version": "1.1.640",
    "board": "big",
    "file": "jonemo-big-v1.1.640.bin",
    "sha256": "b42b41f4dcd52c0d2be168ea0a242c114e4cdefe10b0c3a88805db6a570c0c68",
    "date": "2027-01-01",
+   "signed": "2027-01-01T06:33:46Z",
    "what": "Solana: see, receive and send SOL, also from a device that stays offline, and a large Select circle for a new avatar"
  },
  {
