@@ -74,7 +74,7 @@ static V a_has(V *, int n, const V *a) { if (n) has_ = (int)num(a[0]); return UN
 static V a_on(V *, int n, const V *a) { return N(n && a[0].t == T_STR && st.on && st.on(a[0].s->c)); }
 /* An avatar on his way across the glass (js/avatar-stage.js, bounce.c). measure: the next picture has only his head, as it stands in the middle, and his outline is taken from it; bent, x, y, k: does the picture that is drawn now need its dent, and where its middle is and how big it is */
 #define BOX 240
-static struct { volatile int phase; volatile bool known; float reach[BOUNCE_N], mid; uint16_t *box; float x, y, k; struct { bool measure, bent; float x, y, k, in[2]; bounce_place at; float far; } now; } rd;   /* phase: 0 none, 1 to be measured, 2 on his way */
+static struct { volatile int phase; volatile bool known; float reach[2 * BOUNCE_N], mid; uint16_t *box; float x, y, k; struct { bool measure, bent; float x, y, k, in[2]; bounce_place at; float far; } now; } rd;   /* phase: 0 none, 1 to be measured, 2 on his way */
 static float dice(void) { return esp_random() / 4294967296.0f; }
 static V a_bounce_go(V *, int, const V *) { bounce_off(); rd.known = false; rd.phase = 1; return UNDEF; }
 static V a_bounce_step(V *, int n, const V *a) { if (rd.phase == 1 && rd.known) { rd.known = false; rd.phase = bounce_start(rd.reach, rd.mid, dice) ? 2 : 0; } if (rd.phase == 2 && n) { const float dt = num(a[0]); for (int i = 0; i < 6; i++) bounce_step(dt / 6); if (!bounce_on()) rd.phase = 0; } return UNDEF; }
@@ -94,9 +94,9 @@ static void ride_now(void) {                                               /* wh
 static inline uint32_t apart(uint16_t c) { return (c | (uint32_t)c << 16) & 0x07E0F81Fu; }
 static inline uint32_t between(uint32_t a, uint32_t b, uint32_t m) { return (a + ((b - a) * m >> 5)) & 0x07E0F81Fu; }   // m: how much of b, 0 to 32
 static void ride_measure(const uint16_t *p) {
-    const uint16_t flat = p[side / 2 * side + 5]; const float cy = side / 2.f + rd.now.y; float top = 1e6f, low = -1e6f; for (float &r : rd.reach) r = 4;
+    const uint16_t flat = p[side / 2 * side + 5]; const float cy = side / 2.f + rd.now.y; float top = 1e6f, low = -1e6f; for (int i = 0; i < BOUNCE_N; i++) { rd.reach[i] = 4; rd.reach[BOUNCE_N + i] = i * (6.2831853f / BOUNCE_N); }
     for (int pass = 0; pass < 2; pass++) { for (int y = 0; y < side; y++) for (int x = 0; x < side; x++) { const float X = (x + .5f - side / 2.f - rd.now.x) / rd.now.k, Y = (y + .5f - cy) / rd.now.k; if (X * X + Y * Y > 160 * 160) continue; const uint16_t c = p[y * side + x]; if (abs((c >> 5 & 63) - (flat >> 5 & 63)) < 4 && abs((c >> 11) - (flat >> 11)) < 3 && abs((c & 31) - (flat & 31)) < 3) continue;
-            if (!pass) { top = LV_MIN(top, Y); low = LV_MAX(low, Y); continue; } const float v = Y - rd.mid; const int i = ((int)lroundf(atan2f(v, X) / 6.2831853f * BOUNCE_N) + BOUNCE_N) % BOUNCE_N; rd.reach[i] = LV_MAX(rd.reach[i], sqrtf(X * X + v * v)); }
+            if (!pass) { top = LV_MIN(top, Y); low = LV_MAX(low, Y); continue; } const float v = Y - rd.mid, r = sqrtf(X * X + v * v), a = atan2f(v, X); const int i = ((int)lroundf(a / 6.2831853f * BOUNCE_N) + BOUNCE_N) % BOUNCE_N; if (r > rd.reach[i]) { rd.reach[i] = r; rd.reach[BOUNCE_N + i] = a; } }
         if (low < top) { rd.mid = 0; break; } if (!pass) rd.mid = (top + low) / 2; }
     __sync_synchronize(); rd.known = true;
 }

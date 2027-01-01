@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.635",
+   "board": "big",
+   "file": "jonemo-big-v1.1.635.bin",
+   "sha256": "161f03b34056c888455f75411ca70bb61160456c4daaabcb446da9b2dc908ce5",
+   "date": "2027-01-01",
+   "what": "Buttons follow the finger at once again, a lock in Settings, and he touches the edge when he bounces"
+ },
+ {
    "version": "1.1.634",
    "board": "big",
    "file": "jonemo-big-v1.1.634.bin",
    "sha256": "9848e1dabc162766cbdadcb1f9f97a3eac00bb631fb87e57519b6f6be9cf27d0",
    "date": "2027-01-01",
+   "signed": "2027-01-01T05:16:14Z",
    "what": "Setting a PIN is quick again, new words aren't lost by going back, Software update lines up at the middle"
  },
  {

@@ -328,7 +328,9 @@ static struct { bool change, first, seed; pin_kind kind; char pin[PIN_MOST + 1];
 static void new_pin(const char *title), again_page(void);
 static void screen_splash(void), first_ask(void);
 static void new_leave(lv_event_t *e) { memzero(np.pin, sizeof np.pin); if (np.seed) { np.seed = false; confirm_again(NULL); } else if (np.first) first_ask(); else screen_pin(NULL); }
-static void new_done(lv_event_t *e) { if (np.seed) { np.seed = false; take_then(); } else if (np.first) { np.first = false; screen_splash(); } else screen_pin(NULL); }
+static void wait_first(lv_event_t *e);
+static void new_done(lv_event_t *e) { if (np.change) screen_pin(NULL); else wait_first(NULL); }   /* a first one: also when it is asked for */
+static void new_goes(lv_event_t *e) { if (np.seed) { np.seed = false; take_then(); } else if (np.first) { np.first = false; screen_splash(); } else screen_pin(NULL); }
 static void job_set(void *x) {
     job.ok = np.change ? pin_change(pn.key, np.pin, np.kind) : pin_turn_on(np.pin, np.kind, pn.key); pn.on = pin_is_on(NULL); if (pn.on && !np.change) keys_away();
     if (np.seed && job.ok) { pn.held = true; take_does(); } else if (!np.change) memzero(pn.key, sizeof pn.key); memzero(np.pin, sizeof np.pin);   /* the first wallet goes behind it with the key that is here now, so that it isn't asked for again */
@@ -343,10 +345,13 @@ static void new_again(void) {
 static void again_back(lv_event_t *e) { memzero(np.pin, sizeof np.pin); new_pin(NULL); }   /* from the second time, and from the question about an easy one: to choose another */
 static void again_page(void) { mm_called = NULL; lv_obj_t *s = pd_make(MENU_PIN_AGAIN, np.kind, PIN_LEAST, np.kind == PIN_SIX ? 6 : 0, new_again, MENU_PIN_AGAIN_SAYS, NULL); add_back(s, again_back); pin_holds(s); show(s); }
 static void easy_yes(lv_event_t *e) { again_page(); }
+static lv_obj_t *easy_page(lv_event_cb_t yes, lv_event_cb_t no) {   /* one of those that are tried first: it may still be used. The device's own and a card's */
+    lv_obj_t *s = new_screen(), *c = body_with(s, PILL_Y - 40, MOOD_HUH); headline(c, MENU_PIN_EASY, &lv_font_montserrat_24, 240); text(c, MENU_PIN_EASY_SAYS, &lv_font_montserrat_18, 240);
+    round_choice(button(s, MENU_PIN_EASY_YES, yes, LV_EVENT_CLICKED, true), false, true); round_choice(button(s, MENU_PIN_EASY_NO, no, LV_EVENT_CLICKED, false), true, false); add_back(s, no); return s;
+}
 static void new_typed(void) {
-    snprintf(np.pin, sizeof np.pin, "%s", pd.text); np.kind = strlen(np.pin) == 6 ? PIN_SIX : PIN_DIGITS; if (!pin_too_easy(np.pin)) { again_page(); return; }   /* six are checked with the sixth from here on, any more with OK */
-    lv_obj_t *s = new_screen(), *c = body_with(s, PILL_Y - 40, MOOD_HUH); headline(c, MENU_PIN_EASY, &lv_font_montserrat_24, 240); text(c, MENU_PIN_EASY_SAYS, &lv_font_montserrat_18, 240); lv_obj_align(pill(s, MENU_PIN_EASY_YES, easy_yes, LV_EVENT_CLICKED), LV_ALIGN_TOP_MID, 0, PILL_Y - 52);
-    round_main(s, MENU_PIN_EASY_NO, again_back, LV_EVENT_CLICKED); add_back(s, again_back); pin_holds(s); show(s);
+    snprintf(np.pin, sizeof np.pin, "%s", pd.text); np.kind = strlen(np.pin) == 6 ? PIN_SIX : PIN_DIGITS; if (!pin_plain(np.pin)) { again_page(); return; }   /* six are checked with the sixth from here on, any more with OK */
+    lv_obj_t *const s = easy_page(easy_yes, again_back); pin_holds(s); show(s);
 }
 static void new_pin(const char *title) { lv_obj_t *s = pd_make(title ? title : MENU_PIN_NEW, PIN_DIGITS, PIN_LEAST, PIN_LEAST, new_typed, " ", NULL); pd.counts = true; pd.most = PIN_NEW_MOST; pd_counts(); add_back(s, new_leave); pin_holds(s); show(s); }
 static void new_starts(void) { np.change = false; new_pin(NULL); }
@@ -365,20 +370,22 @@ static void pin_turns_off(lv_event_t *e) {
 /* ---- Settings > Security > PIN code ---- */
 static int pin_wait_at(void) { const int s = setting_int("pin_wait", SET_DEF_PIN_WAIT); int at = 0; for (int i = 0; i < MENU_PIN_WAITS_N; i++) if (MENU_PIN_WAITS[i].s <= s) at = i; return at; }
 static void pin_wait_item(void *ctx, int i, char *b, size_t n, const lv_image_dsc_t **pic) { snprintf(b, n, "%s", LT(MENU_PIN_WAITS[i].name)); }
-static struct { lv_obj_t *s, *ok, *says; int to; } waits;      /* ok: there only while it stands on a longer time than the one that counts; to: that longer one */
+static struct { lv_obj_t *s, *ok, *says; int to; bool first; } waits;      /* ok: there only while it stands on a longer time than the one that counts; to: that longer one; first: right after a new PIN, when any of them counts at once and the OK leads on */
 static void pin_wait_gone(lv_event_t *e) { if (lv_event_get_target(e) == waits.s) waits.s = waits.ok = waits.says = NULL; }
 static void screen_pin_wait(lv_event_t *e);
 static void pin_wait_kept(void) { setting_save_int("pin_wait", MENU_PIN_WAITS[waits.to].s); screen_pin_wait(NULL); }
 static void pin_wait_ok(lv_event_t *e) { pin_act(NULL, pin_wait_kept, screen_pin_wait); }
 static void pin_wait_turned(void *ctx, int i, bool done) {   /* less time counts at once, more only after the PIN */
-    if (!done || !waits.s) return; const bool more = i > pin_wait_at(); waits.to = i; if (!more) setting_save_int("pin_wait", MENU_PIN_WAITS[i].s);
+    if (!done || !waits.s) return; if (waits.first) { setting_save_int("pin_wait", MENU_PIN_WAITS[i].s); return; } const bool more = i > pin_wait_at(); waits.to = i; if (!more) setting_save_int("pin_wait", MENU_PIN_WAITS[i].s);
     lv_obj_update_flag(waits.ok, LV_OBJ_FLAG_HIDDEN, !more); lv_label_set_text(waits.says, more ? MENU_PIN_LONGER : MENU_PIN_ALWAYS);
 }
-static void screen_pin_wait(lv_event_t *e) {
-    lv_obj_t *s = new_screen(); waits.s = s; lv_obj_add_event_cb(s, pin_wait_gone, LV_EVENT_DELETE, NULL); menu_heading(s, PAGE_PIN_WAIT); carousel_make(s, LCD_R, LCD_R + 2, &(carousel){ .up = true, .n = MENU_PIN_WAITS_N, .wide = 220, .item = pin_wait_item, .turned = pin_wait_turned, .ink = LIGHT }, pin_wait_at());
-    lv_obj_t *t = text(s, he_naps() ? MENU_PIN_WAIT : MENU_PIN_WAIT_DARK, &lv_font_montserrat_18, 260); lv_obj_set_style_text_color(t, SOFT, 0); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 86); t = waits.says = text(s, MENU_PIN_ALWAYS, &lv_font_montserrat_18, 250); lv_obj_set_style_text_color(t, SOFT, 0); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, STY_PIN_WAIT_SAYS_Y);
-    waits.ok = round_of(s, MENU_PIN_OK, pin_wait_ok, LV_EVENT_CLICKED, OK_R); add_back(s, screen_pin); lv_obj_add_flag(waits.ok, LV_OBJ_FLAG_HIDDEN); show_here(s, screen_pin_wait); show(s);
+static void waits_page(bool first) {
+    lv_obj_t *s = new_screen(); waits.s = s; waits.first = first; lv_obj_add_event_cb(s, pin_wait_gone, LV_EVENT_DELETE, NULL); menu_heading(s, PAGE_PIN_WAIT); carousel_make(s, LCD_R, LCD_R + 2, &(carousel){ .up = true, .n = MENU_PIN_WAITS_N, .wide = 220, .item = pin_wait_item, .turned = pin_wait_turned, .ink = LIGHT }, pin_wait_at());
+    lv_obj_t *t = text(s, he_naps() ? MENU_PIN_WAIT : MENU_PIN_WAIT_DARK, &lv_font_montserrat_18, 260); lv_obj_set_style_text_color(t, SOFT, 0); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, STY_PIN_WAIT_SUB_Y); t = waits.says = text(s, first ? "" : MENU_PIN_ALWAYS, &lv_font_montserrat_18, 250); lv_obj_set_style_text_color(t, SOFT, 0); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, STY_PIN_WAIT_SAYS_Y);
+    waits.ok = round_of(s, MENU_PIN_OK, first ? new_goes : pin_wait_ok, LV_EVENT_CLICKED, OK_R); add_back(s, first ? new_goes : screen_pin); if (first) { sheet_none(s); show(s); return; } lv_obj_add_flag(waits.ok, LV_OBJ_FLAG_HIDDEN); show_here(s, screen_pin_wait); show(s);
 }
+static void screen_pin_wait(lv_event_t *e) { waits_page(false); }
+static void wait_first(lv_event_t *e) { waits_page(true); }
 static void screen_pin(lv_event_t *e) {
     if (pn.unread) { note_ok(MOOD_CARE, MENU_PIN_UNREAD, MENU_PIN_UNREAD_SAYS, screen_set_seed); return; } if (forget_on()) { note_ok(MOOD_HUH, menu_title("pin"), MENU_PIN_NONE_KEPT, screen_set_seed); return; }
     if (!pn.on) {

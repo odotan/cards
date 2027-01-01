@@ -1,14 +1,14 @@
 /* bounce.js: he gets small, goes his way across the glass like a ball on a pool table, and bounces off its edge with whatever part of him really touches it, which gives there like rubber; then he comes back to the middle.
    window.BOUNCE(reach, mid) is one such round; the device has the same in esp32/main/bounce.c, from the same numbers, shared/styles.js show.bounce. Points are from the middle of the glass, in 360ths of it, times are seconds.
-   reach: how far he goes from his own middle in so many directions, at full size (BOUNCE.outline); mid: how far under the middle of the glass that middle is while he stands there. Plain script, no library. */
+   reach: how far he goes from his own middle in so many directions, at full size, and then the angle of each such point (BOUNCE.outline); mid: how far under the middle of the glass that middle is while he stands there. Plain script, no library. */
 (() => {
   'use strict';
   const S = window.SHARED_STYLES.show.bounce, TAU = 2 * Math.PI, N = 64, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, ease = t => { t = cl(t); return t * t * (3 - 2 * t); }, near = a => Math.atan2(Math.sin(a), Math.cos(a)), hill = (a, w) => { a = Math.abs(near(a)); return a >= w ? 0 : Math.cos(a / w * Math.PI / 2) ** 2; };
   window.BOUNCE = (reach, mid, dice = Math.random) => {
-    const q = { x: 0, y: mid, a: 0, k: 1, vx: 0, vy: 0, va: 0 }, over = [], some = (a, b) => mix(a, b, dice()), way = some(-Math.PI, Math.PI), far = Math.max(...reach), size = cl(S.small / far, ...S.size); let phase = 0, t = 0, hit = null, after = null, since = 9, held = 0, go = 0, back = null;
+    let far = Math.max(...reach.slice(0, N)); const q = { x: 0, y: mid, a: 0, k: 1, vx: 0, vy: 0, va: 0 }, over = [], some = (a, b) => mix(a, b, dice()), way = some(-Math.PI, Math.PI), size = cl(S.small / far, ...S.size); let phase = 0, t = 0, hit = null, after = null, since = 9, held = 0, go = 0, back = null;
     const from = [S.start * Math.cos(way + 2.4), S.start * Math.sin(way + 2.4)]; q.vx = Math.cos(way) * S.speed; q.vy = Math.sin(way) * S.speed;
     function look() {   // which points of his outline are past the edge now, and the one that is most
-      over.length = 0; let most = null; for (let i = 0; i < N; i++) { const b = i / N * TAU + q.a, r = reach[i] * q.k, X = q.x + Math.cos(b) * r, Y = q.y + Math.sin(b) * r, e = window.EDGE.past(X, Y, 0, 180); if (!e) continue; const o = { by: e.by, at: Math.atan2(Y, X), n: [e.nx, e.ny], i, r }; over.push(o); if (!most || o.by > most.by) most = o; }
+      over.length = 0; let most = null; for (let i = 0; i < N; i++) { const b = reach[N + i] + q.a, r = reach[i] * q.k, X = q.x + Math.cos(b) * r, Y = q.y + Math.sin(b) * r, e = window.EDGE.past(X, Y, 0, 180); if (!e) continue; const o = { by: e.by, at: Math.atan2(Y, X), n: [e.nx, e.ny], i, r }; over.push(o); if (!most || o.by > most.by) most = o; }
       return most;
     }
     function bump(m, into) {   // the angle and the spin as for a ball there, the distance of the touching point being its radius
@@ -25,7 +25,7 @@
     }
     function home(s) { if (phase === 2 && back.s - back.t <= s) return; const g = hit || phase !== 1 ? 0 : ease(go); back = { t: 0, s, x: q.x, y: q.y, k: q.k, a: near(q.a), vx: q.vx * g * s, vy: q.vy * g * s, va: phase === 1 ? cl(q.va * s, -1.5, 1.5) : 0 }; phase = 2; hit = null; }
     return {
-      place: q, mid, over, end() { home(S.quick_s); }, get done() { return phase === 3; }, get bumped() { return since; },
+      place: q, mid, over, shape(now) { reach = now; far = Math.max(...now.slice(0, N)); }, end() { home(S.quick_s); }, get done() { return phase === 3; }, get bumped() { return since; },
       get toward() { return phase === 1 ? [Math.cos(Math.atan2(q.vy, q.vx) - q.a), Math.sin(Math.atan2(q.vy, q.vx) - q.a)] : [0, 0]; },   // where he goes, as he sees it, turned as he is
       step(dt) {
         since += dt; if (after && (after.t += dt) > .9) after = null;
@@ -44,7 +44,7 @@
           let X = (x + .5 - n / 2) / z + q.x, Y = (y + .5 - n / 2) / z + q.y, s = Math.hypot(X, Y), rim = 1;
           if (most.by) { rim = cl((window.SHARED_STYLES.glass.edge - s) * z + .5); if (!rim) continue; const w = Math.atan2(Y, X), i = (w + Math.PI) / TAU * T, i0 = i | 0, e = E[i0] + (E[i0 + 1] - E[i0]) * (i - i0);
             if (e > .05) { const top = window.SHARED_STYLES.glass.edge + e, deep = Math.max(S.deep, 2 * e), s1 = s; let u = 0; for (let j = 0; j < 4; j++) { u = cl((s - top + deep) / deep); s = s1 + e * u * u * (3 - 2 * u); } u = cl((s - top + deep) / deep); const t = most.at + near(w - most.at) / (1 + S.side * e / deep * u * 2); X = Math.cos(t) * s; Y = Math.sin(t) * s; } }
-          let u = X - q.x, v = Y - q.y; if (wob) { const r = Math.hypot(u, v), w = hill(Math.atan2(v, u) - q.a - after.i / N * TAU, 1) * cl(r / after.r) ** 2; if (w) { const m = 1 + wob * w / after.r; u *= m; v *= m; } }
+          let u = X - q.x, v = Y - q.y; if (wob) { const r = Math.hypot(u, v), w = hill(Math.atan2(v, u) - q.a - reach[N + after.i], 1) * cl(r / after.r) ** 2; if (w) { const m = 1 + wob * w / after.r; u *= m; v *= m; } }
           const px = u * z + n / 2 - .5, py = v * z + n / 2 - .5, i = Math.floor(px), j = Math.floor(py); if (i < 0 || j < 0 || i >= n - 1 || j >= n - 1) continue; const p = px - i, h = py - j, c = (j * n + i) * 4, f = [(1 - p) * (1 - h), p * (1 - h), (1 - p) * h, p * h], at = [c, c + 4, c + 4 * n, c + 4 * n + 4]; let r = 0, l = 0, m = 0, A = 0;
           for (let k = 0; k < 4; k++) { const e = at[k], w = src[e + 3] * f[k]; r += src[e] * w; l += src[e + 1] * w; m += src[e + 2] * w; A += w; } if (A < 1) continue; d[o] = r / A; d[o + 1] = l / A; d[o + 2] = m / A; d[o + 3] = A * rim;
         }
@@ -52,9 +52,9 @@
       },
     };
   };
-  /* His outline, out of a picture of him with nothing behind it: { reach, mid }, taken once for each round, so it fits whoever it is. him: as in paint */
-  window.BOUNCE.outline = (him, fresh) => {
-    const n = 360, c = fresh(n); c.save(); c.translate(n / 2, n / 2); him(c); c.restore(); const d = c.getImageData(0, 0, n, n).data, reach = new Array(N).fill(4); let y0 = n, y1 = -1; const each = f => { for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (d[(y * n + x) * 4 + 3] > 90) f(x + .5 - n / 2, y + .5 - n / 2); };
-    each((x, y) => { y0 = Math.min(y0, y); y1 = Math.max(y1, y); }); if (y1 < y0) return null; const mid = (y0 + y1) / 2; each((x, y) => { const v = y - mid, i = Math.round(Math.atan2(v, x) / TAU * N + N) % N; reach[i] = Math.max(reach[i], Math.hypot(x, v)); }); return { reach, mid };
+  /* His outline, out of a picture of him with nothing behind it: { reach, mid }, taken at the start of each round, so it fits whoever it is, and again while his face moves (shape), then with the same mid. him: as in paint */
+  window.BOUNCE.outline = (him, fresh, mid) => {
+    const n = 360, c = fresh(n); c.save(); c.translate(n / 2, n / 2); him(c); c.restore(); const d = c.getImageData(0, 0, n, n).data, reach = Array.from({ length: 2 * N }, (_, i) => i < N ? 4 : (i - N) / N * TAU); let y0 = n, y1 = -1; const each = f => { for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (d[(y * n + x) * 4 + 3] > 90) f(x + .5 - n / 2, y + .5 - n / 2); };
+    if (mid === undefined) { each((x, y) => { y0 = Math.min(y0, y); y1 = Math.max(y1, y); }); if (y1 < y0) return null; mid = (y0 + y1) / 2; } each((x, y) => { const v = y - mid, a = Math.atan2(v, x), i = Math.round(a / TAU * N + N) % N, r = Math.hypot(x, v); if (r > reach[i]) { reach[i] = r; reach[N + i] = a; } }); return { reach, mid };
   };
 })();

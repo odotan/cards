@@ -143,7 +143,7 @@ void him_finish(him_pic *p) {
     }
 }
 typedef struct { float cx, cy, top, low, *reach; int n; } reached;
-static void reach_at(reached *q, float x, float y) { if (y < q->top) q->top = y; if (y > q->low) q->low = y; if (!q->reach) return; const float u = x - q->cx, v = y - q->cy, r = sqrtf(u * u + v * v); const int i = ((int)lroundf(atan2f(v, u) / (2 * PI) * q->n) + q->n) % q->n; if (r > q->reach[i]) q->reach[i] = r; }
+static void reach_at(reached *q, float x, float y) { if (y < q->top) q->top = y; if (y > q->low) q->low = y; if (!q->reach) return; const float u = x - q->cx, v = y - q->cy, r = sqrtf(u * u + v * v), a = atan2f(v, u); const int i = ((int)lroundf(a / (2 * PI) * q->n) + q->n) % q->n; if (r > q->reach[i]) { q->reach[i] = r; q->reach[q->n + i] = a; } }
 static void reach_round(reached *q, float x, float y, float r) { for (int i = 0; i < 48; i++) { const float a = i * (2 * PI / 48); reach_at(q, x + r * cosf(a), y + r * sinf(a)); } }
 static void reach_all(const him_pic *p, reached *q) {
     for (int i = 0; i < p->ops; i++) {
@@ -153,7 +153,7 @@ static void reach_all(const him_pic *p, reached *q) {
     }
 }
 bool him_reach(const him_pic *p, float cx, float *cy, float *reach, int n) {
-    reached q = { cx, 0, 1e6f, -1e6f, NULL, n }; reach_all(p, &q); if (q.low < q.top) return false; *cy = q.cy = (q.top + q.low) / 2; for (int i = 0; i < n; i++) reach[i] = 4; q.reach = reach; reach_all(p, &q); return true;
+    reached q = { cx, *cy, 1e6f, -1e6f, NULL, n }; if (!(*cy > 0)) { reach_all(p, &q); if (q.low < q.top) return false; *cy = q.cy = (q.top + q.low) / 2; } for (int i = 0; i < n; i++) { reach[i] = 4; reach[n + i] = i * (2 * PI / n); } q.reach = reach; reach_all(p, &q); return true;
 }
 bool him_covers(const him_pic *p, lv_area_t *a) {
     float x1 = W, y1 = W, x2 = -1, y2 = -1; for (int i = 0; i < p->ops; i++) { const shape *s = &p->op[i]; x1 = LV_MIN(x1, s->x1); y1 = LV_MIN(y1, s->y1); x2 = LV_MAX(x2, s->x2); y2 = LV_MAX(y2, s->y2); }

@@ -108,9 +108,11 @@ static void cc_begins(void) {                               /* a page with nothi
     lv_obj_t *s = new_screen(), *c = body_with(s, STY_DOME_TOP - 6, MOOD_REST); sheet_none(s); no_back(s, "card"); keep_awake = true; headline(c, cc.shuts ? MENU_LOCK_LOCKING : MENU_CARD_IN_OPENING, &lv_font_montserrat_24, 240); cc_page(s);
     cc.ring = fill_ring(s, LCD_R, LCD_R, (1 - STY_PIN_RING_IN) * LCD_F, STY_PIN_RING_W * LCD_F, 270, 360, NAVY); lv_obj_set_style_arc_opa(cc.ring, LV_OPA_TRANSP, LV_PART_MAIN); lv_arc_set_value(cc.ring, 0); cc.part = 0; cc.waits = true; show(s);
 }
+static void cc_easy_yes(lv_event_t *e) { cc_ask(MENU_LOCK_PIN_AGAIN); }
+static void cc_easy_no(lv_event_t *e) { memzero(cc.secret, sizeof cc.secret); cc_ask(NULL); }
 static void cc_typed(const char *what) {
     if (!cc.shuts) { snprintf(cc.secret, sizeof cc.secret, "%s", what); cc_begins(); return; } const bool pin = cc.kind == CARD_PIN;
-    if (!cc.secret[0]) { if (pin && pin_too_easy(what)) { cc_ask(MENU_LOCK_PIN_EASY); return; } snprintf(cc.secret, sizeof cc.secret, "%s", what); cc_ask(pin ? MENU_LOCK_PIN_AGAIN : MENU_LOCK_AGAIN); return; }
+    if (!cc.secret[0]) { snprintf(cc.secret, sizeof cc.secret, "%s", what); if (pin && pin_plain(what)) { lv_obj_t *const s = easy_page(cc_easy_yes, cc_easy_no); cc_page(s); show(s); return; } cc_ask(pin ? MENU_LOCK_PIN_AGAIN : MENU_LOCK_AGAIN); return; }
     if (strcmp(cc.secret, what)) { memzero(cc.secret, sizeof cc.secret); cc_ask(pin ? MENU_LOCK_PIN_DIFFER : MENU_LOCK_DIFFER); return; } cc_begins();
 }
 static void cc_letters(void) { char b[PIN_MOST + 1]; snprintf(b, sizeof b, "%s", cc.typed); memzero(cc.typed, sizeof cc.typed); cc_typed(b); memzero(b, sizeof b); }

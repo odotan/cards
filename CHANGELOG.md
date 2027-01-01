@@ -2,6 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.635 (2027-01-01)
+
+Buttons follow the finger at once again, and a lock in Settings locks the device right away
+- A circle moves with the finger from the first touch and can be thrown, as before 1.1.633. A swipe up goes back where it starts in the strip at the very bottom of the glass, over a circle too; anywhere else the circle goes with the finger. The same in the app.
+- Settings: with a PIN on, a lock in the middle of the page locks the device at a tap. The circles keep clear of it. A wallet that is only in working memory stays there, behind the lock.
+- After a first PIN, a page asks how long after going to sleep it is required: Immediately, 30 seconds, 1, 2 or 5 minutes, 30 seconds to start with. On Require PIN the lines no longer lie on the wheel.
+- A PIN for a card that is easy to guess gets the same question as the device's own, "Pick another" or "Use it". The switch Easy PINs is gone.
+- Screensaver: crossing the glass he touches the edge with what is drawn of him. His eyes used to shut as he touched, so at some places a gap was left; they stay open, and his outline is taken again while his face moves. The same in the app.
+- Screensaver: about 20 seconds of his story, then about 10 across the glass, in place of a crossing after every new part.
+
 ## v1.1.634 (2027-01-01)
 
 Setting a PIN takes seconds again, and Software update lines up at the middle

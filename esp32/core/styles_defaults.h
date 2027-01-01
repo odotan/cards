@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: d1441ca84dd3303ddbf508eefe13b6398c29586ecb314e2efe24c2355ac474f4 */
+/* SHA-256 of shared/styles.js: 0d6397a9c856447b0ee87209df5930764f608f41edd88e4f1ebc9bae82580174 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -386,7 +386,7 @@
 #define STY_MAP_F_LOW 0.3500f
 #define STY_MAP_F_LOW_PAGE 0.5800f
 #define STY_MAP_F_SLANT 0.5500f
-#define STY_MAP_F_REST_MS 300.0000f
+#define STY_MAP_F_FOOT 0.8200f
 #define STY_SV_KICK_GAP_MS 180
 #define STY_SV_BACK_MS 450
 #define STY_SV_SLOW_MS 600
@@ -785,13 +785,18 @@
 #define STY_PIN_ASK_TITLE_Y -0.7450f
 #define STY_PIN_ASK_LOW_Y -0.6220f
 #define STY_PIN_TWO_Y -0.7150f
-#define STY_PIN_WAIT_SAYS_Y 214
+#define STY_PIN_WAIT_SUB_Y 99
+#define STY_PIN_WAIT_SAYS_Y 238
 #define STY_PIN_DOTS_Y -0.5200f
 #define STY_PIN_LOW_Y -0.2950f
 #define STY_PIN_DOES_Y 0.0000f
 #define STY_PIN_IDLE_S 300
 #define STY_PIN_MAKING_S 1800
 #define STY_PIN_ASKS 3
+#define STY_PIN_NOW_Y -0.0600f
+#define STY_PIN_NOW_R 0.2000f
+#define STY_PIN_NOW_SIGN 1.5000f
+#define STY_PIN_NOW_CLEAR 0.1700f
 #define STY_PIN_WORDS 3
 #define STY_PIN_WORD_R 0.3100f
 #define STY_PIN_SKIP_R 0.2200f
@@ -1064,7 +1069,8 @@
 #define STY_BOUNCE_SIZE { 0.6000f, 0.8500f }
 #define STY_BOUNCE_SPEED 93.6000f
 #define STY_BOUNCE_START 45.0000f
-#define STY_BOUNCE_FOR_S 16.0000f
+#define STY_BOUNCE_EACH_S 20.0000f
+#define STY_BOUNCE_FOR_S 10.0000f
 #define STY_BOUNCE_SMALL_S 1.4000f
 #define STY_BOUNCE_BACK_S 1.6000f
 #define STY_BOUNCE_QUICK_S 0.5000f

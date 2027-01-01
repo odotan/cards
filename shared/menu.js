@@ -883,7 +883,7 @@ window.SHARED_MENU = {
    "words": {
     "which": "Password or PIN?", "password": "With a password", "password_says": "Safe if you lose the card. If you forget the password, only your paper helps.", "pin": "With a PIN", "pin_says": "A computer can guess a PIN fast. A long password is safer. If you forget it, only your paper helps.",
     "open": "Not locked", "open_says": "Whoever has this card has your coins. It works even if you forget your PIN.", "dont": "Don't lock", "lock": "Lock it",
-    "type": "Password", "least": "At least {n} letters", "again": "The same once more", "differ": "Not the same. Again", "pin_new": "PIN for this card", "pin_again": "The same PIN again", "pin_differ": "Not the same.\nPIN for this card", "pin_easy": "Too easy to guess.\nAnother PIN",
+    "type": "Password", "least": "At least {n} letters", "again": "The same once more", "differ": "Not the same. Again", "pin_new": "PIN for this card", "pin_again": "The same PIN again", "pin_differ": "Not the same.\nPIN for this card",
     "locking": "Locking the copy", "done": "It's on the card", "done_password": "Write its password on paper too. Without it, this copy can't be opened.", "done_pin": "Write its PIN on paper too. Without it, this copy can't be opened.", "done_open": "Take the card out and keep it as safe as your paper.",
     "there": "It's there already", "there_says": "This card has a copy of this wallet that isn't locked.", "not_done": "Not written", "not_done_says": "The card could not be written. Check that it is in properly and try again.",
     "is_locked": "This copy is locked", "is_locked_says": "If you forget its password, it can't bring your coins back.", "paper": "My paper", "add_open": "Add one not locked"
@@ -1139,7 +1139,6 @@ window.SHARED_MENU = {
     {"id": "letters", "label": "Capitals", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "caps", "names": ["Off", "On"]}, "row": true},
     {"id": "tapzoom", "kind": "step", "label": "Double-tap zoom", "look": ["Citrus", true], "on": ["web"], "row": true},
     {"id": "keys_move", "label": "Growing keys", "look": ["Silver", true], "on": ["puck"], "toggle": {"key": "keys_move", "names": ["Off", "On"]}, "row": true, "about": "Where the words of a seed phrase are typed, the letters that can come next get larger and the others a little smaller, and none of them moves. Off: the others are only paler"},
-    {"id": "easy_pins", "label": "Easy PINs", "look": ["Silver", true], "on": ["puck"], "toggle": {"key": "easy_pins", "names": ["Off", "On"]}, "row": true, "when": "testing", "about": "A new PIN like 111111 or 123456 is taken, the device's own and a card's. Where testing is false such a PIN is always refused"},
     {"id": "glide", "label": "Gliding seconds", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "glide", "names": ["Off", "On"]}, "row": true, "about": "On the clocks of the screensaver. Off: they jump from one second to the next"},
     {"id": "fps", "label": "Frame rate", "look": ["Silver", false], "on": ["puck"], "toggle": {"names": ["Off", "On"]}, "row": true},
     {"id": "view_size", "kind": "step", "label": "Size on screen", "look": ["Glacier", true], "on": ["web"], "row": true, "about": "Opens the slider for it"},

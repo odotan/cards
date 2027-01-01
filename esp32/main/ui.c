@@ -934,7 +934,7 @@ static float rest_at(float beside, float r, bool bar) { return LCD_R + LCD_R * c
 static int lands_at(lv_obj_t *o) { const lv_anim_t *const a = lv_anim_get(o, drop_y_cb); return a ? a->end_value : lv_obj_get_y_aligned(o); }   /* where a circle that still falls comes to rest */
 static bool barred(lv_obj_t *o) { return arc.bar && arc.scr == lv_obj_get_screen(o); }
 /* A round button of a page falls to where it rests there */
-static struct { bool took, by; lv_obj_t *moved; } loose;   /* moved: the page on which one lies elsewhere than it fell */
+static struct { bool took; lv_obj_t *moved; } loose;   /* moved: the page on which one lies elsewhere than it fell */
 static void round_loose(lv_obj_t *b);
 static void round_falls(lv_obj_t *b, float beside, int delay) { const int r = lv_obj_get_style_width(b, 0) / 2, y = (int)lrintf(rest_at(beside, r, barred(b))) - r; lv_obj_set_pos(b, (int)lrintf(LCD_R + beside) - r, y); drop_in(b, y, delay); lv_obj_add_flag(b, ROUND_RESTS); round_loose(b); }   /* and a finger can move it, as any circle of a menu */
 /* A name in a round button: the biggest letters that leave every row clear of its edge */
@@ -2406,13 +2406,6 @@ static void screen_timing(lv_event_t *e);
 static void screen_clock(lv_event_t *e);
 /* ---------------- typing, on the one keyboard (main/keyboard.c) ---------------- */
 /* A page where something is typed: k says what, the page's look comes from here. Leaving is the home bar, as everywhere */
-/* A new PIN that is tried first, like 123456, is refused, but for a device that is only tried out */
-#if SET_TESTING
-static bool easy_pins_on(void) { return setting_int("easy_pins", SET_DEF_EASY_PINS) != 0; }
-static bool pin_too_easy(const char *pin) { return !easy_pins_on() && pin_plain(pin); }
-#else
-static bool pin_too_easy(const char *pin) { return pin_plain(pin); }
-#endif
 static bool keys_move_on(void) { return setting_int("keys_move", SET_DEF_KEYS_MOVE) != 0; }
 static bool guide_on(void); static lv_obj_t *type_kb; static void type_gone(lv_event_t *e) { if (lv_event_get_target(e) == type_kb) type_kb = NULL; }
 static void type_slid(void) { setting_save_int("slid", 1); }
@@ -3109,7 +3102,8 @@ static bool pull_runs(void) { return pull.on; }
 static float pull_first(void) { return pull.p0.y > LCD_R + STY_MAP_F_LOW * LCD_R ? LV_MIN(STY_MAP_F_START * LCD_R, STY_MAP_F_ARC_PX) : STY_MAP_F_START * LCD_R; }   /* so far a finger goes before it means something */
 static struct { bool on; lv_obj_t *o; lv_timer_t *t; } low;   /* on: it may still become one of these */
 static void low_tick(lv_timer_t *t);
-static bool picks_up(uint32_t since) { if (lv_tick_elaps(since) < (uint32_t)STY_MAP_F_REST_MS) return false; low.on = false; return true; }   /* a finger on a circle begins to move: it takes that one along if it has rested there first, else it goes by, and is the page's */
+static bool at_foot(lv_point_t p) { return p.y > LCD_R + STY_MAP_F_FOOT * LCD_R; }   /* the strip at the very bottom, where a swipe up is the page's over a circle too. Anywhere else a circle goes with the finger that touches it */
+static bool foot_waits(void) { return low.on && !pull.high && at_foot(pull.p0); }   /* it isn't known yet which way a finger there goes: the circle stays where it is until then */
 static bool pull_begin(lv_obj_t *o, lv_point_t p) {
     const float dx = p.x - pull.p0.x, dy = p.y - pull.p0.y; came_left(); const came_t c = came_arc(); if (!pull_back(o, dy / LV_MAX(1.0f, hypotf(dx, dy)))) { pull.no = true; return false; }
     if (unfold_back()) { pull.no = pull_was = true; lv_indev_t *const in = lv_indev_active(); if (in) lv_indev_wait_release(in); return false; }
@@ -3142,7 +3136,7 @@ static void low_tick(lv_timer_t *t) {
 static float bar_finger(void) { if (!low.on || !low.t || pull.high || pull.p0.y <= LCD_R + STY_MAP_F_LOW_PAGE * LCD_R) return -1; lv_point_t p; lv_indev_get_point(lv_timer_get_user_data(low.t), &p); const float up = pull.p0.y - p.y; return up > 2 ? up : -1; }
 static void low_ev(lv_event_t *e) {                         /* every finger that comes down, whatever it is on */
     lv_indev_t *in = lv_event_get_target(e); lv_point_t p; lv_indev_get_point(in, &p); lv_obj_t *const o = lv_event_get_param(e); carousel_low(false); if (low.t || !o || fm.on || !arc.o || arc.scr != lv_screen_active()) return; const bool high = high_mine(o, p);
-    if (!high) { if (arc.own || !edge_ok(p)) return; const bool circle = circle_moves(o) || (mm_scr_now() == lv_screen_active() && lv_obj_check_type(o, &lv_button_class)); if (p.y <= LCD_R + (circle ? STY_MAP_F_LOW : STY_MAP_F_LOW_PAGE) * LCD_R || low_mine(o, p)) return; carousel_low(p.y > LCD_R + STY_MAP_F_LOW_PAGE * LCD_R); }
+    if (!high) { if (arc.own || !edge_ok(p)) return; const bool circle = mm_scr_now() == lv_screen_active() && lv_obj_check_type(o, &lv_button_class); if (p.y <= LCD_R + (circle ? STY_MAP_F_LOW : STY_MAP_F_LOW_PAGE) * LCD_R || low_mine(o, p)) return; carousel_low(p.y > LCD_R + STY_MAP_F_LOW_PAGE * LCD_R); }
     low.on = true; low.o = o; pull.on = pull.no = pull.own = false; pull.high = high; pull.most = 0; pull.p0 = p; pull.t0 = lv_tick_get(); low.t = lv_timer_create(low_tick, 10, in);
 }
 static void pull_ev(lv_event_t *e) {
@@ -3480,7 +3474,7 @@ static bool circle_has(lv_obj_t *o, lv_point_t p) { return o != arc.o && o != ar
 static bool circle_moves(const lv_obj_t *o) { if (lv_obj_has_flag(o, ROUND_RESTS)) return true; for (int i = 0; i < mm_n && mm_scr == lv_screen_active(); i++) if (mm[i].b == o) return !mm[i].rim && !mm[i].home && !mm[i].still; return false; }   /* one that a finger can carry off */
 static bool low_mine(lv_obj_t *o, lv_point_t p) {
     if (kp.up > 0 || (kp.can && o == lc.o && !on_the_bar(p))) return true;   /* pulled up over the keys, and up there the text's */
-    if (o == arc.o || o == arc.bar || o == lv_screen_active() || lv_obj_has_flag(o, LV_OBJ_FLAG_HIDDEN)) return true; if (circle_moves(o)) return false; for (int i = 0; i < mm_n && mm_scr == lv_screen_active(); i++) if (mm[i].b == o) return true; return circle_has(o, p);
+    if (o == arc.o || o == arc.bar || o == lv_screen_active() || lv_obj_has_flag(o, LV_OBJ_FLAG_HIDDEN)) return true; if (circle_moves(o)) return !at_foot(p); for (int i = 0; i < mm_n && mm_scr == lv_screen_active(); i++) if (mm[i].b == o) return true; return circle_has(o, p);
 }
 static void signs_again(void);
 static void bar_tap(lv_event_t *e) {                         /* a tap there is the circle's that lies under it */
@@ -3504,7 +3498,7 @@ static bool sheet_here(void) {                              /* this page has it:
 }
 static bool high_mine(lv_obj_t *o, lv_point_t p) {          /* from the upper half of Home, from the top edge of any other page; not on a circle, but for the one that peeks in at the top */
     if (p.y >= (on_home() ? LCD_R + STY_SHEET_FROM * LCD_R : STY_QUICK_FROM) || !sheet_here() || lv_obj_get_screen(o) != arc.scr) return false;
-    for (int i = 0; i < mm_n && mm_scr == arc.scr; i++) if (mm[i].b == o) return mm_items[i].arc == 2 || circle_moves(o); return true;
+    for (int i = 0; i < mm_n && mm_scr == arc.scr; i++) if (mm[i].b == o) return mm_items[i].arc == 2; return true;
 }
 static void pulled_once(void), settings_over(void), high_again(void);
 static void high_on(float edge) {                           /* Settings hangs over the page that is up, its edge there */
@@ -3527,7 +3521,7 @@ static void high_end(lv_point_t p, bool let_go) {           /* past a part of th
 }
 /* Moving the marbles: a finger can drag a marble anywhere; the others make room. Let go, it drops back
    to the pile, or slides first if it was thrown. Only a quick tap presses it: let go within 0.4 s, having moved less than 10 px. A drag never presses. */
-static lv_point_t mm_p0, mm_grab, mm_pl; static uint32_t mm_t0, mm_tl; static bool mm_dragging, mm_by;   /* mm_by: the finger goes by, over the circle it came down on */
+static lv_point_t mm_p0, mm_grab, mm_pl; static uint32_t mm_t0, mm_tl; static bool mm_dragging;
 static float mm_fvx, mm_fvy;                           /* the finger's speed, smoothed, for the throw */
 static void mm_word(const menu_item *it, int i); static void mm_loose(void);
 static void signs_again(void) { for (int i = 0; mm_scr && mm_scr == lv_screen_active() && i < mm_n; i++) if (mm[i].sign) mm_word(&mm_items[i], i); }
@@ -3555,15 +3549,14 @@ static void mm_touch(lv_event_t *e) {
     }
     if (mm_gliding || fm.on) return;
     if (code == LV_EVENT_PRESSED && mm_timer) { mm_brake = true; mm_clock(); }
-    if (code == LV_EVENT_PRESSED) { mm_p0 = mm_pl = p; mm_t0 = mm_tl = lv_tick_get(); mm_fvx = mm_fvy = 0; b->thrown = b->may_out = b->out = false; mm_dragging = mm_by = false; mm_grab.x = (int32_t)(p.x - b->x); mm_grab.y = (int32_t)(p.y - b->y); return; }
+    if (code == LV_EVENT_PRESSED) { mm_p0 = mm_pl = p; mm_t0 = mm_tl = lv_tick_get(); mm_fvx = mm_fvy = 0; b->thrown = b->may_out = b->out = false; mm_dragging = false; mm_grab.x = (int32_t)(p.x - b->x); mm_grab.y = (int32_t)(p.y - b->y); return; }
     if (code == LV_EVENT_PRESSING) {
         uint32_t el = lv_tick_elaps(mm_tl);
         if (el >= 8) {                                     /* the finger's speed over the last moments */
             float ivx = (p.x - mm_pl.x) * 1000.0f / el, ivy = (p.y - mm_pl.y) * 1000.0f / el;
             mm_fvx = 0.5f * ivx + 0.5f * mm_fvx; mm_fvy = 0.5f * ivy + 0.5f * mm_fvy; mm_pl = p; mm_tl = lv_tick_get();
         }
-        if (mm_by || (!mm_dragging && LV_ABS(p.x - mm_p0.x) + LV_ABS(p.y - mm_p0.y) < 10)) return;
-        if (!mm_dragging && !loose_on() && !picks_up(mm_t0)) { mm_by = true; lv_obj_remove_state(o, LV_STATE_PRESSED); return; }
+        if (!mm_dragging && (LV_ABS(p.x - mm_p0.x) + LV_ABS(p.y - mm_p0.y) < 10 || foot_waits())) return;
         if (!mm_dragging) { mm_loose(); mm_dragging = true; mm_brake = false; for (int i = 0; i < mm_n; i++) mm[i].pinned = false; b->held = true; lv_obj_remove_state(o, LV_STATE_PRESSED); }
         float nx = p.x - mm_grab.x, ny = p.y - mm_grab.y, ox, oy; const float by = edge_past(nx - LCD_R, ny - LCD_R, b->r, LCD_R, &ox, &oy);
         if (by > 0) { nx -= ox * by; ny -= oy * by; }   /* kept on the screen */
@@ -3596,7 +3589,6 @@ static void mm_touch(lv_event_t *e) {
             if (!mm_timer) mm_timer = lv_timer_create(mm_play, 16, NULL);
             return;
         }
-        if (mm_by) { mm_by = false; mm_let_fall(); return; }
         const menu_item *it = &mm_items[k];
         if (code == LV_EVENT_RELEASED && lv_tick_elaps(mm_t0) < 400 && it->here && !(it->asks && it->asks())) {
             menu_go(it, e);
@@ -3881,6 +3873,7 @@ static bool sign_fits(int n, const char *title, const char *foot, int signs, flo
     for (int i = 0; i < n; i++) if (lay.r[i] > 0) { const float x = lay.x[i] / LCD_R - 1, y = lay.y[i] / LCD_R - 1, r = lay.r[i] / LCD_R; if (y - r <= low - .01f && y <= 1 && hypotf(LV_MAX(0.0f, fabsf(x) - wide), LV_MAX(0.0f, y - low)) <= r) return false; }
     return true;
 }
+static bool locks_now(void) { return pn.on && !pn.locked; }   /* there is a PIN, so Settings has the lock that locks at once */
 static bool map_try(const menu_item *items, int n, const char *title, const char *foot, bool eyes) {
     float r[MM_MAX], low = 0; mm_tight = 1; const int signs = sign_rows(items, n, &low); mm_radii(items, n, r); float small = 1, had = -1;
     for (int k = 0; k < (set_size > SET_DEF_SIZE ? 20 : 12); k++, small *= .95f) {
@@ -3894,6 +3887,7 @@ static bool map_try(const menu_item *items, int n, const char *title, const char
         for (int j = 0; j < m; j++) if (at[j] >= 0) { lay.x[at[j]] = LCD_R + c[j].x * LCD_R; lay.y[at[j]] = LCD_R + c[j].y * LCD_R; lay.r[at[j]] = c[j].r * LCD_R; }
         bool all = true; for (int j = 0; j < m; j++) if (!(c[j].d > 0) && !c[j].above) all &= hypotf(c[j].x, c[j].y) + c[j].r < 1.02f;   /* one that found no way in would be missing */
         if (items == sim_items) for (int j = 0; j < m; j++) all &= c[j].y - c[j].r > STY_SIM_CLEAR;   /* under its settings */
+        if (items == set_items && locks_now()) for (int j = 0; j < m; j++) all &= hypotf(c[j].x, c[j].y - STY_PIN_NOW_Y) > c[j].r + STY_PIN_NOW_CLEAR;   /* beside the lock */
         if (all && (signs ? sign_fits(n, title, foot, signs, low) : eyes ? eyes_fit(n) : head_fits(n, title, foot))) return true;
     }
     return false;
@@ -4034,11 +4028,10 @@ static void loose_begin(lv_obj_t *s) {
     lv_obj_remove_event_cb(s, mm_gone); lv_obj_add_event_cb(s, mm_gone, LV_EVENT_DELETE, NULL); mm_wake();
 }
 static void round_ev(lv_event_t *e) {
-    const lv_event_code_t c = lv_event_get_code(e); lv_obj_t *const o = lv_event_get_target(e); lv_indev_t *const in = lv_indev_active(); lv_point_t p; lv_indev_get_point(in, &p); static lv_point_t p0; static uint32_t t0;
-    if (c == LV_EVENT_PRESSED) { p0 = p; t0 = lv_tick_get(); loose.took = loose.by = false; return; }
-    if (loose.by) { if (c == LV_EVENT_RELEASED) lv_indev_reset(in, NULL); return; }   /* it went by: no tap */
+    const lv_event_code_t c = lv_event_get_code(e); lv_obj_t *const o = lv_event_get_target(e); lv_indev_t *const in = lv_indev_active(); lv_point_t p; lv_indev_get_point(in, &p); static lv_point_t p0;
+    if (c == LV_EVENT_PRESSED) { p0 = p; loose.took = false; return; }
     if (c == LV_EVENT_PRESSING && !loose.took) {
-        if (LV_ABS(p.x - p0.x) + LV_ABS(p.y - p0.y) < 10 || fm.on || pull.on) return; if (!picks_up(t0)) { loose.by = true; lv_obj_remove_state(o, LV_STATE_PRESSED); return; } loose_begin(lv_obj_get_parent(o)); loose.took = true;
+        if (LV_ABS(p.x - p0.x) + LV_ABS(p.y - p0.y) < 10 || fm.on || pull.on || foot_waits()) return; loose_begin(lv_obj_get_parent(o)); loose.took = true;
         for (int i = 0; i < mm_n; i++) if (mm[i].b == o) { mm_p0 = mm_pl = p0; mm_t0 = mm_tl = lv_tick_get(); mm_fvx = mm_fvy = 0; mm_dragging = false; mm_grab.x = (int32_t)(p0.x - mm[i].x); mm_grab.y = (int32_t)(p0.y - mm[i].y); }
     }
     if (!loose.took) return; mm_touch(e); if (c == LV_EVENT_RELEASED || c == LV_EVENT_PRESS_LOST) { loose.took = false; if (c == LV_EVENT_RELEASED) lv_indev_reset(in, NULL); }   /* it was carried, not tapped */
@@ -6396,9 +6389,6 @@ static void bar_is(const char *key, int v) { setting_save_int(key, v); bar_reads
 static void bar_on_flip(lv_event_t *e) { bar_is("bar_on", !bar_on); mm_again(); }
 static void bar_look_flip(lv_event_t *e) { bar_is("bar_look", !set_bar); mm_again(); }
 static void bar_fades_flip(lv_event_t *e) { set_bar_fades = !set_bar_fades; setting_save_int("bar_fades", set_bar_fades); hb.t = hb.much = 0; hb.hops = true; mm_again(); }
-#if SET_TESTING
-static void easy_pins_flip(lv_event_t *e) { setting_save_int("easy_pins", !easy_pins_on()); mm_again(); }
-#endif
 static void keys_move_flip(lv_event_t *e) { setting_save_int("keys_move", !keys_move_on()); mm_again(); }
 static void menu_page(const char *key, const menu_do *does, int nd, void (*self)(lv_event_t *), void (*back)(lv_event_t *)) {
     static EXT_RAM_BSS_ATTR menu_item it[MM_MAX]; int n = menu_from(key, does, nd, it, MM_MAX - 1); it[n++] = menu_back(back); lv_obj_t *const s = new_screen(); page_is(s, self); marble_menu(s, menu_title(key), it, n, NULL); show(s);
@@ -6425,9 +6415,6 @@ static void crash_flip(lv_event_t *e) { setting_save_int("crash_send", !crash_on
 #endif
 static void screen_advanced(lv_event_t *e) {
     const menu_do does[] = { { "bar_on", bar_on_flip, 0, bar_there }, { "bar_look", bar_look_flip, 0, bar_is_solid }, { "bar_fades", bar_fades_flip, 0, bar_fades_on }, { "letters", letters_flip, 0, letters_on }, { "keys_move", keys_move_flip, 0, keys_move_on }, 
-#if SET_TESTING
-        { "easy_pins", MENU_TESTING ? easy_pins_flip : NULL, 0, easy_pins_on },
-#endif
         { "glide", glide_flip, 0, glide_on }, { "fps", fps_toggle, 0, fps_on },
 #if SET_TESTING
         { "crash_send", MENU_TESTING ? crash_flip : NULL, 0, crash_on },
@@ -6642,6 +6629,9 @@ static bool steps_pulled; static void steps_stay(lv_obj_t *s), steps_told(lv_obj
 static bool up_says(void) {                                 /* twice in all, first steps or not, and never again; made twice for one pull it counts once */
     static uint32_t at; static bool was; if (at && lv_tick_elaps(at) < 2000) return was; const int n = setting_int("up_says", 0); at = LV_MAX(lv_tick_get(), 1u); if ((was = n < STY_SWIPES_TIMES)) setting_save_int("up_says", n + 1); return was;
 }
+static void pin_lock_now(void);
+static void lock_sign(lv_event_t *e) { lv_obj_t *const o = lv_event_get_target(e); lv_area_t a; lv_obj_get_coords(o, &a); sign_draw(lv_event_get_layer(e), SIGN_LOCK, (a.x1 + a.x2 + 1) / 2.0f, (a.y1 + a.y2 + 1) / 2.0f, STY_PIN_NOW_SIGN, LIGHT, lv_obj_has_state(o, LV_STATE_PRESSED) ? LV_OPA_50 : LV_OPA_COVER); }
+static void lock_tap(lv_event_t *e) { if (!locks_now() || pn.busy || !wal_aside()) return; click_play(); pin_lock_now(); }   /* a wallet that is kept nowhere stays here, behind the lock */
 static void high_again(void) { if (over_n) over_to(over_n - 1); else done_cb(NULL); }
 static void screen_settings(lv_event_t *e) {
     if (!scr_bg) {                                          /* swiped to from Home: the colours of Home's Settings marble, as when it is tapped */
@@ -6652,6 +6642,7 @@ static void screen_settings(lv_event_t *e) {
     lv_obj_t *s = new_screen();
     set_n = settings_rows(set_items);
     const bool up = (steps_pulled || tp.first) && up_says(); marble_menu(s, up && steps_pulled ? MENU_SWIPES_HERE : menu_title("settings"), set_items, set_n, up ? MENU_SWIPES_ON : NULL); if (up) (steps_pulled ? steps_stay : steps_told)(s);   /* how it goes away again */
+    if (locks_now()) round_pulls(sign_only(s, LCD_R, LCD_R + (int)lrintf(STY_PIN_NOW_Y * LCD_R), (int)lrintf(STY_PIN_NOW_R * LCD_R), lock_tap, lock_sign));
     show(s);
 }
 
