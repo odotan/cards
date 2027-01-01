@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.652",
+   "board": "big",
+   "file": "jonemo-big-v1.1.652.bin",
+   "sha256": "ed36fa64cfca92b89a48d0de292949cd5e028e4f2d4938b16b5b6c64d4af6010",
+   "date": "2027-01-01",
+   "what": "USDT on Base and Linea, marked as bridged"
+ },
+ {
    "version": "1.1.651",
    "board": "big",
    "file": "jonemo-big-v1.1.651.bin",
    "sha256": "6db19775927aed53353e9070780528e3f213f515538c74b03eb14143c25ba444",
    "date": "2027-01-01",
+   "signed": "2027-01-01T15:58:02Z",
    "what": "USDC and USDT: a tap on the network's name opens a wheel with all of them and the amounts; swiping up and down goes through that network's addresses"
  },
  {

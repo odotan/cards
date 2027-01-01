@@ -2,7 +2,7 @@
    the circle at the bottom goes back to the coin's page on the network in front, where up and down are that network's addresses. js/circle-wallet.js is the web app's; sizes: shared/styles.js carousel network */
 #define NETS_MOST 16
 static struct { lv_obj_t *s, *names, *sums; lv_timer_t *t; int n, coded; bool rolls, beside, net; uint32_t turn; char at[NETS_MOST][68]; } nt;
-static void nets_name(void *x, int i, char *b, size_t n, const lv_image_dsc_t **pic) { strlcpy(b, APP_COINS[token_net(addr_coin, i)].name, n); }
+static void nets_name(void *x, int i, char *b, size_t n, const lv_image_dsc_t **pic) { int c = addr_coin; token_place(token_at(&c), token_net(addr_coin, i), b, n); }
 static bool nets_sum_of(int i, char *b, size_t n) { bool fresh; b[0] = 0; return i < nt.coded && amounts_get(amount_on(addr_coin, i), nt.at[i], b, n, &fresh); }
 static void nets_sum(void *x, int i, char *b, size_t n, const lv_image_dsc_t **pic) { if (!nets_sum_of(i, b, n)) strlcpy(b, " ", n); }
 static void nets_rolls(void *x, float at) { if (nt.rolls || !nt.sums) return; nt.rolls = true; carousel_go(x ? nt.names : nt.sums, at); nt.rolls = false; }

@@ -1670,7 +1670,7 @@ static void screen_check(const pay_summary *p) {
     if (!eth && p->warn_all_change) text(c, MENU_CHECK_ALL_BACK, &lv_font_montserrat_18, 260);
     if (!eth && p->warn_unknown_output) text(c, MENU_CHECK_UNKNOWN, &lv_font_montserrat_18, 260);
     if (eth) {
-        check_sum(c, p->eth_value, p->token ? p->token->unit : p->net->unit, p->net->name);
+        token_place(p->token, p->net->coin, a, sizeof a); check_sum(c, p->eth_value, p->token ? p->token->unit : p->net->unit, a);
         snprintf(a, sizeof a, "%s %s", p->eth_fee_max, p->net->unit); snprintf(b, sizeof b, p->fee_about ? W_SIGN_FEE_ABOUT_FEE : W_SIGN_FEE_AT_MOST_FEE, a); const bool late = fee_late(b); if (!late) text(c, b, &lv_font_montserrat_18, FEE_WIDE);
         char from[64]; snprintf(from, sizeof from, W_SIGN_FROM_ADDRESS_N, (unsigned)p->eth_index + 1); text(c, from, &lv_font_montserrat_18, 230); address_rows(c, p->eth_to); if (late) text(c, b, &lv_font_montserrat_18, 260);
     } else {
@@ -4821,7 +4821,7 @@ static void row_put(lv_obj_t *l, const char *t, const lv_font_t *f, float y, flo
 }
 static void ap_foot(void) {
     const int f = (int)floorf(ap_at[0] + 1e-4f), i = ap_nth(f), j = ap_nth(f + 1), i0 = (int)floorf(ap_at[1] + .001f); const float t = LV_CLAMP(0.0f, ap_at[0] - f, 1.0f), v = LV_MAX(0.0f, ap_at[1] - i0), s = t > .002f ? t : v, much = fabsf(1 - 2 * s);   /* on the way from one to the next, the one goes out and the other comes in */
-    const int c = ap_coins[t > .5f ? j : i], n = LV_CLAMP(0, t > .002f ? ap_index[c] : i0 + (v > .5f), ap_last(c)); int c_ = c; const token *const tok = token_at(&c_); const char *const name = APP_COINS[c_].name; char sum[24] = "", b[56]; bool fresh = true, three = false; const ap_page *p = ap_find(c, n); if (!p || p->state < AP_CODED || !amounts_get(amount_of(c), p->text, sum, sizeof sum, &fresh)) sum[0] = 0;
+    const int c = ap_coins[t > .5f ? j : i], n = LV_CLAMP(0, t > .002f ? ap_index[c] : i0 + (v > .5f), ap_last(c)); int c_ = c; const token *const tok = token_at(&c_); char name[32], sum[24] = "", b[80]; token_place(tok, c_, name, sizeof name); bool fresh = true, three = false; const ap_page *p = ap_find(c, n); if (!p || p->state < AP_CODED || !amounts_get(amount_of(c), p->text, sum, sizeof sum, &fresh)) sum[0] = 0;
     const network *const net = network_at(c); const bool on = tok || (net && net->chain != 1); const char *const unit = tok ? tok->unit : on ? net->unit : ""; if (on && (sum[0] || tok)) { char q[32]; snprintf(q, sizeof q, sum[0] ? "%s %s" : "%s%s", sum, unit); snprintf(b, sizeof b, W_WALLET_COIN_ON_NETWORK, q, name); } else snprintf(b, sizeof b, sum[0] ? "%s %s" : "%s%s", sum, name);
     const lv_font_t *big = &lv_font_montserrat_22; if (tok && text_w(b, big) > STY_ADR_NAME_WIDE) big = &lv_font_montserrat_20;
     if (sum[0] && text_w(b, big) > STY_ADR_NAME_WIDE) { three = true; while (strchr(sum, '.') && text_w(sum, &lv_font_montserrat_18) > STY_ADR_NAME_WIDE) { char *e = sum + strlen(sum) - 1; *e = 0; if (e > sum && e[-1] == '.') e[-1] = 0; } if (on) { strncat(sum, " ", sizeof sum - strlen(sum) - 1); strncat(sum, unit, sizeof sum - strlen(sum) - 1); } }
@@ -4830,7 +4830,7 @@ static void ap_foot(void) {
     if (ap_said && lv_tick_get() < ap_said) return; ap_said = 0; snprintf(b, sizeof b, W_WALLET_ADDRESS_N, n + 1); row_put(ap_line, b, &lv_font_montserrat_18, STY_ADR_LINE_Y, much);
 }
 static const char *ap_named(int c, int i, int *n) {         /* "USDC on Base", or the coin's name, and the number of the address there */
-    static char b[40]; const token *const t = token_at(&c); *n = i + 1; if (t) snprintf(b, sizeof b, W_WALLET_COIN_ON_NETWORK, t->unit, APP_COINS[c].name); else snprintf(b, sizeof b, "%s", APP_COINS[c].name); return b;
+    static char b[56]; char at[32]; const token *const t = token_at(&c); *n = i + 1; token_place(t, c, at, sizeof at); if (t) snprintf(b, sizeof b, W_WALLET_COIN_ON_NETWORK, t->unit, at); else strlcpy(b, at, sizeof b); return b;
 }
 static bool ap_sends(int c) { return token_at(&c) || network_at(c) || coin_by_tag(APP_COINS[c].id); }   /* it can sign a payment of that coin */
 static void ap_send_shows(void) { if (mm_n > 0 && mm_scr == ap_scr) { const lv_opa_t o = ap_sends(addr_coin) ? LV_OPA_COVER : (lv_opa_t)(255 * STY_ADR_OFF); if (lv_obj_get_style_opa(mm[0].b, 0) != o) lv_obj_set_style_opa(mm[0].b, o, 0); } }

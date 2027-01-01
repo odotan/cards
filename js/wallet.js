@@ -62,7 +62,7 @@ const COINS = {
 const SITES = (globalThis.window || globalThis).SHARED_AMOUNTS || {};   // shared/amounts.js, the devices' too
 for (const id in SITES) { const q = SITES[id]; if (q.chain) COINS[id] = { ...COINS.eth, id, name: q.name, unit: q.unit, chainId: q.chain, more: !!q.more, txLink: q.site + '/tx/', addrLink: q.site + '/address/' }; if (COINS[id]) Object.assign(COINS[id], { api: q.how, base: q.at, rpc: q.at + (q.how === 'tron' ? '/jsonrpc' : ''), decimals: q.decimals }); }
 const TOKENS = (globalThis.window || globalThis).SHARED_TOKENS || {};   // the dollar coins, one here for each network they are on: 'usdc.base'. home: that network's own coin, which the fee is paid in
-for (const id in TOKENS) for (const net in TOKENS[id].on) { const t = TOKENS[id]; COINS[id + '.' + net] = { ...COINS[net], id: id + '.' + net, unit: t.unit, decimals: t.decimals, token: t.on[net], home: net }; }
+for (const id in TOKENS) for (const net in TOKENS[id].on) { const t = TOKENS[id]; COINS[id + '.' + net] = { ...COINS[net], id: id + '.' + net, unit: t.unit, decimals: t.decimals, token: t.on[net], copy: (t.copies || []).includes(net), home: net }; }
 const homeOf = coin => coin.token ? COINS[coin.home] : coin;
 const tokenOf = (home, at) => { const q = Object.values(COINS).find(c => c.home === home && c.token.toLowerCase() === String(at).toLowerCase()); if (!q) throw new Error(TEXT.payment.unknown_token); return q; };
 const networkOf = chain => Object.values(COINS).find(c => c.chainId === Number(chain) && !c.token);   // Ethereum and the networks like it: a payment says by its number which one it is for

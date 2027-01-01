@@ -22,6 +22,7 @@ const token *token_at(int *coin);
 int token_nets(int coin); int token_net(int coin, int k);   /* how many networks it is on, 0 for another kind of coin, and the coin of the k-th */
 int token_shown(int coin); void token_show(int coin, int k);   /* the one it is shown on */
 uint32_t token_kept(void); void token_keep(uint32_t v);     /* all of them in a number, four bits for each coin, as shared/settings.js dollar_nets has it */
+void token_place(const token *t, int net, char *b, size_t n);   /* the name of the network whose coin is net, "Base (bridged)" where t is a copy there; t may be NULL */
 const token *token_of(int net, const char *at);      /* by its program's address on that network */
 int amount_on(int coin, int k); int amount_of(int coin);                 /* what main/amounts.c knows an amount by: the coin, and for a dollar coin its network too */
 const token *amount_token(int what, int *net, const char **at);

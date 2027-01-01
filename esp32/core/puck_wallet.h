@@ -43,7 +43,7 @@ typedef struct {
 extern const coin_info COINS[COIN_COUNT];
 #include "amounts_data.h"
 typedef struct { int coin; uint32_t chain; const char *unit, *name; bool more; } network;   /* more: it takes a little beside the fee in the payment, for writing it to Ethereum */
-typedef struct { int coin; const char *unit; int decimals, n; struct { int net; const char *at; } on[TOKENS_ON]; } token;   /* a dollar coin: the networks it is on, and the address of its program on each */
+typedef struct { int coin; const char *unit; int decimals, n; struct { int net; const char *at; bool copy; } on[TOKENS_ON]; } token;   /* a dollar coin: the networks it is on, and the address of its program on each; copy: a bridge makes it there, not its issuer */
 const coin_info *coin_by_tag(const char *tag);   /* "btc" or "BTC" */
 
 /* ---------- keys (BIP-32, secp256k1 only) ---------- */

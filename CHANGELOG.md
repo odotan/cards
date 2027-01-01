@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.652 (2027-01-01)
+
+USDT on Base and Linea, marked as bridged
+- USDT is there on two more networks: Base and Linea. Its issuer makes none there. What is on them is a copy that the network's own bridge gives out for USDT it holds on Ethereum, so it is called what it is wherever the network is named: "Base (bridged)", "Linea (bridged)". They stand at the end of the wheel, behind the networks that the issuer names itself.
+- The word stands in the wheel, on the coin's page and its back, on Send, where a payment is checked, and on the device's page before signing.
+- Only copies whose address the bridge's own makers name went in. Base: the list of the Superchain's makers, and the contract itself was made with the bridge's address and that of Ethereum's USDT. Linea: the network's own list. Both count in 6 digits, as on Ethereum. Copies on BNB Chain and zkSync are not in, since no such page was found for them.
+- For whoever works on it: shared/amounts.js, SHARED_TOKENS, copies.
+
 ## v1.1.651 (2027-01-01)
 
 USDC and USDT: choose the network, then swipe through its addresses

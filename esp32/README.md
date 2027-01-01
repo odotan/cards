@@ -23,7 +23,7 @@ offline device of the Phrase to seed wallet.
   development build joins your Wi-Fi, if you tell it one, for new software (`main/newer.c`) and for the amounts on the
   addresses page (`main/amounts.c`, from the same sites as the web app: `shared/amounts.js`). Only public addresses are sent.
 
-Coins: Bitcoin (native segwit), Ethereum, Dogecoin, Litecoin, Dash, Solana, XRP (to one address, with its destination tag), Tron, and the networks like Ethereum in `shared/amounts.js` (Base, Arbitrum, Optimism, Polygon, BNB Chain, Avalanche, Linea, zkSync), USDC and USDT on those that their issuers name (Solana and Tron too), with the same paths as the app.
+Coins: Bitcoin (native segwit), Ethereum, Dogecoin, Litecoin, Dash, Solana, XRP (to one address, with its destination tag), Tron, and the networks like Ethereum in `shared/amounts.js` (Base, Arbitrum, Optimism, Polygon, BNB Chain, Avalanche, Linea, zkSync), USDC and USDT on those that their issuers name (Solana and Tron too), and USDT on Base and Linea, where it is the copy of each one's own bridge and is marked as bridged, with the same paths as the app.
 The puck makes byte-for-byte the same signed payment as the app does from the same seed (see Tests).
 
 ## Install it from the browser

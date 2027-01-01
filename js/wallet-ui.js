@@ -349,7 +349,7 @@
     net: id => { const c = W() && W().COINS[id]; return c && (c.chainId > 1 || c.token) ? c.unit : ''; },   // the letters of what a network like Ethereum is paid in; '' for a coin with no such name beside it
     tagged: id => !!(W() && W().COINS[id] && W().COINS[id].kind === 'xrp'), withTag: t => W().xrpWithTag(t),   // an address that many share needs a number beside it
     token: id => !!(W() && W().COINS[id] && W().COINS[id].token),
-    on: (id, sum) => onNetwork(W().COINS[id], sum),
+    on: (id, sum) => onNetwork(W().COINS[id], sum), place: id => placeOf(W().COINS[id]),
     speeds: id => W().COINS[id].kind === 'tron' ? [] : W().COINS[id].kind === 'utxo' ? ['slow', 'normal', 'fast'] : ['normal', 'fast'],
     parseUri, error: netError,
     async make(info, to, amount, speed, tag) {   // amount: what was typed, or 'max' for everything
@@ -385,7 +385,8 @@
     return { address: t.replace(/@\d+$/, ''), amount, tag };
   }
   const feeIn = coin => coin.token ? W().COINS[coin.home] : coin;   // a dollar coin's fee is in its network's own coin
-  const onNetwork = (coin, sum) => coin.chainId || coin.token ? LANG(TEXT.wallet.coin_on_network, { coin: sum, network: coin.name }) : sum;
+  const placeOf = coin => coin.copy ? LANG(TEXT.wallet.network_bridged, { network: coin.name }) : coin.name;   // the network's name; a dollar coin that its issuer doesn't make there is called bridged
+  const onNetwork = (coin, sum) => coin.chainId || coin.token ? LANG(TEXT.wallet.coin_on_network, { coin: sum, network: placeOf(coin) }) : sum;
   // What the payment does, read from the payment itself (not from what the form asked for).
   function summaryRows(r) {
     const rows = [];

@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "coins.h"
+#include "words_data.h"
 #include "sha2.h"
 #include "sha3.h"
 #include "ripemd160.h"
@@ -45,6 +46,7 @@ void token_show(int c, int k) { int is; const token *const t = token_in(c, &is);
 uint32_t token_kept(void) { uint32_t v = 0; for (int i = 0; i < N_TOK; i++) v |= (uint32_t)shown_on[i] << 4 * i; return v; }
 void token_keep(uint32_t v) { for (int i = 0; i < N_TOK; i++) token_show(TOK[i].coin, v >> 4 * i & 15); }
 const token *token_at(int *c) { int k; const token *const t = token_in(*c, &k); if (t) *c = t->on[k].net; return t; }
+void token_place(const token *t, int net, char *b, size_t n) { bool copy = false; if (t) for (int k = 0; k < t->n; k++) if (t->on[k].net == net) copy = t->on[k].copy; snprintf(b, n, copy ? W_WALLET_NETWORK_BRIDGED : "%s", APP_COINS[net].name); }
 const token *token_of(int net, const char *at) { for (const token *t = TOK; t < TOK + N_TOK; t++) for (int k = 0; k < t->n; k++) if (t->on[k].net == net && !(t->on[k].at[0] == '0' ? strcasecmp(t->on[k].at, at) : strcmp(t->on[k].at, at))) return t; return NULL; }
 int amount_on(int c, int k) { int is; const token *const t = token_in(c, &is); return t ? WHAT + (int)(t - TOK) * WHAT_EACH + k : c; }
 int amount_of(int c) { return amount_on(c, token_shown(c)); }
