@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 7d0396cce2594449a32984ea99b3e508251c4222d0ee287ad2b71c9e58090e2f */
+/* SHA-256 of shared/styles.js: 6df1795946612633b54205d75f6718bb5991a4608302ab8fd4127991035f6f4a */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -826,6 +826,8 @@
 #define STY_CHANGE_MS 300
 #define STY_CHANGE_SLIDE 9
 #define STY_CHANGE_SWELL 0.1000f
+#define STY_CHANGE_ANEW 0.9000f
+#define STY_CHANGE_COMES 0.5000f
 #define STY_KEEP_X 88
 #define STY_KEEP_Y 128
 #define STY_KEEP_ROW 33
@@ -1184,6 +1186,7 @@
 #define STY_SIGNS_ROW_FULL 0.2850f
 #define STY_SIGNS_ACROSS 3.0000f
 #define STY_SIGNS_X2 0.8000f
+#define STY_SIGNS_X2_ONE 0.9000f
 #define STY_SIGNS_X3 0.6000f
 #define STY_SIGNS_WIDE 0.7200f
 #define STY_SIGNS_UNDER 0.2100f
@@ -1203,7 +1206,7 @@
 #define STY_SIGNS_SPRING_MS 420.0000f
 #define STY_SIGNS_LIST_TOP -0.4700f
 #define STY_SIGNS_LIST_ROW 0.1420f
-#define STY_SIGNS_LIST_WIDE 0.5300f
+#define STY_SIGNS_LIST_WIDE 0.6000f
 #define STY_SIGNS_LIST_IN 0.1000f
 #define STY_SIGNS_LIST_UNDER 0.0800f
 #define STY_SIGNS_LIST_SIZE 0.8600f

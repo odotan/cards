@@ -1,4 +1,4 @@
-/* tray_ui.inc: the swap tray's pages, Extras > Swap tray; ui.c takes it in. SAMPLES ONLY: no real coin moves, nothing is signed, and the first page and the button say so.
+/* tray_ui.inc: the swap tray's pages, Developer > Swap tray; ui.c takes it in. SAMPLES ONLY: no real coin moves, nothing is signed, and the first page and the button say so.
    The same as the web app's js/circle-swap.js, line for line where it moves: swap.c has the rules and the rings, shared/styles.js swap the numbers, shared/menu.js swap the words. The trays stay until it restarts.
    Lengths are in radii of the glass, from its middle; angles go clockwise, slot 0 at the top. */
 #define TAU_ 6.2831853f
@@ -279,7 +279,7 @@ static void swp_light(void (*go)(lv_event_t *)) { if (swp && (swp->mode != SW_SE
 static void swap_leave(lv_event_t *e) { if (swp) swp_reset(); screen_swaps(NULL); }
 static void swp_drawn(lv_event_t *e) { static const float at[2] = STY_TRAY_HELP; hv_ring(0, 0, STY_TRAY_R * LCD_F); hv_ring(at[0] * LCD_F, at[1] * LCD_F, STY_TRAY_HELP_R * LCD_F); }
 static void screen_swap(lv_event_t *e) {
-    swp_page(true); swap_wheel *const w = swp_now(); lv_obj_t *s = new_screen(); sheet_none(s); swp_shut(); swp = heap_caps_calloc(1, sizeof *swp, OUTSIDE_MEM); if (!swp) { screen_set_extras(NULL); return; }
+    swp_page(true); swap_wheel *const w = swp_now(); lv_obj_t *s = new_screen(); sheet_none(s); swp_shut(); swp = heap_caps_calloc(1, sizeof *swp, OUTSIDE_MEM); if (!swp) { screen_testing(NULL); return; }
     swp->scr = s; swp->w = w; swp->nf = w->n; swp->hover = swp->held = -1; swp_colours(); swp_sit(1); for (int i = 0; i < 40; i++) swp_fall(.016f); swp_look();
     lv_obj_t *o = swp->o = lv_obj_create(s); lv_obj_remove_style_all(o); lv_obj_set_size(o, 2 * LCD_R, 2 * LCD_R); lv_obj_remove_flag(o, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_GESTURE_BUBBLE); lv_obj_add_flag(o, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_PRESS_LOCK | LV_OBJ_FLAG_ADV_HITTEST);
     lv_obj_add_event_cb(o, swp_draw, LV_EVENT_DRAW_MAIN, NULL); hv_drawn(o, swp_drawn); lv_obj_add_event_cb(o, swp_hit, LV_EVENT_HIT_TEST, NULL); static const lv_event_code_t when[4] = { LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }; for (int i = 0; i < 4; i++) lv_obj_add_event_cb(o, swp_finger, when[i], NULL);
@@ -299,7 +299,7 @@ static void swp_none(lv_event_t *e) {}
 static void screen_swaps(lv_event_t *e) {
     static EXT_RAM_BSS_ATTR char name[STY_TRAY_WHEELS_N][12]; if (swp_n < 0) swp_n = 0; else swp_now(); swp_page(false); int n = 0; const uint32_t bg = scr_ink, ink = scr_bg;
     for (int i = 0; i < swp_n; i++) { snprintf(name[i], sizeof name[i], W_TRAY_TRAY_N, swp_w[i].id); swp_items[n++] = (menu_item){ name[i], swp_open, swp_w[i].id, .bg = bg, .ink = ink, .r = 62, .drops = true }; }
-    const bool full = swp_n >= STY_TRAY_WHEELS_N; swp_items[n++] = (menu_item){ full ? MENU_SWAP_FULL : MENU_SWAP_NEW_WHEEL, full ? swp_none : swp_open, -1, .bg = bg, .ink = ink, .arc = 2, .here = full }; swp_items[n++] = menu_back(screen_set_extras);
+    const bool full = swp_n >= STY_TRAY_WHEELS_N; swp_items[n++] = (menu_item){ full ? MENU_SWAP_FULL : MENU_SWAP_NEW_WHEEL, full ? swp_none : swp_open, -1, .bg = bg, .ink = ink, .arc = 2, .here = full }; swp_items[n++] = menu_back(screen_testing);
     lv_obj_t *s = new_screen(); marble_menu(s, PAGE_SWAPS, swp_items, n, MENU_SWAP_SAMPLES); mm_tunnel = mm[n - 2].b; mm_tunnel_takes = swp_away; mm_drop_word = MENU_SWAP_DELETE_TRAY; lv_obj_move_background(mm_tunnel);
     for (int i = 0; i < swp_n; i++) { const int k = swp_seated(&swp_w[i]); char b[40]; snprintf(b, sizeof b, "%d %s,\n%d %s", swp_w[i].n, MENU_SWAP_SLOTS, k, k == 1 ? MENU_SWAP_PERSON : "people"); mm_note(i, b); }   /* under its name, how many slots and people */
     show(s);

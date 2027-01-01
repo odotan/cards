@@ -1,5 +1,5 @@
 /* reading_data.h - made by tools/reading_data.mjs from the app's shared/reading.js. Do not edit by hand. */
-/* SHA-256 of shared/reading.js: f91301ef8a10585bb47fe9e4de37c4650680085df6b7ca35128604abd3ffd78e */
+/* SHA-256 of shared/reading.js: 8c2da44000c3dfc75603a4ff7d85a018eed24e7824d0c4f37c9411998030459c */
 #pragma once
 typedef struct { const char *p; int needs; } reading_part;            /* needs: what the board must have for it (main/boards.h), 0 for any */
 static const reading_part READING_WHY_SAFE[] = {
@@ -12,9 +12,11 @@ static const reading_part READING_WHY_SAFE[] = {
 };
 static const reading_part READING_SEED_WORDS[] = {
     { "Your seed phrase is 12 to 24 words. They are picked at random, or made from your own text, a story or a poem.", 0 },
-    { "The words make your seed: 128 characters, 0 to 9 and a to f. You never have to see it or write it down.", 0 },
+    { "The words make your seed: 128 characters, 0 to 9 and a to f. A passphrase changes it. A text of your own can make a seed too, without the words. You never have to see it or write it down.", 0 },
     { "The seed makes your private keys. They sign when you send coins.", 0 },
-    { "The keys make your addresses. That's where your coins come in.", 0 },
+    { "Each private key makes its public key. With that one, anyone can check that you signed.", 0 },
+    { "The public keys make your addresses. That's where your coins come in.", 0 },
+    { "It only works downwards. Nobody gets from an address to your private keys, or from a key to your seed.", 0 },
     { "The same words always make the same seed, so your paper brings everything back. Change one word, and you get other keys and other addresses.", 0 },
 };
 #define READING_TITLE_SEED_WORDS "Words, seed, keys"

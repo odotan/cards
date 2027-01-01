@@ -1,4 +1,4 @@
-/* circle-extras.js: Settings > Extras: Game, Sing, iPod and Line stories (its page is js/circle-line.js), as they are on the device. The device draws the same
+/* circle-extras.js: Settings > General > General > Developer: Game, Sing, iPod and Line stories (its page is js/circle-line.js), as they are on the device. The device draws the same
    in main/ui.c. Their words are shared/menu.js (screens game, sing, ipod), their numbers shared/styles.js game, sing, click_wheel and popup, in the device's own pixels: a circle 360 across, whose left
    top corner is 0, 0. They need the whole glass, so they have no bottom arc: a finger held still leaves them, as their pop-up says.
    js/circle.js calls window.CIRCLE_EXTRAS(api) once. Plain script, no library. */
@@ -26,7 +26,7 @@ window.CIRCLE_EXTRAS = function (api) {
     return { move(q, w) { const [x, y] = from(q, w); f.far = Math.max(f.far, Math.abs(x - f.X) + Math.abs(y - f.Y)); on.move(x, y, f); }, up(q, w, lost) { if (held === f) held = null; const [x, y] = from(q, w); on.up(x, y, lost, f, performance.now() - f.t); } };
   }
   const holds = () => { if (held && !held.on.busy(held) && held.far <= HOLD.px && performance.now() - held.t >= HOLD.ms) { held.on.gone && held.on.gone(); leave(); return true; } return false; };
-  const out = () => ({ label: LANG(TEXT.pages.back_to_page, { page: tr(M.bottom_arc.pages.extras) }), act: leave });   // for a keyboard or a screen reader
+  const out = () => ({ label: LANG(TEXT.pages.back_to_page, { page: tr(M.bottom_arc.pages.testing) }), act: leave });   // for a keyboard or a screen reader
 
   /* ---------- Game: marbles in a bowl ----------
      Balls in the palette's colors fall at the pull set in the Simulator and bounce by its Bounce. A finger pushes them, a flick throws them; a tap on an empty spot adds one, a tap on a ball takes it away. */
@@ -148,7 +148,7 @@ window.CIRCLE_EXTRAS = function (api) {
   document.addEventListener('visibilitychange', () => { if (document.hidden && ear.state() !== 'off') { ear.stop(); } });
 
   /* ---------- iPod: the click wheel ----------
-     A finger that slides round the ring goes down the list, faster turns go further; a tap in the middle chooses, a tap on MENU goes one list back, from the first one to Extras. Just menus: nothing plays. */
+     A finger that slides round the ring goes down the list, faster turns go further; a tap in the middle chooses, a tap on MENU goes one list back, from the first one to Developer. Just menus: nothing plays. */
   const K = ST.click_wheel, I = TXT.ipod; const pod = { path: [], note: '' }, spin = { a: 0, d: 0, acc: 0, moved: 0, t: 0 };
   const here = () => pod.path[pod.path.length - 1], items = l => l.items || Array.from({ length: l.count }, (q, i) => [LANG(l.each + ' {n}', { n: i + 1 })]), row = () => { const p = here(); return items(I.lists[p.id])[p.at]; };
   function podOpen() { pod.path = [{ id: 'top', at: 0 }]; pod.note = ''; }

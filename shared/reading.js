@@ -17,9 +17,11 @@ window.SHARED_READING = {
  ],
  "seed_words": [
   {"p": "Your seed phrase is 12 to 24 words. They are picked at random, or made from your own text, a story or a poem.", "on": ["puck"]},
-  {"p": "The words make your seed: 128 characters, 0 to 9 and a to f. You never have to see it or write it down.", "on": ["puck"]},
+  {"p": "The words make your seed: 128 characters, 0 to 9 and a to f. A passphrase changes it. A text of your own can make a seed too, without the words. You never have to see it or write it down.", "on": ["puck"]},
   {"p": "The seed makes your private keys. They sign when you send coins.", "on": ["puck"]},
-  {"p": "The keys make your addresses. That’s where your coins come in.", "on": ["puck"]},
+  {"p": "Each private key makes its public key. With that one, anyone can check that you signed.", "on": ["puck"]},
+  {"p": "The public keys make your addresses. That’s where your coins come in.", "on": ["puck"]},
+  {"p": "It only works downwards. Nobody gets from an address to your private keys, or from a key to your seed.", "on": ["puck"]},
   {"p": "The same words always make the same seed, so your paper brings everything back. Change one word, and you get other keys and other addresses.", "on": ["puck"]}
  ],
  "titles": {"seed_words": "Words, seed, keys"}

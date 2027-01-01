@@ -2,7 +2,7 @@
  * line.h - the fellow who is one line, and the stories he acts out (task 18).
  *
  * One stroke from rim to rim: the ground, and in it he himself, whatever he meets and the sky. A poem is written on the spot, funny on
- * purpose, and he acts it out line by line. The same as the web app's Extras > One line: js/line.js moves and draws him there, line.c here;
+ * purpose, and he acts it out line by line. The same as the web app's Developer > One line: js/line.js moves and draws him there, line.c here;
  * the stories, their words and drawings and the numbers come from the app's shared/ folder through core/line_data.h. His poems are made
  * from numbers of their own and never meet a phrase, a key or a seed.
  */

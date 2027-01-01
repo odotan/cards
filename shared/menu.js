@@ -98,7 +98,7 @@ window.SHARED_MENU = {
   "about": "Where the web app is (he bought jonemo.com, and johnemo.com, which forwards to it). The only place that says it: whatever names or links the app takes it from here. create: opens it at Create a seed phrase",
   "address": "jonemo.com",
   "create": "#create",
-  "phone": { "scan": "Scan this code", "bring": "Write it down, then bring it here", "sound": "Listen for seed", "type": "Type the words" }
+  "phone": { "scan": "Scan this code", "bring": "Write it down, then bring it here", "sound": "Listen for seed phrase", "type": "Type the words" }
  },
  "codes": {
   "about": "Over and under every code: what to scan it with. One for the web app names the circle to press there, by its own name; the others say the phone's camera. in_app: the web app's scanner was shown the code of Jonemo's own Wi-Fi, which only a phone can join",
@@ -114,7 +114,7 @@ window.SHARED_MENU = {
  },
  "wipe": {
   "about": "Forget seed on restart, with more than one seed kept",
-  "forget_more": "This deletes every seed kept on the device. They work until it restarts or is unplugged. After that, your paper is the only copy.",
+  "forget_more": "This deletes every seed phrase kept on the device. They work until it restarts or is unplugged. After that, your paper is the only copy.",
   "rec": " ({n} of them)", "rec_one": " (1)"
  },
  "middle": {
@@ -207,7 +207,7 @@ window.SHARED_MENU = {
      "puck",
      "web"
     ],
-    "why": "The game needs the whole glass: a long press goes back to Extras, as its pop-up says"
+    "why": "The game needs the whole glass: a long press goes back to Developer, as its pop-up says"
    },
    {
     "id": "sing",
@@ -215,7 +215,7 @@ window.SHARED_MENU = {
      "puck",
      "web"
     ],
-    "why": "The game needs the whole glass: a long press goes back to Extras, as its pop-up says"
+    "why": "The game needs the whole glass: a long press goes back to Developer, as its pop-up says"
    },
    {
     "id": "ipod",
@@ -223,7 +223,7 @@ window.SHARED_MENU = {
      "puck",
      "web"
     ],
-    "why": "The wheel needs the whole glass:  A long press goes back to Extras, as its pop-up says; MENU goes back too"
+    "why": "The wheel needs the whole glass:  A long press goes back to Developer, as its pop-up says; MENU goes back too"
    },
    {
     "id": "line",
@@ -231,7 +231,7 @@ window.SHARED_MENU = {
      "puck",
      "web"
     ],
-    "why": "His line runs from rim to rim and the words of the poem stand under it: a long press goes back to Extras, as its pop-up says"
+    "why": "His line runs from rim to rim and the words of the poem stand under it: a long press goes back to Developer, as its pop-up says"
    }
   ],
   "game_popup": "Long press to exit",
@@ -252,7 +252,8 @@ window.SHARED_MENU = {
    "another": "Another wallet",
    "wallets": "Wallets",
    "advanced": "Advanced",
-   "testing": "Testing",
+   "testing": "Developer",
+   "tools": "Tools",
    "bar": "Bottom bar",
    "wallet_name": "Name",
    "watch_key": "Watch key",
@@ -282,7 +283,6 @@ window.SHARED_MENU = {
    "general": "General",
    "screen": "Display",
    "about": "About",
-   "extras": "Extras",
    "update": "Software update",
    "reset": "Reset",
    "reset_ask": "Reset",
@@ -542,7 +542,7 @@ window.SHARED_MENU = {
    "about": "How the seed is made. On Jonemo its title is On Jonemo",
    "items": [
     { "id": "any", "label": "Any text", "look": ["Deep Blue", false], "r": 92, "on": ["web", "puck"] },
-    { "id": "spin", "label": "Spin a seed", "look": ["Burgundy", false], "on": ["puck"] },
+    { "id": "spin", "label": "Spin a seed phrase", "look": ["Burgundy", false], "on": ["puck"] },
     { "id": "mnem", "label": "Mnemonic phrase", "look": ["Citrus", true], "r": 68, "on": ["web", "puck"] }
    ]
   },
@@ -574,7 +574,7 @@ window.SHARED_MENU = {
     { "id": "type_words", "label": "Type my words", "look": ["Lavender", false], "r": 88, "on": ["web", "puck"] },
     { "id": "watch", "label": "Scan watch key", "look": ["Burgundy", true], "r": 66, "on": ["web"] },
     { "id": "hidden", "label": "Hidden wallet", "look": ["Silver", false], "r": 50, "on": ["web"] },
-    { "id": "sound", "label": "Listen for seed", "look": ["Citrus", true], "on": ["puck"] },
+    { "id": "sound", "label": "Listen for seed phrase", "look": ["Citrus", true], "on": ["puck"] },
     { "id": "sd", "label": "Load from SD", "look": ["Sage", false], "on": ["puck"] }
    ]
   },
@@ -759,12 +759,13 @@ window.SHARED_MENU = {
   "general": {
    "title": "General",
    "items": [
-    {"id": "about", "label": "About", "look": ["Glacier", false], "r": 58, "puck_r": 54, "on": ["web", "puck"]},
-    {"id": "update", "label": "Software update", "look": ["Deep Blue", true], "r": 64, "puck_r": 57, "on": ["puck"]},
-    {"id": "clock", "label": "Date & Time", "look": ["Lavender", true], "r": 60, "puck_r": 53, "on": ["puck"]},
-    {"id": "reset", "label": "Reset", "look": ["Burgundy", true], "r": 56, "puck_r": 52, "on": ["web", "puck"]},
+    {"id": "about", "label": "About", "look": ["Glacier", false], "r": 58, "puck_r": 48, "on": ["web", "puck"]},
+    {"id": "update", "label": "Software update", "look": ["Deep Blue", true], "r": 64, "puck_r": 54, "on": ["puck"]},
+    {"id": "clock", "label": "Date & Time", "look": ["Lavender", true], "r": 60, "puck_r": 48, "on": ["puck"]},
+    {"id": "reset", "label": "Reset", "look": ["Burgundy", true], "r": 56, "puck_r": 46, "on": ["web", "puck"]},
     {"id": "home_screen", "label": "Add to Home Screen", "look": ["Lavender", false], "r": 52, "on": ["web"], "when": "can_add", "about": "Only where it can be done, and not once the app runs from there (js/circle-add.js)"},
-    {"id": "advanced", "label": "Advanced", "look": ["Starlight", false], "r": 48, "on": ["web", "puck"], "about": "The last and the smallest"}
+    {"id": "advanced", "label": "Advanced", "look": ["Starlight", false], "r": 50, "on": ["web", "puck"], "about": "What may end up in the app"},
+    {"id": "testing", "label": "Developer", "look": ["Sage", true], "r": 46, "on": ["web", "puck"], "when": "show_tests", "about": "The last and the smallest: experiments that most likely go"}
    ]
   },
   "screen": {
@@ -804,18 +805,18 @@ window.SHARED_MENU = {
    "words": {
     "on": "On", "off": "Off", "wait": "after it goes to sleep", "wait_dark": "after the screen goes dark", "always": "The PIN is always asked for before signing", "longer": "A longer time needs your PIN",
     "why": "It keeps out whoever picks the device up. Someone with a computer can still get in.", "set": "Set a PIN",
-    "none_kept": "Save seed to device memory is off, so no seed is kept here and there is nothing to lock.",
+    "none_kept": "Save seed phrase to device memory is off, so none is kept here and there is nothing to lock.",
     "first": "Would you like to set up a PIN code?", "first_no": "Not now",
     "yours": "Your PIN", "locked": "Locked", "new": "New PIN", "again": "Confirm your PIN", "again_says": "Enter the same PIN again", "differ": "Not the same.\nNew PIN", "forgot": "Forgot your PIN?", "ok": "OK", "least": "Type at least {n} digits", "some": "{n} of at least {n}", "have": "{n} digits.\nTap OK, or add more", "most_there": "{n} digits, that's the most", "hardens": "Hardening your PIN", "checks": "Checking your PIN",
     "easy": "Easy to guess", "easy_says": "This is one of the first that anyone tries.", "easy_no": "Pick another", "easy_yes": "Use it",
     "done": "Your PIN is on", "done_says": "If you forget it, you have to reset the device. Then only your backup can restore your coins.", "changed": "New PIN set", "changed_says": "If you forget it, you have to reset the device. Then only your backup can restore your coins.",
     "failed": "Not changed", "failed_says": "Jonemo could not write it down. Everything is as it was. Try again.",
-    "wrong": "Not that one", "next": "Next try in {t}", "left": "{n} tries left", "left_one": "1 try left", "last": "After that, the seed kept here is erased.", "plugged": "Keep it plugged in", "same": "Same one again", "forgot_long": "Forgot PIN",
+    "wrong": "Not that one", "next": "Next try in {t}", "left": "{n} tries left", "left_one": "1 try left", "last": "After that, the seed phrase kept here is erased.", "plugged": "Keep it plugged in", "same": "Same one again", "forgot_long": "Forgot PIN",
     "restart": "Restart first", "restart_says": "There is not enough memory free to check it now. After a restart there is. This did not count as a try.", "restart_button": "Restart",
     "fault": "Not checked", "fault_says": "Jonemo could not write the try down, so it did not look. This did not count.",
-    "gone": "Erased", "gone_says": "That was the tenth wrong PIN. The seed is gone from the device. Only your written words bring it back.",
+    "gone": "Erased", "gone_says": "That was the tenth wrong PIN. The seed phrase is gone from the device. Only your written words bring it back.",
     "unread": "The lock can't be read", "unread_says": "Nothing was erased. Get the newest version, or reset the device in Settings, General.",
-    "turn_off": "Turn the PIN off?", "turn_off_says": "The seed then lies on the device unlocked, as before.", "turn_off_button": "Turn off", "turned_off": "The PIN is off",
+    "turn_off": "Turn the PIN off?", "turn_off_says": "The seed phrase then lies on the device unlocked, as before.", "turn_off_button": "Turn off", "turned_off": "The PIN is off",
     "forget_too": "This turns the PIN off too."
    }
   },
@@ -829,7 +830,7 @@ window.SHARED_MENU = {
     {"id": "copy_skip", "label": "Skip for now", "look": ["Indigo", true], "r": 58, "on": ["puck"]}
    ],
    "words": {
-    "sub": "10 wrong PINs erase the seed from this device. Where would you like to keep a copy?", "sub_of": "10 wrong PINs erase the wallets from this device. Where would you like to keep a copy of {name}?", "asks": "Then what is word {n}?", "asks_text": "Fill in the blank:\n\"{word} _____\"", "test": "Written down?", "skips": "Skip the check", "acts": " skip continue ok okay cancel ignore next back done yes no enter exit close open save send start stop delete remove erase reset confirm accept agree approve return select undo retry repeat update finish forget hold wait tap swipe press push pull go ", "test_skip": "Go on without the check?", "test_skip_says": "One wrong word on your paper, and your coins are gone.", "text": "Your text", "text_says": "Write it exactly like this", "with_pass": "Its passphrase has to be there too.",
+    "sub": "10 wrong PINs erase the seed phrase from this device. Where would you like to keep a copy?", "sub_of": "10 wrong PINs erase the wallets from this device. Where would you like to keep a copy of {name}?", "asks": "Then what is word {n}?", "asks_text": "Fill in the blank:\n\"{word} _____\"", "test": "Written down?", "skips": "Skip the check", "acts": " skip continue ok okay cancel ignore next back done yes no enter exit close open save send start stop delete remove erase reset confirm accept agree approve return select undo retry repeat update finish forget hold wait tap swipe press push pull go ", "test_skip": "Go on without the check?", "test_skip_says": "One wrong word on your paper, and your coins are gone.", "text": "Your text", "text_says": "Write it exactly like this", "with_pass": "Its passphrase has to be there too.",
     "wrong": "Not that word", "wrong_says": "Compare your paper once more. Then there are three new questions.", "right": "Your copy is good", "right_says": "It brings {name} back if anything happens to the device.",
     "skip": "Go on without a copy?", "skip_says": "If the device gets lost, breaks or is erased, your coins are gone for good.", "skip_says_of": "If the device gets lost, breaks or is erased, the coins in {name} are gone for good.", "none": "{name} has no copy yet", "none_short": "No copy yet",
     "card_none": "No SD card", "card_put": "Put in an SD card", "card_none_says": "Put one in, and it goes on by itself.", "card_wait_in": "Waiting for an SD card", "card_wait_other": "Waiting for another card", "card_wait_out": "Waiting for the card", "card_other": "This card is full", "card_other_says": "It already holds {n} wallets. Use another one.",
@@ -881,12 +882,12 @@ window.SHARED_MENU = {
    "title": "Reset",
    "about": "Settings > General > Reset, on the web app and on Jonemo. Switches, all off whenever the page is opened from General, and one button, dim until one is on. Then a page that says what goes, by the switches that are on, with two circles that bounce about (shared/styles.js roam): both are to be tapped, and the first tap is forgotten when the second takes too long. Then a countdown with Press to cancel reset, the ring running back, and what is lost with it: lose, with more than one wallet lose_more, and lose_card where only a backup on the card goes; a page back cancels too, and nothing is erased before 0. How long, and where all of it stands: shared/styles.js erase. {rec}: what the voice recorder keeps, or nothing. A wallet's own Delete, with more than one, is the same page",
    "rows": [
-    { "id": "memory", "label": "The device's memory", "ask": "Erase the memory?", "says": "Your settings and seed will be deleted. Only your paper or a copy on a card brings the seed back.", "more": "Your settings and every seed will be deleted. Only your paper or copies on a card bring them back.", "bare": "Your settings will be deleted. No seed is on the device.", "on": ["puck"] },
+    { "id": "memory", "label": "The device's memory", "ask": "Erase the memory?", "says": "Your settings and seed phrase will be deleted. Only your paper or a copy on a card brings it back.", "more": "Your settings and every seed phrase will be deleted. Only your paper or copies on a card bring them back.", "bare": "Your settings will be deleted. No seed phrase is on the device.", "on": ["puck"] },
     { "id": "card", "label": "The SD card", "none": "No SD card in", "ask": "Erase the SD card?", "says": "Everything on it will be deleted: recordings{rec} and every copy of a wallet.", "on": ["puck"] },
     { "id": "app", "label": "The app's memory", "ask": "Erase the app's memory?", "says": "Settings, colors, balances and the watch key will be deleted. Only your paper brings your wallet back.", "on": ["web"] }
    ],
-   "both": { "ask": "Erase the device's memory and the SD card?", "says": "Everything on both will be deleted, your seed too. Only your paper brings it back.", "more": "Everything on both will be deleted, every seed too. Only your paper brings them back.", "bare": "Everything on both will be deleted, even a seed on the card." },
-   "seed": { "ask": "Delete {name}?", "says": "Its seed will be deleted from the device. Only your paper or a copy on a card brings it back." },
+   "both": { "ask": "Erase the device's memory and the SD card?", "says": "Everything on both will be deleted, your seed phrase too. Only your paper brings it back.", "more": "Everything on both will be deleted, every seed phrase too. Only your paper brings them back.", "bare": "Everything on both will be deleted, even a seed phrase on the card." },
+   "seed": { "ask": "Delete {name}?", "says": "Its seed phrase will be deleted from the device. Only your paper or a copy on a card brings it back." },
    "words": { "button": "Reset", "hold": "Hold for {n} sec", "keep": "Hold", "both": "Hold one circle for {n} seconds,\nthen the other.", "in": "Resetting in", "now": "Resetting", "cancel": "Press to cancel reset", "lose": "You will need your original words, or you will not be able to restore your coins.", "lose_more": "You will need the original words of every wallet, or you will not be able to restore your coins.", "lose_card": "The backup on the card will be deleted too. Without another copy of your words, you will not be able to restore your coins.", "done": "Erased", "restarts": "Restarting", "failed": "Not erased", "failed_card": "The SD card could not be erased. Check it is in properly and try again.", "failed_memory": "The device's memory could not be erased. Try again.", "card_done": "The SD card is empty now." }
   },
   "face": {
@@ -906,7 +907,7 @@ window.SHARED_MENU = {
   "clocks": {
    "title": "Seconds",
    "kinds": ["Analog", "Digital", "Random"],
-   "ways": ["Off", "Ball", "Filling circle", "Line"],
+   "ways": ["Off", "Ball", "Fill", "Hand"],
    "about": "Settings > Display > Screensaver > Seconds, a live page as that one: how the clocks show the seconds (ways), and the switch that lets them glide. kinds: which clocks, a wheel on Screensaver",
    "items": [
     { "id": "glide", "label": "Glide", "look": ["Citrus", false], "on": ["web", "puck"], "toggle": { "key": "glide", "names": ["Off", "On"] } }
@@ -999,8 +1000,8 @@ window.SHARED_MENU = {
    "items": [
     {"id": "pin", "label": "PIN code", "look": ["Glacier", false], "r": 60, "on": ["puck"]},
     {"id": "backup", "label": "Backup", "look": ["Glacier", true], "r": 60, "on": ["puck"], "about": "The copies of wallets on the SD card: screens.card_wallets"},
-    {"id": "forget", "label": "Save seed to\ndevice memory", "look": ["Citrus", false], "on": ["puck"], "toggle": {"key": "forget", "names": ["Off", "On"], "asks": "The switch shows the setting turned round: on while forget is 0. Off, a seed lives in working memory only and is gone at a restart or when the power goes; turning it off deletes the seed kept on the device, so with one kept it asks first. The first setup asks the same (words.js keep) and sets it"}},
-    {"id": "keep_card", "label": "Save seed to\nSD card", "look": ["Citrus", true], "on": ["puck"], "toggle": {"key": "keep_card", "names": ["Off", "On"]}, "about": "On, every seed phrase that is made or entered gets a copy on an SD card, and where none is kept on the device a start asks for the card. The first setup asks the same. Turned on with a wallet open, its copy is made at once"},
+    {"id": "forget", "label": "Save seed phrase\nto device memory", "look": ["Citrus", false], "on": ["puck"], "toggle": {"key": "forget", "names": ["Off", "On"], "asks": "The switch shows the setting turned round: on while forget is 0. Off, a seed lives in working memory only and is gone at a restart or when the power goes; turning it off deletes the seed kept on the device, so with one kept it asks first. The first setup asks the same (words.js keep) and sets it"}},
+    {"id": "keep_card", "label": "Save seed phrase\nto SD card", "look": ["Citrus", true], "on": ["puck"], "toggle": {"key": "keep_card", "names": ["Off", "On"]}, "about": "On, every seed phrase that is made or entered gets a copy on an SD card, and where none is kept on the device a start asks for the card. The first setup asks the same. Turned on with a wallet open, its copy is made at once"},
     {"id": "add_wallet", "label": "Add another wallet", "look": ["Lavender", false], "r": 60, "on": ["web", "puck"], "when": "open", "about": "One wallet is the usual way, and only here can there be more: with two or more this circle is Wallets. when: only with a wallet open"}
    ]
   },
@@ -1113,32 +1114,44 @@ window.SHARED_MENU = {
   },
   "advanced": {
    "title": "Advanced",
-   "about": "Settings > General > Advanced: what is there to play with, and, as long as testing (under the screens) is true, the page of what is only there to try things out, with the switch that shows and hides it. row: the switch stands in a list, one over the other, with its name at the left. under: it is about that switch, stands a little further in, and is pale while that one is off, but for one that is still of use then (still)",
-   "items": [
-    {"id": "show_tests", "label": "Testing options", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "show_tests", "names": ["Off", "On"]}, "row": true, "when": "testing", "about": "Off: the circle Testing is gone, and what was chosen there goes on working"},
-    {"id": "extras", "label": "Extras", "look": ["Sage", true], "r": 66, "on": ["web", "puck"], "about": "What is there to play with"},
-    {"id": "testing", "label": "Testing", "look": ["Lavender", false], "r": 56, "on": ["web", "puck"], "when": "show_tests"}
-   ]
-  },
-  "testing": {
-   "title": "Testing",
-   "about": "Settings > General > Advanced > Testing: what is only there to try things out and won't be in the final version, where testing (under the screens) is false",
+   "about": "Settings > General > Advanced: what may end up in the app, and the switch that shows and hides Developer beside it, as long as testing (under the screens) is true. row: the switch stands in a list, one over the other, with its name at the left. under: it is about that switch, stands a little further in, and is pale while that one is off, but for one that is still of use then (still)",
    "items": [
     {"id": "letters", "label": "Capitals", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "caps", "names": ["Off", "On"]}, "row": true},
     {"id": "tapzoom", "kind": "step", "label": "Double-tap zoom", "look": ["Citrus", true], "on": ["web"], "row": true},
     {"id": "keys_move", "label": "Growing keys", "look": ["Silver", true], "on": ["puck"], "toggle": {"key": "keys_move", "names": ["Off", "On"]}, "row": true, "about": "On the keyboard the letters that are likelier next get larger, and none of them moves. Off: only the places where they can be pressed grow"},
+    {"id": "show_tests", "label": "Developer options", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "show_tests", "names": ["Off", "On"]}, "row": true, "when": "testing", "about": "Off: the circle Developer is gone from General, and what was chosen there goes on working"},
+    {"id": "bar", "label": "Bottom bar", "look": ["Sage", true], "r": 64, "on": ["web", "puck"], "about": "How the home bar at the foot of a page looks, and whether there is one"},
+    {"id": "practice", "label": "Word list", "look": ["Starlight", false], "r": 58, "on": ["web", "puck"]},
+    {"id": "view_size", "label": "Size on screen", "look": ["Glacier", true], "r": 54, "on": ["web"]}
+   ]
+  },
+  "testing": {
+   "title": "Developer",
+   "about": "Settings > General > Developer: purely experiments, and Tools. None of it will be in the final version, where testing (under the screens) is false",
+   "items": [
+    {"id": "swap", "label": "Swap tray", "look": ["Glacier", false], "r": 72, "on": ["web", "puck"], "about": "Sample coins only"},
+    {"id": "recorder", "label": "Voice recorder", "look": ["Burgundy", true], "r": 66, "on": ["web", "puck"]},
+    {"id": "line", "label": "Line stories", "look": ["Deep Blue", false], "r": 64, "on": ["web", "puck"], "about": "The fellow who is one line acts out poems made on the spot"},
+    {"id": "game", "label": "Game", "look": ["Burgundy", false], "r": 58, "on": ["web", "puck"]},
+    {"id": "ipod", "label": "Music", "look": ["Lavender", false], "r": 56, "on": ["web", "puck"]},
+    {"id": "sing", "label": "Sing", "look": ["Citrus", false], "r": 54, "on": ["web", "puck"]},
+    {"id": "video", "label": "Video", "look": ["Glacier", true], "r": 54, "on": ["web"]},
+    {"id": "tools", "label": "Tools", "look": ["Sage", true], "r": 50, "on": ["web", "puck"], "about": "The switches and pages that try the app itself"}
+   ]
+  },
+  "tools": {
+   "title": "Tools",
+   "about": "Developer > Tools: switches and pages that try the app itself",
+   "items": [
     {"id": "fps", "label": "Frame rate", "look": ["Silver", false], "on": ["puck"], "toggle": {"names": ["Off", "On"]}, "row": true},
     {"id": "simulator", "label": "Simulator", "look": ["Lavender", false], "r": 62, "on": ["web", "puck"], "about": "Every setting of how the circles move and lie, on one screen"},
-    {"id": "bar", "label": "Bottom bar", "look": ["Sage", true], "r": 60, "on": ["web", "puck"], "about": "How the home bar at the foot of a page looks, and whether there is one"},
     {"id": "sound", "label": "Sound", "look": ["Citrus", true], "r": 56, "on": ["web", "puck"]},
-    {"id": "practice", "label": "Word list", "look": ["Starlight", false], "r": 54, "on": ["web", "puck"]},
-    {"id": "view_size", "label": "Size on screen", "look": ["Glacier", true], "r": 54, "on": ["web"]},
     {"id": "load_times", "label": "Update times", "look": ["Citrus", false], "r": 52, "on": ["puck"], "about": "How long the last download, a new version or the speech files, took to fetch, to make room for and to write"}
    ]
   },
   "bar": {
    "title": "Bottom bar",
-   "about": "Settings > General > Advanced > Testing > Bottom bar",
+   "about": "Settings > General > Advanced > Bottom bar",
    "items": [
     {"id": "bar_on", "label": "Bottom bar", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "bar_on", "names": ["Off", "On"]}, "row": true, "about": "The home bar at the foot of a page. Off: nothing is drawn there, and a swipe up goes back all the same"},
     {"id": "bar_look", "label": "Solid", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "bar_look", "names": ["On", "Off"], "turned": true}, "row": true, "under": "bar_on", "about": "On: the circles rest on the home bar. Off: it is a light, and they lie behind it. turned: its setting is 0 where this is on"},
@@ -1148,28 +1161,15 @@ window.SHARED_MENU = {
   },
   "speech": {
    "title": "Speech",
-   "about": "Testing > Sound > Speech, on the puck: under its name what the last speaking took and what the last Speed check measured, and both come back to it",
+   "about": "Developer > Tools > Sound > Speech, on the puck: under its name what the last speaking took and what the last Speed check measured, and both come back to it",
    "items": [
     {"id": "speak", "label": "Speak", "look": ["Silver", true], "r": 62, "on": ["puck"], "about": "The keyboard with its microphone, to try speaking in place of typing (esp32/main/hear.c)"},
     {"id": "speech_check", "label": "Speed check", "look": ["Glacier", true], "r": 58, "on": ["puck"], "about": "How quick the reading of speech is, with the same sound every time and nobody speaking"}
    ]
   },
-  "extras": {
-   "title": "Extras",
-   "about": "What is there to play with and to try out",
-   "items": [
-    {"id": "swap", "label": "Swap tray", "look": ["Glacier", false], "r": 72, "on": ["web", "puck"], "about": "Sample coins only"},
-    {"id": "recorder", "label": "Voice recorder", "look": ["Burgundy", true], "r": 66, "on": ["web", "puck"]},
-    {"id": "line", "label": "Line stories", "look": ["Deep Blue", false], "r": 64, "on": ["web", "puck"], "about": "The fellow who is one line acts out poems made on the spot"},
-    {"id": "game", "label": "Game", "look": ["Burgundy", false], "r": 58, "on": ["web", "puck"]},
-    {"id": "ipod", "label": "Music", "look": ["Lavender", false], "r": 56, "on": ["web", "puck"]},
-    {"id": "sing", "label": "Sing", "look": ["Citrus", false], "r": 54, "on": ["web", "puck"]},
-    {"id": "video", "label": "Video", "look": ["Glacier", true], "r": 54, "on": ["web"]}
-   ]
-  },
   "video": {
    "title": "Video",
-   "about": "Extras > Video, on the web only. Jonemo makes a video of himself, to send to someone: his show, his dance, or whatever the person does on a second Jonemo that knows no words, keys or addresses. words: all it says",
+   "about": "Developer > Video, on the web only. Jonemo makes a video of himself, to send to someone: his show, his dance, or whatever the person does on a second Jonemo that knows no words, keys or addresses. words: all it says",
    "items": [
     {
      "id": "show",
@@ -1238,7 +1238,7 @@ window.SHARED_MENU = {
   },
   "recorder": {
    "title": "Voice recorder",
-   "about": "Extras > Voice recorder. Nothing records before a press on Record, and nothing is written before it. words: all it says; words_web: what the web app says in their place, and of its own: there it's on this phone, and a recording can be saved as a file. tints: the pale colors the recordings go round in. more: the edge circle to the older ones",
+   "about": "Developer > Voice recorder. Nothing records before a press on Record, and nothing is written before it. words: all it says; words_web: what the web app says in their place, and of its own: there it's on this phone, and a recording can be saved as a file. tints: the pale colors the recordings go round in. more: the edge circle to the older ones",
    "items": [
     {
      "id": "record",
@@ -1284,9 +1284,9 @@ window.SHARED_MENU = {
     "too": "Your N recordings go too.", "too_one": "Your recording goes too."
    }
   },
-  "game": { "title": "", "about": "Extras > Game: no words of its own; how to leave it is bottom_arc.game_popup. Its numbers: shared/styles.js game" },
+  "game": { "title": "", "about": "Developer > Game: no words of its own; how to leave it is bottom_arc.game_popup. Its numbers: shared/styles.js game" },
   "sing": {
-   "title": "", "about": "Extras > Sing. how: how it is played, there at the start. web: what only a page has to say, since a phone asks before a page may listen: keeps stands under how; the others stand in its place, big and small, while the phone asks (ask), when it was not allowed (no), when there is no microphone (none) and when the phone let go of it (tap)",
+   "title": "", "about": "Developer > Sing. how: how it is played, there at the start. web: what only a page has to say, since a phone asks before a page may listen: keeps stands under how; the others stand in its place, big and small, while the phone asks (ask), when it was not allowed (no), when there is no microphone (none) and when the phone let go of it (tap)",
    "how": "Hum high to rise, low to sink",
    "web": {
     "keeps": "It listens only here, and keeps nothing",
@@ -1297,11 +1297,11 @@ window.SHARED_MENU = {
    }
   },
   "line": {
-   "title": "", "about": "Extras > Line stories. next: what stands under the ground between two stories",
+   "title": "", "about": "Developer > Line stories. next: what stands under the ground between two stories",
    "next": "Tap for another story"
   },
   "ipod": {
-   "title": "", "about": "Extras > Music: its lists, each row with the list it opens, if any; a list with each and count has rows made of the word and a number. menu: the word at the top of the wheel; how: the line under the list; only: what a row without a list says. Just menus: nothing plays",
+   "title": "", "about": "Developer > Music: its lists, each row with the list it opens, if any; a list with each and count has rows made of the word and a number. menu: the word at the top of the wheel; how: the line under the list; only: what a row without a list says. Just menus: nothing plays",
    "menu": "MENU", "how": "Tap to choose", "only": "{} is just a menu here",
    "lists": {
     "top": { "title": "Jonemo", "items": [["Music", "music"], ["Photos"], ["Extras", "extras"], ["Settings", "settings"], ["Shuffle"], ["Now playing"]] },
@@ -1322,7 +1322,7 @@ window.SHARED_MENU = {
     { "id": "gravity", "label": "Gravity" }, { "id": "bounce", "label": "Bounce" }, { "id": "glide", "label": "Glide" }, { "id": "attract", "label": "Attraction" }, { "id": "reach", "label": "Pull reach" },
     { "id": "gap", "label": "Gap" }, { "id": "size", "label": "Size" }, { "id": "edge_size", "label": "Edge size" }, { "id": "edge_deep", "label": "Edge depth" }, { "id": "edge_gap", "label": "Edge gap" }
    ],
-   "about": "General > Advanced > Testing > Simulator: how the circles move and lie, tried on real ones. In place of Interaction, Edge circles and Sliders" },
+   "about": "General > Developer > Tools > Simulator: how the circles move and lie, tried on real ones. In place of Interaction, Edge circles and Sliders" },
   "avatar": {
    "title": "Create avatar", "items": [], "words": {
    "who": "Somebody new", "hint": "Swipe for a new one", "person": "Person", "move": "Moves", "random": "Random", "of": "of",
@@ -1375,6 +1375,6 @@ window.SHARED_MENU = {
    }
   }
  },
- "edge": "An item with edge peeks in from the screen's edge, like the circle it opens: the number is its weight, times shared/styles.js map.sizes for General > Advanced > Testing > Simulator. An item without lies inside the screen."
+ "edge": "An item with edge peeks in from the screen's edge, like the circle it opens: the number is its weight, times shared/styles.js map.sizes for General > Developer > Tools > Simulator. An item without lies inside the screen."
 };
 /* END-SHARED-MENU-JSON */

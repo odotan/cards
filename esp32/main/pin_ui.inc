@@ -274,7 +274,7 @@ static void copy_paper(lv_event_t *e) {
     memzero(new_words, sizeof new_words); words_back = NULL; const char *const t = cp.text ? made_text : cp.words; if (paper_is && paper_is == text_is(t, strlen(t))) { copy_good(); return; } quiz(t, !cp.text, copy_good, NULL, copy_shows);
 }
 static void copy_show(lv_event_t *e) {                      /* what has to be on the paper: the text, if the seed was made from one */
-    if (cp.text) { lv_obj_t *l, *s = typed_page(MENU_COPY_TEXT, MENU_COPY_TEXT_SAYS, copy_back, copy_paper, &l); typed_text(l, made_text, NULL); show(s); return; }
+    if (cp.text) { lv_obj_t *l, *s = typed_page(MENU_COPY_TEXT, MENU_COPY_TEXT_SAYS, copy_back, copy_paper, &l); typed_text(l, made_text, NULL, false); show(s); return; }
     snprintf(new_words, sizeof new_words, "%s", cp.words); words_pass = cp.pass; words_back = copy_back; words_on = copy_paper; screen_words();
 }
 /* On a card: written, unless this very copy is there already, then read anew from the card itself. The words lie open on it, so it has to come out before there is a PIN. One that is locked is no copy to rest on: what opens it can be forgotten like the PIN */

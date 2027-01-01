@@ -4,7 +4,7 @@
 #include <stdint.h>
 #include "dome.h"
 #include "styles_defaults.h"
-/* swap.c: the swap tray, Extras > Swap tray. SAMPLES ONLY: no real coin moves, nothing is signed, and the screen says so. The rules, the same as the first part of the web app's js/circle-swap.js, and
+/* swap.c: the swap tray, Developer > Swap tray. SAMPLES ONLY: no real coin moves, nothing is signed, and the screen says so. The rules, the same as the first part of the web app's js/circle-swap.js, and
    the picture of the tray; the pages are in tray_ui.inc. Numbers: shared/styles.js swap. */
 #define SWAP_PEOPLE STY_TRAY_NAMES_N
 #define SWAP_SLOTS STY_TRAY_MOST

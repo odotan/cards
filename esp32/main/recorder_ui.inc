@@ -1,4 +1,4 @@
-/* recorder_ui.inc - the voice recorder's screens, a part of ui.c. Extras > Voice recorder. What it says is shared/menu.js recorder, where things stand is
+/* recorder_ui.inc - the voice recorder's screens, a part of ui.c. Developer > Voice recorder. What it says is shared/menu.js recorder, where things stand is
    shared/styles.js recorder; recorder.c has the sound, recfile.c the files.
      Voice recorder   Record, and Recordings at the edge
      Recording        the whole glass dark red, a dot that beats, the time, the live wave, Stop. Any way out of it stops it and keeps what there is; nothing but the press on Record starts it
@@ -98,7 +98,7 @@ static void rc_press(lv_event_t *e) {                       /* Record: the only 
 static void rec_watch(void) { if (rec_on() && !fm.on && lv_screen_active() != rc.scr) rec_stop(); }   /* another screen came up, whatever brought it: it stops, and what there is is kept */
 static void screen_recorder(lv_event_t *e) {
     static const menu_do does[] = { { "record", rc_press, 0 }, { "recordings", screen_recordings, 0 } }; static char saved[24];
-    static EXT_RAM_BSS_ATTR menu_item it[4]; int n = menu_from("recorder", does, MENU_N(does), it, 3); it[n++] = menu_back(screen_set_extras);
+    static EXT_RAM_BSS_ATTR menu_item it[4]; int n = menu_from("recorder", does, MENU_N(does), it, 3); it[n++] = menu_back(screen_testing);
     snprintf(saved, sizeof saved, "%s", rec_saved); rec_saved[0] = 0; lv_obj_t *s = new_screen(); marble_menu(s, menu_title("recorder"), it, n, saved[0] ? saved : NULL); show(s);
 }
 

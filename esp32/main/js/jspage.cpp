@@ -160,9 +160,11 @@ static TaskHandle_t t_script, t_draw;
 #else
 static const char *file_, *name_; static uint32_t since_; static void drawn(void) {}
 #endif
-static void memory_free(void) { ride_off(); js_close(); js_canvas_free(); words_free(); for (auto &p : pics) { heap_caps_free(p); p = NULL; } on = false; }
+static bool still_;                                                       /* stopped, and only its last picture is left */
+static void script_free(void) { ride_off(); js_close(); js_canvas_free(); words_free(); }
+static void memory_free(void) { if (!still_) script_free(); for (auto &p : pics) { heap_caps_free(p); p = NULL; } on = still_ = false; }
 bool jspage_open(const char *file, const char *name, int s) {
-    if (on) jspage_close(); side = s; stage_ = !strcmp(name, "stage"); js_canvas_ground = stage_ ? st.ground : NULL; js_leaves = LEAVES;
+    if (on) jspage_close(); side = s; stage_ = !strcmp(name, "stage"); js_canvas_ground = stage_ ? st.ground : NULL; js_canvas_ink[0] = st.ink[0]; js_canvas_ink[1] = st.ink[1]; js_leaves = LEAVES;
     if (heap_caps_get_free_size(MALLOC_CAP_SPIRAM) < ROOM_) ui_spare();     /* pictures that are only kept to be quick */
     back_ = 0; ready_ = 1; front_ = 2; fresh_ = any = false; h_in = h_out = 0; news = gone_ = false; full_ = 0; came_ = 0; pace_ = {}; for (auto &p : pics) if (!(p = (uint16_t *)BIG(s * s * 2))) { memory_free(); return false; } on = true; { char k[16]; store_key(file, k, sizeof k); store_find(k, kept, sizeof kept); }
 #ifdef ESP_PLATFORM
@@ -174,9 +176,9 @@ bool jspage_open(const char *file, const char *name, int s) {
 #endif
     return true;
 }
-void jspage_finger(int what, float x, float y) { if (!on) return; if (what == 1 && h_in - h_out > 8) return; if (h_in - h_out < 16) { hand[h_in % 16] = { x, y, what }; __sync_synchronize(); h_in = h_in + 1; } }
+void jspage_finger(int what, float x, float y) { if (!on || still_) return; if (what == 1 && h_in - h_out > 8) return; if (h_in - h_out < 16) { hand[h_in % 16] = { x, y, what }; __sync_synchronize(); h_in = h_in + 1; } }
 const uint16_t *jspage_picture(bool *fresh) {
-    if (!on) { *fresh = false; return NULL; }
+    if (!on || still_) { *fresh = false; return on && any ? pics[front_] : NULL; }
 #ifdef ESP_PLATFORM
     portENTER_CRITICAL(&swap_); const bool f = fresh_; if (f) { const int t = front_; front_ = ready_; ready_ = t; fresh_ = false; } portEXIT_CRITICAL(&swap_); *fresh = f; if (f) came();
 #else
@@ -185,13 +187,17 @@ const uint16_t *jspage_picture(bool *fresh) {
     return any ? pics[front_] : NULL;
 }
 bool jspage_new(int box[4]) { const JsBox b = on ? boxes[front_] : (JsBox){ 0, 0, 0, 0 }; box[0] = b.x0; box[1] = b.y0; box[2] = b.x1 - 1; box[3] = b.y1 - 1; return b.x0 < b.x1 && b.y0 < b.y1; }
-bool jspage_full(void) { return on && gone_; }
-void jspage_close(void) {
-    if (!on) return;
+bool jspage_full(void) { return on && gone_ && !still_; }
+static void stops(void) {
 #ifdef ESP_PLATFORM
     quit = true; while (on_script || on_draw) vTaskDelay(1); vTaskDeleteWithCaps(t_script); vTaskDeleteWithCaps(t_draw);
 #else
     if (!gone_ && !setjmp(js_full)) js(page.v, "leave", 0, NULL);
 #endif
-    jspage_keep(); memory_free();
+    jspage_keep();
+}
+void jspage_close(void) { if (!on) return; if (!still_) stops(); memory_free(); }
+bool jspage_stands(void) { return on && still_; }
+bool jspage_still(void) {
+    if (!on || still_) return false; stops(); script_free(); for (int i = 0; i < 3; i++) if (i != front_) { heap_caps_free(pics[i]); pics[i] = NULL; } still_ = true; return true;
 }

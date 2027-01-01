@@ -1,12 +1,12 @@
 #pragma once
 #include "lvgl.h"
 /* scroll_text.c: a text of more rows than there is room for, as a scroll that turns: the row in the middle faces the reader, those over and under it lean away, smaller and paler, until they are gone. Every row is as wide as the others, by a
-   little more room between its letters and words alike; the last row of a line that ends there, and one that would need too much, stay as they are. The text itself never changes. One for every page with a long text, typed, spoken or
+   little more room between its letters and words alike, but on a page that only explains; the last row of a line that ends there, and one that would need too much, stay as they are. The text itself never changes. One for every page with a long text, typed, spoken or
    read; the web app's is js/scroll-text.js. The numbers: shared/styles.js scroll_text. Lengths are px of the 360 glass from its middle */
 typedef struct {
     const char *t; const uint16_t *row; int rows;            /* where each row begins, and behind them where the last one ends */
     const lv_font_t *f; float x, w, step, mid, half;         /* how far it is moved to the side, every row's width, from one row to the next, the middle of their room and half its height */
-    float roll; bool turns;                                  /* the row in the middle, also between two. turns false: they stand flat, the first one at mid */
+    float roll; bool turns, kept;                            /* the row in the middle, also between two. turns false: they stand flat, the first one at mid. kept: letters and spaces keep their own room, and every row stands in the middle */
     bool (*dot)(const void *ctx, int i); const void *ctx; float dot_r, dot_w;   /* a letter that is only a dot, or NULL: none is */
 } scroll_text;
 typedef struct { float y, s, opa; } scroll_at;               /* a row's middle, its size beside the one in the middle, and how much of it shows */

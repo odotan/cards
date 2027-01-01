@@ -2,6 +2,21 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.627 (2027-01-01)
+
+A way back from every live page, Advanced and Developer stand beside each other, and a clock has its page's own colors
+- Settings > General has two circles in place of one. Advanced is what may end up in the app: Bottom bar, Word list, Capitals, Growing keys, and in the web app Double-tap zoom and Size on screen. Developer is what is purely an experiment: all that was in Extras, and Tools with Simulator, Sound, Update times and Frame rate. Extras is gone as a page. The switch Developer options in Advanced hides Developer, and the one line in shared/menu.js, "testing", takes it out of the final version
+- The clock on the screensaver stands on the page it comes over, and was always drawn in the base light blue, hardly to be seen on a light page. Now its hands, numbers and seconds, and Jonemo's eyes in it, have the page's own second color, on light and dark pages alike
+- The seconds are named Off, Ball, Fill and Hand
+- A page that a script draws, as Screensaver, Seconds, Parts and Create avatar, could leave too little memory for the two pictures that a swipe back needs, and then the swipe did nothing: no way back but a restart. Now such a page stands still and gives its memory back for the way, and without any the page before comes up at once
+- "Seed phrase" is the words and "seed" only the 128 characters that are made from them, in every text, in the web app and on the device, in all languages. "Listen for seed" is "Listen for seed phrase" and "Spin a seed" is "Spin a seed phrase"
+- What is a seed phrase? > Tell me more has all five steps: seed phrase, seed, private keys, public keys, addresses, and that it only works downwards
+- Nine languages still had older names for the device in 23 to 25 texts each
+- Security: the two switches stand further apart, since "Save seed phrase" takes more room
+- Why is Jonemo safe? and the page behind Tell me more have letters and spaces as they are, and each row in the middle and as long as it is. A text of one's own keeps its straight edges on both sides
+- A switch shows what it changes. Flat look, Invert colors and Capitals: the circles come back a little smaller and grow. Show avatar and Show clock: what the screensaver shows now grows in. Bottom bar: it fades away when it is switched off, and comes in anew when it is switched on or gets another look
+- Settings > Display: four switches stand as three and one in the middle, in place of two and two, so that no circle lies on their names any more
+
 ## v1.1.626 (2027-01-01)
 
 What is only there to try things out has a page of its own, and a switch visibly moves what it changes

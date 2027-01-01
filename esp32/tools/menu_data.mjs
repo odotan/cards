@@ -89,8 +89,8 @@ for (const [k, v] of Object.entries(M.screens.swap.words)) o.push(`#define MENU_
 { const V = M.screens.recorder; if (V.tints.length !== 8) throw new Error('recorder.tints'); o.push('/* the voice recorder: its words, and the colors of its recordings, by their place in the shared order */', `static const uint8_t MENU_REC_TINTS[8] = { ${V.tints.map(n => { const i = order.indexOf(n); if (i < 0) throw new Error('recorder.tints: ' + n); return i; }).join(', ')} };`, ...Object.entries(V.words).map(([k, v]) => `#define MENU_REC_${k.toUpperCase()} ${q(v)}`)); }
 for (const [k, v] of Object.entries(M.screens.update.words)) o.push(`#define MENU_UPD_${k.toUpperCase()} ${q(v)}`);   // both versions, wherever a new one is offered
 o.push(`#define MENU_UPD_ITSELF ${q(M.screens.update.items.find(i => i.id === 'upd_auto').label)}`);
-o.push(`#define MENU_LINE_NEXT ${q(M.screens.line.next)}`);   // Extras > Line stories: between two of them
-/* Extras > Sing and iPod: their words and lists, the same as the web app's (js/circle-extras.js). A list is an order of rows; its number is its place in here */
+o.push(`#define MENU_LINE_NEXT ${q(M.screens.line.next)}`);   // Developer > Line stories: between two of them
+/* Developer > Sing and iPod: their words and lists, the same as the web app's (js/circle-extras.js). A list is an order of rows; its number is its place in here */
 { const S = M.screens.sing, I = M.screens.ipod, ids = Object.keys(I.lists), C = [];
   for (const [id, l] of Object.entries(I.lists)) { if (!/^[a-z]+$/.test(id)) throw new Error('ipod: bad list ' + id); if (!l.items && !(l.count > 0 && l.each)) throw new Error('ipod: an empty list ' + id);
     for (const [, to] of l.items || []) if (to && !ids.includes(to)) throw new Error('ipod: no list ' + to);

@@ -23,7 +23,7 @@
   window.AVATAR_HAS = av => { let n = 0, bit = 1; for (const id of BOXES) { if (av[id].s !== P.of(id, NOTHING[id] || 'None')) n += bit; bit *= 2; } return n; };
 
   /* Who stands in the clock (js/clock-faces.js): Jonemo, FACE being js/circle-face.js, or an avatar's head, alive */
-  const E = 30, LINES = [V.LIGHT, V.DARK], PAGE = '#1C2841';   // E: an eye's radius when Jonemo is as large as in his show; PAGE: the clock's page, on the device with its shade (main/js/jscanvas.h)
+  const E = 30, PAGE = '#1C2841', LINES = ['#C8D3EB', PAGE];   // E: an eye's radius when Jonemo is as large as in his show; PAGE: the clock's page, LINES: his two colors, which are the page's own on the device (main/js/jscanvas.h)
   function jonemo(FACE) {
     const life = alive(), B = { look: [0, 0], blink: 0 }, eyes = (g, x, y, r, lx, ly) => FACE.draw(g, x, y, r, { ...FACE.REST, px: lx, py: ly, lid: B.blink, lidR: B.blink }, {}, LINES[0], LINES[1], PAGE);
     const him = (g, x, y, k, p) => {

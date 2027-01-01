@@ -16,8 +16,8 @@ static float em(const scroll_text *q) { return lv_font_get_line_height(q->f) / S
 typedef struct { float x, letter, space; int end; } spread;  /* where the row begins, and how much more room is behind each letter and each space; end: of what is drawn */
 static spread spread_of(const scroll_text *q, int r) {
     const int from = q->row[r], to = q->row[r + 1]; int end = to, n = 0; spread s = { .end = to }; const bool last = r == q->rows - 1; if (!last) while (end > from && air(q, end - 1)) end--;
-    float w = 0; for (int i = from; i < end; i++) { w += adv(q, i, end); if (i + 1 < end) n += air(q, i) ? STY_SCROLL_TEXT_SPACE : 1; } s.x = q->rows < 2 ? -w / 2 : -q->w / 2; s.end = last ? to : end;
-    if (last || memchr(q->t + end, '\n', (size_t)(to - end)) || n < 1) return s; const float each = (q->w - w) / n; if (each > 0 && each <= STY_SCROLL_TEXT_MOST * em(q)) { s.letter = each; s.space = each * STY_SCROLL_TEXT_SPACE; } return s;
+    float w = 0; for (int i = from; i < end; i++) { w += adv(q, i, end); if (i + 1 < end) n += air(q, i) ? STY_SCROLL_TEXT_SPACE : 1; } s.x = q->rows < 2 || q->kept ? -w / 2 : -q->w / 2; s.end = last ? to : end;
+    if (last || q->kept || memchr(q->t + end, '\n', (size_t)(to - end)) || n < 1) return s; const float each = (q->w - w) / n; if (each > 0 && each <= STY_SCROLL_TEXT_MOST * em(q)) { s.letter = each; s.space = each * STY_SCROLL_TEXT_SPACE; } return s;
 }
 static float step_of(const scroll_text *q, const spread *s, int i, int end) { return adv(q, i, end) + (air(q, i) ? s->space : s->letter); }
 

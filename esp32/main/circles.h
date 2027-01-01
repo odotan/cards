@@ -9,7 +9,7 @@ typedef struct { float r, d, edge; float x, y; bool above, bare; } circle_at;  /
 typedef struct { int n, steps, every; float *xy; const int16_t *ready; bool over; } circle_fall;   /* the way they fell: steps pictures of n places, worked out just now, or ready in the flash in 8192ths. over: shown the other way round, left for right */
 static inline bool fall_there(const circle_fall *f) { return (f->xy || f->ready) && f->steps > 1; }
 static inline float fall_at(const circle_fall *f, int step, int k, int axis) { const int i = (step * f->n + k) * 2 + axis; const float v = f->xy ? f->xy[i] : f->ready[i] / 8192.0f; return f->over && !axis ? -v : v; }   /* axis: 0 across, 1 down */
-/* What General > Advanced > Testing > Simulator sets for every screen, 0 to 100 each: how big the ones at the edge are, how far in they come and how far apart they stand; how far apart any two lie; how hard the ones inside
+/* What General > Developer > Simulator sets for every screen, 0 to 100 each: how big the ones at the edge are, how far in they come and how far apart they stand; how far apart any two lie; how hard the ones inside
    draw each other, and from how far. turned: left and right the other way round, for a left hand. floor: the home bar is solid, and they rest on it */
 typedef struct { int size, deep, edge_gap, gap, attract, reach, turned, floor; } circles_set;
 #define CIRCLES_SET { SET_DEF_EDGE_SIZE, SET_DEF_EDGE_DEEP, SET_DEF_EDGE_GAP, SET_DEF_GAP, SET_DEF_ATTRACT, SET_DEF_REACH, SET_DEF_HAND, !SET_DEF_BAR_LOOK }

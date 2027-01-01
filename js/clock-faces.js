@@ -4,8 +4,8 @@
    window.CLOCK_FACE(opt) answers { step, paint }: 0, 0 is the middle of the glass and its radius 180. The web app and the device run the same lines (esp32/tools/js_pages.mjs). Plain script, no library. */
 (() => {
   'use strict';
-  const HOUSE = window.SHARED_COLORS, DARK = '#1C2841', LIGHT = HOUSE.default_base_light_blue, HALF = '#7A859D', PT = window.SHARED_STYLES.hand, TAU = 2 * Math.PI;
-  // DARK: the page, a step beside the base blue: on the device it is the page with its shade (main/js/jscanvas.h)
+  const DARK = '#1C2841', LIGHT = '#C8D3EB', HALF = '#7A859D', PT = window.SHARED_STYLES.hand, TAU = 2 * Math.PI;
+  // DARK: the page, a step beside the base blue; LIGHT: what is written on it, a step beside the base light blue; HALF: quieter. On the device they are the page he comes over, with its shade, and its own second color (main/js/jscanvas.h)
   const cl = v => Math.max(0, Math.min(1, v)), mix = (a, b, k) => a + (b - a) * k, ease = v => { const k = cl(v); return k * k * (3 - 2 * k); }, px = (a, r) => Math.sin(a) * r, py = (a, r) => -Math.cos(a) * r;
 
   /* The digits, each one pen line in a box of 60 by 100: where it starts, then a corner (two numbers) or a curve (six) each, and nothing in the last where it closes */

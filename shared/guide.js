@@ -66,7 +66,7 @@ window.SHARED_GUIDE = {
   "missed":   { "say": ["I missed a part.", "Play it once more."], "when": "listening, the sound ended with parts missing", "mood": "care" },
   "other_key":{ "say": ["That was for another", "code. Scan it again."], "when": "listening, a sound locked with another key", "mood": "care" },
   "not_payment": { "say": ["Not a transaction.", "Try it once more."], "when": "Not a transaction", "mood": "huh" },
-  "not_seed": { "say": ["Those aren't seed words.", "Try it once more."], "when": "Not a seed, by sound", "mood": "huh" },
+  "not_seed": { "say": ["Those aren't the words.", "Try it once more."], "when": "Not a seed, by sound", "mood": "huh" },
   "no_mic":   { "say": ["My microphone is off.", "Set it up again."], "when": "No microphone", "mood": "care" },
   "wrong_words": { "say": ["Something doesn't match.", "Look at your paper."], "when": "Check the words: the last word doesn't fit the others", "mood": "care" },
   "words_ok": { "say": ["All the words fit.", "Well done."], "when": "Check the words: they fit", "mood": "glad" },
@@ -79,10 +79,10 @@ window.SHARED_GUIDE = {
   "home_kept": { "sign": ["Tap here to sign", "a transaction."], "addresses": ["Tap here for addresses,", "to receive coins."], "watch_key": ["Tap here for a watch key,", "to link another device."], "wipe": ["Tap here to wipe the device", "and clear your words."] },
   "wallet": { "addresses": ["Tap here for addresses,", "to receive coins."], "words": ["Tap here for your words,", "to check your paper."], "watch_key": ["Tap here for a watch key,", "for another screen."], "hidden": ["Tap here for a hidden", "wallet, a second one."], "passphrase": ["Tap here to add", "a passphrase."], "remove": ["Tap here to remove it", "from this page."] },
   "create": { "on_puck": ["Tap here to make", "them on this device."], "on_phone": ["Tap here to make", "them on another device."] },
-  "on_puck": { "any": ["Tap here for a story,", "or a text of your own."], "spin": ["Tap here to spin a seed,", "by swiping."], "mnem": ["Tap here for a mnemonic", "phrase, a list of words."] },
+  "on_puck": { "any": ["Tap here for a story,", "or a text of your own."], "spin": ["Tap here to spin one,", "by swiping."], "mnem": ["Tap here for a mnemonic", "phrase, a list of words."] },
   "ways": { "any": ["Tap here for a story,", "or a text of your own."], "mnem": ["Tap here for a mnemonic", "phrase, a list of words."] },
-  "on_phone": { "sound": ["Tap here to listen", "for a seed."], "type": ["Tap here to type", "the words."] },
-  "have": { "type_text": ["Tap here to type text,", "if you have a story."], "type_words": ["Tap here to type words,", "if they're on your paper."], "sound": ["Tap here to listen", "for a seed."] }
+  "on_phone": { "sound": ["Tap here to listen", "for a seed phrase."], "type": ["Tap here to type", "the words."] },
+  "have": { "type_text": ["Tap here to type text,", "if you have a story."], "type_words": ["Tap here to type words,", "if they're on your paper."], "sound": ["Tap here to listen", "for a seed phrase."] }
  },
  "quiet_tips": {
   "wallet": { "which": "it is there only while a hidden wallet is open, and he doesn't speak of a hidden wallet unasked" },

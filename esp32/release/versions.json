@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.627",
+   "board": "big",
+   "file": "jonemo-big-v1.1.627.bin",
+   "sha256": "f1ddb48a53d2e326ae7dd61bc847c4c71b94441318e18c6f226a8dc90105360e",
+   "date": "2027-01-01",
+   "what": "a way back from every live page, Advanced and Developer, a clock in its page's colors"
+ },
+ {
    "version": "1.1.626",
    "board": "big",
    "file": "jonemo-big-v1.1.626.bin",
    "sha256": "a56bf39c6e4a90fae937e90b039a0b4a3a7d5bd9a36a95e8a548c6f5e8d64731",
    "date": "2027-01-01",
+   "signed": "2027-01-01T00:35:30Z",
    "what": "A Testing page, on another device, switches that move the time"
  },
  {

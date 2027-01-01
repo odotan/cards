@@ -1,4 +1,4 @@
-/* circle-swap.js: the swap tray, Extras > Swap tray (for how it spins, asks and is set). SAMPLES ONLY: no real coin
+/* circle-swap.js: the swap tray, Developer > Swap tray (for how it spins, asks and is set). SAMPLES ONLY: no real coin
    moves here, nothing is signed or sent, and the screen says so.
    First the rules, with nothing drawn: the device has the same in main/swap.c. Then the pages, for js/circle.js. Numbers: shared/styles.js swap; words: shared/menu.js swap. Plain script, no library.
      People sit round the edge, each in a slot. The tray inside carries what each slot puts in. The people's ring turns, one click being one slot, and what then lies before a slot is split

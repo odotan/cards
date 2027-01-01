@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: a3eb999c1280986e86e0021420fffb16b30b43a530692ca022c2ff5fa4987158 */
+/* SHA-256 of shared/menu.js: 274a74c07eddb4d21163e24f810a5942703d2d87279f2d089489f6ccd77000a3 */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -23,16 +23,16 @@ typedef struct { const char *id, *label; uint8_t ci, inv; const char *state[2]; 
 typedef struct { const char *key, *title; uint8_t n; const menu_look *items; bool alike; float inside; bool leads; } menu_screen;
 static const menu_look MENU_I_home[] = { { "create", "Create a seed phrase", 0, 0 }, { "have", "I have a seed phrase", 1, 0 }, { "settings", "Settings", 2, 0, .arc = true } };
 static const menu_look MENU_I_create[] = { { "on_puck", "On this device", 2, 0 }, { "on_phone", "On another device", 1, 1 } };
-static const menu_look MENU_I_ways[] = { { "any", "Any text", 2, 0 }, { "spin", "Spin a seed", 1, 0 }, { "mnem", "Mnemonic phrase", 5, 1 } };
+static const menu_look MENU_I_ways[] = { { "any", "Any text", 2, 0 }, { "spin", "Spin a seed phrase", 1, 0 }, { "mnem", "Mnemonic phrase", 5, 1 } };
 static const menu_look MENU_I_any[] = { { "story", "Generate a poem or story", 0, 0 }, { "type", "Enter my own", 3, 1 }, { "hidden", "Hidden wallet", 7, 0, .away = true } };
 static const menu_look MENU_I_count[] = { { "twelve", "12 words", 5, 0 }, { "twentyfour", "24 words", 1, 1 }, { "eighteen", "18 words", 4, 0 }, { "fifteen", "15 words", 6, 1 }, { "twentyone", "21 words", 3, 0 } };
-static const menu_look MENU_I_have[] = { { "type_text", "Type my text", 2, 0 }, { "type_words", "Type my words", 3, 0 }, { "watch", "Scan watch key", 1, 1, .away = true }, { "hidden", "Hidden wallet", 7, 0, .away = true }, { "sound", "Listen for seed", 5, 1 }, { "sd", "Load from SD", 4, 0 } };
+static const menu_look MENU_I_have[] = { { "type_text", "Type my text", 2, 0 }, { "type_words", "Type my words", 3, 0 }, { "watch", "Scan watch key", 1, 1, .away = true }, { "hidden", "Hidden wallet", 7, 0, .away = true }, { "sound", "Listen for seed phrase", 5, 1 }, { "sd", "Load from SD", 4, 0 } };
 static const menu_look MENU_I_wallets[] = { { "copy_now", "Copy it now", 5, 0 }, { "delete_wallet", "Delete the open one", 1, 1 }, { "add_wallet", "Add another wallet", 0, 1 } };
 static const menu_look MENU_I_another[] = { { "create", "Create a seed phrase", 1, 0, .edge = 1.14f }, { "have", "I have a seed phrase", 1, 1, .edge = 1.14f } };
 static const menu_look MENU_I_address[] = { { "send", "Send", 0, 0 }, { "copy", "Copy", 5, 0, .away = true, .acts = true }, { "share", "Share", 4, 0, .away = true, .acts = true }, { "key", "Other side", 1, 0 } };
 static const menu_look MENU_I_home_kept[] = { { "watch_key", "Show my watch key to another device", 4, 0 }, { "sign", "Sign a transaction from another device", 0, 0 }, { "wipe", "Wipe the device", 1, 0 }, { "addresses", "My coins", 5, 0 }, { "settings", "Settings", 2, 0, .arc = true } };
 static const menu_look MENU_I_settings[] = { { "general", "General", 8, 0 }, { "security", "Security", 7, 1 }, { "screen", "Display", 0, 1 }, { "wifi", "Wi-Fi", 5, 0 } };
-static const menu_look MENU_I_general[] = { { "about", "About", 0, 0, .r = 54 }, { "update", "Software update", 2, 1, .r = 57 }, { "clock", "Date & Time", 3, 1, .r = 53 }, { "reset", "Reset", 1, 1, .r = 52 }, { "home_screen", "Add to Home Screen", 3, 0, .away = true }, { "advanced", "Advanced", 8, 0 } };
+static const menu_look MENU_I_general[] = { { "about", "About", 0, 0, .r = 48 }, { "update", "Software update", 2, 1, .r = 54 }, { "clock", "Date & Time", 3, 1, .r = 48 }, { "reset", "Reset", 1, 1, .r = 46 }, { "home_screen", "Add to Home Screen", 3, 0, .away = true }, { "advanced", "Advanced", 8, 0 }, { "testing", "Developer", 4, 1 } };
 static const menu_look MENU_I_screen[] = { { "flat", "Flat look", 7, 1, { "Off", "On" }, .acts = true }, { "light", "Invert colors", 7, 1, { "Off", "On" }, .acts = true }, { "hand", "Mirror", 7, 1, { "Off", "On" }, .acts = true }, { "colors", "Colors", 5, 0 }, { "face", "Screensaver", 1, 0 }, { "timing", "Brightness", 0, 0 }, { "page_face", "On every page", 4, 1 }, { "rotation", "Rotation", 3, 1 }, { "guide", "Show tips", 6, 0, { "Off", "On" }, .acts = true } };
 static const menu_look MENU_I_pin[] = { { "pin_wait", "Require PIN", 0, 0 }, { "pin_change", "Change it", 3, 1 }, { "pin_off", "Turn it off", 1, 0 } };
 static const menu_look MENU_I_pin_copy[] = { { "copy_paper", "On paper", 0, 0 }, { "copy_card", "SD card", 4, 0 }, { "copy_show", "Show my words", 1, 1 }, { "copy_skip", "Skip for now", 6, 1 } };
@@ -44,16 +44,16 @@ static const menu_look MENU_I_clocks[] = { { "glide", "Glide", 5, 0, { "Off", "O
 #define MENU_CHECKS_PARTS { { "hair", "", "Hair" }, { "brow", "lash", "Eyebrows" }, { "nose", "", "Nose" }, { "mouth", "", "Mouth" }, { "", "", "Beard" }, { "", "", "Cheeks" }, { "ears", "", "Ears" }, { "", "", "Glasses" }, { "headphones", "", "Headphones" }, { "hat", "", "Hat" }, { "", "", "Shirt" }, { "tie", "", "Neck" }, { "hands", "", "Hands" }, { "", "", "Pants" }, { "", "", "Shoes" }, { "", "", "Holding" } }   /* a page of check boxes: each box's setting and its words */
 #define MENU_CHECKS_PARTS_N 16
 static const menu_look MENU_I_sound[] = { { "microphone", "Microphone", 0, 0 }, { "sound_test_puck", "Sound test", 4, 1 }, { "setup_again", "Set up again", 5, 0 }, { "speech", "Speech", 7, 1 } };
-static const menu_look MENU_I_security[] = { { "pin", "PIN code", 0, 0 }, { "backup", "Backup", 0, 1 }, { "forget", "Save seed to\ndevice memory", 5, 0, { "Off", "On" }, .acts = true }, { "keep_card", "Save seed to\nSD card", 5, 1, { "Off", "On" }, .acts = true }, { "add_wallet", "Add another wallet", 3, 0 } };
+static const menu_look MENU_I_security[] = { { "pin", "PIN code", 0, 0 }, { "backup", "Backup", 0, 1 }, { "forget", "Save seed phrase\nto device memory", 5, 0, { "Off", "On" }, .acts = true }, { "keep_card", "Save seed phrase\nto SD card", 5, 1, { "Off", "On" }, .acts = true }, { "add_wallet", "Add another wallet", 3, 0 } };
 static const menu_look MENU_I_update[] = { { "upd_look", "Check for updates", 0, 0, { "Off", "On" }, .acts = true }, { "upd_auto", "Auto update", 5, 1, { "Off", "On" }, .acts = true }, { "look_now", "Check now", 0, 0 }, { "from_file", "From a file", 3, 1 } };
 static const menu_look MENU_I_palettes[] = { { "random", "Random", 0, 0, .sign = SIGN_AGAIN, .acts = true }, { "mine", "My own", 1, 1 } };
-static const menu_look MENU_I_advanced[] = { { "show_tests", "Testing options", 7, 1, { "Off", "On" }, .acts = true, .row = true }, { "extras", "Extras", 4, 1 }, { "testing", "Testing", 3, 0 } };
-static const menu_look MENU_I_testing[] = { { "letters", "Capitals", 7, 1, { "Off", "On" }, .acts = true, .row = true }, { "tapzoom", "Double-tap zoom", 5, 1, .away = true, .acts = true, .row = true }, { "keys_move", "Growing keys", 7, 1, { "Off", "On" }, .acts = true, .row = true }, { "fps", "Frame rate", 7, 0, { "Off", "On" }, .acts = true, .row = true }, { "simulator", "Simulator", 3, 0 }, { "bar", "Bottom bar", 4, 1 }, { "sound", "Sound", 5, 1 }, { "practice", "Word list", 8, 0 }, { "view_size", "Size on screen", 0, 1, .away = true }, { "load_times", "Update times", 5, 0 } };
+static const menu_look MENU_I_advanced[] = { { "letters", "Capitals", 7, 1, { "Off", "On" }, .acts = true, .row = true }, { "tapzoom", "Double-tap zoom", 5, 1, .away = true, .acts = true, .row = true }, { "keys_move", "Growing keys", 7, 1, { "Off", "On" }, .acts = true, .row = true }, { "show_tests", "Developer options", 7, 1, { "Off", "On" }, .acts = true, .row = true }, { "bar", "Bottom bar", 4, 1 }, { "practice", "Word list", 8, 0 }, { "view_size", "Size on screen", 0, 1, .away = true } };
+static const menu_look MENU_I_testing[] = { { "swap", "Swap tray", 0, 0 }, { "recorder", "Voice recorder", 1, 1 }, { "line", "Line stories", 2, 0 }, { "game", "Game", 1, 0 }, { "ipod", "Music", 3, 0 }, { "sing", "Sing", 5, 0 }, { "video", "Video", 0, 1, .away = true }, { "tools", "Tools", 4, 1 } };
+static const menu_look MENU_I_tools[] = { { "fps", "Frame rate", 7, 0, { "Off", "On" }, .acts = true, .row = true }, { "simulator", "Simulator", 3, 0 }, { "sound", "Sound", 5, 1 }, { "load_times", "Update times", 5, 0 } };
 static const menu_look MENU_I_bar[] = { { "bar_on", "Bottom bar", 7, 1, { "Off", "On" }, .acts = true, .row = true }, { "bar_look", "Solid", 7, 1, { "On", "Off" }, .acts = true, .row = true, .under = "bar_on" }, { "bar_fades", "Fades", 7, 1, { "Off", "On" }, .acts = true, .box = true, .row = true, .under = "bar_on" }, { "bar_glow", "Glow", 7, 1, { "Off", "On" }, .acts = true, .box = true, .row = true, .under = "bar_on", .still = true } };
 static const menu_look MENU_I_speech[] = { { "speak", "Speak", 7, 1 }, { "speech_check", "Speed check", 0, 1 } };
-static const menu_look MENU_I_extras[] = { { "swap", "Swap tray", 0, 0 }, { "recorder", "Voice recorder", 1, 1 }, { "line", "Line stories", 2, 0 }, { "game", "Game", 1, 0 }, { "ipod", "Music", 3, 0 }, { "sing", "Sing", 5, 0 }, { "video", "Video", 0, 1, .away = true } };
 static const menu_look MENU_I_recorder[] = { { "record", "Record", 1, 1 }, { "recordings", "Recordings", 0, 1, .edge = 1.22f } };
-static const menu_screen MENU_SCREENS[] = { { "home", "Jonemo", 3, MENU_I_home, true, 0.205f, false }, { "create", "Create a seed phrase", 2, MENU_I_create }, { "ways", "Create a seed phrase", 3, MENU_I_ways }, { "any", "Any text", 3, MENU_I_any }, { "count", "Mnemonic phrase", 5, MENU_I_count }, { "have", "I have a seed phrase", 6, MENU_I_have }, { "wallets", "Wallets", 3, MENU_I_wallets }, { "wallet_name", "Name", 0, NULL }, { "another", "Another wallet", 2, MENU_I_another }, { "address", "", 4, MENU_I_address }, { "home_kept", "Jonemo", 5, MENU_I_home_kept, false, 0.000f, true }, { "settings", "Settings", 4, MENU_I_settings, false, 0.420f, false }, { "general", "General", 6, MENU_I_general }, { "screen", "Display", 9, MENU_I_screen }, { "pin", "PIN code", 3, MENU_I_pin }, { "pin_copy", "Your copy", 4, MENU_I_pin_copy }, { "card_wallets", "On this card", 1, MENU_I_card_wallets }, { "card_wallet", "Copy", 2, MENU_I_card_wallet }, { "card_lock", "Lock this copy?", 3, MENU_I_card_lock }, { "reset", "Reset", 0, NULL }, { "face", "Screensaver", 5, MENU_I_face }, { "clocks", "Seconds", 1, MENU_I_clocks }, { "page_face", "On every page", 0, NULL }, { "parts", "Parts", 0, NULL }, { "clock", "Date & Time", 0, NULL }, { "timing", "Brightness", 0, NULL }, { "sound", "Sound", 4, MENU_I_sound }, { "security", "Security", 5, MENU_I_security }, { "update", "Software update", 4, MENU_I_update, false, 0.170f, false }, { "palettes", "Colors", 2, MENU_I_palettes }, { "advanced", "Advanced", 3, MENU_I_advanced }, { "testing", "Testing", 10, MENU_I_testing }, { "bar", "Bottom bar", 4, MENU_I_bar }, { "speech", "Speech", 2, MENU_I_speech }, { "extras", "Extras", 7, MENU_I_extras }, { "recorder", "Voice recorder", 2, MENU_I_recorder }, { "keyboard", "Keyboard", 0, NULL }, { "sim", "Simulator", 0, NULL }, { "avatar", "Create avatar", 0, NULL }, { "swap", "Swap trays", 0, NULL } };
+static const menu_screen MENU_SCREENS[] = { { "home", "Jonemo", 3, MENU_I_home, true, 0.205f, false }, { "create", "Create a seed phrase", 2, MENU_I_create }, { "ways", "Create a seed phrase", 3, MENU_I_ways }, { "any", "Any text", 3, MENU_I_any }, { "count", "Mnemonic phrase", 5, MENU_I_count }, { "have", "I have a seed phrase", 6, MENU_I_have }, { "wallets", "Wallets", 3, MENU_I_wallets }, { "wallet_name", "Name", 0, NULL }, { "another", "Another wallet", 2, MENU_I_another }, { "address", "", 4, MENU_I_address }, { "home_kept", "Jonemo", 5, MENU_I_home_kept, false, 0.000f, true }, { "settings", "Settings", 4, MENU_I_settings, false, 0.420f, false }, { "general", "General", 7, MENU_I_general }, { "screen", "Display", 9, MENU_I_screen }, { "pin", "PIN code", 3, MENU_I_pin }, { "pin_copy", "Your copy", 4, MENU_I_pin_copy }, { "card_wallets", "On this card", 1, MENU_I_card_wallets }, { "card_wallet", "Copy", 2, MENU_I_card_wallet }, { "card_lock", "Lock this copy?", 3, MENU_I_card_lock }, { "reset", "Reset", 0, NULL }, { "face", "Screensaver", 5, MENU_I_face }, { "clocks", "Seconds", 1, MENU_I_clocks }, { "page_face", "On every page", 0, NULL }, { "parts", "Parts", 0, NULL }, { "clock", "Date & Time", 0, NULL }, { "timing", "Brightness", 0, NULL }, { "sound", "Sound", 4, MENU_I_sound }, { "security", "Security", 5, MENU_I_security }, { "update", "Software update", 4, MENU_I_update, false, 0.170f, false }, { "palettes", "Colors", 2, MENU_I_palettes }, { "advanced", "Advanced", 7, MENU_I_advanced }, { "testing", "Developer", 8, MENU_I_testing }, { "tools", "Tools", 4, MENU_I_tools }, { "bar", "Bottom bar", 4, MENU_I_bar }, { "speech", "Speech", 2, MENU_I_speech }, { "recorder", "Voice recorder", 2, MENU_I_recorder }, { "keyboard", "Keyboard", 0, NULL }, { "sim", "Simulator", 0, NULL }, { "avatar", "Create avatar", 0, NULL }, { "swap", "Swap trays", 0, NULL } };
 #define MENU_SCREENS_N 40
 /* the screens without Back in the bottom arc and why: */
 /*   setup_clock: The first setup's clock: what is before it found out how the screen and the microphone are wired, and nobody goes back into that */
@@ -64,10 +64,10 @@ static const menu_screen MENU_SCREENS[] = { { "home", "Jonemo", 3, MENU_I_home, 
 /*   steps: First start: the first of the first steps. The setup before it is done, and the way back is what they teach next; its circle goes on */
 /*   lock: The page that asks for the PIN at a start and after a pause: nothing is behind it before the right one */
 /*   restarting: After a reset: the puck is restarting */
-/*   game: The game needs the whole glass: a long press goes back to Extras, as its pop-up says */
-/*   sing: The game needs the whole glass: a long press goes back to Extras, as its pop-up says */
-/*   ipod: The wheel needs the whole glass:  A long press goes back to Extras, as its pop-up says; MENU goes back too */
-/*   line: His line runs from rim to rim and the words of the poem stand under it: a long press goes back to Extras, as its pop-up says */
+/*   game: The game needs the whole glass: a long press goes back to Developer, as its pop-up says */
+/*   sing: The game needs the whole glass: a long press goes back to Developer, as its pop-up says */
+/*   ipod: The wheel needs the whole glass:  A long press goes back to Developer, as its pop-up says; MENU goes back too */
+/*   line: His line runs from rim to rim and the words of the poem stand under it: a long press goes back to Developer, as its pop-up says */
 #define MENU_NO_BACK_N 12
 static const char *const MENU_NO_BACK[MENU_NO_BACK_N] = { "setup_clock", "setup_mic", "home", "splash", "screen_setup", "steps", "lock", "restarting", "game", "sing", "ipod", "line" };
 #define MENU_TESTING 1   /* whether Advanced has the page Testing */
@@ -95,7 +95,7 @@ static const char *const MENU_SIM_NAMES[] = { "Gravity", "Bounce", "Glide", "Att
 #define MENU_FACE_WHO_N 3
 #define MENU_CLOCKS_KINDS { "Analog", "Digital", "Random" }
 #define MENU_CLOCKS_KINDS_N 3
-#define MENU_CLOCKS_WAYS { "Off", "Ball", "Filling circle", "Line" }
+#define MENU_CLOCKS_WAYS { "Off", "Ball", "Fill", "Hand" }
 #define MENU_CLOCKS_WAYS_N 4
 #define MENU_PAGE_WHO { "Jonemo", "My avatar", "Clock", "Off" }
 #define MENU_PAGE_WHO_N 4
@@ -120,7 +120,8 @@ static const char *const MENU_SIM_NAMES[] = { "Gravity", "Bounce", "Glide", "Att
 #define PAGE_ANOTHER "Another wallet"
 #define PAGE_WALLETS "Wallets"
 #define PAGE_ADVANCED "Advanced"
-#define PAGE_TESTING "Testing"
+#define PAGE_TESTING "Developer"
+#define PAGE_TOOLS "Tools"
 #define PAGE_BAR "Bottom bar"
 #define PAGE_WALLET_NAME "Name"
 #define PAGE_WATCH_KEY "Watch key"
@@ -150,7 +151,6 @@ static const char *const MENU_SIM_NAMES[] = { "Gravity", "Bounce", "Glide", "Att
 #define PAGE_GENERAL "General"
 #define PAGE_SCREEN "Display"
 #define PAGE_ABOUT "About"
-#define PAGE_EXTRAS "Extras"
 #define PAGE_UPDATE "Software update"
 #define PAGE_RESET "Reset"
 #define PAGE_RESET_ASK "Reset"
@@ -194,24 +194,24 @@ static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a seed phrase", 
 #define MENU_APP_CREATE "https://jonemo.com/#create"
 #define MENU_PHONE_SCAN "Scan this code"
 #define MENU_PHONE_BRING "Write it down, then bring it here"
-#define MENU_PHONE_SOUND "Listen for seed"
+#define MENU_PHONE_SOUND "Listen for seed phrase"
 #define MENU_PHONE_TYPE "Type the words"
 /* Settings > General > Reset, and a wallet's own Delete */
 #define MENU_RESET_MEMORY_LABEL "The device's memory"
 #define MENU_RESET_MEMORY_ASK "Erase the memory?"
-#define MENU_RESET_MEMORY_SAYS "Your settings and seed will be deleted. Only your paper or a copy on a card brings the seed back."
-#define MENU_RESET_MEMORY_MORE "Your settings and every seed will be deleted. Only your paper or copies on a card bring them back."
-#define MENU_RESET_MEMORY_BARE "Your settings will be deleted. No seed is on the device."
+#define MENU_RESET_MEMORY_SAYS "Your settings and seed phrase will be deleted. Only your paper or a copy on a card brings it back."
+#define MENU_RESET_MEMORY_MORE "Your settings and every seed phrase will be deleted. Only your paper or copies on a card bring them back."
+#define MENU_RESET_MEMORY_BARE "Your settings will be deleted. No seed phrase is on the device."
 #define MENU_RESET_CARD_LABEL "The SD card"
 #define MENU_RESET_CARD_NONE "No SD card in"
 #define MENU_RESET_CARD_ASK "Erase the SD card?"
 #define MENU_RESET_CARD_SAYS "Everything on it will be deleted: recordings%s and every copy of a wallet."
 #define MENU_RESET_BOTH_ASK "Erase the device's memory and the SD card?"
-#define MENU_RESET_BOTH_SAYS "Everything on both will be deleted, your seed too. Only your paper brings it back."
-#define MENU_RESET_BOTH_MORE "Everything on both will be deleted, every seed too. Only your paper brings them back."
-#define MENU_RESET_BOTH_BARE "Everything on both will be deleted, even a seed on the card."
+#define MENU_RESET_BOTH_SAYS "Everything on both will be deleted, your seed phrase too. Only your paper brings it back."
+#define MENU_RESET_BOTH_MORE "Everything on both will be deleted, every seed phrase too. Only your paper brings them back."
+#define MENU_RESET_BOTH_BARE "Everything on both will be deleted, even a seed phrase on the card."
 #define MENU_RESET_SEED_ASK "Delete %s?"
-#define MENU_RESET_SEED_SAYS "Its seed will be deleted from the device. Only your paper or a copy on a card brings it back."
+#define MENU_RESET_SEED_SAYS "Its seed phrase will be deleted from the device. Only your paper or a copy on a card brings it back."
 #define MENU_RESET_BUTTON "Reset"
 #define MENU_RESET_HOLD "Hold for %d sec"
 #define MENU_RESET_KEEP "Hold"
@@ -237,7 +237,7 @@ static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a seed phrase", 
 #define MENU_PIN_LONGER "A longer time needs your PIN"
 #define MENU_PIN_WHY "It keeps out whoever picks the device up. Someone with a computer can still get in."
 #define MENU_PIN_SET "Set a PIN"
-#define MENU_PIN_NONE_KEPT "Save seed to device memory is off, so no seed is kept here and there is nothing to lock."
+#define MENU_PIN_NONE_KEPT "Save seed phrase to device memory is off, so none is kept here and there is nothing to lock."
 #define MENU_PIN_FIRST "Would you like to set up a PIN code?"
 #define MENU_PIN_FIRST_NO "Not now"
 #define MENU_PIN_YOURS "Your PIN"
@@ -268,7 +268,7 @@ static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a seed phrase", 
 #define MENU_PIN_NEXT "Next try in %s"
 #define MENU_PIN_LEFT "%d tries left"
 #define MENU_PIN_LEFT_ONE "1 try left"
-#define MENU_PIN_LAST "After that, the seed kept here is erased."
+#define MENU_PIN_LAST "After that, the seed phrase kept here is erased."
 #define MENU_PIN_PLUGGED "Keep it plugged in"
 #define MENU_PIN_SAME "Same one again"
 #define MENU_PIN_FORGOT_LONG "Forgot PIN"
@@ -278,15 +278,15 @@ static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a seed phrase", 
 #define MENU_PIN_FAULT "Not checked"
 #define MENU_PIN_FAULT_SAYS "Jonemo could not write the try down, so it did not look. This did not count."
 #define MENU_PIN_GONE "Erased"
-#define MENU_PIN_GONE_SAYS "That was the tenth wrong PIN. The seed is gone from the device. Only your written words bring it back."
+#define MENU_PIN_GONE_SAYS "That was the tenth wrong PIN. The seed phrase is gone from the device. Only your written words bring it back."
 #define MENU_PIN_UNREAD "The lock can't be read"
 #define MENU_PIN_UNREAD_SAYS "Nothing was erased. Get the newest version, or reset the device in Settings, General."
 #define MENU_PIN_TURN_OFF "Turn the PIN off?"
-#define MENU_PIN_TURN_OFF_SAYS "The seed then lies on the device unlocked, as before."
+#define MENU_PIN_TURN_OFF_SAYS "The seed phrase then lies on the device unlocked, as before."
 #define MENU_PIN_TURN_OFF_BUTTON "Turn off"
 #define MENU_PIN_TURNED_OFF "The PIN is off"
 #define MENU_PIN_FORGET_TOO "This turns the PIN off too."
-#define MENU_COPY_SUB "10 wrong PINs erase the seed from this device. Where would you like to keep a copy?"
+#define MENU_COPY_SUB "10 wrong PINs erase the seed phrase from this device. Where would you like to keep a copy?"
 #define MENU_COPY_SUB_OF "10 wrong PINs erase the wallets from this device. Where would you like to keep a copy of %s?"
 #define MENU_COPY_ASKS "Then what is word %d?"
 #define MENU_COPY_ASKS_TEXT "Fill in the blank:\n\"%s _____\""
@@ -410,7 +410,7 @@ static const struct { uint16_t s; const char *name; } MENU_PIN_WAITS[] = { { 0, 
 #define MENU_CHECK_BIG_FEE "The fee is over a tenth of the amount"
 #define MENU_CHECK_ALL_BACK "All of it comes back to you"
 #define MENU_CHECK_UNKNOWN "It also pays an address I can't read"
-#define MENU_WIPE_FORGET_MORE "This deletes every seed kept on the device. They work until it restarts or is unplugged. After that, your paper is the only copy."
+#define MENU_WIPE_FORGET_MORE "This deletes every seed phrase kept on the device. They work until it restarts or is unplugged. After that, your paper is the only copy."
 #define MENU_WIPE_REC " (%d of them)"
 #define MENU_WIPE_REC_ONE " (1)"
 #define MENU_MANY_WALLET "Wallet"

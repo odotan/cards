@@ -6,7 +6,10 @@ static void live_gone(lv_event_t *e) { if (lv_event_get_target(e) != lp.scr) ret
 static lv_obj_t *live_adds(lv_obj_t *o, int way) { if (lp.n < (int)MENU_N(lp.all)) { lp.all[lp.n].o = o; lp.all[lp.n++].way = way; } return o; }
 static bool live_day(bool parts) { return saver_who() > 0 && (parts || !clock_way()); }   /* an avatar has a light page of his own */
 static void live_stage(void) { jspage_who w = saver_is(); if (lp.parts) w.clock = 0; jspage_stage(&w); }
-static void live_room(void) { const float o = ease_soft(lp.o), *const s = lp.stand; jspage_room(180 * lp.side * s[0] * (1 - o), 180 * s[1] * (1 - o), s[2] + (1 - s[2]) * o); }
+static uint32_t live_at; static bool live_grows;            /* who or what just came or went: what is there now grows in, over the page made anew for it */
+static void live_room(void) {
+    const float o = ease_soft(lp.o), *const s = lp.stand, u = live_grows ? LV_MIN(1.0f, lv_tick_elaps(live_at) / (float)STY_CHANGE_MS) : 1; live_grows = u < 1; jspage_room(180 * lp.side * s[0] * (1 - o), 180 * s[1] * (1 - o), (s[2] + (1 - s[2]) * o) * mixf(STY_CHANGE_COMES, 1, ease_soft(u)));
+}
 static void live_tick(lv_timer_t *t) {
     const float dt = LV_MIN(lv_tick_elaps(lp.last), 150u); lp.last = lv_tick_get(); if (lp.scr != lv_screen_active() || show_on() || fm.on || display_sleeping()) return;
     const float to = lv_display_get_inactive_time(NULL) > (uint32_t)(1000 * STY_LIVE_REST_S) ? 1.0f : 0.0f, was = lp.o; lp.o = to > was ? LV_MIN(1.0f, was + dt / STY_LIVE_MS) : LV_MAX(to, was - dt / STY_LIVE_MS); live_room();
@@ -36,7 +39,7 @@ static void live_things(const char *id, const menu_do *does, int nd, bool (*may)
 }
 /* Whatever is chosen shows at once behind the wheels; what else stands on the page may be another then, or its two colors, and so it is made anew once the finger has let go */
 static void live_anew(void *go) { if (lp.scr && lp.scr == lv_screen_active()) { carousel_same(true); ((void (*)(lv_event_t *))go)(NULL); carousel_same(false); } }
-static void live_changed(void (*go)(lv_event_t *)) { live_stage(); lv_async_call(live_anew, (void *)go); }
+static void live_changed(void (*go)(lv_event_t *)) { live_at = lv_tick_get(); live_grows = true; live_room(); live_stage(); lv_async_call(live_anew, (void *)go); }
 static void avatar_first(void *p) { screen_avatar(NULL); }  /* he has made none yet */
 static void who_item(void *ctx, int i, char *b, size_t n, const lv_image_dsc_t **pic) { static const char *const w[MENU_FACE_WHO_N] = MENU_FACE_WHO; strlcpy(b, w[i], n); }
 static void who_turned(void *ctx, int i, bool done) {
