@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 6df1795946612633b54205d75f6718bb5991a4608302ab8fd4127991035f6f4a */
+/* SHA-256 of shared/styles.js: 9d9b5574933c55e4b50c13c7da018bb004f70cc9e2e7544e8839e3cdcf88e5b6 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -63,6 +63,7 @@
 #define STY_PAD_FADE_MS 220.0000f
 #define STY_PAD_TOP_PX 288
 #define STY_DOME_IS 3   /* which of its strengths */
+#define STY_EDGE_AIR 0.0080f   /* so far from there the words of a circle stay */
 #define STY_EDGE 0.0750f   /* every rounded edge, of its own circle's width */
 #define STY_EDGE_LOOKS { { 0.8200f, 0.9200f, 0.0350f, 0.0000f, 5 }, { 0.8200f, 0.9000f, 0.0350f, 0.6000f, 3 }, { 0.8200f, 0.9000f, 0.0350f, 0.6000f, 3 } }
 #define STY_CURVE_DARK_BELOW 0.5000f
@@ -308,6 +309,7 @@
 #define STY_ROWS_FIVE_STEP 43
 #define STY_CAR_WORDS_RIGHT 59
 #define STY_CAR_PIC 32
+#define STY_CAR_MAG 1.300f
 #define STY_CAR_WORD 0.640f
 #define STY_CAR_SEAM_W 1.98f
 #define STY_CAR_SEAM_H 24
@@ -717,26 +719,20 @@
 #define STY_CHECK_DISC_PEN 5.000f
 #define STY_CHECK_DISC_MARK { { -11.000f, 0.500f }, { -3.000f, 8.500f }, { 11.500f, -8.000f } }
 #define STY_CHECK_MARK { { -9.000f, -1.000f }, { -1.000f, 8.000f }, { 22.000f, -19.000f } }
-/* the live pages of Settings > Display > Screensaver: parts of the glass from its middle */
+/* shared/styles.js live: parts of the glass from its middle */
 #define STY_LIVE_TITLE_Y -136.800f
-#define STY_LIVE_REST_S 3.0f
-#define STY_LIVE_OUT 1.40f
-#define STY_LIVE_MS 350.0f
-#define STY_LIVE_SHADES { 0.2400f, 0.5500f, 1.0000f }
 #define STY_LIVE_PAGE_WHEEL { 0.0000f, 0.1200f, 0.7000f, 24.0000f }
-#define STY_LIVE_ROWS_STAND { 0.0000f, -0.4200f, 0.2400f }
-#define STY_LIVE_ROWS_WHO { 0.0300f, -0.0300f, 0.5600f, 19.0000f }
-#define STY_LIVE_ROWS_KIND { 0.0300f, 0.3800f, 0.5600f, 19.0000f }
-#define STY_LIVE_ROWS_AFTER { 0.6600f, 0.1200f, 0.3400f, 21.0000f }
-#define STY_LIVE_ROWS_SWITCH { { -0.6000f, -0.0700f }, { -0.5400f, 0.3400f } }
-#define STY_LIVE_ROWS_OVER -0.2400f
-#define STY_LIVE_ROWS_UNDER 0.2300f
-#define STY_LIVE_ROWS_OFF 0.3200f
-#define STY_LIVE_ROWS_FONT (&lv_font_montserrat_12)
-#define STY_LIVE_SECONDS_STAND { -0.2700f, -0.1000f, 0.4600f }
-#define STY_LIVE_SECONDS_WHEEL { 0.5700f, -0.1000f, 0.7000f, 19.0000f }
-#define STY_LIVE_SECONDS_SWITCH { 0.0000f, 0.5600f }
-#define STY_LIVE_CIRCLES { { 0.0000f, 0.7850f, 0.2000f }, { -0.3700f, 0.7200f, 0.1500f }, { 0.3900f, 0.7000f, 0.1800f } }
+#define STY_SAVER_ROWS { -0.5000f, -0.1850f, 0.1300f, 0.4450f }
+#define STY_SAVER_LEFT -0.3800f
+#define STY_SAVER_RIGHT 0.3800f
+#define STY_SAVER_WIDE 0.7400f
+#define STY_SAVER_UP 0.0550f
+#define STY_SAVER_OFF 0.3200f
+#define STY_SAVER_SMALL 0.7200f
+#define STY_SAVER_PX 20
+#define STY_LIVE_AVATARS_STAND { 0.0000f, -0.1300f, 0.6200f }
+#define STY_LIVE_AVATARS_CIRCLES { { -0.3300f, 0.6600f, 0.2000f }, { 0.2400f, 0.6300f, 0.2600f } }
+#define STY_LIVE_AVATARS_SHADES { 0.4000f, 1.0000f }
 #define STY_LIVE_PARTS_STAND { 0.3000f, 0.0600f, 0.8000f }
 #define STY_LIVE_PARTS_WHEEL { -0.4200f, 0.0600f, 0.8400f, 20.0000f }
 #define STY_LIVE_PARTS_MARK 1.1000f   /* against its words */
@@ -1207,7 +1203,8 @@
 #define STY_SIGNS_LIST_TOP -0.4700f
 #define STY_SIGNS_LIST_ROW 0.1420f
 #define STY_SIGNS_LIST_WIDE 0.6000f
-#define STY_SIGNS_LIST_IN 0.1000f
+#define STY_SIGNS_LIST_BESIDE 0.4200f
+#define STY_SIGNS_LIST_HIGH 0.3100f
 #define STY_SIGNS_LIST_UNDER 0.0800f
 #define STY_SIGNS_LIST_SIZE 0.8600f
 #define STY_SIGNS_TAP { 0.2800f, 0.1700f, 0.0500f }

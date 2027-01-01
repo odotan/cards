@@ -5,11 +5,11 @@
 #pragma GCC diagnostic ignored "-Wunused-function"
 #pragma GCC diagnostic ignored "-Wunused-value"
 static const char *const WS[] = {
-"#1C2840", "#C8D3EA", "Deep Blue, iPhone 17 Pro", "default_base_blue", "default_base_light_blue", "from", "SHARED_COLORS", "Create avatar", "Somebody new", "Swipe for a new one", "Person", "Moves", "Random", "of", "Style", "Size", "Height", "Build", "Length", "Apart", "Sleeves", "Color", "Trim", "style", "size", "height", "build", "len", "apart", "sleeve", "color", "trim", "small", "big", "short", "tall", "slim", "broad", "long", "close", "who", "hint", "person", "move", "random", "attrs", "ends", "title", "items", "words", "avatar", "screens", "SHARED_MENU", "name_y", "name_px", "beside_px", "beside", "gap", "style_y", "style_px", "arc_r", "arc_y", "shade", "words_y", "words_h", "words_px", "side_x", "side", "dot", "hold_ms", "hold_low", "random_r", "random_px", "random_w", "whole_s", "row_s", "brow", "lash", "eye", "mouth", "nose", "y", "y_lash", "in_x", "out_x", "arch", "out_y", "w", "lift", "tilt_in", "tilt_out", "shut_y", "at", "open", "r", "turn", "line", "y_nose", "bend", "open_up", "bl", "br", "mw", "mc", "mo", "look", "line_min", "pr", "wave", "px", "py", "mx", "tilt", "hear", "work", "good", "care", "calm", "huh", "faces", "every_ms", "for_ms", "ease", "h", "low_h", "eye_px", "room", "face_w", "pad", "word_px", "ring", "ring_rest", "speed", "edge_gap", "eye_y", "top_gap", "edge", "pupil", "tops", "bottoms", "rest", "asleep", "on_light", "moods", "self", "follow", "title_gap", "bar", "open_y", "side_y", "middle_y", "reach", "line_end", "clear_from", "blink_down_ms", "blink_up_ms", "sleep_ms", "wake_ms", "tie", "headphones", "hat", "hair", "ears", "step", "high", "grip", "both", "fill", "pair", "page", "ink", "part", "kind", "form", "tone", "pts", "whole", "one", "beside_hat", "under_hat", "half", "parts", "contact", "band", "tie_high", "tie_free", "neck", "out", "layers", "shut", "point", "folds", "track", "ms", "eyes_y", "eyes_px", "eyes_room", "stand", "wheel", "mark", "switch", "after", "over", "under", "off", "pen", "colon", "title_y", "title_px", "rest_s", "circles", "shades", "page_wheel", "rows", "seconds", "face", "eyelids", "clothes", "hand", "meter", "live", "SHARED_STYLES", "t", "e", "forEach", "beginPath", "moveTo", "arc", "save", "round", "lineJoin", "lineCap", "lineWidth", "fillStyle", "strokeStyle", "closePath", "stroke", "restore", "tm", "push", "unshift", "lineTo", "CLOCK_SMALL", "time", "eyes", "lid", "lidR", "clip", "globalAlpha", "fillRect", "butt", "lk", "quadraticCurveTo", "nk", "font", "measureText", "width", "wide", "roundRect", "left", "textAlign", "middle", "textBaseline", "fillText", "0px", "letterSpacing", "center", "includes", "map", "concat", "reverse", "on", "filter", "slice", "draw", "smile", "seat", "place", "wears", "dress", "dressed", "up", "down", "CL", "barFits", "meterHigh", "mood", "top", "bottom", "MOODS", "BAR", "has", "smallWide", "REST", "sleepy", "CIRCLE_FACE", "x", "U", "bezierCurveTo", "pointing", "HIS_HAND", "translate", "rotate", "scale", "#1C2841", "#C8D3EB", "#7A859D", "CLOCK_DIGITS", "glide", "him", "M", "H", "T", "fly", "Y", "n", "v", "was", "X", "sx", "air", "lean", "nod", "hour", "minute", "second", "paint", "CLOCK_FACE", "s", "c", "body", "find", "id", "styles", "indexOf", "pal", "Man", "Round", "Windblown", "Rings", "brows", "Soft", "Button", "Smile", "beard", "None", "glasses", "phones", "Big round", "wear", "#D9483B", "shirt", "T-shirt", "#F4F6FB", "Bow tie", "pants", "Jeans", "#3D63B8", "shoes", "Sneakers", "marks", "#E86FA0", "hold", "hands", "Plain", "Woman", "Oval", "Ponytail", "Lashes", "Arched", "late", "Bob", "Long", "Long waves", "High bun", "Pigtails", "Braids", "Space buns", "Curls", "Afro", "Side part", "Dreadlocks", "Top knot", "Side tail", "Half up", "Long with bangs", "Short waves", "Short", "Buzz cut", "Quiff", "Spikes", "Mohawk", "Bowl", "Bald", "Mullet", "Shaved sides", "Cornrows", "Straight", "Pointed", "Almond", "Big", "Cat", "Grin", "Laugh", "Smirk", "Side line", "Triangle", "Dress", "Jacket", "Shorts", "Heels", "Boots", "Cartoon", "", "flatMap", "A", "#F9DCC4", "#F3C9A5", "#E8B088", "#D9966B", "#C17F55", "#A06540", "#7E4B2E", "#5C3522", "#3F2419", "#A9BBDD", "#8FB8DE", "#9CCB9A", "#C7A6E0", "#F2A7B8", "#17130F", "#3B2417", "#5E3A21", "#8A5A2F", "#B98242", "#E2B866", "#F3DFA6", "#B5482A", "#D9693B", "#8C8F98", "#DCDFE6", "#7C5CD6", "#2F8FD8", "#2FA58A", "#3E2A1C", "#6B4423", "#A8752E", "#5B7F3A", "#2F9E77", "#3A86D1", "#7FB4E6", "#7A5CC9", "#7C8794", "#C2415B", "#E0A21B", "#E0607E", "#F08FA6", "#8E2F3F", "#B5563C", "#30343D", "#8C939F", "#4FA3E0", "#5E8C4A", "#A9C25D", "#F2C53D", "#EE8A3C", "#F5B5C8", "#C2A6EA", "#D9B98A", "skin", "lips", "Mittens", "White gloves", "Boxing gloves", "Robot", "Hooks", "Body", "all", "Skin", "name", "view", "colorName", "Face", "head", "Square", "Wide", "Full", "Hair", "Eyes", "Sleepy", "Dots", "Smiling", "Stars", "Wink", "Hearts", "Swirls", "Buttons", "Angry", "Eyebrows", "Bushy", "Thin", "Cross", "Worried", "One brow", "Nose", "Big and round", "Hook", "Turned up", "Clown", "Mouth", "Full lips", "Small", "Tongue out", "Surprised", "Sad", "Gap tooth", "Whistle", "Wavy", "Big teeth", "Fangs", "Beard", "Stubble", "Mustache", "Handlebar", "Goatee", "Full beard", "Long beard", "Sideburns", "Chin strap", "Soul patch", "Cheeks", "Blush", "Freckles", "Beauty spot", "War paint", "Plaster", "Whiskers", "Tear", "Ears", "Earrings", "Hoops", "Glasses", "Sunglasses", "Cat eye", "Half moon", "Monocle", "Visor", "Ski goggles", "Eye patch", "Headphones", "Ear buds", "With a wire", "With a mic", "Cat ears", "Hat", "Baseball cap", "Cap backwards", "Knitted", "Top hat", "Fedora", "Cowboy", "Straw hat", "Bucket hat", "Beret", "Crown", "Party hat", "Wizard", "Headband", "Hard hat", "Chef", "Captain", "Bunny ears", "Flowers", "Propeller", "Halo", "Winter hat", "Horns", "Helmet", "Shirt", "chest", "Long sleeves", "Buttoned", "Hoodie", "Tank top", "Stripes", "Karate suit", "Sweater", "Jersey", "Overalls", "Heart", "Star", "Vest", "Checked", "Rainbow", "Neck", "Tie", "Scarf", "Necklace", "Medal", "Bandana", "Cape", "Pearls", "Hands", "Open", "Fists", "Thumbs up", "Peace", "Paws", "Claws", "Pants", "legs", "Joggers", "Flared", "Tights", "Skirt", "Long skirt", "Striped side", "Cargo", "Ripped", "Kilt", "Tutu", "Shoes", "feet", "High tops", "Tall boots", "Dress shoes", "Sandals", "Roller skates", "Slippers", "Barefoot", "Cowboy boots", "Flippers", "Ballet shoes", "Bunny slippers", "Holding", "Balloon", "Microphone", "Flower", "Marble", "Magic wand", "Flag", "Umbrella", "Ice cream", "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789", "join", "AVATAR_DRAW", "other", "PARTS", "COLORS", "ATTR", "ENDS", "sliders", "palette", "auto", "MAN", "WOMAN", "copy", "change", "dice", "code", "read", "AVATAR_PARTS", "b", "L", "R", "l", "k", "o", "lin", "number", "Dance ", "Dance", "group", "keys", "loop", "z", "p", "idle", "Stand", "Easy", "Wave", "bow", "Bow", "clap", "Clap", "sit", "Sit down", "stay", "cross", "Sit cross-legged", "lie", "Lie down", "sleep", "Sleep", "faint", "Fall over", "limp", "jump", "Jump", "star", "Star jumps", "back", "Backflip", "front", "Front flip", "Cartwheel", "Handstand", "tramp", "Trampoline", "Push-ups", "spin", "Spin around", "Turn", "pirouette", "Pirouette", "kungfu", "Kung fu", "Fight", "karate", "Karate", "box", "Shadow boxing", "disco", "Disco", "prance", "Prance", "twist", "The twist", "robot", "moonwalk", "Moonwalk", "cancan", "High kicks", "hips", "Hip swing", "run", "Run", "break", "Breakdance", "kick", "Roundhouse kick", "Flying kick", "blocks", "Blocks and strikes", "sideflip", "Side flip", "rope", "Skip rope", "splits", "Jump into the splits", "tree", "Yoga tree", "kneel", "Kneel", "cheer", "Cheer", "laugh", "slip", "Slip and fall", "Headbanging", "guitar", "Air guitar", "arms", "Arm wave", "salsa", "Salsa", "worm", "The worm", "windmill", "Windmill", "STAND", "list", "get", "dance", "flip", "AVATAR_MOVES", "woman", "leg", "torso", "arm", "shoulder", "hip", "ankle", "thick", "limb", "q", "P", "av", "D", "held", "fade", "strings", "hem", "ghost", "next", "wild", "limpFor", "hide", "bones", "hang", "set", "play", "hangs", "u", "some", "f", "way", "drag", "stiff", "old", "waist", "i", "grab", "pull", "drop", "lap", "function", "then", "goal", "q0", "show", "frames", "HIP", "CHEST", "HEAD", "SL", "SR", "EL", "ER", "HL", "HR", "PL", "PR", "KL", "KR", "FL", "FR", "NOSE", "make", "twin", "still", "sizes", "total", "add", "sub", "unit", "mid", "mix", "cl", "soft", "I", "AVATAR_BODY", "ellipse", "a", "K", "put", "see", "pt", "away", "locks", "bob", "lock", "curl", "mullet", "tail", "waves", "pig", "braid", "dread", "scarf", "cape", "wire", "#", "toString", "padStart", "0", "#8FA0C4", "#141C30", "fat", "afro", "buns", "curls", "spikes", "mohawk", "none", "thin", "sides", "plain", "crop", "tufts", "quiff", "#0B101C", "#D9738A", "#5A1420", "#E4677C", "#E9C25A", "rgba(200,211,234,.28)", "rgba(244,246,251,.5)", "#F2D6C8", "#4A1522", "#E9C9A2", "blink", "length", "reduce", "sort", "F", "C", "pop", "bare", "heel", "shaft", "wheels", "sole", "dark", "strap", "lace", "bunny", "fluff", "flare", "cuff", "stripe", "pocket", "rip", "check", "thumbs", "#C76A7F", "bib", "vest", "loose", "rainbow", "checks", "dots", "stripes", "knit", "jacket", "jersey", "slides", "tank", "hood", "low", "gi", "buttons", "collar", "sign", "heart", "#B98A22", "#D9A15E", "S", "B", "by", "parted", "bowl", "full", "camera", "tint", "lum", "DARK", "LIGHT", "PALE", "alone", "start", "alive", "AVATAR_LIFE", "AVATAR_HAS", "HOUR_NEAR", "clock", "FACE", "ride", "since", "go", "glass", "stop", "end", "AVATAR_STAGE", "findIndex", "600 ", "px ", "now", "row", "axis", "trail", "v0", "c0", "shift", "to", "ArrowLeft", "ArrowRight", "ArrowDown", " ", "vibrate", "ready", "rgba(10,16,30,", ")", "rgba(0,0,0,", "rgba(200,211,234,.72)", "rgba(90,95,106,.86)", "rgba(200,211,234,.82)", "rgba(28,40,64,.3)", "Developer", "Inter, -apple-system, system-ui, sans-serif", " \302\267 ", "attr", "MOVES", "anyone", "press", "aim", "key", "AVATAR_SCREEN", "jonemo.avatar", "getItem", "setItem", "circle", "cx", "cy", "no_eyes", "balls", "tick", "leave", "BOUNCE", "bounce_go", "bounce_on", "bounce_step", "bounce_off", "bounce_u", "bounce_v", "bounce_since", "bounce_x", "bounce_y", "bounce_a", "bounce_k", "bounce_mid", "outline", "fresh", "done", "toward", "bumped", "getTransform", "room_x", "room_y", "room_k", "stage", "made", "probe", "CIRCLE_AVATAR"
+"#1C2840", "#C8D3EA", "Deep Blue, iPhone 17 Pro", "default_base_blue", "default_base_light_blue", "from", "SHARED_COLORS", "Create avatar", "Somebody new", "Swipe for a new one", "Person", "Moves", "Random", "of", "Style", "Size", "Height", "Build", "Length", "Apart", "Sleeves", "Color", "Trim", "style", "size", "height", "build", "len", "apart", "sleeve", "color", "trim", "small", "big", "short", "tall", "slim", "broad", "long", "close", "who", "hint", "person", "move", "random", "attrs", "ends", "title", "items", "words", "avatar", "screens", "SHARED_MENU", "name_y", "name_px", "beside_px", "beside", "gap", "style_y", "style_px", "arc_r", "arc_y", "shade", "words_y", "words_h", "words_px", "side_x", "side", "dot", "hold_ms", "hold_low", "random_r", "random_px", "random_w", "whole_s", "row_s", "brow", "lash", "eye", "mouth", "nose", "y", "y_lash", "in_x", "out_x", "arch", "out_y", "w", "lift", "tilt_in", "tilt_out", "shut_y", "at", "open", "r", "turn", "line", "y_nose", "bend", "open_up", "bl", "br", "mw", "mc", "mo", "look", "line_min", "pr", "wave", "px", "py", "mx", "tilt", "hear", "work", "good", "care", "calm", "huh", "faces", "every_ms", "for_ms", "ease", "h", "low_h", "eye_px", "room", "face_w", "pad", "word_px", "ring", "ring_rest", "speed", "edge_gap", "eye_y", "top_gap", "edge", "pupil", "tops", "bottoms", "rest", "asleep", "on_light", "moods", "self", "follow", "title_gap", "bar", "open_y", "side_y", "middle_y", "reach", "line_end", "clear_from", "blink_down_ms", "blink_up_ms", "sleep_ms", "wake_ms", "tie", "headphones", "hat", "hair", "ears", "step", "high", "grip", "both", "fill", "pair", "page", "ink", "part", "kind", "form", "tone", "pts", "whole", "one", "beside_hat", "under_hat", "half", "parts", "contact", "band", "tie_high", "tie_free", "neck", "out", "layers", "shut", "point", "folds", "track", "ms", "eyes_y", "eyes_px", "eyes_room", "rows", "left", "right", "wide", "up", "off", "stand", "circles", "shades", "wheel", "mark", "pen", "colon", "title_y", "title_px", "saver", "avatars", "page_wheel", "face", "eyelids", "clothes", "hand", "meter", "live", "SHARED_STYLES", "t", "e", "forEach", "beginPath", "moveTo", "arc", "save", "round", "lineJoin", "lineCap", "lineWidth", "fillStyle", "strokeStyle", "closePath", "stroke", "restore", "tm", "push", "unshift", "lineTo", "CLOCK_SMALL", "time", "eyes", "lid", "lidR", "clip", "globalAlpha", "fillRect", "butt", "lk", "quadraticCurveTo", "nk", "font", "measureText", "width", "roundRect", "textAlign", "middle", "textBaseline", "fillText", "0px", "letterSpacing", "center", "includes", "map", "concat", "reverse", "on", "filter", "slice", "draw", "smile", "seat", "place", "wears", "dress", "dressed", "down", "CL", "barFits", "meterHigh", "mood", "top", "bottom", "MOODS", "BAR", "has", "smallWide", "REST", "sleepy", "CIRCLE_FACE", "x", "U", "bezierCurveTo", "pointing", "HIS_HAND", "translate", "rotate", "scale", "#1C2841", "#C8D3EB", "#7A859D", "CLOCK_DIGITS", "seconds", "glide", "him", "M", "H", "T", "fly", "Y", "n", "v", "was", "X", "sx", "air", "lean", "nod", "hour", "minute", "second", "paint", "CLOCK_FACE", "s", "c", "body", "find", "id", "styles", "indexOf", "pal", "Man", "Round", "Windblown", "Rings", "brows", "Soft", "Button", "Smile", "beard", "None", "glasses", "phones", "Big round", "wear", "#D9483B", "shirt", "T-shirt", "#F4F6FB", "Bow tie", "pants", "Jeans", "#3D63B8", "shoes", "Sneakers", "marks", "#E86FA0", "hold", "hands", "Plain", "Woman", "Oval", "Ponytail", "Lashes", "Arched", "late", "Bob", "Long", "Long waves", "High bun", "Pigtails", "Braids", "Space buns", "Curls", "Afro", "Side part", "Dreadlocks", "Top knot", "Side tail", "Half up", "Long with bangs", "Short waves", "Short", "Buzz cut", "Quiff", "Spikes", "Mohawk", "Bowl", "Bald", "Mullet", "Shaved sides", "Cornrows", "Straight", "Pointed", "Almond", "Big", "Cat", "Grin", "Laugh", "Smirk", "Side line", "Triangle", "Dress", "Jacket", "Shorts", "Heels", "Boots", "Cartoon", "", "flatMap", "A", "#F9DCC4", "#F3C9A5", "#E8B088", "#D9966B", "#C17F55", "#A06540", "#7E4B2E", "#5C3522", "#3F2419", "#A9BBDD", "#8FB8DE", "#9CCB9A", "#C7A6E0", "#F2A7B8", "#17130F", "#3B2417", "#5E3A21", "#8A5A2F", "#B98242", "#E2B866", "#F3DFA6", "#B5482A", "#D9693B", "#8C8F98", "#DCDFE6", "#7C5CD6", "#2F8FD8", "#2FA58A", "#3E2A1C", "#6B4423", "#A8752E", "#5B7F3A", "#2F9E77", "#3A86D1", "#7FB4E6", "#7A5CC9", "#7C8794", "#C2415B", "#E0A21B", "#E0607E", "#F08FA6", "#8E2F3F", "#B5563C", "#30343D", "#8C939F", "#4FA3E0", "#5E8C4A", "#A9C25D", "#F2C53D", "#EE8A3C", "#F5B5C8", "#C2A6EA", "#D9B98A", "skin", "lips", "Mittens", "White gloves", "Boxing gloves", "Robot", "Hooks", "Body", "all", "Skin", "name", "view", "colorName", "Face", "head", "Square", "Wide", "Full", "Hair", "Eyes", "Sleepy", "Dots", "Smiling", "Stars", "Wink", "Hearts", "Swirls", "Buttons", "Angry", "Eyebrows", "Bushy", "Thin", "Cross", "Worried", "One brow", "Nose", "Big and round", "Hook", "Turned up", "Clown", "Mouth", "Full lips", "Small", "Tongue out", "Surprised", "Sad", "Gap tooth", "Whistle", "Wavy", "Big teeth", "Fangs", "Beard", "Stubble", "Mustache", "Handlebar", "Goatee", "Full beard", "Long beard", "Sideburns", "Chin strap", "Soul patch", "Cheeks", "Blush", "Freckles", "Beauty spot", "War paint", "Plaster", "Whiskers", "Tear", "Ears", "Earrings", "Hoops", "Glasses", "Sunglasses", "Cat eye", "Half moon", "Monocle", "Visor", "Ski goggles", "Eye patch", "Headphones", "Ear buds", "With a wire", "With a mic", "Cat ears", "Hat", "Baseball cap", "Cap backwards", "Knitted", "Top hat", "Fedora", "Cowboy", "Straw hat", "Bucket hat", "Beret", "Crown", "Party hat", "Wizard", "Headband", "Hard hat", "Chef", "Captain", "Bunny ears", "Flowers", "Propeller", "Halo", "Winter hat", "Horns", "Helmet", "Shirt", "chest", "Long sleeves", "Buttoned", "Hoodie", "Tank top", "Stripes", "Karate suit", "Sweater", "Jersey", "Overalls", "Heart", "Star", "Vest", "Checked", "Rainbow", "Neck", "Tie", "Scarf", "Necklace", "Medal", "Bandana", "Cape", "Pearls", "Hands", "Open", "Fists", "Thumbs up", "Peace", "Paws", "Claws", "Pants", "legs", "Joggers", "Flared", "Tights", "Skirt", "Long skirt", "Striped side", "Cargo", "Ripped", "Kilt", "Tutu", "Shoes", "feet", "High tops", "Tall boots", "Dress shoes", "Sandals", "Roller skates", "Slippers", "Barefoot", "Cowboy boots", "Flippers", "Ballet shoes", "Bunny slippers", "Holding", "Balloon", "Microphone", "Flower", "Marble", "Magic wand", "Flag", "Umbrella", "Ice cream", "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789", "join", "AVATAR_DRAW", "other", "PARTS", "COLORS", "ATTR", "ENDS", "sliders", "palette", "auto", "MAN", "WOMAN", "copy", "change", "dice", "code", "read", "AVATAR_PARTS", "b", "L", "R", "l", "k", "o", "lin", "number", "Dance ", "Dance", "group", "keys", "loop", "z", "p", "idle", "Stand", "Easy", "Wave", "bow", "Bow", "clap", "Clap", "sit", "Sit down", "stay", "cross", "Sit cross-legged", "lie", "Lie down", "sleep", "Sleep", "faint", "Fall over", "limp", "jump", "Jump", "star", "Star jumps", "back", "Backflip", "front", "Front flip", "Cartwheel", "Handstand", "tramp", "Trampoline", "Push-ups", "spin", "Spin around", "Turn", "pirouette", "Pirouette", "kungfu", "Kung fu", "Fight", "karate", "Karate", "box", "Shadow boxing", "disco", "Disco", "prance", "Prance", "twist", "The twist", "robot", "moonwalk", "Moonwalk", "cancan", "High kicks", "hips", "Hip swing", "run", "Run", "break", "Breakdance", "kick", "Roundhouse kick", "Flying kick", "blocks", "Blocks and strikes", "sideflip", "Side flip", "rope", "Skip rope", "splits", "Jump into the splits", "tree", "Yoga tree", "kneel", "Kneel", "cheer", "Cheer", "laugh", "slip", "Slip and fall", "Headbanging", "guitar", "Air guitar", "arms", "Arm wave", "salsa", "Salsa", "worm", "The worm", "windmill", "Windmill", "STAND", "list", "get", "dance", "flip", "AVATAR_MOVES", "woman", "leg", "torso", "arm", "shoulder", "hip", "ankle", "thick", "limb", "q", "P", "over", "av", "D", "held", "fade", "strings", "hem", "ghost", "next", "wild", "limpFor", "hide", "bones", "hang", "set", "play", "hangs", "u", "some", "f", "way", "drag", "stiff", "old", "waist", "i", "grab", "pull", "drop", "lap", "function", "then", "goal", "q0", "show", "frames", "HIP", "CHEST", "HEAD", "SL", "SR", "EL", "ER", "HL", "HR", "PL", "PR", "KL", "KR", "FL", "FR", "NOSE", "make", "twin", "still", "sizes", "total", "add", "sub", "unit", "mid", "mix", "cl", "soft", "I", "AVATAR_BODY", "ellipse", "a", "K", "put", "see", "pt", "away", "locks", "bob", "lock", "curl", "mullet", "tail", "waves", "pig", "braid", "dread", "scarf", "cape", "wire", "#", "toString", "padStart", "0", "#8FA0C4", "#141C30", "fat", "afro", "buns", "curls", "spikes", "mohawk", "none", "thin", "sides", "plain", "crop", "tufts", "quiff", "#0B101C", "#D9738A", "#5A1420", "#E4677C", "#E9C25A", "rgba(200,211,234,.28)", "rgba(244,246,251,.5)", "#F2D6C8", "#4A1522", "#E9C9A2", "blink", "length", "reduce", "sort", "F", "C", "pop", "bare", "heel", "shaft", "wheels", "sole", "dark", "strap", "lace", "bunny", "fluff", "flare", "cuff", "stripe", "pocket", "rip", "check", "thumbs", "#C76A7F", "bib", "vest", "loose", "rainbow", "checks", "dots", "stripes", "knit", "jacket", "jersey", "slides", "tank", "hood", "low", "gi", "buttons", "collar", "sign", "heart", "#B98A22", "#D9A15E", "S", "B", "by", "parted", "bowl", "full", "camera", "tint", "lum", "DARK", "LIGHT", "PALE", "alone", "start", "alive", "AVATAR_LIFE", "AVATAR_HAS", "HOUR_NEAR", "clock", "FACE", "ride", "since", "go", "glass", "stop", "end", "AVATAR_STAGE", "findIndex", "600 ", "px ", "now", "row", "axis", "trail", "v0", "c0", "shift", "to", "ArrowLeft", "ArrowRight", "ArrowDown", " ", "vibrate", "ready", "rgba(10,16,30,", ")", "rgba(0,0,0,", "rgba(200,211,234,.72)", "rgba(90,95,106,.86)", "rgba(200,211,234,.82)", "rgba(28,40,64,.3)", "Developer", "Inter, -apple-system, system-ui, sans-serif", " \302\267 ", "attr", "MOVES", "anyone", "press", "aim", "key", "AVATAR_SCREEN", "jonemo.avatar", "getItem", "setItem", "circle", "cx", "cy", "no_eyes", "balls", "tick", "leave", "BOUNCE", "bounce_go", "bounce_on", "bounce_step", "bounce_off", "bounce_u", "bounce_v", "bounce_since", "bounce_x", "bounce_y", "bounce_a", "bounce_k", "bounce_mid", "outline", "fresh", "done", "toward", "bumped", "getTransform", "room_x", "room_y", "room_k", "stage", "made", "probe", "CIRCLE_AVATAR"
 };
-JS_OUT static const Str *W[1044];
-JS_OUT static const Str *KT_[2002]; JS_OUT static const Str **KT[363];
-static const uint16_t KI[] = { 3, 3, 4, 5, 9, 23, 24, 25, 26, 27, 28, 29, 30, 31, 6, 24, 25, 26, 27, 28, 29, 8, 40, 41, 42, 43, 44, 13, 45, 46, 3, 47, 48, 49, 1, 50, 1, 51, 24, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 44, 71, 72, 73, 74, 75, 3, 76, 77, 78, 3, 79, 80, 78, 11, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 6, 92, 27, 93, 94, 95, 96, 2, 81, 94, 5, 81, 97, 98, 87, 99, 5, 100, 101, 102, 103, 104, 2, 94, 105, 2, 96, 106, 6, 100, 101, 107, 102, 103, 108, 7, 109, 110, 100, 101, 102, 103, 111, 7, 110, 107, 100, 101, 102, 103, 104, 7, 100, 101, 112, 107, 110, 102, 103, 4, 100, 101, 102, 103, 8, 100, 101, 109, 107, 102, 103, 104, 111, 6, 113, 114, 115, 116, 117, 118, 2, 102, 103, 4, 119, 120, 121, 122, 15, 81, 123, 124, 125, 126, 127, 128, 57, 129, 96, 130, 131, 132, 69, 133, 23, 125, 134, 135, 126, 28, 136, 137, 105, 138, 139, 76, 77, 80, 79, 140, 141, 32, 142, 143, 144, 145, 146, 147, 11, 148, 149, 150, 151, 96, 152, 153, 154, 155, 156, 157, 7, 5, 163, 76, 77, 161, 159, 160, 7, 161, 76, 77, 78, 164, 165, 88, 4, 79, 166, 80, 78, 4, 159, 162, 160, 161, 6, 171, 172, 173, 174, 136, 175, 5, 171, 172, 173, 174, 175, 6, 171, 172, 173, 174, 87, 175, 14, 181, 182, 109, 136, 126, 180, 183, 161, 184, 185, 160, 186, 187, 188, 6, 93, 189, 190, 191, 96, 24, 10, 87, 123, 192, 57, 129, 193, 81, 194, 195, 196, 3, 197, 198, 199, 9, 197, 200, 40, 172, 201, 202, 203, 109, 204, 3, 197, 198, 200, 5, 164, 205, 57, 206, 68, 12, 207, 208, 209, 193, 187, 210, 211, 181, 212, 213, 214, 32, 7, 50, 215, 216, 217, 218, 219, 220, 2, 223, 81, 4, 109, 87, 223, 257, 3, 170, 180, 169, 3, 92, 222, 193, 4, 76, 77, 80, 79, 31, 204, 274, 79, 275, 276, 277, 278, 279, 280, 281, 282, 187, 283, 147, 284, 219, 285, 144, 122, 286, 287, 288, 289, 290, 291, 32, 292, 293, 294, 145, 146, 3, 274, 299, 24, 8, 296, 81, 94, 67, 297, 189, 190, 96, 4, 109, 110, 103, 102, 7, 296, 81, 94, 319, 316, 320, 287, 7, 296, 81, 94, 67, 297, 189, 190, 9, 109, 110, 321, 322, 100, 101, 102, 103, 104, 6, 312, 313, 318, 314, 281, 92, 3, 315, 317, 316, 2, 310, 311, 2, 163, 326, 1, 329, 1, 222, 19, 330, 215, 161, 244, 340, 80, 79, 344, 162, 346, 347, 160, 351, 186, 355, 358, 360, 362, 363, 1, 328, 3, 328, 329, 24, 5, 469, 161, 244, 470, 349, 5, 471, 472, 473, 474, 475, 7, 332, 479, 480, 335, 481, 45, 333, 5, 332, 479, 480, 45, 333, 6, 332, 479, 480, 335, 45, 333, 7, 332, 479, 370, 480, 335, 45, 333, 21, 647, 648, 649, 650, 171, 13, 651, 652, 653, 218, 31, 654, 655, 656, 657, 44, 658, 659, 660, 30, 23, 12, 123, 296, 328, 662, 87, 315, 663, 664, 665, 94, 666, 104, 4, 281, 663, 664, 123, 5, 332, 479, 672, 673, 674, 21, 123, 296, 675, 663, 664, 665, 94, 662, 328, 87, 315, 81, 676, 667, 318, 666, 223, 104, 281, 320, 668, 2, 663, 664, 4, 123, 663, 664, 315, 3, 296, 328, 315, 6, 123, 296, 328, 663, 664, 315, 3, 123, 296, 328, 1, 674, 4, 664, 328, 315, 104, 3, 664, 328, 315, 7, 662, 123, 675, 663, 664, 315, 223, 3, 663, 664, 104, 4, 663, 664, 123, 104, 6, 123, 662, 675, 663, 664, 81, 8, 123, 662, 675, 665, 94, 663, 664, 81, 9, 123, 662, 675, 665, 94, 663, 664, 81, 315, 1, 687, 6, 123, 662, 675, 663, 664, 666, 6, 123, 665, 94, 666, 663, 664, 8, 123, 662, 665, 94, 666, 663, 664, 223, 7, 123, 665, 94, 666, 663, 664, 223, 6, 123, 81, 676, 663, 664, 315, 5, 123, 662, 81, 663, 664, 2, 665, 123, 4, 663, 664, 665, 94, 5, 663, 664, 665, 94, 315, 3, 223, 104, 663, 6, 123, 662, 81, 223, 663, 664, 8, 123, 675, 665, 94, 81, 223, 663, 664, 3, 223, 663, 664, 5, 223, 663, 664, 104, 662, 5, 663, 664, 223, 662, 328, 6, 663, 664, 223, 662, 328, 123, 1, 696, 6, 123, 662, 675, 663, 664, 315, 3, 123, 320, 104, 5, 123, 665, 94, 320, 104, 3, 123, 663, 664, 2, 123, 662, 4, 123, 663, 664, 320, 7, 123, 663, 664, 665, 94, 320, 104, 5, 123, 663, 664, 665, 94, 6, 123, 663, 664, 665, 94, 320, 9, 123, 662, 663, 664, 665, 94, 315, 320, 668, 1, 81, 6, 123, 81, 676, 320, 668, 662, 2, 81, 676, 5, 81, 676, 123, 663, 664, 1, 676, 5, 123, 81, 676, 320, 668, 7, 281, 123, 663, 664, 665, 94, 668, 1, 318, 3, 318, 94, 328, 2, 318, 667, 3, 318, 667, 665, 1, 667, 5, 281, 123, 663, 664, 667, 2, 328, 665, 2, 665, 94, 3, 665, 94, 667, 2, 667, 665, 4, 123, 662, 663, 664, 2, 123, 320, 3, 123, 320, 668, 4, 123, 676, 663, 664, 5, 123, 662, 676, 663, 664, 7, 281, 123, 676, 81, 663, 664, 315, 8, 281, 123, 676, 81, 663, 664, 315, 223, 5, 123, 87, 663, 664, 662, 4, 663, 664, 81, 668, 4, 663, 664, 81, 123, 7, 123, 94, 663, 664, 666, 665, 668, 6, 123, 665, 94, 663, 664, 666, 6, 123, 81, 663, 664, 94, 666, 4, 123, 665, 94, 666, 5, 663, 664, 87, 81, 104, 4, 663, 664, 87, 81, 5, 664, 663, 87, 81, 104, 4, 664, 663, 87, 81, 7, 123, 665, 94, 663, 664, 666, 328, 7, 123, 81, 320, 665, 94, 663, 664, 9, 123, 81, 320, 665, 94, 663, 664, 662, 104, 5, 663, 664, 662, 315, 223, 4, 123, 665, 94, 81, 3, 662, 315, 223, 4, 663, 664, 87, 104, 3, 663, 664, 87, 8, 123, 665, 94, 663, 664, 328, 315, 104, 7, 123, 665, 94, 663, 664, 328, 315, 2, 664, 663, 5, 123, 662, 664, 663, 104, 4, 123, 662, 664, 663, 4, 123, 81, 665, 94, 6, 123, 81, 665, 94, 663, 87, 7, 123, 81, 665, 94, 664, 87, 104, 6, 123, 81, 296, 328, 665, 94, 8, 296, 664, 663, 328, 123, 665, 94, 104, 6, 296, 664, 663, 123, 665, 94, 7, 296, 664, 663, 328, 123, 665, 94, 4, 123, 94, 663, 664, 9, 123, 320, 665, 94, 663, 664, 328, 315, 104, 9, 123, 87, 81, 296, 663, 664, 665, 94, 666, 6, 123, 663, 664, 665, 94, 666, 2, 87, 315, 4, 663, 664, 328, 315, 6, 81, 662, 663, 664, 315, 123, 3, 318, 665, 94, 5, 318, 665, 94, 663, 664, 5, 318, 81, 663, 664, 668, 4, 318, 81, 663, 664, 5, 318, 81, 664, 663, 665, 6, 123, 94, 662, 663, 664, 104, 7, 296, 328, 123, 663, 664, 665, 94, 6, 296, 123, 663, 664, 665, 94, 7, 81, 662, 123, 665, 94, 663, 664, 7, 281, 123, 676, 675, 663, 664, 668, 6, 281, 667, 123, 663, 664, 668, 6, 123, 665, 94, 663, 664, 87, 6, 123, 94, 665, 664, 663, 87, 5, 123, 662, 663, 664, 666, 3, 665, 94, 81, 8, 123, 667, 81, 662, 663, 664, 665, 94, 3, 81, 665, 94, 4, 81, 665, 94, 666, 5, 81, 667, 665, 94, 668, 7, 123, 662, 667, 81, 663, 664, 666, 7, 81, 663, 664, 662, 665, 94, 315, 2, 123, 81, 5, 123, 81, 87, 665, 94, 7, 123, 81, 665, 94, 663, 664, 668, 9, 123, 81, 665, 94, 328, 663, 664, 104, 668, 7, 123, 81, 665, 94, 328, 663, 664, 2, 318, 81, 7, 318, 81, 662, 665, 94, 663, 664, 8, 318, 81, 662, 123, 665, 94, 663, 664, 9, 318, 81, 123, 320, 665, 94, 663, 664, 668, 10, 318, 81, 123, 320, 662, 665, 94, 663, 664, 104, 1, 662, 5, 123, 320, 668, 667, 318, 9, 123, 667, 318, 320, 668, 663, 664, 665, 94, 5, 123, 667, 318, 663, 664, 2, 667, 318, 7, 123, 665, 94, 663, 664, 320, 104, 5, 123, 665, 94, 663, 664, 6, 123, 662, 665, 94, 663, 664, 8, 123, 665, 94, 666, 663, 664, 223, 328, 7, 123, 665, 94, 81, 662, 663, 664, 8, 123, 665, 94, 81, 664, 663, 104, 315, 7, 123, 665, 94, 81, 664, 663, 315, 5, 123, 663, 664, 320, 104, 4, 123, 663, 664, 104, 5, 662, 663, 664, 104, 223, 6, 662, 123, 663, 664, 104, 223, 6, 662, 663, 664, 104, 223, 315, 7, 318, 81, 662, 94, 665, 664, 663, 8, 318, 81, 676, 94, 665, 663, 664, 104, 10, 318, 81, 676, 123, 94, 665, 663, 664, 104, 320, 9, 318, 81, 676, 123, 94, 665, 663, 664, 104, 5, 123, 662, 315, 663, 664, 6, 123, 662, 315, 663, 664, 223, 5, 123, 662, 664, 87, 104, 4, 123, 662, 664, 87, 7, 123, 662, 664, 87, 104, 223, 315, 3, 663, 664, 296, 4, 663, 664, 328, 123, 3, 663, 664, 123, 8, 296, 328, 87, 123, 663, 664, 665, 94, 3, 81, 123, 281, 6, 676, 662, 663, 664, 315, 318, 7, 676, 662, 123, 663, 664, 315, 318, 8, 676, 662, 123, 663, 664, 665, 94, 318, 7, 676, 662, 663, 664, 665, 94, 318, 6, 676, 662, 123, 663, 664, 318, 5, 676, 662, 663, 664, 318, 6, 123, 662, 81, 318, 663, 664, 5, 676, 123, 281, 668, 315, 8, 123, 662, 81, 676, 663, 664, 665, 94, 5, 81, 665, 94, 663, 664, 9, 123, 662, 81, 676, 663, 664, 665, 94, 666, 5, 770, 771, 772, 773, 774, 13, 776, 37, 777, 778, 483, 779, 186, 780, 781, 782, 180, 783, 784, 3, 785, 786, 202, 2, 223, 104, 21, 787, 788, 785, 316, 43, 222, 132, 696, 789, 317, 790, 215, 791, 792, 259, 793, 794, 795, 796, 701, 797, 2, 791, 792, 3, 94, 803, 805, 4, 94, 803, 805, 329, 4, 483, 579, 218, 781, 2, 811, 676, 16, 822, 823, 824, 825, 826, 827, 828, 829, 830, 831, 832, 833, 834, 835, 836, 837, 20, 838, 839, 840, 277, 92, 841, 842, 821, 187, 843, 844, 68, 845, 27, 846, 847, 848, 849, 688, 850, 12, 853, 94, 803, 805, 329, 854, 855, 856, 857, 257, 788, 858, 4, 296, 81, 853, 662, 3, 808, 806, 105, 1, 105, 3, 105, 806, 703, 2, 105, 703, 2, 105, 806, 9, 271, 92, 315, 163, 807, 87, 171, 105, 703, 10, 271, 92, 315, 163, 807, 87, 171, 105, 808, 806, 9, 271, 92, 315, 163, 807, 281, 87, 171, 105, 5, 810, 257, 164, 38, 171, 8, 341, 397, 369, 499, 500, 501, 502, 503, 9, 905, 788, 906, 180, 469, 130, 805, 703, 67, 3, 947, 296, 81, 7, 337, 366, 372, 484, 485, 398, 486, 8, 887, 939, 164, 950, 67, 951, 287, 952, 3, 96, 878, 889, 3, 96, 878, 888, 3, 96, 878, 885, 2, 96, 878, 3, 96, 878, 890, 3, 96, 878, 882, 3, 96, 878, 881, 3, 96, 878, 879, 2, 96, 883, 3, 96, 878, 859, 3, 96, 878, 880, 4, 96, 878, 885, 880, 4, 96, 878, 888, 859, 4, 96, 878, 880, 859, 4, 96, 878, 890, 886, 3, 96, 878, 213, 28, 338, 387, 388, 380, 389, 390, 378, 379, 391, 392, 371, 372, 373, 367, 374, 375, 376, 381, 377, 393, 382, 394, 383, 384, 395, 396, 385, 386, 24, 345, 555, 556, 557, 558, 559, 560, 561, 562, 563, 564, 565, 566, 567, 568, 569, 570, 571, 572, 573, 574, 575, 576, 577, 2, 29, 939, 4, 29, 939, 941, 942, 4, 29, 939, 934, 878, 4, 29, 939, 938, 878, 3, 29, 939, 937, 3, 29, 939, 932, 3, 29, 939, 279, 5, 29, 939, 940, 878, 928, 4, 29, 939, 933, 878, 4, 29, 939, 935, 878, 3, 29, 939, 926, 3, 29, 939, 931, 3, 29, 939, 943, 4, 29, 939, 934, 927, 5, 29, 939, 930, 942, 941, 3, 29, 939, 929, 18, 352, 580, 581, 408, 582, 583, 584, 407, 585, 586, 587, 588, 490, 589, 590, 591, 592, 593, 2, 912, 915, 3, 912, 915, 910, 3, 912, 913, 910, 3, 36, 912, 913, 2, 36, 909, 4, 908, 914, 912, 913, 4, 910, 911, 915, 912, 2, 878, 917, 1, 908, 4, 36, 910, 912, 913, 2, 36, 38, 2, 36, 914, 2, 878, 916, 14, 359, 623, 411, 624, 625, 410, 626, 627, 628, 629, 630, 631, 632, 633, 14, 356, 611, 485, 612, 409, 613, 614, 615, 616, 617, 618, 619, 620, 592, 6, 412, 603, 605, 606, 576, 341, 10, 274, 802, 953, 954, 955, 282, 646, 956, 957, 958, 1, 163, 2, 787, 797, 2, 105, 901, 2, 109, 110, 4, 163, 261, 959, 309, 3, 163, 261, 309, 2, 43, 817, 2, 960, 961, 2, 161, 358, 8, 215, 214, 308, 180, 323, 324, 325, 40, 5, 163, 855, 326, 913, 972, 1, 43, 9, 676, 977, 222, 978, 979, 980, 981, 982, 789, 2, 87, 948, 2, 806, 984, 4, 171, 948, 949, 257, 2, 853, 222, 4, 853, 296, 81, 87, 4, 332, 479, 480, 45, 2, 40, 330, 5, 50, 92, 288, 49, 105, 2, 43, 281, 8, 268, 47, 1014, 1015, 326, 812, 1016, 1017, 8, 969, 271, 163, 971, 803, 316, 968, 326, 2, 271, 204, 13, 50, 40, 181, 965, 214, 308, 180, 323, 324, 325, 966, 970, 967, 4, 1016, 326, 1017, 913, 2, 50, 1040, 6, 51, 1040, 1041, 659, 291, 1042 };
+JS_OUT static const Str *W[1043];
+JS_OUT static const Str *KT_[1996]; JS_OUT static const Str **KT[363];
+static const uint16_t KI[] = { 3, 3, 4, 5, 9, 23, 24, 25, 26, 27, 28, 29, 30, 31, 6, 24, 25, 26, 27, 28, 29, 8, 40, 41, 42, 43, 44, 13, 45, 46, 3, 47, 48, 49, 1, 50, 1, 51, 24, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 44, 71, 72, 73, 74, 75, 3, 76, 77, 78, 3, 79, 80, 78, 11, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 6, 92, 27, 93, 94, 95, 96, 2, 81, 94, 5, 81, 97, 98, 87, 99, 5, 100, 101, 102, 103, 104, 2, 94, 105, 2, 96, 106, 6, 100, 101, 107, 102, 103, 108, 7, 109, 110, 100, 101, 102, 103, 111, 7, 110, 107, 100, 101, 102, 103, 104, 7, 100, 101, 112, 107, 110, 102, 103, 4, 100, 101, 102, 103, 8, 100, 101, 109, 107, 102, 103, 104, 111, 6, 113, 114, 115, 116, 117, 118, 2, 102, 103, 4, 119, 120, 121, 122, 15, 81, 123, 124, 125, 126, 127, 128, 57, 129, 96, 130, 131, 132, 69, 133, 23, 125, 134, 135, 126, 28, 136, 137, 105, 138, 139, 76, 77, 80, 79, 140, 141, 32, 142, 143, 144, 145, 146, 147, 11, 148, 149, 150, 151, 96, 152, 153, 154, 155, 156, 157, 7, 5, 163, 76, 77, 161, 159, 160, 7, 161, 76, 77, 78, 164, 165, 88, 4, 79, 166, 80, 78, 4, 159, 162, 160, 161, 6, 171, 172, 173, 174, 136, 175, 5, 171, 172, 173, 174, 175, 6, 171, 172, 173, 174, 87, 175, 14, 181, 182, 109, 136, 126, 180, 183, 161, 184, 185, 160, 186, 187, 188, 6, 93, 189, 190, 191, 96, 24, 10, 87, 123, 192, 57, 129, 193, 81, 194, 195, 196, 8, 197, 198, 199, 200, 109, 201, 202, 32, 3, 203, 204, 205, 3, 203, 206, 207, 5, 164, 208, 57, 209, 68, 7, 210, 211, 212, 213, 181, 214, 32, 7, 50, 215, 216, 217, 218, 219, 220, 2, 223, 81, 4, 109, 87, 223, 200, 3, 170, 180, 169, 3, 92, 222, 193, 4, 76, 77, 80, 79, 31, 202, 272, 79, 273, 274, 275, 276, 277, 278, 201, 279, 187, 280, 147, 281, 219, 282, 144, 122, 283, 284, 285, 286, 287, 288, 32, 289, 290, 291, 145, 146, 3, 272, 296, 24, 8, 293, 81, 94, 67, 294, 189, 190, 96, 4, 109, 110, 103, 102, 7, 293, 81, 94, 317, 314, 318, 284, 7, 293, 81, 94, 67, 294, 189, 190, 9, 109, 110, 319, 320, 100, 101, 102, 103, 104, 6, 310, 311, 316, 312, 201, 92, 3, 313, 315, 314, 2, 308, 309, 2, 163, 324, 1, 327, 1, 222, 19, 328, 215, 161, 244, 338, 80, 79, 342, 162, 344, 345, 160, 349, 186, 353, 356, 358, 360, 361, 1, 326, 3, 326, 327, 24, 5, 467, 161, 244, 468, 347, 5, 469, 470, 471, 472, 473, 7, 330, 477, 478, 333, 479, 45, 331, 5, 330, 477, 478, 45, 331, 6, 330, 477, 478, 333, 45, 331, 7, 330, 477, 368, 478, 333, 45, 331, 21, 645, 646, 647, 648, 171, 13, 649, 650, 651, 218, 31, 652, 653, 654, 655, 44, 656, 657, 658, 30, 23, 12, 123, 293, 326, 660, 87, 313, 661, 662, 663, 94, 664, 104, 4, 201, 661, 662, 123, 5, 330, 477, 670, 671, 672, 21, 123, 293, 673, 661, 662, 663, 94, 660, 326, 87, 313, 81, 674, 665, 316, 664, 223, 104, 201, 318, 666, 2, 661, 662, 4, 123, 661, 662, 313, 3, 293, 326, 313, 6, 123, 293, 326, 661, 662, 313, 3, 123, 293, 326, 1, 672, 4, 662, 326, 313, 104, 3, 662, 326, 313, 7, 660, 123, 673, 661, 662, 313, 223, 3, 661, 662, 104, 4, 661, 662, 123, 104, 6, 123, 660, 673, 661, 662, 81, 8, 123, 660, 673, 663, 94, 661, 662, 81, 9, 123, 660, 673, 663, 94, 661, 662, 81, 313, 1, 685, 6, 123, 660, 673, 661, 662, 664, 6, 123, 663, 94, 664, 661, 662, 8, 123, 660, 663, 94, 664, 661, 662, 223, 7, 123, 663, 94, 664, 661, 662, 223, 6, 123, 81, 674, 661, 662, 313, 5, 123, 660, 81, 661, 662, 2, 663, 123, 4, 661, 662, 663, 94, 5, 661, 662, 663, 94, 313, 3, 223, 104, 661, 6, 123, 660, 81, 223, 661, 662, 8, 123, 673, 663, 94, 81, 223, 661, 662, 3, 223, 661, 662, 5, 223, 661, 662, 104, 660, 5, 661, 662, 223, 660, 326, 6, 661, 662, 223, 660, 326, 123, 1, 694, 6, 123, 660, 673, 661, 662, 313, 3, 123, 318, 104, 5, 123, 663, 94, 318, 104, 3, 123, 661, 662, 2, 123, 660, 4, 123, 661, 662, 318, 7, 123, 661, 662, 663, 94, 318, 104, 5, 123, 661, 662, 663, 94, 6, 123, 661, 662, 663, 94, 318, 9, 123, 660, 661, 662, 663, 94, 313, 318, 666, 1, 81, 6, 123, 81, 674, 318, 666, 660, 2, 81, 674, 5, 81, 674, 123, 661, 662, 1, 674, 5, 123, 81, 674, 318, 666, 7, 201, 123, 661, 662, 663, 94, 666, 1, 316, 3, 316, 94, 326, 2, 316, 665, 3, 316, 665, 663, 1, 665, 5, 201, 123, 661, 662, 665, 2, 326, 663, 2, 663, 94, 3, 663, 94, 665, 2, 665, 663, 4, 123, 660, 661, 662, 2, 123, 318, 3, 123, 318, 666, 4, 123, 674, 661, 662, 5, 123, 660, 674, 661, 662, 7, 201, 123, 674, 81, 661, 662, 313, 8, 201, 123, 674, 81, 661, 662, 313, 223, 5, 123, 87, 661, 662, 660, 4, 661, 662, 81, 666, 4, 661, 662, 81, 123, 7, 123, 94, 661, 662, 664, 663, 666, 6, 123, 663, 94, 661, 662, 664, 6, 123, 81, 661, 662, 94, 664, 4, 123, 663, 94, 664, 5, 661, 662, 87, 81, 104, 4, 661, 662, 87, 81, 5, 662, 661, 87, 81, 104, 4, 662, 661, 87, 81, 7, 123, 663, 94, 661, 662, 664, 326, 7, 123, 81, 318, 663, 94, 661, 662, 9, 123, 81, 318, 663, 94, 661, 662, 660, 104, 5, 661, 662, 660, 313, 223, 4, 123, 663, 94, 81, 3, 660, 313, 223, 4, 661, 662, 87, 104, 3, 661, 662, 87, 8, 123, 663, 94, 661, 662, 326, 313, 104, 7, 123, 663, 94, 661, 662, 326, 313, 2, 662, 661, 5, 123, 660, 662, 661, 104, 4, 123, 660, 662, 661, 4, 123, 81, 663, 94, 6, 123, 81, 663, 94, 661, 87, 7, 123, 81, 663, 94, 662, 87, 104, 6, 123, 81, 293, 326, 663, 94, 8, 293, 662, 661, 326, 123, 663, 94, 104, 6, 293, 662, 661, 123, 663, 94, 7, 293, 662, 661, 326, 123, 663, 94, 4, 123, 94, 661, 662, 9, 123, 318, 663, 94, 661, 662, 326, 313, 104, 9, 123, 87, 81, 293, 661, 662, 663, 94, 664, 6, 123, 661, 662, 663, 94, 664, 2, 87, 313, 4, 661, 662, 326, 313, 6, 81, 660, 661, 662, 313, 123, 3, 316, 663, 94, 5, 316, 663, 94, 661, 662, 5, 316, 81, 661, 662, 666, 4, 316, 81, 661, 662, 5, 316, 81, 662, 661, 663, 6, 123, 94, 660, 661, 662, 104, 7, 293, 326, 123, 661, 662, 663, 94, 6, 293, 123, 661, 662, 663, 94, 7, 81, 660, 123, 663, 94, 661, 662, 7, 201, 123, 674, 673, 661, 662, 666, 6, 201, 665, 123, 661, 662, 666, 6, 123, 663, 94, 661, 662, 87, 6, 123, 94, 663, 662, 661, 87, 5, 123, 660, 661, 662, 664, 3, 663, 94, 81, 8, 123, 665, 81, 660, 661, 662, 663, 94, 3, 81, 663, 94, 4, 81, 663, 94, 664, 5, 81, 665, 663, 94, 666, 7, 123, 660, 665, 81, 661, 662, 664, 7, 81, 661, 662, 660, 663, 94, 313, 2, 123, 81, 5, 123, 81, 87, 663, 94, 7, 123, 81, 663, 94, 661, 662, 666, 9, 123, 81, 663, 94, 326, 661, 662, 104, 666, 7, 123, 81, 663, 94, 326, 661, 662, 2, 316, 81, 7, 316, 81, 660, 663, 94, 661, 662, 8, 316, 81, 660, 123, 663, 94, 661, 662, 9, 316, 81, 123, 318, 663, 94, 661, 662, 666, 10, 316, 81, 123, 318, 660, 663, 94, 661, 662, 104, 1, 660, 5, 123, 318, 666, 665, 316, 9, 123, 665, 316, 318, 666, 661, 662, 663, 94, 5, 123, 665, 316, 661, 662, 2, 665, 316, 7, 123, 663, 94, 661, 662, 318, 104, 5, 123, 663, 94, 661, 662, 6, 123, 660, 663, 94, 661, 662, 8, 123, 663, 94, 664, 661, 662, 223, 326, 7, 123, 663, 94, 81, 660, 661, 662, 8, 123, 663, 94, 81, 662, 661, 104, 313, 7, 123, 663, 94, 81, 662, 661, 313, 5, 123, 661, 662, 318, 104, 4, 123, 661, 662, 104, 5, 660, 661, 662, 104, 223, 6, 660, 123, 661, 662, 104, 223, 6, 660, 661, 662, 104, 223, 313, 7, 316, 81, 660, 94, 663, 662, 661, 8, 316, 81, 674, 94, 663, 661, 662, 104, 10, 316, 81, 674, 123, 94, 663, 661, 662, 104, 318, 9, 316, 81, 674, 123, 94, 663, 661, 662, 104, 5, 123, 660, 313, 661, 662, 6, 123, 660, 313, 661, 662, 223, 5, 123, 660, 662, 87, 104, 4, 123, 660, 662, 87, 7, 123, 660, 662, 87, 104, 223, 313, 3, 661, 662, 293, 4, 661, 662, 326, 123, 3, 661, 662, 123, 8, 293, 326, 87, 123, 661, 662, 663, 94, 3, 81, 123, 201, 6, 674, 660, 661, 662, 313, 316, 7, 674, 660, 123, 661, 662, 313, 316, 8, 674, 660, 123, 661, 662, 663, 94, 316, 7, 674, 660, 661, 662, 663, 94, 316, 6, 674, 660, 123, 661, 662, 316, 5, 674, 660, 661, 662, 316, 6, 123, 660, 81, 316, 661, 662, 5, 674, 123, 201, 666, 313, 8, 123, 660, 81, 674, 661, 662, 663, 94, 5, 81, 663, 94, 661, 662, 9, 123, 660, 81, 674, 661, 662, 663, 94, 664, 5, 768, 769, 770, 771, 772, 13, 774, 37, 775, 776, 481, 777, 186, 778, 779, 780, 180, 781, 782, 3, 783, 784, 785, 2, 223, 104, 21, 786, 787, 783, 314, 43, 222, 132, 694, 788, 315, 789, 215, 790, 791, 198, 792, 793, 794, 795, 699, 796, 2, 790, 791, 3, 94, 802, 804, 4, 94, 802, 804, 327, 4, 481, 577, 218, 779, 2, 810, 674, 16, 821, 822, 823, 824, 825, 826, 827, 828, 829, 830, 831, 832, 833, 834, 835, 836, 20, 837, 838, 839, 275, 92, 840, 841, 820, 187, 842, 843, 68, 844, 27, 845, 846, 847, 848, 686, 849, 12, 852, 94, 802, 804, 327, 853, 854, 855, 856, 200, 787, 857, 4, 293, 81, 852, 660, 3, 807, 805, 105, 1, 105, 3, 105, 805, 701, 2, 105, 701, 2, 105, 805, 9, 269, 92, 313, 163, 806, 87, 171, 105, 701, 10, 269, 92, 313, 163, 806, 87, 171, 105, 807, 805, 9, 269, 92, 313, 163, 806, 201, 87, 171, 105, 5, 809, 200, 164, 38, 171, 8, 339, 395, 367, 497, 498, 499, 500, 501, 9, 904, 787, 905, 180, 467, 130, 804, 701, 67, 3, 946, 293, 81, 7, 335, 364, 370, 482, 483, 396, 484, 8, 886, 938, 164, 949, 67, 950, 284, 951, 3, 96, 877, 888, 3, 96, 877, 887, 3, 96, 877, 884, 2, 96, 877, 3, 96, 877, 889, 3, 96, 877, 881, 3, 96, 877, 880, 3, 96, 877, 878, 2, 96, 882, 3, 96, 877, 858, 3, 96, 877, 879, 4, 96, 877, 884, 879, 4, 96, 877, 887, 858, 4, 96, 877, 879, 858, 4, 96, 877, 889, 885, 3, 96, 877, 197, 28, 336, 385, 386, 378, 387, 388, 376, 377, 389, 390, 369, 370, 371, 365, 372, 373, 374, 379, 375, 391, 380, 392, 381, 382, 393, 394, 383, 384, 24, 343, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 564, 565, 566, 567, 568, 569, 570, 571, 572, 573, 574, 575, 2, 29, 938, 4, 29, 938, 940, 941, 4, 29, 938, 933, 877, 4, 29, 938, 937, 877, 3, 29, 938, 936, 3, 29, 938, 931, 3, 29, 938, 277, 5, 29, 938, 939, 877, 927, 4, 29, 938, 932, 877, 4, 29, 938, 934, 877, 3, 29, 938, 925, 3, 29, 938, 930, 3, 29, 938, 942, 4, 29, 938, 933, 926, 5, 29, 938, 929, 941, 940, 3, 29, 938, 928, 18, 350, 578, 579, 406, 580, 581, 582, 405, 583, 584, 585, 586, 488, 587, 588, 589, 590, 591, 2, 911, 914, 3, 911, 914, 909, 3, 911, 912, 909, 3, 36, 911, 912, 2, 36, 908, 4, 907, 913, 911, 912, 4, 909, 910, 914, 911, 2, 877, 916, 1, 907, 4, 36, 909, 911, 912, 2, 36, 38, 2, 36, 913, 2, 877, 915, 14, 357, 621, 409, 622, 623, 408, 624, 625, 626, 627, 628, 629, 630, 631, 14, 354, 609, 483, 610, 407, 611, 612, 613, 614, 615, 616, 617, 618, 590, 6, 410, 601, 603, 604, 574, 339, 10, 272, 801, 952, 953, 954, 279, 644, 955, 956, 957, 1, 163, 2, 786, 796, 2, 105, 900, 2, 109, 110, 4, 163, 259, 958, 307, 3, 163, 259, 307, 2, 43, 816, 2, 959, 960, 2, 161, 356, 8, 215, 305, 306, 180, 321, 322, 323, 40, 5, 163, 854, 324, 912, 971, 1, 43, 9, 674, 976, 222, 977, 978, 979, 980, 981, 788, 2, 87, 947, 2, 805, 983, 4, 171, 947, 948, 200, 2, 852, 222, 4, 852, 293, 81, 87, 4, 330, 477, 478, 45, 2, 40, 328, 5, 50, 92, 285, 49, 105, 2, 43, 201, 8, 266, 47, 1013, 1014, 324, 811, 1015, 1016, 8, 968, 269, 163, 970, 802, 314, 967, 324, 2, 269, 202, 13, 50, 40, 181, 964, 305, 306, 180, 321, 322, 323, 965, 969, 966, 4, 1015, 324, 1016, 912, 2, 50, 1039, 6, 51, 1039, 1040, 657, 288, 1041 };
 JS_OUT static uint8_t C[2293];
 JS_OUT static V G[249];
 #define PT_402 G[0]
@@ -1588,7 +1588,7 @@ static __attribute__((noinline)) V part46(void) { return js_arr(Vs({ js_arr(Vs({
 static __attribute__((noinline)) V part47(void) { return js_arr(Vs({ js_arr(Vs({ N((-0.35f)), N((float)(0)) }), 2), js_arr(Vs({ N((-0.335f)), N((-0.07f)) }), 2), js_arr(Vs({ N((-0.3f)), N((-0.13f)) }), 2), js_arr(Vs({ N((-0.25f)), N((-0.18f)) }), 2), js_arr(Vs({ N((-0.19f)), N((-0.213f)) }), 2), js_arr(Vs({ N((-0.125f)), N((-0.23f)) }), 2), js_arr(Vs({ N((-0.06f)), N((-0.236f)) }), 2), js_arr(Vs({ N((float)(0)), N((-0.236f)) }), 2), js_arr(Vs({ N(0.06f), N((-0.247f)) }), 2), js_arr(Vs({ N(0.12f), N((-0.245f)) }), 2), js_arr(Vs({ N(0.185f), N((-0.229f)) }), 2), js_arr(Vs({ N(0.255f), N((-0.197f)) }), 2), js_arr(Vs({ N(0.32f), N((-0.152f)) }), 2), js_arr(Vs({ N(0.375f), N((-0.105f)) }), 2), js_arr(Vs({ N(0.422f), N((-0.052f)) }), 2), js_arr(Vs({ N(0.462f), N(0.04f) }), 2), js_arr(Vs({ N(0.488f), N(0.15f) }), 2), js_arr(Vs({ N(0.496f), N(0.259f) }), 2), js_arr(Vs({ N(0.333f), N(0.555f) }), 2), js_arr(Vs({ N(0.052f), N(0.644f) }), 2), js_arr(Vs({ N((-0.215f)), N(0.54f) }), 2), js_arr(Vs({ N((-0.392f)), N(0.333f) }), 2), js_arr(Vs({ N((-0.585f)), N(0.096f) }), 2), js_arr(Vs({ N((-0.614f)), N((-0.111f)) }), 2), js_arr(Vs({ N((-0.466f)), N((-0.17f)) }), 2), js_arr(Vs({ N((-0.289f)), N(0.052f) }), 2), js_arr(Vs({ N((-0.155f)), N(0.185f) }), 2) }), 27); }
 static __attribute__((noinline)) V part48(void) { return js_arr(Vs({ js_arr(Vs({ N((-0.303f)), N((-0.185f)) }), 2), js_arr(Vs({ N((-0.289f)), N((-0.629f)) }), 2), js_arr(Vs({ N((-0.274f)), N((-1.043f)) }), 2), js_arr(Vs({ N((-0.17f)), N((-1.147f)) }), 2), js_arr(Vs({ N((-0.067f)), N((-1.043f)) }), 2), js_arr(Vs({ N((-0.059f)), N((-0.629f)) }), 2), js_arr(Vs({ N((-0.052f)), N((-0.215f)) }), 2), js_arr(Vs({ N((float)(0)), N((-0.236f)) }), 2), js_arr(Vs({ N(0.06f), N((-0.247f)) }), 2), js_arr(Vs({ N(0.12f), N((-0.245f)) }), 2), js_arr(Vs({ N(0.185f), N((-0.229f)) }), 2), js_arr(Vs({ N(0.255f), N((-0.197f)) }), 2), js_arr(Vs({ N(0.32f), N((-0.152f)) }), 2), js_arr(Vs({ N(0.375f), N((-0.105f)) }), 2), js_arr(Vs({ N(0.422f), N((-0.052f)) }), 2), js_arr(Vs({ N(0.462f), N(0.04f) }), 2), js_arr(Vs({ N(0.488f), N(0.15f) }), 2), js_arr(Vs({ N(0.496f), N(0.259f) }), 2), js_arr(Vs({ N(0.333f), N(0.555f) }), 2), js_arr(Vs({ N(0.052f), N(0.644f) }), 2), js_arr(Vs({ N((-0.215f)), N(0.54f) }), 2), js_arr(Vs({ N((-0.392f)), N(0.333f) }), 2), js_arr(Vs({ N((-0.585f)), N(0.096f) }), 2), js_arr(Vs({ N((-0.614f)), N((-0.111f)) }), 2), js_arr(Vs({ N((-0.466f)), N((-0.17f)) }), 2), js_arr(Vs({ N((-0.289f)), N(0.052f) }), 2), js_arr(Vs({ N((-0.155f)), N(0.185f) }), 2) }), 27); }
 static __attribute__((noinline)) V part49(void) { return js_objlit(KT[37], Vs({ part46(), part47(), part48(), js_arr(Vs({ js_arr(Vs({ js_arr(Vs({ N(0.081f), N((-0.007f)) }), 2), js_arr(Vs({ N(0.111f), N(0.141f) }), 2) }), 2), js_arr(Vs({ js_arr(Vs({ N(0.259f), N(0.052f) }), 2), js_arr(Vs({ N(0.259f), N(0.185f) }), 2) }), 2) }), 2), N(0.115f), N(1.36f) }), 6); }
-static __attribute__((noinline)) V part50(void) { return js_objlit(KT[43], Vs({ N((-0.76f)), N((float)(23)), N((float)(3)), N((float)(350)), N(1.4f), js_arr(Vs({ js_arr(Vs({ N((float)(0)), N(0.785f), N(0.2f) }), 3), js_arr(Vs({ N((-0.37f)), N(0.72f), N(0.15f) }), 3), js_arr(Vs({ N(0.39f), N(0.7f), N(0.18f) }), 3) }), 3), js_arr(Vs({ N(0.24f), N(0.55f), N((float)(1)) }), 3), js_objlit(KT[39], Vs({ js_arr(Vs({ N(0.3f), N(0.06f), N(0.8f) }), 3), js_arr(Vs({ N((-0.42f)), N(0.06f), N(0.84f), N((float)(20)) }), 4), N((float)(22)) }), 3), js_arr(Vs({ N((float)(0)), N(0.12f), N(0.7f), N((float)(24)) }), 4), js_objlit(KT[40], Vs({ js_arr(Vs({ N((float)(0)), N((-0.42f)), N(0.24f) }), 3), js_arr(Vs({ js_arr(Vs({ N((-0.6f)), N((-0.07f)) }), 2), js_arr(Vs({ N((-0.54f)), N(0.34f) }), 2) }), 2), js_arr(Vs({ N(0.03f), N((-0.03f)), N(0.56f), N((float)(19)) }), 4), js_arr(Vs({ N(0.03f), N(0.38f), N(0.56f), N((float)(19)) }), 4), js_arr(Vs({ N(0.66f), N(0.12f), N(0.34f), N((float)(21)) }), 4), N((-0.24f)), N(0.23f), N((float)(13)), N(0.32f) }), 9), js_objlit(KT[41], Vs({ js_arr(Vs({ N((-0.27f)), N((-0.1f)), N(0.46f) }), 3), js_arr(Vs({ N(0.57f), N((-0.1f)), N(0.7f), N((float)(19)) }), 4), js_arr(Vs({ N((float)(0)), N(0.56f) }), 2) }), 3), js_objlit(KT[42], Vs({ N(1.5f), N(0.15f), N(0.17f), N(0.34f), N(0.09f) }), 5) }), 12); }
+static __attribute__((noinline)) V part50(void) { return js_objlit(KT[43], Vs({ N((-0.76f)), N((float)(23)), js_objlit(KT[39], Vs({ js_arr(Vs({ N((-0.5f)), N((-0.185f)), N(0.13f), N(0.445f) }), 4), N((-0.38f)), N(0.38f), N(0.74f), N((float)(20)), N(0.055f), N(0.32f), N(0.72f) }), 8), js_objlit(KT[40], Vs({ js_arr(Vs({ N((float)(0)), N((-0.13f)), N(0.62f) }), 3), js_arr(Vs({ js_arr(Vs({ N((-0.33f)), N(0.66f), N(0.2f) }), 3), js_arr(Vs({ N(0.24f), N(0.63f), N(0.26f) }), 3) }), 2), js_arr(Vs({ N(0.4f), N((float)(1)) }), 2) }), 3), js_objlit(KT[41], Vs({ js_arr(Vs({ N(0.3f), N(0.06f), N(0.8f) }), 3), js_arr(Vs({ N((-0.42f)), N(0.06f), N(0.84f), N((float)(20)) }), 4), N((float)(22)) }), 3), js_arr(Vs({ N((float)(0)), N(0.12f), N(0.7f), N((float)(24)) }), 4), js_objlit(KT[42], Vs({ N(1.5f), N(0.15f), N(0.17f), N(0.34f), N(0.09f) }), 5) }), 7); }
 /* the script avatar-shared.js */
 static void s2(void) {
 set(js_global("window"), W[6], js_objlit(KT[0], Vs({ S(W[0]), S(W[1]), S(W[2]) }), 3), &C[0]);
@@ -1867,7 +1867,7 @@ static V w44(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b4
 /* pill, circle-face.js:93 */
 static V b46(V *E) {
 (void)js_mcall(E[0], W[225], M_beginPath, 0, nullptr);
-(void)js_mcall(E[0], W[258], M_roundRect, 5, Vs({ N(num(E[1])), N((num(E[2]) - (num(E[3]) / (float)(2)))), E[4], E[3], N((num(E[3]) / (float)(2))) }));
+(void)js_mcall(E[0], W[257], M_roundRect, 5, Vs({ N(num(E[1])), N((num(E[2]) - (num(E[3]) / (float)(2)))), E[4], E[3], N((num(E[3]) / (float)(2))) }));
 return UNDEF;
 }
 static V w46(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b46(E)); }
@@ -1877,7 +1877,7 @@ V f_220 = js_call(E[0].o->v[0], 7, Vs({ x_205, text_214, room_215, font_216, k_2
 if (!tru(f_220)) { return (false); }
 V e_221 = (tru(from_211) ? js_call(E[1].o->v[0], 3, Vs({ get(from_211, W[223], &C[160]), get(f_220, W[223], &C[161]), open_210 })) : get(f_220, W[223], &C[162])); (void)e_221;
 V fw_222 = js_call(E[2].o->v[0], 2, Vs({ e_221, k_209 })); (void)fw_222;
-V w_223 = (tru(from_211) ? js_call(E[1].o->v[0], 3, Vs({ js_add(fw_222, ((float)(6) * num(k_209))), get(f_220, W[257], &C[163]), open_210 })) : N((num(get(f_220, W[257], &C[164])) * num(js_call(E[1].o->v[0], 3, Vs({ N(0.5f), N((float)(1)), open_210 })))))); (void)w_223;
+V w_223 = (tru(from_211) ? js_call(E[1].o->v[0], 3, Vs({ js_add(fw_222, ((float)(6) * num(k_209))), get(f_220, W[200], &C[163]), open_210 })) : N((num(get(f_220, W[200], &C[164])) * num(js_call(E[1].o->v[0], 3, Vs({ N(0.5f), N((float)(1)), open_210 })))))); (void)w_223;
 V hh_224 = (tru(from_211) ? js_call(E[1].o->v[0], 3, Vs({ N(mn(num(h_208), ((num(js_call(E[3].o->v[0], 1, Vs({ q_213 }))) * num(e_221)) + ((float)(6) * num(k_209))))), h_208, open_210 })) : N((num(h_208) * num(js_call(E[1].o->v[0], 3, Vs({ N(0.5f), N((float)(1)), open_210 })))))); (void)hh_224;
 V my_225 = (tru(from_211) ? js_call(E[1].o->v[0], 3, Vs({ get(from_211, W[81], &C[165]), y_207, open_210 })) : y_207); (void)my_225;
 float L_226 = (cx_206 - (num(w_223) / (float)(2))); (void)L_226;
@@ -1898,9 +1898,9 @@ set(x_205, W[232], val((num(get(E[5].o->v[0], W[96], &C[170])) * num(k_209))), &
 set(x_205, W[248], val((num(a0_227) * num(js_call(E[4].o->v[0], 1, Vs({ N(((num(open_210) * (float)(2)) - (float)(1))) }))))), &C[172]);
 set(x_205, W[233], ink_217, &C[173]);
 set(x_205, W[254], js_call(font_216, 1, Vs({ get(f_220, W[109], &C[174]) })), &C[175]);
-set(x_205, W[260], S(W[259]), &C[176]);
-set(x_205, W[262], S(W[261]), &C[177]);
-(void)js_mcall(x_205, W[263], M_fillText, 3, Vs({ text_214, js_add(js_add(L_226, fw_222), (num(get(E[5].o->v[0], W[57], &C[178])) * num(k_209))), js_add(my_225, 0.5f) }));
+set(x_205, W[258], S(W[198]), &C[176]);
+set(x_205, W[260], S(W[259]), &C[177]);
+(void)js_mcall(x_205, W[261], M_fillText, 3, Vs({ text_214, js_add(js_add(L_226, fw_222), (num(get(E[5].o->v[0], W[57], &C[178])) * num(k_209))), js_add(my_225, 0.5f) }));
 (void)js_mcall(x_205, W[237], M_restore, 0, nullptr);
 if (!tru(from_211)) { (void)js_mcall(x_205, W[228], M_save, 0, nullptr);
 set(x_205, W[248], val(a_229), &C[179]); }
@@ -1913,7 +1913,7 @@ static V w45(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b4
 /* pill, circle-face.js:103 */
 static V b48(V *E, V l_250) {
 (void)js_mcall(E[0], W[225], M_beginPath, 0, nullptr);
-(void)js_mcall(E[0], W[258], M_roundRect, 5, Vs({ N((num(E[1]) - (num(E[2]) / (float)(2)))), N((num(E[3]) - (num(E[4]) / (float)(2)))), l_250, N(num(E[4])), N((num(E[4]) / (float)(2))) }));
+(void)js_mcall(E[0], W[257], M_roundRect, 5, Vs({ N((num(E[1]) - (num(E[2]) / (float)(2)))), N((num(E[3]) - (num(E[4]) / (float)(2)))), l_250, N(num(E[4])), N((num(E[4]) / (float)(2))) }));
 (void)js_mcall(E[0], W[167], M_fill, 0, nullptr);
 return UNDEF;
 }
@@ -1933,11 +1933,11 @@ set(x_230, W[248], val(((num(a0_248) * a_234) * num(get(E[0].o->v[0], W[192], &C
 (void)js_call(pill_249, 1, Vs({ N(w_244) }));
 set(x_230, W[248], val((num(a0_248) * a_234)), &C[194]);
 if (((num(part_235) > (float)(0)))) { (void)js_call(pill_249, 1, Vs({ N(mx(h_245, (w_244 * num(js_call(E[2].o->v[0], 1, Vs({ part_235 })))))) })); }
-set(x_230, W[265], S(W[264]), &C[195]);
+set(x_230, W[263], S(W[262]), &C[195]);
 set(x_230, W[254], js_call(font_239, 1, Vs({ N(((num(get(E[0].o->v[0], W[129], &C[196])) * (float)(390)) / (float)(360))) })), &C[197]);
-set(x_230, W[260], S(W[266]), &C[198]);
-set(x_230, W[262], S(W[261]), &C[199]);
-(void)js_mcall(x_230, W[263], M_fillText, 3, Vs({ text_238, cx_231, N((by_247 + (num(js_add(js_add((num(get(E[0].o->v[0], W[123], &C[200])) / (float)(2)), get(E[0].o->v[0], W[57], &C[201])), (num(get(E[0].o->v[0], W[129], &C[202])) * 0.6f))) * u_243))) }));
+set(x_230, W[258], S(W[264]), &C[198]);
+set(x_230, W[260], S(W[259]), &C[199]);
+(void)js_mcall(x_230, W[261], M_fillText, 3, Vs({ text_238, cx_231, N((by_247 + (num(js_add(js_add((num(get(E[0].o->v[0], W[123], &C[200])) / (float)(2)), get(E[0].o->v[0], W[57], &C[201])), (num(get(E[0].o->v[0], W[129], &C[202])) * 0.6f))) * u_243))) }));
 (void)js_call(E[3].o->v[0], 9, Vs({ x_230, cx_231, N(((by_247 + ((num(get(E[0].o->v[0], W[194], &C[203])) - num(get(E[0].o->v[0], W[81], &C[204]))) * u_243)) - (((num(js_call(E[4].o->v[0], 1, Vs({ q_237 }))) - num(js_call(E[5].o->v[0], 1, Vs({ q_237 })))) / (float)(2)) * e_246))), N(e_246), p_236, q_237, ink_240, dark_241, back_242 }));
 (void)js_mcall(x_230, W[237], M_restore, 0, nullptr);
 return UNDEF;
@@ -1968,17 +1968,17 @@ static V w54(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b5
 static V b50(V *E, V x_252, V cx_253, V y_254, float c_255, V on_256, V ink_257, V dark_258, V back_259, V ey_260, float e_261, V h_262, V raise_263, float grow_264) {
 if (raise_263.t == T_UNDEF) raise_263 = N((float)(0)); V shown_265 = get(x_252, W[248], &C[205]); (void)shown_265;
 V tone_266 = js_objlit(KT[47], Vs({ ink_257, ink_257, ({ auto t_373 = back_259; tru(t_373) ? t_373 : dark_258; }) }), 3); (void)tone_266;
-V rest_267 = (tru(js_mcall(on_256, W[267], M_includes, 1, Vs({ S(W[160]) }))) ? js_add(js_call(E[0].o->v[0], 2, Vs({ h_262, on_256 })), raise_263) : N((float)(0))); (void)rest_267;
-V all_268 = ((tru(js_mcall(on_256, W[267], M_includes, 1, Vs({ S(W[160]) }))) && (tru(js_mcall(on_256, W[267], M_includes, 1, Vs({ S(W[161]) }))) || tru(js_mcall(on_256, W[267], M_includes, 1, Vs({ S(W[159]) }))))) ? ({ V t_374 = js_arr(nullptr, 0); js_push_all(t_374, on_256); js_push(t_374, S(W[179])); js_push_all(t_374, (tru(js_mcall(on_256, W[267], M_includes, 1, Vs({ S(W[161]) }))) ? js_arr(Vs({ S(W[178]) }), 1) : js_arr(nullptr, 0))); t_374; }) : on_256); (void)all_268;
+V rest_267 = (tru(js_mcall(on_256, W[265], M_includes, 1, Vs({ S(W[160]) }))) ? js_add(js_call(E[0].o->v[0], 2, Vs({ h_262, on_256 })), raise_263) : N((float)(0))); (void)rest_267;
+V all_268 = ((tru(js_mcall(on_256, W[265], M_includes, 1, Vs({ S(W[160]) }))) && (tru(js_mcall(on_256, W[265], M_includes, 1, Vs({ S(W[161]) }))) || tru(js_mcall(on_256, W[265], M_includes, 1, Vs({ S(W[159]) }))))) ? ({ V t_374 = js_arr(nullptr, 0); js_push_all(t_374, on_256); js_push(t_374, S(W[179])); js_push_all(t_374, (tru(js_mcall(on_256, W[265], M_includes, 1, Vs({ S(W[161]) }))) ? js_arr(Vs({ S(W[178]) }), 1) : js_arr(nullptr, 0))); t_374; }) : on_256); (void)all_268;
 V at_269 = js_fn(w51, Vs({ cx_253, val(grow_264), val(e_261), ey_260, O(E[1].o), raise_263, rest_267, val(c_255), y_254 }), 9); (void)at_269;
 (void)js_mcall(x_252, W[228], M_save, 0, nullptr);
 set(x_252, W[231], ({ auto t_376 = S(W[229]); set(x_252, W[230], t_376, &C[206]); t_376; }), &C[207]);
-{ V l_377 = get(E[2].o->v[0], W[188], &C[208]); if (l_377.t != T_OBJ || l_377.o->kind != K_ARR) js_bad("for of"); else for (int i_378 = 0; i_378 < l_377.o->n; i_378++) { V l_274 = l_377.o->v[i_378]; (void)l_274; { if ((!tru(js_mcall(all_268, W[267], M_includes, 1, Vs({ get(l_274, W[171], &C[209]) }))) || ((eq(get(l_274, W[171], &C[210]), S(W[161]))) && ((grow_264 < 0.03f))))) { continue; }
-V flip_275 = js_mcall(get(l_274, W[175], &C[211]), W[268], M_map, 1, Vs({ js_fn(w52, nullptr, 0) })); (void)flip_275;
-{ V l_381 = ((eq(get(l_274, W[173], &C[212]), S(W[176]))) ? js_arr(Vs({ js_mcall(get(l_274, W[175], &C[213]), W[269], M_concat, 1, Vs({ js_mcall(flip_275, W[270], M_reverse, 0, nullptr) })) }), 1) : ((eq(get(l_274, W[173], &C[214]), S(W[168]))) ? js_arr(Vs({ get(l_274, W[175], &C[215]), flip_275 }), 2) : js_arr(Vs({ get(l_274, W[175], &C[216]) }), 1))); if (l_381.t != T_OBJ || l_381.o->kind != K_ARR) js_bad("for of"); else for (int i_382 = 0; i_382 < l_381.o->n; i_382++) { V pts_279 = l_381.o->v[i_382]; (void)pts_279; { set(x_252, W[248], ((eq(get(l_274, W[174], &C[217]), S(W[180]))) ? N((num(shown_265) * num(get(E[2].o->v[0], W[180], &C[218])))) : shown_265), &C[219]);
+{ V l_377 = get(E[2].o->v[0], W[188], &C[208]); if (l_377.t != T_OBJ || l_377.o->kind != K_ARR) js_bad("for of"); else for (int i_378 = 0; i_378 < l_377.o->n; i_378++) { V l_274 = l_377.o->v[i_378]; (void)l_274; { if ((!tru(js_mcall(all_268, W[265], M_includes, 1, Vs({ get(l_274, W[171], &C[209]) }))) || ((eq(get(l_274, W[171], &C[210]), S(W[161]))) && ((grow_264 < 0.03f))))) { continue; }
+V flip_275 = js_mcall(get(l_274, W[175], &C[211]), W[266], M_map, 1, Vs({ js_fn(w52, nullptr, 0) })); (void)flip_275;
+{ V l_381 = ((eq(get(l_274, W[173], &C[212]), S(W[176]))) ? js_arr(Vs({ js_mcall(get(l_274, W[175], &C[213]), W[267], M_concat, 1, Vs({ js_mcall(flip_275, W[268], M_reverse, 0, nullptr) })) }), 1) : ((eq(get(l_274, W[173], &C[214]), S(W[168]))) ? js_arr(Vs({ get(l_274, W[175], &C[215]), flip_275 }), 2) : js_arr(Vs({ get(l_274, W[175], &C[216]) }), 1))); if (l_381.t != T_OBJ || l_381.o->kind != K_ARR) js_bad("for of"); else for (int i_382 = 0; i_382 < l_381.o->n; i_382++) { V pts_279 = l_381.o->v[i_382]; (void)pts_279; { set(x_252, W[248], ((eq(get(l_274, W[174], &C[217]), S(W[180]))) ? N((num(shown_265) * num(get(E[2].o->v[0], W[180], &C[218])))) : shown_265), &C[219]);
 set(x_252, W[233], ({ auto t_384 = idx(tone_266, get(l_274, W[174], &C[220])); set(x_252, W[234], t_384, &C[221]); t_384; }), &C[222]);
 (void)js_mcall(x_252, W[225], M_beginPath, 0, nullptr);
-(void)js_mcall(js_mcall(pts_279, W[268], M_map, 1, Vs({ js_fn(w53, Vs({ at_269, l_274 }), 2) })), W[224], M_forEach, 1, Vs({ js_fn(w54, Vs({ x_252 }), 1) }));
+(void)js_mcall(js_mcall(pts_279, W[266], M_map, 1, Vs({ js_fn(w53, Vs({ at_269, l_274 }), 2) })), W[224], M_forEach, 1, Vs({ js_fn(w54, Vs({ x_252 }), 1) }));
 if ((eq(get(l_274, W[172], &C[224]), S(W[96])))) { set(x_252, W[232], val((num(get(l_274, W[87], &C[225])) * e_261)), &C[226]);
 (void)js_mcall(x_252, W[236], M_stroke, 0, nullptr);
 continue; }
@@ -2021,7 +2021,7 @@ return js_add(idx(q_55, 0), (js_random() * (num(idx(q_55, 1)) - num(idx(q_55, 0)
 static V w8(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b8((n > 0 ? A[0] : UNDEF))); }
 /* off, circle-face.js:18 */
 static bool b10(V *E) {
-return !!(tru(get(E[0], W[204], &C[255])) && tru(js_mcall(E[0], W[204], M_none, 0, nullptr)));
+return !!(tru(get(E[0], W[202], &C[255])) && tru(js_mcall(E[0], W[202], M_none, 0, nullptr)));
 }
 static V w10(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b10(E)); }
 /* clock, circle-face.js:19 */
@@ -2032,28 +2032,28 @@ static V w11(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b1
 /* has, circle-face.js:20 */
 static V b12(V *E) {
 bool on_59 = (!tru(js_call(E[0].o->v[0], 0, nullptr)) && !tru(js_call(E[1].o->v[0], 0, nullptr))); (void)on_59;
-return js_objlit(KT[49], Vs({ ({ auto t_395 = B(on_59); tru(t_395) ? js_mcall(E[2], W[271], M_none, 1, Vs({ S(W[76]) })) : t_395; }), ({ auto t_396 = B(on_59); tru(t_396) ? js_mcall(E[2], W[271], M_none, 1, Vs({ S(W[77]) })) : t_396; }), ({ auto t_397 = B(on_59); tru(t_397) ? js_mcall(E[2], W[271], M_none, 1, Vs({ S(W[80]) })) : t_397; }), ({ auto t_398 = B(on_59); tru(t_398) ? js_mcall(E[2], W[271], M_none, 1, Vs({ S(W[79]) })) : t_398; }) }), 4);
+return js_objlit(KT[49], Vs({ ({ auto t_395 = B(on_59); tru(t_395) ? js_mcall(E[2], W[269], M_none, 1, Vs({ S(W[76]) })) : t_395; }), ({ auto t_396 = B(on_59); tru(t_396) ? js_mcall(E[2], W[269], M_none, 1, Vs({ S(W[77]) })) : t_396; }), ({ auto t_397 = B(on_59); tru(t_397) ? js_mcall(E[2], W[269], M_none, 1, Vs({ S(W[80]) })) : t_397; }), ({ auto t_398 = B(on_59); tru(t_398) ? js_mcall(E[2], W[269], M_none, 1, Vs({ S(W[79]) })) : t_398; }) }), 4);
 return UNDEF;
 }
 static V w12(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b12(E)); }
 /* a function, circle-face.js:21 */
 static V b14(V *E, V q_60) {
-return js_mcall(E[0], W[271], M_none, 1, Vs({ q_60 }));
+return js_mcall(E[0], W[269], M_none, 1, Vs({ q_60 }));
 }
 static V w14(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b14(E, (n > 0 ? A[0] : UNDEF))); }
 /* wears, circle-face.js:21 */
 static V b13(V *E) {
-return ((tru(js_call(E[0].o->v[0], 0, nullptr)) || tru(js_call(E[1].o->v[0], 0, nullptr))) ? js_arr(nullptr, 0) : js_mcall(get(E[2].o->v[0], W[181], &C[257]), W[272], M_filter, 1, Vs({ js_fn(w14, Vs({ E[3] }), 1) })));
+return ((tru(js_call(E[0].o->v[0], 0, nullptr)) || tru(js_call(E[1].o->v[0], 0, nullptr))) ? js_arr(nullptr, 0) : js_mcall(get(E[2].o->v[0], W[181], &C[257]), W[270], M_filter, 1, Vs({ js_fn(w14, Vs({ E[3] }), 1) })));
 }
 static V w13(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b13(E)); }
 /* seat, circle-face.js:23 */
 static V b15(V *E, V h_61, V on_62) {
-return idx(get(E[0].o->v[0], W[160], &C[258]), (tru(js_mcall(on_62, W[267], M_includes, 1, Vs({ S(W[161]) }))) ? S(W[161]) : (tru(get(h_61, W[76], &C[259])) ? S(W[76]) : (tru(get(h_61, W[77], &C[260])) ? S(W[77]) : S(W[78])))));
+return idx(get(E[0].o->v[0], W[160], &C[258]), (tru(js_mcall(on_62, W[265], M_includes, 1, Vs({ S(W[161]) }))) ? S(W[161]) : (tru(get(h_61, W[76], &C[259])) ? S(W[76]) : (tru(get(h_61, W[77], &C[260])) ? S(W[77]) : S(W[78])))));
 }
 static V w15(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b15(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
 /* up, circle-face.js:24 */
 static V b16(V *E, V h_63, V on_64) {
-return (tru(js_mcall(on_64, W[267], M_includes, 1, Vs({ S(W[160]) }))) ? js_add(js_call(E[0].o->v[0], 2, Vs({ h_63, on_64 })), get(get(E[1].o->v[0], W[160], &C[261]), W[164], &C[262])) : N(mx(mx(num(js_call(E[2].o->v[0], 1, Vs({ h_63 }))), num((tru(js_mcall(on_64, W[267], M_includes, 1, Vs({ S(W[159]) }))) ? get(E[1].o->v[0], W[183], &C[263]) : N((float)(0))))), num((tru(js_mcall(on_64, W[267], M_includes, 1, Vs({ S(W[161]) }))) ? get(E[1].o->v[0], W[161], &C[264]) : N((float)(0)))))));
+return (tru(js_mcall(on_64, W[265], M_includes, 1, Vs({ S(W[160]) }))) ? js_add(js_call(E[0].o->v[0], 2, Vs({ h_63, on_64 })), get(get(E[1].o->v[0], W[160], &C[261]), W[164], &C[262])) : N(mx(mx(num(js_call(E[2].o->v[0], 1, Vs({ h_63 }))), num((tru(js_mcall(on_64, W[265], M_includes, 1, Vs({ S(W[159]) }))) ? get(E[1].o->v[0], W[183], &C[263]) : N((float)(0))))), num((tru(js_mcall(on_64, W[265], M_includes, 1, Vs({ S(W[161]) }))) ? get(E[1].o->v[0], W[161], &C[264]) : N((float)(0)))))));
 }
 static V w16(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b16(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
 /* neck, circle-face.js:25 */
@@ -2063,7 +2063,7 @@ return (tru(get(h_65, W[79], &C[265])) ? js_add(get(get(E[0].o->v[0], W[186], &C
 static V w17(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b17(E, (n > 0 ? A[0] : UNDEF))); }
 /* down, circle-face.js:26 */
 static V b18(V *E, V h_66, V on_67) {
-return (tru(js_mcall(on_67, W[267], M_includes, 1, Vs({ S(W[158]) }))) ? js_add(js_call(E[0], 1, Vs({ h_66 })), ((num(get(E[1].o->v[0], W[184], &C[276])) * num(get(E[1].o->v[0], W[109], &C[277]))) / (float)(15))) : js_call(E[2].o->v[0], 1, Vs({ h_66 })));
+return (tru(js_mcall(on_67, W[265], M_includes, 1, Vs({ S(W[158]) }))) ? js_add(js_call(E[0], 1, Vs({ h_66 })), ((num(get(E[1].o->v[0], W[184], &C[276])) * num(get(E[1].o->v[0], W[109], &C[277]))) / (float)(15))) : js_call(E[2].o->v[0], 1, Vs({ h_66 })));
 }
 static V w18(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b18(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
 /* a function, circle-face.js:26 */
@@ -2073,7 +2073,7 @@ return ({ auto t_401 = idx(get(E[0].o->v[0], W[187], &C[279]), q_69); tru(t_401)
 static V w20(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b20(E, (n > 0 ? A[0] : UNDEF))); }
 /* out, circle-face.js:26 */
 static float b19(V *E, V on_68) {
-return ({ V t_399 = ({ V t_400 = js_arr(nullptr, 0); js_push(t_400, js_add(get(E[0].o->v[0], W[28], &C[278]), (float)(1))); js_push_all(t_400, js_mcall(on_68, W[268], M_map, 1, Vs({ js_fn(w20, Vs({ O(E[1].o) }), 1) }))); t_400; }); js_minmax(true, t_399.o->n, t_399.o->v); });
+return ({ V t_399 = ({ V t_400 = js_arr(nullptr, 0); js_push(t_400, js_add(get(E[0].o->v[0], W[28], &C[278]), (float)(1))); js_push_all(t_400, js_mcall(on_68, W[266], M_map, 1, Vs({ js_fn(w20, Vs({ O(E[1].o) }), 1) }))); t_400; }); js_minmax(true, t_399.o->n, t_399.o->v); });
 }
 static V w19(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b19(E, (n > 0 ? A[0] : UNDEF))); }
 /* top, circle-face.js:27 */
@@ -2088,7 +2088,7 @@ return (tru(get(h_71, W[79], &C[288])) ? get(get(E[0].o->v[0], W[139], &C[289]),
 static V w22(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b22(E, (n > 0 ? A[0] : UNDEF))); }
 /* light, circle-face.js:31 */
 static float b24(V c_79) {
-V v_80 = N(js_parseint(js_mcall(c_79, W[273], M_slice, 1, Vs({ N((float)(1)) })), (float)(16))); (void)v_80;
+V v_80 = N(js_parseint(js_mcall(c_79, W[271], M_slice, 1, Vs({ N((float)(1)) })), (float)(16))); (void)v_80;
 return ((((float)((int32_t)num(v_80) >> (int32_t)(float)(16)) * 0.3f) + ((float)((int32_t)(float)((int32_t)num(v_80) >> (int32_t)(float)(8)) & (int32_t)(float)(255)) * 0.59f)) + ((float)((int32_t)num(v_80) & (int32_t)(float)(255)) * 0.11f));
 return 0;
 }
@@ -2103,7 +2103,7 @@ static V b25(V p_81, float n_82) {
 V l_83 = js_arr(nullptr, 0); (void)l_83;
 { int i_84 = 0; (void)i_84; for (; (((float)(i_84) <= n_82)); i_84++) { float t_85 = ((float)(i_84) / n_82); (void)t_85;
 float v_86 = ((float)(1) - t_85); (void)v_86;
-(void)js_mcall(l_83, W[239], M_push, 1, Vs({ js_mcall(js_arr(Vs({ N((float)(0)), N((float)(1)) }), 2), W[268], M_map, 1, Vs({ js_fn(w26, Vs({ p_81, val(v_86), val(t_85) }), 3) })) })); } }
+(void)js_mcall(l_83, W[239], M_push, 1, Vs({ js_mcall(js_arr(Vs({ N((float)(0)), N((float)(1)) }), 2), W[266], M_map, 1, Vs({ js_fn(w26, Vs({ p_81, val(v_86), val(t_85) }), 3) })) })); } }
 return l_83;
 return UNDEF;
 }
@@ -2193,7 +2193,7 @@ return UNDEF;
 static V w4(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b4((n > 0 ? A[0] : UNDEF))); }
 /* the script circle-face.js */
 static void s59(void) {
-set(js_global("window"), W[295], js_fn(w4, nullptr, 0), &C[333]);
+set(js_global("window"), W[292], js_fn(w4, nullptr, 0), &C[333]);
 
 }
 /* cl, his-hand.js:4 */
@@ -2203,7 +2203,7 @@ return mx((float)(0), mn((float)(1), num(v_406)));
 static V w62(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b62((n > 0 ? A[0] : UNDEF))); }
 /* at, his-hand.js:8 */
 static V b66(V *E, V p_438) {
-V u_426 = idx(p_438, 0); (void)u_426; V v_427 = idx(p_438, 1); (void)v_427; return js_arr(Vs({ js_add(get(E[0], W[296], &C[338]), ((((num(u_426) * num(get(E[0], W[67], &C[339]))) * num(E[1])) - (num(v_427) * num(E[2]))) * num(get(E[0], W[297], &C[340])))), js_add(get(E[0], W[81], &C[341]), ((((num(u_426) * num(get(E[0], W[67], &C[342]))) * num(E[2])) + (num(v_427) * num(E[1]))) * num(get(E[0], W[297], &C[343])))) }), 2);
+V u_426 = idx(p_438, 0); (void)u_426; V v_427 = idx(p_438, 1); (void)v_427; return js_arr(Vs({ js_add(get(E[0], W[293], &C[338]), ((((num(u_426) * num(get(E[0], W[67], &C[339]))) * num(E[1])) - (num(v_427) * num(E[2]))) * num(get(E[0], W[294], &C[340])))), js_add(get(E[0], W[81], &C[341]), ((((num(u_426) * num(get(E[0], W[67], &C[342]))) * num(E[2])) + (num(v_427) * num(E[1]))) * num(get(E[0], W[294], &C[343])))) }), 2);
 }
 static V w66(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b66(E, (n > 0 ? A[0] : UNDEF))); }
 /* p, his-hand.js:5 */
@@ -2217,7 +2217,7 @@ V p_409 = js_fn(w64, Vs({ P_408 }), 1); (void)p_409;
 (void)js_mcall(x_407, W[225], M_beginPath, 0, nullptr);
 (void)({ V t_441 = x_407; V t_442 = ({ V t_443 = js_arr(nullptr, 0); js_push_all(t_443, idx(P_408, 0)); t_443; }); js_mcall(t_441, W[226], M_moveTo, t_442.o->n, t_442.o->v); });
 { int i_411 = 0; (void)i_411; for (; (((float)((i_411 + 1)) < js_len(P_408))); i_411++) { V a_412 = js_call(p_409, 1, Vs({ N((float)((i_411 - 1))) })); (void)a_412; V b_413 = js_call(p_409, 1, Vs({ N((float)(i_411)) })); (void)b_413; V c_414 = js_call(p_409, 1, Vs({ N((float)((i_411 + 1))) })); (void)c_414; V d_415 = js_call(p_409, 1, Vs({ N((float)((i_411 + 2))) })); (void)d_415;
-(void)({ V t_444 = x_407; V t_445 = ({ V t_446 = js_arr(nullptr, 0); js_push(t_446, js_add(idx(b_413, 0), ((num(idx(c_414, 0)) - num(idx(a_412, 0))) / (float)(6)))); js_push(t_446, js_add(idx(b_413, 1), ((num(idx(c_414, 1)) - num(idx(a_412, 1))) / (float)(6)))); js_push(t_446, N((num(idx(c_414, 0)) - ((num(idx(d_415, 0)) - num(idx(b_413, 0))) / (float)(6))))); js_push(t_446, N((num(idx(c_414, 1)) - ((num(idx(d_415, 1)) - num(idx(b_413, 1))) / (float)(6))))); js_push_all(t_446, c_414); t_446; }); js_mcall(t_444, W[298], M_bezierCurveTo, t_445.o->n, t_445.o->v); }); } }
+(void)({ V t_444 = x_407; V t_445 = ({ V t_446 = js_arr(nullptr, 0); js_push(t_446, js_add(idx(b_413, 0), ((num(idx(c_414, 0)) - num(idx(a_412, 0))) / (float)(6)))); js_push(t_446, js_add(idx(b_413, 1), ((num(idx(c_414, 1)) - num(idx(a_412, 1))) / (float)(6)))); js_push(t_446, N((num(idx(c_414, 0)) - ((num(idx(d_415, 0)) - num(idx(b_413, 0))) / (float)(6))))); js_push(t_446, N((num(idx(c_414, 1)) - ((num(idx(d_415, 1)) - num(idx(b_413, 1))) / (float)(6))))); js_push_all(t_446, c_414); t_446; }); js_mcall(t_444, W[295], M_bezierCurveTo, t_445.o->n, t_445.o->v); }); } }
 return UNDEF;
 }
 static V w63(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b63((n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
@@ -2228,7 +2228,7 @@ return js_add(idx(E[0], k_430), ((num(js_add(idx(idx(get(PT_402, W[189], &C[353]
 static V w68(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b68(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, his-hand.js:10 */
 static V b67(V *E, V o_428, V i_429) {
-return js_call(E[0], 1, Vs({ js_mcall(js_arr(Vs({ N((float)(0)), N((float)(1)) }), 2), W[268], M_map, 1, Vs({ js_fn(w68, Vs({ o_428, i_429, val(num(E[1])), val(num(E[2])) }), 4) })) }));
+return js_call(E[0], 1, Vs({ js_mcall(js_arr(Vs({ N((float)(0)), N((float)(1)) }), 2), W[266], M_map, 1, Vs({ js_fn(w68, Vs({ o_428, i_429, val(num(E[1])), val(num(E[2])) }), 4) })) }));
 }
 static V w67(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b67(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
 /* a function, his-hand.js:11 */
@@ -2247,12 +2247,12 @@ V at_424 = js_fn(w66, Vs({ H_417, val(co_420), val(si_421) }), 3); (void)at_424;
 set(x_416, W[231], ({ auto t_439 = S(W[229]); set(x_416, W[230], t_439, &C[344]); t_439; }), &C[345]);
 set(x_416, W[234], ink_418, &C[346]);
 set(x_416, W[233], back_419, &C[347]);
-set(x_416, W[232], val(((num(get(PT_402, W[96], &C[348])) * num(get(H_417, W[297], &C[349]))) * num(({ auto t_440 = get(H_417, W[96], &C[350]); tru(t_440) ? t_440 : N((float)(1)); })))), &C[351]);
-(void)b63(x_416, js_mcall(get(PT_402, W[93], &C[352]), W[268], M_map, 1, Vs({ js_fn(w67, Vs({ at_424, val(f_423), val(c_422) }), 3) })));
+set(x_416, W[232], val(((num(get(PT_402, W[96], &C[348])) * num(get(H_417, W[294], &C[349]))) * num(({ auto t_440 = get(H_417, W[96], &C[350]); tru(t_440) ? t_440 : N((float)(1)); })))), &C[351]);
+(void)b63(x_416, js_mcall(get(PT_402, W[93], &C[352]), W[266], M_map, 1, Vs({ js_fn(w67, Vs({ at_424, val(f_423), val(c_422) }), 3) })));
 (void)js_mcall(x_416, W[167], M_fill, 0, nullptr);
 (void)js_mcall(x_416, W[236], M_stroke, 0, nullptr);
 float fold_425 = b62(N((((float)(2) * c_422) - (float)(1)))); (void)fold_425;
-if (((fold_425 > (float)(0)))) { { V l_447 = get(PT_402, W[191], &C[356]); if (l_447.t != T_OBJ || l_447.o->kind != K_ARR) js_bad("for of"); else for (int i_448 = 0; i_448 < l_447.o->n; i_448++) { V t_449 = l_447.o->v[i_448]; V a_431 = idx(t_449, 0); (void)a_431; V b_432 = idx(t_449, 1); (void)b_432; { (void)b63(x_416, js_arr(Vs({ js_call(at_424, 1, Vs({ a_431 })), js_call(at_424, 1, Vs({ js_mcall(js_arr(Vs({ N((float)(0)), N((float)(1)) }), 2), W[268], M_map, 1, Vs({ js_fn(w69, Vs({ a_431, b_432, val(fold_425) }), 3) })) })) }), 2));
+if (((fold_425 > (float)(0)))) { { V l_447 = get(PT_402, W[191], &C[356]); if (l_447.t != T_OBJ || l_447.o->kind != K_ARR) js_bad("for of"); else for (int i_448 = 0; i_448 < l_447.o->n; i_448++) { V t_449 = l_447.o->v[i_448]; V a_431 = idx(t_449, 0); (void)a_431; V b_432 = idx(t_449, 1); (void)b_432; { (void)b63(x_416, js_arr(Vs({ js_call(at_424, 1, Vs({ a_431 })), js_call(at_424, 1, Vs({ js_mcall(js_arr(Vs({ N((float)(0)), N((float)(1)) }), 2), W[266], M_map, 1, Vs({ js_fn(w69, Vs({ a_431, b_432, val(fold_425) }), 3) })) })) }), 2));
 (void)js_mcall(x_416, W[236], M_stroke, 0, nullptr); } } } }
 (void)js_mcall(x_416, W[237], M_restore, 0, nullptr);
 return UNDEF;
@@ -2270,12 +2270,12 @@ PT_402 = get(get(js_global("window"), W[221], &C[357]), W[218], &C[358]);
 cl_403 = js_fn(w62, nullptr, 0);
 smooth_404 = js_fn(w63, nullptr, 0);
 
-set(js_global("window"), W[300], js_objlit(KT[51], Vs({ draw_405, js_fn(w70, nullptr, 0), get(PT_402, W[24], &C[359]) }), 3), &C[360]);
+set(js_global("window"), W[297], js_objlit(KT[51], Vs({ draw_405, js_fn(w70, nullptr, 0), get(PT_402, W[24], &C[359]) }), 3), &C[360]);
 
 }
 /* a function, clock-faces.js:28 */
 static V b80(V *E, V q_493, V i_494) {
-if (!tru(i_494)) { (void)js_mcall(E[0], W[226], M_moveTo, 2, Vs({ idx(q_493, 0), idx(q_493, 1) })); } else { if (((js_len(q_493) == (float)(2)))) { (void)js_mcall(E[0], W[241], M_lineTo, 2, Vs({ idx(q_493, 0), idx(q_493, 1) })); } else { if (((js_len(q_493) == (float)(6)))) { (void)js_mcall(E[0], W[298], M_bezierCurveTo, 6, Vs({ idx(q_493, 0), idx(q_493, 1), idx(q_493, 2), idx(q_493, 3), idx(q_493, 4), idx(q_493, 5) })); } else { (void)js_mcall(E[0], W[235], M_closePath, 0, nullptr); } } }
+if (!tru(i_494)) { (void)js_mcall(E[0], W[226], M_moveTo, 2, Vs({ idx(q_493, 0), idx(q_493, 1) })); } else { if (((js_len(q_493) == (float)(2)))) { (void)js_mcall(E[0], W[241], M_lineTo, 2, Vs({ idx(q_493, 0), idx(q_493, 1) })); } else { if (((js_len(q_493) == (float)(6)))) { (void)js_mcall(E[0], W[295], M_bezierCurveTo, 6, Vs({ idx(q_493, 0), idx(q_493, 1), idx(q_493, 2), idx(q_493, 3), idx(q_493, 4), idx(q_493, 5) })); } else { (void)js_mcall(E[0], W[235], M_closePath, 0, nullptr); } } }
 return UNDEF;
 }
 static V w80(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b80(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
@@ -2283,10 +2283,10 @@ static V w80(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b8
 static V b79(V g_482, V n_483, V x_484, V y_485, float h_486, float pen_487, V ink_488, V r_489, V sx_490, V rim_491) {
 float k_492 = (h_486 / (float)(100)); (void)k_492;
 (void)js_mcall(g_482, W[228], M_save, 0, nullptr);
-(void)js_mcall(g_482, W[301], M_translate, 2, Vs({ x_484, y_485 }));
-if (tru(r_489)) { (void)js_mcall(g_482, W[302], M_rotate, 1, Vs({ r_489 })); }
-(void)js_mcall(g_482, W[303], M_scale, 2, Vs({ N((k_492 * mx(0.04f, num(sx_490)))), N(k_492) }));
-(void)js_mcall(g_482, W[301], M_translate, 2, Vs({ N((float)((-30))), N((float)((-50))) }));
+(void)js_mcall(g_482, W[298], M_translate, 2, Vs({ x_484, y_485 }));
+if (tru(r_489)) { (void)js_mcall(g_482, W[299], M_rotate, 1, Vs({ r_489 })); }
+(void)js_mcall(g_482, W[300], M_scale, 2, Vs({ N((k_492 * mx(0.04f, num(sx_490)))), N(k_492) }));
+(void)js_mcall(g_482, W[298], M_translate, 2, Vs({ N((float)((-30))), N((float)((-50))) }));
 set(g_482, W[231], ({ auto t_689 = S(W[229]); set(g_482, W[230], t_689, &C[361]); t_689; }), &C[362]);
 (void)js_mcall(g_482, W[225], M_beginPath, 0, nullptr);
 (void)js_mcall(idx(DIGITS_461, n_483), W[224], M_forEach, 1, Vs({ js_fn(w80, Vs({ g_482 }), 1) }));
@@ -2422,15 +2422,15 @@ float h_534 = (num(get(Z_533, W[164], &C[385])) * e_531); (void)h_534;
 float w_535 = (0.6f * h_534); (void)w_535;
 V D_536 = ((((num(idx(t_528, 0)) > (float)(9))) || tru(idx(t_528, 2))) ? js_arr(Vs({ N(floorf((num(idx(t_528, 0)) / (float)(10)))), N(fmodf(num(idx(t_528, 0)), (float)(10))) }), 2) : js_arr(Vs({ idx(t_528, 0) }), 1)); (void)D_536;
 float gap_537 = (num(get(Z_533, W[57], &C[386])) * h_534); (void)gap_537;
-float mid_538 = (num(get(Z_533, W[206], &C[387])) * h_534); (void)mid_538;
+float mid_538 = (num(get(Z_533, W[209], &C[387])) * h_534); (void)mid_538;
 float step_539 = (w_535 + gap_537); (void)step_539;
 float all_540 = ((((js_len(D_536) + (float)(2)) * w_535) + (js_len(D_536) * gap_537)) + mid_538); (void)all_540;
 float at_541 = ((x_529 - (all_540 / (float)(2))) + (w_535 / (float)(2))); (void)at_541;
-{ V l_701 = D_536; if (l_701.t != T_OBJ || l_701.o->kind != K_ARR) js_bad("for of"); else for (int i_702 = 0; i_702 < l_701.o->n; i_702++) { V n_543 = l_701.o->v[i_702]; (void)n_543; { (void)b79(g_527, n_543, N(at_541), y_530, h_534, (num(get(Z_533, W[205], &C[388])) * h_534), ink_532, N((float)(0)), N((float)(1)), B(false));
+{ V l_701 = D_536; if (l_701.t != T_OBJ || l_701.o->kind != K_ARR) js_bad("for of"); else for (int i_702 = 0; i_702 < l_701.o->n; i_702++) { V n_543 = l_701.o->v[i_702]; (void)n_543; { (void)b79(g_527, n_543, N(at_541), y_530, h_534, (num(get(Z_533, W[208], &C[388])) * h_534), ink_532, N((float)(0)), N((float)(1)), B(false));
 at_541 += step_539; } } }
 float edge_542 = ((at_541 - gap_537) - (w_535 / (float)(2))); (void)edge_542;
 { V l_704 = js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2); if (l_704.t != T_OBJ || l_704.o->kind != K_ARR) js_bad("for of"); else for (int i_705 = 0; i_705 < l_704.o->n; i_705++) { V s_544 = l_704.o->v[i_705]; (void)s_544; { (void)b82(g_527, N((edge_542 + (mid_538 / (float)(2)))), js_add(y_530, ((num(s_544) * 0.2f) * h_534)), N((num(get(Z_533, W[68], &C[389])) * h_534)), ink_532); } } }
-{ V l_707 = js_arr(Vs({ js_arr(Vs({ N(floorf((num(idx(t_528, 1)) / (float)(10)))), N((float)(0)) }), 2), js_arr(Vs({ N(fmodf(num(idx(t_528, 1)), (float)(10))), N((float)(1)) }), 2) }), 2); if (l_707.t != T_OBJ || l_707.o->kind != K_ARR) js_bad("for of"); else for (int i_708 = 0; i_708 < l_707.o->n; i_708++) { V t_709 = l_707.o->v[i_708]; V n_545 = idx(t_709, 0); (void)n_545; V i_546 = idx(t_709, 1); (void)i_546; { (void)b79(g_527, n_545, N((((edge_542 + mid_538) + (w_535 / (float)(2))) + (num(i_546) * step_539))), y_530, h_534, (num(get(Z_533, W[205], &C[390])) * h_534), ink_532, N((float)(0)), N((float)(1)), B(false)); } } }
+{ V l_707 = js_arr(Vs({ js_arr(Vs({ N(floorf((num(idx(t_528, 1)) / (float)(10)))), N((float)(0)) }), 2), js_arr(Vs({ N(fmodf(num(idx(t_528, 1)), (float)(10))), N((float)(1)) }), 2) }), 2); if (l_707.t != T_OBJ || l_707.o->kind != K_ARR) js_bad("for of"); else for (int i_708 = 0; i_708 < l_707.o->n; i_708++) { V t_709 = l_707.o->v[i_708]; V n_545 = idx(t_709, 0); (void)n_545; V i_546 = idx(t_709, 1); (void)i_546; { (void)b79(g_527, n_545, N((((edge_542 + mid_538) + (w_535 / (float)(2))) + (num(i_546) * step_539))), y_530, h_534, (num(get(Z_533, W[208], &C[390])) * h_534), ink_532, N((float)(0)), N((float)(1)), B(false)); } } }
 return UNDEF;
 }
 static V w86(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b86((n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF), (n > 2 ? num(A[2]) : NAN), (n > 3 ? A[3] : UNDEF), (n > 4 ? num(A[4]) : NAN), (n > 5 ? A[5] : UNDEF))); }
@@ -2451,9 +2451,9 @@ V H_602 = js_fn(w97, Vs({ val(x_600), val(y_601), a_593, val(side_597), U_595 })
 (void)js_call(E[0].o->v[0], 4, Vs({ g_592, js_call(H_602, 1, Vs({ N(line_599) })), LIGHT_452, (tru(full_596) ? LIGHT_452 : DARK_451) }));
 if (!tru(full_596)) { return UNDEF; }
 (void)js_mcall(g_592, W[228], M_save, 0, nullptr);
-(void)js_mcall(g_592, W[301], M_translate, 2, Vs({ N(x_600), N(y_601) }));
-(void)js_mcall(g_592, W[302], M_rotate, 1, Vs({ a_593 }));
-(void)js_mcall(g_592, W[303], M_scale, 2, Vs({ N(((float)(side_597) * num(U_595))), U_595 }));
+(void)js_mcall(g_592, W[298], M_translate, 2, Vs({ N(x_600), N(y_601) }));
+(void)js_mcall(g_592, W[299], M_rotate, 1, Vs({ a_593 }));
+(void)js_mcall(g_592, W[300], M_scale, 2, Vs({ N(((float)(side_597) * num(U_595))), U_595 }));
 set(g_592, W[234], DARK_451, &C[392]);
 set(g_592, W[232], val(0.1f), &C[393]);
 set(g_592, W[231], S(W[229]), &C[394]);
@@ -2472,13 +2472,13 @@ static V w96(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b9
 /* hands, clock-faces.js:66 */
 static V b98(V *E, V g_606, V s_607) {
 V T_608 = js_call(E[0].o->v[0], 0, nullptr); (void)T_608;
-V quiet_609 = js_mcall(E[1], W[214], M_none, 0, nullptr); (void)quiet_609;
-V glide_610 = js_mcall(E[1], W[308], M_none, 0, nullptr); (void)glide_610;
+V quiet_609 = js_mcall(E[1], W[305], M_none, 0, nullptr); (void)quiet_609;
+V glide_610 = js_mcall(E[1], W[306], M_none, 0, nullptr); (void)glide_610;
 if (((num(quiet_609) > (float)(1)))) { (void)b88(g_606, quiet_609, glide_610, num(s_607), N((float)((tru(E[2].o->v[0]) ? 74 : 12)))); }
 { int i_611 = 0; (void)i_611; for (; ((i_611 < 12)); i_611++) { (void)({ auto a_713 = g_606; auto a_714 = N(b77(N((((float)(i_611) * TAU_455) / (float)(12))), 174.5f)); auto a_715 = N(b78(N((((float)(i_611) * TAU_455) / (float)(12))), 174.5f)); auto a_716 = N((tru((i_611 % 3)) ? 2.6f : (tru(quiet_609) ? ((eq(quiet_609, N((float)(2)))) ? 2.9f : (float)(4)) : (float)(5)))); auto a_717 = ((tru((i_611 % 3)) || tru(quiet_609)) ? HALF_453 : LIGHT_452); b82(a_713, a_714, a_715, a_716, a_717); }); } }
-if (tru(E[2].o->v[0])) { (void)js_mcall(E[2].o->v[0], W[309], M_none, 5, Vs({ g_606, N((float)(0)), N((float)(5)), N(0.44f), js_objlit(KT[53], Vs({ N(b77(get(T_608, W[310], &C[396]), 0.8f)), N(b78(get(T_608, W[310], &C[397]), 0.8f)), N(0.8f), N(0.9f) }), 4) })); } else { (void)b82(g_606, N((float)(0)), N((float)(0)), N((float)(7)), LIGHT_452); }
-(void)js_call(E[3].o->v[0], 5, Vs({ g_606, get(T_608, W[310], &C[398]), N((float)(165)), N(23.5f), B(false) }));
-(void)js_call(E[3].o->v[0], 5, Vs({ g_606, get(T_608, W[311], &C[399]), N((float)(125)), N(29.5f), B(true) }));
+if (tru(E[2].o->v[0])) { (void)js_mcall(E[2].o->v[0], W[307], M_none, 5, Vs({ g_606, N((float)(0)), N((float)(5)), N(0.44f), js_objlit(KT[53], Vs({ N(b77(get(T_608, W[308], &C[396]), 0.8f)), N(b78(get(T_608, W[308], &C[397]), 0.8f)), N(0.8f), N(0.9f) }), 4) })); } else { (void)b82(g_606, N((float)(0)), N((float)(0)), N((float)(7)), LIGHT_452); }
+(void)js_call(E[3].o->v[0], 5, Vs({ g_606, get(T_608, W[308], &C[398]), N((float)(165)), N(23.5f), B(false) }));
+(void)js_call(E[3].o->v[0], 5, Vs({ g_606, get(T_608, W[309], &C[399]), N((float)(125)), N(29.5f), B(true) }));
 if ((eq(quiet_609, N((float)(1))))) { (void)b88(g_606, quiet_609, glide_610, num(s_607), N((float)(0))); }
 return UNDEF;
 }
@@ -2487,12 +2487,12 @@ static V w98(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b9
 static V b99(V *E, V g_612, V s_613) {
 V T_614 = js_call(E[0].o->v[0], 0, nullptr); (void)T_614;
 { int i_615 = 0; (void)i_615; for (; ((i_615 < 60)); i_615++) { if (tru((i_615 % 5))) { (void)({ auto a_718 = g_612; auto a_719 = N(b77(N((((float)(i_615) * TAU_455) / (float)(60))), (float)(171))); auto a_720 = N(b78(N((((float)(i_615) * TAU_455) / (float)(60))), (float)(171))); auto a_721 = N(1.4f); auto a_722 = HALF_453; b82(a_718, a_719, a_720, a_721, a_722); }); } else { if (tru((i_615 % 15))) { (void)b83(g_612, N((((float)(i_615) * TAU_455) / (float)(60))), N((float)(147)), N((float)(160)), N((float)(6)), LIGHT_452); } else { (void)({ auto a_724 = g_612; auto a_725 = ({ auto t_723 = ((float)(i_615) / (float)(5)); tru(t_723) ? t_723 : (float)(12); }); auto a_726 = B(false); auto a_727 = b77(N((((float)(i_615) * TAU_455) / (float)(60))), (float)(149)); auto a_728 = N(b78(N((((float)(i_615) * TAU_455) / (float)(60))), (float)(149))); auto a_729 = (float)(27); auto a_730 = N(5.4f); auto a_731 = N((float)(5)); auto a_732 = LIGHT_452; b81(a_724, a_725, a_726, a_727, a_728, a_729, a_730, a_731, a_732); }); } } } }
-(void)({ auto a_733 = g_612; auto a_734 = js_mcall(E[1], W[214], M_none, 0, nullptr); auto a_735 = js_mcall(E[1], W[308], M_none, 0, nullptr); auto a_736 = num(s_613); auto a_737 = N((float)(43)); b88(a_733, a_734, a_735, a_736, a_737); });
-(void)b83(g_612, get(T_614, W[310], &C[400]), N((float)(43)), N((float)(121)), N((float)(17)), DARK_451);
-(void)b83(g_612, get(T_614, W[310], &C[401]), N((float)(43)), N((float)(121)), N((float)(9)), LIGHT_452);
-(void)b83(g_612, get(T_614, W[311], &C[402]), N((float)(43)), N((float)(82)), N((float)(27)), DARK_451);
-(void)b83(g_612, get(T_614, W[311], &C[403]), N((float)(43)), N((float)(82)), N((float)(19)), LIGHT_452);
-if (tru(E[2].o->v[0])) { (void)js_mcall(E[2].o->v[0], W[261], M_none, 5, Vs({ g_612, N((float)(40)), N((float)(15)), N(b77(get(T_614, W[310], &C[404]), (float)(1))), N(b78(get(T_614, W[310], &C[405]), (float)(1))) })); } else { (void)b82(g_612, N((float)(0)), N((float)(0)), N((float)(9)), LIGHT_452); }
+(void)({ auto a_733 = g_612; auto a_734 = js_mcall(E[1], W[305], M_none, 0, nullptr); auto a_735 = js_mcall(E[1], W[306], M_none, 0, nullptr); auto a_736 = num(s_613); auto a_737 = N((float)(43)); b88(a_733, a_734, a_735, a_736, a_737); });
+(void)b83(g_612, get(T_614, W[308], &C[400]), N((float)(43)), N((float)(121)), N((float)(17)), DARK_451);
+(void)b83(g_612, get(T_614, W[308], &C[401]), N((float)(43)), N((float)(121)), N((float)(9)), LIGHT_452);
+(void)b83(g_612, get(T_614, W[309], &C[402]), N((float)(43)), N((float)(82)), N((float)(27)), DARK_451);
+(void)b83(g_612, get(T_614, W[309], &C[403]), N((float)(43)), N((float)(82)), N((float)(19)), LIGHT_452);
+if (tru(E[2].o->v[0])) { (void)js_mcall(E[2].o->v[0], W[259], M_none, 5, Vs({ g_612, N((float)(40)), N((float)(15)), N(b77(get(T_614, W[308], &C[404]), (float)(1))), N(b78(get(T_614, W[308], &C[405]), (float)(1))) })); } else { (void)b82(g_612, N((float)(0)), N((float)(0)), N((float)(9)), LIGHT_452); }
 return UNDEF;
 }
 static V w99(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b99(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
@@ -2508,18 +2508,18 @@ static V b100(V *E, V g_616, V s_617) {
 V T_618 = js_call(E[0].o->v[0], 0, nullptr); (void)T_618;
 (void)b85(g_616, 0.2f, js_fn(w101, Vs({ g_616 }), 1));
 { int i_623 = 0; (void)i_623; for (; ((i_623 < 12)); i_623++) { (void)({ auto a_738 = g_616; auto a_739 = N(b77(N((((float)(i_623) * TAU_455) / (float)(12))), (float)(138))); auto a_740 = N(b78(N((((float)(i_623) * TAU_455) / (float)(12))), (float)(138))); auto a_741 = N((tru((i_623 % 3)) ? (float)(3) : 5.5f)); auto a_742 = HALF_453; b82(a_738, a_739, a_740, a_741, a_742); }); } }
-(void)({ auto a_743 = g_616; auto a_744 = js_mcall(E[1], W[214], M_none, 0, nullptr); auto a_745 = js_mcall(E[1], W[308], M_none, 0, nullptr); auto a_746 = num(s_617); auto a_747 = N((float)(43)); b88(a_743, a_744, a_745, a_746, a_747); });
-float X_619 = b77(get(T_618, W[311], &C[406]), (float)(72)); (void)X_619;
-float Y_620 = b78(get(T_618, W[311], &C[407]), (float)(72)); (void)Y_620;
-float x_621 = b77(get(T_618, W[310], &C[408]), (float)(138)); (void)x_621;
-float y_622 = b78(get(T_618, W[310], &C[409]), (float)(138)); (void)y_622;
+(void)({ auto a_743 = g_616; auto a_744 = js_mcall(E[1], W[305], M_none, 0, nullptr); auto a_745 = js_mcall(E[1], W[306], M_none, 0, nullptr); auto a_746 = num(s_617); auto a_747 = N((float)(43)); b88(a_743, a_744, a_745, a_746, a_747); });
+float X_619 = b77(get(T_618, W[309], &C[406]), (float)(72)); (void)X_619;
+float Y_620 = b78(get(T_618, W[309], &C[407]), (float)(72)); (void)Y_620;
+float x_621 = b77(get(T_618, W[308], &C[408]), (float)(138)); (void)x_621;
+float y_622 = b78(get(T_618, W[308], &C[409]), (float)(138)); (void)y_622;
 (void)b82(g_616, N(X_619), N(Y_620), N((float)(40)), DARK_451);
 (void)b82(g_616, N(X_619), N(Y_620), N((float)(36)), LIGHT_452);
 (void)b81(g_616, num(js_call(E[2].o->v[0], 1, Vs({ E[3].o->v[0] }))), B(false), X_619, N(Y_620), (float)(34), N((float)(7)), N((float)(8)), DARK_451);
 (void)b82(g_616, N(x_621), N(y_622), N((float)(34)), DARK_451);
 (void)b84(g_616, N(x_621), N(y_622), N(28.3f), N(3.5f), LIGHT_452);
 (void)b81(g_616, num(E[4].o->v[0]), B(true), x_621, N(y_622), (float)(25), N((float)(5)), N((float)(6)), LIGHT_452);
-if (tru(E[5].o->v[0])) { (void)js_mcall(E[5].o->v[0], W[261], M_none, 5, Vs({ g_616, N((float)(32)), N(11.5f), N(b77(get(T_618, W[310], &C[410]), (float)(1))), N(b78(get(T_618, W[310], &C[411]), (float)(1))) })); }
+if (tru(E[5].o->v[0])) { (void)js_mcall(E[5].o->v[0], W[259], M_none, 5, Vs({ g_616, N((float)(32)), N(11.5f), N(b77(get(T_618, W[308], &C[410]), (float)(1))), N(b78(get(T_618, W[308], &C[411]), (float)(1))) })); }
 return UNDEF;
 }
 static V w100(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b100(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
@@ -2534,22 +2534,22 @@ static V w103(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b
 static V b102(V *E, V g_624, V s_625) {
 V now_626 = js_call(E[0].o->v[0], 0, nullptr); (void)now_626;
 bool half_627 = (num(E[1].o->v[0]) < 0.5f); (void)half_627;
-(void)({ auto a_748 = g_624; auto a_749 = js_mcall(E[2], W[214], M_none, 0, nullptr); auto a_750 = js_mcall(E[2], W[308], M_none, 0, nullptr); auto a_751 = num(s_625); auto a_752 = N((float)(148)); b88(a_748, a_749, a_750, a_751, a_752); });
+(void)({ auto a_748 = g_624; auto a_749 = js_mcall(E[2], W[305], M_none, 0, nullptr); auto a_750 = js_mcall(E[2], W[306], M_none, 0, nullptr); auto a_751 = num(s_625); auto a_752 = N((float)(148)); b88(a_748, a_749, a_750, a_751, a_752); });
 float wide_628 = (((num(E[1].o->v[0]) < (float)(1))) ? fabsf(cosf((b76(E[1].o->v[0]) * 3.14159265f))) : (float)(1)); (void)wide_628;
 V one_629 = ({ auto t_753 = ({ auto t_754 = get(E[2], W[180], &C[412]); tru(t_754) ? B(eq(idx(now_626, 0), N((float)(0)))) : t_754; }); tru(t_753) ? B((!(half_627) || (eq(idx(E[3].o->v[0], 0), N((float)(0)))))) : t_753; }); (void)one_629;
 (void)js_mcall(now_626, W[224], M_forEach, 1, Vs({ js_fn(w103, Vs({ one_629, g_624, val(half_627), O(E[3].o), val(wide_628) }), 5) }));
-if (tru(E[4].o->v[0])) { (void)js_mcall(E[4].o->v[0], W[261], M_none, 5, Vs({ g_624, N((float)(40)), N(23.5f), N(0.3f), N((-0.2f)) })); } else { (void)b82(g_624, N((float)((-16))), N((float)(0)), N((float)(8)), LIGHT_452);
+if (tru(E[4].o->v[0])) { (void)js_mcall(E[4].o->v[0], W[259], M_none, 5, Vs({ g_624, N((float)(40)), N(23.5f), N(0.3f), N((-0.2f)) })); } else { (void)b82(g_624, N((float)((-16))), N((float)(0)), N((float)(8)), LIGHT_452);
 (void)b82(g_624, N((float)(16)), N((float)(0)), N((float)(8)), LIGHT_452); }
 return UNDEF;
 }
 static V w102(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b102(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
 /* column, clock-faces.js:88 */
 static V b104(V *E, float i_632, V target_633) {
-V t_755 = E[0].o->v[0]; V T_634 = get(t_755, W[312], &C[413]); (void)T_634; V fly_635 = get(t_755, W[313], &C[414]); (void)fly_635;
+V t_755 = E[0].o->v[0]; V T_634 = get(t_755, W[310], &C[413]); (void)T_634; V fly_635 = get(t_755, W[311], &C[414]); (void)fly_635;
 V q_636 = idx(E[1].o->v[0], i_632); (void)q_636;
 V n_637 = val(floorf(((num(E[2].o->v[0]) / num(T_634)) - num(idx(get(E[0].o->v[0], W[92], &C[415]), i_632))))); (void)n_637;
 float u_638 = (((num(E[2].o->v[0]) / num(T_634)) - num(idx(get(E[0].o->v[0], W[92], &C[416]), i_632))) - num(n_637)); (void)u_638;
-V y_639 = idx(get(E[0].o->v[0], W[314], &C[417]), i_632); (void)y_639;
+V y_639 = idx(get(E[0].o->v[0], W[312], &C[417]), i_632); (void)y_639;
 float r_640 = (float)(0); (void)r_640;
 float sx_641 = (float)(1); (void)sx_641;
 if (((eq(n_637, js_add(E[3].o->v[0], (float)(1)))) && (((u_638 + (float)(1)) < num(js_add((float)(1), fly_635)))))) { n_637 = E[3].o->v[0];
@@ -2557,18 +2557,18 @@ u_638 += (float)(1); }
 bool up_642 = eq(n_637, E[3].o->v[0]); (void)up_642;
 float k_643 = (u_638 / num(((up_642) ? js_add((float)(1), fly_635) : fly_635))); (void)k_643;
 bool air_644 = (((k_643 < (float)(1))) && ((num(n_637) >= (float)(0)))); (void)air_644;
-if (((num(n_637) > num(get(q_636, W[315], &C[418]))))) { set(q_636, W[315], n_637, &C[419]);
-set(q_636, W[317], get(q_636, W[316], &C[420]), &C[421]);
-if (!((num(n_637) < num(E[3].o->v[0])))) { set(q_636, W[316], target_633, &C[422]); } }
-V v_645 = get(q_636, W[316], &C[423]); (void)v_645;
+if (((num(n_637) > num(get(q_636, W[313], &C[418]))))) { set(q_636, W[313], n_637, &C[419]);
+set(q_636, W[315], get(q_636, W[314], &C[420]), &C[421]);
+if (!((num(n_637) < num(E[3].o->v[0])))) { set(q_636, W[314], target_633, &C[422]); } }
+V v_645 = get(q_636, W[314], &C[423]); (void)v_645;
 if ((air_644)) { float p_646 = ((up_642) ? (((k_643 < 0.21f)) ? (k_643 / 0.42f) : (((k_643 > 0.79f)) ? (0.5f + ((k_643 - 0.79f) / 0.42f)) : 0.5f)) : k_643); (void)p_646;
 float over_647 = ((up_642) ? b74(N(((((num(E[2].o->v[0]) / num(T_634)) - num(E[3].o->v[0])) - 1.12f) / 0.24f))) : b74(N(((k_643 - 0.36f) / 0.28f)))); (void)over_647;
-y_639 = val((num(y_639) - (((num(get(E[0].o->v[0], W[281], &C[424])) * (float)(4)) * p_646) * ((float)(1) - p_646))));
+y_639 = val((num(y_639) - (((num(get(E[0].o->v[0], W[201], &C[424])) * (float)(4)) * p_646) * ((float)(1) - p_646))));
 r_640 = ((((float)((tru(fmodf(i_632, (float)(2))) ? 1 : (-1))) * 0.16f) * sinf((k_643 * TAU_455))) * ((up_642) ? 0.5f : (float)(1)));
 if (((up_642) && ((p_646 == 0.5f)))) { y_639 = js_add(y_639, ((float)(3) * sinf(((num(E[2].o->v[0]) * (float)(9)) + i_632)))); }
-if ((!eq(get(q_636, W[316], &C[425]), get(q_636, W[317], &C[426])))) { sx_641 = fabsf(cosf((over_647 * 3.14159265f)));
-if (((over_647 < 0.5f))) { v_645 = get(q_636, W[317], &C[427]); } } } else { if (((num(n_637) >= (float)(0)))) { y_639 = js_add(y_639, ((float)(9) * sinf(((3.14159265f * (u_638 - num(fly_635))) / ((float)(1) - num(fly_635)))))); } }
-return js_objlit(KT[54], Vs({ idx(get(E[0].o->v[0], W[318], &C[428]), i_632), y_639, N(r_640), N(sx_641), v_645, B(air_644), N(((air_644) ? ((float)(1) - (fabsf((num(y_639) - (num(idx(get(E[0].o->v[0], W[314], &C[429]), i_632)) - num(get(E[0].o->v[0], W[281], &C[430]))))) / num(get(E[0].o->v[0], W[281], &C[431])))) : (float)(0))) }), 7);
+if ((!eq(get(q_636, W[314], &C[425]), get(q_636, W[315], &C[426])))) { sx_641 = fabsf(cosf((over_647 * 3.14159265f)));
+if (((over_647 < 0.5f))) { v_645 = get(q_636, W[315], &C[427]); } } } else { if (((num(n_637) >= (float)(0)))) { y_639 = js_add(y_639, ((float)(9) * sinf(((3.14159265f * (u_638 - num(fly_635))) / ((float)(1) - num(fly_635)))))); } }
+return js_objlit(KT[54], Vs({ idx(get(E[0].o->v[0], W[316], &C[428]), i_632), y_639, N(r_640), N(sx_641), v_645, B(air_644), N(((air_644) ? ((float)(1) - (fabsf((num(y_639) - (num(idx(get(E[0].o->v[0], W[312], &C[429]), i_632)) - num(get(E[0].o->v[0], W[201], &C[430]))))) / num(get(E[0].o->v[0], W[201], &C[431])))) : (float)(0))) }), 7);
 return UNDEF;
 }
 static V w104(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b104(E, (n > 0 ? num(A[0]) : NAN), (n > 1 ? A[1] : UNDEF))); }
@@ -2579,12 +2579,12 @@ return js_call(E[0].o->v[0], 2, Vs({ i_662, v_661 }));
 static V w106(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b106(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
 /* Y, clock-faces.js:100 */
 static V b108(V *E, V i_675) {
-return (tru(get(idx(E[0], i_675), W[320], &C[438])) ? idx(get(E[1].o->v[0], W[314], &C[439]), i_675) : get(idx(E[0], i_675), W[81], &C[440]));
+return (tru(get(idx(E[0], i_675), W[318], &C[438])) ? idx(get(E[1].o->v[0], W[312], &C[439]), i_675) : get(idx(E[0], i_675), W[81], &C[440]));
 }
 static V w108(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b108(E, (n > 0 ? A[0] : UNDEF))); }
 /* way, clock-faces.js:100 */
 static V b109(V *E, V i_676, V j_677, V k_678) {
-return js_arr(Vs({ N(b75(num(get(idx(E[0], i_676), W[296], &C[441])), num(get(idx(E[0], j_677), W[296], &C[442])), b76(k_678))), N((({ auto a_769 = num(js_call(E[1], 1, Vs({ i_676 }))); auto a_770 = num(js_call(E[1], 1, Vs({ j_677 }))); auto a_771 = b76(k_678); b75(a_769, a_770, a_771); }) + ((float)(10) * sinf((3.14159265f * num(k_678)))))) }), 2);
+return js_arr(Vs({ N(b75(num(get(idx(E[0], i_676), W[293], &C[441])), num(get(idx(E[0], j_677), W[293], &C[442])), b76(k_678))), N((({ auto a_769 = num(js_call(E[1], 1, Vs({ i_676 }))); auto a_770 = num(js_call(E[1], 1, Vs({ j_677 }))); auto a_771 = b76(k_678); b75(a_769, a_770, a_771); }) + ((float)(10) * sinf((3.14159265f * num(k_678)))))) }), 2);
 }
 static V w109(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b109(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF), (n > 2 ? A[2] : UNDEF))); }
 /* a function, clock-faces.js:99 */
@@ -2595,7 +2595,7 @@ float n_668 = floorf(((num(E[0].o->v[0]) / num(E[1])) - num(idx(get(E[2].o->v[0]
 float u_669 = (((num(E[0].o->v[0]) / num(E[1])) - num(idx(get(E[2].o->v[0], W[92], &C[437]), a_666))) - n_668); (void)u_669;
 V Y_670 = js_fn(w108, Vs({ E[3], O(E[2].o) }), 2); (void)Y_670;
 V way_671 = js_fn(w109, Vs({ E[3], Y_670 }), 2); (void)way_671;
-V p_672 = (((u_669 < (0.5f - num(E[4])))) ? js_call(way_671, 3, Vs({ N((float)(a_666)), N((float)(b_667)), N((u_669 / (0.5f - num(E[4])))) })) : (((u_669 < 0.5f)) ? js_arr(Vs({ get(idx(E[3], b_667), W[296], &C[443]), js_call(Y_670, 1, Vs({ N((float)(b_667)) })) }), 2) : (((u_669 < num(E[5]))) ? js_call(way_671, 3, Vs({ N((float)(b_667)), N((float)(a_666)), N(((u_669 - 0.5f) / (num(E[5]) - 0.5f))) })) : js_arr(Vs({ get(idx(E[3], a_666), W[296], &C[444]), js_call(Y_670, 1, Vs({ N((float)(a_666)) })) }), 2)))); (void)p_672;
+V p_672 = (((u_669 < (0.5f - num(E[4])))) ? js_call(way_671, 3, Vs({ N((float)(a_666)), N((float)(b_667)), N((u_669 / (0.5f - num(E[4])))) })) : (((u_669 < 0.5f)) ? js_arr(Vs({ get(idx(E[3], b_667), W[293], &C[443]), js_call(Y_670, 1, Vs({ N((float)(b_667)) })) }), 2) : (((u_669 < num(E[5]))) ? js_call(way_671, 3, Vs({ N((float)(b_667)), N((float)(a_666)), N(((u_669 - 0.5f) / (num(E[5]) - 0.5f))) })) : js_arr(Vs({ get(idx(E[3], a_666), W[293], &C[444]), js_call(Y_670, 1, Vs({ N((float)(a_666)) })) }), 2)))); (void)p_672;
 float free_673 = ((num(E[0].o->v[0]) / num(E[1])) - num(js_add(js_add(E[6].o->v[0], idx(get(E[2].o->v[0], W[92], &C[445]), a_666)), 0.5f))); (void)free_673;
 float k_674 = (((num(E[6].o->v[0]) >= (float)(0))) ? b76(N(mn(b74(N((free_673 / 0.22f))), b74(N(((num(js_add(E[5], 0.5f)) - free_673) / 0.2f)))))) : (float)(0)); (void)k_674;
 if (((num(e_665) < (float)(0)))) { bset(E[7].o, val(k_674)); }
@@ -2605,31 +2605,31 @@ return UNDEF;
 static V w107(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b107(E, (n > 0 ? A[0] : UNDEF))); }
 /* juggles, clock-faces.js:97 */
 static V b105(V *E, V g_648, V s_649) {
-V t_758 = E[0].o->v[0]; V T_650 = get(t_758, W[312], &C[432]); (void)T_650; V fly_651 = get(t_758, W[313], &C[433]); (void)fly_651;
+V t_758 = E[0].o->v[0]; V T_650 = get(t_758, W[310], &C[432]); (void)T_650; V fly_651 = get(t_758, W[311], &C[433]); (void)fly_651;
 V now_652 = js_call(E[1].o->v[0], 0, nullptr); (void)now_652;
-V D_653 = js_mcall(now_652, W[268], M_map, 1, Vs({ js_fn(w106, Vs({ O(E[2].o) }), 1) })); (void)D_653;
+V D_653 = js_mcall(now_652, W[266], M_map, 1, Vs({ js_fn(w106, Vs({ O(E[2].o) }), 1) })); (void)D_653;
 float hold_654 = ((float)(1) - num(fly_651)); (void)hold_654;
-(void)({ auto a_761 = g_648; auto a_762 = js_mcall(E[3], W[214], M_none, 0, nullptr); auto a_763 = js_mcall(E[3], W[308], M_none, 0, nullptr); auto a_764 = num(s_649); auto a_765 = N((float)(148)); b88(a_761, a_762, a_763, a_764, a_765); });
+(void)({ auto a_761 = g_648; auto a_762 = js_mcall(E[3], W[305], M_none, 0, nullptr); auto a_763 = js_mcall(E[3], W[306], M_none, 0, nullptr); auto a_764 = num(s_649); auto a_765 = N((float)(148)); b88(a_761, a_762, a_763, a_764, a_765); });
 float lx_655 = (float)(0); (void)lx_655;
 float ly_656 = (float)(0); (void)ly_656;
 float sum_657 = (float)(0); (void)sum_657;
 Obj *wide_658 = box(val(0));
-{ V l_766 = D_653; if (l_766.t != T_OBJ || l_766.o->kind != K_ARR) js_bad("for of"); else for (int i_767 = 0; i_767 < l_766.o->n; i_767++) { V d_663 = l_766.o->v[i_767]; (void)d_663; { float w_664 = powr(mx(0.05f, num(get(d_663, W[287], &C[434]))), (float)(3)); (void)w_664;
-lx_655 += (num(get(d_663, W[296], &C[435])) * w_664);
+{ V l_766 = D_653; if (l_766.t != T_OBJ || l_766.o->kind != K_ARR) js_bad("for of"); else for (int i_767 = 0; i_767 < l_766.o->n; i_767++) { V d_663 = l_766.o->v[i_767]; (void)d_663; { float w_664 = powr(mx(0.05f, num(get(d_663, W[284], &C[434]))), (float)(3)); (void)w_664;
+lx_655 += (num(get(d_663, W[293], &C[435])) * w_664);
 ly_656 += w_664;
 sum_657 += w_664; } } }
-V H_659 = js_mcall(js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2), W[268], M_map, 1, Vs({ js_fn(w107, Vs({ O(E[4].o), T_650, O(E[0].o), D_653, val(hold_654), fly_651, O(E[5].o), O(wide_658) }), 8) })); (void)H_659;
+V H_659 = js_mcall(js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2), W[266], M_map, 1, Vs({ js_fn(w107, Vs({ O(E[4].o), T_650, O(E[0].o), D_653, val(hold_654), fly_651, O(E[5].o), O(wide_658) }), 8) })); (void)H_659;
 float tap_660 = fmodf(((num(E[4].o->v[0]) / num(T_650)) * (float)(4)), (float)(1)); (void)tap_660;
-(void)js_mcall(E[6].o->v[0], W[309], M_none, 5, Vs({ g_648, N((float)(0)), N((float)(92)), N(0.47f), js_objlit(KT[56], Vs({ N((mx((float)((-1)), mn((float)(1), ((lx_655 / sum_657) / (float)(85)))) * 0.75f)), N(((-0.85f) + (0.1f * num(wide_658->v[0])))), N(((0.045f * sinf((((num(E[4].o->v[0]) / num(T_650)) * TAU_455) * (float)(2)))) * ((float)(1) - num(wide_658->v[0])))), N((((float)(5) * expf(((-tap_660) * (float)(5)))) * ((float)(1) - num(wide_658->v[0])))), N(b75(0.35f, 0.95f, num(wide_658->v[0]))), N(b75(0.35f, 0.95f, num(wide_658->v[0]))), N(b75(0.85f, 0.75f, num(wide_658->v[0]))), N(b75(0.75f, 0.6f, num(wide_658->v[0]))), N((0.5f * num(wide_658->v[0]))) }), 9) }));
+(void)js_mcall(E[6].o->v[0], W[307], M_none, 5, Vs({ g_648, N((float)(0)), N((float)(92)), N(0.47f), js_objlit(KT[56], Vs({ N((mx((float)((-1)), mn((float)(1), ((lx_655 / sum_657) / (float)(85)))) * 0.75f)), N(((-0.85f) + (0.1f * num(wide_658->v[0])))), N(((0.045f * sinf((((num(E[4].o->v[0]) / num(T_650)) * TAU_455) * (float)(2)))) * ((float)(1) - num(wide_658->v[0])))), N((((float)(5) * expf(((-tap_660) * (float)(5)))) * ((float)(1) - num(wide_658->v[0])))), N(b75(0.35f, 0.95f, num(wide_658->v[0]))), N(b75(0.35f, 0.95f, num(wide_658->v[0]))), N(b75(0.85f, 0.75f, num(wide_658->v[0]))), N(b75(0.75f, 0.6f, num(wide_658->v[0]))), N((0.5f * num(wide_658->v[0]))) }), 9) }));
 { int i_679 = 0; (void)i_679; for (; ((i_679 < 2)); i_679++) { (void)b82(g_648, N((float)(0)), N(((float)(((-92) + (i_679 * 30))) - ((float)(5) * fabsf(sinf((((num(E[4].o->v[0]) / num(T_650)) + ((float)(i_679) * 0.25f)) * TAU_455)))))), N(6.5f), LIGHT_452); } }
 { V l_772 = H_659; if (l_772.t != T_OBJ || l_772.o->kind != K_ARR) js_bad("for of"); else for (int i_773 = 0; i_773 < l_772.o->n; i_773++) { V q_680 = l_772.o->v[i_773]; (void)q_680; { (void)js_call(E[7].o->v[0], 4, Vs({ g_648, q_680, LIGHT_452, DARK_451 })); } } }
-{ V l_775 = D_653; if (l_775.t != T_OBJ || l_775.o->kind != K_ARR) js_bad("for of"); else for (int i_776 = 0; i_776 < l_775.o->n; i_776++) { V d_681 = l_775.o->v[i_776]; (void)d_681; { (void)b79(g_648, get(d_681, W[316], &C[446]), get(d_681, W[296], &C[447]), get(d_681, W[81], &C[448]), (float)(66), (float)(13), LIGHT_452, get(d_681, W[94], &C[449]), get(d_681, W[319], &C[450]), B(true)); } } }
+{ V l_775 = D_653; if (l_775.t != T_OBJ || l_775.o->kind != K_ARR) js_bad("for of"); else for (int i_776 = 0; i_776 < l_775.o->n; i_776++) { V d_681 = l_775.o->v[i_776]; (void)d_681; { (void)b79(g_648, get(d_681, W[314], &C[446]), get(d_681, W[293], &C[447]), get(d_681, W[81], &C[448]), (float)(66), (float)(13), LIGHT_452, get(d_681, W[94], &C[449]), get(d_681, W[317], &C[450]), B(true)); } } }
 return UNDEF;
 }
 static V w105(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b105(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
 /* hand, clock-faces.js:56 */
 static V b91(V g_584, V H_585, V ink_586, V back_587) {
-return js_mcall(get(js_global("window"), W[300], &C[452]), W[274], M_none, 4, Vs({ g_584, H_585, ink_586, back_587 }));
+return js_mcall(get(js_global("window"), W[297], &C[452]), W[272], M_none, 4, Vs({ g_584, H_585, ink_586, back_587 }));
 }
 static V w91(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b91((n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF), (n > 2 ? A[2] : UNDEF), (n > 3 ? A[3] : UNDEF))); }
 /* shown, clock-faces.js:57 */
@@ -2660,16 +2660,16 @@ static V w95(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b9
 static V b110(V *E, V dt_682) {
 bset(E[0].o, js_add(E[0].o->v[0], dt_682));
 bset(E[1].o, val(mn((float)(1), num(js_add(E[1].o->v[0], (num(dt_682) * (float)(2)))))));
-V s_683 = js_mcall(E[2], W[325], M_none, 0, nullptr); (void)s_683;
+V s_683 = js_mcall(E[2], W[323], M_none, 0, nullptr); (void)s_683;
 if ((!eq(s_683, E[3].o->v[0]))) { bset(E[3].o, s_683);
 bset(E[4].o, val(0)); } else { bset(E[4].o, val(mn(0.999f, num(js_add(E[4].o->v[0], dt_682))))); }
-V H_684 = js_mcall(E[2], W[323], M_none, 0, nullptr); (void)H_684;
-V M_685 = js_mcall(E[2], W[324], M_none, 0, nullptr); (void)M_685;
+V H_684 = js_mcall(E[2], W[321], M_none, 0, nullptr); (void)H_684;
+V M_685 = js_mcall(E[2], W[322], M_none, 0, nullptr); (void)M_685;
 if (((!eq(H_684, E[5].o->v[0])) || (!eq(M_685, E[6].o->v[0])))) { bset(E[7].o, js_call(E[8].o->v[0], 0, nullptr));
 bset(E[5].o, H_684);
 bset(E[6].o, M_685);
 bset(E[1].o, val(0));
-if ((!tru(M_685) && (eq(get(E[2], W[215], &C[454]), N((float)(4)))))) { bset(E[9].o, val((floorf((num(E[0].o->v[0]) / num(get(E[10].o->v[0], W[312], &C[455])))) + (float)(1)))); } }
+if ((!tru(M_685) && (eq(get(E[2], W[215], &C[454]), N((float)(4)))))) { bset(E[9].o, val((floorf((num(E[0].o->v[0]) / num(get(E[10].o->v[0], W[310], &C[455])))) + (float)(1)))); } }
 return UNDEF;
 }
 static V w110(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b110(E, (n > 0 ? A[0] : UNDEF))); }
@@ -2685,9 +2685,9 @@ static V w111(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b
 static V b90(V opt_561) {
 Obj *who_562 = box(UNDEF); Obj *hand_563 = box(UNDEF); Obj *h_564 = box(UNDEF); Obj *m_565 = box(UNDEF); Obj *turn_568 = box(UNDEF); Obj *old_569 = box(UNDEF); Obj *t_570 = box(UNDEF); Obj *hour_571 = box(UNDEF); Obj *J_572 = box(UNDEF); Obj *shown_573 = box(UNDEF); Obj *four_574 = box(UNDEF); Obj *col_575 = box(UNDEF); Obj *dial_576 = box(UNDEF); Obj *arm_577 = box(UNDEF); Obj *hands_578 = box(UNDEF); Obj *bars_579 = box(UNDEF); Obj *rolling_580 = box(UNDEF); Obj *big_581 = box(UNDEF); Obj *column_582 = box(UNDEF); Obj *juggles_583 = box(UNDEF); bset(arm_577, js_fn(w96, Vs({ O(hand_563) }), 1)); bset(hands_578, js_fn(w98, Vs({ O(dial_576), opt_561, O(who_562), O(arm_577) }), 4)); bset(bars_579, js_fn(w99, Vs({ O(dial_576), opt_561, O(who_562) }), 3)); bset(rolling_580, js_fn(w100, Vs({ O(dial_576), opt_561, O(shown_573), O(h_564), O(m_565), O(who_562) }), 6)); bset(big_581, js_fn(w102, Vs({ O(four_574), O(turn_568), opt_561, O(old_569), O(who_562) }), 5)); bset(column_582, js_fn(w104, Vs({ O(J_572), O(col_575), O(t_570), O(hour_571) }), 4)); bset(juggles_583, js_fn(w105, Vs({ O(J_572), O(four_574), O(column_582), opt_561, O(t_570), O(hour_571), O(who_562), O(hand_563) }), 8)); V t_778 = opt_561; bset(who_562, get(t_778, W[40], &C[451]));
 bset(hand_563, js_fn(w91, nullptr, 0));
-bset(h_564, js_mcall(opt_561, W[323], M_none, 0, nullptr));
-bset(m_565, js_mcall(opt_561, W[324], M_none, 0, nullptr));
-Obj *whole_566 = box(js_mcall(opt_561, W[325], M_none, 0, nullptr));
+bset(h_564, js_mcall(opt_561, W[321], M_none, 0, nullptr));
+bset(m_565, js_mcall(opt_561, W[322], M_none, 0, nullptr));
+Obj *whole_566 = box(js_mcall(opt_561, W[323], M_none, 0, nullptr));
 Obj *frac_567 = box(val(0));
 bset(turn_568, val(1));
 bset(old_569, js_arr(Vs({ N((float)(0)), N((float)(0)), N((float)(0)), N((float)(0)) }), 4));
@@ -2696,7 +2696,7 @@ bset(hour_571, val((-9)));
 bset(J_572, js_objlit(KT[57], Vs({ N(1.25f), N(0.74f), js_arr(Vs({ N((float)((-113))), N((float)((-41))), N((float)(41)), N((float)(113)) }), 4), js_arr(Vs({ N((float)(0)), N((float)((-45))), N((float)((-45))), N((float)(0)) }), 4), N((float)(74)), js_arr(Vs({ N((float)(0)), N(0.5f), N(0.75f), N(0.25f) }), 4) }), 6));
 bset(shown_573, js_fn(w92, Vs({ opt_561 }), 1));
 bset(four_574, js_fn(w93, Vs({ O(shown_573), O(h_564), O(m_565) }), 3));
-bset(col_575, js_mcall(js_call(four_574->v[0], 0, nullptr), W[268], M_map, 1, Vs({ js_fn(w94, nullptr, 0) })));
+bset(col_575, js_mcall(js_call(four_574->v[0], 0, nullptr), W[266], M_map, 1, Vs({ js_fn(w94, nullptr, 0) })));
 bset(dial_576, js_fn(w95, Vs({ O(m_565), O(turn_568), O(h_564) }), 3));
 
 
@@ -2718,9 +2718,9 @@ static __attribute__((noinline)) V part57(void) { return js_arr(Vs({ js_arr(Vs({
 /* the script clock-faces.js */
 static void s112(void) {
 digit_462 = js_fn(w79, nullptr, 0); number_463 = js_fn(w81, nullptr, 0); seconds_471 = js_fn(w88, nullptr, 0); 
-DARK_451 = S(W[304]);
-LIGHT_452 = S(W[305]);
-HALF_453 = S(W[306]);
+DARK_451 = S(W[301]);
+LIGHT_452 = S(W[302]);
+HALF_453 = S(W[303]);
 PT_454 = get(get(js_global("window"), W[221], &C[379]), W[218], &C[380]);
 TAU_455 = ((float)(2) * 3.14159265f);
 cl_456 = js_fn(w74, nullptr, 0);
@@ -2729,7 +2729,7 @@ ease_458 = js_fn(w76, nullptr, 0);
 px_459 = js_fn(w77, nullptr, 0);
 py_460 = js_fn(w78, nullptr, 0);
 DIGITS_461 = part57();
-set(js_global("window"), W[307], DIGITS_461, &C[381]);
+set(js_global("window"), W[304], DIGITS_461, &C[381]);
 
 
 disc_464 = js_fn(w82, nullptr, 0);
@@ -2741,7 +2741,7 @@ EDGE_468 = 172.5f;
 BALL_469 = 5.5f;
 ball_470 = js_fn(w87, nullptr, 0);
 
-set(js_global("window"), W[327], js_fn(w90, nullptr, 0), &C[457]);
+set(js_global("window"), W[325], js_fn(w90, nullptr, 0), &C[457]);
 
 }
 /* copy, avatar-parts.js:52 */
@@ -2751,17 +2751,17 @@ return js_copy(a_823);
 static V w126(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b126((n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-parts.js:42 */
 static bool b116(V *E, V p_809) {
-return (eq(get(p_809, W[332], &C[462]), E[0]));
+return (eq(get(p_809, W[330], &C[462]), E[0]));
 }
 static V w116(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b116(E, (n > 0 ? A[0] : UNDEF))); }
 /* part, avatar-parts.js:42 */
 static V b115(V id_808) {
-return js_mcall(PARTS_786, W[331], M_find, 1, Vs({ js_fn(w116, Vs({ id_808 }), 1) }));
+return js_mcall(PARTS_786, W[329], M_find, 1, Vs({ js_fn(w116, Vs({ id_808 }), 1) }));
 }
 static V w115(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b115((n > 0 ? A[0] : UNDEF))); }
 /* of, avatar-parts.js:42 */
 static V b117(V id_810, V name_811) {
-return js_mcall(get(b115(id_810), W[333], &C[463]), W[334], M_indexOf, 1, Vs({ name_811 }));
+return js_mcall(get(b115(id_810), W[331], &C[463]), W[332], M_indexOf, 1, Vs({ name_811 }));
 }
 static V w117(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b117((n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
 /* a function, avatar-parts.js:43 */
@@ -2771,7 +2771,7 @@ return (((!eq(a_813, STYLE_783)) && (!eq(a_813, COLOR_784))) && (!eq(a_813, TRIM
 static V w119(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b119((n > 0 ? A[0] : UNDEF))); }
 /* sliders, avatar-parts.js:43 */
 static V b118(V p_812) {
-return js_mcall(get(p_812, W[45], &C[466]), W[272], M_filter, 1, Vs({ js_fn(w119, nullptr, 0) }));
+return js_mcall(get(p_812, W[45], &C[466]), W[270], M_filter, 1, Vs({ js_fn(w119, nullptr, 0) }));
 }
 static V w118(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b118((n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-parts.js:46 */
@@ -2781,34 +2781,34 @@ return js_arr(Vs({ a_822, N(0.5f) }), 2);
 static V w123(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b123((n > 0 ? A[0] : UNDEF))); }
 /* set, avatar-parts.js:46 */
 static V b122(V id_818, V style_819, V c_820, V more_821) {
-return ({ V t_887 = js_objlit(nullptr, nullptr, 0); js_put(t_887, W[328], N(mx((float)(0), num(b117(id_818, style_819))))); js_assign(t_887, (tru(get(b115(id_818), W[335], &C[464])) ? js_objlit(KT[61], Vs({ N(mx((float)(0), num(c_820))) }), 1) : js_objlit(nullptr, nullptr, 0))); js_assign(t_887, (tru(js_mcall(get(b115(id_818), W[45], &C[465]), W[267], M_includes, 1, Vs({ TRIM_785 }))) ? js_objlit(KT[62], Vs({ N((float)(0)) }), 1) : js_objlit(nullptr, nullptr, 0))); js_assign(t_887, js_fromEntries(js_mcall(b118(b115(id_818)), W[268], M_map, 1, Vs({ js_fn(w123, nullptr, 0) })))); js_assign(t_887, more_821); t_887; });
+return ({ V t_887 = js_objlit(nullptr, nullptr, 0); js_put(t_887, W[326], N(mx((float)(0), num(b117(id_818, style_819))))); js_assign(t_887, (tru(get(b115(id_818), W[333], &C[464])) ? js_objlit(KT[61], Vs({ N(mx((float)(0), num(c_820))) }), 1) : js_objlit(nullptr, nullptr, 0))); js_assign(t_887, (tru(js_mcall(get(b115(id_818), W[45], &C[465]), W[265], M_includes, 1, Vs({ TRIM_785 }))) ? js_objlit(KT[62], Vs({ N((float)(0)) }), 1) : js_objlit(nullptr, nullptr, 0))); js_assign(t_887, js_fromEntries(js_mcall(b118(b115(id_818)), W[266], M_map, 1, Vs({ js_fn(w123, nullptr, 0) })))); js_assign(t_887, more_821); t_887; });
 }
 static V w122(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b122((n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF), (n > 2 ? A[2] : UNDEF), (n > 3 ? A[3] : UNDEF))); }
 /* col, avatar-parts.js:46 */
 static V b121(V pal_816, V hex_817) {
-return js_mcall(idx(COLORS_781, pal_816), W[334], M_indexOf, 1, Vs({ hex_817 }));
+return js_mcall(idx(COLORS_781, pal_816), W[332], M_indexOf, 1, Vs({ hex_817 }));
 }
 static V w121(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b121((n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
 /* MAN, avatar-parts.js:47 */
 static V b124() {
-return js_objlit(KT[63], Vs({ b122(S(W[330]), S(W[336]), N((float)(2)), UNDEF), b122(S(W[215]), S(W[337]), UNDEF, UNDEF), b122(S(W[161]), S(W[338]), N((float)(0)), UNDEF), b122(S(W[244]), S(W[339]), N((float)(0)), UNDEF), b122(S(W[340]), S(W[341]), N((float)(0)), UNDEF), b122(S(W[80]), S(W[342]), UNDEF, UNDEF), b122(S(W[79]), S(W[343]), N((float)(0)), UNDEF), b122(S(W[344]), S(W[345]), N((float)(0)), UNDEF), b122(S(W[162]), S(W[337]), UNDEF, UNDEF), b122(S(W[346]), S(W[345]), N((float)(0)), UNDEF), b122(S(W[347]), S(W[348]), b121(S(W[349]), S(W[350])), UNDEF), b122(S(W[160]), S(W[345]), b121(S(W[349]), S(W[350])), UNDEF), b122(S(W[351]), S(W[352]), b121(S(W[349]), S(W[353])), UNDEF), b122(S(W[186]), S(W[354]), N((float)(0)), UNDEF), b122(S(W[355]), S(W[356]), b121(S(W[349]), S(W[357])), UNDEF), b122(S(W[358]), S(W[359]), b121(S(W[349]), S(W[350])), UNDEF), b122(S(W[360]), S(W[345]), b121(S(W[349]), S(W[361])), UNDEF), b122(S(W[362]), S(W[345]), b121(S(W[349]), S(W[350])), UNDEF), b122(S(W[363]), S(W[364]), N((float)(0)), UNDEF) }), 19);
+return js_objlit(KT[63], Vs({ b122(S(W[328]), S(W[334]), N((float)(2)), UNDEF), b122(S(W[215]), S(W[335]), UNDEF, UNDEF), b122(S(W[161]), S(W[336]), N((float)(0)), UNDEF), b122(S(W[244]), S(W[337]), N((float)(0)), UNDEF), b122(S(W[338]), S(W[339]), N((float)(0)), UNDEF), b122(S(W[80]), S(W[340]), UNDEF, UNDEF), b122(S(W[79]), S(W[341]), N((float)(0)), UNDEF), b122(S(W[342]), S(W[343]), N((float)(0)), UNDEF), b122(S(W[162]), S(W[335]), UNDEF, UNDEF), b122(S(W[344]), S(W[343]), N((float)(0)), UNDEF), b122(S(W[345]), S(W[346]), b121(S(W[347]), S(W[348])), UNDEF), b122(S(W[160]), S(W[343]), b121(S(W[347]), S(W[348])), UNDEF), b122(S(W[349]), S(W[350]), b121(S(W[347]), S(W[351])), UNDEF), b122(S(W[186]), S(W[352]), N((float)(0)), UNDEF), b122(S(W[353]), S(W[354]), b121(S(W[347]), S(W[355])), UNDEF), b122(S(W[356]), S(W[357]), b121(S(W[347]), S(W[348])), UNDEF), b122(S(W[358]), S(W[343]), b121(S(W[347]), S(W[359])), UNDEF), b122(S(W[360]), S(W[343]), b121(S(W[347]), S(W[348])), UNDEF), b122(S(W[361]), S(W[362]), N((float)(0)), UNDEF) }), 19);
 }
 static V w124(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b124()); }
 /* WOMAN, avatar-parts.js:51 */
 static V b125() {
-return ({ V t_886 = js_objlit(nullptr, nullptr, 0); js_assign(t_886, b124()); js_put(t_886, W[330], b122(S(W[330]), S(W[365]), N((float)(2)), UNDEF)); js_put(t_886, W[215], b122(S(W[215]), S(W[366]), UNDEF, UNDEF)); js_put(t_886, W[161], b122(S(W[161]), S(W[367]), N((float)(0)), UNDEF)); js_put(t_886, W[244], b122(S(W[244]), S(W[368]), N((float)(0)), UNDEF)); js_put(t_886, W[340], b122(S(W[340]), S(W[369]), N((float)(0)), UNDEF)); js_put(t_886, W[79], b122(S(W[79]), S(W[343]), N((float)(1)), UNDEF)); t_886; });
+return ({ V t_886 = js_objlit(nullptr, nullptr, 0); js_assign(t_886, b124()); js_put(t_886, W[328], b122(S(W[328]), S(W[363]), N((float)(2)), UNDEF)); js_put(t_886, W[215], b122(S(W[215]), S(W[364]), UNDEF, UNDEF)); js_put(t_886, W[161], b122(S(W[161]), S(W[365]), N((float)(0)), UNDEF)); js_put(t_886, W[244], b122(S(W[244]), S(W[366]), N((float)(0)), UNDEF)); js_put(t_886, W[338], b122(S(W[338]), S(W[367]), N((float)(0)), UNDEF)); js_put(t_886, W[79], b122(S(W[79]), S(W[341]), N((float)(1)), UNDEF)); t_886; });
 }
 static V w125(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b125()); }
 /* change, avatar-parts.js:53 */
 static V b127(V av_824, V id_825, V attr_826, V v_827) {
 V a_828 = b126(av_824); (void)a_828;
-if ((eq(attr_826, STYLE_783))) { attr_826 = S(W[328]); }
-if ((eq(attr_826, COLOR_784))) { attr_826 = S(W[329]); }
+if ((eq(attr_826, STYLE_783))) { attr_826 = S(W[326]); }
+if ((eq(attr_826, COLOR_784))) { attr_826 = S(W[327]); }
 if ((eq(attr_826, TRIM_785))) { attr_826 = S(W[222]); }
-if ((((eq(id_825, S(W[330]))) && (eq(attr_826, S(W[328])))) && (!eq(v_827, get(get(a_828, W[330], &C[458]), W[328], &C[459]))))) { V was_829 = (tru(get(get(a_828, W[330], &C[460]), W[328], &C[461])) ? b125() : b124()); (void)was_829;
+if ((((eq(id_825, S(W[328]))) && (eq(attr_826, S(W[326])))) && (!eq(v_827, get(get(a_828, W[328], &C[458]), W[326], &C[459]))))) { V was_829 = (tru(get(get(a_828, W[328], &C[460]), W[326], &C[461])) ? b125() : b124()); (void)was_829;
 V now_830 = (tru(v_827) ? b125() : b124()); (void)now_830;
-{ V l_888 = PARTS_786; if (l_888.t != T_OBJ || l_888.o->kind != K_ARR) js_bad("for of"); else for (int i_889 = 0; i_889 < l_888.o->n; i_889++) { V p_831 = l_888.o->v[i_889]; (void)p_831; { if (((!eq(get(p_831, W[332], &C[467]), S(W[330]))) && (eq(js_json(idx(a_828, get(p_831, W[332], &C[468]))), js_json(idx(was_829, get(p_831, W[332], &C[469]))))))) { setidx(a_828, get(p_831, W[332], &C[471]), idx(now_830, get(p_831, W[332], &C[470]))); } } } } }
-if (((eq(id_825, S(W[161]))) && (eq(attr_826, S(W[329]))))) { { V l_891 = js_arr(Vs({ S(W[340]), S(W[344]) }), 2); if (l_891.t != T_OBJ || l_891.o->kind != K_ARR) js_bad("for of"); else for (int i_892 = 0; i_892 < l_891.o->n; i_892++) { V k_832 = l_891.o->v[i_892]; (void)k_832; { if ((eq(get(idx(a_828, k_832), W[329], &C[472]), get(get(a_828, W[161], &C[473]), W[329], &C[474])))) { set(idx(a_828, k_832), W[329], v_827, &C[475]); } } } } }
+{ V l_888 = PARTS_786; if (l_888.t != T_OBJ || l_888.o->kind != K_ARR) js_bad("for of"); else for (int i_889 = 0; i_889 < l_888.o->n; i_889++) { V p_831 = l_888.o->v[i_889]; (void)p_831; { if (((!eq(get(p_831, W[330], &C[467]), S(W[328]))) && (eq(js_json(idx(a_828, get(p_831, W[330], &C[468]))), js_json(idx(was_829, get(p_831, W[330], &C[469]))))))) { setidx(a_828, get(p_831, W[330], &C[471]), idx(now_830, get(p_831, W[330], &C[470]))); } } } } }
+if (((eq(id_825, S(W[161]))) && (eq(attr_826, S(W[327]))))) { { V l_891 = js_arr(Vs({ S(W[338]), S(W[342]) }), 2); if (l_891.t != T_OBJ || l_891.o->kind != K_ARR) js_bad("for of"); else for (int i_892 = 0; i_892 < l_891.o->n; i_892++) { V k_832 = l_891.o->v[i_892]; (void)k_832; { if ((eq(get(idx(a_828, k_832), W[327], &C[472]), get(get(a_828, W[161], &C[473]), W[327], &C[474])))) { set(idx(a_828, k_832), W[327], v_827, &C[475]); } } } } }
 setidx(idx(a_828, id_825), attr_826, v_827);
 return a_828;
 return UNDEF;
@@ -2845,13 +2845,13 @@ return idx(l_847, js_call(E[0], 1, Vs({ N(js_len(l_847)) })));
 static V w133(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b133(E, (n > 0 ? A[0] : UNDEF))); }
 /* pick, avatar-parts.js:65 */
 static V b134(V *E, V id_850, V p_901) {
-V names_851 = p_901; (void)names_851; set(idx(E[0], id_850), W[328], b117(id_850, js_call(E[1], 1, Vs({ names_851 }))), &C[488]);
+V names_851 = p_901; (void)names_851; set(idx(E[0], id_850), W[326], b117(id_850, js_call(E[1], 1, Vs({ names_851 }))), &C[488]);
 return UNDEF;
 }
 static V w134(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b134(E, (n > 0 ? A[0] : UNDEF), js_arr(n > 1 ? A + 1 : nullptr, n > 1 ? n - 1 : 0))); }
 /* none, avatar-parts.js:65 */
 static V b135(V *E, V id_852, float chance_853) {
-if (((num(js_call(E[0], 0, nullptr)) < chance_853))) { set(idx(E[1], id_852), W[328], b117(id_852, S(W[345])), &C[489]); }
+if (((num(js_call(E[0], 0, nullptr)) < chance_853))) { set(idx(E[1], id_852), W[326], b117(id_852, S(W[343])), &C[489]); }
 return UNDEF;
 }
 static V w135(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b135(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? num(A[1]) : NAN))); }
@@ -2863,62 +2863,62 @@ V any_839 = js_fn(w131, Vs({ d_837 }), 1); (void)any_839;
 V near_840 = js_fn(w132, Vs({ d_837 }), 1); (void)near_840;
 V one_841 = js_fn(w133, Vs({ any_839 }), 1); (void)one_841;
 bool woman_842 = (num(js_call(d_837, 0, nullptr)) < 0.5f); (void)woman_842;
-{ V l_895 = PARTS_786; if (l_895.t != T_OBJ || l_895.o->kind != K_ARR) js_bad("for of"); else for (int i_896 = 0; i_896 < l_895.o->n; i_896++) { V p_848 = l_895.o->v[i_896]; (void)p_848; { if ((eq(get(p_848, W[370], &C[476]), N((float)(2))))) { continue; }
-setidx(av_838, get(p_848, W[332], &C[478]), js_objlit(KT[64], Vs({ js_call(any_839, 1, Vs({ N(js_len(get(p_848, W[333], &C[477]))) })) }), 1));
-if (tru(get(p_848, W[335], &C[479]))) { set(idx(av_838, get(p_848, W[332], &C[481])), W[329], js_call(any_839, 1, Vs({ N(js_len(idx(COLORS_781, get(p_848, W[335], &C[480])))) })), &C[482]); }
-{ V l_898 = b118(p_848); if (l_898.t != T_OBJ || l_898.o->kind != K_ARR) js_bad("for of"); else for (int i_899 = 0; i_899 < l_898.o->n; i_899++) { V a_849 = l_898.o->v[i_899]; (void)a_849; { setidx(idx(av_838, get(p_848, W[332], &C[483])), a_849, js_call(near_840, 1, Vs({ N(0.45f) }))); } } }
-if (tru(js_mcall(get(p_848, W[45], &C[484]), W[267], M_includes, 1, Vs({ TRIM_785 })))) { set(idx(av_838, get(p_848, W[332], &C[486])), W[222], (((num(js_call(d_837, 0, nullptr)) < 0.55f)) ? N((float)(0)) : js_add((float)(1), js_call(any_839, 1, Vs({ N(js_len(get(COLORS_781, W[349], &C[485]))) })))), &C[487]); } } } }
+{ V l_895 = PARTS_786; if (l_895.t != T_OBJ || l_895.o->kind != K_ARR) js_bad("for of"); else for (int i_896 = 0; i_896 < l_895.o->n; i_896++) { V p_848 = l_895.o->v[i_896]; (void)p_848; { if ((eq(get(p_848, W[368], &C[476]), N((float)(2))))) { continue; }
+setidx(av_838, get(p_848, W[330], &C[478]), js_objlit(KT[64], Vs({ js_call(any_839, 1, Vs({ N(js_len(get(p_848, W[331], &C[477]))) })) }), 1));
+if (tru(get(p_848, W[333], &C[479]))) { set(idx(av_838, get(p_848, W[330], &C[481])), W[327], js_call(any_839, 1, Vs({ N(js_len(idx(COLORS_781, get(p_848, W[333], &C[480])))) })), &C[482]); }
+{ V l_898 = b118(p_848); if (l_898.t != T_OBJ || l_898.o->kind != K_ARR) js_bad("for of"); else for (int i_899 = 0; i_899 < l_898.o->n; i_899++) { V a_849 = l_898.o->v[i_899]; (void)a_849; { setidx(idx(av_838, get(p_848, W[330], &C[483])), a_849, js_call(near_840, 1, Vs({ N(0.45f) }))); } } }
+if (tru(js_mcall(get(p_848, W[45], &C[484]), W[265], M_includes, 1, Vs({ TRIM_785 })))) { set(idx(av_838, get(p_848, W[330], &C[486])), W[222], (((num(js_call(d_837, 0, nullptr)) < 0.55f)) ? N((float)(0)) : js_add((float)(1), js_call(any_839, 1, Vs({ N(js_len(get(COLORS_781, W[347], &C[485]))) })))), &C[487]); } } } }
 V pick_843 = js_fn(w134, Vs({ av_838, one_841 }), 2); (void)pick_843;
 V none_844 = js_fn(w135, Vs({ d_837, av_838 }), 2); (void)none_844;
-set(get(av_838, W[330], &C[490]), W[328], val(((woman_842) ? 1 : 0)), &C[491]);
-set(get(av_838, W[330], &C[492]), W[25], js_call(near_840, 1, Vs({ N(0.5f) })), &C[493]);
-set(get(av_838, W[330], &C[494]), W[329], (((num(js_call(d_837, 0, nullptr)) < 0.93f)) ? js_call(any_839, 1, Vs({ N((float)(9)) })) : js_add((float)(9), js_call(any_839, 1, Vs({ N((float)(6)) })))), &C[495]);
-if (((num(js_call(d_837, 0, nullptr)) < 0.8f))) { if ((woman_842)) { (void)js_call(pick_843, 18, Vs({ S(W[161]), S(W[371]), S(W[372]), S(W[373]), S(W[367]), S(W[374]), S(W[375]), S(W[376]), S(W[377]), S(W[378]), S(W[379]), S(W[380]), S(W[381]), S(W[382]), S(W[383]), S(W[384]), S(W[385]), S(W[386]) })); } else { (void)js_call(pick_843, 18, Vs({ S(W[161]), S(W[338]), S(W[387]), S(W[388]), S(W[380]), S(W[389]), S(W[390]), S(W[378]), S(W[379]), S(W[391]), S(W[392]), S(W[381]), S(W[393]), S(W[394]), S(W[395]), S(W[396]), S(W[382]), S(W[386]) })); } }
-set(get(av_838, W[161], &C[496]), W[329], (((num(js_call(d_837, 0, nullptr)) < 0.8f)) ? js_call(any_839, 1, Vs({ N((float)(12)) })) : js_add((float)(12), js_call(any_839, 1, Vs({ N((float)(5)) })))), &C[497]);
-set(get(av_838, W[340], &C[502]), W[329], ({ auto t_902 = get(get(av_838, W[161], &C[498]), W[329], &C[499]); set(get(av_838, W[344], &C[500]), W[329], t_902, &C[501]); t_902; }), &C[503]);
-(void)js_call(none_844, 2, Vs({ S(W[340]), N(0.02f) }));
-if (((eq(get(get(av_838, W[340], &C[504]), W[328], &C[505]), b117(S(W[340]), S(W[345])))) && ((num(js_call(d_837, 0, nullptr)) < 0.8f)))) { (void)js_call(pick_843, 3, Vs({ S(W[340]), S(W[341]), S(W[397]) })); }
-(void)js_call(none_844, 2, Vs({ S(W[344]), N(((woman_842) ? (float)(1) : 0.55f)) }));
-if (!(woman_842)) { (void)js_call(pick_843, 4, Vs({ S(W[162]), S(W[337]), S(W[337]), S(W[398]) })); }
-if (((eq(get(get(av_838, W[162], &C[506]), W[328], &C[507]), N((float)(1)))) && ((num(js_call(d_837, 0, nullptr)) < 0.7f)))) { set(get(av_838, W[162], &C[508]), W[328], val(0), &C[509]); }
-if (((woman_842) && ((num(js_call(d_837, 0, nullptr)) < 0.6f)))) { (void)js_call(pick_843, 5, Vs({ S(W[244]), S(W[368]), S(W[399]), S(W[400]), S(W[401]) })); }
-set(get(av_838, W[79], &C[510]), W[329], ((woman_842) ? js_call(any_839, 1, Vs({ N((float)(6)) })) : (((num(js_call(d_837, 0, nullptr)) < 0.85f)) ? N((float)(0)) : js_call(any_839, 1, Vs({ N((float)(4)) })))), &C[511]);
-if (((num(js_call(d_837, 0, nullptr)) < 0.6f))) { (void)js_call(pick_843, 5, Vs({ S(W[79]), S(W[343]), S(W[402]), S(W[403]), S(W[404]) })); }
+set(get(av_838, W[328], &C[490]), W[326], val(((woman_842) ? 1 : 0)), &C[491]);
+set(get(av_838, W[328], &C[492]), W[25], js_call(near_840, 1, Vs({ N(0.5f) })), &C[493]);
+set(get(av_838, W[328], &C[494]), W[327], (((num(js_call(d_837, 0, nullptr)) < 0.93f)) ? js_call(any_839, 1, Vs({ N((float)(9)) })) : js_add((float)(9), js_call(any_839, 1, Vs({ N((float)(6)) })))), &C[495]);
+if (((num(js_call(d_837, 0, nullptr)) < 0.8f))) { if ((woman_842)) { (void)js_call(pick_843, 18, Vs({ S(W[161]), S(W[369]), S(W[370]), S(W[371]), S(W[365]), S(W[372]), S(W[373]), S(W[374]), S(W[375]), S(W[376]), S(W[377]), S(W[378]), S(W[379]), S(W[380]), S(W[381]), S(W[382]), S(W[383]), S(W[384]) })); } else { (void)js_call(pick_843, 18, Vs({ S(W[161]), S(W[336]), S(W[385]), S(W[386]), S(W[378]), S(W[387]), S(W[388]), S(W[376]), S(W[377]), S(W[389]), S(W[390]), S(W[379]), S(W[391]), S(W[392]), S(W[393]), S(W[394]), S(W[380]), S(W[384]) })); } }
+set(get(av_838, W[161], &C[496]), W[327], (((num(js_call(d_837, 0, nullptr)) < 0.8f)) ? js_call(any_839, 1, Vs({ N((float)(12)) })) : js_add((float)(12), js_call(any_839, 1, Vs({ N((float)(5)) })))), &C[497]);
+set(get(av_838, W[338], &C[502]), W[327], ({ auto t_902 = get(get(av_838, W[161], &C[498]), W[327], &C[499]); set(get(av_838, W[342], &C[500]), W[327], t_902, &C[501]); t_902; }), &C[503]);
+(void)js_call(none_844, 2, Vs({ S(W[338]), N(0.02f) }));
+if (((eq(get(get(av_838, W[338], &C[504]), W[326], &C[505]), b117(S(W[338]), S(W[343])))) && ((num(js_call(d_837, 0, nullptr)) < 0.8f)))) { (void)js_call(pick_843, 3, Vs({ S(W[338]), S(W[339]), S(W[395]) })); }
+(void)js_call(none_844, 2, Vs({ S(W[342]), N(((woman_842) ? (float)(1) : 0.55f)) }));
+if (!(woman_842)) { (void)js_call(pick_843, 4, Vs({ S(W[162]), S(W[335]), S(W[335]), S(W[396]) })); }
+if (((eq(get(get(av_838, W[162], &C[506]), W[326], &C[507]), N((float)(1)))) && ((num(js_call(d_837, 0, nullptr)) < 0.7f)))) { set(get(av_838, W[162], &C[508]), W[326], val(0), &C[509]); }
+if (((woman_842) && ((num(js_call(d_837, 0, nullptr)) < 0.6f)))) { (void)js_call(pick_843, 5, Vs({ S(W[244]), S(W[366]), S(W[397]), S(W[398]), S(W[399]) })); }
+set(get(av_838, W[79], &C[510]), W[327], ((woman_842) ? js_call(any_839, 1, Vs({ N((float)(6)) })) : (((num(js_call(d_837, 0, nullptr)) < 0.85f)) ? N((float)(0)) : js_call(any_839, 1, Vs({ N((float)(4)) })))), &C[511]);
+if (((num(js_call(d_837, 0, nullptr)) < 0.6f))) { (void)js_call(pick_843, 5, Vs({ S(W[79]), S(W[341]), S(W[400]), S(W[401]), S(W[402]) })); }
 (void)js_call(none_844, 2, Vs({ S(W[80]), N(0.5f) }));
-if ((eq(get(get(av_838, W[80], &C[512]), W[328], &C[513]), b117(S(W[80]), S(W[345]))))) { (void)js_call(pick_843, 4, Vs({ S(W[80]), S(W[342]), S(W[405]), S(W[406]) })); }
-(void)js_call(none_844, 2, Vs({ S(W[346]), N(0.7f) }));
-(void)js_call(none_844, 2, Vs({ S(W[360]), N(0.68f) }));
-(void)js_call(none_844, 2, Vs({ S(W[362]), N(0.78f) }));
-(void)js_call(none_844, 2, Vs({ S(W[347]), N(0.5f) }));
+if ((eq(get(get(av_838, W[80], &C[512]), W[326], &C[513]), b117(S(W[80]), S(W[343]))))) { (void)js_call(pick_843, 4, Vs({ S(W[80]), S(W[340]), S(W[403]), S(W[404]) })); }
+(void)js_call(none_844, 2, Vs({ S(W[344]), N(0.7f) }));
+(void)js_call(none_844, 2, Vs({ S(W[358]), N(0.68f) }));
+(void)js_call(none_844, 2, Vs({ S(W[360]), N(0.78f) }));
+(void)js_call(none_844, 2, Vs({ S(W[345]), N(0.5f) }));
 (void)js_call(none_844, 2, Vs({ S(W[160]), N(0.55f) }));
 (void)js_call(none_844, 2, Vs({ S(W[186]), N(0.55f) }));
-if (!(woman_842)) { if ((eq(get(get(av_838, W[351], &C[514]), W[328], &C[515]), b117(S(W[351]), S(W[407]))))) { (void)js_call(pick_843, 3, Vs({ S(W[351]), S(W[352]), S(W[408]) })); }
-if ((js_retest("kirt|Tutu", idx(get(b115(S(W[355])), W[333], &C[516]), get(get(av_838, W[355], &C[517]), W[328], &C[518]))))) { (void)js_call(pick_843, 3, Vs({ S(W[355]), S(W[356]), S(W[409]) })); }
-if ((eq(get(get(av_838, W[358], &C[519]), W[328], &C[520]), b117(S(W[358]), S(W[410]))))) { (void)js_call(pick_843, 3, Vs({ S(W[358]), S(W[359]), S(W[411]) })); } }
-set(av_838, W[363], js_objlit(KT[65], Vs({ (((num(js_call(d_837, 0, nullptr)) < 0.5f)) ? b117(S(W[363]), js_call(one_841, 1, Vs({ js_arr(Vs({ S(W[364]), S(W[412]) }), 2) }))) : js_call(any_839, 1, Vs({ N(js_len(get(b115(S(W[363])), W[333], &C[521]))) }))), (((num(js_call(d_837, 0, nullptr)) < 0.8f)) ? N((float)(0)) : js_add((float)(1), js_call(any_839, 1, Vs({ N(js_len(get(COLORS_781, W[349], &C[522]))) })))), js_call(near_840, 1, Vs({ N(0.45f) })) }), 3), &C[523]);
-if ((eq(get(get(av_838, W[355], &C[524]), W[329], &C[525]), get(get(av_838, W[351], &C[526]), W[329], &C[527])))) { set(get(av_838, W[355], &C[531]), W[329], val(fmodf(num(js_add(get(get(av_838, W[351], &C[528]), W[329], &C[529]), (float)(3))), js_len(get(COLORS_781, W[349], &C[530])))), &C[532]); }
+if (!(woman_842)) { if ((eq(get(get(av_838, W[349], &C[514]), W[326], &C[515]), b117(S(W[349]), S(W[405]))))) { (void)js_call(pick_843, 3, Vs({ S(W[349]), S(W[350]), S(W[406]) })); }
+if ((js_retest("kirt|Tutu", idx(get(b115(S(W[353])), W[331], &C[516]), get(get(av_838, W[353], &C[517]), W[326], &C[518]))))) { (void)js_call(pick_843, 3, Vs({ S(W[353]), S(W[354]), S(W[407]) })); }
+if ((eq(get(get(av_838, W[356], &C[519]), W[326], &C[520]), b117(S(W[356]), S(W[408]))))) { (void)js_call(pick_843, 3, Vs({ S(W[356]), S(W[357]), S(W[409]) })); } }
+set(av_838, W[361], js_objlit(KT[65], Vs({ (((num(js_call(d_837, 0, nullptr)) < 0.5f)) ? b117(S(W[361]), js_call(one_841, 1, Vs({ js_arr(Vs({ S(W[362]), S(W[410]) }), 2) }))) : js_call(any_839, 1, Vs({ N(js_len(get(b115(S(W[361])), W[331], &C[521]))) }))), (((num(js_call(d_837, 0, nullptr)) < 0.8f)) ? N((float)(0)) : js_add((float)(1), js_call(any_839, 1, Vs({ N(js_len(get(COLORS_781, W[347], &C[522]))) })))), js_call(near_840, 1, Vs({ N(0.45f) })) }), 3), &C[523]);
+if ((eq(get(get(av_838, W[353], &C[524]), W[327], &C[525]), get(get(av_838, W[349], &C[526]), W[327], &C[527])))) { set(get(av_838, W[353], &C[531]), W[327], val(fmodf(num(js_add(get(get(av_838, W[349], &C[528]), W[327], &C[529]), (float)(3))), js_len(get(COLORS_781, W[347], &C[530])))), &C[532]); }
 return av_838;
 return UNDEF;
 }
 static V w130(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b130((n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-parts.js:81 */
 static V b138(V *E, V a_856) {
-return js_arr(Vs({ get(E[0], W[332], &C[536]), a_856 }), 2);
+return js_arr(Vs({ get(E[0], W[330], &C[536]), a_856 }), 2);
 }
 static V w138(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b138(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-parts.js:81 */
 static V b137(V p_855) {
-return ({ V t_904 = js_arr(nullptr, 0); js_push(t_904, js_arr(Vs({ get(p_855, W[332], &C[533]), S(W[328]) }), 2)); js_push_all(t_904, (tru(get(p_855, W[335], &C[534])) ? js_arr(Vs({ js_arr(Vs({ get(p_855, W[332], &C[535]), S(W[329]) }), 2) }), 1) : js_arr(nullptr, 0))); js_push_all(t_904, js_mcall(b118(p_855), W[268], M_map, 1, Vs({ js_fn(w138, Vs({ p_855 }), 1) }))); t_904; });
+return ({ V t_904 = js_arr(nullptr, 0); js_push(t_904, js_arr(Vs({ get(p_855, W[330], &C[533]), S(W[326]) }), 2)); js_push_all(t_904, (tru(get(p_855, W[333], &C[534])) ? js_arr(Vs({ js_arr(Vs({ get(p_855, W[330], &C[535]), S(W[327]) }), 2) }), 1) : js_arr(nullptr, 0))); js_push_all(t_904, js_mcall(b118(p_855), W[266], M_map, 1, Vs({ js_fn(w138, Vs({ p_855 }), 1) }))); t_904; });
 }
 static V w137(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b137((n > 0 ? A[0] : UNDEF))); }
 /* list, avatar-parts.js:81 */
 static V b136(V l_854) {
-return js_mcall(l_854, W[414], M_flatMap, 1, Vs({ js_fn(w137, nullptr, 0) }));
+return js_mcall(l_854, W[412], M_flatMap, 1, Vs({ js_fn(w137, nullptr, 0) }));
 }
 static V w136(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b136((n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-parts.js:85 */
 static bool b148(V p_870) {
-return !tru(get(p_870, W[370], &C[537]));
+return !tru(get(p_870, W[368], &C[537]));
 }
 static V w148(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b148((n > 0 ? A[0] : UNDEF))); }
 /* isSlider, avatar-parts.js:82 */
@@ -2928,14 +2928,14 @@ return ((js_len(k_862) > (float)(1)));
 static V w144(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b144((n > 0 ? A[0] : UNDEF))); }
 /* read, avatar-parts.js:84 */
 static V b147(V text_866) {
-V t_867 = js_mcall(S(js_tostr(({ auto t_903 = text_866; tru(t_903) ? t_903 : S(W[413]); }))), W[31], M_trim, 0, nullptr); (void)t_867;
-float least_868 = ((float)(1) + js_len(b136(js_mcall(PARTS_786, W[272], M_filter, 1, Vs({ js_fn(w148, nullptr, 0) }))))); (void)least_868;
-if ((((!eq(idx(t_867, 0), S(W[415]))) || ((js_len(t_867) < least_868))) || ((js_len(t_867) > (js_len(fields_803) + (float)(1)))))) { return NUL_(); }
+V t_867 = js_mcall(S(js_tostr(({ auto t_903 = text_866; tru(t_903) ? t_903 : S(W[411]); }))), W[31], M_trim, 0, nullptr); (void)t_867;
+float least_868 = ((float)(1) + js_len(b136(js_mcall(PARTS_786, W[270], M_filter, 1, Vs({ js_fn(w148, nullptr, 0) }))))); (void)least_868;
+if ((((!eq(idx(t_867, 0), S(W[413]))) || ((js_len(t_867) < least_868))) || ((js_len(t_867) > (js_len(fields_803) + (float)(1)))))) { return NUL_(); }
 V av_869 = b124(); (void)av_869;
 { int i_871 = 0; (void)i_871; for (; (((float)(i_871) < (js_len(t_867) - (float)(1)))); i_871++) { V t_905 = idx(fields_803, i_871); V id_872 = idx(t_905, 0); (void)id_872; V k_873 = idx(t_905, 1); (void)k_873;
-V n_874 = js_mcall(ABC_801, W[334], M_indexOf, 1, Vs({ idx(t_867, (i_871 + 1)) })); (void)n_874;
+V n_874 = js_mcall(ABC_801, W[332], M_indexOf, 1, Vs({ idx(t_867, (i_871 + 1)) })); (void)n_874;
 V p_875 = b115(id_872); (void)p_875;
-if (((((((num(n_874) < (float)(0))) || ((eq(k_873, S(W[328]))) && ((num(n_874) >= js_len(get(p_875, W[333], &C[538])))))) || ((eq(k_873, S(W[329]))) && ((num(n_874) >= js_len(idx(COLORS_781, get(p_875, W[335], &C[539]))))))) || ((eq(k_873, S(W[222]))) && ((num(n_874) > js_len(get(COLORS_781, W[349], &C[540])))))) || ((b144(k_873)) && ((num(n_874) > (float)(50)))))) { return NUL_(); }
+if (((((((num(n_874) < (float)(0))) || ((eq(k_873, S(W[326]))) && ((num(n_874) >= js_len(get(p_875, W[331], &C[538])))))) || ((eq(k_873, S(W[327]))) && ((num(n_874) >= js_len(idx(COLORS_781, get(p_875, W[333], &C[539]))))))) || ((eq(k_873, S(W[222]))) && ((num(n_874) > js_len(get(COLORS_781, W[347], &C[540])))))) || ((b144(k_873)) && ((num(n_874) > (float)(50)))))) { return NUL_(); }
 setidx(idx(av_869, id_872), k_873, ((b144(k_873)) ? N((num(n_874) / (float)(50))) : n_874)); } }
 return av_869;
 return UNDEF;
@@ -2943,32 +2943,32 @@ return UNDEF;
 static V w147(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b147((n > 0 ? A[0] : UNDEF))); }
 /* palette, avatar-parts.js:43 */
 static V b120(V p_814, V attr_815) {
-return ((eq(attr_815, TRIM_785)) ? ({ V t_907 = js_arr(nullptr, 0); js_push(t_907, S(W[413])); js_push_all(t_907, get(COLORS_781, W[349], &C[543])); t_907; }) : idx(COLORS_781, get(p_814, W[335], &C[544])));
+return ((eq(attr_815, TRIM_785)) ? ({ V t_907 = js_arr(nullptr, 0); js_push(t_907, S(W[411])); js_push_all(t_907, get(COLORS_781, W[347], &C[543])); t_907; }) : idx(COLORS_781, get(p_814, W[333], &C[544])));
 }
 static V w120(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b120((n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
 /* a function, avatar-parts.js:81 */
 static bool b139(V p_857) {
-return !tru(get(p_857, W[370], &C[545]));
+return !tru(get(p_857, W[368], &C[545]));
 }
 static V w139(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b139((n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-parts.js:81 */
 static bool b140(V p_858) {
-return (eq(get(p_858, W[370], &C[546]), N((float)(1))));
+return (eq(get(p_858, W[368], &C[546]), N((float)(1))));
 }
 static V w140(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b140((n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-parts.js:81 */
 static V b141(V p_859) {
-return js_mcall(get(p_859, W[45], &C[547]), W[267], M_includes, 1, Vs({ TRIM_785 }));
+return js_mcall(get(p_859, W[45], &C[547]), W[265], M_includes, 1, Vs({ TRIM_785 }));
 }
 static V w141(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b141((n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-parts.js:81 */
 static V b142(V p_860) {
-return js_arr(Vs({ get(p_860, W[332], &C[548]), S(W[222]) }), 2);
+return js_arr(Vs({ get(p_860, W[330], &C[548]), S(W[222]) }), 2);
 }
 static V w142(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b142((n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-parts.js:81 */
 static bool b143(V p_861) {
-return (eq(get(p_861, W[370], &C[549]), N((float)(2))));
+return (eq(get(p_861, W[368], &C[549]), N((float)(2))));
 }
 static V w143(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b143((n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-parts.js:83 */
@@ -2978,45 +2978,45 @@ V id_864 = idx(p_909, 0); (void)id_864; V k_865 = idx(p_909, 1); (void)k_865; re
 static V w146(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b146(E, (n > 0 ? A[0] : UNDEF))); }
 /* code, avatar-parts.js:83 */
 static V b145(V av_863) {
-return js_add(S(W[415]), js_mcall(js_mcall(fields_803, W[268], M_map, 1, Vs({ js_fn(w146, Vs({ av_863 }), 1) })), W[644], M_join, 1, Vs({ S(W[413]) })));
+return js_add(S(W[413]), js_mcall(js_mcall(fields_803, W[266], M_map, 1, Vs({ js_fn(w146, Vs({ av_863 }), 1) })), W[642], M_join, 1, Vs({ S(W[411]) })));
 }
 static V w145(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b145((n > 0 ? A[0] : UNDEF))); }
 /* hand, avatar-parts.js:89 */
 static V b149(V av_876) {
-return ({ auto t_910 = ({ auto t_911 = idx(get(COLORS_781, W[363], &C[550]), get(get(av_876, W[363], &C[551]), W[329], &C[552])); tru(t_911) ? t_911 : idx(GLOVES_782, idx(get(b115(S(W[363])), W[333], &C[553]), get(get(av_876, W[363], &C[554]), W[328], &C[555]))); }); tru(t_910) ? t_910 : idx(get(COLORS_781, W[469], &C[556]), get(get(av_876, W[330], &C[557]), W[329], &C[558])); });
+return ({ auto t_910 = ({ auto t_911 = idx(get(COLORS_781, W[361], &C[550]), get(get(av_876, W[361], &C[551]), W[327], &C[552])); tru(t_911) ? t_911 : idx(GLOVES_782, idx(get(b115(S(W[361])), W[331], &C[553]), get(get(av_876, W[361], &C[554]), W[326], &C[555]))); }); tru(t_910) ? t_910 : idx(get(COLORS_781, W[467], &C[556]), get(get(av_876, W[328], &C[557]), W[327], &C[558])); });
 }
 static V w149(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b149((n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-parts.js:90 */
 static V b150(V av_877, V id_878, V attr_879) {
-return ((eq(attr_879, TRIM_785)) ? js_mcall(get(js_global("window"), W[645], &C[559]), W[646], M_none, 1, Vs({ idx(idx(COLORS_781, get(b115(id_878), W[335], &C[560])), get(idx(av_877, id_878), W[329], &C[561])) })) : ((eq(id_878, S(W[363]))) ? b149(av_877) : idx(get(COLORS_781, W[469], &C[562]), get(get(av_877, W[330], &C[563]), W[329], &C[564]))));
+return ((eq(attr_879, TRIM_785)) ? js_mcall(get(js_global("window"), W[643], &C[559]), W[644], M_none, 1, Vs({ idx(idx(COLORS_781, get(b115(id_878), W[333], &C[560])), get(idx(av_877, id_878), W[327], &C[561])) })) : ((eq(id_878, S(W[361]))) ? b149(av_877) : idx(get(COLORS_781, W[467], &C[562]), get(get(av_877, W[328], &C[563]), W[327], &C[564]))));
 }
 static V w150(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b150((n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF), (n > 2 ? A[2] : UNDEF))); }
 /* a function, avatar-parts.js:90 */
 static V b151(V av_880, V id_881) {
-return (tru(get(idx(av_880, id_881), W[222], &C[565])) ? idx(get(COLORS_781, W[349], &C[566]), (num(get(idx(av_880, id_881), W[222], &C[567])) - (float)(1))) : NUL_());
+return (tru(get(idx(av_880, id_881), W[222], &C[565])) ? idx(get(COLORS_781, W[347], &C[566]), (num(get(idx(av_880, id_881), W[222], &C[567])) - (float)(1))) : NUL_());
 }
 static V w151(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b151((n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
 /* a function, avatar-parts.js:90 */
 static V b152(V av_882, V id_883) {
-return idx(idx(COLORS_781, get(b115(id_883), W[335], &C[568])), get(idx(av_882, id_883), W[329], &C[569]));
+return idx(idx(COLORS_781, get(b115(id_883), W[333], &C[568])), get(idx(av_882, id_883), W[327], &C[569]));
 }
 static V w152(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b152((n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
 /* a function, avatar-parts.js:90 */
 static V b153(V av_884, V id_885) {
-return idx(get(b115(id_885), W[333], &C[570]), get(idx(av_884, id_885), W[328], &C[571]));
+return idx(get(b115(id_885), W[331], &C[570]), get(idx(av_884, id_885), W[326], &C[571]));
 }
 static V w153(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b153((n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
-static __attribute__((noinline)) V part58(void) { return js_objlit(KT[66], Vs({ js_arr(Vs({ S(W[416]), S(W[417]), S(W[418]), S(W[419]), S(W[420]), S(W[421]), S(W[422]), S(W[423]), S(W[424]), S(W[425]), S(W[426]), S(W[427]), S(W[428]), S(W[429]), S(W[0]) }), 15), js_arr(Vs({ S(W[0]), S(W[430]), S(W[431]), S(W[432]), S(W[433]), S(W[434]), S(W[435]), S(W[436]), S(W[437]), S(W[438]), S(W[439]), S(W[440]), S(W[361]), S(W[441]), S(W[442]), S(W[443]), S(W[425]) }), 17), js_arr(Vs({ S(W[0]), S(W[444]), S(W[445]), S(W[446]), S(W[447]), S(W[448]), S(W[449]), S(W[450]), S(W[451]), S(W[452]), S(W[453]), S(W[454]) }), 12), js_arr(Vs({ S(W[413]), S(W[453]), S(W[455]), S(W[456]), S(W[457]), S(W[458]), S(W[441]), S(W[0]) }), 8), js_arr(Vs({ S(W[0]), S(W[425]), S(W[353]), S(W[459]), S(W[460]), S(W[357]), S(W[461]), S(W[443]), S(W[462]), S(W[463]), S(W[464]), S(W[465]), S(W[350]), S(W[457]), S(W[361]), S(W[466]), S(W[441]), S(W[467]), S(W[433]), S(W[468]) }), 20) }), 5); }
+static __attribute__((noinline)) V part58(void) { return js_objlit(KT[66], Vs({ js_arr(Vs({ S(W[414]), S(W[415]), S(W[416]), S(W[417]), S(W[418]), S(W[419]), S(W[420]), S(W[421]), S(W[422]), S(W[423]), S(W[424]), S(W[425]), S(W[426]), S(W[427]), S(W[0]) }), 15), js_arr(Vs({ S(W[0]), S(W[428]), S(W[429]), S(W[430]), S(W[431]), S(W[432]), S(W[433]), S(W[434]), S(W[435]), S(W[436]), S(W[437]), S(W[438]), S(W[359]), S(W[439]), S(W[440]), S(W[441]), S(W[423]) }), 17), js_arr(Vs({ S(W[0]), S(W[442]), S(W[443]), S(W[444]), S(W[445]), S(W[446]), S(W[447]), S(W[448]), S(W[449]), S(W[450]), S(W[451]), S(W[452]) }), 12), js_arr(Vs({ S(W[411]), S(W[451]), S(W[453]), S(W[454]), S(W[455]), S(W[456]), S(W[439]), S(W[0]) }), 8), js_arr(Vs({ S(W[0]), S(W[423]), S(W[351]), S(W[457]), S(W[458]), S(W[355]), S(W[459]), S(W[441]), S(W[460]), S(W[461]), S(W[462]), S(W[463]), S(W[348]), S(W[455]), S(W[359]), S(W[464]), S(W[439]), S(W[465]), S(W[431]), S(W[466]) }), 20) }), 5); }
 /* the script avatar-parts.js */
 static void s154(void) {
 change_798 = js_fn(w127, nullptr, 0); dice_799 = js_fn(w128, nullptr, 0); random_800 = js_fn(w130, nullptr, 0); read_806 = js_fn(w147, nullptr, 0); 
 COLORS_781 = part58();
-set(COLORS_781, W[363], ({ V t_906 = js_arr(nullptr, 0); js_push(t_906, S(W[413])); js_push_all(t_906, get(COLORS_781, W[349], &C[541])); t_906; }), &C[542]);
-GLOVES_782 = js_objlit(KT[67], Vs({ S(W[350]), S(W[353]), S(W[350]), S(W[460]), S(W[460]) }), 5);
+set(COLORS_781, W[361], ({ V t_906 = js_arr(nullptr, 0); js_push(t_906, S(W[411])); js_push_all(t_906, get(COLORS_781, W[347], &C[541])); t_906; }), &C[542]);
+GLOVES_782 = js_objlit(KT[67], Vs({ S(W[348]), S(W[351]), S(W[348]), S(W[458]), S(W[458]) }), 5);
 STYLE_783 = S(W[23]);
 COLOR_784 = S(W[30]);
 TRIM_785 = S(W[31]);
-PARTS_786 = js_arr(Vs({ js_objlit(KT[68], Vs({ S(W[330]), S(W[476]), js_arr(Vs({ S(W[477]) }), 1), S(W[469]), S(W[478]), js_arr(Vs({ STYLE_783, S(W[25]), S(W[26]), COLOR_784 }), 4), js_arr(Vs({ S(W[336]), S(W[365]) }), 2) }), 7), js_objlit(KT[69], Vs({ S(W[215]), S(W[482]), js_arr(Vs({ S(W[483]), N(1.75f) }), 2), js_arr(Vs({ STYLE_783, S(W[24]) }), 2), js_arr(Vs({ S(W[337]), S(W[366]), S(W[372]), S(W[484]), S(W[485]), S(W[398]), S(W[486]) }), 7) }), 5), js_objlit(KT[70], Vs({ S(W[161]), S(W[487]), js_arr(Vs({ S(W[161]), N(2.35f) }), 2), S(W[161]), js_arr(Vs({ STYLE_783, S(W[27]), S(W[24]), COLOR_784 }), 4), js_arr(Vs({ S(W[338]), S(W[387]), S(W[388]), S(W[380]), S(W[389]), S(W[390]), S(W[378]), S(W[379]), S(W[391]), S(W[392]), S(W[371]), S(W[372]), S(W[373]), S(W[367]), S(W[374]), S(W[375]), S(W[376]), S(W[381]), S(W[377]), S(W[393]), S(W[382]), S(W[394]), S(W[383]), S(W[384]), S(W[395]), S(W[396]), S(W[385]), S(W[386]) }), 28) }), 6), js_objlit(KT[70], Vs({ S(W[244]), S(W[488]), js_arr(Vs({ S(W[483]), N(1.45f) }), 2), S(W[244]), js_arr(Vs({ STYLE_783, S(W[24]), S(W[28]), COLOR_784 }), 4), js_arr(Vs({ S(W[339]), S(W[337]), S(W[400]), S(W[399]), S(W[368]), S(W[489]), S(W[490]), S(W[491]), S(W[401]), S(W[492]), S(W[493]), S(W[494]), S(W[495]), S(W[496]), S(W[497]) }), 15) }), 6), js_objlit(KT[70], Vs({ S(W[340]), S(W[498]), js_arr(Vs({ S(W[483]), N(1.45f) }), 2), S(W[161]), js_arr(Vs({ STYLE_783, S(W[24]), COLOR_784 }), 3), js_arr(Vs({ S(W[341]), S(W[397]), S(W[369]), S(W[499]), S(W[500]), S(W[501]), S(W[502]), S(W[503]), S(W[345]) }), 9) }), 6), js_objlit(KT[69], Vs({ S(W[80]), S(W[504]), js_arr(Vs({ S(W[483]), N(1.45f) }), 2), js_arr(Vs({ STYLE_783, S(W[24]) }), 2), js_arr(Vs({ S(W[342]), S(W[405]), S(W[406]), S(W[372]), S(W[485]), S(W[505]), S(W[506]), S(W[507]), S(W[490]), S(W[345]), S(W[508]), S(W[401]) }), 12) }), 5), js_objlit(KT[70], Vs({ S(W[79]), S(W[509]), js_arr(Vs({ S(W[483]), N(1.45f) }), 2), S(W[470]), js_arr(Vs({ STYLE_783, S(W[24]), COLOR_784 }), 3), js_arr(Vs({ S(W[343]), S(W[402]), S(W[403]), S(W[404]), S(W[397]), S(W[510]), S(W[511]), S(W[512]), S(W[513]), S(W[514]), S(W[515]), S(W[516]), S(W[517]), S(W[518]), S(W[519]) }), 15) }), 6), js_objlit(KT[70], Vs({ S(W[344]), S(W[520]), js_arr(Vs({ S(W[483]), N(1.6f) }), 2), S(W[161]), js_arr(Vs({ STYLE_783, S(W[27]), COLOR_784 }), 3), js_arr(Vs({ S(W[345]), S(W[521]), S(W[522]), S(W[523]), S(W[524]), S(W[525]), S(W[526]), S(W[527]), S(W[528]), S(W[529]) }), 10) }), 6), js_objlit(KT[71], Vs({ S(W[360]), S(W[530]), N((float)(1)), js_arr(Vs({ S(W[483]), N(1.45f) }), 2), S(W[349]), js_arr(Vs({ STYLE_783, S(W[24]), COLOR_784 }), 3), js_arr(Vs({ S(W[345]), S(W[531]), S(W[532]), S(W[533]), S(W[534]), S(W[535]), S(W[492]), S(W[536]), S(W[537]) }), 9) }), 7), js_objlit(KT[69], Vs({ S(W[162]), S(W[538]), js_arr(Vs({ S(W[483]), N(1.6f) }), 2), js_arr(Vs({ STYLE_783, S(W[24]) }), 2), js_arr(Vs({ S(W[337]), S(W[398]), S(W[539]), S(W[540]) }), 4) }), 5), js_objlit(KT[70], Vs({ S(W[346]), S(W[541]), js_arr(Vs({ S(W[483]), N(1.5f) }), 2), S(W[349]), js_arr(Vs({ STYLE_783, S(W[24]), COLOR_784 }), 3), js_arr(Vs({ S(W[345]), S(W[337]), S(W[484]), S(W[542]), S(W[543]), S(W[544]), S(W[545]), S(W[492]), S(W[546]), S(W[494]), S(W[547]), S(W[548]) }), 12) }), 6), js_objlit(KT[70], Vs({ S(W[347]), S(W[549]), js_arr(Vs({ S(W[483]), N(1.9f) }), 2), S(W[349]), js_arr(Vs({ STYLE_783, S(W[24]), COLOR_784 }), 3), js_arr(Vs({ S(W[345]), S(W[348]), S(W[484]), S(W[511]), S(W[550]), S(W[551]), S(W[552]), S(W[553]) }), 8) }), 6), js_objlit(KT[70], Vs({ S(W[160]), S(W[554]), js_arr(Vs({ S(W[160]), N(2.45f) }), 2), S(W[349]), js_arr(Vs({ STYLE_783, S(W[24]), COLOR_784, TRIM_785 }), 4), js_arr(Vs({ S(W[345]), S(W[555]), S(W[556]), S(W[557]), S(W[558]), S(W[559]), S(W[560]), S(W[561]), S(W[562]), S(W[563]), S(W[564]), S(W[565]), S(W[566]), S(W[567]), S(W[568]), S(W[569]), S(W[570]), S(W[571]), S(W[572]), S(W[573]), S(W[574]), S(W[575]), S(W[576]), S(W[577]) }), 24) }), 6), js_objlit(KT[70], Vs({ S(W[351]), S(W[578]), js_arr(Vs({ S(W[579]), N(2.2f) }), 2), S(W[349]), js_arr(Vs({ STYLE_783, S(W[24]), S(W[29]), COLOR_784, TRIM_785 }), 5), js_arr(Vs({ S(W[352]), S(W[580]), S(W[581]), S(W[408]), S(W[582]), S(W[583]), S(W[584]), S(W[407]), S(W[585]), S(W[586]), S(W[587]), S(W[588]), S(W[490]), S(W[589]), S(W[590]), S(W[591]), S(W[592]), S(W[593]) }), 18) }), 6), js_objlit(KT[70], Vs({ S(W[186]), S(W[594]), js_arr(Vs({ S(W[579]), N(1.6f) }), 2), S(W[349]), js_arr(Vs({ STYLE_783, S(W[24]), COLOR_784 }), 3), js_arr(Vs({ S(W[345]), S(W[354]), S(W[595]), S(W[596]), S(W[597]), S(W[598]), S(W[599]), S(W[600]), S(W[572]), S(W[601]) }), 10) }), 6), js_objlit(KT[71], Vs({ S(W[363]), S(W[602]), N((float)(2)), js_arr(Vs({ S(W[363]), N(2.05f) }), 2), S(W[363]), js_arr(Vs({ STYLE_783, S(W[24]), COLOR_784 }), 3), js_arr(Vs({ S(W[364]), S(W[412]), S(W[603]), S(W[604]), S(W[605]), S(W[606]), S(W[576]), S(W[341]), S(W[471]), S(W[472]), S(W[473]), S(W[607]), S(W[608]), S(W[474]), S(W[475]) }), 15) }), 7), js_objlit(KT[70], Vs({ S(W[355]), S(W[609]), js_arr(Vs({ S(W[610]), N((float)(2)) }), 2), S(W[349]), js_arr(Vs({ STYLE_783, S(W[24]), S(W[27]), COLOR_784, TRIM_785 }), 5), js_arr(Vs({ S(W[356]), S(W[611]), S(W[485]), S(W[612]), S(W[409]), S(W[613]), S(W[614]), S(W[615]), S(W[616]), S(W[617]), S(W[618]), S(W[619]), S(W[620]), S(W[592]) }), 14) }), 6), js_objlit(KT[70], Vs({ S(W[358]), S(W[621]), js_arr(Vs({ S(W[622]), N(1.3f) }), 2), S(W[349]), js_arr(Vs({ STYLE_783, S(W[24]), COLOR_784, TRIM_785 }), 4), js_arr(Vs({ S(W[359]), S(W[623]), S(W[411]), S(W[624]), S(W[625]), S(W[410]), S(W[626]), S(W[627]), S(W[628]), S(W[629]), S(W[630]), S(W[631]), S(W[632]), S(W[633]) }), 14) }), 6), js_objlit(KT[71], Vs({ S(W[362]), S(W[634]), N((float)(1)), js_arr(Vs({ S(W[477]) }), 1), S(W[349]), js_arr(Vs({ STYLE_783, S(W[24]), COLOR_784 }), 3), js_arr(Vs({ S(W[345]), S(W[635]), S(W[636]), S(W[637]), S(W[638]), S(W[639]), S(W[640]), S(W[641]), S(W[642]) }), 9) }), 7) }), 19);
+PARTS_786 = js_arr(Vs({ js_objlit(KT[68], Vs({ S(W[328]), S(W[474]), js_arr(Vs({ S(W[475]) }), 1), S(W[467]), S(W[476]), js_arr(Vs({ STYLE_783, S(W[25]), S(W[26]), COLOR_784 }), 4), js_arr(Vs({ S(W[334]), S(W[363]) }), 2) }), 7), js_objlit(KT[69], Vs({ S(W[215]), S(W[480]), js_arr(Vs({ S(W[481]), N(1.75f) }), 2), js_arr(Vs({ STYLE_783, S(W[24]) }), 2), js_arr(Vs({ S(W[335]), S(W[364]), S(W[370]), S(W[482]), S(W[483]), S(W[396]), S(W[484]) }), 7) }), 5), js_objlit(KT[70], Vs({ S(W[161]), S(W[485]), js_arr(Vs({ S(W[161]), N(2.35f) }), 2), S(W[161]), js_arr(Vs({ STYLE_783, S(W[27]), S(W[24]), COLOR_784 }), 4), js_arr(Vs({ S(W[336]), S(W[385]), S(W[386]), S(W[378]), S(W[387]), S(W[388]), S(W[376]), S(W[377]), S(W[389]), S(W[390]), S(W[369]), S(W[370]), S(W[371]), S(W[365]), S(W[372]), S(W[373]), S(W[374]), S(W[379]), S(W[375]), S(W[391]), S(W[380]), S(W[392]), S(W[381]), S(W[382]), S(W[393]), S(W[394]), S(W[383]), S(W[384]) }), 28) }), 6), js_objlit(KT[70], Vs({ S(W[244]), S(W[486]), js_arr(Vs({ S(W[481]), N(1.45f) }), 2), S(W[244]), js_arr(Vs({ STYLE_783, S(W[24]), S(W[28]), COLOR_784 }), 4), js_arr(Vs({ S(W[337]), S(W[335]), S(W[398]), S(W[397]), S(W[366]), S(W[487]), S(W[488]), S(W[489]), S(W[399]), S(W[490]), S(W[491]), S(W[492]), S(W[493]), S(W[494]), S(W[495]) }), 15) }), 6), js_objlit(KT[70], Vs({ S(W[338]), S(W[496]), js_arr(Vs({ S(W[481]), N(1.45f) }), 2), S(W[161]), js_arr(Vs({ STYLE_783, S(W[24]), COLOR_784 }), 3), js_arr(Vs({ S(W[339]), S(W[395]), S(W[367]), S(W[497]), S(W[498]), S(W[499]), S(W[500]), S(W[501]), S(W[343]) }), 9) }), 6), js_objlit(KT[69], Vs({ S(W[80]), S(W[502]), js_arr(Vs({ S(W[481]), N(1.45f) }), 2), js_arr(Vs({ STYLE_783, S(W[24]) }), 2), js_arr(Vs({ S(W[340]), S(W[403]), S(W[404]), S(W[370]), S(W[483]), S(W[503]), S(W[504]), S(W[505]), S(W[488]), S(W[343]), S(W[506]), S(W[399]) }), 12) }), 5), js_objlit(KT[70], Vs({ S(W[79]), S(W[507]), js_arr(Vs({ S(W[481]), N(1.45f) }), 2), S(W[468]), js_arr(Vs({ STYLE_783, S(W[24]), COLOR_784 }), 3), js_arr(Vs({ S(W[341]), S(W[400]), S(W[401]), S(W[402]), S(W[395]), S(W[508]), S(W[509]), S(W[510]), S(W[511]), S(W[512]), S(W[513]), S(W[514]), S(W[515]), S(W[516]), S(W[517]) }), 15) }), 6), js_objlit(KT[70], Vs({ S(W[342]), S(W[518]), js_arr(Vs({ S(W[481]), N(1.6f) }), 2), S(W[161]), js_arr(Vs({ STYLE_783, S(W[27]), COLOR_784 }), 3), js_arr(Vs({ S(W[343]), S(W[519]), S(W[520]), S(W[521]), S(W[522]), S(W[523]), S(W[524]), S(W[525]), S(W[526]), S(W[527]) }), 10) }), 6), js_objlit(KT[71], Vs({ S(W[358]), S(W[528]), N((float)(1)), js_arr(Vs({ S(W[481]), N(1.45f) }), 2), S(W[347]), js_arr(Vs({ STYLE_783, S(W[24]), COLOR_784 }), 3), js_arr(Vs({ S(W[343]), S(W[529]), S(W[530]), S(W[531]), S(W[532]), S(W[533]), S(W[490]), S(W[534]), S(W[535]) }), 9) }), 7), js_objlit(KT[69], Vs({ S(W[162]), S(W[536]), js_arr(Vs({ S(W[481]), N(1.6f) }), 2), js_arr(Vs({ STYLE_783, S(W[24]) }), 2), js_arr(Vs({ S(W[335]), S(W[396]), S(W[537]), S(W[538]) }), 4) }), 5), js_objlit(KT[70], Vs({ S(W[344]), S(W[539]), js_arr(Vs({ S(W[481]), N(1.5f) }), 2), S(W[347]), js_arr(Vs({ STYLE_783, S(W[24]), COLOR_784 }), 3), js_arr(Vs({ S(W[343]), S(W[335]), S(W[482]), S(W[540]), S(W[541]), S(W[542]), S(W[543]), S(W[490]), S(W[544]), S(W[492]), S(W[545]), S(W[546]) }), 12) }), 6), js_objlit(KT[70], Vs({ S(W[345]), S(W[547]), js_arr(Vs({ S(W[481]), N(1.9f) }), 2), S(W[347]), js_arr(Vs({ STYLE_783, S(W[24]), COLOR_784 }), 3), js_arr(Vs({ S(W[343]), S(W[346]), S(W[482]), S(W[509]), S(W[548]), S(W[549]), S(W[550]), S(W[551]) }), 8) }), 6), js_objlit(KT[70], Vs({ S(W[160]), S(W[552]), js_arr(Vs({ S(W[160]), N(2.45f) }), 2), S(W[347]), js_arr(Vs({ STYLE_783, S(W[24]), COLOR_784, TRIM_785 }), 4), js_arr(Vs({ S(W[343]), S(W[553]), S(W[554]), S(W[555]), S(W[556]), S(W[557]), S(W[558]), S(W[559]), S(W[560]), S(W[561]), S(W[562]), S(W[563]), S(W[564]), S(W[565]), S(W[566]), S(W[567]), S(W[568]), S(W[569]), S(W[570]), S(W[571]), S(W[572]), S(W[573]), S(W[574]), S(W[575]) }), 24) }), 6), js_objlit(KT[70], Vs({ S(W[349]), S(W[576]), js_arr(Vs({ S(W[577]), N(2.2f) }), 2), S(W[347]), js_arr(Vs({ STYLE_783, S(W[24]), S(W[29]), COLOR_784, TRIM_785 }), 5), js_arr(Vs({ S(W[350]), S(W[578]), S(W[579]), S(W[406]), S(W[580]), S(W[581]), S(W[582]), S(W[405]), S(W[583]), S(W[584]), S(W[585]), S(W[586]), S(W[488]), S(W[587]), S(W[588]), S(W[589]), S(W[590]), S(W[591]) }), 18) }), 6), js_objlit(KT[70], Vs({ S(W[186]), S(W[592]), js_arr(Vs({ S(W[577]), N(1.6f) }), 2), S(W[347]), js_arr(Vs({ STYLE_783, S(W[24]), COLOR_784 }), 3), js_arr(Vs({ S(W[343]), S(W[352]), S(W[593]), S(W[594]), S(W[595]), S(W[596]), S(W[597]), S(W[598]), S(W[570]), S(W[599]) }), 10) }), 6), js_objlit(KT[71], Vs({ S(W[361]), S(W[600]), N((float)(2)), js_arr(Vs({ S(W[361]), N(2.05f) }), 2), S(W[361]), js_arr(Vs({ STYLE_783, S(W[24]), COLOR_784 }), 3), js_arr(Vs({ S(W[362]), S(W[410]), S(W[601]), S(W[602]), S(W[603]), S(W[604]), S(W[574]), S(W[339]), S(W[469]), S(W[470]), S(W[471]), S(W[605]), S(W[606]), S(W[472]), S(W[473]) }), 15) }), 7), js_objlit(KT[70], Vs({ S(W[353]), S(W[607]), js_arr(Vs({ S(W[608]), N((float)(2)) }), 2), S(W[347]), js_arr(Vs({ STYLE_783, S(W[24]), S(W[27]), COLOR_784, TRIM_785 }), 5), js_arr(Vs({ S(W[354]), S(W[609]), S(W[483]), S(W[610]), S(W[407]), S(W[611]), S(W[612]), S(W[613]), S(W[614]), S(W[615]), S(W[616]), S(W[617]), S(W[618]), S(W[590]) }), 14) }), 6), js_objlit(KT[70], Vs({ S(W[356]), S(W[619]), js_arr(Vs({ S(W[620]), N(1.3f) }), 2), S(W[347]), js_arr(Vs({ STYLE_783, S(W[24]), COLOR_784, TRIM_785 }), 4), js_arr(Vs({ S(W[357]), S(W[621]), S(W[409]), S(W[622]), S(W[623]), S(W[408]), S(W[624]), S(W[625]), S(W[626]), S(W[627]), S(W[628]), S(W[629]), S(W[630]), S(W[631]) }), 14) }), 6), js_objlit(KT[71], Vs({ S(W[360]), S(W[632]), N((float)(1)), js_arr(Vs({ S(W[475]) }), 1), S(W[347]), js_arr(Vs({ STYLE_783, S(W[24]), COLOR_784 }), 3), js_arr(Vs({ S(W[343]), S(W[633]), S(W[634]), S(W[635]), S(W[636]), S(W[637]), S(W[638]), S(W[639]), S(W[640]) }), 9) }), 7) }), 19);
 ATTR_787 = js_objlit(KT[1], Vs({ S(W[14]), S(W[15]), S(W[16]), S(W[17]), S(W[18]), S(W[19]), S(W[20]), S(W[21]), S(W[22]) }), 9);
 ENDS_788 = js_objlit(KT[2], Vs({ js_arr(Vs({ S(W[32]), S(W[33]) }), 2), js_arr(Vs({ S(W[34]), S(W[35]) }), 2), js_arr(Vs({ S(W[36]), S(W[37]) }), 2), js_arr(Vs({ S(W[34]), S(W[38]) }), 2), js_arr(Vs({ S(W[39]), S(W[28]) }), 2), js_arr(Vs({ S(W[34]), S(W[38]) }), 2) }), 6);
 part_789 = js_fn(w115, nullptr, 0);
@@ -3031,14 +3031,14 @@ copy_797 = js_fn(w126, nullptr, 0);
 
 
 
-ABC_801 = S(W[643]);
+ABC_801 = S(W[641]);
 list_802 = js_fn(w136, nullptr, 0);
-fields_803 = ({ V t_908 = js_arr(nullptr, 0); js_push_all(t_908, b136(js_mcall(PARTS_786, W[272], M_filter, 1, Vs({ js_fn(w139, nullptr, 0) })))); js_push_all(t_908, b136(js_mcall(PARTS_786, W[272], M_filter, 1, Vs({ js_fn(w140, nullptr, 0) })))); js_push_all(t_908, js_mcall(js_mcall(PARTS_786, W[272], M_filter, 1, Vs({ js_fn(w141, nullptr, 0) })), W[268], M_map, 1, Vs({ js_fn(w142, nullptr, 0) }))); js_push_all(t_908, b136(js_mcall(PARTS_786, W[272], M_filter, 1, Vs({ js_fn(w143, nullptr, 0) })))); t_908; });
+fields_803 = ({ V t_908 = js_arr(nullptr, 0); js_push_all(t_908, b136(js_mcall(PARTS_786, W[270], M_filter, 1, Vs({ js_fn(w139, nullptr, 0) })))); js_push_all(t_908, b136(js_mcall(PARTS_786, W[270], M_filter, 1, Vs({ js_fn(w140, nullptr, 0) })))); js_push_all(t_908, js_mcall(js_mcall(PARTS_786, W[270], M_filter, 1, Vs({ js_fn(w141, nullptr, 0) })), W[266], M_map, 1, Vs({ js_fn(w142, nullptr, 0) }))); js_push_all(t_908, b136(js_mcall(PARTS_786, W[270], M_filter, 1, Vs({ js_fn(w143, nullptr, 0) })))); t_908; });
 isSlider_804 = js_fn(w144, nullptr, 0);
 code_805 = js_fn(w145, nullptr, 0);
 
 hand_807 = js_fn(w149, nullptr, 0);
-set(js_global("window"), W[661], js_objlit(KT[72], Vs({ PARTS_786, COLORS_781, ATTR_787, ENDS_788, part_789, of_790, sliders_791, palette_792, js_fn(w150, nullptr, 0), hand_807, js_fn(w151, nullptr, 0), MAN_795, WOMAN_796, copy_797, change_798, random_800, dice_799, code_805, read_806, js_fn(w152, nullptr, 0), js_fn(w153, nullptr, 0) }), 21), &C[572]);
+set(js_global("window"), W[659], js_objlit(KT[72], Vs({ PARTS_786, COLORS_781, ATTR_787, ENDS_788, part_789, of_790, sliders_791, palette_792, js_fn(w150, nullptr, 0), hand_807, js_fn(w151, nullptr, 0), MAN_795, WOMAN_796, copy_797, change_798, random_800, dice_799, code_805, read_806, js_fn(w152, nullptr, 0), js_fn(w153, nullptr, 0) }), 21), &C[572]);
 
 }
 /* from, avatar-moves.js:102 */
@@ -3087,7 +3087,7 @@ return UNDEF;
 static V w169(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b169(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
 /* flip, avatar-moves.js:11 */
 static V b158(V P_942) {
-return ({ V t_999 = js_objlit(nullptr, nullptr, 0); js_assign(t_999, P_942); js_put(t_999, W[663], get(P_942, W[664], &C[575])); js_put(t_999, W[664], get(P_942, W[663], &C[576])); js_put(t_999, W[665], get(P_942, W[94], &C[577])); js_put(t_999, W[94], get(P_942, W[665], &C[578])); js_put(t_999, W[296], N((-num(get(P_942, W[296], &C[579]))))); js_put(t_999, W[328], N((-num(get(P_942, W[328], &C[580]))))); js_put(t_999, W[87], N((-num(get(P_942, W[87], &C[581]))))); js_put(t_999, W[315], js_arr(Vs({ idx(get(P_942, W[315], &C[582]), 0), N((-num(idx(get(P_942, W[315], &C[583]), 1)))), N((-num(idx(get(P_942, W[315], &C[584]), 2)))) }), 3)); js_put(t_999, W[81], N((-num(get(P_942, W[81], &C[585]))))); js_put(t_999, W[667], N((-num(get(P_942, W[667], &C[586]))))); js_put(t_999, W[318], N((-num(get(P_942, W[318], &C[587]))))); t_999; });
+return ({ V t_999 = js_objlit(nullptr, nullptr, 0); js_assign(t_999, P_942); js_put(t_999, W[661], get(P_942, W[662], &C[575])); js_put(t_999, W[662], get(P_942, W[661], &C[576])); js_put(t_999, W[663], get(P_942, W[94], &C[577])); js_put(t_999, W[94], get(P_942, W[663], &C[578])); js_put(t_999, W[293], N((-num(get(P_942, W[293], &C[579]))))); js_put(t_999, W[326], N((-num(get(P_942, W[326], &C[580]))))); js_put(t_999, W[87], N((-num(get(P_942, W[87], &C[581]))))); js_put(t_999, W[313], js_arr(Vs({ idx(get(P_942, W[313], &C[582]), 0), N((-num(idx(get(P_942, W[313], &C[583]), 1)))), N((-num(idx(get(P_942, W[313], &C[584]), 2)))) }), 3)); js_put(t_999, W[81], N((-num(get(P_942, W[81], &C[585]))))); js_put(t_999, W[665], N((-num(get(P_942, W[665], &C[586]))))); js_put(t_999, W[316], N((-num(get(P_942, W[316], &C[587]))))); t_999; });
 }
 static V w158(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b158((n > 0 ? A[0] : UNDEF))); }
 /* UPS, avatar-moves.js:118 */
@@ -3099,7 +3099,7 @@ static V w170(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b
 /* dance, avatar-moves.js:100 */
 static V b164(V seed_959) {
 if (tru(idx(made_938, seed_959))) { return idx(made_938, seed_959); }
-V d_960 = js_mcall(get(js_global("window"), W[661], &C[573]), W[658], M_none, 1, Vs({ js_add(seed_959, (float)(7)) })); (void)d_960;
+V d_960 = js_mcall(get(js_global("window"), W[659], &C[573]), W[656], M_none, 1, Vs({ js_add(seed_959, (float)(7)) })); (void)d_960;
 V from_961 = js_fn(w165, Vs({ d_960 }), 1); (void)from_961;
 V keys_962 = js_arr(nullptr, 0); (void)keys_962;
 float B_963 = 0.46f; (void)B_963;
@@ -3111,28 +3111,28 @@ V put_968 = js_fn(w169, Vs({ O(turn_965), keys_962, O(t_964) }), 3); (void)put_9
 { int bar_984 = 0; (void)bar_984; for (; ((bar_984 < 8)); bar_984++) { V A_985 = js_call(pose_967, 0, nullptr); (void)A_985;
 V C_986 = (((num(js_call(d_960, 0, nullptr)) < 0.6f)) ? b158(A_985) : js_call(pose_967, 0, nullptr)); (void)C_986;
 V kind_987 = js_call(d_960, 0, nullptr); (void)kind_987;
-if (((num(kind_987) < 0.16f))) { (void)js_call(put_968, 2, Vs({ ({ V t_1000 = js_objlit(nullptr, nullptr, 0); js_assign(t_1000, A_985); js_put(t_1000, W[123], N(0.7f)); js_put(t_1000, W[665], js_arr(Vs({ N(0.2f), N((float)(0)), N((float)(0)) }), 3)); js_put(t_1000, W[94], js_arr(Vs({ N(0.2f), N((float)(0)), N((float)(0)) }), 3)); t_1000; }), N((B_963 * 0.5f)) }));
-(void)js_call(put_968, 2, Vs({ ({ V t_1001 = js_objlit(nullptr, nullptr, 0); js_assign(t_1001, A_985); js_put(t_1001, W[123], N((float)(1))); js_put(t_1001, W[320], N((float)(1))); t_1001; }), N((B_963 * 0.55f)) }));
-(void)js_call(put_968, 2, Vs({ ({ V t_1002 = js_objlit(nullptr, nullptr, 0); js_assign(t_1002, C_986); js_put(t_1002, W[320], N((float)(1))); js_put(t_1002, W[123], N(0.85f)); js_put(t_1002, W[665], js_arr(Vs({ js_call(from_961, 2, Vs({ N(0.1f), N(0.6f) })), js_call(from_961, 2, Vs({ N(0.05f), N(0.3f) })), N((float)(0)) }), 3)); js_put(t_1002, W[94], js_arr(Vs({ js_call(from_961, 2, Vs({ N(0.1f), N(0.6f) })), js_call(from_961, 2, Vs({ N(0.05f), N(0.3f) })), N((float)(0)) }), 3)); t_1002; }), N((B_963 * 0.55f)) }));
-(void)js_call(put_968, 2, Vs({ ({ V t_1003 = js_objlit(nullptr, nullptr, 0); js_assign(t_1003, C_986); js_put(t_1003, W[123], N(0.9f)); js_put(t_1003, W[665], js_arr(Vs({ N(0.2f), N((float)(0)), N((float)(0)) }), 3)); js_put(t_1003, W[94], js_arr(Vs({ N(0.2f), N((float)(0)), N((float)(0)) }), 3)); t_1003; }), N((B_963 * 0.4f)) }));
-(void)js_call(put_968, 2, Vs({ ({ V t_1004 = js_objlit(nullptr, nullptr, 0); js_assign(t_1004, C_986); js_put(t_1004, W[123], N(0.7f)); js_put(t_1004, W[665], js_arr(Vs({ N(0.2f), N((float)(0)), N((float)(0)) }), 3)); js_put(t_1004, W[94], js_arr(Vs({ N(0.2f), N((float)(0)), N((float)(0)) }), 3)); t_1004; }), N(B_963) })); } else { if (((num(kind_987) < 0.32f))) { int m_988 = (((num(js_call(d_960, 0, nullptr)) < 0.5f)) ? 1 : (-1)); (void)m_988;
+if (((num(kind_987) < 0.16f))) { (void)js_call(put_968, 2, Vs({ ({ V t_1000 = js_objlit(nullptr, nullptr, 0); js_assign(t_1000, A_985); js_put(t_1000, W[123], N(0.7f)); js_put(t_1000, W[663], js_arr(Vs({ N(0.2f), N((float)(0)), N((float)(0)) }), 3)); js_put(t_1000, W[94], js_arr(Vs({ N(0.2f), N((float)(0)), N((float)(0)) }), 3)); t_1000; }), N((B_963 * 0.5f)) }));
+(void)js_call(put_968, 2, Vs({ ({ V t_1001 = js_objlit(nullptr, nullptr, 0); js_assign(t_1001, A_985); js_put(t_1001, W[123], N((float)(1))); js_put(t_1001, W[318], N((float)(1))); t_1001; }), N((B_963 * 0.55f)) }));
+(void)js_call(put_968, 2, Vs({ ({ V t_1002 = js_objlit(nullptr, nullptr, 0); js_assign(t_1002, C_986); js_put(t_1002, W[318], N((float)(1))); js_put(t_1002, W[123], N(0.85f)); js_put(t_1002, W[663], js_arr(Vs({ js_call(from_961, 2, Vs({ N(0.1f), N(0.6f) })), js_call(from_961, 2, Vs({ N(0.05f), N(0.3f) })), N((float)(0)) }), 3)); js_put(t_1002, W[94], js_arr(Vs({ js_call(from_961, 2, Vs({ N(0.1f), N(0.6f) })), js_call(from_961, 2, Vs({ N(0.05f), N(0.3f) })), N((float)(0)) }), 3)); t_1002; }), N((B_963 * 0.55f)) }));
+(void)js_call(put_968, 2, Vs({ ({ V t_1003 = js_objlit(nullptr, nullptr, 0); js_assign(t_1003, C_986); js_put(t_1003, W[123], N(0.9f)); js_put(t_1003, W[663], js_arr(Vs({ N(0.2f), N((float)(0)), N((float)(0)) }), 3)); js_put(t_1003, W[94], js_arr(Vs({ N(0.2f), N((float)(0)), N((float)(0)) }), 3)); t_1003; }), N((B_963 * 0.4f)) }));
+(void)js_call(put_968, 2, Vs({ ({ V t_1004 = js_objlit(nullptr, nullptr, 0); js_assign(t_1004, C_986); js_put(t_1004, W[123], N(0.7f)); js_put(t_1004, W[663], js_arr(Vs({ N(0.2f), N((float)(0)), N((float)(0)) }), 3)); js_put(t_1004, W[94], js_arr(Vs({ N(0.2f), N((float)(0)), N((float)(0)) }), 3)); t_1004; }), N(B_963) })); } else { if (((num(kind_987) < 0.32f))) { int m_988 = (((num(js_call(d_960, 0, nullptr)) < 0.5f)) ? 1 : (-1)); (void)m_988;
 (void)js_call(put_968, 2, Vs({ A_985, N(B_963) }));
-(void)js_call(put_968, 2, Vs({ ({ V t_1005 = js_objlit(nullptr, nullptr, 0); js_assign(t_1005, C_986); js_put(t_1005, W[665], js_arr(Vs({ N(0.1f), N((float)(0)), N((float)(0)) }), 3)); js_put(t_1005, W[94], js_arr(Vs({ N(0.14f), N(0.1f), N((float)(0)) }), 3)); js_put(t_1005, W[668], N((float)(1))); t_1005; }), N((B_963 * 1.5f)) }));
+(void)js_call(put_968, 2, Vs({ ({ V t_1005 = js_objlit(nullptr, nullptr, 0); js_assign(t_1005, C_986); js_put(t_1005, W[663], js_arr(Vs({ N(0.1f), N((float)(0)), N((float)(0)) }), 3)); js_put(t_1005, W[94], js_arr(Vs({ N(0.14f), N(0.1f), N((float)(0)) }), 3)); js_put(t_1005, W[666], N((float)(1))); t_1005; }), N((B_963 * 1.5f)) }));
 bset(turn_965, js_add(turn_965->v[0], (float)((m_988 * (((num(js_call(d_960, 0, nullptr)) < 0.4f)) ? 2 : 1)))));
-(void)js_call(put_968, 2, Vs({ ({ V t_1006 = js_objlit(nullptr, nullptr, 0); js_assign(t_1006, C_986); js_put(t_1006, W[665], js_arr(Vs({ N(0.1f), N((float)(0)), N((float)(0)) }), 3)); js_put(t_1006, W[94], js_arr(Vs({ N(0.14f), N(0.1f), N((float)(0)) }), 3)); t_1006; }), N((B_963 * 0.5f)) })); } else { if (((num(kind_987) < 0.42f))) { int m_989 = (((num(js_call(d_960, 0, nullptr)) < 0.5f)) ? 1 : (-1)); (void)m_989;
-(void)js_call(put_968, 2, Vs({ ({ V t_1007 = js_objlit(nullptr, nullptr, 0); js_assign(t_1007, b170()); js_put(t_1007, W[123], N(0.9f)); js_put(t_1007, W[668], N((float)(1))); js_put(t_1007, W[667], N((0.06f * (float)(m_989)))); t_1007; }), N(B_963) }));
-(void)js_call(put_968, 2, Vs({ ({ V t_1008 = js_objlit(nullptr, nullptr, 0); js_assign(t_1008, b170()); js_put(t_1008, W[665], js_arr(Vs({ js_call(from_961, 2, Vs({ N(0.1f), N(0.6f) })), js_call(from_961, 2, Vs({ N((float)(0)), N(0.3f) })), js_call(from_961, 2, Vs({ N((-0.2f)), N(0.3f) })) }), 3)); js_put(t_1008, W[94], js_arr(Vs({ js_call(from_961, 2, Vs({ N(0.1f), N(0.6f) })), js_call(from_961, 2, Vs({ N((float)(0)), N(0.3f) })), js_call(from_961, 2, Vs({ N((-0.2f)), N(0.3f) })) }), 3)); js_put(t_1008, W[667], N((0.5f * (float)(m_989)))); t_1008; }), N(B_963) }));
-(void)js_call(put_968, 2, Vs({ ({ V t_1009 = js_objlit(nullptr, nullptr, 0); js_assign(t_1009, b170()); js_put(t_1009, W[665], js_arr(Vs({ js_call(from_961, 2, Vs({ N(0.1f), N(0.6f) })), js_call(from_961, 2, Vs({ N((float)(0)), N(0.3f) })), N((float)(0)) }), 3)); js_put(t_1009, W[94], js_arr(Vs({ js_call(from_961, 2, Vs({ N(0.1f), N(0.6f) })), js_call(from_961, 2, Vs({ N((float)(0)), N(0.3f) })), N((float)(0)) }), 3)); js_put(t_1009, W[667], N((0.5f * (float)(m_989)))); t_1009; }), N(B_963) }));
-(void)js_call(put_968, 2, Vs({ ({ V t_1010 = js_objlit(nullptr, nullptr, 0); js_assign(t_1010, b170()); js_put(t_1010, W[667], N((float)((1 * m_989)))); js_put(t_1010, W[665], js_arr(Vs({ N(0.3f), N((float)(0)), N((float)(0)) }), 3)); js_put(t_1010, W[94], js_arr(Vs({ N(0.3f), N((float)(0)), N((float)(0)) }), 3)); t_1010; }), N(B_963) }));
-set(idx(keys_962, (js_len(keys_962) - (float)(1))), W[204], val(m_989), &C[588]); } else { (void)js_call(put_968, 2, Vs({ A_985, N(B_963) }));
+(void)js_call(put_968, 2, Vs({ ({ V t_1006 = js_objlit(nullptr, nullptr, 0); js_assign(t_1006, C_986); js_put(t_1006, W[663], js_arr(Vs({ N(0.1f), N((float)(0)), N((float)(0)) }), 3)); js_put(t_1006, W[94], js_arr(Vs({ N(0.14f), N(0.1f), N((float)(0)) }), 3)); t_1006; }), N((B_963 * 0.5f)) })); } else { if (((num(kind_987) < 0.42f))) { int m_989 = (((num(js_call(d_960, 0, nullptr)) < 0.5f)) ? 1 : (-1)); (void)m_989;
+(void)js_call(put_968, 2, Vs({ ({ V t_1007 = js_objlit(nullptr, nullptr, 0); js_assign(t_1007, b170()); js_put(t_1007, W[123], N(0.9f)); js_put(t_1007, W[666], N((float)(1))); js_put(t_1007, W[665], N((0.06f * (float)(m_989)))); t_1007; }), N(B_963) }));
+(void)js_call(put_968, 2, Vs({ ({ V t_1008 = js_objlit(nullptr, nullptr, 0); js_assign(t_1008, b170()); js_put(t_1008, W[663], js_arr(Vs({ js_call(from_961, 2, Vs({ N(0.1f), N(0.6f) })), js_call(from_961, 2, Vs({ N((float)(0)), N(0.3f) })), js_call(from_961, 2, Vs({ N((-0.2f)), N(0.3f) })) }), 3)); js_put(t_1008, W[94], js_arr(Vs({ js_call(from_961, 2, Vs({ N(0.1f), N(0.6f) })), js_call(from_961, 2, Vs({ N((float)(0)), N(0.3f) })), js_call(from_961, 2, Vs({ N((-0.2f)), N(0.3f) })) }), 3)); js_put(t_1008, W[665], N((0.5f * (float)(m_989)))); t_1008; }), N(B_963) }));
+(void)js_call(put_968, 2, Vs({ ({ V t_1009 = js_objlit(nullptr, nullptr, 0); js_assign(t_1009, b170()); js_put(t_1009, W[663], js_arr(Vs({ js_call(from_961, 2, Vs({ N(0.1f), N(0.6f) })), js_call(from_961, 2, Vs({ N((float)(0)), N(0.3f) })), N((float)(0)) }), 3)); js_put(t_1009, W[94], js_arr(Vs({ js_call(from_961, 2, Vs({ N(0.1f), N(0.6f) })), js_call(from_961, 2, Vs({ N((float)(0)), N(0.3f) })), N((float)(0)) }), 3)); js_put(t_1009, W[665], N((0.5f * (float)(m_989)))); t_1009; }), N(B_963) }));
+(void)js_call(put_968, 2, Vs({ ({ V t_1010 = js_objlit(nullptr, nullptr, 0); js_assign(t_1010, b170()); js_put(t_1010, W[665], N((float)((1 * m_989)))); js_put(t_1010, W[663], js_arr(Vs({ N(0.3f), N((float)(0)), N((float)(0)) }), 3)); js_put(t_1010, W[94], js_arr(Vs({ N(0.3f), N((float)(0)), N((float)(0)) }), 3)); t_1010; }), N(B_963) }));
+set(idx(keys_962, (js_len(keys_962) - (float)(1))), W[202], val(m_989), &C[588]); } else { (void)js_call(put_968, 2, Vs({ A_985, N(B_963) }));
 (void)js_call(put_968, 2, Vs({ C_986, N(B_963) }));
 if (((num(js_call(d_960, 0, nullptr)) < 0.5f))) { (void)js_call(put_968, 2, Vs({ A_985, N(B_963) }));
 (void)js_call(put_968, 2, Vs({ C_986, N(B_963) })); } } } } } }
 V over_969 = val(0); (void)over_969;
-{ V l_1011 = keys_962; if (l_1011.t != T_OBJ || l_1011.o->kind != K_ARR) js_bad("for of"); else for (int i_1012 = 0; i_1012 < l_1011.o->n; i_1012++) { V K_990 = l_1011.o->v[i_1012]; (void)K_990; { ({ V t_1014 = K_990;  auto t_1016 = js_add(get(t_1014, W[667], &C[589]), over_969); set(t_1014, W[667], t_1016, &C[589]); (void)0; });
-if (tru(get(K_990, W[204], &C[590]))) { over_969 = js_add(over_969, get(K_990, W[204], &C[591])); } } } }
-(void)js_mcall(keys_962, W[239], M_push, 1, Vs({ ({ V t_1017 = js_objlit(nullptr, nullptr, 0); js_assign(t_1017, idx(keys_962, 0)); js_put(t_1017, W[222], t_964->v[0]); js_put(t_1017, W[81], js_add(get(idx(keys_962, 0), W[81], &C[592]), turn_965->v[0])); js_put(t_1017, W[667], js_add(get(idx(keys_962, 0), W[667], &C[593]), over_969)); t_1017; }) }));
-return ({ auto t_1018 = js_objlit(KT[75], Vs({ js_add(S(W[669]), seed_959), js_add(S(W[670]), seed_959), S(W[671]), keys_962, N((float)(1)) }), 5); setidx(made_938, seed_959, t_1018); t_1018; });
+{ V l_1011 = keys_962; if (l_1011.t != T_OBJ || l_1011.o->kind != K_ARR) js_bad("for of"); else for (int i_1012 = 0; i_1012 < l_1011.o->n; i_1012++) { V K_990 = l_1011.o->v[i_1012]; (void)K_990; { ({ V t_1014 = K_990;  auto t_1016 = js_add(get(t_1014, W[665], &C[589]), over_969); set(t_1014, W[665], t_1016, &C[589]); (void)0; });
+if (tru(get(K_990, W[202], &C[590]))) { over_969 = js_add(over_969, get(K_990, W[202], &C[591])); } } } }
+(void)js_mcall(keys_962, W[239], M_push, 1, Vs({ ({ V t_1017 = js_objlit(nullptr, nullptr, 0); js_assign(t_1017, idx(keys_962, 0)); js_put(t_1017, W[222], t_964->v[0]); js_put(t_1017, W[81], js_add(get(idx(keys_962, 0), W[81], &C[592]), turn_965->v[0])); js_put(t_1017, W[665], js_add(get(idx(keys_962, 0), W[665], &C[593]), over_969)); t_1017; }) }));
+return ({ auto t_1018 = js_objlit(KT[75], Vs({ js_add(S(W[667]), seed_959), js_add(S(W[668]), seed_959), S(W[669]), keys_962, N((float)(1)) }), 5); setidx(made_938, seed_959, t_1018); t_1018; });
 return UNDEF;
 }
 static V w164(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b164((n > 0 ? A[0] : UNDEF))); }
@@ -3143,7 +3143,7 @@ V t_948 = idx(p_1020, 0); (void)t_948; V o_949 = js_slice(p_1020, 1); (void)o_94
 static V w160(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b160((n > 0 ? A[0] : UNDEF))); }
 /* move, avatar-moves.js:12 */
 static V b159(V id_943, V name_944, V group_945, V keys_946, V more_947) {
-return js_mcall(M_914, W[239], M_push, 1, Vs({ ({ V t_1019 = js_objlit(nullptr, nullptr, 0); js_put(t_1019, W[332], id_943); js_put(t_1019, W[479], name_944); js_put(t_1019, W[672], group_945); js_put(t_1019, W[673], js_mcall(keys_946, W[268], M_map, 1, Vs({ js_fn(w160, nullptr, 0) }))); js_put(t_1019, W[674], N((float)(0))); js_assign(t_1019, more_947); t_1019; }) }));
+return js_mcall(M_914, W[239], M_push, 1, Vs({ ({ V t_1019 = js_objlit(nullptr, nullptr, 0); js_put(t_1019, W[330], id_943); js_put(t_1019, W[477], name_944); js_put(t_1019, W[670], group_945); js_put(t_1019, W[671], js_mcall(keys_946, W[266], M_map, 1, Vs({ js_fn(w160, nullptr, 0) }))); js_put(t_1019, W[672], N((float)(0))); js_assign(t_1019, more_947); t_1019; }) }));
 }
 static V w159(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b159((n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF), (n > 2 ? A[2] : UNDEF), (n > 3 ? A[3] : UNDEF), (n > 4 ? A[4] : UNDEF))); }
 /* a function, avatar-moves.js:14 */
@@ -3156,7 +3156,7 @@ return UNDEF;
 static V w162(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b162(E, (n > 0 ? A[0] : UNDEF))); }
 /* both, avatar-moves.js:14 */
 static V b161(V len_950, V keys_951, V on_952) {
-if (on_952.t == T_UNDEF) on_952 = js_objlit(nullptr, nullptr, 0); return ({ V t_1024 = js_arr(nullptr, 0); js_push_all(t_1024, keys_951); js_push_all(t_1024, js_mcall(keys_951, W[268], M_map, 1, Vs({ js_fn(w162, Vs({ on_952, len_950 }), 2) }))); t_1024; });
+if (on_952.t == T_UNDEF) on_952 = js_objlit(nullptr, nullptr, 0); return ({ V t_1024 = js_arr(nullptr, 0); js_push_all(t_1024, keys_951); js_push_all(t_1024, js_mcall(keys_951, W[266], M_map, 1, Vs({ js_fn(w162, Vs({ on_952, len_950 }), 2) }))); t_1024; });
 }
 static V w161(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b161((n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF), (n > 2 ? A[2] : UNDEF))); }
 /* a function, avatar-moves.js:69 */
@@ -3166,12 +3166,12 @@ V t_957 = idx(p_1038, 0); (void)t_957; V o_958 = js_slice(p_1038, 1); (void)o_95
 static V w163(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b163((n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-moves.js:119 */
 static bool b172(V *E, V m_992) {
-return (eq(get(m_992, W[332], &C[594]), E[0]));
+return (eq(get(m_992, W[330], &C[594]), E[0]));
 }
 static V w172(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b172(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-moves.js:119 */
 static V b171(V id_991) {
-return ({ auto t_1050 = js_mcall(M_914, W[331], M_find, 1, Vs({ js_fn(w172, Vs({ id_991 }), 1) })); tru(t_1050) ? t_1050 : idx(M_914, 0); });
+return ({ auto t_1050 = js_mcall(M_914, W[329], M_find, 1, Vs({ js_fn(w172, Vs({ id_991 }), 1) })); tru(t_1050) ? t_1050 : idx(M_914, 0); });
 }
 static V w171(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b171((n > 0 ? A[0] : UNDEF))); }
 static __attribute__((noinline)) V part60(void) { return js_arr(Vs({ js_arr(Vs({ N((float)(0)) }), 1), js_arr(Vs({ N(1.1f), js_objlit(KT[78], Vs({ N(0.955f), js_arr(Vs({ N(0.22f), N((-0.93f)), N(0.08f) }), 3), js_arr(Vs({ N(0.22f), N((-0.93f)), N(0.08f) }), 3), js_arr(Vs({ N(0.03f), N((float)(0)), N((float)(0)) }), 3) }), 4) }), 2), js_arr(Vs({ N(2.2f), js_objlit(KT[79], Vs({ N(0.05f), N(0.03f), js_arr(Vs({ N((float)(0)), N(0.06f), N(0.15f) }), 3) }), 3) }), 2), js_arr(Vs({ N(3.3f), js_objlit(KT[80], Vs({ N(0.955f), N(0.05f), N(0.03f), js_arr(Vs({ N(0.22f), N((-0.93f)), N(0.08f) }), 3), js_arr(Vs({ N(0.22f), N((-0.93f)), N(0.08f) }), 3), js_arr(Vs({ N((float)(0)), N(0.06f), N(0.15f) }), 3) }), 6) }), 2), js_arr(Vs({ N(4.4f), js_objlit(KT[79], Vs({ N((-0.05f)), N((-0.03f)), js_arr(Vs({ N((float)(0)), N((-0.06f)), N((-0.15f)) }), 3) }), 3) }), 2), js_arr(Vs({ N(5.5f), js_objlit(KT[81], Vs({ N(0.955f), N((-0.05f)), N((-0.03f)) }), 3) }), 2), js_arr(Vs({ N(6.6f) }), 1) }), 7); }
@@ -3207,75 +3207,75 @@ both_917 = js_fn(w161, nullptr, 0);
 GUARD_918 = js_objlit(KT[77], Vs({ js_arr(Vs({ N(0.12f), N((-0.18f)), N(0.5f) }), 3), js_arr(Vs({ N(0.12f), N((-0.18f)), N(0.42f) }), 3) }), 2);
 UP_919 = js_objlit(KT[77], Vs({ js_arr(Vs({ N(0.28f), N(0.95f), N(0.05f) }), 3), js_arr(Vs({ N(0.28f), N(0.95f), N(0.05f) }), 3) }), 2);
 FISTS_920 = js_objlit(KT[77], Vs({ js_arr(Vs({ N(0.16f), N((-0.42f)), N(0.16f) }), 3), js_arr(Vs({ N(0.16f), N((-0.42f)), N(0.16f) }), 3) }), 2);
-(void)b159(S(W[677]), S(W[678]), S(W[679]), part60(), js_objlit(KT[82], Vs({ N((float)(1)) }), 1));
-(void)b159(S(W[108]), S(W[680]), S(W[679]), part61(), UNDEF);
-(void)b159(S(W[681]), S(W[682]), S(W[679]), part62(), UNDEF);
-(void)b159(S(W[683]), S(W[684]), S(W[679]), js_arr(Vs({ js_arr(Vs({ N((float)(0)), js_objlit(KT[86], Vs({ js_arr(Vs({ N(0.1f), N((-0.25f)), N(0.6f) }), 3), js_arr(Vs({ N(0.1f), N((-0.25f)), N(0.6f) }), 3), N(0.4f) }), 3) }), 2), js_arr(Vs({ N(0.16f), js_objlit(KT[87], Vs({ js_arr(Vs({ N((-0.27f)), N((-0.2f)), N(0.62f) }), 3), js_arr(Vs({ N((-0.27f)), N((-0.2f)), N(0.62f) }), 3), N(0.95f), N(0.4f) }), 4) }), 2), js_arr(Vs({ N(0.32f), js_objlit(KT[86], Vs({ js_arr(Vs({ N(0.1f), N((-0.25f)), N(0.6f) }), 3), js_arr(Vs({ N(0.1f), N((-0.25f)), N(0.6f) }), 3), N(0.4f) }), 3) }), 2) }), 3), js_objlit(KT[82], Vs({ N((float)(1)) }), 1));
-(void)b159(S(W[685]), S(W[686]), S(W[679]), part63(), js_objlit(KT[91], Vs({ js_arr(Vs({ N(2.6f), N((float)(4)) }), 2) }), 1));
-(void)b159(S(W[688]), S(W[689]), S(W[679]), part64(), js_objlit(KT[91], Vs({ js_arr(Vs({ N(2.6f), N(4.2f) }), 2) }), 1));
+(void)b159(S(W[675]), S(W[676]), S(W[677]), part60(), js_objlit(KT[82], Vs({ N((float)(1)) }), 1));
+(void)b159(S(W[108]), S(W[678]), S(W[677]), part61(), UNDEF);
+(void)b159(S(W[679]), S(W[680]), S(W[677]), part62(), UNDEF);
+(void)b159(S(W[681]), S(W[682]), S(W[677]), js_arr(Vs({ js_arr(Vs({ N((float)(0)), js_objlit(KT[86], Vs({ js_arr(Vs({ N(0.1f), N((-0.25f)), N(0.6f) }), 3), js_arr(Vs({ N(0.1f), N((-0.25f)), N(0.6f) }), 3), N(0.4f) }), 3) }), 2), js_arr(Vs({ N(0.16f), js_objlit(KT[87], Vs({ js_arr(Vs({ N((-0.27f)), N((-0.2f)), N(0.62f) }), 3), js_arr(Vs({ N((-0.27f)), N((-0.2f)), N(0.62f) }), 3), N(0.95f), N(0.4f) }), 4) }), 2), js_arr(Vs({ N(0.32f), js_objlit(KT[86], Vs({ js_arr(Vs({ N(0.1f), N((-0.25f)), N(0.6f) }), 3), js_arr(Vs({ N(0.1f), N((-0.25f)), N(0.6f) }), 3), N(0.4f) }), 3) }), 2) }), 3), js_objlit(KT[82], Vs({ N((float)(1)) }), 1));
+(void)b159(S(W[683]), S(W[684]), S(W[677]), part63(), js_objlit(KT[91], Vs({ js_arr(Vs({ N(2.6f), N((float)(4)) }), 2) }), 1));
+(void)b159(S(W[686]), S(W[687]), S(W[677]), part64(), js_objlit(KT[91], Vs({ js_arr(Vs({ N(2.6f), N(4.2f) }), 2) }), 1));
 LIE_921 = js_objlit(KT[96], Vs({ N(0.98f), N(0.23f), N((-0.25f)), js_arr(Vs({ N(0.35f), N((-0.9f)), N(0.05f) }), 3), js_arr(Vs({ N(0.35f), N((-0.9f)), N(0.05f) }), 3), js_arr(Vs({ N((float)(0)), N((float)(0)), N((-0.55f)) }), 3) }), 6);
-(void)b159(S(W[690]), S(W[691]), S(W[679]), js_arr(Vs({ js_arr(Vs({ N((float)(0)) }), 1), js_arr(Vs({ N(0.5f), js_objlit(KT[97], Vs({ N(0.45f), N(0.4f), N(0.12f), js_arr(Vs({ N(0.4f), N((-0.7f)), N(0.3f) }), 3), js_arr(Vs({ N(0.4f), N((-0.7f)), N(0.3f) }), 3) }), 5) }), 2), js_arr(Vs({ N((float)(1)), js_objlit(KT[89], Vs({ N(0.06f), N((-0.1f)), N((-0.4f)), js_arr(Vs({ N(0.2f), N((float)(0)), N(0.3f) }), 3), js_arr(Vs({ N(0.2f), N((float)(0)), N(0.3f) }), 3), js_arr(Vs({ N(0.4f), N((-0.86f)), N((-0.4f)) }), 3), js_arr(Vs({ N(0.4f), N((-0.86f)), N((-0.4f)) }), 3), N(0.2f) }), 8) }), 2), js_arr(Vs({ N(1.6f), LIE_921, js_objlit(KT[98], Vs({ js_arr(Vs({ N(0.16f), N((float)(0)), N(0.1f) }), 3), N(0.8f) }), 2) }), 3), js_arr(Vs({ N(2.4f), LIE_921, js_objlit(KT[99], Vs({ js_arr(Vs({ N(0.6f), N(0.55f), N((-0.1f)) }), 3), js_arr(Vs({ N(0.6f), N(0.55f), N((-0.1f)) }), 3), js_arr(Vs({ N(0.2f), N(0.02f), N((float)(0)) }), 3), js_arr(Vs({ N(0.02f), N(0.16f), N(0.05f) }), 3) }), 4) }), 3), js_arr(Vs({ N(3.8f), LIE_921, js_objlit(KT[100], Vs({ js_arr(Vs({ N(0.6f), N(0.52f), N((-0.1f)) }), 3), js_arr(Vs({ N(0.6f), N(0.52f), N((-0.1f)) }), 3), js_arr(Vs({ N(0.2f), N(0.02f), N((float)(0)) }), 3), js_arr(Vs({ N(0.02f), N(0.16f), N(0.05f) }), 3), js_arr(Vs({ N((float)(0)), N((float)(0)), N((-0.7f)) }), 3) }), 5) }), 3), js_arr(Vs({ N(5.2f), LIE_921, js_objlit(KT[99], Vs({ js_arr(Vs({ N(0.6f), N(0.55f), N((-0.1f)) }), 3), js_arr(Vs({ N(0.6f), N(0.55f), N((-0.1f)) }), 3), js_arr(Vs({ N(0.2f), N(0.02f), N((float)(0)) }), 3), js_arr(Vs({ N(0.02f), N(0.16f), N(0.05f) }), 3) }), 4) }), 3) }), 7), js_objlit(KT[91], Vs({ js_arr(Vs({ N(2.4f), N(5.2f) }), 2) }), 1));
-(void)b159(S(W[692]), S(W[693]), S(W[679]), js_arr(Vs({ js_arr(Vs({ N((float)(0)), js_objlit(KT[101], Vs({ N(0.5f), N(0.8f), js_arr(Vs({ N(0.5f), N(0.8f), N((float)(0)) }), 3) }), 3) }), 2), js_arr(Vs({ N(0.7f), js_objlit(KT[102], Vs({ N(0.45f), N(0.5f), N(0.12f), N((float)(1)), js_arr(Vs({ N(0.4f), N((-0.7f)), N(0.3f) }), 3), js_arr(Vs({ N(0.4f), N((-0.7f)), N(0.3f) }), 3) }), 6) }), 2), js_arr(Vs({ N(1.4f), js_objlit(KT[103], Vs({ N(0.06f), N((-0.4f)), js_arr(Vs({ N(0.2f), N((float)(0)), N(0.3f) }), 3), js_arr(Vs({ N(0.2f), N((float)(0)), N(0.3f) }), 3), N(0.2f), N((float)(1)), js_arr(Vs({ N(0.4f), N((-0.86f)), N((-0.4f)) }), 3), js_arr(Vs({ N(0.4f), N((-0.86f)), N((-0.4f)) }), 3) }), 8) }), 2), js_arr(Vs({ N(2.1f), LIE_921, js_objlit(KT[104], Vs({ N((float)(1)), js_arr(Vs({ N(0.1f), N((-0.5f)), N(0.4f) }), 3), js_arr(Vs({ N(0.1f), N((-0.5f)), N(0.4f) }), 3) }), 3) }), 3), js_arr(Vs({ N(3.7f), LIE_921, js_objlit(KT[105], Vs({ N((float)(1)), js_arr(Vs({ N(0.1f), N((-0.45f)), N(0.5f) }), 3), js_arr(Vs({ N(0.1f), N((-0.45f)), N(0.5f) }), 3), N(0.35f), N((-0.05f)) }), 5) }), 3), js_arr(Vs({ N(5.3f), LIE_921, js_objlit(KT[104], Vs({ N((float)(1)), js_arr(Vs({ N(0.1f), N((-0.5f)), N(0.4f) }), 3), js_arr(Vs({ N(0.1f), N((-0.5f)), N(0.4f) }), 3) }), 3) }), 3) }), 6), js_objlit(KT[91], Vs({ js_arr(Vs({ N(2.1f), N(5.3f) }), 2) }), 1));
-(void)b159(S(W[694]), S(W[695]), S(W[679]), js_arr(Vs({ js_arr(Vs({ N((float)(0)), js_objlit(KT[106], Vs({ js_arr(Vs({ N(0.2f), N(0.2f), N(0.75f) }), 3), js_arr(Vs({ N((-0.2f)), N(0.3f), N(0.55f) }), 3), N((float)(1)), N((-0.12f)), N(0.15f) }), 5) }), 2), js_arr(Vs({ N(0.5f), js_objlit(KT[107], Vs({ js_arr(Vs({ N(0.2f), N(0.2f), N(0.75f) }), 3), js_arr(Vs({ N((-0.2f)), N(0.3f), N(0.55f) }), 3), N((float)(1)), N((-0.25f)), N(0.3f), N(0.9f) }), 6) }), 2) }), 2), js_objlit(KT[108], Vs({ N((float)(1)) }), 1));
+(void)b159(S(W[688]), S(W[689]), S(W[677]), js_arr(Vs({ js_arr(Vs({ N((float)(0)) }), 1), js_arr(Vs({ N(0.5f), js_objlit(KT[97], Vs({ N(0.45f), N(0.4f), N(0.12f), js_arr(Vs({ N(0.4f), N((-0.7f)), N(0.3f) }), 3), js_arr(Vs({ N(0.4f), N((-0.7f)), N(0.3f) }), 3) }), 5) }), 2), js_arr(Vs({ N((float)(1)), js_objlit(KT[89], Vs({ N(0.06f), N((-0.1f)), N((-0.4f)), js_arr(Vs({ N(0.2f), N((float)(0)), N(0.3f) }), 3), js_arr(Vs({ N(0.2f), N((float)(0)), N(0.3f) }), 3), js_arr(Vs({ N(0.4f), N((-0.86f)), N((-0.4f)) }), 3), js_arr(Vs({ N(0.4f), N((-0.86f)), N((-0.4f)) }), 3), N(0.2f) }), 8) }), 2), js_arr(Vs({ N(1.6f), LIE_921, js_objlit(KT[98], Vs({ js_arr(Vs({ N(0.16f), N((float)(0)), N(0.1f) }), 3), N(0.8f) }), 2) }), 3), js_arr(Vs({ N(2.4f), LIE_921, js_objlit(KT[99], Vs({ js_arr(Vs({ N(0.6f), N(0.55f), N((-0.1f)) }), 3), js_arr(Vs({ N(0.6f), N(0.55f), N((-0.1f)) }), 3), js_arr(Vs({ N(0.2f), N(0.02f), N((float)(0)) }), 3), js_arr(Vs({ N(0.02f), N(0.16f), N(0.05f) }), 3) }), 4) }), 3), js_arr(Vs({ N(3.8f), LIE_921, js_objlit(KT[100], Vs({ js_arr(Vs({ N(0.6f), N(0.52f), N((-0.1f)) }), 3), js_arr(Vs({ N(0.6f), N(0.52f), N((-0.1f)) }), 3), js_arr(Vs({ N(0.2f), N(0.02f), N((float)(0)) }), 3), js_arr(Vs({ N(0.02f), N(0.16f), N(0.05f) }), 3), js_arr(Vs({ N((float)(0)), N((float)(0)), N((-0.7f)) }), 3) }), 5) }), 3), js_arr(Vs({ N(5.2f), LIE_921, js_objlit(KT[99], Vs({ js_arr(Vs({ N(0.6f), N(0.55f), N((-0.1f)) }), 3), js_arr(Vs({ N(0.6f), N(0.55f), N((-0.1f)) }), 3), js_arr(Vs({ N(0.2f), N(0.02f), N((float)(0)) }), 3), js_arr(Vs({ N(0.02f), N(0.16f), N(0.05f) }), 3) }), 4) }), 3) }), 7), js_objlit(KT[91], Vs({ js_arr(Vs({ N(2.4f), N(5.2f) }), 2) }), 1));
+(void)b159(S(W[690]), S(W[691]), S(W[677]), js_arr(Vs({ js_arr(Vs({ N((float)(0)), js_objlit(KT[101], Vs({ N(0.5f), N(0.8f), js_arr(Vs({ N(0.5f), N(0.8f), N((float)(0)) }), 3) }), 3) }), 2), js_arr(Vs({ N(0.7f), js_objlit(KT[102], Vs({ N(0.45f), N(0.5f), N(0.12f), N((float)(1)), js_arr(Vs({ N(0.4f), N((-0.7f)), N(0.3f) }), 3), js_arr(Vs({ N(0.4f), N((-0.7f)), N(0.3f) }), 3) }), 6) }), 2), js_arr(Vs({ N(1.4f), js_objlit(KT[103], Vs({ N(0.06f), N((-0.4f)), js_arr(Vs({ N(0.2f), N((float)(0)), N(0.3f) }), 3), js_arr(Vs({ N(0.2f), N((float)(0)), N(0.3f) }), 3), N(0.2f), N((float)(1)), js_arr(Vs({ N(0.4f), N((-0.86f)), N((-0.4f)) }), 3), js_arr(Vs({ N(0.4f), N((-0.86f)), N((-0.4f)) }), 3) }), 8) }), 2), js_arr(Vs({ N(2.1f), LIE_921, js_objlit(KT[104], Vs({ N((float)(1)), js_arr(Vs({ N(0.1f), N((-0.5f)), N(0.4f) }), 3), js_arr(Vs({ N(0.1f), N((-0.5f)), N(0.4f) }), 3) }), 3) }), 3), js_arr(Vs({ N(3.7f), LIE_921, js_objlit(KT[105], Vs({ N((float)(1)), js_arr(Vs({ N(0.1f), N((-0.45f)), N(0.5f) }), 3), js_arr(Vs({ N(0.1f), N((-0.45f)), N(0.5f) }), 3), N(0.35f), N((-0.05f)) }), 5) }), 3), js_arr(Vs({ N(5.3f), LIE_921, js_objlit(KT[104], Vs({ N((float)(1)), js_arr(Vs({ N(0.1f), N((-0.5f)), N(0.4f) }), 3), js_arr(Vs({ N(0.1f), N((-0.5f)), N(0.4f) }), 3) }), 3) }), 3) }), 6), js_objlit(KT[91], Vs({ js_arr(Vs({ N(2.1f), N(5.3f) }), 2) }), 1));
+(void)b159(S(W[692]), S(W[693]), S(W[677]), js_arr(Vs({ js_arr(Vs({ N((float)(0)), js_objlit(KT[106], Vs({ js_arr(Vs({ N(0.2f), N(0.2f), N(0.75f) }), 3), js_arr(Vs({ N((-0.2f)), N(0.3f), N(0.55f) }), 3), N((float)(1)), N((-0.12f)), N(0.15f) }), 5) }), 2), js_arr(Vs({ N(0.5f), js_objlit(KT[107], Vs({ js_arr(Vs({ N(0.2f), N(0.2f), N(0.75f) }), 3), js_arr(Vs({ N((-0.2f)), N(0.3f), N(0.55f) }), 3), N((float)(1)), N((-0.25f)), N(0.3f), N(0.9f) }), 6) }), 2) }), 2), js_objlit(KT[108], Vs({ N((float)(1)) }), 1));
 DOWN_922 = js_objlit(KT[109], Vs({ N(0.6f), N(0.55f), N((-0.12f)), js_arr(Vs({ N(0.3f), N((-0.55f)), N((-0.7f)) }), 3), js_arr(Vs({ N(0.3f), N((-0.55f)), N((-0.7f)) }), 3), js_arr(Vs({ N((-0.3f)), N((float)(0)), N((float)(0)) }), 3) }), 6);
 LAND_923 = js_objlit(KT[109], Vs({ N(0.64f), N(0.45f), N((-0.1f)), js_arr(Vs({ N(0.4f), N((-0.3f)), N(0.6f) }), 3), js_arr(Vs({ N(0.4f), N((-0.3f)), N(0.6f) }), 3), js_arr(Vs({ N((-0.25f)), N((float)(0)), N((float)(0)) }), 3) }), 6);
-(void)b159(S(W[697]), S(W[698]), S(W[698]), js_arr(Vs({ js_arr(Vs({ N((float)(0)) }), 1), js_arr(Vs({ N(0.3f), DOWN_922 }), 2), js_arr(Vs({ N(0.44f), UP_919, js_objlit(KT[110], Vs({ N((float)(1)), N((float)(1)), N(0.6f) }), 3) }), 3), js_arr(Vs({ N(0.78f), UP_919, js_objlit(KT[111], Vs({ N(0.85f), js_arr(Vs({ N(0.24f), N(0.2f), N((-0.12f)) }), 3), js_arr(Vs({ N(0.24f), N(0.2f), N((-0.12f)) }), 3), N((float)(1)), N(0.6f) }), 5) }), 3), js_arr(Vs({ N(1.12f), js_objlit(KT[112], Vs({ N(0.95f), js_arr(Vs({ N(0.7f), N(0.1f), N(0.1f) }), 3), js_arr(Vs({ N(0.7f), N(0.1f), N(0.1f) }), 3) }), 3) }), 2), js_arr(Vs({ N(1.26f), LAND_923 }), 2), js_arr(Vs({ N(1.6f) }), 1) }), 7), UNDEF);
-(void)b159(S(W[699]), S(W[700]), S(W[698]), part68(), js_objlit(KT[82], Vs({ N((float)(1)) }), 1));
+(void)b159(S(W[695]), S(W[696]), S(W[696]), js_arr(Vs({ js_arr(Vs({ N((float)(0)) }), 1), js_arr(Vs({ N(0.3f), DOWN_922 }), 2), js_arr(Vs({ N(0.44f), UP_919, js_objlit(KT[110], Vs({ N((float)(1)), N((float)(1)), N(0.6f) }), 3) }), 3), js_arr(Vs({ N(0.78f), UP_919, js_objlit(KT[111], Vs({ N(0.85f), js_arr(Vs({ N(0.24f), N(0.2f), N((-0.12f)) }), 3), js_arr(Vs({ N(0.24f), N(0.2f), N((-0.12f)) }), 3), N((float)(1)), N(0.6f) }), 5) }), 3), js_arr(Vs({ N(1.12f), js_objlit(KT[112], Vs({ N(0.95f), js_arr(Vs({ N(0.7f), N(0.1f), N(0.1f) }), 3), js_arr(Vs({ N(0.7f), N(0.1f), N(0.1f) }), 3) }), 3) }), 2), js_arr(Vs({ N(1.26f), LAND_923 }), 2), js_arr(Vs({ N(1.6f) }), 1) }), 7), UNDEF);
+(void)b159(S(W[697]), S(W[698]), S(W[696]), part68(), js_objlit(KT[82], Vs({ N((float)(1)) }), 1));
 TUCK_924 = js_objlit(KT[118], Vs({ N(0.52f), N(0.75f), js_arr(Vs({ N(0.1f), N((-0.78f)), N(0.5f) }), 3), js_arr(Vs({ N(0.1f), N((-0.78f)), N(0.5f) }), 3), js_arr(Vs({ N(0.12f), N(0.1f), N(0.12f) }), 3), js_arr(Vs({ N(0.12f), N(0.1f), N(0.12f) }), 3), js_arr(Vs({ N(0.3f), N((float)(0)), N((float)(0)) }), 3), N((float)(1)), N((float)(1)) }), 9);
-(void)b159(S(W[701]), S(W[702]), S(W[698]), js_arr(Vs({ js_arr(Vs({ N((float)(0)), js_objlit(KT[119], Vs({ N(0.1f) }), 1) }), 2), js_arr(Vs({ N(0.34f), DOWN_922, js_objlit(KT[119], Vs({ N(0.19f) }), 1) }), 3), js_arr(Vs({ N(0.5f), UP_919, js_objlit(KT[120], Vs({ N((float)(1)), N(0.2f), N((-0.05f)), N((float)(1)), N((float)(1)), N((-0.15f)) }), 6) }), 3), js_arr(Vs({ N(0.7f), TUCK_924, js_objlit(KT[121], Vs({ N(0.2f), N((-0.36f)) }), 2) }), 3), js_arr(Vs({ N(0.96f), TUCK_924, js_objlit(KT[121], Vs({ N(0.2f), N((-0.76f)) }), 2) }), 3), js_arr(Vs({ N(1.2f), js_objlit(KT[122], Vs({ N(0.2f), N((-0.97f)), N(0.88f), js_arr(Vs({ N(0.5f), N(0.3f), N(0.4f) }), 3), js_arr(Vs({ N(0.5f), N(0.3f), N(0.4f) }), 3) }), 5) }), 2), js_arr(Vs({ N(1.34f), LAND_923, js_objlit(KT[121], Vs({ N(0.2f), N((float)((-1))) }), 2) }), 3), js_arr(Vs({ N(1.7f), ({ V t_1033 = js_objlit(nullptr, nullptr, 0); js_put(t_1033, W[81], N(0.1f)); js_put(t_1033, W[676], N((float)((-1)))); js_assign(t_1033, UP_919); js_put(t_1033, W[104], N(0.5f)); t_1033; }) }), 2), js_arr(Vs({ N(2.2f), js_objlit(KT[123], Vs({ N((float)((-1))) }), 1) }), 2) }), 9), UNDEF);
-(void)b159(S(W[703]), S(W[704]), S(W[698]), js_arr(Vs({ js_arr(Vs({ N((float)(0)), js_objlit(KT[119], Vs({ N(0.1f) }), 1) }), 2), js_arr(Vs({ N(0.34f), DOWN_922, js_objlit(KT[119], Vs({ N(0.2f) }), 1) }), 3), js_arr(Vs({ N(0.5f), UP_919, js_objlit(KT[124], Vs({ N((float)(1)), N(0.2f), N(0.06f), N((float)(1)), N((float)(1)) }), 5) }), 3), js_arr(Vs({ N(0.7f), TUCK_924, js_objlit(KT[121], Vs({ N(0.2f), N(0.36f) }), 2) }), 3), js_arr(Vs({ N(0.96f), TUCK_924, js_objlit(KT[121], Vs({ N(0.2f), N(0.76f) }), 2) }), 3), js_arr(Vs({ N(1.2f), js_objlit(KT[122], Vs({ N(0.2f), N(0.98f), N(0.88f), js_arr(Vs({ N(0.5f), N(0.3f), N(0.4f) }), 3), js_arr(Vs({ N(0.5f), N(0.3f), N(0.4f) }), 3) }), 5) }), 2), js_arr(Vs({ N(1.34f), LAND_923, js_objlit(KT[121], Vs({ N(0.2f), N((float)(1)) }), 2) }), 3), js_arr(Vs({ N(1.7f), ({ V t_1034 = js_objlit(nullptr, nullptr, 0); js_put(t_1034, W[81], N(0.1f)); js_put(t_1034, W[676], N((float)(1))); js_assign(t_1034, UP_919); js_put(t_1034, W[104], N(0.5f)); t_1034; }) }), 2), js_arr(Vs({ N(2.2f), js_objlit(KT[123], Vs({ N((float)(1)) }), 1) }), 2) }), 9), UNDEF);
+(void)b159(S(W[699]), S(W[700]), S(W[696]), js_arr(Vs({ js_arr(Vs({ N((float)(0)), js_objlit(KT[119], Vs({ N(0.1f) }), 1) }), 2), js_arr(Vs({ N(0.34f), DOWN_922, js_objlit(KT[119], Vs({ N(0.19f) }), 1) }), 3), js_arr(Vs({ N(0.5f), UP_919, js_objlit(KT[120], Vs({ N((float)(1)), N(0.2f), N((-0.05f)), N((float)(1)), N((float)(1)), N((-0.15f)) }), 6) }), 3), js_arr(Vs({ N(0.7f), TUCK_924, js_objlit(KT[121], Vs({ N(0.2f), N((-0.36f)) }), 2) }), 3), js_arr(Vs({ N(0.96f), TUCK_924, js_objlit(KT[121], Vs({ N(0.2f), N((-0.76f)) }), 2) }), 3), js_arr(Vs({ N(1.2f), js_objlit(KT[122], Vs({ N(0.2f), N((-0.97f)), N(0.88f), js_arr(Vs({ N(0.5f), N(0.3f), N(0.4f) }), 3), js_arr(Vs({ N(0.5f), N(0.3f), N(0.4f) }), 3) }), 5) }), 2), js_arr(Vs({ N(1.34f), LAND_923, js_objlit(KT[121], Vs({ N(0.2f), N((float)((-1))) }), 2) }), 3), js_arr(Vs({ N(1.7f), ({ V t_1033 = js_objlit(nullptr, nullptr, 0); js_put(t_1033, W[81], N(0.1f)); js_put(t_1033, W[674], N((float)((-1)))); js_assign(t_1033, UP_919); js_put(t_1033, W[104], N(0.5f)); t_1033; }) }), 2), js_arr(Vs({ N(2.2f), js_objlit(KT[123], Vs({ N((float)((-1))) }), 1) }), 2) }), 9), UNDEF);
+(void)b159(S(W[701]), S(W[702]), S(W[696]), js_arr(Vs({ js_arr(Vs({ N((float)(0)), js_objlit(KT[119], Vs({ N(0.1f) }), 1) }), 2), js_arr(Vs({ N(0.34f), DOWN_922, js_objlit(KT[119], Vs({ N(0.2f) }), 1) }), 3), js_arr(Vs({ N(0.5f), UP_919, js_objlit(KT[124], Vs({ N((float)(1)), N(0.2f), N(0.06f), N((float)(1)), N((float)(1)) }), 5) }), 3), js_arr(Vs({ N(0.7f), TUCK_924, js_objlit(KT[121], Vs({ N(0.2f), N(0.36f) }), 2) }), 3), js_arr(Vs({ N(0.96f), TUCK_924, js_objlit(KT[121], Vs({ N(0.2f), N(0.76f) }), 2) }), 3), js_arr(Vs({ N(1.2f), js_objlit(KT[122], Vs({ N(0.2f), N(0.98f), N(0.88f), js_arr(Vs({ N(0.5f), N(0.3f), N(0.4f) }), 3), js_arr(Vs({ N(0.5f), N(0.3f), N(0.4f) }), 3) }), 5) }), 2), js_arr(Vs({ N(1.34f), LAND_923, js_objlit(KT[121], Vs({ N(0.2f), N((float)(1)) }), 2) }), 3), js_arr(Vs({ N(1.7f), ({ V t_1034 = js_objlit(nullptr, nullptr, 0); js_put(t_1034, W[81], N(0.1f)); js_put(t_1034, W[674], N((float)(1))); js_assign(t_1034, UP_919); js_put(t_1034, W[104], N(0.5f)); t_1034; }) }), 2), js_arr(Vs({ N(2.2f), js_objlit(KT[123], Vs({ N((float)(1)) }), 1) }), 2) }), 9), UNDEF);
 WHEEL_925 = js_objlit(KT[125], Vs({ N((float)(1)), N(0.9f), js_arr(Vs({ N(0.42f), N(0.9f), N((float)(0)) }), 3), js_arr(Vs({ N(0.42f), N(0.9f), N((float)(0)) }), 3), js_arr(Vs({ N(0.62f), N(0.12f), N((float)(0)) }), 3), js_arr(Vs({ N(0.62f), N(0.12f), N((float)(0)) }), 3), N((float)(1)) }), 7);
-(void)b159(S(W[198]), S(W[705]), S(W[698]), b161(N(2.1f), js_arr(Vs({ js_arr(Vs({ N((float)(0)), js_objlit(KT[126], Vs({ N((-0.55f)) }), 1) }), 2), js_arr(Vs({ N(0.35f), UP_919, js_objlit(KT[127], Vs({ N((-0.6f)), js_arr(Vs({ N(0.3f), N(0.12f), N((float)(0)) }), 3), N((-0.08f)) }), 3) }), 3), js_arr(Vs({ N(0.55f), WHEEL_925, js_objlit(KT[128], Vs({ N((-0.42f)), N(0.1f) }), 2) }), 3), js_arr(Vs({ N(1.35f), WHEEL_925, js_objlit(KT[128], Vs({ N(0.42f), N(0.9f) }), 2) }), 3), js_arr(Vs({ N(1.6f), UP_919, js_objlit(KT[129], Vs({ N(0.55f), N((float)(1)), js_arr(Vs({ N(0.3f), N(0.05f), N((float)(0)) }), 3) }), 3) }), 3), js_arr(Vs({ N(2.05f), js_objlit(KT[128], Vs({ N(0.55f), N((float)(1)) }), 2) }), 2) }), 6), js_objlit(KT[130], Vs({ N((float)(1)) }), 1)), UNDEF);
+(void)b159(S(W[206]), S(W[703]), S(W[696]), b161(N(2.1f), js_arr(Vs({ js_arr(Vs({ N((float)(0)), js_objlit(KT[126], Vs({ N((-0.55f)) }), 1) }), 2), js_arr(Vs({ N(0.35f), UP_919, js_objlit(KT[127], Vs({ N((-0.6f)), js_arr(Vs({ N(0.3f), N(0.12f), N((float)(0)) }), 3), N((-0.08f)) }), 3) }), 3), js_arr(Vs({ N(0.55f), WHEEL_925, js_objlit(KT[128], Vs({ N((-0.42f)), N(0.1f) }), 2) }), 3), js_arr(Vs({ N(1.35f), WHEEL_925, js_objlit(KT[128], Vs({ N(0.42f), N(0.9f) }), 2) }), 3), js_arr(Vs({ N(1.6f), UP_919, js_objlit(KT[129], Vs({ N(0.55f), N((float)(1)), js_arr(Vs({ N(0.3f), N(0.05f), N((float)(0)) }), 3) }), 3) }), 3), js_arr(Vs({ N(2.05f), js_objlit(KT[128], Vs({ N(0.55f), N((float)(1)) }), 2) }), 2) }), 6), js_objlit(KT[130], Vs({ N((float)(1)) }), 1)), UNDEF);
 HAND_926 = js_objlit(KT[131], Vs({ N((float)(1)), N(0.98f), js_arr(Vs({ N(0.24f), N(0.96f), N((float)(0)) }), 3), js_arr(Vs({ N(0.24f), N(0.96f), N((float)(0)) }), 3), N(0.5f) }), 5);
-(void)b159(S(W[218]), S(W[706]), S(W[698]), js_arr(Vs({ js_arr(Vs({ N((float)(0)) }), 1), js_arr(Vs({ N(0.35f), UP_919, js_objlit(KT[132], Vs({ N(0.1f), js_arr(Vs({ N(0.3f), N(0.1f), N((float)(0)) }), 3) }), 2) }), 3), js_arr(Vs({ N(0.95f), HAND_926, js_objlit(KT[133], Vs({ js_arr(Vs({ N(0.5f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N(0.3f), N(0.1f), N(0.2f) }), 3) }), 2) }), 3), js_arr(Vs({ N(1.4f), HAND_926, js_objlit(KT[133], Vs({ js_arr(Vs({ N(0.05f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N(0.05f), N((float)(0)), N((float)(0)) }), 3) }), 2) }), 3), js_arr(Vs({ N(1.9f), HAND_926, js_objlit(KT[134], Vs({ js_arr(Vs({ N(0.5f), N(0.1f), N((float)(0)) }), 3), js_arr(Vs({ N(0.5f), N(0.1f), N((float)(0)) }), 3), N(0.51f) }), 3) }), 3), js_arr(Vs({ N(2.4f), HAND_926, js_objlit(KT[134], Vs({ js_arr(Vs({ N(0.05f), N(0.02f), N(0.35f) }), 3), js_arr(Vs({ N(0.05f), N(0.02f), N((-0.35f)) }), 3), N(0.49f) }), 3) }), 3), js_arr(Vs({ N(2.9f), HAND_926, js_objlit(KT[133], Vs({ js_arr(Vs({ N(0.05f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N(0.05f), N((float)(0)), N((float)(0)) }), 3) }), 2) }), 3), js_arr(Vs({ N(3.5f), UP_919, js_objlit(KT[135], Vs({ N((float)(1)), js_arr(Vs({ N(0.3f), N(0.05f), N((float)(0)) }), 3) }), 2) }), 3), js_arr(Vs({ N((float)(4)), js_objlit(KT[130], Vs({ N((float)(1)) }), 1) }), 2) }), 9), UNDEF);
-(void)b159(S(W[707]), S(W[708]), S(W[698]), js_arr(Vs({ js_arr(Vs({ N((float)(0)), js_objlit(KT[136], Vs({ N(0.7f), N(0.2f), js_arr(Vs({ N(0.4f), N((-0.7f)), N(0.1f) }), 3), js_arr(Vs({ N(0.4f), N((-0.7f)), N(0.1f) }), 3) }), 4) }), 2), js_arr(Vs({ N(0.14f), UP_919, js_objlit(KT[137], Vs({ N((float)(1)), N((float)(1)) }), 2) }), 3), js_arr(Vs({ N(0.55f), js_objlit(KT[115], Vs({ N(0.8f), js_arr(Vs({ N(0.8f), N(0.5f), N((float)(0)) }), 3), js_arr(Vs({ N(0.8f), N(0.5f), N((float)(0)) }), 3), js_arr(Vs({ N(0.6f), N(0.3f), N(0.1f) }), 3), js_arr(Vs({ N(0.6f), N(0.3f), N(0.1f) }), 3), N((float)(1)), N(0.7f) }), 7) }), 2), js_arr(Vs({ N(0.96f), js_objlit(KT[112], Vs({ N(0.95f), js_arr(Vs({ N(0.7f), N(0.1f), N((float)(0)) }), 3), js_arr(Vs({ N(0.7f), N(0.1f), N((float)(0)) }), 3) }), 3) }), 2), js_arr(Vs({ N(1.1f), js_objlit(KT[136], Vs({ N(0.7f), N(0.2f), js_arr(Vs({ N(0.4f), N((-0.7f)), N(0.1f) }), 3), js_arr(Vs({ N(0.4f), N((-0.7f)), N(0.1f) }), 3) }), 4) }), 2), js_arr(Vs({ N(1.24f), UP_919, js_objlit(KT[138], Vs({ N((float)(1)), N((float)(1)), N((float)(1)) }), 3) }), 3), js_arr(Vs({ N(1.48f), TUCK_924, js_objlit(KT[123], Vs({ N((-0.35f)) }), 1) }), 3), js_arr(Vs({ N(1.86f), TUCK_924, js_objlit(KT[123], Vs({ N((-0.75f)) }), 1) }), 3), js_arr(Vs({ N(2.1f), js_objlit(KT[139], Vs({ N(0.95f), N((float)((-1))), js_arr(Vs({ N(0.7f), N(0.1f), N((float)(0)) }), 3), js_arr(Vs({ N(0.7f), N(0.1f), N((float)(0)) }), 3) }), 4) }), 2), js_arr(Vs({ N(2.24f), js_objlit(KT[140], Vs({ N(0.7f), N(0.2f), N((float)((-1))), js_arr(Vs({ N(0.4f), N((-0.7f)), N(0.1f) }), 3), js_arr(Vs({ N(0.4f), N((-0.7f)), N(0.1f) }), 3) }), 5) }), 2) }), 10), js_objlit(KT[82], Vs({ N((float)(1)) }), 1));
-(void)b159(S(W[239]), S(W[709]), S(W[698]), part74(), js_objlit(KT[82], Vs({ N((float)(1)) }), 1));
-(void)b159(S(W[710]), S(W[711]), S(W[712]), part75(), UNDEF);
+(void)b159(S(W[218]), S(W[704]), S(W[696]), js_arr(Vs({ js_arr(Vs({ N((float)(0)) }), 1), js_arr(Vs({ N(0.35f), UP_919, js_objlit(KT[132], Vs({ N(0.1f), js_arr(Vs({ N(0.3f), N(0.1f), N((float)(0)) }), 3) }), 2) }), 3), js_arr(Vs({ N(0.95f), HAND_926, js_objlit(KT[133], Vs({ js_arr(Vs({ N(0.5f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N(0.3f), N(0.1f), N(0.2f) }), 3) }), 2) }), 3), js_arr(Vs({ N(1.4f), HAND_926, js_objlit(KT[133], Vs({ js_arr(Vs({ N(0.05f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N(0.05f), N((float)(0)), N((float)(0)) }), 3) }), 2) }), 3), js_arr(Vs({ N(1.9f), HAND_926, js_objlit(KT[134], Vs({ js_arr(Vs({ N(0.5f), N(0.1f), N((float)(0)) }), 3), js_arr(Vs({ N(0.5f), N(0.1f), N((float)(0)) }), 3), N(0.51f) }), 3) }), 3), js_arr(Vs({ N(2.4f), HAND_926, js_objlit(KT[134], Vs({ js_arr(Vs({ N(0.05f), N(0.02f), N(0.35f) }), 3), js_arr(Vs({ N(0.05f), N(0.02f), N((-0.35f)) }), 3), N(0.49f) }), 3) }), 3), js_arr(Vs({ N(2.9f), HAND_926, js_objlit(KT[133], Vs({ js_arr(Vs({ N(0.05f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N(0.05f), N((float)(0)), N((float)(0)) }), 3) }), 2) }), 3), js_arr(Vs({ N(3.5f), UP_919, js_objlit(KT[135], Vs({ N((float)(1)), js_arr(Vs({ N(0.3f), N(0.05f), N((float)(0)) }), 3) }), 2) }), 3), js_arr(Vs({ N((float)(4)), js_objlit(KT[130], Vs({ N((float)(1)) }), 1) }), 2) }), 9), UNDEF);
+(void)b159(S(W[705]), S(W[706]), S(W[696]), js_arr(Vs({ js_arr(Vs({ N((float)(0)), js_objlit(KT[136], Vs({ N(0.7f), N(0.2f), js_arr(Vs({ N(0.4f), N((-0.7f)), N(0.1f) }), 3), js_arr(Vs({ N(0.4f), N((-0.7f)), N(0.1f) }), 3) }), 4) }), 2), js_arr(Vs({ N(0.14f), UP_919, js_objlit(KT[137], Vs({ N((float)(1)), N((float)(1)) }), 2) }), 3), js_arr(Vs({ N(0.55f), js_objlit(KT[115], Vs({ N(0.8f), js_arr(Vs({ N(0.8f), N(0.5f), N((float)(0)) }), 3), js_arr(Vs({ N(0.8f), N(0.5f), N((float)(0)) }), 3), js_arr(Vs({ N(0.6f), N(0.3f), N(0.1f) }), 3), js_arr(Vs({ N(0.6f), N(0.3f), N(0.1f) }), 3), N((float)(1)), N(0.7f) }), 7) }), 2), js_arr(Vs({ N(0.96f), js_objlit(KT[112], Vs({ N(0.95f), js_arr(Vs({ N(0.7f), N(0.1f), N((float)(0)) }), 3), js_arr(Vs({ N(0.7f), N(0.1f), N((float)(0)) }), 3) }), 3) }), 2), js_arr(Vs({ N(1.1f), js_objlit(KT[136], Vs({ N(0.7f), N(0.2f), js_arr(Vs({ N(0.4f), N((-0.7f)), N(0.1f) }), 3), js_arr(Vs({ N(0.4f), N((-0.7f)), N(0.1f) }), 3) }), 4) }), 2), js_arr(Vs({ N(1.24f), UP_919, js_objlit(KT[138], Vs({ N((float)(1)), N((float)(1)), N((float)(1)) }), 3) }), 3), js_arr(Vs({ N(1.48f), TUCK_924, js_objlit(KT[123], Vs({ N((-0.35f)) }), 1) }), 3), js_arr(Vs({ N(1.86f), TUCK_924, js_objlit(KT[123], Vs({ N((-0.75f)) }), 1) }), 3), js_arr(Vs({ N(2.1f), js_objlit(KT[139], Vs({ N(0.95f), N((float)((-1))), js_arr(Vs({ N(0.7f), N(0.1f), N((float)(0)) }), 3), js_arr(Vs({ N(0.7f), N(0.1f), N((float)(0)) }), 3) }), 4) }), 2), js_arr(Vs({ N(2.24f), js_objlit(KT[140], Vs({ N(0.7f), N(0.2f), N((float)((-1))), js_arr(Vs({ N(0.4f), N((-0.7f)), N(0.1f) }), 3), js_arr(Vs({ N(0.4f), N((-0.7f)), N(0.1f) }), 3) }), 5) }), 2) }), 10), js_objlit(KT[82], Vs({ N((float)(1)) }), 1));
+(void)b159(S(W[239]), S(W[707]), S(W[696]), part74(), js_objlit(KT[82], Vs({ N((float)(1)) }), 1));
+(void)b159(S(W[708]), S(W[709]), S(W[710]), part75(), UNDEF);
 TOE_927 = js_objlit(KT[146], Vs({ N((float)(1)), js_arr(Vs({ N(0.3f), N(0.42f), N(0.05f) }), 3), js_arr(Vs({ N(0.2f), N(0.9f), N(0.15f) }), 3), js_arr(Vs({ N(0.2f), N(0.9f), N(0.15f) }), 3), N((float)(2)), js_arr(Vs({ N(0.02f), N(0.04f), N((float)(0)) }), 3), N((float)(1)) }), 7);
-(void)b159(S(W[713]), S(W[714]), S(W[712]), js_arr(Vs({ js_arr(Vs({ N((float)(0)) }), 1), js_arr(Vs({ N(0.4f), js_objlit(KT[147], Vs({ N(0.8f), js_arr(Vs({ N(0.2f), N((float)(0)), N(0.1f) }), 3), js_arr(Vs({ N(0.25f), N((float)(0)), N((-0.2f)) }), 3), js_arr(Vs({ N(0.7f), N((-0.3f)), N(0.4f) }), 3), js_arr(Vs({ N(0.8f), N((-0.1f)), N((float)(0)) }), 3), N((float)(1)) }), 6) }), 2), js_arr(Vs({ N(0.7f), TOE_927, js_objlit(KT[119], Vs({ N(0.2f) }), 1) }), 3), js_arr(Vs({ N(2.3f), TOE_927, js_objlit(KT[119], Vs({ N((float)(4)) }), 1) }), 3), js_arr(Vs({ N(2.7f), js_objlit(KT[148], Vs({ N(0.9f), N((float)(4)), js_arr(Vs({ N(0.8f), N((-0.1f)), N(0.2f) }), 3), js_arr(Vs({ N(0.8f), N((-0.1f)), N(0.2f) }), 3), js_arr(Vs({ N(0.2f), N((float)(0)), N((-0.3f)) }), 3), N((float)(1)) }), 6) }), 2), js_arr(Vs({ N(3.2f), js_objlit(KT[119], Vs({ N((float)(4)) }), 1) }), 2) }), 6), UNDEF);
+(void)b159(S(W[711]), S(W[712]), S(W[710]), js_arr(Vs({ js_arr(Vs({ N((float)(0)) }), 1), js_arr(Vs({ N(0.4f), js_objlit(KT[147], Vs({ N(0.8f), js_arr(Vs({ N(0.2f), N((float)(0)), N(0.1f) }), 3), js_arr(Vs({ N(0.25f), N((float)(0)), N((-0.2f)) }), 3), js_arr(Vs({ N(0.7f), N((-0.3f)), N(0.4f) }), 3), js_arr(Vs({ N(0.8f), N((-0.1f)), N((float)(0)) }), 3), N((float)(1)) }), 6) }), 2), js_arr(Vs({ N(0.7f), TOE_927, js_objlit(KT[119], Vs({ N(0.2f) }), 1) }), 3), js_arr(Vs({ N(2.3f), TOE_927, js_objlit(KT[119], Vs({ N((float)(4)) }), 1) }), 3), js_arr(Vs({ N(2.7f), js_objlit(KT[148], Vs({ N(0.9f), N((float)(4)), js_arr(Vs({ N(0.8f), N((-0.1f)), N(0.2f) }), 3), js_arr(Vs({ N(0.8f), N((-0.1f)), N(0.2f) }), 3), js_arr(Vs({ N(0.2f), N((float)(0)), N((-0.3f)) }), 3), N((float)(1)) }), 6) }), 2), js_arr(Vs({ N(3.2f), js_objlit(KT[119], Vs({ N((float)(4)) }), 1) }), 2) }), 6), UNDEF);
 HORSE_928 = js_objlit(KT[149], Vs({ N(0.66f), js_arr(Vs({ N(0.42f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N(0.42f), N((float)(0)), N((float)(0)) }), 3), N(1.6f) }), 4);
-(void)b159(S(W[715]), S(W[716]), S(W[717]), js_arr(Vs({ js_arr(Vs({ N((float)(0)), FISTS_920 }), 2), js_arr(Vs({ N(0.4f), HORSE_928, FISTS_920 }), 3), js_arr(Vs({ N(0.6f), HORSE_928, js_objlit(KT[150], Vs({ js_arr(Vs({ N(0.1f), N((float)(0)), N(0.98f) }), 3), js_arr(Vs({ N(0.16f), N((-0.42f)), N(0.1f) }), 3), N(0.35f), N(0.1f), N(0.5f) }), 5) }), 3), js_arr(Vs({ N(0.8f), HORSE_928, js_objlit(KT[151], Vs({ js_arr(Vs({ N(0.1f), N((float)(0)), N(0.98f) }), 3), js_arr(Vs({ N(0.16f), N((-0.42f)), N(0.1f) }), 3), N(0.35f), N(0.1f) }), 4) }), 3), js_arr(Vs({ N(0.95f), HORSE_928, js_objlit(KT[152], Vs({ js_arr(Vs({ N(0.1f), N((float)(0)), N(0.98f) }), 3), js_arr(Vs({ N(0.16f), N((-0.42f)), N(0.1f) }), 3), N((-0.35f)), N((-0.1f)), N(0.5f) }), 5) }), 3), js_arr(Vs({ N(1.2f), HORSE_928, js_objlit(KT[153], Vs({ js_arr(Vs({ N(0.1f), N((float)(0)), N(0.98f) }), 3), js_arr(Vs({ N(0.16f), N((-0.42f)), N(0.1f) }), 3), N((-0.35f)), N((-0.1f)) }), 4) }), 3), js_arr(Vs({ N(1.55f), js_objlit(KT[147], Vs({ N(0.98f), js_arr(Vs({ N(0.02f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N(0.3f), N(0.5f), N(0.2f) }), 3), js_arr(Vs({ N(0.8f), N(0.42f), N(0.05f) }), 3), js_arr(Vs({ N(0.8f), N(0.42f), N(0.05f) }), 3), N(0.6f) }), 6) }), 2), js_arr(Vs({ N(2.1f), js_objlit(KT[154], Vs({ N(0.97f), js_arr(Vs({ N(0.02f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N(0.3f), N(0.52f), N(0.2f) }), 3), js_arr(Vs({ N(0.8f), N(0.5f), N(0.05f) }), 3), js_arr(Vs({ N(0.8f), N(0.36f), N(0.05f) }), 3), N(0.6f), N(0.05f) }), 7) }), 2), js_arr(Vs({ N(2.25f), js_objlit(KT[97], Vs({ N(0.7f), N(0.25f), N(0.18f), js_arr(Vs({ N(0.6f), N((-0.5f)), N((-0.4f)) }), 3), js_arr(Vs({ N(0.6f), N((-0.5f)), N((-0.4f)) }), 3) }), 5) }), 2), js_arr(Vs({ N(2.37f), js_objlit(KT[155], Vs({ N((float)(1)), N(0.2f), N((float)(1)), js_arr(Vs({ N(0.1f), N(0.3f), N(0.1f) }), 3), js_arr(Vs({ N(0.1f), N(0.4f), N(0.3f) }), 3), js_arr(Vs({ N(0.5f), N(0.2f), N(0.3f) }), 3), js_arr(Vs({ N(0.3f), N((-0.3f)), N(0.5f) }), 3) }), 7) }), 2), js_arr(Vs({ N(2.56f), js_objlit(KT[156], Vs({ N(0.85f), N(0.2f), N((float)(1)), js_arr(Vs({ N(0.12f), N(0.35f), N((-0.05f)) }), 3), js_arr(Vs({ N(0.08f), N(0.86f), N(0.8f) }), 3), js_arr(Vs({ N(0.5f), N(0.2f), N(0.4f) }), 3), js_arr(Vs({ N(0.4f), N((-0.4f)), N((-0.4f)) }), 3), N((-0.2f)), N(0.8f) }), 9) }), 2), js_arr(Vs({ N(2.9f), ({ V t_1035 = js_objlit(nullptr, nullptr, 0); js_put(t_1035, W[123], N(0.85f)); js_put(t_1035, W[81], N(0.15f)); js_put(t_1035, W[665], js_arr(Vs({ N(0.2f), N((float)(0)), N((-0.15f)) }), 3)); js_put(t_1035, W[94], js_arr(Vs({ N(0.2f), N((float)(0)), N(0.25f) }), 3)); js_assign(t_1035, GUARD_918); t_1035; }) }), 2), js_arr(Vs({ N(3.1f), HORSE_928, GUARD_918, js_objlit(KT[119], Vs({ N(0.1f) }), 1) }), 4), js_arr(Vs({ N(3.7f), js_objlit(KT[77], Vs({ js_arr(Vs({ N((-0.2f)), N((-0.2f)), N(0.55f) }), 3), js_arr(Vs({ N((-0.18f)), N((-0.2f)), N(0.55f) }), 3) }), 2) }), 2), js_arr(Vs({ N(4.1f), js_objlit(KT[157], Vs({ js_arr(Vs({ N((-0.2f)), N((-0.25f)), N(0.5f) }), 3), js_arr(Vs({ N((-0.18f)), N((-0.25f)), N(0.5f) }), 3), N(0.4f), js_arr(Vs({ N(0.3f), N((float)(0)), N((float)(0)) }), 3), N((float)(1)) }), 5) }), 2), js_arr(Vs({ N(4.6f) }), 1) }), 16), UNDEF);
+(void)b159(S(W[713]), S(W[714]), S(W[715]), js_arr(Vs({ js_arr(Vs({ N((float)(0)), FISTS_920 }), 2), js_arr(Vs({ N(0.4f), HORSE_928, FISTS_920 }), 3), js_arr(Vs({ N(0.6f), HORSE_928, js_objlit(KT[150], Vs({ js_arr(Vs({ N(0.1f), N((float)(0)), N(0.98f) }), 3), js_arr(Vs({ N(0.16f), N((-0.42f)), N(0.1f) }), 3), N(0.35f), N(0.1f), N(0.5f) }), 5) }), 3), js_arr(Vs({ N(0.8f), HORSE_928, js_objlit(KT[151], Vs({ js_arr(Vs({ N(0.1f), N((float)(0)), N(0.98f) }), 3), js_arr(Vs({ N(0.16f), N((-0.42f)), N(0.1f) }), 3), N(0.35f), N(0.1f) }), 4) }), 3), js_arr(Vs({ N(0.95f), HORSE_928, js_objlit(KT[152], Vs({ js_arr(Vs({ N(0.1f), N((float)(0)), N(0.98f) }), 3), js_arr(Vs({ N(0.16f), N((-0.42f)), N(0.1f) }), 3), N((-0.35f)), N((-0.1f)), N(0.5f) }), 5) }), 3), js_arr(Vs({ N(1.2f), HORSE_928, js_objlit(KT[153], Vs({ js_arr(Vs({ N(0.1f), N((float)(0)), N(0.98f) }), 3), js_arr(Vs({ N(0.16f), N((-0.42f)), N(0.1f) }), 3), N((-0.35f)), N((-0.1f)) }), 4) }), 3), js_arr(Vs({ N(1.55f), js_objlit(KT[147], Vs({ N(0.98f), js_arr(Vs({ N(0.02f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N(0.3f), N(0.5f), N(0.2f) }), 3), js_arr(Vs({ N(0.8f), N(0.42f), N(0.05f) }), 3), js_arr(Vs({ N(0.8f), N(0.42f), N(0.05f) }), 3), N(0.6f) }), 6) }), 2), js_arr(Vs({ N(2.1f), js_objlit(KT[154], Vs({ N(0.97f), js_arr(Vs({ N(0.02f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N(0.3f), N(0.52f), N(0.2f) }), 3), js_arr(Vs({ N(0.8f), N(0.5f), N(0.05f) }), 3), js_arr(Vs({ N(0.8f), N(0.36f), N(0.05f) }), 3), N(0.6f), N(0.05f) }), 7) }), 2), js_arr(Vs({ N(2.25f), js_objlit(KT[97], Vs({ N(0.7f), N(0.25f), N(0.18f), js_arr(Vs({ N(0.6f), N((-0.5f)), N((-0.4f)) }), 3), js_arr(Vs({ N(0.6f), N((-0.5f)), N((-0.4f)) }), 3) }), 5) }), 2), js_arr(Vs({ N(2.37f), js_objlit(KT[155], Vs({ N((float)(1)), N(0.2f), N((float)(1)), js_arr(Vs({ N(0.1f), N(0.3f), N(0.1f) }), 3), js_arr(Vs({ N(0.1f), N(0.4f), N(0.3f) }), 3), js_arr(Vs({ N(0.5f), N(0.2f), N(0.3f) }), 3), js_arr(Vs({ N(0.3f), N((-0.3f)), N(0.5f) }), 3) }), 7) }), 2), js_arr(Vs({ N(2.56f), js_objlit(KT[156], Vs({ N(0.85f), N(0.2f), N((float)(1)), js_arr(Vs({ N(0.12f), N(0.35f), N((-0.05f)) }), 3), js_arr(Vs({ N(0.08f), N(0.86f), N(0.8f) }), 3), js_arr(Vs({ N(0.5f), N(0.2f), N(0.4f) }), 3), js_arr(Vs({ N(0.4f), N((-0.4f)), N((-0.4f)) }), 3), N((-0.2f)), N(0.8f) }), 9) }), 2), js_arr(Vs({ N(2.9f), ({ V t_1035 = js_objlit(nullptr, nullptr, 0); js_put(t_1035, W[123], N(0.85f)); js_put(t_1035, W[81], N(0.15f)); js_put(t_1035, W[663], js_arr(Vs({ N(0.2f), N((float)(0)), N((-0.15f)) }), 3)); js_put(t_1035, W[94], js_arr(Vs({ N(0.2f), N((float)(0)), N(0.25f) }), 3)); js_assign(t_1035, GUARD_918); t_1035; }) }), 2), js_arr(Vs({ N(3.1f), HORSE_928, GUARD_918, js_objlit(KT[119], Vs({ N(0.1f) }), 1) }), 4), js_arr(Vs({ N(3.7f), js_objlit(KT[77], Vs({ js_arr(Vs({ N((-0.2f)), N((-0.2f)), N(0.55f) }), 3), js_arr(Vs({ N((-0.18f)), N((-0.2f)), N(0.55f) }), 3) }), 2) }), 2), js_arr(Vs({ N(4.1f), js_objlit(KT[157], Vs({ js_arr(Vs({ N((-0.2f)), N((-0.25f)), N(0.5f) }), 3), js_arr(Vs({ N((-0.18f)), N((-0.25f)), N(0.5f) }), 3), N(0.4f), js_arr(Vs({ N(0.3f), N((float)(0)), N((float)(0)) }), 3), N((float)(1)) }), 5) }), 2), js_arr(Vs({ N(4.6f) }), 1) }), 16), UNDEF);
 FRONT_929 = js_objlit(KT[158], Vs({ N(0.8f), js_arr(Vs({ N(0.2f), N((float)(0)), N(0.36f) }), 3), js_arr(Vs({ N(0.22f), N((float)(0)), N((-0.3f)) }), 3), N(0.17f) }), 4);
-(void)b159(S(W[718]), S(W[719]), S(W[717]), js_arr(Vs({ js_arr(Vs({ N((float)(0)) }), 1), js_arr(Vs({ N(0.4f), js_objlit(KT[159], Vs({ N(0.5f), js_arr(Vs({ N(0.3f), N((float)(0)), N((float)(0)) }), 3), N((float)(1)) }), 3) }), 2), js_arr(Vs({ N(0.85f) }), 1), js_arr(Vs({ N(1.1f), FRONT_929, js_objlit(KT[77], Vs({ js_arr(Vs({ N(0.12f), N((float)(0)), N(0.6f) }), 3), js_arr(Vs({ N(0.16f), N((-0.42f)), N((float)(0)) }), 3) }), 2) }), 3), js_arr(Vs({ N(1.35f), FRONT_929, js_objlit(KT[160], Vs({ js_arr(Vs({ N(0.16f), N((-0.42f)), N((float)(0)) }), 3), js_arr(Vs({ N(0.05f), N((float)(0)), N(0.98f) }), 3), N((-0.4f)), N(0.6f) }), 4) }), 3), js_arr(Vs({ N(1.6f), FRONT_929, js_objlit(KT[161], Vs({ js_arr(Vs({ N(0.16f), N((-0.42f)), N((float)(0)) }), 3), js_arr(Vs({ N(0.05f), N((float)(0)), N(0.98f) }), 3), N((-0.4f)) }), 3) }), 3), js_arr(Vs({ N(1.75f), FRONT_929, js_objlit(KT[160], Vs({ js_arr(Vs({ N(0.05f), N((float)(0)), N(0.98f) }), 3), js_arr(Vs({ N(0.16f), N((-0.42f)), N((float)(0)) }), 3), N(0.4f), N(0.6f) }), 4) }), 3), js_arr(Vs({ N((float)(2)), FRONT_929, js_objlit(KT[161], Vs({ js_arr(Vs({ N(0.05f), N((float)(0)), N(0.98f) }), 3), js_arr(Vs({ N(0.16f), N((-0.42f)), N((float)(0)) }), 3), N(0.4f) }), 3) }), 3), js_arr(Vs({ N(2.25f), ({ V t_1036 = js_objlit(nullptr, nullptr, 0); js_put(t_1036, W[123], N(0.97f)); js_put(t_1036, W[665], js_arr(Vs({ N(0.05f), N((float)(0)), N((float)(0)) }), 3)); js_put(t_1036, W[94], js_arr(Vs({ N(0.3f), N(0.5f), N(0.25f) }), 3)); js_assign(t_1036, GUARD_918); js_put(t_1036, W[81], N((float)(0))); t_1036; }) }), 2), js_arr(Vs({ N(2.42f), js_objlit(KT[162], Vs({ N(0.98f), js_arr(Vs({ N(0.02f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N(0.8f), N(0.95f), N((float)(0)) }), 3), js_arr(Vs({ N(0.5f), N((-0.4f)), N(0.3f) }), 3), js_arr(Vs({ N(0.6f), N(0.1f), N((float)(0)) }), 3), N((-0.75f)), js_arr(Vs({ N((float)(0)), N(0.5f), N((float)(0)) }), 3), N(0.8f) }), 8) }), 2), js_arr(Vs({ N(2.72f), js_objlit(KT[163], Vs({ N(0.98f), js_arr(Vs({ N(0.02f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N(0.8f), N(0.97f), N((float)(0)) }), 3), js_arr(Vs({ N(0.5f), N((-0.4f)), N(0.3f) }), 3), js_arr(Vs({ N(0.6f), N(0.1f), N((float)(0)) }), 3), N((-0.75f)), js_arr(Vs({ N((float)(0)), N(0.5f), N((float)(0)) }), 3) }), 7) }), 2), js_arr(Vs({ N(2.95f), ({ V t_1037 = js_objlit(nullptr, nullptr, 0); js_put(t_1037, W[123], N(0.97f)); js_put(t_1037, W[665], js_arr(Vs({ N(0.05f), N((float)(0)), N((float)(0)) }), 3)); js_put(t_1037, W[94], js_arr(Vs({ N(0.3f), N(0.5f), N(0.25f) }), 3)); js_assign(t_1037, GUARD_918); t_1037; }) }), 2), js_arr(Vs({ N(3.2f), HORSE_928, js_objlit(KT[164], Vs({ js_arr(Vs({ N(0.2f), N(0.85f), N(0.3f) }), 3), js_arr(Vs({ N(0.16f), N((-0.42f)), N(0.1f) }), 3) }), 2) }), 3), js_arr(Vs({ N(3.4f), HORSE_928, js_objlit(KT[165], Vs({ N(0.55f), N(0.45f), js_arr(Vs({ N((-0.1f)), N((-0.6f)), N(0.72f) }), 3), js_arr(Vs({ N(0.16f), N((-0.42f)), N((float)(0)) }), 3), N(0.8f) }), 5) }), 3), js_arr(Vs({ N(3.8f), HORSE_928, js_objlit(KT[166], Vs({ N(0.55f), N(0.45f), js_arr(Vs({ N((-0.1f)), N((-0.6f)), N(0.72f) }), 3), js_arr(Vs({ N(0.16f), N((-0.42f)), N((float)(0)) }), 3) }), 4) }), 3), js_arr(Vs({ N(4.2f) }), 1), js_arr(Vs({ N(4.6f), js_objlit(KT[159], Vs({ N(0.5f), js_arr(Vs({ N(0.3f), N((float)(0)), N((float)(0)) }), 3), N((float)(1)) }), 3) }), 2), js_arr(Vs({ N((float)(5)) }), 1) }), 18), UNDEF);
-(void)b159(S(W[720]), S(W[721]), S(W[717]), js_arr(Vs({ js_arr(Vs({ N((float)(0)), GUARD_918, js_objlit(KT[167], Vs({ N(0.9f), N(0.1f), js_arr(Vs({ N(0.18f), N((float)(0)), N(0.2f) }), 3), js_arr(Vs({ N(0.2f), N((float)(0)), N((-0.2f)) }), 3) }), 4) }), 3), js_arr(Vs({ N(0.14f), GUARD_918, js_objlit(KT[168], Vs({ N(0.87f), N(0.1f), js_arr(Vs({ N(0.18f), N((float)(0)), N(0.2f) }), 3), js_arr(Vs({ N(0.2f), N((float)(0)), N((-0.2f)) }), 3), js_arr(Vs({ N(0.05f), N(0.02f), N(0.97f) }), 3), N(0.35f) }), 6) }), 3), js_arr(Vs({ N(0.32f), GUARD_918, js_objlit(KT[167], Vs({ N(0.9f), N(0.1f), js_arr(Vs({ N(0.18f), N((float)(0)), N(0.2f) }), 3), js_arr(Vs({ N(0.2f), N((float)(0)), N((-0.2f)) }), 3) }), 4) }), 3), js_arr(Vs({ N(0.46f), GUARD_918, js_objlit(KT[169], Vs({ N(0.87f), N(0.1f), js_arr(Vs({ N(0.18f), N((float)(0)), N(0.2f) }), 3), js_arr(Vs({ N(0.2f), N((float)(0)), N((-0.2f)) }), 3), js_arr(Vs({ N(0.05f), N(0.02f), N(0.97f) }), 3), N((-0.5f)), N(0.4f) }), 7) }), 3), js_arr(Vs({ N(0.66f), GUARD_918, js_objlit(KT[170], Vs({ N(0.74f), N(0.1f), N((-0.12f)), N((-0.25f)), js_arr(Vs({ N(0.18f), N((float)(0)), N(0.2f) }), 3), js_arr(Vs({ N(0.2f), N((float)(0)), N((-0.2f)) }), 3) }), 6) }), 3), js_arr(Vs({ N(0.86f), GUARD_918, js_objlit(KT[170], Vs({ N(0.74f), N(0.1f), N(0.12f), N(0.25f), js_arr(Vs({ N(0.18f), N((float)(0)), N(0.2f) }), 3), js_arr(Vs({ N(0.2f), N((float)(0)), N((-0.2f)) }), 3) }), 6) }), 3), js_arr(Vs({ N(1.02f), GUARD_918, js_objlit(KT[169], Vs({ N(0.95f), N(0.1f), js_arr(Vs({ N(0.18f), N((float)(0)), N(0.2f) }), 3), js_arr(Vs({ N(0.2f), N((float)(0)), N((-0.2f)) }), 3), js_arr(Vs({ N(0.1f), N(0.8f), N(0.45f) }), 3), N((-0.5f)), N(0.5f) }), 7) }), 3), js_arr(Vs({ N(1.3f), GUARD_918, js_objlit(KT[167], Vs({ N(0.9f), N(0.1f), js_arr(Vs({ N(0.18f), N((float)(0)), N(0.2f) }), 3), js_arr(Vs({ N(0.2f), N((float)(0)), N((-0.2f)) }), 3) }), 4) }), 3) }), 8), js_objlit(KT[82], Vs({ N((float)(1)) }), 1));
-(void)b159(S(W[722]), S(W[723]), S(W[671]), js_mcall(b161(N((float)(1)), part80(), UNDEF), W[269], M_concat, 1, Vs({ js_arr(Vs({ js_arr(Vs({ N((float)(2)), js_objlit(KT[171], Vs({ N(0.1f), js_arr(Vs({ N(0.55f), N(0.82f), N(0.1f) }), 3), js_arr(Vs({ N(0.3f), N((-0.55f)), N(0.2f) }), 3), N(0.1f), N(0.95f), js_arr(Vs({ N(0.26f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N(0.22f), N((float)(0)), N((float)(0)) }), 3), N(0.3f) }), 8) }), 2) }), 1) })), js_objlit(KT[82], Vs({ N((float)(1)) }), 1));
-(void)b159(S(W[724]), S(W[725]), S(W[671]), js_mcall(b161(N(0.42f), part81(), UNDEF), W[269], M_concat, 1, Vs({ js_arr(Vs({ js_arr(Vs({ N(0.84f), js_objlit(KT[174], Vs({ N(0.93f), js_arr(Vs({ N(0.15f), N(0.1f), N(0.12f) }), 3), js_arr(Vs({ N(0.26f), N((-0.78f)), N(0.12f) }), 3), js_arr(Vs({ N(0.26f), N((-0.78f)), N((-0.12f)) }), 3) }), 4) }), 2) }), 1) })), js_objlit(KT[82], Vs({ N((float)(1)) }), 1));
-(void)b159(S(W[726]), S(W[727]), S(W[671]), js_mcall(b161(N(0.4f), part82(), UNDEF), W[269], M_concat, 1, Vs({ js_arr(Vs({ js_arr(Vs({ N(0.8f), js_objlit(KT[176], Vs({ N(0.8f), N(0.7f), N((-0.06f)), N(0.06f), js_arr(Vs({ N(0.35f), N((-0.3f)), N(0.5f) }), 3), js_arr(Vs({ N(0.35f), N((-0.4f)), N((-0.1f)) }), 3), js_arr(Vs({ N(0.2f), N((float)(0)), N(0.05f) }), 3), js_arr(Vs({ N(0.2f), N((float)(0)), N((-0.05f)) }), 3), N(0.5f) }), 9) }), 2) }), 1) })), js_objlit(KT[82], Vs({ N((float)(1)) }), 1));
+(void)b159(S(W[716]), S(W[717]), S(W[715]), js_arr(Vs({ js_arr(Vs({ N((float)(0)) }), 1), js_arr(Vs({ N(0.4f), js_objlit(KT[159], Vs({ N(0.5f), js_arr(Vs({ N(0.3f), N((float)(0)), N((float)(0)) }), 3), N((float)(1)) }), 3) }), 2), js_arr(Vs({ N(0.85f) }), 1), js_arr(Vs({ N(1.1f), FRONT_929, js_objlit(KT[77], Vs({ js_arr(Vs({ N(0.12f), N((float)(0)), N(0.6f) }), 3), js_arr(Vs({ N(0.16f), N((-0.42f)), N((float)(0)) }), 3) }), 2) }), 3), js_arr(Vs({ N(1.35f), FRONT_929, js_objlit(KT[160], Vs({ js_arr(Vs({ N(0.16f), N((-0.42f)), N((float)(0)) }), 3), js_arr(Vs({ N(0.05f), N((float)(0)), N(0.98f) }), 3), N((-0.4f)), N(0.6f) }), 4) }), 3), js_arr(Vs({ N(1.6f), FRONT_929, js_objlit(KT[161], Vs({ js_arr(Vs({ N(0.16f), N((-0.42f)), N((float)(0)) }), 3), js_arr(Vs({ N(0.05f), N((float)(0)), N(0.98f) }), 3), N((-0.4f)) }), 3) }), 3), js_arr(Vs({ N(1.75f), FRONT_929, js_objlit(KT[160], Vs({ js_arr(Vs({ N(0.05f), N((float)(0)), N(0.98f) }), 3), js_arr(Vs({ N(0.16f), N((-0.42f)), N((float)(0)) }), 3), N(0.4f), N(0.6f) }), 4) }), 3), js_arr(Vs({ N((float)(2)), FRONT_929, js_objlit(KT[161], Vs({ js_arr(Vs({ N(0.05f), N((float)(0)), N(0.98f) }), 3), js_arr(Vs({ N(0.16f), N((-0.42f)), N((float)(0)) }), 3), N(0.4f) }), 3) }), 3), js_arr(Vs({ N(2.25f), ({ V t_1036 = js_objlit(nullptr, nullptr, 0); js_put(t_1036, W[123], N(0.97f)); js_put(t_1036, W[663], js_arr(Vs({ N(0.05f), N((float)(0)), N((float)(0)) }), 3)); js_put(t_1036, W[94], js_arr(Vs({ N(0.3f), N(0.5f), N(0.25f) }), 3)); js_assign(t_1036, GUARD_918); js_put(t_1036, W[81], N((float)(0))); t_1036; }) }), 2), js_arr(Vs({ N(2.42f), js_objlit(KT[162], Vs({ N(0.98f), js_arr(Vs({ N(0.02f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N(0.8f), N(0.95f), N((float)(0)) }), 3), js_arr(Vs({ N(0.5f), N((-0.4f)), N(0.3f) }), 3), js_arr(Vs({ N(0.6f), N(0.1f), N((float)(0)) }), 3), N((-0.75f)), js_arr(Vs({ N((float)(0)), N(0.5f), N((float)(0)) }), 3), N(0.8f) }), 8) }), 2), js_arr(Vs({ N(2.72f), js_objlit(KT[163], Vs({ N(0.98f), js_arr(Vs({ N(0.02f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N(0.8f), N(0.97f), N((float)(0)) }), 3), js_arr(Vs({ N(0.5f), N((-0.4f)), N(0.3f) }), 3), js_arr(Vs({ N(0.6f), N(0.1f), N((float)(0)) }), 3), N((-0.75f)), js_arr(Vs({ N((float)(0)), N(0.5f), N((float)(0)) }), 3) }), 7) }), 2), js_arr(Vs({ N(2.95f), ({ V t_1037 = js_objlit(nullptr, nullptr, 0); js_put(t_1037, W[123], N(0.97f)); js_put(t_1037, W[663], js_arr(Vs({ N(0.05f), N((float)(0)), N((float)(0)) }), 3)); js_put(t_1037, W[94], js_arr(Vs({ N(0.3f), N(0.5f), N(0.25f) }), 3)); js_assign(t_1037, GUARD_918); t_1037; }) }), 2), js_arr(Vs({ N(3.2f), HORSE_928, js_objlit(KT[164], Vs({ js_arr(Vs({ N(0.2f), N(0.85f), N(0.3f) }), 3), js_arr(Vs({ N(0.16f), N((-0.42f)), N(0.1f) }), 3) }), 2) }), 3), js_arr(Vs({ N(3.4f), HORSE_928, js_objlit(KT[165], Vs({ N(0.55f), N(0.45f), js_arr(Vs({ N((-0.1f)), N((-0.6f)), N(0.72f) }), 3), js_arr(Vs({ N(0.16f), N((-0.42f)), N((float)(0)) }), 3), N(0.8f) }), 5) }), 3), js_arr(Vs({ N(3.8f), HORSE_928, js_objlit(KT[166], Vs({ N(0.55f), N(0.45f), js_arr(Vs({ N((-0.1f)), N((-0.6f)), N(0.72f) }), 3), js_arr(Vs({ N(0.16f), N((-0.42f)), N((float)(0)) }), 3) }), 4) }), 3), js_arr(Vs({ N(4.2f) }), 1), js_arr(Vs({ N(4.6f), js_objlit(KT[159], Vs({ N(0.5f), js_arr(Vs({ N(0.3f), N((float)(0)), N((float)(0)) }), 3), N((float)(1)) }), 3) }), 2), js_arr(Vs({ N((float)(5)) }), 1) }), 18), UNDEF);
+(void)b159(S(W[718]), S(W[719]), S(W[715]), js_arr(Vs({ js_arr(Vs({ N((float)(0)), GUARD_918, js_objlit(KT[167], Vs({ N(0.9f), N(0.1f), js_arr(Vs({ N(0.18f), N((float)(0)), N(0.2f) }), 3), js_arr(Vs({ N(0.2f), N((float)(0)), N((-0.2f)) }), 3) }), 4) }), 3), js_arr(Vs({ N(0.14f), GUARD_918, js_objlit(KT[168], Vs({ N(0.87f), N(0.1f), js_arr(Vs({ N(0.18f), N((float)(0)), N(0.2f) }), 3), js_arr(Vs({ N(0.2f), N((float)(0)), N((-0.2f)) }), 3), js_arr(Vs({ N(0.05f), N(0.02f), N(0.97f) }), 3), N(0.35f) }), 6) }), 3), js_arr(Vs({ N(0.32f), GUARD_918, js_objlit(KT[167], Vs({ N(0.9f), N(0.1f), js_arr(Vs({ N(0.18f), N((float)(0)), N(0.2f) }), 3), js_arr(Vs({ N(0.2f), N((float)(0)), N((-0.2f)) }), 3) }), 4) }), 3), js_arr(Vs({ N(0.46f), GUARD_918, js_objlit(KT[169], Vs({ N(0.87f), N(0.1f), js_arr(Vs({ N(0.18f), N((float)(0)), N(0.2f) }), 3), js_arr(Vs({ N(0.2f), N((float)(0)), N((-0.2f)) }), 3), js_arr(Vs({ N(0.05f), N(0.02f), N(0.97f) }), 3), N((-0.5f)), N(0.4f) }), 7) }), 3), js_arr(Vs({ N(0.66f), GUARD_918, js_objlit(KT[170], Vs({ N(0.74f), N(0.1f), N((-0.12f)), N((-0.25f)), js_arr(Vs({ N(0.18f), N((float)(0)), N(0.2f) }), 3), js_arr(Vs({ N(0.2f), N((float)(0)), N((-0.2f)) }), 3) }), 6) }), 3), js_arr(Vs({ N(0.86f), GUARD_918, js_objlit(KT[170], Vs({ N(0.74f), N(0.1f), N(0.12f), N(0.25f), js_arr(Vs({ N(0.18f), N((float)(0)), N(0.2f) }), 3), js_arr(Vs({ N(0.2f), N((float)(0)), N((-0.2f)) }), 3) }), 6) }), 3), js_arr(Vs({ N(1.02f), GUARD_918, js_objlit(KT[169], Vs({ N(0.95f), N(0.1f), js_arr(Vs({ N(0.18f), N((float)(0)), N(0.2f) }), 3), js_arr(Vs({ N(0.2f), N((float)(0)), N((-0.2f)) }), 3), js_arr(Vs({ N(0.1f), N(0.8f), N(0.45f) }), 3), N((-0.5f)), N(0.5f) }), 7) }), 3), js_arr(Vs({ N(1.3f), GUARD_918, js_objlit(KT[167], Vs({ N(0.9f), N(0.1f), js_arr(Vs({ N(0.18f), N((float)(0)), N(0.2f) }), 3), js_arr(Vs({ N(0.2f), N((float)(0)), N((-0.2f)) }), 3) }), 4) }), 3) }), 8), js_objlit(KT[82], Vs({ N((float)(1)) }), 1));
+(void)b159(S(W[720]), S(W[721]), S(W[669]), js_mcall(b161(N((float)(1)), part80(), UNDEF), W[267], M_concat, 1, Vs({ js_arr(Vs({ js_arr(Vs({ N((float)(2)), js_objlit(KT[171], Vs({ N(0.1f), js_arr(Vs({ N(0.55f), N(0.82f), N(0.1f) }), 3), js_arr(Vs({ N(0.3f), N((-0.55f)), N(0.2f) }), 3), N(0.1f), N(0.95f), js_arr(Vs({ N(0.26f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N(0.22f), N((float)(0)), N((float)(0)) }), 3), N(0.3f) }), 8) }), 2) }), 1) })), js_objlit(KT[82], Vs({ N((float)(1)) }), 1));
+(void)b159(S(W[722]), S(W[723]), S(W[669]), js_mcall(b161(N(0.42f), part81(), UNDEF), W[267], M_concat, 1, Vs({ js_arr(Vs({ js_arr(Vs({ N(0.84f), js_objlit(KT[174], Vs({ N(0.93f), js_arr(Vs({ N(0.15f), N(0.1f), N(0.12f) }), 3), js_arr(Vs({ N(0.26f), N((-0.78f)), N(0.12f) }), 3), js_arr(Vs({ N(0.26f), N((-0.78f)), N((-0.12f)) }), 3) }), 4) }), 2) }), 1) })), js_objlit(KT[82], Vs({ N((float)(1)) }), 1));
+(void)b159(S(W[724]), S(W[725]), S(W[669]), js_mcall(b161(N(0.4f), part82(), UNDEF), W[267], M_concat, 1, Vs({ js_arr(Vs({ js_arr(Vs({ N(0.8f), js_objlit(KT[176], Vs({ N(0.8f), N(0.7f), N((-0.06f)), N(0.06f), js_arr(Vs({ N(0.35f), N((-0.3f)), N(0.5f) }), 3), js_arr(Vs({ N(0.35f), N((-0.4f)), N((-0.1f)) }), 3), js_arr(Vs({ N(0.2f), N((float)(0)), N(0.05f) }), 3), js_arr(Vs({ N(0.2f), N((float)(0)), N((-0.05f)) }), 3), N(0.5f) }), 9) }), 2) }), 1) })), js_objlit(KT[82], Vs({ N((float)(1)) }), 1));
 RB_930 = js_objlit(KT[77], Vs({ js_arr(Vs({ N(0.55f), N((-0.05f)), N(0.5f) }), 3), js_arr(Vs({ N(0.55f), N((-0.55f)), N(0.3f) }), 3) }), 2);
-(void)b159(S(W[728]), S(W[474]), S(W[671]), js_mcall(b161(N((float)(1)), js_arr(Vs({ js_arr(Vs({ N((float)(0)), RB_930, js_objlit(KT[178], Vs({ N(0.3f), js_arr(Vs({ N((float)(0)), N((float)(0)), N(0.5f) }), 3) }), 2) }), 3), js_arr(Vs({ N(0.12f), RB_930, js_objlit(KT[161], Vs({ js_arr(Vs({ N(0.9f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N(0.55f), N((-0.05f)), N(0.5f) }), 3), N((float)(0)) }), 3) }), 3), js_arr(Vs({ N(0.5f), RB_930, js_objlit(KT[161], Vs({ js_arr(Vs({ N(0.9f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N(0.55f), N((-0.05f)), N(0.5f) }), 3), N((float)(0)) }), 3) }), 3), js_arr(Vs({ N(0.6f), RB_930, js_objlit(KT[179], Vs({ js_arr(Vs({ N(0.62f), N(0.62f), N((float)(0)) }), 3), js_arr(Vs({ N(0.62f), N((-0.62f)), N((float)(0)) }), 3), N(0.16f), js_arr(Vs({ N((float)(0)), N((-0.3f)), N((float)(0)) }), 3) }), 4) }), 3), js_arr(Vs({ N(0.95f), RB_930, js_objlit(KT[179], Vs({ js_arr(Vs({ N(0.62f), N(0.62f), N((float)(0)) }), 3), js_arr(Vs({ N(0.62f), N((-0.62f)), N((float)(0)) }), 3), N(0.16f), js_arr(Vs({ N((float)(0)), N((-0.3f)), N((float)(0)) }), 3) }), 4) }), 3) }), 5), UNDEF), W[269], M_concat, 1, Vs({ js_arr(Vs({ js_arr(Vs({ N((float)(2)), RB_930, js_objlit(KT[178], Vs({ N(0.3f), js_arr(Vs({ N((float)(0)), N((float)(0)), N(0.5f) }), 3) }), 2) }), 3) }), 1) })), js_objlit(KT[82], Vs({ N((float)(1)) }), 1));
+(void)b159(S(W[726]), S(W[472]), S(W[669]), js_mcall(b161(N((float)(1)), js_arr(Vs({ js_arr(Vs({ N((float)(0)), RB_930, js_objlit(KT[178], Vs({ N(0.3f), js_arr(Vs({ N((float)(0)), N((float)(0)), N(0.5f) }), 3) }), 2) }), 3), js_arr(Vs({ N(0.12f), RB_930, js_objlit(KT[161], Vs({ js_arr(Vs({ N(0.9f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N(0.55f), N((-0.05f)), N(0.5f) }), 3), N((float)(0)) }), 3) }), 3), js_arr(Vs({ N(0.5f), RB_930, js_objlit(KT[161], Vs({ js_arr(Vs({ N(0.9f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N(0.55f), N((-0.05f)), N(0.5f) }), 3), N((float)(0)) }), 3) }), 3), js_arr(Vs({ N(0.6f), RB_930, js_objlit(KT[179], Vs({ js_arr(Vs({ N(0.62f), N(0.62f), N((float)(0)) }), 3), js_arr(Vs({ N(0.62f), N((-0.62f)), N((float)(0)) }), 3), N(0.16f), js_arr(Vs({ N((float)(0)), N((-0.3f)), N((float)(0)) }), 3) }), 4) }), 3), js_arr(Vs({ N(0.95f), RB_930, js_objlit(KT[179], Vs({ js_arr(Vs({ N(0.62f), N(0.62f), N((float)(0)) }), 3), js_arr(Vs({ N(0.62f), N((-0.62f)), N((float)(0)) }), 3), N(0.16f), js_arr(Vs({ N((float)(0)), N((-0.3f)), N((float)(0)) }), 3) }), 4) }), 3) }), 5), UNDEF), W[267], M_concat, 1, Vs({ js_arr(Vs({ js_arr(Vs({ N((float)(2)), RB_930, js_objlit(KT[178], Vs({ N(0.3f), js_arr(Vs({ N((float)(0)), N((float)(0)), N(0.5f) }), 3) }), 2) }), 3) }), 1) })), js_objlit(KT[82], Vs({ N((float)(1)) }), 1));
 G1_931 = js_objlit(KT[180], Vs({ N(0.22f), N(0.12f), js_arr(Vs({ N(0.15f), N((-0.9f)), N(0.35f) }), 3), js_arr(Vs({ N(0.15f), N((-0.9f)), N((-0.3f)) }), 3), js_arr(Vs({ N((-0.05f)), N((float)(0)), N((float)(0)) }), 3), N(0.93f) }), 6);
-(void)b159(S(W[729]), S(W[730]), S(W[671]), b161(N(3.6f), js_arr(Vs({ js_arr(Vs({ N((float)(0)), G1_931, js_objlit(KT[181], Vs({ N(0.5f), js_arr(Vs({ N(0.1f), N((float)(0)), N(0.3f) }), 3), js_arr(Vs({ N(0.1f), N(0.1f), N((-0.25f)) }), 3) }), 3) }), 3), js_arr(Vs({ N(0.5f), G1_931, js_objlit(KT[182], Vs({ N(0.25f), js_arr(Vs({ N(0.1f), N((float)(0)), N((-0.25f)) }), 3), js_arr(Vs({ N(0.1f), N(0.02f), N(0.28f) }), 3), js_arr(Vs({ N(0.15f), N((-0.9f)), N((-0.3f)) }), 3), js_arr(Vs({ N(0.15f), N((-0.9f)), N(0.35f) }), 3) }), 5) }), 3), js_arr(Vs({ N(0.55f), G1_931, js_objlit(KT[182], Vs({ N(0.24f), js_arr(Vs({ N(0.1f), N(0.1f), N((-0.25f)) }), 3), js_arr(Vs({ N(0.1f), N((float)(0)), N(0.28f) }), 3), js_arr(Vs({ N(0.15f), N((-0.9f)), N((-0.3f)) }), 3), js_arr(Vs({ N(0.15f), N((-0.9f)), N(0.35f) }), 3) }), 5) }), 3), js_arr(Vs({ N(1.05f), G1_931, js_objlit(KT[181], Vs({ N((float)(0)), js_arr(Vs({ N(0.1f), N(0.02f), N(0.28f) }), 3), js_arr(Vs({ N(0.1f), N((float)(0)), N((-0.25f)) }), 3) }), 3) }), 3), js_arr(Vs({ N(1.1f), G1_931, js_objlit(KT[181], Vs({ N((float)(0)), js_arr(Vs({ N(0.1f), N((float)(0)), N(0.28f) }), 3), js_arr(Vs({ N(0.1f), N(0.1f), N((-0.25f)) }), 3) }), 3) }), 3), js_arr(Vs({ N(1.6f), G1_931, js_objlit(KT[182], Vs({ N((-0.25f)), js_arr(Vs({ N(0.1f), N((float)(0)), N((-0.25f)) }), 3), js_arr(Vs({ N(0.1f), N(0.02f), N(0.28f) }), 3), js_arr(Vs({ N(0.15f), N((-0.9f)), N((-0.3f)) }), 3), js_arr(Vs({ N(0.15f), N((-0.9f)), N(0.35f) }), 3) }), 5) }), 3), js_arr(Vs({ N(1.65f), G1_931, js_objlit(KT[182], Vs({ N((-0.25f)), js_arr(Vs({ N(0.1f), N(0.1f), N((-0.25f)) }), 3), js_arr(Vs({ N(0.1f), N((float)(0)), N(0.28f) }), 3), js_arr(Vs({ N(0.15f), N((-0.9f)), N((-0.3f)) }), 3), js_arr(Vs({ N(0.15f), N((-0.9f)), N(0.35f) }), 3) }), 5) }), 3), js_arr(Vs({ N(2.15f), G1_931, js_objlit(KT[181], Vs({ N((-0.5f)), js_arr(Vs({ N(0.1f), N(0.02f), N(0.28f) }), 3), js_arr(Vs({ N(0.1f), N((float)(0)), N((-0.2f)) }), 3) }), 3) }), 3), js_arr(Vs({ N(2.35f), js_objlit(KT[183], Vs({ N((-0.5f)), N(0.22f), js_arr(Vs({ N(0.6f), N((-0.3f)), N(0.2f) }), 3), js_arr(Vs({ N(0.6f), N((-0.3f)), N(0.2f) }), 3), N((float)(1)) }), 5) }), 2), js_arr(Vs({ N(3.1f), js_objlit(KT[184], Vs({ N((-0.5f)), N((-1.2f)), js_arr(Vs({ N(0.15f), N((-0.5f)), N(0.3f) }), 3), js_arr(Vs({ N(0.15f), N((-0.5f)), N(0.3f) }), 3) }), 4) }), 2), js_arr(Vs({ N(3.4f), js_objlit(KT[185], Vs({ N((-0.5f)), N((-1.22f)), js_arr(Vs({ N((-0.05f)), N((float)(1)), N(0.1f) }), 3), js_arr(Vs({ N(0.3f), N((-0.6f)), N(0.2f) }), 3), js_arr(Vs({ N(0.1f), N(0.05f), N((float)(0)) }), 3) }), 5) }), 2) }), 11), js_objlit(KT[119], Vs({ N((float)((-1))) }), 1)), js_objlit(KT[82], Vs({ N((float)(1)) }), 1));
-(void)b159(S(W[731]), S(W[732]), S(W[671]), js_mcall(b161(N((float)(1)), part85(), UNDEF), W[269], M_concat, 1, Vs({ js_arr(Vs({ js_arr(Vs({ N((float)(2)), js_objlit(KT[112], Vs({ N(0.9f), js_arr(Vs({ N(0.72f), N((-0.3f)), N(0.2f) }), 3), js_arr(Vs({ N(0.72f), N((-0.3f)), N(0.2f) }), 3) }), 3) }), 2) }), 1) })), js_objlit(KT[82], Vs({ N((float)(1)) }), 1));
-(void)b159(S(W[733]), S(W[734]), S(W[671]), js_mcall(b161(N(0.5f), part86(), UNDEF), W[269], M_concat, 1, Vs({ js_arr(Vs({ js_arr(Vs({ N((float)(1)), js_objlit(KT[187], Vs({ N(0.13f), N((-0.12f)), N(0.93f), js_arr(Vs({ N(0.6f), N((-0.5f)), N(0.2f) }), 3), js_arr(Vs({ N((-0.35f)), N((-0.72f)), N(0.4f) }), 3), js_arr(Vs({ N(0.22f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N(0.22f), N((float)(0)), N((float)(0)) }), 3) }), 7) }), 2) }), 1) })), js_objlit(KT[82], Vs({ N((float)(1)) }), 1));
-(void)b159(S(W[735]), S(W[736]), S(W[671]), js_mcall(js_mcall(b161(N(0.27f), part87(), UNDEF), W[269], M_concat, 1, Vs({ js_arr(Vs({ js_arr(Vs({ N(0.54f), js_objlit(KT[189], Vs({ N(0.2f), N(0.2f), N(0.92f), js_arr(Vs({ N(0.08f), N((float)(0)), N(0.32f) }), 3), js_arr(Vs({ N(0.08f), N(0.34f), N((-0.4f)) }), 3), js_arr(Vs({ N(0.2f), N((-0.5f)), N((-0.55f)) }), 3), js_arr(Vs({ N(0.2f), N((-0.35f)), N(0.6f) }), 3) }), 7) }), 2) }), 1) })), W[268], M_map, 1, Vs({ js_fn(w163, nullptr, 0) })), js_objlit(KT[82], Vs({ N((float)(1)) }), 1));
+(void)b159(S(W[727]), S(W[728]), S(W[669]), b161(N(3.6f), js_arr(Vs({ js_arr(Vs({ N((float)(0)), G1_931, js_objlit(KT[181], Vs({ N(0.5f), js_arr(Vs({ N(0.1f), N((float)(0)), N(0.3f) }), 3), js_arr(Vs({ N(0.1f), N(0.1f), N((-0.25f)) }), 3) }), 3) }), 3), js_arr(Vs({ N(0.5f), G1_931, js_objlit(KT[182], Vs({ N(0.25f), js_arr(Vs({ N(0.1f), N((float)(0)), N((-0.25f)) }), 3), js_arr(Vs({ N(0.1f), N(0.02f), N(0.28f) }), 3), js_arr(Vs({ N(0.15f), N((-0.9f)), N((-0.3f)) }), 3), js_arr(Vs({ N(0.15f), N((-0.9f)), N(0.35f) }), 3) }), 5) }), 3), js_arr(Vs({ N(0.55f), G1_931, js_objlit(KT[182], Vs({ N(0.24f), js_arr(Vs({ N(0.1f), N(0.1f), N((-0.25f)) }), 3), js_arr(Vs({ N(0.1f), N((float)(0)), N(0.28f) }), 3), js_arr(Vs({ N(0.15f), N((-0.9f)), N((-0.3f)) }), 3), js_arr(Vs({ N(0.15f), N((-0.9f)), N(0.35f) }), 3) }), 5) }), 3), js_arr(Vs({ N(1.05f), G1_931, js_objlit(KT[181], Vs({ N((float)(0)), js_arr(Vs({ N(0.1f), N(0.02f), N(0.28f) }), 3), js_arr(Vs({ N(0.1f), N((float)(0)), N((-0.25f)) }), 3) }), 3) }), 3), js_arr(Vs({ N(1.1f), G1_931, js_objlit(KT[181], Vs({ N((float)(0)), js_arr(Vs({ N(0.1f), N((float)(0)), N(0.28f) }), 3), js_arr(Vs({ N(0.1f), N(0.1f), N((-0.25f)) }), 3) }), 3) }), 3), js_arr(Vs({ N(1.6f), G1_931, js_objlit(KT[182], Vs({ N((-0.25f)), js_arr(Vs({ N(0.1f), N((float)(0)), N((-0.25f)) }), 3), js_arr(Vs({ N(0.1f), N(0.02f), N(0.28f) }), 3), js_arr(Vs({ N(0.15f), N((-0.9f)), N((-0.3f)) }), 3), js_arr(Vs({ N(0.15f), N((-0.9f)), N(0.35f) }), 3) }), 5) }), 3), js_arr(Vs({ N(1.65f), G1_931, js_objlit(KT[182], Vs({ N((-0.25f)), js_arr(Vs({ N(0.1f), N(0.1f), N((-0.25f)) }), 3), js_arr(Vs({ N(0.1f), N((float)(0)), N(0.28f) }), 3), js_arr(Vs({ N(0.15f), N((-0.9f)), N((-0.3f)) }), 3), js_arr(Vs({ N(0.15f), N((-0.9f)), N(0.35f) }), 3) }), 5) }), 3), js_arr(Vs({ N(2.15f), G1_931, js_objlit(KT[181], Vs({ N((-0.5f)), js_arr(Vs({ N(0.1f), N(0.02f), N(0.28f) }), 3), js_arr(Vs({ N(0.1f), N((float)(0)), N((-0.2f)) }), 3) }), 3) }), 3), js_arr(Vs({ N(2.35f), js_objlit(KT[183], Vs({ N((-0.5f)), N(0.22f), js_arr(Vs({ N(0.6f), N((-0.3f)), N(0.2f) }), 3), js_arr(Vs({ N(0.6f), N((-0.3f)), N(0.2f) }), 3), N((float)(1)) }), 5) }), 2), js_arr(Vs({ N(3.1f), js_objlit(KT[184], Vs({ N((-0.5f)), N((-1.2f)), js_arr(Vs({ N(0.15f), N((-0.5f)), N(0.3f) }), 3), js_arr(Vs({ N(0.15f), N((-0.5f)), N(0.3f) }), 3) }), 4) }), 2), js_arr(Vs({ N(3.4f), js_objlit(KT[185], Vs({ N((-0.5f)), N((-1.22f)), js_arr(Vs({ N((-0.05f)), N((float)(1)), N(0.1f) }), 3), js_arr(Vs({ N(0.3f), N((-0.6f)), N(0.2f) }), 3), js_arr(Vs({ N(0.1f), N(0.05f), N((float)(0)) }), 3) }), 5) }), 2) }), 11), js_objlit(KT[119], Vs({ N((float)((-1))) }), 1)), js_objlit(KT[82], Vs({ N((float)(1)) }), 1));
+(void)b159(S(W[729]), S(W[730]), S(W[669]), js_mcall(b161(N((float)(1)), part85(), UNDEF), W[267], M_concat, 1, Vs({ js_arr(Vs({ js_arr(Vs({ N((float)(2)), js_objlit(KT[112], Vs({ N(0.9f), js_arr(Vs({ N(0.72f), N((-0.3f)), N(0.2f) }), 3), js_arr(Vs({ N(0.72f), N((-0.3f)), N(0.2f) }), 3) }), 3) }), 2) }), 1) })), js_objlit(KT[82], Vs({ N((float)(1)) }), 1));
+(void)b159(S(W[731]), S(W[732]), S(W[669]), js_mcall(b161(N(0.5f), part86(), UNDEF), W[267], M_concat, 1, Vs({ js_arr(Vs({ js_arr(Vs({ N((float)(1)), js_objlit(KT[187], Vs({ N(0.13f), N((-0.12f)), N(0.93f), js_arr(Vs({ N(0.6f), N((-0.5f)), N(0.2f) }), 3), js_arr(Vs({ N((-0.35f)), N((-0.72f)), N(0.4f) }), 3), js_arr(Vs({ N(0.22f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N(0.22f), N((float)(0)), N((float)(0)) }), 3) }), 7) }), 2) }), 1) })), js_objlit(KT[82], Vs({ N((float)(1)) }), 1));
+(void)b159(S(W[733]), S(W[734]), S(W[669]), js_mcall(js_mcall(b161(N(0.27f), part87(), UNDEF), W[267], M_concat, 1, Vs({ js_arr(Vs({ js_arr(Vs({ N(0.54f), js_objlit(KT[189], Vs({ N(0.2f), N(0.2f), N(0.92f), js_arr(Vs({ N(0.08f), N((float)(0)), N(0.32f) }), 3), js_arr(Vs({ N(0.08f), N(0.34f), N((-0.4f)) }), 3), js_arr(Vs({ N(0.2f), N((-0.5f)), N((-0.55f)) }), 3), js_arr(Vs({ N(0.2f), N((-0.35f)), N(0.6f) }), 3) }), 7) }), 2) }), 1) })), W[266], M_map, 1, Vs({ js_fn(w163, nullptr, 0) })), js_objlit(KT[82], Vs({ N((float)(1)) }), 1));
 CRAB_932 = js_objlit(KT[190], Vs({ N((float)(1)), N(0.32f), N((-0.12f)), N((-0.1f)), js_arr(Vs({ N(0.4f), N((-0.9f)), N((-0.25f)) }), 3), js_arr(Vs({ N(0.4f), N((-0.9f)), N((-0.25f)) }), 3), N((float)(1)) }), 7);
 HEADS_933 = js_objlit(KT[191], Vs({ N(0.5f), N(0.5f), N(0.97f), js_arr(Vs({ N(0.62f), N(0.55f), N(0.3f) }), 3), js_arr(Vs({ N(0.62f), N(0.55f), N(0.3f) }), 3), N((float)(1)) }), 6);
-(void)b159(S(W[737]), S(W[738]), S(W[671]), js_arr(Vs({ js_arr(Vs({ N((float)(0)), js_objlit(KT[112], Vs({ N(0.85f), js_arr(Vs({ N(0.5f), N((-0.4f)), N(0.3f) }), 3), js_arr(Vs({ N(0.5f), N((-0.4f)), N(0.3f) }), 3) }), 3) }), 2), js_arr(Vs({ N(0.25f), js_objlit(KT[192], Vs({ N(0.86f), js_arr(Vs({ N(0.2f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N((-0.2f)), N((float)(0)), N(0.25f) }), 3), js_arr(Vs({ N(0.8f), N((float)(0)), N(0.1f) }), 3), js_arr(Vs({ N((-0.3f)), N((-0.2f)), N(0.5f) }), 3), N(0.3f) }), 6) }), 2), js_arr(Vs({ N(0.5f), js_objlit(KT[112], Vs({ N(0.92f), js_arr(Vs({ N(0.6f), N(0.2f), N(0.3f) }), 3), js_arr(Vs({ N(0.6f), N(0.2f), N(0.3f) }), 3) }), 3) }), 2), js_arr(Vs({ N(0.75f), js_objlit(KT[193], Vs({ N(0.86f), js_arr(Vs({ N(0.2f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N((-0.2f)), N((float)(0)), N(0.25f) }), 3), js_arr(Vs({ N(0.8f), N((float)(0)), N(0.1f) }), 3), js_arr(Vs({ N((-0.3f)), N((-0.2f)), N(0.5f) }), 3), N((-0.3f)) }), 6) }), 2), js_arr(Vs({ N((float)(1)), js_objlit(KT[194], Vs({ N(0.6f), N(0.6f), js_arr(Vs({ N(0.3f), N((-0.8f)), N(0.3f) }), 3), js_arr(Vs({ N(0.3f), N((-0.8f)), N(0.3f) }), 3), N((float)(1)) }), 5) }), 2), js_arr(Vs({ N(1.25f), CRAB_932, js_objlit(KT[195], Vs({ js_arr(Vs({ N(0.2f), N((float)(0)), N(0.3f) }), 3), js_arr(Vs({ N(0.15f), N(0.1f), N(0.9f) }), 3), N((float)(0)) }), 3) }), 3), js_arr(Vs({ N(1.6f), CRAB_932, js_objlit(KT[195], Vs({ js_arr(Vs({ N(0.15f), N(0.1f), N(0.9f) }), 3), js_arr(Vs({ N(0.2f), N((float)(0)), N(0.3f) }), 3), N(0.5f) }), 3) }), 3), js_arr(Vs({ N(1.95f), CRAB_932, js_objlit(KT[195], Vs({ js_arr(Vs({ N(0.2f), N((float)(0)), N(0.3f) }), 3), js_arr(Vs({ N(0.15f), N(0.1f), N(0.9f) }), 3), N((float)(1)) }), 3) }), 3), js_arr(Vs({ N(2.3f), CRAB_932, js_objlit(KT[195], Vs({ js_arr(Vs({ N(0.15f), N(0.1f), N(0.9f) }), 3), js_arr(Vs({ N(0.2f), N((float)(0)), N(0.3f) }), 3), N(1.5f) }), 3) }), 3), js_arr(Vs({ N(2.6f), js_objlit(KT[196], Vs({ N(0.4f), N(0.1f), N(1.8f), N(0.4f), js_arr(Vs({ N(0.4f), N(0.3f), N(0.4f) }), 3), js_arr(Vs({ N(0.5f), N((-0.6f)), N(0.3f) }), 3), js_arr(Vs({ N(0.2f), N((float)(0)), N(0.1f) }), 3), js_arr(Vs({ N(0.4f), N(0.2f), N(0.2f) }), 3) }), 8) }), 2), js_arr(Vs({ N((float)(3)), HEADS_933, js_objlit(KT[197], Vs({ N((float)(2)), js_arr(Vs({ N(0.5f), N(0.1f), N((float)(0)) }), 3), js_arr(Vs({ N(0.5f), N(0.1f), N((float)(0)) }), 3) }), 3) }), 3), js_arr(Vs({ N(3.5f), HEADS_933, js_objlit(KT[198], Vs({ N(3.2f), js_arr(Vs({ N(0.3f), N(0.3f), N(0.1f) }), 3), js_arr(Vs({ N(0.3f), N(0.3f), N(0.1f) }), 3), N((float)(2)) }), 4) }), 3), js_arr(Vs({ N(4.2f), HEADS_933, js_objlit(KT[197], Vs({ N((float)(5)), js_arr(Vs({ N(0.55f), N(0.15f), N((float)(0)) }), 3), js_arr(Vs({ N(0.55f), N(0.15f), N((float)(0)) }), 3) }), 3) }), 3), js_arr(Vs({ N(4.5f), HEADS_933, js_objlit(KT[199], Vs({ N((float)(5)), N(0.44f), js_arr(Vs({ N(0.1f), N((float)(0)), N(0.1f) }), 3), js_arr(Vs({ N(0.1f), N(0.5f), N(0.3f) }), 3), N((float)(0)) }), 5) }), 3), js_arr(Vs({ N(5.2f), HEADS_933, js_objlit(KT[199], Vs({ N((float)(5)), N(0.44f), js_arr(Vs({ N(0.12f), N((float)(0)), N(0.1f) }), 3), js_arr(Vs({ N(0.1f), N(0.5f), N(0.3f) }), 3), N((float)(0)) }), 5) }), 3), js_arr(Vs({ N(5.6f), js_objlit(KT[200], Vs({ N(0.5f), N(0.4f), N((float)(0)), N((float)(5)), js_arr(Vs({ N(0.4f), N((-0.5f)), N(0.3f) }), 3), js_arr(Vs({ N(0.4f), N((-0.5f)), N(0.3f) }), 3), N((float)(1)) }), 7) }), 2), js_arr(Vs({ N((float)(6)), js_objlit(KT[201], Vs({ N((float)(5)), js_arr(Vs({ N((-0.3f)), N((-0.2f)), N(0.5f) }), 3), js_arr(Vs({ N((-0.32f)), N((-0.24f)), N(0.55f) }), 3), N((-0.14f)), js_arr(Vs({ N(0.26f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N(0.26f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N((-0.1f)), N((float)(0)), N((float)(0)) }), 3) }), 7) }), 2), js_arr(Vs({ N(6.8f), js_objlit(KT[201], Vs({ N((float)(5)), js_arr(Vs({ N((-0.3f)), N((-0.2f)), N(0.5f) }), 3), js_arr(Vs({ N((-0.32f)), N((-0.24f)), N(0.55f) }), 3), N((-0.14f)), js_arr(Vs({ N(0.26f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N(0.26f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N((-0.1f)), N((float)(0)), N((float)(0)) }), 3) }), 7) }), 2), js_arr(Vs({ N(7.2f), js_objlit(KT[119], Vs({ N((float)(5)) }), 1) }), 2) }), 19), UNDEF);
+(void)b159(S(W[735]), S(W[736]), S(W[669]), js_arr(Vs({ js_arr(Vs({ N((float)(0)), js_objlit(KT[112], Vs({ N(0.85f), js_arr(Vs({ N(0.5f), N((-0.4f)), N(0.3f) }), 3), js_arr(Vs({ N(0.5f), N((-0.4f)), N(0.3f) }), 3) }), 3) }), 2), js_arr(Vs({ N(0.25f), js_objlit(KT[192], Vs({ N(0.86f), js_arr(Vs({ N(0.2f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N((-0.2f)), N((float)(0)), N(0.25f) }), 3), js_arr(Vs({ N(0.8f), N((float)(0)), N(0.1f) }), 3), js_arr(Vs({ N((-0.3f)), N((-0.2f)), N(0.5f) }), 3), N(0.3f) }), 6) }), 2), js_arr(Vs({ N(0.5f), js_objlit(KT[112], Vs({ N(0.92f), js_arr(Vs({ N(0.6f), N(0.2f), N(0.3f) }), 3), js_arr(Vs({ N(0.6f), N(0.2f), N(0.3f) }), 3) }), 3) }), 2), js_arr(Vs({ N(0.75f), js_objlit(KT[193], Vs({ N(0.86f), js_arr(Vs({ N(0.2f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N((-0.2f)), N((float)(0)), N(0.25f) }), 3), js_arr(Vs({ N(0.8f), N((float)(0)), N(0.1f) }), 3), js_arr(Vs({ N((-0.3f)), N((-0.2f)), N(0.5f) }), 3), N((-0.3f)) }), 6) }), 2), js_arr(Vs({ N((float)(1)), js_objlit(KT[194], Vs({ N(0.6f), N(0.6f), js_arr(Vs({ N(0.3f), N((-0.8f)), N(0.3f) }), 3), js_arr(Vs({ N(0.3f), N((-0.8f)), N(0.3f) }), 3), N((float)(1)) }), 5) }), 2), js_arr(Vs({ N(1.25f), CRAB_932, js_objlit(KT[195], Vs({ js_arr(Vs({ N(0.2f), N((float)(0)), N(0.3f) }), 3), js_arr(Vs({ N(0.15f), N(0.1f), N(0.9f) }), 3), N((float)(0)) }), 3) }), 3), js_arr(Vs({ N(1.6f), CRAB_932, js_objlit(KT[195], Vs({ js_arr(Vs({ N(0.15f), N(0.1f), N(0.9f) }), 3), js_arr(Vs({ N(0.2f), N((float)(0)), N(0.3f) }), 3), N(0.5f) }), 3) }), 3), js_arr(Vs({ N(1.95f), CRAB_932, js_objlit(KT[195], Vs({ js_arr(Vs({ N(0.2f), N((float)(0)), N(0.3f) }), 3), js_arr(Vs({ N(0.15f), N(0.1f), N(0.9f) }), 3), N((float)(1)) }), 3) }), 3), js_arr(Vs({ N(2.3f), CRAB_932, js_objlit(KT[195], Vs({ js_arr(Vs({ N(0.15f), N(0.1f), N(0.9f) }), 3), js_arr(Vs({ N(0.2f), N((float)(0)), N(0.3f) }), 3), N(1.5f) }), 3) }), 3), js_arr(Vs({ N(2.6f), js_objlit(KT[196], Vs({ N(0.4f), N(0.1f), N(1.8f), N(0.4f), js_arr(Vs({ N(0.4f), N(0.3f), N(0.4f) }), 3), js_arr(Vs({ N(0.5f), N((-0.6f)), N(0.3f) }), 3), js_arr(Vs({ N(0.2f), N((float)(0)), N(0.1f) }), 3), js_arr(Vs({ N(0.4f), N(0.2f), N(0.2f) }), 3) }), 8) }), 2), js_arr(Vs({ N((float)(3)), HEADS_933, js_objlit(KT[197], Vs({ N((float)(2)), js_arr(Vs({ N(0.5f), N(0.1f), N((float)(0)) }), 3), js_arr(Vs({ N(0.5f), N(0.1f), N((float)(0)) }), 3) }), 3) }), 3), js_arr(Vs({ N(3.5f), HEADS_933, js_objlit(KT[198], Vs({ N(3.2f), js_arr(Vs({ N(0.3f), N(0.3f), N(0.1f) }), 3), js_arr(Vs({ N(0.3f), N(0.3f), N(0.1f) }), 3), N((float)(2)) }), 4) }), 3), js_arr(Vs({ N(4.2f), HEADS_933, js_objlit(KT[197], Vs({ N((float)(5)), js_arr(Vs({ N(0.55f), N(0.15f), N((float)(0)) }), 3), js_arr(Vs({ N(0.55f), N(0.15f), N((float)(0)) }), 3) }), 3) }), 3), js_arr(Vs({ N(4.5f), HEADS_933, js_objlit(KT[199], Vs({ N((float)(5)), N(0.44f), js_arr(Vs({ N(0.1f), N((float)(0)), N(0.1f) }), 3), js_arr(Vs({ N(0.1f), N(0.5f), N(0.3f) }), 3), N((float)(0)) }), 5) }), 3), js_arr(Vs({ N(5.2f), HEADS_933, js_objlit(KT[199], Vs({ N((float)(5)), N(0.44f), js_arr(Vs({ N(0.12f), N((float)(0)), N(0.1f) }), 3), js_arr(Vs({ N(0.1f), N(0.5f), N(0.3f) }), 3), N((float)(0)) }), 5) }), 3), js_arr(Vs({ N(5.6f), js_objlit(KT[200], Vs({ N(0.5f), N(0.4f), N((float)(0)), N((float)(5)), js_arr(Vs({ N(0.4f), N((-0.5f)), N(0.3f) }), 3), js_arr(Vs({ N(0.4f), N((-0.5f)), N(0.3f) }), 3), N((float)(1)) }), 7) }), 2), js_arr(Vs({ N((float)(6)), js_objlit(KT[201], Vs({ N((float)(5)), js_arr(Vs({ N((-0.3f)), N((-0.2f)), N(0.5f) }), 3), js_arr(Vs({ N((-0.32f)), N((-0.24f)), N(0.55f) }), 3), N((-0.14f)), js_arr(Vs({ N(0.26f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N(0.26f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N((-0.1f)), N((float)(0)), N((float)(0)) }), 3) }), 7) }), 2), js_arr(Vs({ N(6.8f), js_objlit(KT[201], Vs({ N((float)(5)), js_arr(Vs({ N((-0.3f)), N((-0.2f)), N(0.5f) }), 3), js_arr(Vs({ N((-0.32f)), N((-0.24f)), N(0.55f) }), 3), N((-0.14f)), js_arr(Vs({ N(0.26f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N(0.26f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N((-0.1f)), N((float)(0)), N((float)(0)) }), 3) }), 7) }), 2), js_arr(Vs({ N(7.2f), js_objlit(KT[119], Vs({ N((float)(5)) }), 1) }), 2) }), 19), UNDEF);
 W2_934 = js_objlit(KT[133], Vs({ js_arr(Vs({ N(0.24f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N(0.24f), N((float)(0)), N((float)(0)) }), 3) }), 2);
-(void)b159(S(W[739]), S(W[740]), S(W[717]), js_arr(Vs({ js_arr(Vs({ N((float)(0)), GUARD_918, js_objlit(KT[202], Vs({ N(0.9f), N(0.08f) }), 2) }), 3), js_arr(Vs({ N(0.3f), GUARD_918, js_objlit(KT[203], Vs({ N(0.8f), N(0.1f), N((-0.5f)), js_arr(Vs({ N(0.2f), N((float)(0)), N(0.15f) }), 3), js_arr(Vs({ N(0.2f), N((float)(0)), N((-0.2f)) }), 3) }), 5) }), 3), js_arr(Vs({ N(0.5f), js_objlit(KT[204], Vs({ N(0.98f), N(0.22f), js_arr(Vs({ N(0.04f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N(0.3f), N(0.5f), N(0.1f) }), 3), js_arr(Vs({ N(0.5f), N(0.1f), N(0.5f) }), 3), js_arr(Vs({ N(0.5f), N((-0.2f)), N((-0.3f)) }), 3), N((float)(1)) }), 7) }), 2), js_arr(Vs({ N(0.68f), js_objlit(KT[205], Vs({ N(0.99f), N(0.5f), js_arr(Vs({ N(0.04f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N(0.75f), N(0.98f), N(0.15f) }), 3), N((-0.6f)), js_arr(Vs({ N(0.4f), N(0.2f), N(0.6f) }), 3), js_arr(Vs({ N(0.7f), N((-0.4f)), N((-0.3f)) }), 3), N(0.9f), N((float)(1)) }), 9) }), 2), js_arr(Vs({ N(0.9f), js_objlit(KT[206], Vs({ N(0.98f), N(0.95f), js_arr(Vs({ N(0.04f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N(0.6f), N(0.5f), N(0.1f) }), 3), N((-0.2f)), js_arr(Vs({ N(0.5f), N((float)(0)), N(0.5f) }), 3), js_arr(Vs({ N(0.6f), N((-0.3f)), N((float)(0)) }), 3) }), 7) }), 2), js_arr(Vs({ N(1.15f), GUARD_918, js_objlit(KT[167], Vs({ N(0.82f), N(1.08f), js_arr(Vs({ N(0.2f), N((float)(0)), N(0.15f) }), 3), js_arr(Vs({ N(0.2f), N((float)(0)), N((-0.2f)) }), 3) }), 4) }), 3), js_arr(Vs({ N(1.7f), GUARD_918, js_objlit(KT[202], Vs({ N(0.9f), N(1.08f) }), 2) }), 3) }), 7), UNDEF);
-(void)b159(S(W[313]), S(W[741]), S(W[717]), js_arr(Vs({ js_arr(Vs({ N((float)(0)), js_objlit(KT[207], Vs({ N((-0.5f)), N(0.2f) }), 2) }), 2), js_arr(Vs({ N(0.18f), js_objlit(KT[208], Vs({ N((-0.42f)), N(0.2f), N(0.2f), js_arr(Vs({ N(0.08f), N((float)(0)), N(0.35f) }), 3), js_arr(Vs({ N(0.08f), N(0.3f), N((-0.4f)) }), 3), js_arr(Vs({ N(0.2f), N((-0.5f)), N((-0.5f)) }), 3), js_arr(Vs({ N(0.2f), N((-0.3f)), N(0.6f) }), 3) }), 7) }), 2), js_arr(Vs({ N(0.36f), js_objlit(KT[209], Vs({ N((-0.28f)), N(0.2f), N(0.2f), N(0.86f), js_arr(Vs({ N(0.08f), N(0.3f), N((-0.4f)) }), 3), js_arr(Vs({ N(0.08f), N((float)(0)), N(0.3f) }), 3), js_arr(Vs({ N(0.2f), N((-0.3f)), N(0.6f) }), 3), js_arr(Vs({ N(0.2f), N((-0.5f)), N((-0.5f)) }), 3) }), 8) }), 2), js_arr(Vs({ N(0.48f), js_objlit(KT[210], Vs({ N((-0.18f)), N(0.2f), N((float)(1)), N((float)(1)), js_arr(Vs({ N(0.1f), N(0.3f), N(0.2f) }), 3), js_arr(Vs({ N(0.1f), N(0.1f), N((float)(0)) }), 3), js_arr(Vs({ N(0.4f), N(0.5f), N(0.3f) }), 3), js_arr(Vs({ N(0.4f), N(0.5f), N(0.3f) }), 3), N((float)(1)) }), 9) }), 2), js_arr(Vs({ N(0.76f), js_objlit(KT[211], Vs({ N(0.12f), N(0.2f), N(0.8f), N((float)(1)), N((-0.35f)), js_arr(Vs({ N(0.1f), N(0.35f), N((-0.15f)) }), 3), js_arr(Vs({ N(0.06f), N(0.72f), N(0.92f) }), 3), js_arr(Vs({ N(0.6f), N(0.1f), N((-0.4f)) }), 3), js_arr(Vs({ N(0.5f), N((-0.1f)), N(0.6f) }), 3), N((float)(1)) }), 10) }), 2), js_arr(Vs({ N(1.08f), ({ V t_1040 = js_objlit(nullptr, nullptr, 0); js_put(t_1040, W[318], N(0.42f)); js_put(t_1040, W[81], N(0.2f)); js_put(t_1040, W[123], N(0.82f)); js_put(t_1040, W[665], js_arr(Vs({ N(0.2f), N((float)(0)), N(0.2f) }), 3)); js_put(t_1040, W[94], js_arr(Vs({ N(0.2f), N((float)(0)), N((-0.15f)) }), 3)); js_assign(t_1040, GUARD_918); t_1040; }) }), 2), js_arr(Vs({ N(1.3f), ({ V t_1041 = js_objlit(nullptr, nullptr, 0); js_put(t_1041, W[318], N(0.45f)); js_put(t_1041, W[81], N(0.2f)); js_put(t_1041, W[123], N(0.7f)); js_put(t_1041, W[665], js_arr(Vs({ N(0.2f), N((float)(0)), N(0.3f) }), 3)); js_put(t_1041, W[94], js_arr(Vs({ N(0.2f), N((float)(0)), N((-0.3f)) }), 3)); js_assign(t_1041, GUARD_918); t_1041; }) }), 2), js_arr(Vs({ N(1.9f), js_objlit(KT[207], Vs({ N(0.45f), N(0.1f) }), 2) }), 2), js_arr(Vs({ N(2.6f), js_objlit(KT[207], Vs({ N((-0.5f)), N((-0.1f)) }), 2) }), 2) }), 9), UNDEF);
-(void)b159(S(W[742]), S(W[743]), S(W[717]), js_mcall(b161(N(1.2f), js_arr(Vs({ js_arr(Vs({ N((float)(0)), HORSE_928, FISTS_920 }), 3), js_arr(Vs({ N(0.2f), HORSE_928, js_objlit(KT[161], Vs({ js_arr(Vs({ N(0.3f), N(0.55f), N(0.5f) }), 3), js_arr(Vs({ N(0.16f), N((-0.42f)), N(0.1f) }), 3), N(0.3f) }), 3) }), 3), js_arr(Vs({ N(0.45f), HORSE_928, js_objlit(KT[161], Vs({ js_arr(Vs({ N(0.3f), N(0.55f), N(0.5f) }), 3), js_arr(Vs({ N(0.16f), N((-0.42f)), N(0.1f) }), 3), N(0.3f) }), 3) }), 3), js_arr(Vs({ N(0.6f), HORSE_928, js_objlit(KT[160], Vs({ js_arr(Vs({ N(0.16f), N((-0.42f)), N(0.1f) }), 3), js_arr(Vs({ N(0.7f), N((-0.05f)), N(0.55f) }), 3), N((-0.5f)), N(0.5f) }), 4) }), 3), js_arr(Vs({ N(0.8f), HORSE_928, js_objlit(KT[161], Vs({ js_arr(Vs({ N(0.16f), N((-0.42f)), N(0.1f) }), 3), js_arr(Vs({ N(0.98f), N(0.05f), N(0.1f) }), 3), N((-0.2f)) }), 3) }), 3), js_arr(Vs({ N(1.05f), HORSE_928, js_objlit(KT[161], Vs({ js_arr(Vs({ N(0.16f), N((-0.42f)), N(0.1f) }), 3), js_arr(Vs({ N(0.98f), N(0.05f), N(0.1f) }), 3), N((-0.2f)) }), 3) }), 3) }), 6), UNDEF), W[269], M_concat, 1, Vs({ js_arr(Vs({ js_arr(Vs({ N(2.4f), HORSE_928, FISTS_920 }), 3) }), 1) })), js_objlit(KT[82], Vs({ N((float)(1)) }), 1));
-(void)b159(S(W[744]), S(W[745]), S(W[698]), js_arr(Vs({ js_arr(Vs({ N((float)(0)) }), 1), js_arr(Vs({ N(0.3f), DOWN_922, js_objlit(KT[212], Vs({ N(0.3f) }), 1) }), 3), js_arr(Vs({ N(0.45f), UP_919, js_objlit(KT[213], Vs({ N((float)(1)), N((float)(1)), N((float)(1)), N(0.03f), N((float)(0)) }), 5) }), 3), js_arr(Vs({ N(0.68f), js_objlit(KT[214], Vs({ N(0.55f), N(0.36f), N(0.15f), N((float)(1)), N((float)(1)), js_arr(Vs({ N(0.3f), N((-0.5f)), N(0.4f) }), 3), js_arr(Vs({ N(0.3f), N((-0.5f)), N(0.4f) }), 3), js_arr(Vs({ N(0.2f), N(0.12f), N(0.1f) }), 3), js_arr(Vs({ N(0.2f), N(0.12f), N(0.1f) }), 3) }), 9) }), 2), js_arr(Vs({ N(0.96f), js_objlit(KT[214], Vs({ N(0.55f), N(0.78f), N(0.32f), N((float)(1)), N((float)(1)), js_arr(Vs({ N(0.3f), N((-0.5f)), N(0.4f) }), 3), js_arr(Vs({ N(0.3f), N((-0.5f)), N(0.4f) }), 3), js_arr(Vs({ N(0.2f), N(0.12f), N(0.1f) }), 3), js_arr(Vs({ N(0.2f), N(0.12f), N(0.1f) }), 3) }), 9) }), 2), js_arr(Vs({ N(1.2f), js_objlit(KT[215], Vs({ N(0.9f), N(0.98f), N(0.45f), js_arr(Vs({ N(0.8f), N(0.2f), N((float)(0)) }), 3), js_arr(Vs({ N(0.8f), N(0.2f), N((float)(0)) }), 3) }), 5) }), 2), js_arr(Vs({ N(1.34f), LAND_923, js_objlit(KT[216], Vs({ N((float)(1)), N(0.45f) }), 2) }), 3), js_arr(Vs({ N(1.7f), ({ V t_1042 = js_objlit(nullptr, nullptr, 0); js_put(t_1042, W[667], N((float)(1))); js_put(t_1042, W[318], N(0.45f)); js_assign(t_1042, UP_919); js_put(t_1042, W[104], N(0.5f)); t_1042; }) }), 2), js_arr(Vs({ N(2.3f), js_objlit(KT[216], Vs({ N((float)(1)), N(0.45f) }), 2) }), 2), js_arr(Vs({ N(2.9f), js_objlit(KT[216], Vs({ N((float)(1)), N((float)(0)) }), 2) }), 2) }), 10), UNDEF);
-(void)b159(S(W[746]), S(W[747]), S(W[698]), part93(), js_objlit(KT[82], Vs({ N((float)(1)) }), 1));
-(void)b159(S(W[748]), S(W[749]), S(W[698]), js_arr(Vs({ js_arr(Vs({ N((float)(0)) }), 1), js_arr(Vs({ N(0.28f), DOWN_922 }), 2), js_arr(Vs({ N(0.42f), UP_919, js_objlit(KT[137], Vs({ N((float)(1)), N((float)(1)) }), 2) }), 3), js_arr(Vs({ N(0.72f), UP_919, js_objlit(KT[217], Vs({ N(0.7f), js_arr(Vs({ N(0.85f), N(0.3f), N((float)(0)) }), 3), js_arr(Vs({ N(0.85f), N(0.3f), N((float)(0)) }), 3), js_arr(Vs({ N(0.9f), N(0.3f), N((float)(0)) }), 3), js_arr(Vs({ N(0.9f), N(0.3f), N((float)(0)) }), 3), N((float)(1)), N(0.8f) }), 7) }), 3), js_arr(Vs({ N(1.02f), js_objlit(KT[218], Vs({ N(0.3f), js_arr(Vs({ N(0.9f), N(0.1f), N((float)(0)) }), 3), js_arr(Vs({ N(0.9f), N(0.1f), N((float)(0)) }), 3), js_arr(Vs({ N(0.9f), N(0.3f), N((float)(0)) }), 3), js_arr(Vs({ N(0.9f), N(0.3f), N((float)(0)) }), 3) }), 5) }), 2), js_arr(Vs({ N(1.2f), ({ V t_1043 = js_objlit(nullptr, nullptr, 0); js_put(t_1043, W[123], N(0.04f)); js_put(t_1043, W[665], js_arr(Vs({ N(0.98f), N((float)(0)), N((float)(0)) }), 3)); js_put(t_1043, W[94], js_arr(Vs({ N(0.98f), N((float)(0)), N((float)(0)) }), 3)); js_assign(t_1043, UP_919); js_put(t_1043, W[104], N(0.5f)); t_1043; }) }), 2), js_arr(Vs({ N((float)(2)), ({ V t_1044 = js_objlit(nullptr, nullptr, 0); js_put(t_1044, W[123], N(0.04f)); js_put(t_1044, W[665], js_arr(Vs({ N(0.98f), N((float)(0)), N((float)(0)) }), 3)); js_put(t_1044, W[94], js_arr(Vs({ N(0.98f), N((float)(0)), N((float)(0)) }), 3)); js_assign(t_1044, UP_919); js_put(t_1044, W[104], N(0.5f)); t_1044; }) }), 2), js_arr(Vs({ N(2.6f), js_objlit(KT[219], Vs({ N(0.6f), N(0.5f), js_arr(Vs({ N(0.4f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N(0.4f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N(0.4f), N((-0.6f)), N(0.4f) }), 3), js_arr(Vs({ N(0.4f), N((-0.6f)), N(0.4f) }), 3) }), 6) }), 2), js_arr(Vs({ N((float)(3)) }), 1) }), 9), UNDEF);
-(void)b159(S(W[750]), S(W[751]), S(W[679]), part95(), js_objlit(KT[91], Vs({ js_arr(Vs({ N(1.6f), N((float)(4)) }), 2) }), 1));
-(void)b159(S(W[752]), S(W[753]), S(W[679]), part96(), js_objlit(KT[91], Vs({ js_arr(Vs({ N(1.6f), N((float)(3)) }), 2) }), 1));
-(void)b159(S(W[754]), S(W[755]), S(W[679]), js_arr(Vs({ js_arr(Vs({ N((float)(0)), ({ V t_1045 = js_objlit(nullptr, nullptr, 0); js_put(t_1045, W[123], N(0.84f)); js_assign(t_1045, W2_934); js_put(t_1045, W[663], js_arr(Vs({ N(0.35f), N(0.1f), N(0.4f) }), 3)); js_put(t_1045, W[664], js_arr(Vs({ N(0.35f), N(0.1f), N(0.4f) }), 3)); t_1045; }) }), 2), js_arr(Vs({ N(0.1f), js_objlit(KT[224], Vs({ N((float)(1)), js_arr(Vs({ N(0.4f), N(0.9f), N((float)(0)) }), 3), js_arr(Vs({ N(0.4f), N(0.9f), N((float)(0)) }), 3), N((float)(1)), N(0.8f) }), 5) }), 2), js_arr(Vs({ N(0.36f), js_objlit(KT[225], Vs({ N(0.96f), js_arr(Vs({ N(0.5f), N(0.85f), N((float)(0)) }), 3), js_arr(Vs({ N(0.5f), N(0.85f), N((float)(0)) }), 3), N(0.8f) }), 4) }), 2), js_arr(Vs({ N(0.5f), ({ V t_1046 = js_objlit(nullptr, nullptr, 0); js_put(t_1046, W[123], N(0.84f)); js_assign(t_1046, W2_934); js_put(t_1046, W[663], js_arr(Vs({ N(0.35f), N(0.1f), N(0.4f) }), 3)); js_put(t_1046, W[664], js_arr(Vs({ N(0.35f), N(0.1f), N(0.4f) }), 3)); js_put(t_1046, W[104], N(0.5f)); t_1046; }) }), 2) }), 4), js_objlit(KT[82], Vs({ N((float)(1)) }), 1));
-(void)b159(S(W[756]), S(W[403]), S(W[679]), part98(), js_objlit(KT[82], Vs({ N((float)(1)) }), 1));
-(void)b159(S(W[757]), S(W[758]), S(W[679]), part99(), js_objlit(KT[108], Vs({ N((float)(1)) }), 1));
-(void)b159(S(W[483]), S(W[759]), S(W[671]), js_arr(Vs({ js_arr(Vs({ N((float)(0)), W2_934, js_objlit(KT[233], Vs({ N(0.9f), N(0.1f), js_arr(Vs({ N((-0.35f)), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N(0.2f), N((-0.45f)), N(0.4f) }), 3), js_arr(Vs({ N(0.2f), N((-0.45f)), N(0.4f) }), 3) }), 5) }), 3), js_arr(Vs({ N(0.18f), W2_934, js_objlit(KT[234], Vs({ N(0.84f), N(0.6f), js_arr(Vs({ N(0.6f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N(0.2f), N((-0.5f)), N(0.3f) }), 3), js_arr(Vs({ N(0.2f), N((-0.5f)), N(0.3f) }), 3), N((float)(1)) }), 6) }), 3), js_arr(Vs({ N(0.42f), W2_934, js_objlit(KT[233], Vs({ N(0.9f), N(0.1f), js_arr(Vs({ N((-0.35f)), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N(0.2f), N((-0.45f)), N(0.4f) }), 3), js_arr(Vs({ N(0.2f), N((-0.45f)), N(0.4f) }), 3) }), 5) }), 3) }), 3), js_objlit(KT[82], Vs({ N((float)(1)) }), 1));
-GTR_935 = ({ V t_1047 = js_objlit(nullptr, nullptr, 0); js_put(t_1047, W[663], js_arr(Vs({ N(0.62f), N((-0.02f)), N(0.45f) }), 3)); js_assign(t_1047, W2_934); js_put(t_1047, W[94], js_arr(Vs({ N(0.3f), N((float)(0)), N(0.1f) }), 3)); t_1047; });
-(void)b159(S(W[760]), S(W[761]), S(W[671]), js_arr(Vs({ js_arr(Vs({ N((float)(0)), GTR_935, js_objlit(KT[235], Vs({ N(0.86f), N((-0.1f)), js_arr(Vs({ N((-0.05f)), N((-0.42f)), N(0.5f) }), 3), N(0.2f), N(0.5f) }), 5) }), 3), js_arr(Vs({ N(0.12f), GTR_935, js_objlit(KT[235], Vs({ N(0.84f), N((-0.05f)), js_arr(Vs({ N((-0.02f)), N((-0.66f)), N(0.45f) }), 3), N(0.2f), N(0.5f) }), 5) }), 3), js_arr(Vs({ N(0.24f), GTR_935, js_objlit(KT[236], Vs({ N(0.86f), N((-0.1f)), js_arr(Vs({ N((-0.05f)), N((-0.42f)), N(0.5f) }), 3), N(0.2f) }), 4) }), 3), js_arr(Vs({ N(0.36f), GTR_935, js_objlit(KT[236], Vs({ N(0.8f), N(0.15f), js_arr(Vs({ N((-0.02f)), N((-0.66f)), N(0.45f) }), 3), N(0.2f) }), 4) }), 3), js_arr(Vs({ N(0.6f), GTR_935, js_objlit(KT[237], Vs({ N(0.78f), N((-0.4f)), js_arr(Vs({ N(0.5f), N(0.75f), N(0.2f) }), 3), N(0.1f), N((float)(1)), N((float)(1)), js_arr(Vs({ N((-0.2f)), N((float)(0)), N((float)(0)) }), 3) }), 7) }), 3), js_arr(Vs({ N(0.84f), GTR_935, js_objlit(KT[236], Vs({ N(0.8f), N(0.2f), js_arr(Vs({ N((-0.02f)), N((-0.7f)), N(0.45f) }), 3), N(0.2f) }), 4) }), 3), js_arr(Vs({ N((float)(1)), GTR_935, js_objlit(KT[235], Vs({ N(0.86f), N((-0.1f)), js_arr(Vs({ N((-0.05f)), N((-0.42f)), N(0.5f) }), 3), N(0.2f), N(0.5f) }), 5) }), 3) }), 7), js_objlit(KT[82], Vs({ N((float)(1)) }), 1));
-(void)b159(S(W[762]), S(W[763]), S(W[671]), part102(), js_objlit(KT[82], Vs({ N((float)(1)) }), 1));
-(void)b159(S(W[764]), S(W[765]), S(W[671]), js_mcall(b161(N(0.9f), part103(), UNDEF), W[269], M_concat, 1, Vs({ js_arr(Vs({ js_arr(Vs({ N(1.8f), js_objlit(KT[241], Vs({ N(0.1f), N((-0.1f)), N(0.25f), N(0.92f), js_arr(Vs({ N(0.35f), N((-0.25f)), N(0.5f) }), 3), js_arr(Vs({ N(0.35f), N((-0.35f)), N(0.4f) }), 3), js_arr(Vs({ N(0.12f), N((float)(0)), N(0.22f) }), 3), js_arr(Vs({ N(0.14f), N((float)(0)), N((float)(0)) }), 3) }), 8) }), 2) }), 1) })), js_objlit(KT[82], Vs({ N((float)(1)) }), 1));
+(void)b159(S(W[737]), S(W[738]), S(W[715]), js_arr(Vs({ js_arr(Vs({ N((float)(0)), GUARD_918, js_objlit(KT[202], Vs({ N(0.9f), N(0.08f) }), 2) }), 3), js_arr(Vs({ N(0.3f), GUARD_918, js_objlit(KT[203], Vs({ N(0.8f), N(0.1f), N((-0.5f)), js_arr(Vs({ N(0.2f), N((float)(0)), N(0.15f) }), 3), js_arr(Vs({ N(0.2f), N((float)(0)), N((-0.2f)) }), 3) }), 5) }), 3), js_arr(Vs({ N(0.5f), js_objlit(KT[204], Vs({ N(0.98f), N(0.22f), js_arr(Vs({ N(0.04f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N(0.3f), N(0.5f), N(0.1f) }), 3), js_arr(Vs({ N(0.5f), N(0.1f), N(0.5f) }), 3), js_arr(Vs({ N(0.5f), N((-0.2f)), N((-0.3f)) }), 3), N((float)(1)) }), 7) }), 2), js_arr(Vs({ N(0.68f), js_objlit(KT[205], Vs({ N(0.99f), N(0.5f), js_arr(Vs({ N(0.04f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N(0.75f), N(0.98f), N(0.15f) }), 3), N((-0.6f)), js_arr(Vs({ N(0.4f), N(0.2f), N(0.6f) }), 3), js_arr(Vs({ N(0.7f), N((-0.4f)), N((-0.3f)) }), 3), N(0.9f), N((float)(1)) }), 9) }), 2), js_arr(Vs({ N(0.9f), js_objlit(KT[206], Vs({ N(0.98f), N(0.95f), js_arr(Vs({ N(0.04f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N(0.6f), N(0.5f), N(0.1f) }), 3), N((-0.2f)), js_arr(Vs({ N(0.5f), N((float)(0)), N(0.5f) }), 3), js_arr(Vs({ N(0.6f), N((-0.3f)), N((float)(0)) }), 3) }), 7) }), 2), js_arr(Vs({ N(1.15f), GUARD_918, js_objlit(KT[167], Vs({ N(0.82f), N(1.08f), js_arr(Vs({ N(0.2f), N((float)(0)), N(0.15f) }), 3), js_arr(Vs({ N(0.2f), N((float)(0)), N((-0.2f)) }), 3) }), 4) }), 3), js_arr(Vs({ N(1.7f), GUARD_918, js_objlit(KT[202], Vs({ N(0.9f), N(1.08f) }), 2) }), 3) }), 7), UNDEF);
+(void)b159(S(W[311]), S(W[739]), S(W[715]), js_arr(Vs({ js_arr(Vs({ N((float)(0)), js_objlit(KT[207], Vs({ N((-0.5f)), N(0.2f) }), 2) }), 2), js_arr(Vs({ N(0.18f), js_objlit(KT[208], Vs({ N((-0.42f)), N(0.2f), N(0.2f), js_arr(Vs({ N(0.08f), N((float)(0)), N(0.35f) }), 3), js_arr(Vs({ N(0.08f), N(0.3f), N((-0.4f)) }), 3), js_arr(Vs({ N(0.2f), N((-0.5f)), N((-0.5f)) }), 3), js_arr(Vs({ N(0.2f), N((-0.3f)), N(0.6f) }), 3) }), 7) }), 2), js_arr(Vs({ N(0.36f), js_objlit(KT[209], Vs({ N((-0.28f)), N(0.2f), N(0.2f), N(0.86f), js_arr(Vs({ N(0.08f), N(0.3f), N((-0.4f)) }), 3), js_arr(Vs({ N(0.08f), N((float)(0)), N(0.3f) }), 3), js_arr(Vs({ N(0.2f), N((-0.3f)), N(0.6f) }), 3), js_arr(Vs({ N(0.2f), N((-0.5f)), N((-0.5f)) }), 3) }), 8) }), 2), js_arr(Vs({ N(0.48f), js_objlit(KT[210], Vs({ N((-0.18f)), N(0.2f), N((float)(1)), N((float)(1)), js_arr(Vs({ N(0.1f), N(0.3f), N(0.2f) }), 3), js_arr(Vs({ N(0.1f), N(0.1f), N((float)(0)) }), 3), js_arr(Vs({ N(0.4f), N(0.5f), N(0.3f) }), 3), js_arr(Vs({ N(0.4f), N(0.5f), N(0.3f) }), 3), N((float)(1)) }), 9) }), 2), js_arr(Vs({ N(0.76f), js_objlit(KT[211], Vs({ N(0.12f), N(0.2f), N(0.8f), N((float)(1)), N((-0.35f)), js_arr(Vs({ N(0.1f), N(0.35f), N((-0.15f)) }), 3), js_arr(Vs({ N(0.06f), N(0.72f), N(0.92f) }), 3), js_arr(Vs({ N(0.6f), N(0.1f), N((-0.4f)) }), 3), js_arr(Vs({ N(0.5f), N((-0.1f)), N(0.6f) }), 3), N((float)(1)) }), 10) }), 2), js_arr(Vs({ N(1.08f), ({ V t_1040 = js_objlit(nullptr, nullptr, 0); js_put(t_1040, W[316], N(0.42f)); js_put(t_1040, W[81], N(0.2f)); js_put(t_1040, W[123], N(0.82f)); js_put(t_1040, W[663], js_arr(Vs({ N(0.2f), N((float)(0)), N(0.2f) }), 3)); js_put(t_1040, W[94], js_arr(Vs({ N(0.2f), N((float)(0)), N((-0.15f)) }), 3)); js_assign(t_1040, GUARD_918); t_1040; }) }), 2), js_arr(Vs({ N(1.3f), ({ V t_1041 = js_objlit(nullptr, nullptr, 0); js_put(t_1041, W[316], N(0.45f)); js_put(t_1041, W[81], N(0.2f)); js_put(t_1041, W[123], N(0.7f)); js_put(t_1041, W[663], js_arr(Vs({ N(0.2f), N((float)(0)), N(0.3f) }), 3)); js_put(t_1041, W[94], js_arr(Vs({ N(0.2f), N((float)(0)), N((-0.3f)) }), 3)); js_assign(t_1041, GUARD_918); t_1041; }) }), 2), js_arr(Vs({ N(1.9f), js_objlit(KT[207], Vs({ N(0.45f), N(0.1f) }), 2) }), 2), js_arr(Vs({ N(2.6f), js_objlit(KT[207], Vs({ N((-0.5f)), N((-0.1f)) }), 2) }), 2) }), 9), UNDEF);
+(void)b159(S(W[740]), S(W[741]), S(W[715]), js_mcall(b161(N(1.2f), js_arr(Vs({ js_arr(Vs({ N((float)(0)), HORSE_928, FISTS_920 }), 3), js_arr(Vs({ N(0.2f), HORSE_928, js_objlit(KT[161], Vs({ js_arr(Vs({ N(0.3f), N(0.55f), N(0.5f) }), 3), js_arr(Vs({ N(0.16f), N((-0.42f)), N(0.1f) }), 3), N(0.3f) }), 3) }), 3), js_arr(Vs({ N(0.45f), HORSE_928, js_objlit(KT[161], Vs({ js_arr(Vs({ N(0.3f), N(0.55f), N(0.5f) }), 3), js_arr(Vs({ N(0.16f), N((-0.42f)), N(0.1f) }), 3), N(0.3f) }), 3) }), 3), js_arr(Vs({ N(0.6f), HORSE_928, js_objlit(KT[160], Vs({ js_arr(Vs({ N(0.16f), N((-0.42f)), N(0.1f) }), 3), js_arr(Vs({ N(0.7f), N((-0.05f)), N(0.55f) }), 3), N((-0.5f)), N(0.5f) }), 4) }), 3), js_arr(Vs({ N(0.8f), HORSE_928, js_objlit(KT[161], Vs({ js_arr(Vs({ N(0.16f), N((-0.42f)), N(0.1f) }), 3), js_arr(Vs({ N(0.98f), N(0.05f), N(0.1f) }), 3), N((-0.2f)) }), 3) }), 3), js_arr(Vs({ N(1.05f), HORSE_928, js_objlit(KT[161], Vs({ js_arr(Vs({ N(0.16f), N((-0.42f)), N(0.1f) }), 3), js_arr(Vs({ N(0.98f), N(0.05f), N(0.1f) }), 3), N((-0.2f)) }), 3) }), 3) }), 6), UNDEF), W[267], M_concat, 1, Vs({ js_arr(Vs({ js_arr(Vs({ N(2.4f), HORSE_928, FISTS_920 }), 3) }), 1) })), js_objlit(KT[82], Vs({ N((float)(1)) }), 1));
+(void)b159(S(W[742]), S(W[743]), S(W[696]), js_arr(Vs({ js_arr(Vs({ N((float)(0)) }), 1), js_arr(Vs({ N(0.3f), DOWN_922, js_objlit(KT[212], Vs({ N(0.3f) }), 1) }), 3), js_arr(Vs({ N(0.45f), UP_919, js_objlit(KT[213], Vs({ N((float)(1)), N((float)(1)), N((float)(1)), N(0.03f), N((float)(0)) }), 5) }), 3), js_arr(Vs({ N(0.68f), js_objlit(KT[214], Vs({ N(0.55f), N(0.36f), N(0.15f), N((float)(1)), N((float)(1)), js_arr(Vs({ N(0.3f), N((-0.5f)), N(0.4f) }), 3), js_arr(Vs({ N(0.3f), N((-0.5f)), N(0.4f) }), 3), js_arr(Vs({ N(0.2f), N(0.12f), N(0.1f) }), 3), js_arr(Vs({ N(0.2f), N(0.12f), N(0.1f) }), 3) }), 9) }), 2), js_arr(Vs({ N(0.96f), js_objlit(KT[214], Vs({ N(0.55f), N(0.78f), N(0.32f), N((float)(1)), N((float)(1)), js_arr(Vs({ N(0.3f), N((-0.5f)), N(0.4f) }), 3), js_arr(Vs({ N(0.3f), N((-0.5f)), N(0.4f) }), 3), js_arr(Vs({ N(0.2f), N(0.12f), N(0.1f) }), 3), js_arr(Vs({ N(0.2f), N(0.12f), N(0.1f) }), 3) }), 9) }), 2), js_arr(Vs({ N(1.2f), js_objlit(KT[215], Vs({ N(0.9f), N(0.98f), N(0.45f), js_arr(Vs({ N(0.8f), N(0.2f), N((float)(0)) }), 3), js_arr(Vs({ N(0.8f), N(0.2f), N((float)(0)) }), 3) }), 5) }), 2), js_arr(Vs({ N(1.34f), LAND_923, js_objlit(KT[216], Vs({ N((float)(1)), N(0.45f) }), 2) }), 3), js_arr(Vs({ N(1.7f), ({ V t_1042 = js_objlit(nullptr, nullptr, 0); js_put(t_1042, W[665], N((float)(1))); js_put(t_1042, W[316], N(0.45f)); js_assign(t_1042, UP_919); js_put(t_1042, W[104], N(0.5f)); t_1042; }) }), 2), js_arr(Vs({ N(2.3f), js_objlit(KT[216], Vs({ N((float)(1)), N(0.45f) }), 2) }), 2), js_arr(Vs({ N(2.9f), js_objlit(KT[216], Vs({ N((float)(1)), N((float)(0)) }), 2) }), 2) }), 10), UNDEF);
+(void)b159(S(W[744]), S(W[745]), S(W[696]), part93(), js_objlit(KT[82], Vs({ N((float)(1)) }), 1));
+(void)b159(S(W[746]), S(W[747]), S(W[696]), js_arr(Vs({ js_arr(Vs({ N((float)(0)) }), 1), js_arr(Vs({ N(0.28f), DOWN_922 }), 2), js_arr(Vs({ N(0.42f), UP_919, js_objlit(KT[137], Vs({ N((float)(1)), N((float)(1)) }), 2) }), 3), js_arr(Vs({ N(0.72f), UP_919, js_objlit(KT[217], Vs({ N(0.7f), js_arr(Vs({ N(0.85f), N(0.3f), N((float)(0)) }), 3), js_arr(Vs({ N(0.85f), N(0.3f), N((float)(0)) }), 3), js_arr(Vs({ N(0.9f), N(0.3f), N((float)(0)) }), 3), js_arr(Vs({ N(0.9f), N(0.3f), N((float)(0)) }), 3), N((float)(1)), N(0.8f) }), 7) }), 3), js_arr(Vs({ N(1.02f), js_objlit(KT[218], Vs({ N(0.3f), js_arr(Vs({ N(0.9f), N(0.1f), N((float)(0)) }), 3), js_arr(Vs({ N(0.9f), N(0.1f), N((float)(0)) }), 3), js_arr(Vs({ N(0.9f), N(0.3f), N((float)(0)) }), 3), js_arr(Vs({ N(0.9f), N(0.3f), N((float)(0)) }), 3) }), 5) }), 2), js_arr(Vs({ N(1.2f), ({ V t_1043 = js_objlit(nullptr, nullptr, 0); js_put(t_1043, W[123], N(0.04f)); js_put(t_1043, W[663], js_arr(Vs({ N(0.98f), N((float)(0)), N((float)(0)) }), 3)); js_put(t_1043, W[94], js_arr(Vs({ N(0.98f), N((float)(0)), N((float)(0)) }), 3)); js_assign(t_1043, UP_919); js_put(t_1043, W[104], N(0.5f)); t_1043; }) }), 2), js_arr(Vs({ N((float)(2)), ({ V t_1044 = js_objlit(nullptr, nullptr, 0); js_put(t_1044, W[123], N(0.04f)); js_put(t_1044, W[663], js_arr(Vs({ N(0.98f), N((float)(0)), N((float)(0)) }), 3)); js_put(t_1044, W[94], js_arr(Vs({ N(0.98f), N((float)(0)), N((float)(0)) }), 3)); js_assign(t_1044, UP_919); js_put(t_1044, W[104], N(0.5f)); t_1044; }) }), 2), js_arr(Vs({ N(2.6f), js_objlit(KT[219], Vs({ N(0.6f), N(0.5f), js_arr(Vs({ N(0.4f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N(0.4f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N(0.4f), N((-0.6f)), N(0.4f) }), 3), js_arr(Vs({ N(0.4f), N((-0.6f)), N(0.4f) }), 3) }), 6) }), 2), js_arr(Vs({ N((float)(3)) }), 1) }), 9), UNDEF);
+(void)b159(S(W[748]), S(W[749]), S(W[677]), part95(), js_objlit(KT[91], Vs({ js_arr(Vs({ N(1.6f), N((float)(4)) }), 2) }), 1));
+(void)b159(S(W[750]), S(W[751]), S(W[677]), part96(), js_objlit(KT[91], Vs({ js_arr(Vs({ N(1.6f), N((float)(3)) }), 2) }), 1));
+(void)b159(S(W[752]), S(W[753]), S(W[677]), js_arr(Vs({ js_arr(Vs({ N((float)(0)), ({ V t_1045 = js_objlit(nullptr, nullptr, 0); js_put(t_1045, W[123], N(0.84f)); js_assign(t_1045, W2_934); js_put(t_1045, W[661], js_arr(Vs({ N(0.35f), N(0.1f), N(0.4f) }), 3)); js_put(t_1045, W[662], js_arr(Vs({ N(0.35f), N(0.1f), N(0.4f) }), 3)); t_1045; }) }), 2), js_arr(Vs({ N(0.1f), js_objlit(KT[224], Vs({ N((float)(1)), js_arr(Vs({ N(0.4f), N(0.9f), N((float)(0)) }), 3), js_arr(Vs({ N(0.4f), N(0.9f), N((float)(0)) }), 3), N((float)(1)), N(0.8f) }), 5) }), 2), js_arr(Vs({ N(0.36f), js_objlit(KT[225], Vs({ N(0.96f), js_arr(Vs({ N(0.5f), N(0.85f), N((float)(0)) }), 3), js_arr(Vs({ N(0.5f), N(0.85f), N((float)(0)) }), 3), N(0.8f) }), 4) }), 2), js_arr(Vs({ N(0.5f), ({ V t_1046 = js_objlit(nullptr, nullptr, 0); js_put(t_1046, W[123], N(0.84f)); js_assign(t_1046, W2_934); js_put(t_1046, W[661], js_arr(Vs({ N(0.35f), N(0.1f), N(0.4f) }), 3)); js_put(t_1046, W[662], js_arr(Vs({ N(0.35f), N(0.1f), N(0.4f) }), 3)); js_put(t_1046, W[104], N(0.5f)); t_1046; }) }), 2) }), 4), js_objlit(KT[82], Vs({ N((float)(1)) }), 1));
+(void)b159(S(W[754]), S(W[401]), S(W[677]), part98(), js_objlit(KT[82], Vs({ N((float)(1)) }), 1));
+(void)b159(S(W[755]), S(W[756]), S(W[677]), part99(), js_objlit(KT[108], Vs({ N((float)(1)) }), 1));
+(void)b159(S(W[481]), S(W[757]), S(W[669]), js_arr(Vs({ js_arr(Vs({ N((float)(0)), W2_934, js_objlit(KT[233], Vs({ N(0.9f), N(0.1f), js_arr(Vs({ N((-0.35f)), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N(0.2f), N((-0.45f)), N(0.4f) }), 3), js_arr(Vs({ N(0.2f), N((-0.45f)), N(0.4f) }), 3) }), 5) }), 3), js_arr(Vs({ N(0.18f), W2_934, js_objlit(KT[234], Vs({ N(0.84f), N(0.6f), js_arr(Vs({ N(0.6f), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N(0.2f), N((-0.5f)), N(0.3f) }), 3), js_arr(Vs({ N(0.2f), N((-0.5f)), N(0.3f) }), 3), N((float)(1)) }), 6) }), 3), js_arr(Vs({ N(0.42f), W2_934, js_objlit(KT[233], Vs({ N(0.9f), N(0.1f), js_arr(Vs({ N((-0.35f)), N((float)(0)), N((float)(0)) }), 3), js_arr(Vs({ N(0.2f), N((-0.45f)), N(0.4f) }), 3), js_arr(Vs({ N(0.2f), N((-0.45f)), N(0.4f) }), 3) }), 5) }), 3) }), 3), js_objlit(KT[82], Vs({ N((float)(1)) }), 1));
+GTR_935 = ({ V t_1047 = js_objlit(nullptr, nullptr, 0); js_put(t_1047, W[661], js_arr(Vs({ N(0.62f), N((-0.02f)), N(0.45f) }), 3)); js_assign(t_1047, W2_934); js_put(t_1047, W[94], js_arr(Vs({ N(0.3f), N((float)(0)), N(0.1f) }), 3)); t_1047; });
+(void)b159(S(W[758]), S(W[759]), S(W[669]), js_arr(Vs({ js_arr(Vs({ N((float)(0)), GTR_935, js_objlit(KT[235], Vs({ N(0.86f), N((-0.1f)), js_arr(Vs({ N((-0.05f)), N((-0.42f)), N(0.5f) }), 3), N(0.2f), N(0.5f) }), 5) }), 3), js_arr(Vs({ N(0.12f), GTR_935, js_objlit(KT[235], Vs({ N(0.84f), N((-0.05f)), js_arr(Vs({ N((-0.02f)), N((-0.66f)), N(0.45f) }), 3), N(0.2f), N(0.5f) }), 5) }), 3), js_arr(Vs({ N(0.24f), GTR_935, js_objlit(KT[236], Vs({ N(0.86f), N((-0.1f)), js_arr(Vs({ N((-0.05f)), N((-0.42f)), N(0.5f) }), 3), N(0.2f) }), 4) }), 3), js_arr(Vs({ N(0.36f), GTR_935, js_objlit(KT[236], Vs({ N(0.8f), N(0.15f), js_arr(Vs({ N((-0.02f)), N((-0.66f)), N(0.45f) }), 3), N(0.2f) }), 4) }), 3), js_arr(Vs({ N(0.6f), GTR_935, js_objlit(KT[237], Vs({ N(0.78f), N((-0.4f)), js_arr(Vs({ N(0.5f), N(0.75f), N(0.2f) }), 3), N(0.1f), N((float)(1)), N((float)(1)), js_arr(Vs({ N((-0.2f)), N((float)(0)), N((float)(0)) }), 3) }), 7) }), 3), js_arr(Vs({ N(0.84f), GTR_935, js_objlit(KT[236], Vs({ N(0.8f), N(0.2f), js_arr(Vs({ N((-0.02f)), N((-0.7f)), N(0.45f) }), 3), N(0.2f) }), 4) }), 3), js_arr(Vs({ N((float)(1)), GTR_935, js_objlit(KT[235], Vs({ N(0.86f), N((-0.1f)), js_arr(Vs({ N((-0.05f)), N((-0.42f)), N(0.5f) }), 3), N(0.2f), N(0.5f) }), 5) }), 3) }), 7), js_objlit(KT[82], Vs({ N((float)(1)) }), 1));
+(void)b159(S(W[760]), S(W[761]), S(W[669]), part102(), js_objlit(KT[82], Vs({ N((float)(1)) }), 1));
+(void)b159(S(W[762]), S(W[763]), S(W[669]), js_mcall(b161(N(0.9f), part103(), UNDEF), W[267], M_concat, 1, Vs({ js_arr(Vs({ js_arr(Vs({ N(1.8f), js_objlit(KT[241], Vs({ N(0.1f), N((-0.1f)), N(0.25f), N(0.92f), js_arr(Vs({ N(0.35f), N((-0.25f)), N(0.5f) }), 3), js_arr(Vs({ N(0.35f), N((-0.35f)), N(0.4f) }), 3), js_arr(Vs({ N(0.12f), N((float)(0)), N(0.22f) }), 3), js_arr(Vs({ N(0.14f), N((float)(0)), N((float)(0)) }), 3) }), 8) }), 2) }), 1) })), js_objlit(KT[82], Vs({ N((float)(1)) }), 1));
 FLAT_936 = js_objlit(KT[242], Vs({ N(0.23f), N(0.97f), N((float)(1)) }), 3);
-(void)b159(S(W[766]), S(W[767]), S(W[671]), js_arr(Vs({ js_arr(Vs({ N((float)(0)), FLAT_936, js_objlit(KT[243], Vs({ N(0.26f), N((-0.45f)), js_arr(Vs({ N(0.25f), N((-0.1f)), N(0.75f) }), 3), js_arr(Vs({ N(0.25f), N((-0.1f)), N(0.75f) }), 3), js_arr(Vs({ N((-0.4f)), N((float)(0)), N((float)(0)) }), 3), N((-0.4f)) }), 6) }), 3), js_arr(Vs({ N(0.25f), FLAT_936, js_objlit(KT[244], Vs({ N(0.24f), N(0.1f), N(0.85f), js_arr(Vs({ N(0.3f), N((-0.35f)), N(0.45f) }), 3), js_arr(Vs({ N(0.3f), N((-0.35f)), N(0.45f) }), 3), js_arr(Vs({ N((-0.2f)), N((float)(0)), N((float)(0)) }), 3), N((-0.3f)) }), 7) }), 3), js_arr(Vs({ N(0.5f), FLAT_936, js_objlit(KT[245], Vs({ N(0.3f), N(0.45f), N(0.9f), js_arr(Vs({ N(0.3f), N((-0.3f)), N(0.4f) }), 3), js_arr(Vs({ N(0.3f), N((-0.3f)), N(0.4f) }), 3), js_arr(Vs({ N(0.1f), N(0.1f), N((-0.3f)) }), 3), js_arr(Vs({ N(0.1f), N(0.1f), N((-0.3f)) }), 3), N((-0.2f)) }), 8) }), 3), js_arr(Vs({ N(0.75f), FLAT_936, js_objlit(KT[246], Vs({ N(0.29f), N((-0.1f)), js_arr(Vs({ N(0.25f), N((-0.2f)), N(0.6f) }), 3), js_arr(Vs({ N(0.25f), N((-0.2f)), N(0.6f) }), 3), js_arr(Vs({ N(0.1f), N(0.1f), N((-0.35f)) }), 3), js_arr(Vs({ N(0.1f), N(0.1f), N((-0.35f)) }), 3), N((-0.1f)) }), 7) }), 3), js_arr(Vs({ N((float)(1)), FLAT_936, js_objlit(KT[243], Vs({ N(0.26f), N((-0.45f)), js_arr(Vs({ N(0.25f), N((-0.1f)), N(0.75f) }), 3), js_arr(Vs({ N(0.25f), N((-0.1f)), N(0.75f) }), 3), js_arr(Vs({ N((-0.4f)), N((float)(0)), N((float)(0)) }), 3), N((float)(0)) }), 6) }), 3), js_arr(Vs({ N(1.25f), FLAT_936, js_objlit(KT[247], Vs({ N(0.24f), N(0.1f), N(0.85f), js_arr(Vs({ N(0.3f), N((-0.35f)), N(0.45f) }), 3), js_arr(Vs({ N(0.3f), N((-0.35f)), N(0.45f) }), 3), N(0.1f) }), 6) }), 3), js_arr(Vs({ N(1.5f), FLAT_936, js_objlit(KT[245], Vs({ N(0.3f), N(0.45f), N(0.9f), js_arr(Vs({ N(0.3f), N((-0.3f)), N(0.4f) }), 3), js_arr(Vs({ N(0.3f), N((-0.3f)), N(0.4f) }), 3), js_arr(Vs({ N(0.1f), N(0.1f), N((-0.3f)) }), 3), js_arr(Vs({ N(0.1f), N(0.1f), N((-0.3f)) }), 3), N(0.2f) }), 8) }), 3), js_arr(Vs({ N(1.75f), FLAT_936, js_objlit(KT[248], Vs({ N(0.29f), N((-0.1f)), js_arr(Vs({ N(0.25f), N((-0.2f)), N(0.6f) }), 3), js_arr(Vs({ N(0.25f), N((-0.2f)), N(0.6f) }), 3), N(0.3f) }), 5) }), 3), js_arr(Vs({ N((float)(2)), FLAT_936, js_objlit(KT[243], Vs({ N(0.26f), N((-0.45f)), js_arr(Vs({ N(0.25f), N((-0.1f)), N(0.75f) }), 3), js_arr(Vs({ N(0.25f), N((-0.1f)), N(0.75f) }), 3), js_arr(Vs({ N((-0.4f)), N((float)(0)), N((float)(0)) }), 3), N(0.4f) }), 6) }), 3), js_arr(Vs({ N(2.5f), js_objlit(KT[249], Vs({ N(0.4f), N(0.6f), N(0.15f), N(0.4f), js_arr(Vs({ N(0.3f), N((-0.6f)), N(0.5f) }), 3), js_arr(Vs({ N(0.3f), N((-0.6f)), N(0.5f) }), 3) }), 6) }), 2), js_arr(Vs({ N((float)(3)), js_objlit(KT[126], Vs({ N(0.3f) }), 1) }), 2), js_arr(Vs({ N(3.6f), js_objlit(KT[126], Vs({ N((-0.4f)) }), 1) }), 2) }), 12), UNDEF);
+(void)b159(S(W[764]), S(W[765]), S(W[669]), js_arr(Vs({ js_arr(Vs({ N((float)(0)), FLAT_936, js_objlit(KT[243], Vs({ N(0.26f), N((-0.45f)), js_arr(Vs({ N(0.25f), N((-0.1f)), N(0.75f) }), 3), js_arr(Vs({ N(0.25f), N((-0.1f)), N(0.75f) }), 3), js_arr(Vs({ N((-0.4f)), N((float)(0)), N((float)(0)) }), 3), N((-0.4f)) }), 6) }), 3), js_arr(Vs({ N(0.25f), FLAT_936, js_objlit(KT[244], Vs({ N(0.24f), N(0.1f), N(0.85f), js_arr(Vs({ N(0.3f), N((-0.35f)), N(0.45f) }), 3), js_arr(Vs({ N(0.3f), N((-0.35f)), N(0.45f) }), 3), js_arr(Vs({ N((-0.2f)), N((float)(0)), N((float)(0)) }), 3), N((-0.3f)) }), 7) }), 3), js_arr(Vs({ N(0.5f), FLAT_936, js_objlit(KT[245], Vs({ N(0.3f), N(0.45f), N(0.9f), js_arr(Vs({ N(0.3f), N((-0.3f)), N(0.4f) }), 3), js_arr(Vs({ N(0.3f), N((-0.3f)), N(0.4f) }), 3), js_arr(Vs({ N(0.1f), N(0.1f), N((-0.3f)) }), 3), js_arr(Vs({ N(0.1f), N(0.1f), N((-0.3f)) }), 3), N((-0.2f)) }), 8) }), 3), js_arr(Vs({ N(0.75f), FLAT_936, js_objlit(KT[246], Vs({ N(0.29f), N((-0.1f)), js_arr(Vs({ N(0.25f), N((-0.2f)), N(0.6f) }), 3), js_arr(Vs({ N(0.25f), N((-0.2f)), N(0.6f) }), 3), js_arr(Vs({ N(0.1f), N(0.1f), N((-0.35f)) }), 3), js_arr(Vs({ N(0.1f), N(0.1f), N((-0.35f)) }), 3), N((-0.1f)) }), 7) }), 3), js_arr(Vs({ N((float)(1)), FLAT_936, js_objlit(KT[243], Vs({ N(0.26f), N((-0.45f)), js_arr(Vs({ N(0.25f), N((-0.1f)), N(0.75f) }), 3), js_arr(Vs({ N(0.25f), N((-0.1f)), N(0.75f) }), 3), js_arr(Vs({ N((-0.4f)), N((float)(0)), N((float)(0)) }), 3), N((float)(0)) }), 6) }), 3), js_arr(Vs({ N(1.25f), FLAT_936, js_objlit(KT[247], Vs({ N(0.24f), N(0.1f), N(0.85f), js_arr(Vs({ N(0.3f), N((-0.35f)), N(0.45f) }), 3), js_arr(Vs({ N(0.3f), N((-0.35f)), N(0.45f) }), 3), N(0.1f) }), 6) }), 3), js_arr(Vs({ N(1.5f), FLAT_936, js_objlit(KT[245], Vs({ N(0.3f), N(0.45f), N(0.9f), js_arr(Vs({ N(0.3f), N((-0.3f)), N(0.4f) }), 3), js_arr(Vs({ N(0.3f), N((-0.3f)), N(0.4f) }), 3), js_arr(Vs({ N(0.1f), N(0.1f), N((-0.3f)) }), 3), js_arr(Vs({ N(0.1f), N(0.1f), N((-0.3f)) }), 3), N(0.2f) }), 8) }), 3), js_arr(Vs({ N(1.75f), FLAT_936, js_objlit(KT[248], Vs({ N(0.29f), N((-0.1f)), js_arr(Vs({ N(0.25f), N((-0.2f)), N(0.6f) }), 3), js_arr(Vs({ N(0.25f), N((-0.2f)), N(0.6f) }), 3), N(0.3f) }), 5) }), 3), js_arr(Vs({ N((float)(2)), FLAT_936, js_objlit(KT[243], Vs({ N(0.26f), N((-0.45f)), js_arr(Vs({ N(0.25f), N((-0.1f)), N(0.75f) }), 3), js_arr(Vs({ N(0.25f), N((-0.1f)), N(0.75f) }), 3), js_arr(Vs({ N((-0.4f)), N((float)(0)), N((float)(0)) }), 3), N(0.4f) }), 6) }), 3), js_arr(Vs({ N(2.5f), js_objlit(KT[249], Vs({ N(0.4f), N(0.6f), N(0.15f), N(0.4f), js_arr(Vs({ N(0.3f), N((-0.6f)), N(0.5f) }), 3), js_arr(Vs({ N(0.3f), N((-0.6f)), N(0.5f) }), 3) }), 6) }), 2), js_arr(Vs({ N((float)(3)), js_objlit(KT[126], Vs({ N(0.3f) }), 1) }), 2), js_arr(Vs({ N(3.6f), js_objlit(KT[126], Vs({ N((-0.4f)) }), 1) }), 2) }), 12), UNDEF);
 BACK_937 = js_objlit(KT[250], Vs({ N((-0.23f)), N(0.45f), N((float)(0)), N((float)(1)), js_arr(Vs({ N(0.5f), N((float)(0)), N((float)(0)) }), 3) }), 5);
-(void)b159(S(W[768]), S(W[769]), S(W[671]), js_arr(Vs({ js_arr(Vs({ N((float)(0)), js_objlit(KT[136], Vs({ N(0.7f), N(0.4f), js_arr(Vs({ N(0.4f), N((-0.5f)), N(0.4f) }), 3), js_arr(Vs({ N(0.4f), N((-0.5f)), N(0.4f) }), 3) }), 4) }), 2), js_arr(Vs({ N(0.4f), js_objlit(KT[251], Vs({ N(0.3f), N(0.4f), N(0.1f), N((-0.08f)), js_arr(Vs({ N(0.5f), N((-0.6f)), N((-0.2f)) }), 3), js_arr(Vs({ N(0.5f), N((-0.6f)), N((-0.2f)) }), 3), js_arr(Vs({ N(0.4f), N((float)(0)), N(0.3f) }), 3), js_arr(Vs({ N(0.4f), N((float)(0)), N(0.3f) }), 3) }), 8) }), 2), js_arr(Vs({ N(0.7f), BACK_937, js_objlit(KT[252], Vs({ N(0.25f), js_arr(Vs({ N(0.6f), N(0.1f), N(0.3f) }), 3), js_arr(Vs({ N(0.6f), N(0.1f), N(0.3f) }), 3), js_arr(Vs({ N(0.4f), N((-0.3f)), N(0.5f) }), 3), js_arr(Vs({ N(0.4f), N((-0.3f)), N(0.5f) }), 3) }), 5) }), 3), js_arr(Vs({ N(2.6f), BACK_937, js_objlit(KT[252], Vs({ N(3.25f), js_arr(Vs({ N(0.6f), N(0.1f), N(0.3f) }), 3), js_arr(Vs({ N(0.6f), N(0.1f), N(0.3f) }), 3), js_arr(Vs({ N(0.4f), N((-0.3f)), N(0.5f) }), 3), js_arr(Vs({ N(0.4f), N((-0.3f)), N(0.5f) }), 3) }), 5) }), 3), js_arr(Vs({ N((float)(3)), js_objlit(KT[253], Vs({ N(0.3f), N(0.4f), N(3.15f), N((-0.08f)), js_arr(Vs({ N(0.5f), N((-0.6f)), N((-0.2f)) }), 3), js_arr(Vs({ N(0.5f), N((-0.6f)), N((-0.2f)) }), 3), js_arr(Vs({ N(0.4f), N((float)(0)), N(0.3f) }), 3), js_arr(Vs({ N(0.4f), N((float)(0)), N(0.3f) }), 3), N((float)(1)) }), 9) }), 2), js_arr(Vs({ N(3.4f), js_objlit(KT[97], Vs({ N(0.7f), N(0.3f), N((float)(3)), js_arr(Vs({ N(0.4f), N((-0.4f)), N(0.4f) }), 3), js_arr(Vs({ N(0.4f), N((-0.4f)), N(0.4f) }), 3) }), 5) }), 2), js_arr(Vs({ N(3.7f), ({ V t_1048 = js_objlit(nullptr, nullptr, 0); js_put(t_1048, W[81], N((float)(3))); js_put(t_1048, W[663], js_arr(Vs({ N((-0.3f)), N((-0.2f)), N(0.5f) }), 3)); js_put(t_1048, W[664], js_arr(Vs({ N((-0.32f)), N((-0.24f)), N(0.55f) }), 3)); js_put(t_1048, W[662], N((-0.14f))); js_assign(t_1048, W2_934); t_1048; }) }), 2), js_arr(Vs({ N(4.4f), ({ V t_1049 = js_objlit(nullptr, nullptr, 0); js_put(t_1049, W[81], N((float)(3))); js_put(t_1049, W[663], js_arr(Vs({ N((-0.3f)), N((-0.2f)), N(0.5f) }), 3)); js_put(t_1049, W[664], js_arr(Vs({ N((-0.32f)), N((-0.24f)), N(0.55f) }), 3)); js_put(t_1049, W[662], N((-0.14f))); js_assign(t_1049, W2_934); t_1049; }) }), 2), js_arr(Vs({ N(4.8f), js_objlit(KT[119], Vs({ N((float)(3)) }), 1) }), 2) }), 9), UNDEF);
+(void)b159(S(W[766]), S(W[767]), S(W[669]), js_arr(Vs({ js_arr(Vs({ N((float)(0)), js_objlit(KT[136], Vs({ N(0.7f), N(0.4f), js_arr(Vs({ N(0.4f), N((-0.5f)), N(0.4f) }), 3), js_arr(Vs({ N(0.4f), N((-0.5f)), N(0.4f) }), 3) }), 4) }), 2), js_arr(Vs({ N(0.4f), js_objlit(KT[251], Vs({ N(0.3f), N(0.4f), N(0.1f), N((-0.08f)), js_arr(Vs({ N(0.5f), N((-0.6f)), N((-0.2f)) }), 3), js_arr(Vs({ N(0.5f), N((-0.6f)), N((-0.2f)) }), 3), js_arr(Vs({ N(0.4f), N((float)(0)), N(0.3f) }), 3), js_arr(Vs({ N(0.4f), N((float)(0)), N(0.3f) }), 3) }), 8) }), 2), js_arr(Vs({ N(0.7f), BACK_937, js_objlit(KT[252], Vs({ N(0.25f), js_arr(Vs({ N(0.6f), N(0.1f), N(0.3f) }), 3), js_arr(Vs({ N(0.6f), N(0.1f), N(0.3f) }), 3), js_arr(Vs({ N(0.4f), N((-0.3f)), N(0.5f) }), 3), js_arr(Vs({ N(0.4f), N((-0.3f)), N(0.5f) }), 3) }), 5) }), 3), js_arr(Vs({ N(2.6f), BACK_937, js_objlit(KT[252], Vs({ N(3.25f), js_arr(Vs({ N(0.6f), N(0.1f), N(0.3f) }), 3), js_arr(Vs({ N(0.6f), N(0.1f), N(0.3f) }), 3), js_arr(Vs({ N(0.4f), N((-0.3f)), N(0.5f) }), 3), js_arr(Vs({ N(0.4f), N((-0.3f)), N(0.5f) }), 3) }), 5) }), 3), js_arr(Vs({ N((float)(3)), js_objlit(KT[253], Vs({ N(0.3f), N(0.4f), N(3.15f), N((-0.08f)), js_arr(Vs({ N(0.5f), N((-0.6f)), N((-0.2f)) }), 3), js_arr(Vs({ N(0.5f), N((-0.6f)), N((-0.2f)) }), 3), js_arr(Vs({ N(0.4f), N((float)(0)), N(0.3f) }), 3), js_arr(Vs({ N(0.4f), N((float)(0)), N(0.3f) }), 3), N((float)(1)) }), 9) }), 2), js_arr(Vs({ N(3.4f), js_objlit(KT[97], Vs({ N(0.7f), N(0.3f), N((float)(3)), js_arr(Vs({ N(0.4f), N((-0.4f)), N(0.4f) }), 3), js_arr(Vs({ N(0.4f), N((-0.4f)), N(0.4f) }), 3) }), 5) }), 2), js_arr(Vs({ N(3.7f), ({ V t_1048 = js_objlit(nullptr, nullptr, 0); js_put(t_1048, W[81], N((float)(3))); js_put(t_1048, W[661], js_arr(Vs({ N((-0.3f)), N((-0.2f)), N(0.5f) }), 3)); js_put(t_1048, W[662], js_arr(Vs({ N((-0.32f)), N((-0.24f)), N(0.55f) }), 3)); js_put(t_1048, W[660], N((-0.14f))); js_assign(t_1048, W2_934); t_1048; }) }), 2), js_arr(Vs({ N(4.4f), ({ V t_1049 = js_objlit(nullptr, nullptr, 0); js_put(t_1049, W[81], N((float)(3))); js_put(t_1049, W[661], js_arr(Vs({ N((-0.3f)), N((-0.2f)), N(0.5f) }), 3)); js_put(t_1049, W[662], js_arr(Vs({ N((-0.32f)), N((-0.24f)), N(0.55f) }), 3)); js_put(t_1049, W[660], N((-0.14f))); js_assign(t_1049, W2_934); t_1049; }) }), 2), js_arr(Vs({ N(4.8f), js_objlit(KT[119], Vs({ N((float)(3)) }), 1) }), 2) }), 9), UNDEF);
 made_938 = js_objlit(nullptr, nullptr, 0);
 
 
-set(js_global("window"), W[775], js_objlit(KT[254], Vs({ STAND_912, M_914, js_fn(w171, nullptr, 0), dance_939, flip_915 }), 5), &C[595]);
+set(js_global("window"), W[773], js_objlit(KT[254], Vs({ STAND_912, M_914, js_fn(w171, nullptr, 0), dance_939, flip_915 }), 5), &C[595]);
 
 }
 /* mix, avatar-body.js:6 */
@@ -3285,9 +3285,9 @@ return (a_1115 + ((b_1116 - a_1115) * k_1117));
 static V w177(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b177((n > 0 ? num(A[0]) : NAN), (n > 1 ? num(A[1]) : NAN), (n > 2 ? num(A[2]) : NAN))); }
 /* sizes, avatar-body.js:12 */
 static V b186(V av_1134) {
-V b_1135 = get(av_1134, W[330], &C[596]); (void)b_1135;
+V b_1135 = get(av_1134, W[328], &C[596]); (void)b_1135;
 V tall_1136 = get(b_1135, W[25], &C[597]); (void)tall_1136;
-bool woman_1137 = eq(get(b_1135, W[328], &C[598]), N((float)(1))); (void)woman_1137;
+bool woman_1137 = eq(get(b_1135, W[326], &C[598]), N((float)(1))); (void)woman_1137;
 float broad_1138 = b177(0.72f, 1.34f, num(get(b_1135, W[26], &C[599]))); (void)broad_1138;
 float leg_1139 = ((float)(3) * b177(0.5f, 1.42f, num(tall_1136))); (void)leg_1139;
 float torso_1140 = ((float)(2) * b177(0.74f, 1.24f, num(tall_1136))); (void)torso_1140;
@@ -3349,49 +3349,49 @@ return (((v_1112 < a_1113)) ? a_1113 : (((v_1112 > b_1114)) ? b_1114 : v_1112));
 static V w176(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b176((n > 0 ? num(A[0]) : NAN), (n > 1 && A[1].t != T_UNDEF ? num(A[1]) : (float)(0)), (n > 2 && A[2].t != T_UNDEF ? num(A[2]) : (float)(1)))); }
 /* rest, avatar-body.js:44 */
 static V b190(V i_1196, V D_1197) {
-return ((eq(i_1196, HEAD_1067)) ? N((num(get(D_1197, W[483], &C[646])) * 1.02f)) : ((eq(i_1196, HIP_1065)) ? N(0.42f) : ((eq(i_1196, CHEST_1066)) ? N(0.5f) : (((eq(i_1196, HL_1072)) || (eq(i_1196, HR_1073))) ? N(0.24f) : (((eq(i_1196, FL_1078)) || (eq(i_1196, FR_1079))) ? get(D_1197, W[782], &C[647]) : N((((eq(i_1196, SL_1068)) || (eq(i_1196, SR_1069))) ? 0.32f : 0.2f)))))));
+return ((eq(i_1196, HEAD_1067)) ? N((num(get(D_1197, W[481], &C[646])) * 1.02f)) : ((eq(i_1196, HIP_1065)) ? N(0.42f) : ((eq(i_1196, CHEST_1066)) ? N(0.5f) : (((eq(i_1196, HL_1072)) || (eq(i_1196, HR_1073))) ? N(0.24f) : (((eq(i_1196, FL_1078)) || (eq(i_1196, FR_1079))) ? get(D_1197, W[780], &C[647]) : N((((eq(i_1196, SL_1068)) || (eq(i_1196, SR_1069))) ? 0.32f : 0.2f)))))));
 }
 static V w190(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b190((n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
 /* place, avatar-body.js:25 */
 static V b189(V P_1150, V D_1151) {
-V hip_1152 = js_arr(Vs({ N((num(get(P_1150, W[296], &C[603])) * num(get(D_1151, W[777], &C[604])))), js_add((num(get(P_1150, W[123], &C[605])) * num(get(D_1151, W[777], &C[606]))), get(D_1151, W[782], &C[607])), N((num(get(P_1150, W[675], &C[608])) * num(get(D_1151, W[777], &C[609])))) }), 3); (void)hip_1152;
-float cb_1153 = cosf(num(get(P_1150, W[662], &C[610]))); (void)cb_1153;
-float sb_1154 = sinf(num(get(P_1150, W[662], &C[611]))); (void)sb_1154;
-float cs_1155 = cosf(num(get(P_1150, W[328], &C[612]))); (void)cs_1155;
-float ss_1156 = sinf(num(get(P_1150, W[328], &C[613]))); (void)ss_1156;
+V hip_1152 = js_arr(Vs({ N((num(get(P_1150, W[293], &C[603])) * num(get(D_1151, W[775], &C[604])))), js_add((num(get(P_1150, W[123], &C[605])) * num(get(D_1151, W[775], &C[606]))), get(D_1151, W[780], &C[607])), N((num(get(P_1150, W[673], &C[608])) * num(get(D_1151, W[775], &C[609])))) }), 3); (void)hip_1152;
+float cb_1153 = cosf(num(get(P_1150, W[660], &C[610]))); (void)cb_1153;
+float sb_1154 = sinf(num(get(P_1150, W[660], &C[611]))); (void)sb_1154;
+float cs_1155 = cosf(num(get(P_1150, W[326], &C[612]))); (void)cs_1155;
+float ss_1156 = sinf(num(get(P_1150, W[326], &C[613]))); (void)ss_1156;
 V up_1157 = js_arr(Vs({ N(ss_1156), N((cs_1155 * cb_1153)), N((cs_1155 * sb_1154)) }), 3); (void)up_1157;
 V r_1158 = js_arr(Vs({ N(cosf(num(get(P_1150, W[87], &C[614])))), N((float)(0)), N((-sinf(num(get(P_1150, W[87], &C[615]))))) }), 3); (void)r_1158;
 r_1158 = b183(b179(r_1158, up_1157, (-b181(r_1158, up_1157))), js_arr(Vs({ N((float)(1)), N((float)(0)), N((float)(0)) }), 3));
 V f_1159 = b184(r_1158, up_1157); (void)f_1159;
-V chest_1160 = b179(hip_1152, up_1157, num(get(D_1151, W[778], &C[616]))); (void)chest_1160;
+V chest_1160 = b179(hip_1152, up_1157, num(get(D_1151, W[776], &C[616]))); (void)chest_1160;
 V q_1161 = js_newarr(N((float)(16))); (void)q_1161;
-V t_1458 = get(P_1150, W[315], &C[617]); V nod_1162 = idx(t_1458, 0); (void)nod_1162; V tilt_1163 = idx(t_1458, 1); (void)tilt_1163; V turn_1164 = idx(t_1458, 2); (void)turn_1164;
+V t_1458 = get(P_1150, W[313], &C[617]); V nod_1162 = idx(t_1458, 0); (void)nod_1162; V tilt_1163 = idx(t_1458, 1); (void)tilt_1163; V turn_1164 = idx(t_1458, 2); (void)turn_1164;
 V hu_1165 = ({ auto a_1459 = b179(up_1157, f_1159, tanf(b176(num(nod_1162), (-1.2f), 1.2f))); auto a_1460 = r_1158; auto a_1461 = tanf(b176(num(tilt_1163), (-1.2f), 1.2f)); b179(a_1459, a_1460, a_1461); }); (void)hu_1165;
 hu_1165 = b183(hu_1165, UNDEF);
 V hf_1166 = b179(f_1159, r_1158, tanf(b176(num(turn_1164), (-1.3f), 1.3f))); (void)hf_1166;
 hf_1166 = b183(b179(hf_1166, hu_1165, (-b181(hf_1166, hu_1165))), f_1159);
 setidx(q_1161, HIP_1065, hip_1152);
 setidx(q_1161, CHEST_1066, chest_1160);
-setidx(q_1161, HEAD_1067, b179(chest_1160, hu_1165, num(js_add(get(D_1151, W[186], &C[618]), get(D_1151, W[483], &C[619])))));
-setidx(q_1161, NOSE_1080, b179(idx(q_1161, HEAD_1067), hf_1166, num(get(D_1151, W[483], &C[620]))));
+setidx(q_1161, HEAD_1067, b179(chest_1160, hu_1165, num(js_add(get(D_1151, W[186], &C[618]), get(D_1151, W[481], &C[619])))));
+setidx(q_1161, NOSE_1080, b179(idx(q_1161, HEAD_1067), hf_1166, num(get(D_1151, W[481], &C[620]))));
 { V l_1462 = js_arr(Vs({ N((float)(0)), N((float)(1)) }), 2); if (l_1462.t != T_OBJ || l_1462.o->kind != K_ARR) js_bad("for of"); else for (int i_1463 = 0; i_1463 < l_1462.o->n; i_1463++) { V m_1179 = l_1462.o->v[i_1463]; (void)m_1179; { int s_1180 = (tru(m_1179) ? 1 : (-1)); (void)s_1180;
-V a_1181 = (tru(m_1179) ? get(P_1150, W[664], &C[621]) : get(P_1150, W[663], &C[622])); (void)a_1181;
-V g_1182 = (tru(m_1179) ? get(P_1150, W[94], &C[623]) : get(P_1150, W[665], &C[624])); (void)g_1182;
-V sh_1183 = b179(b179(chest_1160, up_1157, (-0.24f)), r_1158, ((float)(s_1180) * num(get(D_1151, W[780], &C[625])))); (void)sh_1183;
-V hj_1184 = b179(hip_1152, js_arr(Vs({ N((float)(1)), N((float)(0)), N((float)(0)) }), 3), ((float)(s_1180) * num(get(D_1151, W[781], &C[626])))); (void)hj_1184;
+V a_1181 = (tru(m_1179) ? get(P_1150, W[662], &C[621]) : get(P_1150, W[661], &C[622])); (void)a_1181;
+V g_1182 = (tru(m_1179) ? get(P_1150, W[94], &C[623]) : get(P_1150, W[663], &C[624])); (void)g_1182;
+V sh_1183 = b179(b179(chest_1160, up_1157, (-0.24f)), r_1158, ((float)(s_1180) * num(get(D_1151, W[778], &C[625])))); (void)sh_1183;
+V hj_1184 = b179(hip_1152, js_arr(Vs({ N((float)(1)), N((float)(0)), N((float)(0)) }), 3), ((float)(s_1180) * num(get(D_1151, W[779], &C[626])))); (void)hj_1184;
 V pole_1185 = b179(b179(js_arr(Vs({ N((float)(0)), N((float)(0)), N((float)(0)) }), 3), f_1159, (-0.7f)), r_1158, ((float)(s_1180) * 0.7f)); (void)pole_1185;
 ({ V t_1465 = pole_1185; auto t_1466 = 1; auto t_1467 = (num(idx(t_1465, t_1466)) - 0.25f); setidx(t_1465, t_1466, val(t_1467)); (void)0; });
-V t_1468 = b188(sh_1183, b179(b179(b179(sh_1183, r_1158, (((float)(s_1180) * num(idx(a_1181, 0))) * num(get(D_1151, W[779], &C[627])))), up_1157, (num(idx(a_1181, 1)) * num(get(D_1151, W[779], &C[628])))), f_1159, (num(idx(a_1181, 2)) * num(get(D_1151, W[779], &C[629])))), (num(get(D_1151, W[779], &C[630])) / (float)(2)), pole_1185); V e_1186 = idx(t_1468, 0); (void)e_1186; V h_1187 = idx(t_1468, 1); (void)h_1187;
-V t_1469 = b188(hj_1184, js_arr(Vs({ N(((float)(s_1180) * ((num(idx(g_1182, 0)) * num(get(D_1151, W[777], &C[631]))) + (float)((((num(idx(g_1182, 0)) > (float)(0))) ? 0 : 0))))), js_add((num(idx(g_1182, 1)) * num(get(D_1151, W[777], &C[632]))), get(D_1151, W[782], &C[633])), N((num(idx(g_1182, 2)) * num(get(D_1151, W[777], &C[634])))) }), 3), (num(get(D_1151, W[777], &C[635])) / (float)(2)), js_arr(Vs({ N(((float)(s_1180) * num(js_add(0.22f, get(P_1150, W[666], &C[636]))))), N((float)(0)), N((float)(1)) }), 3)); V k_1188 = idx(t_1469, 0); (void)k_1188; V a2_1189 = idx(t_1469, 1); (void)a2_1189;
+V t_1468 = b188(sh_1183, b179(b179(b179(sh_1183, r_1158, (((float)(s_1180) * num(idx(a_1181, 0))) * num(get(D_1151, W[777], &C[627])))), up_1157, (num(idx(a_1181, 1)) * num(get(D_1151, W[777], &C[628])))), f_1159, (num(idx(a_1181, 2)) * num(get(D_1151, W[777], &C[629])))), (num(get(D_1151, W[777], &C[630])) / (float)(2)), pole_1185); V e_1186 = idx(t_1468, 0); (void)e_1186; V h_1187 = idx(t_1468, 1); (void)h_1187;
+V t_1469 = b188(hj_1184, js_arr(Vs({ N(((float)(s_1180) * ((num(idx(g_1182, 0)) * num(get(D_1151, W[775], &C[631]))) + (float)((((num(idx(g_1182, 0)) > (float)(0))) ? 0 : 0))))), js_add((num(idx(g_1182, 1)) * num(get(D_1151, W[775], &C[632]))), get(D_1151, W[780], &C[633])), N((num(idx(g_1182, 2)) * num(get(D_1151, W[775], &C[634])))) }), 3), (num(get(D_1151, W[775], &C[635])) / (float)(2)), js_arr(Vs({ N(((float)(s_1180) * num(js_add(0.22f, get(P_1150, W[664], &C[636]))))), N((float)(0)), N((float)(1)) }), 3)); V k_1188 = idx(t_1469, 0); (void)k_1188; V a2_1189 = idx(t_1469, 1); (void)a2_1189;
 setidx(q_1161, js_add(SL_1068, m_1179), sh_1183);
 setidx(q_1161, js_add(EL_1070, m_1179), e_1186);
 setidx(q_1161, js_add(HL_1072, m_1179), h_1187);
 setidx(q_1161, js_add(PL_1074, m_1179), hj_1184);
 setidx(q_1161, js_add(KL_1076, m_1179), k_1188);
 setidx(q_1161, js_add(FL_1078, m_1179), a2_1189); } } }
-V c_1167 = js_arr(Vs({ N((float)(0)), js_add(js_add(get(D_1151, W[782], &C[637]), (num(get(D_1151, W[777], &C[638])) * num(get(P_1150, W[123], &C[639])))), (0.3f * num(get(D_1151, W[778], &C[640])))), N((float)(0)) }), 3); (void)c_1167;
-float ap_1168 = (num(get(P_1150, W[676], &C[641])) * TAU_1052); (void)ap_1168;
-float ao_1169 = (num(get(P_1150, W[667], &C[642])) * TAU_1052); (void)ao_1169;
+V c_1167 = js_arr(Vs({ N((float)(0)), js_add(js_add(get(D_1151, W[780], &C[637]), (num(get(D_1151, W[775], &C[638])) * num(get(P_1150, W[123], &C[639])))), (0.3f * num(get(D_1151, W[776], &C[640])))), N((float)(0)) }), 3); (void)c_1167;
+float ap_1168 = (num(get(P_1150, W[674], &C[641])) * TAU_1052); (void)ap_1168;
+float ao_1169 = (num(get(P_1150, W[665], &C[642])) * TAU_1052); (void)ao_1169;
 float ay_1170 = (num(get(P_1150, W[81], &C[643])) * TAU_1052); (void)ay_1170;
 float cp_1171 = cosf(ap_1168); (void)cp_1171;
 float sp_1172 = sinf(ap_1168); (void)sp_1172;
@@ -3406,9 +3406,9 @@ y_1192 = val((num(y_1192) - num(idx(c_1167, 1))));
 { auto t_1471 = ((num(y_1192) * cp_1171) - (num(z_1193) * sp_1172)); auto t_1472 = ((num(y_1192) * sp_1172) + (num(z_1193) * cp_1171)); y_1192 = val(t_1471); z_1193 = val(t_1472); }
 { auto t_1473 = ((num(x_1191) * co_1173) + (num(y_1192) * so_1174)); auto t_1474 = (((-num(x_1191)) * so_1174) + (num(y_1192) * co_1173)); x_1191 = val(t_1473); y_1192 = val(t_1474); }
 { auto t_1475 = ((num(x_1191) * cy_1175) + (num(z_1193) * sy_1176)); auto t_1476 = (((-num(x_1191)) * sy_1176) + (num(z_1193) * cy_1175)); x_1191 = val(t_1475); z_1193 = val(t_1476); }
-setidx(q_1161, i_1190, js_arr(Vs({ js_add(x_1191, ((num(get(P_1150, W[318], &C[644])) * num(get(D_1151, W[777], &C[645]))) * 1.2f)), js_add(y_1192, idx(c_1167, 1)), z_1193 }), 3));
+setidx(q_1161, i_1190, js_arr(Vs({ js_add(x_1191, ((num(get(P_1150, W[316], &C[644])) * num(get(D_1151, W[775], &C[645]))) * 1.2f)), js_add(y_1192, idx(c_1167, 1)), z_1193 }), 3));
 if (((((eq(N((float)(i_1190)), HL_1072)) || (eq(N((float)(i_1190)), HR_1073))) || (eq(N((float)(i_1190)), EL_1070))) || (eq(N((float)(i_1190)), ER_1071)))) { reach_1178 = mn(reach_1178, (num(idx(idx(q_1161, i_1190), 1)) - num(b190(N((float)(i_1190)), D_1151)))); } else { if ((!eq(N((float)(i_1190)), NOSE_1080))) { low_1177 = mn(low_1177, (num(idx(idx(q_1161, i_1190), 1)) - num(b190(N((float)(i_1190)), D_1151)))); } } } }
-low_1177 = mn(low_1177, b177(low_1177, reach_1178, num(get(P_1150, W[281], &C[648]))));
+low_1177 = mn(low_1177, b177(low_1177, reach_1178, num(get(P_1150, W[201], &C[648]))));
 { V l_1477 = js_arr(Vs({ EL_1070, ER_1071, HL_1072, HR_1073 }), 4); if (l_1477.t != T_OBJ || l_1477.o->kind != K_ARR) js_bad("for of"); else for (int i_1478 = 0; i_1478 < l_1477.o->n; i_1478++) { V i_1194 = l_1477.o->v[i_1478]; (void)i_1194; { setidx(idx(q_1161, i_1194), 1, val(mx(num(idx(idx(q_1161, i_1194), 1)), num(js_add(low_1177, b190(i_1194, D_1151)))))); } } }
 { V l_1480 = q_1161; if (l_1480.t != T_OBJ || l_1480.o->kind != K_ARR) js_bad("for of"); else for (int i_1481 = 0; i_1481 < l_1480.o->n; i_1481++) { V v_1195 = l_1480.o->v[i_1481]; (void)v_1195; { ({ V t_1483 = v_1195; auto t_1484 = 1; auto t_1485 = (num(idx(t_1483, t_1484)) - low_1177); setidx(t_1483, t_1484, val(t_1485)); (void)0; }); } } }
 return q_1161;
@@ -3423,7 +3423,7 @@ static V w193(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b
 /* between, avatar-body.js:48 */
 static V b192(V a_1199, V b_1200, V k_1201) {
 V o_1202 = js_objlit(nullptr, nullptr, 0); (void)o_1202;
-{ V l_1486 = js_keys(b_1200); for (int i_1487 = 0; i_1487 < l_1486.o->n; i_1487++) { V n_1203 = l_1486.o->v[i_1487]; (void)n_1203; { setidx(o_1202, n_1203, ((eq(S(js_typeof(idx(b_1200, n_1203))), S(W[669]))) ? N(b177(num(idx(a_1199, n_1203)), num(idx(b_1200, n_1203)), num(k_1201))) : ((({ V t_1488 = idx(b_1200, n_1203); t_1488.t == T_OBJ && t_1488.o->kind == K_ARR; })) ? js_mcall(idx(b_1200, n_1203), W[268], M_map, 1, Vs({ js_fn(w193, Vs({ a_1199, n_1203, k_1201 }), 3) })) : idx(b_1200, n_1203)))); } } }
+{ V l_1486 = js_keys(b_1200); for (int i_1487 = 0; i_1487 < l_1486.o->n; i_1487++) { V n_1203 = l_1486.o->v[i_1487]; (void)n_1203; { setidx(o_1202, n_1203, ((eq(S(js_typeof(idx(b_1200, n_1203))), S(W[667]))) ? N(b177(num(idx(a_1199, n_1203)), num(idx(b_1200, n_1203)), num(k_1201))) : ((({ V t_1488 = idx(b_1200, n_1203); t_1488.t == T_OBJ && t_1488.o->kind == K_ARR; })) ? js_mcall(idx(b_1200, n_1203), W[266], M_map, 1, Vs({ js_fn(w193, Vs({ a_1199, n_1203, k_1201 }), 3) })) : idx(b_1200, n_1203)))); } } }
 return o_1202;
 return UNDEF;
 }
@@ -3440,22 +3440,22 @@ return (num(js_add(idx(idx(q_1198, HIP_1065), 1), idx(idx(q_1198, CHEST_1066), 1
 static V w191(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b191((n > 0 ? A[0] : UNDEF))); }
 /* at, avatar-body.js:49 */
 static V b194(V M_1206, float t_1207, V D_1208, V carry_1209) {
-V K_1210 = get(M_1206, W[673], &C[649]); (void)K_1210;
+V K_1210 = get(M_1206, W[671], &C[649]); (void)K_1210;
 V end_1211 = get(idx(K_1210, (js_len(K_1210) - (float)(1))), W[222], &C[650]); (void)end_1211;
 int i_1212 = 0; (void)i_1212;
 while (((((float)(i_1212) < (js_len(K_1210) - (float)(2)))) && ((num(get(idx(K_1210, (i_1212 + 1)), W[222], &C[651])) <= t_1207)))) { (void)i_1212++; }
 V a_1213 = idx(K_1210, i_1212); (void)a_1213;
 V b_1214 = ({ auto t_1489 = idx(K_1210, (i_1212 + 1)); tru(t_1489) ? t_1489 : a_1213; }); (void)b_1214;
 float k_1215 = b176(((t_1207 - num(get(a_1213, W[222], &C[652]))) / mx(0.0001f, (num(get(b_1214, W[222], &C[653])) - num(get(a_1213, W[222], &C[654]))))), (float)(0), (float)(1)); (void)k_1215;
-V P_1216 = b192(a_1213, b_1214, N((tru(get(a_1213, W[668], &C[655])) ? k_1215 : b178(k_1215)))); (void)P_1216;
-if ((tru(carry_1209) && (eq(get(M_1206, W[332], &C[656]), S(W[677]))))) { set(P_1216, W[664], js_arr(Vs({ js_add(idx(get(P_1216, W[664], &C[657]), 0), 0.24f), js_add(idx(get(P_1216, W[664], &C[658]), 1), 0.6f), js_add(idx(get(P_1216, W[664], &C[659]), 2), 0.42f) }), 3), &C[660]);
-if (((num(carry_1209) > (float)(1)))) { set(P_1216, W[664], js_arr(Vs({ N(0.34f), N(0.16f), N(0.4f) }), 3), &C[661]);
-set(P_1216, W[663], js_arr(Vs({ N(0.34f), N(0.16f), N(0.4f) }), 3), &C[662]); } }
+V P_1216 = b192(a_1213, b_1214, N((tru(get(a_1213, W[666], &C[655])) ? k_1215 : b178(k_1215)))); (void)P_1216;
+if ((tru(carry_1209) && (eq(get(M_1206, W[330], &C[656]), S(W[675]))))) { set(P_1216, W[662], js_arr(Vs({ js_add(idx(get(P_1216, W[662], &C[657]), 0), 0.24f), js_add(idx(get(P_1216, W[662], &C[658]), 1), 0.6f), js_add(idx(get(P_1216, W[662], &C[659]), 2), 0.42f) }), 3), &C[660]);
+if (((num(carry_1209) > (float)(1)))) { set(P_1216, W[662], js_arr(Vs({ N(0.34f), N(0.16f), N(0.4f) }), 3), &C[661]);
+set(P_1216, W[661], js_arr(Vs({ N(0.34f), N(0.16f), N(0.4f) }), 3), &C[662]); } }
 V q_1217 = b189(P_1216, D_1208); (void)q_1217;
-if (tru(get(a_1213, W[320], &C[663]))) { int i0_1218 = i_1212; (void)i0_1218;
+if (tru(get(a_1213, W[318], &C[663]))) { int i0_1218 = i_1212; (void)i0_1218;
 int i1_1219 = (i_1212 + 1); (void)i1_1219;
-while ((((i0_1218 > 0)) && tru(get(idx(K_1210, (i0_1218 - 1)), W[320], &C[664])))) { (void)i0_1218--; }
-while (((((float)(i1_1219) < (js_len(K_1210) - (float)(1)))) && tru(get(idx(K_1210, i1_1219), W[320], &C[665])))) { (void)i1_1219++; }
+while ((((i0_1218 > 0)) && tru(get(idx(K_1210, (i0_1218 - 1)), W[318], &C[664])))) { (void)i0_1218--; }
+while (((((float)(i1_1219) < (js_len(K_1210) - (float)(1)))) && tru(get(idx(K_1210, i1_1219), W[318], &C[665])))) { (void)i1_1219++; }
 V t0_1220 = get(idx(K_1210, i0_1218), W[222], &C[666]); (void)t0_1220;
 V t1_1221 = get(idx(K_1210, i1_1219), W[222], &C[667]); (void)t1_1221;
 float u_1222 = ((t_1207 - num(t0_1220)) / (num(t1_1221) - num(t0_1220))); (void)u_1222;
@@ -3469,22 +3469,22 @@ return UNDEF;
 static V w194(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b194((n > 0 ? A[0] : UNDEF), (n > 1 ? num(A[1]) : NAN), (n > 2 ? A[2] : UNDEF), (n > 3 ? A[3] : UNDEF))); }
 /* BONES, avatar-body.js:60 */
 static V b195(V D_1227) {
-return js_arr(Vs({ js_arr(Vs({ HIP_1065, CHEST_1066, get(D_1227, W[778], &C[673]) }), 3), js_arr(Vs({ CHEST_1066, HEAD_1067, js_add(get(D_1227, W[186], &C[674]), get(D_1227, W[483], &C[675])) }), 3), js_arr(Vs({ HEAD_1067, NOSE_1080, get(D_1227, W[483], &C[676]) }), 3), js_arr(Vs({ SL_1068, SR_1069, N(((float)(2) * num(get(D_1227, W[780], &C[677])))) }), 3), js_arr(Vs({ CHEST_1066, SL_1068, N(hyp(0.24f, num(get(D_1227, W[780], &C[678])))) }), 3), js_arr(Vs({ CHEST_1066, SR_1069, N(hyp(0.24f, num(get(D_1227, W[780], &C[679])))) }), 3), js_arr(Vs({ PL_1074, PR_1075, N(((float)(2) * num(get(D_1227, W[781], &C[680])))) }), 3), js_arr(Vs({ HIP_1065, PL_1074, get(D_1227, W[781], &C[681]) }), 3), js_arr(Vs({ HIP_1065, PR_1075, get(D_1227, W[781], &C[682]) }), 3), js_arr(Vs({ CHEST_1066, PL_1074, N(hyp(num(get(D_1227, W[778], &C[683])), num(get(D_1227, W[781], &C[684])))) }), 3), js_arr(Vs({ CHEST_1066, PR_1075, N(hyp(num(get(D_1227, W[778], &C[685])), num(get(D_1227, W[781], &C[686])))) }), 3), js_arr(Vs({ HIP_1065, SL_1068, N(hyp((num(get(D_1227, W[778], &C[687])) - 0.24f), num(get(D_1227, W[780], &C[688])))) }), 3), js_arr(Vs({ HIP_1065, SR_1069, N(hyp((num(get(D_1227, W[778], &C[689])) - 0.24f), num(get(D_1227, W[780], &C[690])))) }), 3), js_arr(Vs({ SL_1068, EL_1070, N((num(get(D_1227, W[779], &C[691])) / (float)(2))) }), 3), js_arr(Vs({ SR_1069, ER_1071, N((num(get(D_1227, W[779], &C[692])) / (float)(2))) }), 3), js_arr(Vs({ EL_1070, HL_1072, N((num(get(D_1227, W[779], &C[693])) / (float)(2))) }), 3), js_arr(Vs({ ER_1071, HR_1073, N((num(get(D_1227, W[779], &C[694])) / (float)(2))) }), 3), js_arr(Vs({ PL_1074, KL_1076, N((num(get(D_1227, W[777], &C[695])) / (float)(2))) }), 3), js_arr(Vs({ PR_1075, KR_1077, N((num(get(D_1227, W[777], &C[696])) / (float)(2))) }), 3), js_arr(Vs({ KL_1076, FL_1078, N((num(get(D_1227, W[777], &C[697])) / (float)(2))) }), 3), js_arr(Vs({ KR_1077, FR_1079, N((num(get(D_1227, W[777], &C[698])) / (float)(2))) }), 3), js_arr(Vs({ SL_1068, HEAD_1067, N(hyp(num(js_add(js_add(get(D_1227, W[186], &C[699]), get(D_1227, W[483], &C[700])), 0.24f)), num(get(D_1227, W[780], &C[701])))) }), 3), js_arr(Vs({ SR_1069, HEAD_1067, N(hyp(num(js_add(js_add(get(D_1227, W[186], &C[702]), get(D_1227, W[483], &C[703])), 0.24f)), num(get(D_1227, W[780], &C[704])))) }), 3), js_arr(Vs({ CHEST_1066, NOSE_1080, N(hyp(num(js_add(get(D_1227, W[186], &C[705]), get(D_1227, W[483], &C[706]))), num(get(D_1227, W[483], &C[707])))) }), 3) }), 24);
+return js_arr(Vs({ js_arr(Vs({ HIP_1065, CHEST_1066, get(D_1227, W[776], &C[673]) }), 3), js_arr(Vs({ CHEST_1066, HEAD_1067, js_add(get(D_1227, W[186], &C[674]), get(D_1227, W[481], &C[675])) }), 3), js_arr(Vs({ HEAD_1067, NOSE_1080, get(D_1227, W[481], &C[676]) }), 3), js_arr(Vs({ SL_1068, SR_1069, N(((float)(2) * num(get(D_1227, W[778], &C[677])))) }), 3), js_arr(Vs({ CHEST_1066, SL_1068, N(hyp(0.24f, num(get(D_1227, W[778], &C[678])))) }), 3), js_arr(Vs({ CHEST_1066, SR_1069, N(hyp(0.24f, num(get(D_1227, W[778], &C[679])))) }), 3), js_arr(Vs({ PL_1074, PR_1075, N(((float)(2) * num(get(D_1227, W[779], &C[680])))) }), 3), js_arr(Vs({ HIP_1065, PL_1074, get(D_1227, W[779], &C[681]) }), 3), js_arr(Vs({ HIP_1065, PR_1075, get(D_1227, W[779], &C[682]) }), 3), js_arr(Vs({ CHEST_1066, PL_1074, N(hyp(num(get(D_1227, W[776], &C[683])), num(get(D_1227, W[779], &C[684])))) }), 3), js_arr(Vs({ CHEST_1066, PR_1075, N(hyp(num(get(D_1227, W[776], &C[685])), num(get(D_1227, W[779], &C[686])))) }), 3), js_arr(Vs({ HIP_1065, SL_1068, N(hyp((num(get(D_1227, W[776], &C[687])) - 0.24f), num(get(D_1227, W[778], &C[688])))) }), 3), js_arr(Vs({ HIP_1065, SR_1069, N(hyp((num(get(D_1227, W[776], &C[689])) - 0.24f), num(get(D_1227, W[778], &C[690])))) }), 3), js_arr(Vs({ SL_1068, EL_1070, N((num(get(D_1227, W[777], &C[691])) / (float)(2))) }), 3), js_arr(Vs({ SR_1069, ER_1071, N((num(get(D_1227, W[777], &C[692])) / (float)(2))) }), 3), js_arr(Vs({ EL_1070, HL_1072, N((num(get(D_1227, W[777], &C[693])) / (float)(2))) }), 3), js_arr(Vs({ ER_1071, HR_1073, N((num(get(D_1227, W[777], &C[694])) / (float)(2))) }), 3), js_arr(Vs({ PL_1074, KL_1076, N((num(get(D_1227, W[775], &C[695])) / (float)(2))) }), 3), js_arr(Vs({ PR_1075, KR_1077, N((num(get(D_1227, W[775], &C[696])) / (float)(2))) }), 3), js_arr(Vs({ KL_1076, FL_1078, N((num(get(D_1227, W[775], &C[697])) / (float)(2))) }), 3), js_arr(Vs({ KR_1077, FR_1079, N((num(get(D_1227, W[775], &C[698])) / (float)(2))) }), 3), js_arr(Vs({ SL_1068, HEAD_1067, N(hyp(num(js_add(js_add(get(D_1227, W[186], &C[699]), get(D_1227, W[481], &C[700])), 0.24f)), num(get(D_1227, W[778], &C[701])))) }), 3), js_arr(Vs({ SR_1069, HEAD_1067, N(hyp(num(js_add(js_add(get(D_1227, W[186], &C[702]), get(D_1227, W[481], &C[703])), 0.24f)), num(get(D_1227, W[778], &C[704])))) }), 3), js_arr(Vs({ CHEST_1066, NOSE_1080, N(hyp(num(js_add(get(D_1227, W[186], &C[705]), get(D_1227, W[481], &C[706]))), num(get(D_1227, W[481], &C[707])))) }), 3) }), 24);
 }
 static V w195(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b195((n > 0 ? A[0] : UNDEF))); }
 /* APART, avatar-body.js:61 */
 static V b196(V D_1228) {
-return js_arr(Vs({ js_arr(Vs({ HL_1072, SL_1068, N(0.5f) }), 3), js_arr(Vs({ HR_1073, SR_1069, N(0.5f) }), 3), js_arr(Vs({ FL_1078, PL_1074, N((num(get(D_1228, W[777], &C[710])) * 0.8f)) }), 3), js_arr(Vs({ FR_1079, PR_1075, N((num(get(D_1228, W[777], &C[711])) * 0.8f)) }), 3), js_arr(Vs({ KL_1076, KR_1077, N(0.3f) }), 3), js_arr(Vs({ HEAD_1067, HIP_1065, N(((num(get(D_1228, W[778], &C[712])) * 0.9f) + (num(get(D_1228, W[483], &C[713])) * 0.5f))) }), 3), js_arr(Vs({ KL_1076, CHEST_1066, N((num(get(D_1228, W[778], &C[714])) * 1.1f)) }), 3), js_arr(Vs({ KR_1077, CHEST_1066, N((num(get(D_1228, W[778], &C[715])) * 1.1f)) }), 3), js_arr(Vs({ HL_1072, HEAD_1067, js_add(get(D_1228, W[483], &C[716]), 0.2f) }), 3), js_arr(Vs({ HR_1073, HEAD_1067, js_add(get(D_1228, W[483], &C[717]), 0.2f) }), 3), js_arr(Vs({ NOSE_1080, HIP_1065, N((num(get(D_1228, W[778], &C[718])) * 0.7f)) }), 3) }), 11);
+return js_arr(Vs({ js_arr(Vs({ HL_1072, SL_1068, N(0.5f) }), 3), js_arr(Vs({ HR_1073, SR_1069, N(0.5f) }), 3), js_arr(Vs({ FL_1078, PL_1074, N((num(get(D_1228, W[775], &C[710])) * 0.8f)) }), 3), js_arr(Vs({ FR_1079, PR_1075, N((num(get(D_1228, W[775], &C[711])) * 0.8f)) }), 3), js_arr(Vs({ KL_1076, KR_1077, N(0.3f) }), 3), js_arr(Vs({ HEAD_1067, HIP_1065, N(((num(get(D_1228, W[776], &C[712])) * 0.9f) + (num(get(D_1228, W[481], &C[713])) * 0.5f))) }), 3), js_arr(Vs({ KL_1076, CHEST_1066, N((num(get(D_1228, W[776], &C[714])) * 1.1f)) }), 3), js_arr(Vs({ KR_1077, CHEST_1066, N((num(get(D_1228, W[776], &C[715])) * 1.1f)) }), 3), js_arr(Vs({ HL_1072, HEAD_1067, js_add(get(D_1228, W[481], &C[716]), 0.2f) }), 3), js_arr(Vs({ HR_1073, HEAD_1067, js_add(get(D_1228, W[481], &C[717]), 0.2f) }), 3), js_arr(Vs({ NOSE_1080, HIP_1065, N((num(get(D_1228, W[776], &C[718])) * 0.7f)) }), 3) }), 11);
 }
 static V w196(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b196((n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-body.js:66 */
 static V b198(V *E, V a_1231) {
-V D_1232 = get(E[0], W[788], &C[668]); (void)D_1232;
-set(E[0], W[787], a_1231, &C[669]);
-set(E[0], W[788], b186(a_1231), &C[670]);
-if ((tru(get(E[0], W[785], &C[671])) && (!eq(js_json(D_1232), js_json(get(E[0], W[788], &C[672])))))) { set(E[0], W[798], b195(get(E[0], W[788], &C[708])), &C[709]);
-set(E[0], W[28], b196(get(E[0], W[788], &C[719])), &C[720]); }
-(void)js_mcall(E[0], W[799], M_none, 0, nullptr);
+V D_1232 = get(E[0], W[787], &C[668]); (void)D_1232;
+set(E[0], W[786], a_1231, &C[669]);
+set(E[0], W[787], b186(a_1231), &C[670]);
+if ((tru(get(E[0], W[783], &C[671])) && (!eq(js_json(D_1232), js_json(get(E[0], W[787], &C[672])))))) { set(E[0], W[797], b195(get(E[0], W[787], &C[708])), &C[709]);
+set(E[0], W[28], b196(get(E[0], W[787], &C[719])), &C[720]); }
+(void)js_mcall(E[0], W[798], M_none, 0, nullptr);
 return UNDEF;
 }
 static V w198(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b198(E, (n > 0 ? A[0] : UNDEF))); }
@@ -3495,26 +3495,26 @@ return ({ V t_1496 = js_arr(nullptr, 0); js_push_all(t_1496, v_1235); t_1496; })
 static V w200(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b200((n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-body.js:67 */
 static V b199(V *E, V M_1233, V then_1234) {
-set(E[0], W[317], (tru(get(E[0], W[785], &C[722])) ? js_mcall(get(E[0], W[785], &C[723]), W[268], M_map, 1, Vs({ js_fn(w200, nullptr, 0) })) : NUL_()), &C[724]);
-set(E[0], W[790], val((tru(get(E[0], W[317], &C[725])) ? 0 : 1)), &C[726]);
+set(E[0], W[315], (tru(get(E[0], W[783], &C[722])) ? js_mcall(get(E[0], W[783], &C[723]), W[266], M_map, 1, Vs({ js_fn(w200, nullptr, 0) })) : NUL_()), &C[724]);
+set(E[0], W[789], val((tru(get(E[0], W[315], &C[725])) ? 0 : 1)), &C[726]);
 set(E[0], W[43], M_1233, &C[727]);
 set(E[0], W[222], val(0), &C[728]);
-set(E[0], W[794], ({ auto t_1497 = then_1234; tru(t_1497) ? t_1497 : NUL_(); }), &C[729]);
-if ((tru(get(E[0], W[696], &C[730])) && !tru(get(E[0], W[789], &C[731])))) { set(E[0], W[701], ({ auto t_1498 = get(E[0], W[701], &C[732]); tru(t_1498) ? t_1498 : N(0.001f); }), &C[733]); }
+set(E[0], W[793], ({ auto t_1497 = then_1234; tru(t_1497) ? t_1497 : NUL_(); }), &C[729]);
+if ((tru(get(E[0], W[694], &C[730])) && !tru(get(E[0], W[788], &C[731])))) { set(E[0], W[699], ({ auto t_1498 = get(E[0], W[699], &C[732]); tru(t_1498) ? t_1498 : N(0.001f); }), &C[733]); }
 return UNDEF;
 }
 static V w199(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b199(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
 /* a function, avatar-body.js:68 */
 static V b202(V *E, V s_1239, V i_1240) {
 V o_1241 = idx(E[0], i_1240); (void)o_1241;
-V keep_1242 = ({ auto t_1499 = ({ auto t_1500 = o_1241; tru(t_1500) ? B(eq(get(o_1241, W[315], &C[741]), get(s_1239, W[315], &C[742]))) : t_1500; }); tru(t_1499) ? B(eq(get(o_1241, W[172], &C[743]), get(s_1239, W[172], &C[744]))) : t_1499; }); (void)keep_1242;
-return ({ V t_1501 = js_objlit(nullptr, nullptr, 0); js_assign(t_1501, s_1239); js_put(t_1501, W[676], (tru(keep_1242) ? get(o_1241, W[676], &C[745]) : NUL_())); js_put(t_1501, W[803], (tru(keep_1242) ? get(o_1241, W[803], &C[746]) : NUL_())); t_1501; });
+V keep_1242 = ({ auto t_1499 = ({ auto t_1500 = o_1241; tru(t_1500) ? B(eq(get(o_1241, W[313], &C[741]), get(s_1239, W[313], &C[742]))) : t_1500; }); tru(t_1499) ? B(eq(get(o_1241, W[172], &C[743]), get(s_1239, W[172], &C[744]))) : t_1499; }); (void)keep_1242;
+return ({ V t_1501 = js_objlit(nullptr, nullptr, 0); js_assign(t_1501, s_1239); js_put(t_1501, W[674], (tru(keep_1242) ? get(o_1241, W[674], &C[745]) : NUL_())); js_put(t_1501, W[802], (tru(keep_1242) ? get(o_1241, W[802], &C[746]) : NUL_())); t_1501; });
 return UNDEF;
 }
 static V w202(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b202(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
 /* a function, avatar-body.js:68 */
 static bool b203(V s_1243) {
-return !tru(get(s_1243, W[676], &C[756]));
+return !tru(get(s_1243, W[674], &C[756]));
 }
 static V w203(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b203((n > 0 ? A[0] : UNDEF))); }
 /* fr, avatar-body.js:107 */
@@ -3530,16 +3530,16 @@ static V b215(V q_1301, V D_1302) {
 V fr_1303 = js_fn(w216, nullptr, 0); (void)fr_1303;
 V hu_1304 = b183(b180(idx(q_1301, HEAD_1067), idx(q_1301, CHEST_1066)), UNDEF); (void)hu_1304;
 V hf_1305 = b183(({ auto a_1505 = b180(idx(q_1301, NOSE_1080), idx(q_1301, HEAD_1067)); auto a_1506 = hu_1304; auto a_1507 = (-b181(b180(idx(q_1301, NOSE_1080), idx(q_1301, HEAD_1067)), hu_1304)); b179(a_1505, a_1506, a_1507); }), js_arr(Vs({ N((float)(0)), N((float)(0)), N((float)(1)) }), 3)); (void)hf_1305;
-return js_objlit(KT[262], Vs({ js_objlit(KT[261], Vs({ b184(hu_1304, hf_1305), hu_1304, hf_1305, idx(q_1301, HEAD_1067) }), 4), ({ V t_1508 = js_objlit(nullptr, nullptr, 0); js_assign(t_1508, js_call(fr_1303, 3, Vs({ b180(idx(q_1301, SR_1069), idx(q_1301, SL_1068)), b180(idx(q_1301, CHEST_1066), idx(q_1301, HIP_1065)), js_arr(Vs({ N((float)(1)), N((float)(0)), N((float)(0)) }), 3) }))); js_put(t_1508, W[329], idx(q_1301, CHEST_1066)); t_1508; }), ({ V t_1509 = js_objlit(nullptr, nullptr, 0); js_assign(t_1509, js_call(fr_1303, 3, Vs({ b180(idx(q_1301, SR_1069), idx(q_1301, SL_1068)), b180(idx(q_1301, CHEST_1066), idx(q_1301, HIP_1065)), js_arr(Vs({ N((float)(1)), N((float)(0)), N((float)(0)) }), 3) }))); js_put(t_1509, W[329], idx(q_1301, HR_1073)); t_1509; }), ({ V t_1510 = js_objlit(nullptr, nullptr, 0); js_assign(t_1510, js_call(fr_1303, 3, Vs({ b180(idx(q_1301, PR_1075), idx(q_1301, PL_1074)), b180(idx(q_1301, CHEST_1066), idx(q_1301, HIP_1065)), js_arr(Vs({ N((float)(1)), N((float)(0)), N((float)(0)) }), 3) }))); js_put(t_1510, W[329], idx(q_1301, HIP_1065)); t_1510; }) }), 4);
+return js_objlit(KT[262], Vs({ js_objlit(KT[261], Vs({ b184(hu_1304, hf_1305), hu_1304, hf_1305, idx(q_1301, HEAD_1067) }), 4), ({ V t_1508 = js_objlit(nullptr, nullptr, 0); js_assign(t_1508, js_call(fr_1303, 3, Vs({ b180(idx(q_1301, SR_1069), idx(q_1301, SL_1068)), b180(idx(q_1301, CHEST_1066), idx(q_1301, HIP_1065)), js_arr(Vs({ N((float)(1)), N((float)(0)), N((float)(0)) }), 3) }))); js_put(t_1508, W[327], idx(q_1301, CHEST_1066)); t_1508; }), ({ V t_1509 = js_objlit(nullptr, nullptr, 0); js_assign(t_1509, js_call(fr_1303, 3, Vs({ b180(idx(q_1301, SR_1069), idx(q_1301, SL_1068)), b180(idx(q_1301, CHEST_1066), idx(q_1301, HIP_1065)), js_arr(Vs({ N((float)(1)), N((float)(0)), N((float)(0)) }), 3) }))); js_put(t_1509, W[327], idx(q_1301, HR_1073)); t_1509; }), ({ V t_1510 = js_objlit(nullptr, nullptr, 0); js_assign(t_1510, js_call(fr_1303, 3, Vs({ b180(idx(q_1301, PR_1075), idx(q_1301, PL_1074)), b180(idx(q_1301, CHEST_1066), idx(q_1301, HIP_1065)), js_arr(Vs({ N((float)(1)), N((float)(0)), N((float)(0)) }), 3) }))); js_put(t_1510, W[327], idx(q_1301, HIP_1065)); t_1510; }) }), 4);
 return UNDEF;
 }
 static V w215(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b215((n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
 /* put, avatar-body.js:115 */
 static V b219(V a_1315, V F_1316, float x_1317, float y_1318, float z_1319, float k_1320) {
-V c_1321 = get(F_1316, W[329], &C[770]); (void)c_1321;
+V c_1321 = get(F_1316, W[327], &C[770]); (void)c_1321;
 V r_1322 = get(F_1316, W[94], &C[771]); (void)r_1322;
-V u_1323 = get(F_1316, W[803], &C[772]); (void)u_1323;
-V f_1324 = get(F_1316, W[805], &C[773]); (void)f_1324;
+V u_1323 = get(F_1316, W[802], &C[772]); (void)u_1323;
+V f_1324 = get(F_1316, W[804], &C[773]); (void)f_1324;
 { int j_1325 = 0; (void)j_1325; for (; ((j_1325 < 3)); j_1325++) { setidx(a_1315, j_1325, js_add(idx(c_1321, j_1325), ((((num(idx(r_1322, j_1325)) * x_1317) + (num(idx(u_1323, j_1325)) * y_1318)) + (num(idx(f_1324, j_1325)) * z_1319)) * k_1320))); } }
 return a_1315;
 return UNDEF;
@@ -3547,7 +3547,7 @@ return UNDEF;
 static V w219(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b219((n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF), (n > 2 ? num(A[2]) : NAN), (n > 3 ? num(A[3]) : NAN), (n > 4 ? num(A[4]) : NAN), (n > 5 ? num(A[5]) : NAN))); }
 /* out, avatar-body.js:110 */
 static V b217(V F_1309, V v_1310, float k_1311) {
-return js_arr(Vs({ js_add(idx(get(F_1309, W[329], &C[779]), 0), ((((num(idx(get(F_1309, W[94], &C[780]), 0)) * num(idx(v_1310, 0))) + (num(idx(get(F_1309, W[803], &C[781]), 0)) * num(idx(v_1310, 1)))) + (num(idx(get(F_1309, W[805], &C[782]), 0)) * num(idx(v_1310, 2)))) * k_1311)), js_add(idx(get(F_1309, W[329], &C[783]), 1), ((((num(idx(get(F_1309, W[94], &C[784]), 1)) * num(idx(v_1310, 0))) + (num(idx(get(F_1309, W[803], &C[785]), 1)) * num(idx(v_1310, 1)))) + (num(idx(get(F_1309, W[805], &C[786]), 1)) * num(idx(v_1310, 2)))) * k_1311)), js_add(idx(get(F_1309, W[329], &C[787]), 2), ((((num(idx(get(F_1309, W[94], &C[788]), 2)) * num(idx(v_1310, 0))) + (num(idx(get(F_1309, W[803], &C[789]), 2)) * num(idx(v_1310, 1)))) + (num(idx(get(F_1309, W[805], &C[790]), 2)) * num(idx(v_1310, 2)))) * k_1311)) }), 3);
+return js_arr(Vs({ js_add(idx(get(F_1309, W[327], &C[779]), 0), ((((num(idx(get(F_1309, W[94], &C[780]), 0)) * num(idx(v_1310, 0))) + (num(idx(get(F_1309, W[802], &C[781]), 0)) * num(idx(v_1310, 1)))) + (num(idx(get(F_1309, W[804], &C[782]), 0)) * num(idx(v_1310, 2)))) * k_1311)), js_add(idx(get(F_1309, W[327], &C[783]), 1), ((((num(idx(get(F_1309, W[94], &C[784]), 1)) * num(idx(v_1310, 0))) + (num(idx(get(F_1309, W[802], &C[785]), 1)) * num(idx(v_1310, 1)))) + (num(idx(get(F_1309, W[804], &C[786]), 1)) * num(idx(v_1310, 2)))) * k_1311)), js_add(idx(get(F_1309, W[327], &C[787]), 2), ((((num(idx(get(F_1309, W[94], &C[788]), 2)) * num(idx(v_1310, 0))) + (num(idx(get(F_1309, W[802], &C[789]), 2)) * num(idx(v_1310, 1)))) + (num(idx(get(F_1309, W[804], &C[790]), 2)) * num(idx(v_1310, 2)))) * k_1311)) }), 3);
 }
 static V w217(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b217((n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF), (n > 2 && A[2].t != T_UNDEF ? num(A[2]) : (float)(1)))); }
 /* copy, avatar-body.js:115 */
@@ -3564,21 +3564,21 @@ return UNDEF;
 static V w221(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b221((n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF), (n > 2 ? A[2] : UNDEF), (n > 3 ? A[3] : UNDEF))); }
 /* balloon, avatar-body.js:117 */
 static V b222(V s_1334) {
-V e_1335 = idx(get(s_1334, W[676], &C[799]), get(s_1334, W[315], &C[800])); (void)e_1335;
-V u_1336 = idx(get(s_1334, W[803], &C[801]), get(s_1334, W[315], &C[802])); (void)u_1336;
-float most_1337 = (num(get(s_1334, W[315], &C[803])) * num(get(s_1334, W[163], &C[804]))); (void)most_1337;
+V e_1335 = idx(get(s_1334, W[674], &C[799]), get(s_1334, W[313], &C[800])); (void)e_1335;
+V u_1336 = idx(get(s_1334, W[802], &C[801]), get(s_1334, W[313], &C[802])); (void)u_1336;
+float most_1337 = (num(get(s_1334, W[313], &C[803])) * num(get(s_1334, W[163], &C[804]))); (void)most_1337;
 (void)b220(WAS_1103, e_1335);
-({ V t_1516 = u_1336; auto t_1517 = 1; auto t_1518 = js_add(idx(t_1516, t_1517), (((float)(G_1053) * num(get(s_1334, W[281], &C[805]))) * DT_1054)); setidx(t_1516, t_1517, t_1518); (void)0; });
-{ int j_1340 = 0; (void)j_1340; for (; ((j_1340 < 3)); j_1340++) { ({ V t_1519 = u_1336; auto t_1520 = j_1340; auto t_1521 = (num(idx(t_1519, t_1520)) * ((float)(1) - (num(get(s_1334, W[807], &C[806])) * DT_1054))); setidx(t_1519, t_1520, val(t_1521)); (void)0; });
+({ V t_1516 = u_1336; auto t_1517 = 1; auto t_1518 = js_add(idx(t_1516, t_1517), (((float)(G_1053) * num(get(s_1334, W[201], &C[805]))) * DT_1054)); setidx(t_1516, t_1517, t_1518); (void)0; });
+{ int j_1340 = 0; (void)j_1340; for (; ((j_1340 < 3)); j_1340++) { ({ V t_1519 = u_1336; auto t_1520 = j_1340; auto t_1521 = (num(idx(t_1519, t_1520)) * ((float)(1) - (num(get(s_1334, W[806], &C[806])) * DT_1054))); setidx(t_1519, t_1520, val(t_1521)); (void)0; });
 ({ V t_1522 = e_1335; auto t_1523 = j_1340; auto t_1524 = js_add(idx(t_1522, t_1523), (num(idx(u_1336, j_1340)) * DT_1054)); setidx(t_1522, t_1523, t_1524); (void)0; }); } }
 float l_1338 = ({ auto t_1525 = hyp((num(idx(e_1335, 0)) - num(idx(ROOT_1100, 0))), (num(idx(e_1335, 1)) - num(idx(ROOT_1100, 1))), (num(idx(e_1335, 2)) - num(idx(ROOT_1100, 2)))); tru(t_1525) ? t_1525 : 0.00001f; }); (void)l_1338;
 if (((l_1338 > most_1337))) { { int j_1341 = 0; (void)j_1341; for (; ((j_1341 < 3)); j_1341++) { setidx(e_1335, j_1341, js_add(idx(ROOT_1100, j_1341), (((num(idx(e_1335, j_1341)) - num(idx(ROOT_1100, j_1341))) / l_1338) * most_1337))); } } }
 if (((num(idx(e_1335, 1)) < (float)(1)))) { setidx(e_1335, 1, val(1)); }
 (void)b221(u_1336, e_1335, WAS_1103, N((float)(14)));
 float slack_1339 = (mx((float)(0), (most_1337 - l_1338)) * 0.5f); (void)slack_1339;
-(void)b220(idx(get(s_1334, W[676], &C[807]), 0), ROOT_1100);
-{ int i_1342 = 1; (void)i_1342; for (; (((float)(i_1342) < num(get(s_1334, W[315], &C[808])))); i_1342++) { float k_1343 = ((float)(i_1342) / num(get(s_1334, W[315], &C[809]))); (void)k_1343;
-V a_1344 = idx(get(s_1334, W[676], &C[810]), i_1342); (void)a_1344;
+(void)b220(idx(get(s_1334, W[674], &C[807]), 0), ROOT_1100);
+{ int i_1342 = 1; (void)i_1342; for (; (((float)(i_1342) < num(get(s_1334, W[313], &C[808])))); i_1342++) { float k_1343 = ((float)(i_1342) / num(get(s_1334, W[313], &C[809]))); (void)k_1343;
+V a_1344 = idx(get(s_1334, W[674], &C[810]), i_1342); (void)a_1344;
 { int j_1345 = 0; (void)j_1345; for (; ((j_1345 < 3)); j_1345++) { setidx(a_1344, j_1345, val(b177(num(idx(ROOT_1100, j_1345)), num(idx(e_1335, j_1345)), k_1343))); } }
 ({ V t_1526 = a_1344; auto t_1527 = 1; auto t_1528 = (num(idx(t_1526, t_1527)) - ((((slack_1339 * (float)(4)) * k_1343) * ((float)(1) - k_1343)) * 0.6f)); setidx(t_1526, t_1527, val(t_1528)); (void)0; }); } }
 return UNDEF;
@@ -3591,23 +3591,23 @@ return js_arr(Vs({ N((float)(0)), N((float)(0)), N((float)(0)) }), 3);
 static V w224(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b224()); }
 /* string, avatar-body.js:122 */
 static V b223(V s_1346, V f_1347, V F_1348, V D_1349) {
-V p_1350 = get(s_1346, W[676], &C[811]); (void)p_1350;
-V n_1351 = get(s_1346, W[315], &C[812]); (void)n_1351;
+V p_1350 = get(s_1346, W[674], &C[811]); (void)p_1350;
+V n_1351 = get(s_1346, W[313], &C[812]); (void)n_1351;
 V step_1352 = get(s_1346, W[163], &C[813]); (void)step_1352;
-float slow_1353 = ((float)(1) - (num(get(s_1346, W[807], &C[814])) * DT_1054)); (void)slow_1353;
-V stiff_1354 = ({ auto t_1529 = get(s_1346, W[808], &C[815]); tru(t_1529) ? t_1529 : N((float)(0)); }); (void)stiff_1354;
-int front_1355 = (tru(get(s_1346, W[703], &C[816])) ? 1 : 0); (void)front_1355;
-if (!tru(get(s_1346, W[809], &C[817]))) { set(s_1346, W[809], js_mcall(p_1350, W[268], M_map, 1, Vs({ js_fn(w224, nullptr, 0) })), &C[818]); }
-V old_1356 = get(s_1346, W[809], &C[819]); (void)old_1356;
+float slow_1353 = ((float)(1) - (num(get(s_1346, W[806], &C[814])) * DT_1054)); (void)slow_1353;
+V stiff_1354 = ({ auto t_1529 = get(s_1346, W[807], &C[815]); tru(t_1529) ? t_1529 : N((float)(0)); }); (void)stiff_1354;
+int front_1355 = (tru(get(s_1346, W[701], &C[816])) ? 1 : 0); (void)front_1355;
+if (!tru(get(s_1346, W[808], &C[817]))) { set(s_1346, W[808], js_mcall(p_1350, W[266], M_map, 1, Vs({ js_fn(w224, nullptr, 0) })), &C[818]); }
+V old_1356 = get(s_1346, W[808], &C[819]); (void)old_1356;
 { int i_1369 = 0; (void)i_1369; for (; (((float)(i_1369) <= num(n_1351))); i_1369++) { (void)b220(idx(old_1356, i_1369), idx(p_1350, i_1369)); } }
 (void)b220(idx(p_1350, 0), ROOT_1100);
-if (tru(stiff_1354)) { V w_1370 = get(s_1346, W[806], &C[820]); (void)w_1370;
-V c_1371 = get(f_1347, W[329], &C[821]); (void)c_1371;
+if (tru(stiff_1354)) { V w_1370 = get(s_1346, W[805], &C[820]); (void)w_1370;
+V c_1371 = get(f_1347, W[327], &C[821]); (void)c_1371;
 (void)b219(WAY_1101, f_1347, num(idx(w_1370, 0)), num(idx(w_1370, 1)), num(idx(w_1370, 2)), (float)(1));
 { int j_1372 = 0; (void)j_1372; for (; ((j_1372 < 3)); j_1372++) { ({ V t_1530 = WAY_1101; auto t_1531 = j_1372; auto t_1532 = (num(idx(t_1530, t_1531)) - num(idx(c_1371, j_1372))); setidx(t_1530, t_1531, val(t_1532)); (void)0; }); } } }
 { int i_1373 = 1; (void)i_1373; for (; (((float)(i_1373) <= num(n_1351))); i_1373++) { V a_1374 = idx(p_1350, i_1373); (void)a_1374;
 V b_1375 = idx(p_1350, (i_1373 - 1)); (void)b_1375;
-V u_1376 = idx(get(s_1346, W[803], &C[822]), i_1373); (void)u_1376;
+V u_1376 = idx(get(s_1346, W[802], &C[822]), i_1373); (void)u_1376;
 ({ V t_1533 = u_1376; auto t_1534 = 1; auto t_1535 = (num(idx(t_1533, t_1534)) - (((float)(G_1053) * 0.8f) * DT_1054)); setidx(t_1533, t_1534, val(t_1535)); (void)0; });
 { int j_1377 = 0; (void)j_1377; for (; ((j_1377 < 3)); j_1377++) { ({ V t_1536 = u_1376; auto t_1537 = j_1377; auto t_1538 = (num(idx(t_1536, t_1537)) * slow_1353); setidx(t_1536, t_1537, val(t_1538)); (void)0; });
 ({ V t_1539 = a_1374; auto t_1540 = j_1377; auto t_1541 = js_add(idx(t_1539, t_1540), (num(idx(u_1376, j_1377)) * DT_1054)); setidx(t_1539, t_1540, t_1541); (void)0; }); } }
@@ -3627,18 +3627,18 @@ z_1380 = val((num(z_1380) / l_1381)); }
 ({ V t_1542 = a_1374; auto t_1543 = 0; auto t_1544 = js_add(idx(t_1542, t_1543), ((num(js_add(idx(b_1375, 0), (num(x_1378) * num(step_1352)))) - num(idx(a_1374, 0))) * num(stiff_1354))); setidx(t_1542, t_1543, t_1544); (void)0; });
 ({ V t_1545 = a_1374; auto t_1546 = 1; auto t_1547 = js_add(idx(t_1545, t_1546), ((num(js_add(idx(b_1375, 1), (num(y_1379) * num(step_1352)))) - num(idx(a_1374, 1))) * num(stiff_1354))); setidx(t_1545, t_1546, t_1547); (void)0; });
 ({ V t_1548 = a_1374; auto t_1549 = 2; auto t_1550 = js_add(idx(t_1548, t_1549), ((num(js_add(idx(b_1375, 2), (num(z_1380) * num(step_1352)))) - num(idx(a_1374, 2))) * num(stiff_1354))); setidx(t_1548, t_1549, t_1550); (void)0; }); } } }
-V hc_1357 = get(get(F_1348, W[483], &C[823]), W[329], &C[824]); (void)hc_1357;
-V cc_1358 = get(get(F_1348, W[579], &C[825]), W[329], &C[826]); (void)cc_1358;
-V cu_1359 = get(get(F_1348, W[579], &C[827]), W[803], &C[828]); (void)cu_1359;
-V cf_1360 = get(get(F_1348, W[579], &C[829]), W[805], &C[830]); (void)cf_1360;
-V cr_1361 = get(get(F_1348, W[579], &C[831]), W[94], &C[832]); (void)cr_1361;
+V hc_1357 = get(get(F_1348, W[481], &C[823]), W[327], &C[824]); (void)hc_1357;
+V cc_1358 = get(get(F_1348, W[577], &C[825]), W[327], &C[826]); (void)cc_1358;
+V cu_1359 = get(get(F_1348, W[577], &C[827]), W[802], &C[828]); (void)cu_1359;
+V cf_1360 = get(get(F_1348, W[577], &C[829]), W[804], &C[830]); (void)cf_1360;
+V cr_1361 = get(get(F_1348, W[577], &C[831]), W[94], &C[832]); (void)cr_1361;
 float hx_1362 = (num(idx(hc_1357, 0)) * (float)(1)); (void)hx_1362;
 float hy_1363 = (num(idx(hc_1357, 1)) * (float)(1)); (void)hy_1363;
 float hz_1364 = (num(idx(hc_1357, 2)) * (float)(1)); (void)hz_1364;
-float r_1365 = (num(get(D_1349, W[483], &C[833])) * (tru(front_1355) ? 0.98f : 1.04f)); (void)r_1365;
-V wide_1366 = js_add(get(D_1349, W[780], &C[834]), 0.15f); (void)wide_1366;
-float deep0_1367 = (0.55f * num(get(D_1349, W[783], &C[835]))); (void)deep0_1367;
-float foot_1368 = ((-num(get(D_1349, W[778], &C[836]))) - 0.4f); (void)foot_1368;
+float r_1365 = (num(get(D_1349, W[481], &C[833])) * (tru(front_1355) ? 0.98f : 1.04f)); (void)r_1365;
+V wide_1366 = js_add(get(D_1349, W[778], &C[834]), 0.15f); (void)wide_1366;
+float deep0_1367 = (0.55f * num(get(D_1349, W[781], &C[835]))); (void)deep0_1367;
+float foot_1368 = ((-num(get(D_1349, W[776], &C[836]))) - 0.4f); (void)foot_1368;
 { int m_1383 = 2; (void)m_1383; for (; tru(m_1383--); ) { { int i_1384 = 1; (void)i_1384; for (; (((float)(i_1384) <= num(n_1351))); i_1384++) { V a_1385 = idx(p_1350, i_1384); (void)a_1385;
 V b_1386 = idx(p_1350, (i_1384 - 1)); (void)b_1386;
 float bx_1387 = (num(idx(b_1386, 0)) * (float)(1)); (void)bx_1387;
@@ -3673,28 +3673,28 @@ z_1392 += (num(idx(cf_1360, 2)) * g_1405); }
 setidx(a_1385, 0, val(x_1390));
 setidx(a_1385, 1, val((((y_1391 < 0.08f)) ? 0.08f : y_1391)));
 setidx(a_1385, 2, val(z_1392)); } } } }
-{ int i_1406 = 1; (void)i_1406; for (; (((float)(i_1406) <= num(n_1351))); i_1406++) { (void)b221(idx(get(s_1346, W[803], &C[837]), i_1406), idx(p_1350, i_1406), idx(old_1356, i_1406), N((float)(40))); } }
+{ int i_1406 = 1; (void)i_1406; for (; (((float)(i_1406) <= num(n_1351))); i_1406++) { (void)b221(idx(get(s_1346, W[802], &C[837]), i_1406), idx(p_1350, i_1406), idx(old_1356, i_1406), N((float)(40))); } }
 return UNDEF;
 }
 static V w223(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b223((n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF), (n > 2 ? A[2] : UNDEF), (n > 3 ? A[3] : UNDEF))); }
 /* skirt, avatar-body.js:143 */
 static V b225(V H_1407, V f_1408, V q_1409) {
 int N_1410 = 8; (void)N_1410;
-V c_1411 = get(f_1408, W[329], &C[839]); (void)c_1411;
-float l_1412 = hyp((num(get(H_1407, W[257], &C[840])) - num(get(H_1407, W[810], &C[841]))), num(js_add(get(H_1407, W[38], &C[842]), get(H_1407, W[164], &C[843])))); (void)l_1412;
-if (!tru(get(H_1407, W[676], &C[844]))) { set(H_1407, W[676], js_arr(nullptr, 0), &C[845]);
-set(H_1407, W[803], js_arr(nullptr, 0), &C[846]);
+V c_1411 = get(f_1408, W[327], &C[839]); (void)c_1411;
+float l_1412 = hyp((num(get(H_1407, W[200], &C[840])) - num(get(H_1407, W[809], &C[841]))), num(js_add(get(H_1407, W[38], &C[842]), get(H_1407, W[164], &C[843])))); (void)l_1412;
+if (!tru(get(H_1407, W[674], &C[844]))) { set(H_1407, W[674], js_arr(nullptr, 0), &C[845]);
+set(H_1407, W[802], js_arr(nullptr, 0), &C[846]);
 { int i_1413 = 0; (void)i_1413; for (; ((i_1413 < N_1410)); i_1413++) { float a_1414 = (((float)(i_1413) / (float)(N_1410)) * TAU_1052); (void)a_1414;
-(void)js_mcall(get(H_1407, W[676], &C[847]), W[239], M_push, 1, Vs({ b219(js_arr(Vs({ N((float)(0)), N((float)(0)), N((float)(0)) }), 3), f_1408, (cosf(a_1414) * num(get(H_1407, W[257], &C[848]))), (-num(get(H_1407, W[38], &C[849]))), (sinf(a_1414) * num(get(H_1407, W[257], &C[850]))), (float)(1)) }));
-(void)js_mcall(get(H_1407, W[803], &C[851]), W[239], M_push, 1, Vs({ js_arr(Vs({ N((float)(0)), N((float)(0)), N((float)(0)) }), 3) })); } } }
-if (!tru(get(H_1407, W[287], &C[852]))) { set(H_1407, W[287], js_arr(nullptr, 0), &C[853]);
-{ int i_1415 = 0; (void)i_1415; for (; ((i_1415 < N_1410)); i_1415++) { (void)js_mcall(get(H_1407, W[287], &C[854]), W[239], M_push, 1, Vs({ js_arr(Vs({ N((float)(0)), N((float)(0)), N((float)(0)) }), 3) })); } } }
+(void)js_mcall(get(H_1407, W[674], &C[847]), W[239], M_push, 1, Vs({ b219(js_arr(Vs({ N((float)(0)), N((float)(0)), N((float)(0)) }), 3), f_1408, (cosf(a_1414) * num(get(H_1407, W[200], &C[848]))), (-num(get(H_1407, W[38], &C[849]))), (sinf(a_1414) * num(get(H_1407, W[200], &C[850]))), (float)(1)) }));
+(void)js_mcall(get(H_1407, W[802], &C[851]), W[239], M_push, 1, Vs({ js_arr(Vs({ N((float)(0)), N((float)(0)), N((float)(0)) }), 3) })); } } }
+if (!tru(get(H_1407, W[284], &C[852]))) { set(H_1407, W[284], js_arr(nullptr, 0), &C[853]);
+{ int i_1415 = 0; (void)i_1415; for (; ((i_1415 < N_1410)); i_1415++) { (void)js_mcall(get(H_1407, W[284], &C[854]), W[239], M_push, 1, Vs({ js_arr(Vs({ N((float)(0)), N((float)(0)), N((float)(0)) }), 3) })); } } }
 { int i_1416 = 0; (void)i_1416; for (; ((i_1416 < N_1410)); i_1416++) { float ca_1417 = cosf((((float)(i_1416) / (float)(N_1410)) * TAU_1052)); (void)ca_1417;
 float sa_1418 = sinf((((float)(i_1416) / (float)(N_1410)) * TAU_1052)); (void)sa_1418;
-V w_1419 = b219(idx(get(H_1407, W[287], &C[855]), i_1416), f_1408, (ca_1417 * num(get(H_1407, W[810], &C[856]))), num(get(H_1407, W[164], &C[857])), ((sa_1418 * num(get(H_1407, W[810], &C[858]))) * 0.8f), (float)(1)); (void)w_1419;
-V p_1420 = idx(get(H_1407, W[676], &C[859]), i_1416); (void)p_1420;
-V u_1421 = idx(get(H_1407, W[803], &C[860]), i_1416); (void)u_1421;
-(void)b219(IDEAL_1102, f_1408, (ca_1417 * num(get(H_1407, W[257], &C[861]))), (-num(get(H_1407, W[38], &C[862]))), ((sa_1418 * num(get(H_1407, W[257], &C[863]))) * 0.85f), (float)(1));
+V w_1419 = b219(idx(get(H_1407, W[284], &C[855]), i_1416), f_1408, (ca_1417 * num(get(H_1407, W[809], &C[856]))), num(get(H_1407, W[164], &C[857])), ((sa_1418 * num(get(H_1407, W[809], &C[858]))) * 0.8f), (float)(1)); (void)w_1419;
+V p_1420 = idx(get(H_1407, W[674], &C[859]), i_1416); (void)p_1420;
+V u_1421 = idx(get(H_1407, W[802], &C[860]), i_1416); (void)u_1421;
+(void)b219(IDEAL_1102, f_1408, (ca_1417 * num(get(H_1407, W[200], &C[861]))), (-num(get(H_1407, W[38], &C[862]))), ((sa_1418 * num(get(H_1407, W[200], &C[863]))) * 0.85f), (float)(1));
 (void)b220(WAS_1103, p_1420);
 ({ V t_1553 = u_1421; auto t_1554 = 1; auto t_1555 = (num(idx(t_1553, t_1554)) - (((float)(G_1053) * 0.5f) * DT_1054)); setidx(t_1553, t_1554, val(t_1555)); (void)0; });
 { int j_1424 = 0; (void)j_1424; for (; ((j_1424 < 3)); j_1424++) { ({ V t_1556 = u_1421; auto t_1557 = j_1424; auto t_1558 = js_add(idx(t_1556, t_1557), (((num(idx(IDEAL_1102, j_1424)) - num(idx(p_1420, j_1424))) * (float)(110)) * DT_1054)); setidx(t_1556, t_1557, t_1558); (void)0; });
@@ -3720,38 +3720,38 @@ return UNDEF;
 static V w225(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b225((n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF), (n > 2 ? A[2] : UNDEF))); }
 /* hangs, avatar-body.js:156 */
 static V b226(V B_1434, V G0_1435) {
-if ((!tru(js_len(get(B_1434, W[791], &C[762]))) && !tru(get(B_1434, W[792], &C[763])))) { return UNDEF; }
-V F_1436 = ({ auto t_1511 = G0_1435; tru(t_1511) ? t_1511 : b215(get(B_1434, W[785], &C[764]), get(B_1434, W[788], &C[765])); }); (void)F_1436;
-V D_1437 = get(B_1434, W[788], &C[766]); (void)D_1437;
-{ V l_1512 = get(B_1434, W[791], &C[767]); if (l_1512.t != T_OBJ || l_1512.o->kind != K_ARR) js_bad("for of"); else for (int i_1513 = 0; i_1513 < l_1512.o->n; i_1513++) { V s_1438 = l_1512.o->v[i_1513]; (void)s_1438; { V f_1439 = idx(F_1436, get(s_1438, W[271], &C[768])); (void)f_1439;
+if ((!tru(js_len(get(B_1434, W[790], &C[762]))) && !tru(get(B_1434, W[791], &C[763])))) { return UNDEF; }
+V F_1436 = ({ auto t_1511 = G0_1435; tru(t_1511) ? t_1511 : b215(get(B_1434, W[783], &C[764]), get(B_1434, W[787], &C[765])); }); (void)F_1436;
+V D_1437 = get(B_1434, W[787], &C[766]); (void)D_1437;
+{ V l_1512 = get(B_1434, W[790], &C[767]); if (l_1512.t != T_OBJ || l_1512.o->kind != K_ARR) js_bad("for of"); else for (int i_1513 = 0; i_1513 < l_1512.o->n; i_1513++) { V s_1438 = l_1512.o->v[i_1513]; (void)s_1438; { V f_1439 = idx(F_1436, get(s_1438, W[269], &C[768])); (void)f_1439;
 V v_1440 = get(s_1438, W[92], &C[769]); (void)v_1440;
-(void)b219(ROOT_1100, f_1439, num(idx(v_1440, 0)), num(idx(v_1440, 1)), num(idx(v_1440, 2)), num(((eq(get(s_1438, W[271], &C[774]), S(W[483]))) ? get(D_1437, W[483], &C[775]) : N((float)(1)))));
-if (!tru(get(s_1438, W[676], &C[776]))) { V way_1441 = ({ auto t_1515 = get(s_1438, W[806], &C[777]); tru(t_1515) ? t_1515 : (tru(get(s_1438, W[281], &C[778])) ? js_arr(Vs({ N((float)(0)), N((float)(1)), N((float)(0)) }), 3) : NUL_()); }); (void)way_1441;
-V to_1442 = (tru(way_1441) ? b183(b180(b217(f_1439, way_1441, (float)(1)), get(f_1439, W[329], &C[791])), UNDEF) : js_arr(Vs({ N((float)(0)), N((float)((-1))), N((float)(0)) }), 3)); (void)to_1442;
-set(s_1438, W[676], js_arr(nullptr, 0), &C[792]);
-set(s_1438, W[803], js_arr(nullptr, 0), &C[793]);
-{ int i_1443 = 0; (void)i_1443; for (; (((float)(i_1443) <= num(get(s_1438, W[315], &C[794])))); i_1443++) { (void)js_mcall(get(s_1438, W[676], &C[795]), W[239], M_push, 1, Vs({ b179(ROOT_1100, to_1442, ((float)(i_1443) * num(get(s_1438, W[163], &C[796])))) }));
-(void)js_mcall(get(s_1438, W[803], &C[797]), W[239], M_push, 1, Vs({ js_arr(Vs({ N((float)(0)), N((float)(0)), N((float)(0)) }), 3) })); } } }
-if (tru(get(s_1438, W[281], &C[798]))) { (void)b222(s_1438); } else { (void)b223(s_1438, f_1439, F_1436, D_1437); } } } }
-if (tru(get(B_1434, W[792], &C[838]))) { (void)b225(get(B_1434, W[792], &C[864]), get(F_1436, W[781], &C[865]), get(B_1434, W[785], &C[866])); }
+(void)b219(ROOT_1100, f_1439, num(idx(v_1440, 0)), num(idx(v_1440, 1)), num(idx(v_1440, 2)), num(((eq(get(s_1438, W[269], &C[774]), S(W[481]))) ? get(D_1437, W[481], &C[775]) : N((float)(1)))));
+if (!tru(get(s_1438, W[674], &C[776]))) { V way_1441 = ({ auto t_1515 = get(s_1438, W[805], &C[777]); tru(t_1515) ? t_1515 : (tru(get(s_1438, W[201], &C[778])) ? js_arr(Vs({ N((float)(0)), N((float)(1)), N((float)(0)) }), 3) : NUL_()); }); (void)way_1441;
+V to_1442 = (tru(way_1441) ? b183(b180(b217(f_1439, way_1441, (float)(1)), get(f_1439, W[327], &C[791])), UNDEF) : js_arr(Vs({ N((float)(0)), N((float)((-1))), N((float)(0)) }), 3)); (void)to_1442;
+set(s_1438, W[674], js_arr(nullptr, 0), &C[792]);
+set(s_1438, W[802], js_arr(nullptr, 0), &C[793]);
+{ int i_1443 = 0; (void)i_1443; for (; (((float)(i_1443) <= num(get(s_1438, W[313], &C[794])))); i_1443++) { (void)js_mcall(get(s_1438, W[674], &C[795]), W[239], M_push, 1, Vs({ b179(ROOT_1100, to_1442, ((float)(i_1443) * num(get(s_1438, W[163], &C[796])))) }));
+(void)js_mcall(get(s_1438, W[802], &C[797]), W[239], M_push, 1, Vs({ js_arr(Vs({ N((float)(0)), N((float)(0)), N((float)(0)) }), 3) })); } } }
+if (tru(get(s_1438, W[201], &C[798]))) { (void)b222(s_1438); } else { (void)b223(s_1438, f_1439, F_1436, D_1437); } } } }
+if (tru(get(B_1434, W[791], &C[838]))) { (void)b225(get(B_1434, W[791], &C[864]), get(F_1436, W[779], &C[865]), get(B_1434, W[783], &C[866])); }
 return UNDEF;
 }
 static V w226(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b226((n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
 /* settle, avatar-body.js:112 */
 static V b218(V B_1312) {
-V F_1313 = b215(get(B_1312, W[785], &C[760]), get(B_1312, W[788], &C[761])); (void)F_1313;
+V F_1313 = b215(get(B_1312, W[783], &C[760]), get(B_1312, W[787], &C[761])); (void)F_1313;
 { int i_1314 = 0; (void)i_1314; for (; ((i_1314 < 60)); i_1314++) { (void)b226(B_1312, F_1313); } }
 return UNDEF;
 }
 static V w218(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b218((n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-body.js:68 */
 static V b201(V *E) {
-V H_1236 = (tru(get(js_global("window"), W[645], &C[735])) ? js_mcall(get(js_global("window"), W[645], &C[736]), W[802], M_none, 2, Vs({ get(E[0], W[787], &C[737]), get(E[0], W[788], &C[738]) })) : js_objlit(KT[259], Vs({ js_arr(nullptr, 0), NUL_() }), 2)); (void)H_1236;
-V old_1237 = get(E[0], W[791], &C[739]); (void)old_1237;
-set(E[0], W[791], js_mcall(get(H_1236, W[791], &C[740]), W[268], M_map, 1, Vs({ js_fn(w202, Vs({ old_1237 }), 1) })), &C[747]);
-V h_1238 = get(E[0], W[792], &C[748]); (void)h_1238;
-set(E[0], W[792], (tru(get(H_1236, W[792], &C[749])) ? ({ V t_1502 = js_objlit(nullptr, nullptr, 0); js_assign(t_1502, get(H_1236, W[792], &C[750])); js_put(t_1502, W[676], ({ auto t_1503 = h_1238; tru(t_1503) ? get(h_1238, W[676], &C[751]) : t_1503; })); js_put(t_1502, W[803], ({ auto t_1504 = h_1238; tru(t_1504) ? get(h_1238, W[803], &C[752]) : t_1504; })); t_1502; }) : NUL_()), &C[753]);
-if ((tru(get(E[0], W[785], &C[754])) && (tru(js_mcall(get(E[0], W[791], &C[755]), W[804], M_some, 1, Vs({ js_fn(w203, nullptr, 0) }))) || (tru(get(E[0], W[792], &C[757])) && !tru(get(get(E[0], W[792], &C[758]), W[676], &C[759])))))) { (void)b218(E[0]); }
+V H_1236 = (tru(get(js_global("window"), W[643], &C[735])) ? js_mcall(get(js_global("window"), W[643], &C[736]), W[801], M_none, 2, Vs({ get(E[0], W[786], &C[737]), get(E[0], W[787], &C[738]) })) : js_objlit(KT[259], Vs({ js_arr(nullptr, 0), NUL_() }), 2)); (void)H_1236;
+V old_1237 = get(E[0], W[790], &C[739]); (void)old_1237;
+set(E[0], W[790], js_mcall(get(H_1236, W[790], &C[740]), W[266], M_map, 1, Vs({ js_fn(w202, Vs({ old_1237 }), 1) })), &C[747]);
+V h_1238 = get(E[0], W[791], &C[748]); (void)h_1238;
+set(E[0], W[791], (tru(get(H_1236, W[791], &C[749])) ? ({ V t_1502 = js_objlit(nullptr, nullptr, 0); js_assign(t_1502, get(H_1236, W[791], &C[750])); js_put(t_1502, W[674], ({ auto t_1503 = h_1238; tru(t_1503) ? get(h_1238, W[674], &C[751]) : t_1503; })); js_put(t_1502, W[802], ({ auto t_1504 = h_1238; tru(t_1504) ? get(h_1238, W[802], &C[752]) : t_1504; })); t_1502; }) : NUL_()), &C[753]);
+if ((tru(get(E[0], W[783], &C[754])) && (tru(js_mcall(get(E[0], W[790], &C[755]), W[803], M_some, 1, Vs({ js_fn(w203, nullptr, 0) }))) || (tru(get(E[0], W[791], &C[757])) && !tru(get(get(E[0], W[791], &C[758]), W[674], &C[759])))))) { (void)b218(E[0]); }
 return UNDEF;
 }
 static V w201(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b201(E)); }
@@ -3759,33 +3759,33 @@ static V w201(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b
 static V b204(V *E, V p_1244) {
 V best_1245 = val(0); (void)best_1245;
 float d_1246 = 1000000000.f; (void)d_1246;
-{ V l_1566 = js_arr(Vs({ HIP_1065, CHEST_1066, HEAD_1067, HL_1072, HR_1073, FL_1078, FR_1079 }), 7); if (l_1566.t != T_OBJ || l_1566.o->kind != K_ARR) js_bad("for of"); else for (int i_1567 = 0; i_1567 < l_1566.o->n; i_1567++) { V i_1247 = l_1566.o->v[i_1567]; (void)i_1247; { V v_1248 = idx(get(E[0], W[785], &C[872]), i_1247); (void)v_1248;
+{ V l_1566 = js_arr(Vs({ HIP_1065, CHEST_1066, HEAD_1067, HL_1072, HR_1073, FL_1078, FR_1079 }), 7); if (l_1566.t != T_OBJ || l_1566.o->kind != K_ARR) js_bad("for of"); else for (int i_1567 = 0; i_1567 < l_1566.o->n; i_1567++) { V i_1247 = l_1566.o->v[i_1567]; (void)i_1247; { V v_1248 = idx(get(E[0], W[783], &C[872]), i_1247); (void)v_1248;
 float l_1249 = hyp((num(idx(v_1248, 0)) - num(idx(p_1244, 0))), (num(idx(v_1248, 1)) - num(idx(p_1244, 1)))); (void)l_1249;
 if (((l_1249 < d_1246))) { d_1246 = l_1249;
 best_1245 = i_1247; } } } }
-set(E[0], W[789], js_objlit(KT[263], Vs({ best_1245, js_arr(Vs({ idx(p_1244, 0), N(mx(0.2f, num(idx(p_1244, 1)))), idx(idx(get(E[0], W[785], &C[873]), best_1245), 2) }), 3) }), 2), &C[874]);
-set(E[0], W[696], val(1), &C[875]);
-set(E[0], W[701], val(0), &C[876]);
+set(E[0], W[788], js_objlit(KT[263], Vs({ best_1245, js_arr(Vs({ idx(p_1244, 0), N(mx(0.2f, num(idx(p_1244, 1)))), idx(idx(get(E[0], W[783], &C[873]), best_1245), 2) }), 3) }), 2), &C[874]);
+set(E[0], W[694], val(1), &C[875]);
+set(E[0], W[699], val(0), &C[876]);
 return UNDEF;
 }
 static V w204(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b204(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-body.js:71 */
 static V b205(V *E, V p_1250) {
-if (tru(get(E[0], W[789], &C[878]))) { setidx(get(get(E[0], W[789], &C[879]), W[676], &C[880]), 0, idx(p_1250, 0));
-setidx(get(get(E[0], W[789], &C[881]), W[676], &C[882]), 1, val(mx(0.2f, num(idx(p_1250, 1))))); }
+if (tru(get(E[0], W[788], &C[878]))) { setidx(get(get(E[0], W[788], &C[879]), W[674], &C[880]), 0, idx(p_1250, 0));
+setidx(get(get(E[0], W[788], &C[881]), W[674], &C[882]), 1, val(mx(0.2f, num(idx(p_1250, 1))))); }
 return UNDEF;
 }
 static V w205(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b205(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-body.js:72 */
 static V b206(V *E) {
-if (tru(get(E[0], W[789], &C[884]))) { set(E[0], W[789], NUL_(), &C[885]);
-set(E[0], W[796], val(0), &C[886]); }
+if (tru(get(E[0], W[788], &C[884]))) { set(E[0], W[788], NUL_(), &C[885]);
+set(E[0], W[795], val(0), &C[886]); }
 return UNDEF;
 }
 static V w206(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b206(E)); }
 /* a function, avatar-body.js:85 */
 static V b211(V *E, V v_1276, V i_1277) {
-return js_arr(Vs({ N(b177(num(idx(idx(get(E[0], W[317], &C[951]), i_1277), 0)), num(idx(v_1276, 0)), num(E[1]))), N(b177(num(idx(idx(get(E[0], W[317], &C[952]), i_1277), 1)), num(idx(v_1276, 1)), num(E[1]))), N(b177(num(idx(idx(get(E[0], W[317], &C[953]), i_1277), 2)), num(idx(v_1276, 2)), num(E[1]))) }), 3);
+return js_arr(Vs({ N(b177(num(idx(idx(get(E[0], W[315], &C[951]), i_1277), 0)), num(idx(v_1276, 0)), num(E[1]))), N(b177(num(idx(idx(get(E[0], W[315], &C[952]), i_1277), 1)), num(idx(v_1276, 1)), num(E[1]))), N(b177(num(idx(idx(get(E[0], W[315], &C[953]), i_1277), 2)), num(idx(v_1276, 2)), num(E[1]))) }), 3);
 }
 static V w211(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b211(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
 /* a function, avatar-body.js:86 */
@@ -3822,107 +3822,107 @@ return UNDEF;
 static V w209(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b209((n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF), (n > 2 ? num(A[2]) : NAN), (n > 3 ? A[3] : UNDEF))); }
 /* tick, avatar-body.js:80 */
 static V b210(V B_1261) {
-V D_1262 = get(B_1261, W[788], &C[892]); (void)D_1262;
+V D_1262 = get(B_1261, W[787], &C[892]); (void)D_1262;
 V M_1263 = get(B_1261, W[43], &C[893]); (void)M_1263;
 ({ V t_1572 = B_1261;  auto t_1574 = js_add(get(t_1572, W[222], &C[894]), (DT_1054 * num(get(B_1261, W[132], &C[895])))); set(t_1572, W[222], t_1574, &C[894]); (void)0; });
 V t_1264 = get(B_1261, W[222], &C[896]); (void)t_1264;
-V end_1265 = get(idx(get(M_1263, W[673], &C[897]), (js_len(get(M_1263, W[673], &C[898])) - (float)(1))), W[222], &C[899]); (void)end_1265;
-if ((tru(get(M_1263, W[687], &C[900])) && ((num(t_1264) > num(end_1265))))) { t_1264 = js_add(idx(get(M_1263, W[687], &C[901]), 0), fmodf((num(t_1264) - num(idx(get(M_1263, W[687], &C[902]), 0))), (num(idx(get(M_1263, W[687], &C[903]), 1)) - num(idx(get(M_1263, W[687], &C[904]), 0))))); } else { if (tru(get(M_1263, W[674], &C[905]))) { if (((num(t_1264) > num(end_1265)))) { set(B_1261, W[222], val(({ auto t_1575 = fmodf(num(t_1264), num(end_1265)); t_1264 = val(t_1575); t_1575; })), &C[906]);
-set(B_1261, W[815], val(1), &C[907]); } } else { if (((num(t_1264) > num(end_1265)))) { if ((tru(get(M_1263, W[696], &C[908])) && !tru(get(B_1261, W[696], &C[909])))) { set(B_1261, W[696], val(1), &C[910]);
-set(B_1261, W[796], val(0), &C[911]);
-set(B_1261, W[701], val(0), &C[912]); } else { if (!tru(get(B_1261, W[696], &C[913]))) { V N_1273 = get(B_1261, W[794], &C[914]); (void)N_1273;
-if (tru(N_1273)) { V n_1274 = ((eq(S(js_typeof(N_1273)), S(W[816]))) ? js_call(N_1273, 0, nullptr) : N_1273); (void)n_1274;
-set(B_1261, W[317], NUL_(), &C[915]);
+V end_1265 = get(idx(get(M_1263, W[671], &C[897]), (js_len(get(M_1263, W[671], &C[898])) - (float)(1))), W[222], &C[899]); (void)end_1265;
+if ((tru(get(M_1263, W[685], &C[900])) && ((num(t_1264) > num(end_1265))))) { t_1264 = js_add(idx(get(M_1263, W[685], &C[901]), 0), fmodf((num(t_1264) - num(idx(get(M_1263, W[685], &C[902]), 0))), (num(idx(get(M_1263, W[685], &C[903]), 1)) - num(idx(get(M_1263, W[685], &C[904]), 0))))); } else { if (tru(get(M_1263, W[672], &C[905]))) { if (((num(t_1264) > num(end_1265)))) { set(B_1261, W[222], val(({ auto t_1575 = fmodf(num(t_1264), num(end_1265)); t_1264 = val(t_1575); t_1575; })), &C[906]);
+set(B_1261, W[814], val(1), &C[907]); } } else { if (((num(t_1264) > num(end_1265)))) { if ((tru(get(M_1263, W[694], &C[908])) && !tru(get(B_1261, W[694], &C[909])))) { set(B_1261, W[694], val(1), &C[910]);
+set(B_1261, W[795], val(0), &C[911]);
+set(B_1261, W[699], val(0), &C[912]); } else { if (!tru(get(B_1261, W[694], &C[913]))) { V N_1273 = get(B_1261, W[793], &C[914]); (void)N_1273;
+if (tru(N_1273)) { V n_1274 = ((eq(S(js_typeof(N_1273)), S(W[815]))) ? js_call(N_1273, 0, nullptr) : N_1273); (void)n_1274;
+set(B_1261, W[315], NUL_(), &C[915]);
 set(B_1261, W[43], ({ auto t_1576 = get(n_1274, W[43], &C[916]); tru(t_1576) ? t_1576 : n_1274; }), &C[917]);
-set(B_1261, W[794], (tru(get(n_1274, W[43], &C[918])) ? get(n_1274, W[817], &C[919]) : NUL_()), &C[920]);
+set(B_1261, W[793], (tru(get(n_1274, W[43], &C[918])) ? get(n_1274, W[816], &C[919]) : NUL_()), &C[920]);
 set(B_1261, W[222], val(({ auto t_1577 = 0; t_1264 = val(t_1577); t_1577; })), &C[921]);
-set(B_1261, W[790], val(1), &C[922]);
-set(B_1261, W[819], get(B_1261, W[818], &C[923]), &C[924]);
-set(B_1261, W[790], val(0), &C[925]);
-set(B_1261, W[317], get(B_1261, W[818], &C[926]), &C[927]); } else { t_1264 = end_1265; } } } } } }
-V A_1266 = b194(get(B_1261, W[43], &C[928]), num(t_1264), D_1262, N((float)((tru(get(B_1261, W[820], &C[929])) ? 2 : (tru(get(get(get(B_1261, W[787], &C[930]), W[362], &C[931]), W[328], &C[932])) ? 1 : 0))))); (void)A_1266;
-V q_1267 = get(A_1266, W[785], &C[933]); (void)q_1267;
-({ V t_1578 = get(B_1261, W[215], &C[939]);  auto t_1580 = js_add(get(t_1578, W[223], &C[934]), ((num(get(get(A_1266, W[786], &C[935]), W[223], &C[936])) - num(get(get(B_1261, W[215], &C[937]), W[223], &C[938]))) * 0.12f)); set(t_1578, W[223], t_1580, &C[934]); (void)0; });
-({ V t_1581 = get(B_1261, W[215], &C[945]);  auto t_1583 = js_add(get(t_1581, W[104], &C[940]), ((num(get(get(A_1266, W[786], &C[941]), W[104], &C[942])) - num(get(get(B_1261, W[215], &C[943]), W[104], &C[944]))) * 0.16f)); set(t_1581, W[104], t_1583, &C[940]); (void)0; });
-if ((((num(get(B_1261, W[790], &C[946])) < (float)(1))) && tru(get(B_1261, W[317], &C[947])))) { set(B_1261, W[790], val(mn((float)(1), num(js_add(get(B_1261, W[790], &C[948]), (DT_1054 / 0.28f))))), &C[949]);
-float k_1275 = b178(num(get(B_1261, W[790], &C[950]))); (void)k_1275;
-q_1267 = js_mcall(q_1267, W[268], M_map, 1, Vs({ js_fn(w211, Vs({ B_1261, val(k_1275) }), 2) })); }
-if (!tru(get(B_1261, W[785], &C[954]))) { set(B_1261, W[785], js_mcall(q_1267, W[268], M_map, 1, Vs({ js_fn(w212, nullptr, 0) })), &C[955]);
-set(B_1261, W[316], js_mcall(q_1267, W[268], M_map, 1, Vs({ js_fn(w213, nullptr, 0) })), &C[956]);
+set(B_1261, W[789], val(1), &C[922]);
+set(B_1261, W[818], get(B_1261, W[817], &C[923]), &C[924]);
+set(B_1261, W[789], val(0), &C[925]);
+set(B_1261, W[315], get(B_1261, W[817], &C[926]), &C[927]); } else { t_1264 = end_1265; } } } } } }
+V A_1266 = b194(get(B_1261, W[43], &C[928]), num(t_1264), D_1262, N((float)((tru(get(B_1261, W[819], &C[929])) ? 2 : (tru(get(get(get(B_1261, W[786], &C[930]), W[360], &C[931]), W[326], &C[932])) ? 1 : 0))))); (void)A_1266;
+V q_1267 = get(A_1266, W[783], &C[933]); (void)q_1267;
+({ V t_1578 = get(B_1261, W[215], &C[939]);  auto t_1580 = js_add(get(t_1578, W[223], &C[934]), ((num(get(get(A_1266, W[784], &C[935]), W[223], &C[936])) - num(get(get(B_1261, W[215], &C[937]), W[223], &C[938]))) * 0.12f)); set(t_1578, W[223], t_1580, &C[934]); (void)0; });
+({ V t_1581 = get(B_1261, W[215], &C[945]);  auto t_1583 = js_add(get(t_1581, W[104], &C[940]), ((num(get(get(A_1266, W[784], &C[941]), W[104], &C[942])) - num(get(get(B_1261, W[215], &C[943]), W[104], &C[944]))) * 0.16f)); set(t_1581, W[104], t_1583, &C[940]); (void)0; });
+if ((((num(get(B_1261, W[789], &C[946])) < (float)(1))) && tru(get(B_1261, W[315], &C[947])))) { set(B_1261, W[789], val(mn((float)(1), num(js_add(get(B_1261, W[789], &C[948]), (DT_1054 / 0.28f))))), &C[949]);
+float k_1275 = b178(num(get(B_1261, W[789], &C[950]))); (void)k_1275;
+q_1267 = js_mcall(q_1267, W[266], M_map, 1, Vs({ js_fn(w211, Vs({ B_1261, val(k_1275) }), 2) })); }
+if (!tru(get(B_1261, W[783], &C[954]))) { set(B_1261, W[783], js_mcall(q_1267, W[266], M_map, 1, Vs({ js_fn(w212, nullptr, 0) })), &C[955]);
+set(B_1261, W[314], js_mcall(q_1267, W[266], M_map, 1, Vs({ js_fn(w213, nullptr, 0) })), &C[956]);
 (void)b218(B_1261); }
-V goal_1268 = ({ auto t_1585 = get(B_1261, W[818], &C[957]); tru(t_1585) ? t_1585 : q_1267; }); (void)goal_1268;
-V p_1269 = get(B_1261, W[785], &C[958]); (void)p_1269;
-V v_1270 = get(B_1261, W[316], &C[959]); (void)v_1270;
-V old_1271 = js_mcall(p_1269, W[268], M_map, 1, Vs({ js_fn(w214, nullptr, 0) })); (void)old_1271;
+V goal_1268 = ({ auto t_1585 = get(B_1261, W[817], &C[957]); tru(t_1585) ? t_1585 : q_1267; }); (void)goal_1268;
+V p_1269 = get(B_1261, W[783], &C[958]); (void)p_1269;
+V v_1270 = get(B_1261, W[314], &C[959]); (void)v_1270;
+V old_1271 = js_mcall(p_1269, W[266], M_map, 1, Vs({ js_fn(w214, nullptr, 0) })); (void)old_1271;
 float m_1272 = (float)(1); (void)m_1272;
-if (tru(get(B_1261, W[696], &C[960]))) { m_1272 = (float)(0);
-if (!tru(get(B_1261, W[789], &C[961]))) { ({ V t_1587 = B_1261;  auto t_1589 = js_add(get(t_1587, W[796], &C[962]), DT_1054); set(t_1587, W[796], t_1589, &C[962]); (void)0; });
-if ((((num(get(B_1261, W[796], &C[963])) > 1.7f)) && !tru(get(B_1261, W[701], &C[964])))) { set(B_1261, W[701], val(0.001f), &C[965]); } }
-if (tru(get(B_1261, W[701], &C[966]))) { if (tru(get(get(B_1261, W[43], &C[967]), W[696], &C[968]))) { set(B_1261, W[43], js_mcall(get(js_global("window"), W[775], &C[969]), W[772], M_none, 1, Vs({ S(W[677]) })), &C[970]);
+if (tru(get(B_1261, W[694], &C[960]))) { m_1272 = (float)(0);
+if (!tru(get(B_1261, W[788], &C[961]))) { ({ V t_1587 = B_1261;  auto t_1589 = js_add(get(t_1587, W[795], &C[962]), DT_1054); set(t_1587, W[795], t_1589, &C[962]); (void)0; });
+if ((((num(get(B_1261, W[795], &C[963])) > 1.7f)) && !tru(get(B_1261, W[699], &C[964])))) { set(B_1261, W[699], val(0.001f), &C[965]); } }
+if (tru(get(B_1261, W[699], &C[966]))) { if (tru(get(get(B_1261, W[43], &C[967]), W[694], &C[968]))) { set(B_1261, W[43], js_mcall(get(js_global("window"), W[773], &C[969]), W[770], M_none, 1, Vs({ S(W[675]) })), &C[970]);
 set(B_1261, W[222], val(0), &C[971]); }
-({ V t_1590 = B_1261;  auto t_1592 = js_add(get(t_1590, W[701], &C[972]), (DT_1054 / 1.1f)); set(t_1590, W[701], t_1592, &C[972]); (void)0; });
-m_1272 = b178(b176(num(get(B_1261, W[701], &C[973])), (float)(0), (float)(1)));
+({ V t_1590 = B_1261;  auto t_1592 = js_add(get(t_1590, W[699], &C[972]), (DT_1054 / 1.1f)); set(t_1590, W[699], t_1592, &C[972]); (void)0; });
+m_1272 = b178(b176(num(get(B_1261, W[699], &C[973])), (float)(0), (float)(1)));
 m_1272 *= m_1272;
-if (((num(get(B_1261, W[701], &C[974])) >= (float)(1)))) { set(B_1261, W[696], val(0), &C[975]);
-set(B_1261, W[701], val(0), &C[976]);
+if (((num(get(B_1261, W[699], &C[974])) >= (float)(1)))) { set(B_1261, W[694], val(0), &C[975]);
+set(B_1261, W[699], val(0), &C[976]);
 m_1272 = (float)(1); }
-({ V t_1593 = get(B_1261, W[215], &C[978]);  auto t_1595 = (num(get(t_1593, W[223], &C[977])) * 0.97f); set(t_1593, W[223], val(t_1595), &C[977]); (void)0; }); } else { ({ V t_1596 = get(B_1261, W[215], &C[983]);  auto t_1598 = js_add(get(t_1596, W[223], &C[979]), (((float)((tru(get(B_1261, W[789], &C[980])) ? 0 : 1)) - num(get(get(B_1261, W[215], &C[981]), W[223], &C[982]))) * 0.05f)); set(t_1596, W[223], t_1598, &C[979]); (void)0; }); }
-if (tru(get(B_1261, W[789], &C[984]))) { ({ V t_1599 = get(B_1261, W[215], &C[988]);  auto t_1601 = js_add(get(t_1599, W[104], &C[985]), ((0.7f - num(get(get(B_1261, W[215], &C[986]), W[104], &C[987]))) * 0.1f)); set(t_1599, W[104], t_1601, &C[985]); (void)0; }); } }
+({ V t_1593 = get(B_1261, W[215], &C[978]);  auto t_1595 = (num(get(t_1593, W[223], &C[977])) * 0.97f); set(t_1593, W[223], val(t_1595), &C[977]); (void)0; }); } else { ({ V t_1596 = get(B_1261, W[215], &C[983]);  auto t_1598 = js_add(get(t_1596, W[223], &C[979]), (((float)((tru(get(B_1261, W[788], &C[980])) ? 0 : 1)) - num(get(get(B_1261, W[215], &C[981]), W[223], &C[982]))) * 0.05f)); set(t_1596, W[223], t_1598, &C[979]); (void)0; }); }
+if (tru(get(B_1261, W[788], &C[984]))) { ({ V t_1599 = get(B_1261, W[215], &C[988]);  auto t_1601 = js_add(get(t_1599, W[104], &C[985]), ((0.7f - num(get(get(B_1261, W[215], &C[986]), W[104], &C[987]))) * 0.1f)); set(t_1599, W[104], t_1601, &C[985]); (void)0; }); } }
 { int i_1280 = 0; (void)i_1280; for (; ((i_1280 < 16)); i_1280++) { float k_1281 = (num(idx(FIRM_1091, i_1280)) * m_1272); (void)k_1281;
 float c_1282 = ((((float)(2) * 0.62f) * sqrtf(k_1281)) + (((float)(1) - m_1272) * 0.6f)); (void)c_1282;
-{ int j_1283 = 0; (void)j_1283; for (; ((j_1283 < 3)); j_1283++) { float gv_1284 = (tru(get(B_1261, W[818], &C[989])) ? b176(((num(idx(idx(q_1267, i_1280), j_1283)) - num(idx(idx(goal_1268, i_1280), j_1283))) / DT_1054), (float)((-60)), (float)(60)) : (float)(0)); (void)gv_1284;
+{ int j_1283 = 0; (void)j_1283; for (; ((j_1283 < 3)); j_1283++) { float gv_1284 = (tru(get(B_1261, W[817], &C[989])) ? b176(((num(idx(idx(q_1267, i_1280), j_1283)) - num(idx(idx(goal_1268, i_1280), j_1283))) / DT_1054), (float)((-60)), (float)(60)) : (float)(0)); (void)gv_1284;
 ({ V t_1602 = idx(v_1270, i_1280); auto t_1603 = j_1283; auto t_1604 = js_add(idx(t_1602, t_1603), (((((num(idx(idx(q_1267, i_1280), j_1283)) - num(idx(idx(p_1269, i_1280), j_1283))) * k_1281) + ((((gv_1284 * 0.85f) * m_1272) - num(idx(idx(v_1270, i_1280), j_1283))) * c_1282)) - ((((float)(j_1283) == (float)(1))) ? ((float)(G_1053) * ((float)(1) - m_1272)) : (float)(0))) * DT_1054)); setidx(t_1602, t_1603, t_1604); (void)0; });
 ({ V t_1605 = idx(p_1269, i_1280); auto t_1606 = j_1283; auto t_1607 = js_add(idx(t_1605, t_1606), (num(idx(idx(v_1270, i_1280), j_1283)) * DT_1054)); setidx(t_1605, t_1606, t_1607); (void)0; }); } } } }
-if (tru(get(B_1261, W[789], &C[990]))) { V h_1285 = get(B_1261, W[789], &C[991]); (void)h_1285;
-V a_1286 = idx(p_1269, get(h_1285, W[811], &C[992])); (void)a_1286;
-{ int j_1287 = 0; (void)j_1287; for (; ((j_1287 < 3)); j_1287++) { ({ V t_1608 = a_1286; auto t_1609 = j_1287; auto t_1610 = js_add(idx(t_1608, t_1609), ((num(idx(get(h_1285, W[676], &C[993]), j_1287)) - num(idx(a_1286, j_1287))) * 0.35f)); setidx(t_1608, t_1609, t_1610); (void)0; }); } } }
-{ int n_1288 = (tru(get(B_1261, W[696], &C[994])) ? 8 : 3); (void)n_1288; for (; tru(n_1288--); ) { { V l_1611 = get(B_1261, W[798], &C[995]); if (l_1611.t != T_OBJ || l_1611.o->kind != K_ARR) js_bad("for of"); else for (int i_1612 = 0; i_1612 < l_1611.o->n; i_1612++) { V t_1613 = l_1611.o->v[i_1612]; V a_1289 = idx(t_1613, 0); (void)a_1289; V b_1290 = idx(t_1613, 1); (void)b_1290; V l_1291 = idx(t_1613, 2); (void)l_1291; { (void)b209(idx(p_1269, a_1289), idx(p_1269, b_1290), num(l_1291), N((float)(1))); } } }
-if (tru(get(B_1261, W[696], &C[996]))) { { V l_1633 = get(B_1261, W[28], &C[997]); if (l_1633.t != T_OBJ || l_1633.o->kind != K_ARR) js_bad("for of"); else for (int i_1634 = 0; i_1634 < l_1633.o->n; i_1634++) { V t_1635 = l_1633.o->v[i_1634]; V a_1292 = idx(t_1635, 0); (void)a_1292; V b_1293 = idx(t_1635, 1); (void)b_1293; V l_1294 = idx(t_1635, 2); (void)l_1294; { (void)b209(idx(p_1269, a_1292), idx(p_1269, b_1293), num(l_1294), N((float)(0))); } } } }
-{ int i_1295 = 0; (void)i_1295; for (; ((i_1295 < 15)); i_1295++) { float r_1296 = (num(b190(N((float)(i_1295)), D_1262)) * (tru(get(B_1261, W[696], &C[998])) ? (float)(1) : 0.96f)); (void)r_1296;
+if (tru(get(B_1261, W[788], &C[990]))) { V h_1285 = get(B_1261, W[788], &C[991]); (void)h_1285;
+V a_1286 = idx(p_1269, get(h_1285, W[810], &C[992])); (void)a_1286;
+{ int j_1287 = 0; (void)j_1287; for (; ((j_1287 < 3)); j_1287++) { ({ V t_1608 = a_1286; auto t_1609 = j_1287; auto t_1610 = js_add(idx(t_1608, t_1609), ((num(idx(get(h_1285, W[674], &C[993]), j_1287)) - num(idx(a_1286, j_1287))) * 0.35f)); setidx(t_1608, t_1609, t_1610); (void)0; }); } } }
+{ int n_1288 = (tru(get(B_1261, W[694], &C[994])) ? 8 : 3); (void)n_1288; for (; tru(n_1288--); ) { { V l_1611 = get(B_1261, W[797], &C[995]); if (l_1611.t != T_OBJ || l_1611.o->kind != K_ARR) js_bad("for of"); else for (int i_1612 = 0; i_1612 < l_1611.o->n; i_1612++) { V t_1613 = l_1611.o->v[i_1612]; V a_1289 = idx(t_1613, 0); (void)a_1289; V b_1290 = idx(t_1613, 1); (void)b_1290; V l_1291 = idx(t_1613, 2); (void)l_1291; { (void)b209(idx(p_1269, a_1289), idx(p_1269, b_1290), num(l_1291), N((float)(1))); } } }
+if (tru(get(B_1261, W[694], &C[996]))) { { V l_1633 = get(B_1261, W[28], &C[997]); if (l_1633.t != T_OBJ || l_1633.o->kind != K_ARR) js_bad("for of"); else for (int i_1634 = 0; i_1634 < l_1633.o->n; i_1634++) { V t_1635 = l_1633.o->v[i_1634]; V a_1292 = idx(t_1635, 0); (void)a_1292; V b_1293 = idx(t_1635, 1); (void)b_1293; V l_1294 = idx(t_1635, 2); (void)l_1294; { (void)b209(idx(p_1269, a_1292), idx(p_1269, b_1293), num(l_1294), N((float)(0))); } } } }
+{ int i_1295 = 0; (void)i_1295; for (; ((i_1295 < 15)); i_1295++) { float r_1296 = (num(b190(N((float)(i_1295)), D_1262)) * (tru(get(B_1261, W[694], &C[998])) ? (float)(1) : 0.96f)); (void)r_1296;
 if (((num(idx(idx(p_1269, i_1295), 1)) < r_1296))) { setidx(idx(p_1269, i_1295), 1, val(r_1296)); } } }
-if (tru(get(B_1261, W[696], &C[999]))) { { int i_1297 = 0; (void)i_1297; for (; ((i_1297 < 16)); i_1297++) { setidx(idx(p_1269, i_1297), 0, val(b176(num(idx(idx(p_1269, i_1297), 0)), (-3.4f), 3.4f)));
+if (tru(get(B_1261, W[694], &C[999]))) { { int i_1297 = 0; (void)i_1297; for (; ((i_1297 < 16)); i_1297++) { setidx(idx(p_1269, i_1297), 0, val(b176(num(idx(idx(p_1269, i_1297), 0)), (-3.4f), 3.4f)));
 setidx(idx(p_1269, i_1297), 2, val(b176(num(idx(idx(p_1269, i_1297), 2)), (-1.6f), 1.6f))); } } } } }
 { int i_1298 = 0; (void)i_1298; for (; ((i_1298 < 16)); i_1298++) { bool down_1299 = (num(idx(idx(p_1269, i_1298), 1)) <= (num(b190(N((float)(i_1298)), D_1262)) * 1.01f)); (void)down_1299;
-{ int j_1300 = 0; (void)j_1300; for (; ((j_1300 < 3)); j_1300++) { setidx(idx(v_1270, i_1298), j_1300, val((((num(idx(idx(p_1269, i_1298), j_1300)) - num(idx(idx(old_1271, i_1298), j_1300))) / DT_1054) * (((tru(get(B_1261, W[696], &C[1000])) && (down_1299)) && (((float)(j_1300) != (float)(1)))) ? 0.9f : (float)(1))))); } } } }
-set(B_1261, W[818], q_1267, &C[1001]);
+{ int j_1300 = 0; (void)j_1300; for (; ((j_1300 < 3)); j_1300++) { setidx(idx(v_1270, i_1298), j_1300, val((((num(idx(idx(p_1269, i_1298), j_1300)) - num(idx(idx(old_1271, i_1298), j_1300))) / DT_1054) * (((tru(get(B_1261, W[694], &C[1000])) && (down_1299)) && (((float)(j_1300) != (float)(1)))) ? 0.9f : (float)(1))))); } } } }
+set(B_1261, W[817], q_1267, &C[1001]);
 (void)b226(B_1261, UNDEF);
 return UNDEF;
 }
 static V w210(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b210((n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-body.js:73 */
 static V b207(V *E, V dt_1251) {
-set(E[0], W[259], val(mn(0.05f, num(js_add(get(E[0], W[259], &C[888]), dt_1251)))), &C[889]);
-while (((num(get(E[0], W[259], &C[890])) >= DT_1054))) { ({ V t_1569 = E[0];  auto t_1571 = (num(get(t_1569, W[259], &C[891])) - DT_1054); set(t_1569, W[259], val(t_1571), &C[891]); (void)0; });
+set(E[0], W[198], val(mn(0.05f, num(js_add(get(E[0], W[198], &C[888]), dt_1251)))), &C[889]);
+while (((num(get(E[0], W[198], &C[890])) >= DT_1054))) { ({ V t_1569 = E[0];  auto t_1571 = (num(get(t_1569, W[198], &C[891])) - DT_1054); set(t_1569, W[198], val(t_1571), &C[891]); (void)0; });
 (void)b210(E[0]); }
 return UNDEF;
 }
 static V w207(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b207(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-body.js:74 */
 static V b208(V *E) {
-return b215(get(E[0], W[785], &C[1003]), get(E[0], W[788], &C[1004]));
+return b215(get(E[0], W[783], &C[1003]), get(E[0], W[787], &C[1004]));
 }
 static V w208(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b208(E)); }
 /* make, avatar-body.js:64 */
 static V b197(V av_1229) {
 V B_1230 = js_objlit(KT[258], Vs({ av_1229, b186(av_1229), NUL_(), NUL_(), NUL_(), N((float)(0)), N((float)(1)), N((float)(0)), NUL_(), NUL_(), N((float)(1)), js_objlit(KT[257], Vs({ N((float)(0)), N((float)(0)) }), 2), js_arr(nullptr, 0), NUL_(), N((float)(0)), NUL_(), NUL_(), N((float)(0)), N((float)(0)), N((float)(0)), NUL_() }), 21); (void)B_1230;
-set(B_1230, W[800], js_fn(w198, Vs({ B_1230 }), 1), &C[721]);
-set(B_1230, W[801], js_fn(w199, Vs({ B_1230 }), 1), &C[734]);
-set(B_1230, W[799], js_fn(w201, Vs({ B_1230 }), 1), &C[867]);
-set(B_1230, W[798], b195(get(B_1230, W[788], &C[868])), &C[869]);
-set(B_1230, W[28], b196(get(B_1230, W[788], &C[870])), &C[871]);
-set(B_1230, W[812], js_fn(w204, Vs({ B_1230 }), 1), &C[877]);
-set(B_1230, W[813], js_fn(w205, Vs({ B_1230 }), 1), &C[883]);
-set(B_1230, W[814], js_fn(w206, Vs({ B_1230 }), 1), &C[887]);
+set(B_1230, W[799], js_fn(w198, Vs({ B_1230 }), 1), &C[721]);
+set(B_1230, W[800], js_fn(w199, Vs({ B_1230 }), 1), &C[734]);
+set(B_1230, W[798], js_fn(w201, Vs({ B_1230 }), 1), &C[867]);
+set(B_1230, W[797], b195(get(B_1230, W[787], &C[868])), &C[869]);
+set(B_1230, W[28], b196(get(B_1230, W[787], &C[870])), &C[871]);
+set(B_1230, W[811], js_fn(w204, Vs({ B_1230 }), 1), &C[877]);
+set(B_1230, W[812], js_fn(w205, Vs({ B_1230 }), 1), &C[883]);
+set(B_1230, W[813], js_fn(w206, Vs({ B_1230 }), 1), &C[887]);
 set(B_1230, W[163], js_fn(w207, Vs({ B_1230 }), 1), &C[1002]);
-set(B_1230, W[821], js_fn(w208, Vs({ B_1230 }), 1), &C[1005]);
-(void)js_mcall(B_1230, W[799], M_none, 0, nullptr);
+set(B_1230, W[820], js_fn(w208, Vs({ B_1230 }), 1), &C[1005]);
+(void)js_mcall(B_1230, W[798], M_none, 0, nullptr);
 return B_1230;
 return UNDEF;
 }
 static V w197(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b197((n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-body.js:166 */
 static V b228(V *E) {
-V F_1450 = b215(get(E[0], W[785], &C[1014]), get(E[0], W[788], &C[1015])); (void)F_1450;
+V F_1450 = b215(get(E[0], W[783], &C[1014]), get(E[0], W[787], &C[1015])); (void)F_1450;
 (void)b226(E[1], F_1450);
 (void)b226(E[1], F_1450);
 return UNDEF;
@@ -3930,19 +3930,19 @@ return UNDEF;
 static V w228(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b228(E)); }
 /* a function, avatar-body.js:166 */
 static V b229(V *E) {
-return b215(get(E[0], W[785], &C[1017]), get(E[0], W[788], &C[1018]));
+return b215(get(E[0], W[783], &C[1017]), get(E[0], W[787], &C[1018]));
 }
 static V w229(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b229(E)); }
 /* twin, avatar-body.js:166 */
 static V b227(V B_1444, V av_1445) {
-V T_1446 = ({ V t_1636 = js_objlit(nullptr, nullptr, 0); js_assign(t_1636, B_1444); js_put(t_1636, W[787], av_1445); js_put(t_1636, W[788], ({ V t_1637 = js_objlit(nullptr, nullptr, 0); js_assign(t_1637, get(B_1444, W[788], &C[1006])); t_1637; })); js_put(t_1636, W[791], js_arr(nullptr, 0)); js_put(t_1636, W[792], NUL_()); t_1636; }); (void)T_1446;
-V H_1447 = js_mcall(get(js_global("window"), W[645], &C[1007]), W[802], M_none, 2, Vs({ av_1445, b186(av_1445) })); (void)H_1447;
-set(T_1446, W[791], get(H_1447, W[791], &C[1008]), &C[1009]);
-set(T_1446, W[792], get(H_1447, W[792], &C[1010]), &C[1011]);
-V F0_1448 = b215(get(B_1444, W[785], &C[1012]), get(B_1444, W[788], &C[1013])); (void)F0_1448;
+V T_1446 = ({ V t_1636 = js_objlit(nullptr, nullptr, 0); js_assign(t_1636, B_1444); js_put(t_1636, W[786], av_1445); js_put(t_1636, W[787], ({ V t_1637 = js_objlit(nullptr, nullptr, 0); js_assign(t_1637, get(B_1444, W[787], &C[1006])); t_1637; })); js_put(t_1636, W[790], js_arr(nullptr, 0)); js_put(t_1636, W[791], NUL_()); t_1636; }); (void)T_1446;
+V H_1447 = js_mcall(get(js_global("window"), W[643], &C[1007]), W[801], M_none, 2, Vs({ av_1445, b186(av_1445) })); (void)H_1447;
+set(T_1446, W[790], get(H_1447, W[790], &C[1008]), &C[1009]);
+set(T_1446, W[791], get(H_1447, W[791], &C[1010]), &C[1011]);
+V F0_1448 = b215(get(B_1444, W[783], &C[1012]), get(B_1444, W[787], &C[1013])); (void)F0_1448;
 { int i_1449 = 0; (void)i_1449; for (; ((i_1449 < 50)); i_1449++) { (void)b226(T_1446, F0_1448); } }
 set(T_1446, W[163], js_fn(w228, Vs({ B_1444, T_1446 }), 2), &C[1016]);
-set(T_1446, W[821], js_fn(w229, Vs({ B_1444 }), 1), &C[1019]);
+set(T_1446, W[820], js_fn(w229, Vs({ B_1444 }), 1), &C[1019]);
 return T_1446;
 return UNDEF;
 }
@@ -3954,11 +3954,11 @@ return js_arr(Vs({ N((float)(0)), N((float)(0)), N((float)(0)) }), 3);
 static V w231(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b231()); }
 /* still, avatar-body.js:167 */
 static V b230(V av_1451, V move_1452, float t_1453, V show_1454) {
-if (move_1452.t == T_UNDEF) move_1452 = S(W[677]); if (show_1454.t == T_UNDEF) show_1454 = B(false); V B_1455 = b197(av_1451); (void)B_1455;
-set(B_1455, W[43], js_mcall(get(js_global("window"), W[775], &C[1020]), W[772], M_none, 1, Vs({ move_1452 })), &C[1021]);
-set(B_1455, W[785], get(b194(get(B_1455, W[43], &C[1022]), t_1453, get(B_1455, W[788], &C[1023]), N((float)((tru(show_1454) ? 2 : (tru(get(get(av_1451, W[362], &C[1024]), W[328], &C[1025])) ? 1 : 0))))), W[785], &C[1026]), &C[1027]);
-set(B_1455, W[316], js_mcall(get(B_1455, W[785], &C[1028]), W[268], M_map, 1, Vs({ js_fn(w231, nullptr, 0) })), &C[1029]);
-V F_1456 = b215(get(B_1455, W[785], &C[1030]), get(B_1455, W[788], &C[1031])); (void)F_1456;
+if (move_1452.t == T_UNDEF) move_1452 = S(W[675]); if (show_1454.t == T_UNDEF) show_1454 = B(false); V B_1455 = b197(av_1451); (void)B_1455;
+set(B_1455, W[43], js_mcall(get(js_global("window"), W[773], &C[1020]), W[770], M_none, 1, Vs({ move_1452 })), &C[1021]);
+set(B_1455, W[783], get(b194(get(B_1455, W[43], &C[1022]), t_1453, get(B_1455, W[787], &C[1023]), N((float)((tru(show_1454) ? 2 : (tru(get(get(av_1451, W[360], &C[1024]), W[326], &C[1025])) ? 1 : 0))))), W[783], &C[1026]), &C[1027]);
+set(B_1455, W[314], js_mcall(get(B_1455, W[783], &C[1028]), W[266], M_map, 1, Vs({ js_fn(w231, nullptr, 0) })), &C[1029]);
+V F_1456 = b215(get(B_1455, W[783], &C[1030]), get(B_1455, W[787], &C[1031])); (void)F_1456;
 { int i_1457 = 0; (void)i_1457; for (; ((i_1457 < 90)); i_1457++) { (void)b226(B_1455, F_1456); } }
 return B_1455;
 return UNDEF;
@@ -3971,7 +3971,7 @@ return js_arr(Vs({ N((num(js_add(idx(a_1132, 0), idx(b_1133, 0))) / (float)(2)))
 static V w185(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b185((n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
 /* total, avatar-body.js:18 */
 static V b187(V D_1142) {
-return js_add(js_add(js_add(js_add(get(D_1142, W[782], &C[1032]), get(D_1142, W[777], &C[1033])), get(D_1142, W[778], &C[1034])), get(D_1142, W[186], &C[1035])), ((float)(2) * num(get(D_1142, W[483], &C[1036]))));
+return js_add(js_add(js_add(js_add(get(D_1142, W[780], &C[1032]), get(D_1142, W[775], &C[1033])), get(D_1142, W[776], &C[1034])), get(D_1142, W[186], &C[1035])), ((float)(2) * num(get(D_1142, W[481], &C[1036]))));
 }
 static V w187(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b187((n > 0 ? A[0] : UNDEF))); }
 /* the script avatar-body.js */
@@ -3991,7 +3991,7 @@ len_1061 = js_fn(w182, nullptr, 0);
 unit_1062 = js_fn(w183, nullptr, 0);
 cross_1063 = js_fn(w184, nullptr, 0);
 mid_1064 = js_fn(w185, nullptr, 0);
-V t_1638 = js_mcall(js_newarr(N((float)(16))), W[673], M_keys, 0, nullptr); HIP_1065 = idx(t_1638, 0); CHEST_1066 = idx(t_1638, 1); HEAD_1067 = idx(t_1638, 2); SL_1068 = idx(t_1638, 3); SR_1069 = idx(t_1638, 4); EL_1070 = idx(t_1638, 5); ER_1071 = idx(t_1638, 6); HL_1072 = idx(t_1638, 7); HR_1073 = idx(t_1638, 8); PL_1074 = idx(t_1638, 9); PR_1075 = idx(t_1638, 10); KL_1076 = idx(t_1638, 11); KR_1077 = idx(t_1638, 12); FL_1078 = idx(t_1638, 13); FR_1079 = idx(t_1638, 14); NOSE_1080 = idx(t_1638, 15);
+V t_1638 = js_mcall(js_newarr(N((float)(16))), W[671], M_keys, 0, nullptr); HIP_1065 = idx(t_1638, 0); CHEST_1066 = idx(t_1638, 1); HEAD_1067 = idx(t_1638, 2); SL_1068 = idx(t_1638, 3); SR_1069 = idx(t_1638, 4); EL_1070 = idx(t_1638, 5); ER_1071 = idx(t_1638, 6); HL_1072 = idx(t_1638, 7); HR_1073 = idx(t_1638, 8); PL_1074 = idx(t_1638, 9); PR_1075 = idx(t_1638, 10); KL_1076 = idx(t_1638, 11); KR_1077 = idx(t_1638, 12); FL_1078 = idx(t_1638, 13); FR_1079 = idx(t_1638, 14); NOSE_1080 = idx(t_1638, 15);
 
 total_1082 = js_fn(w187, nullptr, 0);
 
@@ -4023,7 +4023,7 @@ SPOT_1104 = js_arr(Vs({ N((float)(0)), N((float)(0)), N((float)(0)) }), 3);
 
 
 
-set(js_global("window"), W[851], js_objlit(KT[265], Vs({ make_1092, twin_1110, still_1111, place_1084, at_1088, sizes_1081, total_1082, frames_1095, out_1096, add_1058, sub_1059, dot_1060, unit_1062, len_1061, mid_1064, mix_1056, cl_1055, soft_1057, cross_1063, js_objlit(KT[264], Vs({ HIP_1065, CHEST_1066, HEAD_1067, SL_1068, SR_1069, EL_1070, ER_1071, HL_1072, HR_1073, PL_1074, PR_1075, KL_1076, KR_1077, FL_1078, FR_1079, NOSE_1080 }), 16) }), 20), &C[1037]);
+set(js_global("window"), W[850], js_objlit(KT[265], Vs({ make_1092, twin_1110, still_1111, place_1084, at_1088, sizes_1081, total_1082, frames_1095, out_1096, add_1058, sub_1059, dot_1060, unit_1062, len_1061, mid_1064, mix_1056, cl_1055, soft_1057, cross_1063, js_objlit(KT[264], Vs({ HIP_1065, CHEST_1066, HEAD_1067, SL_1068, SR_1069, EL_1070, ER_1071, HL_1072, HR_1073, PL_1074, PR_1075, KL_1076, KR_1077, FL_1078, FR_1079, NOSE_1080 }), 16) }), 20), &C[1037]);
 
 }
 /* line, avatar-draw.js:12 */
@@ -4067,7 +4067,7 @@ static V w246(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b
 /* oval, avatar-draw.js:15 */
 static V b247(V x_1767, V y_1768, V a_1769, V b_1770, V turn_1771, V c_1772) {
 (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
-(void)js_mcall(g_1663, W[852], M_ellipse, 7, Vs({ x_1767, y_1768, N(mx((float)(0), num(a_1769))), N(mx((float)(0), num(b_1770))), turn_1771, N((float)(0)), N(TAU_1651) }));
+(void)js_mcall(g_1663, W[851], M_ellipse, 7, Vs({ x_1767, y_1768, N(mx((float)(0), num(a_1769))), N(mx((float)(0), num(b_1770))), turn_1771, N((float)(0)), N(TAU_1651) }));
 set(g_1663, W[233], c_1772, &C[1044]);
 (void)js_mcall(g_1663, W[167], M_fill, 0, nullptr);
 return UNDEF;
@@ -4107,40 +4107,40 @@ return UNDEF;
 static V w258(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b258(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF), (n > 2 ? A[2] : UNDEF))); }
 /* headOf, avatar-draw.js:21 */
 static V b254(V B_1812) {
-V F_1813 = get(js_mcall(B_1812, W[821], M_none, 0, nullptr), W[483], &C[1045]); (void)F_1813;
-float up_1814 = hyp(num(idx(get(F_1813, W[803], &C[1046]), 0)), num(idx(get(F_1813, W[803], &C[1047]), 1))); (void)up_1814;
-int s_1815 = ((((num(idx(get(F_1813, W[805], &C[1048]), 2)) < (float)(0))) && ((up_1814 < 0.35f))) ? (-1) : 1); (void)s_1815;
-float a_1816 = (((up_1814 > 0.35f)) ? atan2f(num(idx(get(F_1813, W[803], &C[1049]), 0)), num(idx(get(F_1813, W[803], &C[1050]), 1))) : atan2f(((-num(idx(get(F_1813, W[94], &C[1051]), 1))) * (float)(s_1815)), (num(idx(get(F_1813, W[94], &C[1052]), 0)) * (float)(s_1815)))); (void)a_1816;
+V F_1813 = get(js_mcall(B_1812, W[820], M_none, 0, nullptr), W[481], &C[1045]); (void)F_1813;
+float up_1814 = hyp(num(idx(get(F_1813, W[802], &C[1046]), 0)), num(idx(get(F_1813, W[802], &C[1047]), 1))); (void)up_1814;
+int s_1815 = ((((num(idx(get(F_1813, W[804], &C[1048]), 2)) < (float)(0))) && ((up_1814 < 0.35f))) ? (-1) : 1); (void)s_1815;
+float a_1816 = (((up_1814 > 0.35f)) ? atan2f(num(idx(get(F_1813, W[802], &C[1049]), 0)), num(idx(get(F_1813, W[802], &C[1050]), 1))) : atan2f(((-num(idx(get(F_1813, W[94], &C[1051]), 1))) * (float)(s_1815)), (num(idx(get(F_1813, W[94], &C[1052]), 0)) * (float)(s_1815)))); (void)a_1816;
 float ca_1817 = cosf(a_1816); (void)ca_1817;
 float sa_1818 = sinf(a_1816); (void)sa_1818;
 V turn_1819 = js_fn(w255, Vs({ val(ca_1817), val(sa_1818) }), 2); (void)turn_1819;
 V r_1820 = js_call(turn_1819, 1, Vs({ get(F_1813, W[94], &C[1053]) })); (void)r_1820;
-V u_1821 = js_call(turn_1819, 1, Vs({ get(F_1813, W[803], &C[1054]) })); (void)u_1821;
-V f_1822 = js_call(turn_1819, 1, Vs({ get(F_1813, W[805], &C[1055]) })); (void)f_1822;
-V c_1823 = b243(get(F_1813, W[329], &C[1056])); (void)c_1823;
-float K_1824 = (num(S_1664) * num(get(get(B_1812, W[788], &C[1057]), W[483], &C[1058]))); (void)K_1824;
-V t_2925 = idx(TALL_1662, js_mcall(P_1639, W[23], M_none, 2, Vs({ get(B_1812, W[787], &C[1059]), S(W[215]) }))); V W_1825 = idx(t_2925, 0); (void)W_1825; V T_1826 = idx(t_2925, 1); (void)T_1826; V J_1827 = idx(t_2925, 2); (void)J_1827;
+V u_1821 = js_call(turn_1819, 1, Vs({ get(F_1813, W[802], &C[1054]) })); (void)u_1821;
+V f_1822 = js_call(turn_1819, 1, Vs({ get(F_1813, W[804], &C[1055]) })); (void)f_1822;
+V c_1823 = b243(get(F_1813, W[327], &C[1056])); (void)c_1823;
+float K_1824 = (num(S_1664) * num(get(get(B_1812, W[787], &C[1057]), W[481], &C[1058]))); (void)K_1824;
+V t_2925 = idx(TALL_1662, js_mcall(P_1639, W[23], M_none, 2, Vs({ get(B_1812, W[786], &C[1059]), S(W[215]) }))); V W_1825 = idx(t_2925, 0); (void)W_1825; V T_1826 = idx(t_2925, 1); (void)T_1826; V J_1827 = idx(t_2925, 2); (void)J_1827;
 V wide_1828 = js_call(mix_1648, 3, Vs({ N((float)(1)), W_1825, N(fabsf(num(idx(r_1820, 0)))) })); (void)wide_1828;
 V tall_1829 = js_call(mix_1648, 3, Vs({ N((float)(1)), T_1826, N(mx((float)(0), num(idx(u_1821, 1)))) })); (void)tall_1829;
 V put_1830 = js_fn(w256, Vs({ wide_1828, J_1827, tall_1829, c_1823, val(ca_1817), val(sa_1818), val(K_1824) }), 7); (void)put_1830;
 V see_1831 = js_fn(w257, Vs({ r_1820, u_1821, f_1822 }), 3); (void)see_1831;
 V pt_1832 = js_fn(w258, Vs({ see_1831, put_1830 }), 2); (void)pt_1832;
-return js_objlit(KT[266], Vs({ N(a_1816), r_1820, u_1821, f_1822, c_1823, N(K_1824), put_1830, see_1831, pt_1832, wide_1828, get(B_1812, W[788], &C[1060]), B((num(idx(f_1822, 2)) < (-0.12f))) }), 12);
+return js_objlit(KT[266], Vs({ N(a_1816), r_1820, u_1821, f_1822, c_1823, N(K_1824), put_1830, see_1831, pt_1832, wide_1828, get(B_1812, W[787], &C[1060]), B((num(idx(f_1822, 2)) < (-0.12f))) }), 12);
 return UNDEF;
 }
 static V w254(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b254((n > 0 ? A[0] : UNDEF))); }
 /* on, avatar-draw.js:29 */
 static V b259(V H_1844, V x_1845, V y_1846, float size_1847, V fn_1848, V z_1849) {
 V w_1850 = ((eq(z_1849, UNDEF)) ? N(sqrtf((((float)(1) - ((0.36f * num(x_1845)) * num(x_1845))) - ((0.36f * num(y_1846)) * num(y_1846))))) : z_1849); (void)w_1850;
-V n_1851 = idx(js_mcall(H_1844, W[856], M_none, 3, Vs({ N((num(x_1845) * 0.85f)), N((num(y_1846) * 0.5f)), N(0.75f) })), 2); (void)n_1851;
+V n_1851 = idx(js_mcall(H_1844, W[855], M_none, 3, Vs({ N((num(x_1845) * 0.85f)), N((num(y_1846) * 0.5f)), N(0.75f) })), 2); (void)n_1851;
 if (((num(n_1851) < 0.1f))) { return UNDEF; }
-V c_1852 = js_mcall(H_1844, W[857], M_none, 3, Vs({ x_1845, y_1846, w_1850 })); (void)c_1852;
-V sx_1853 = js_call(cl_1649, 3, Vs({ N((num(idx(get(H_1844, W[94], &C[1061]), 0)) - ((0.45f * num(x_1845)) * num(idx(get(H_1844, W[805], &C[1062]), 0))))), N(0.12f), N(1.05f) })); (void)sx_1853;
-V sy_1854 = js_call(cl_1649, 3, Vs({ idx(get(H_1844, W[803], &C[1063]), 1), N(0.25f), N((float)(1)) })); (void)sy_1854;
+V c_1852 = js_mcall(H_1844, W[856], M_none, 3, Vs({ x_1845, y_1846, w_1850 })); (void)c_1852;
+V sx_1853 = js_call(cl_1649, 3, Vs({ N((num(idx(get(H_1844, W[94], &C[1061]), 0)) - ((0.45f * num(x_1845)) * num(idx(get(H_1844, W[804], &C[1062]), 0))))), N(0.12f), N(1.05f) })); (void)sx_1853;
+V sy_1854 = js_call(cl_1649, 3, Vs({ idx(get(H_1844, W[802], &C[1063]), 1), N(0.25f), N((float)(1)) })); (void)sy_1854;
 (void)js_mcall(g_1663, W[228], M_save, 0, nullptr);
-(void)js_mcall(g_1663, W[301], M_translate, 2, Vs({ idx(c_1852, 0), idx(c_1852, 1) }));
-(void)js_mcall(g_1663, W[302], M_rotate, 1, Vs({ get(H_1844, W[853], &C[1064]) }));
-(void)js_mcall(g_1663, W[303], M_scale, 2, Vs({ N(((num(sx_1853) * size_1847) * num(get(H_1844, W[854], &C[1065])))), N(((num(sy_1854) * size_1847) * num(get(H_1844, W[854], &C[1066])))) }));
+(void)js_mcall(g_1663, W[298], M_translate, 2, Vs({ idx(c_1852, 0), idx(c_1852, 1) }));
+(void)js_mcall(g_1663, W[299], M_rotate, 1, Vs({ get(H_1844, W[852], &C[1064]) }));
+(void)js_mcall(g_1663, W[300], M_scale, 2, Vs({ N(((num(sx_1853) * size_1847) * num(get(H_1844, W[853], &C[1065])))), N(((num(sy_1854) * size_1847) * num(get(H_1844, W[853], &C[1066])))) }));
 (void)js_call(fn_1848, 0, nullptr);
 (void)js_mcall(g_1663, W[237], M_restore, 0, nullptr);
 return UNDEF;
@@ -4148,7 +4148,7 @@ return UNDEF;
 static V w259(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b259((n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF), (n > 2 ? A[2] : UNDEF), (n > 3 ? num(A[3]) : NAN), (n > 4 ? A[4] : UNDEF), (n > 5 ? A[5] : UNDEF))); }
 /* a function, avatar-draw.js:36 */
 static V b261(V *E, V q_1879) {
-return js_mcall(E[0], W[855], M_none, 2, Vs({ N((num(idx(q_1879, 0)) * 1.01f)), N((num(idx(q_1879, 1)) * 1.01f)) }));
+return js_mcall(E[0], W[854], M_none, 2, Vs({ N((num(idx(q_1879, 0)) * 1.01f)), N((num(idx(q_1879, 1)) * 1.01f)) }));
 }
 static V w261(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b261(E, (n > 0 ? A[0] : UNDEF))); }
 /* rim, avatar-draw.js:38 */
@@ -4169,7 +4169,7 @@ return 0;
 static V w263(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b263(E, (n > 0 ? num(A[0]) : NAN))); }
 /* a function, avatar-draw.js:39 */
 static V b264(V *E, V q_1884) {
-return js_mcall(E[0], W[855], M_none, 2, Vs({ N((num(idx(q_1884, 0)) * 1.01f)), N((num(idx(q_1884, 1)) * 1.01f)) }));
+return js_mcall(E[0], W[854], M_none, 2, Vs({ N((num(idx(q_1884, 0)) * 1.01f)), N((num(idx(q_1884, 1)) * 1.01f)) }));
 }
 static V w264(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b264(E, (n > 0 ? A[0] : UNDEF))); }
 /* cap, avatar-draw.js:34 */
@@ -4180,13 +4180,13 @@ int hid_1862 = 0; (void)hid_1862;
 { int i_1874 = 0; (void)i_1874; for (; ((i_1874 < N_1860)); i_1874++) { float a_1875 = (((float)(i_1874) / (float)(N_1860)) * TAU_1651); (void)a_1875;
 V y_1876 = js_call(height_1856, 1, Vs({ N((((a_1875 > PI_1650)) ? (a_1875 - TAU_1651) : a_1875)) })); (void)y_1876;
 float k_1877 = sqrtf(mx((float)(0), ((float)(1) - (num(y_1876) * num(y_1876))))); (void)k_1877;
-V q_1878 = js_mcall(H_1855, W[856], M_none, 3, Vs({ N((sinf(a_1875) * k_1877)), y_1876, N((cosf(a_1875) * k_1877)) })); (void)q_1878;
+V q_1878 = js_mcall(H_1855, W[855], M_none, 3, Vs({ N((sinf(a_1875) * k_1877)), y_1876, N((cosf(a_1875) * k_1877)) })); (void)q_1878;
 if (((fabsf(num(y_1876)) > 0.985f))) { setidx(q_1878, 2, val((-1))); }
 (void)js_mcall(p_1861, W[239], M_push, 1, Vs({ q_1878 }));
 if (((fabsf(num(idx(q_1878, 2))) < 1e-9f))) { setidx(q_1878, 2, val(0)); }
 if (((num(idx(q_1878, 2)) < (float)(0)))) { (void)hid_1862++; } } }
 if ((((float)(hid_1862) == (float)(N_1860)))) { return UNDEF; }
-if (!tru(hid_1862)) { return b245(js_mcall(p_1861, W[268], M_map, 1, Vs({ js_fn(w261, Vs({ H_1855 }), 1) })), c_1858, UNDEF); }
+if (!tru(hid_1862)) { return b245(js_mcall(p_1861, W[266], M_map, 1, Vs({ js_fn(w261, Vs({ H_1855 }), 1) })), c_1858, UNDEF); }
 int i0_1863 = 0; (void)i0_1863;
 while (!(((num(idx(idx(p_1861, (((i0_1863 + N_1860) - 1) % N_1860)), 2)) < (float)(0))) && ((num(idx(idx(p_1861, i0_1863), 2)) >= (float)(0))))) { (void)i0_1863++; }
 V seen_1864 = js_arr(nullptr, 0); (void)seen_1864;
@@ -4200,19 +4200,19 @@ V a1_1870 = val(atan2f(num(idx(A_1866, 1)), num(idx(A_1866, 0)))); (void)a1_1870
 V norm_1871 = js_fn(w263, Vs({ val(way_1868) }), 1); (void)norm_1871;
 a0_1869 = js_call(norm_1871, 1, Vs({ a0_1869 }));
 a1_1870 = js_call(norm_1871, 1, Vs({ a1_1870 }));
-V o_1872 = js_mcall(seen_1864, W[268], M_map, 1, Vs({ js_fn(w264, Vs({ H_1855 }), 1) })); (void)o_1872;
+V o_1872 = js_mcall(seen_1864, W[266], M_map, 1, Vs({ js_fn(w264, Vs({ H_1855 }), 1) })); (void)o_1872;
 int n_1873 = 26; (void)n_1873;
 { int i_1885 = 0; (void)i_1885; for (; ((i_1885 <= n_1873)); i_1885++) { float t_1886 = ((float)(i_1885) / (float)(n_1873)); (void)t_1886;
 V a_1887 = js_add(js_call(mix_1648, 3, Vs({ a0_1869, a1_1870, N(t_1886) })), way_1868); (void)a_1887;
 float k_1888 = (1.01f + ((fat_1857 - (float)(1)) * mn(mn((float)(1), ((float)(5) * t_1886)), ((float)(5) * ((float)(1) - t_1886))))); (void)k_1888;
-(void)js_mcall(o_1872, W[239], M_push, 1, Vs({ js_mcall(H_1855, W[855], M_none, 2, Vs({ N((cosf(num(a_1887)) * k_1888)), N((sinf(num(a_1887)) * k_1888)) })) })); } }
+(void)js_mcall(o_1872, W[239], M_push, 1, Vs({ js_mcall(H_1855, W[854], M_none, 2, Vs({ N((cosf(num(a_1887)) * k_1888)), N((sinf(num(a_1887)) * k_1888)) })) })); } }
 (void)b245(o_1872, c_1858, UNDEF);
 return UNDEF;
 }
 static V w260(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b260((n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF), (n > 2 ? num(A[2]) : NAN), (n > 3 ? A[3] : UNDEF), (n > 4 ? A[4] : UNDEF))); }
 /* a function, avatar-draw.js:44 */
 static V b266(V *E, V p_2927) {
-V y_1895 = idx(p_2927, 0); (void)y_1895; V r_1896 = idx(p_2927, 1); (void)r_1896; return js_objlit(KT[267], Vs({ N((float)(0)), N((num(idx(get(E[0], W[803], &C[1067]), 1)) * num(y_1895))), r_1896, N((num(r_1896) * fabsf(num(idx(get(E[0], W[803], &C[1068]), 2))))) }), 4);
+V y_1895 = idx(p_2927, 0); (void)y_1895; V r_1896 = idx(p_2927, 1); (void)r_1896; return js_objlit(KT[267], Vs({ N((float)(0)), N((num(idx(get(E[0], W[802], &C[1067]), 1)) * num(y_1895))), r_1896, N((num(r_1896) * fabsf(num(idx(get(E[0], W[802], &C[1068]), 2))))) }), 4);
 }
 static V w266(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b266(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-draw.js:44 */
@@ -4224,21 +4224,21 @@ static V w267(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b
 static V b268(V *E, V e_1899) {
 V o_1900 = js_arr(nullptr, 0); (void)o_1900;
 { int i_1901 = 0; (void)i_1901; for (; ((i_1901 < 24)); i_1901++) { float a_1902 = (((float)(i_1901) / (float)(24)) * TAU_1651); (void)a_1902;
-(void)js_mcall(o_1900, W[239], M_push, 1, Vs({ js_mcall(E[0], W[855], M_none, 2, Vs({ js_add(get(e_1899, W[296], &C[1070]), (cosf(a_1902) * num(get(e_1899, W[853], &C[1071])))), N((mx((-0.4f), num(get(e_1899, W[81], &C[1072]))) + (sinf(a_1902) * num(get(e_1899, W[662], &C[1073]))))) })) })); } }
+(void)js_mcall(o_1900, W[239], M_push, 1, Vs({ js_mcall(E[0], W[854], M_none, 2, Vs({ js_add(get(e_1899, W[293], &C[1070]), (cosf(a_1902) * num(get(e_1899, W[852], &C[1071])))), N((mx((-0.4f), num(get(e_1899, W[81], &C[1072]))) + (sinf(a_1902) * num(get(e_1899, W[660], &C[1073]))))) })) })); } }
 return o_1900;
 return UNDEF;
 }
 static V w268(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b268(E, (n > 0 ? A[0] : UNDEF))); }
 /* rings, avatar-draw.js:43 */
 static V b265(V H_1889, V list_1890, V c_1891) {
-V E_1892 = js_mcall(list_1890, W[268], M_map, 1, Vs({ js_fn(w266, Vs({ H_1889 }), 1) })); (void)E_1892;
-V order_1893 = js_mcall(E_1892, W[268], M_map, 1, Vs({ js_fn(w267, nullptr, 0) })); (void)order_1893;
-if (((num(idx(get(H_1889, W[803], &C[1069]), 2)) < (float)(0)))) { (void)js_mcall(order_1893, W[270], M_reverse, 0, nullptr); }
+V E_1892 = js_mcall(list_1890, W[266], M_map, 1, Vs({ js_fn(w266, Vs({ H_1889 }), 1) })); (void)E_1892;
+V order_1893 = js_mcall(E_1892, W[266], M_map, 1, Vs({ js_fn(w267, nullptr, 0) })); (void)order_1893;
+if (((num(idx(get(H_1889, W[802], &C[1069]), 2)) < (float)(0)))) { (void)js_mcall(order_1893, W[268], M_reverse, 0, nullptr); }
 V el_1894 = js_fn(w268, Vs({ H_1889 }), 1); (void)el_1894;
 { int j_1903 = 0; (void)j_1903; for (; (((float)(j_1903) < js_len(order_1893))); j_1903++) { V e_1904 = idx(E_1892, idx(order_1893, j_1903)); (void)e_1904;
 (void)b245(js_call(el_1894, 1, Vs({ e_1904 })), c_1891, N((float)(1)));
 if (tru(j_1903)) { V d_1905 = idx(E_1892, idx(order_1893, (j_1903 - 1))); (void)d_1905;
-(void)b245(js_arr(Vs({ js_mcall(H_1889, W[855], M_none, 2, Vs({ N((-num(get(d_1905, W[853], &C[1074])))), get(d_1905, W[81], &C[1075]) })), js_mcall(H_1889, W[855], M_none, 2, Vs({ get(d_1905, W[853], &C[1076]), get(d_1905, W[81], &C[1077]) })), js_mcall(H_1889, W[855], M_none, 2, Vs({ get(e_1904, W[853], &C[1078]), get(e_1904, W[81], &C[1079]) })), js_mcall(H_1889, W[855], M_none, 2, Vs({ N((-num(get(e_1904, W[853], &C[1080])))), get(e_1904, W[81], &C[1081]) })) }), 4), c_1891, N((float)(1))); } } }
+(void)b245(js_arr(Vs({ js_mcall(H_1889, W[854], M_none, 2, Vs({ N((-num(get(d_1905, W[852], &C[1074])))), get(d_1905, W[81], &C[1075]) })), js_mcall(H_1889, W[854], M_none, 2, Vs({ get(d_1905, W[852], &C[1076]), get(d_1905, W[81], &C[1077]) })), js_mcall(H_1889, W[854], M_none, 2, Vs({ get(e_1904, W[852], &C[1078]), get(e_1904, W[81], &C[1079]) })), js_mcall(H_1889, W[854], M_none, 2, Vs({ N((-num(get(e_1904, W[852], &C[1080])))), get(e_1904, W[81], &C[1081]) })) }), 4), c_1891, N((float)(1))); } } }
 return UNDEF;
 }
 static V w265(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b265((n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF), (n > 2 ? A[2] : UNDEF))); }
@@ -4254,7 +4254,7 @@ return (((v_1936 < 0.5f)) ? js_call(mix_1648, 3, Vs({ N(0.6f), N((float)(1)), N(
 static V w279(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b279((n > 0 ? num(A[0]) : NAN))); }
 /* lock, avatar-draw.js:69 */
 static V b281(V *E, V at_1950, V n_1951, float step_1952, float w_1953, V more_1954) {
-return js_mcall(E[0], W[239], M_push, 1, Vs({ ({ V t_2928 = js_objlit(nullptr, nullptr, 0); js_put(t_2928, W[271], S(W[483])); js_put(t_2928, W[92], at_1950); js_put(t_2928, W[315], n_1951); js_put(t_2928, W[163], N((step_1952 * num(E[1])))); js_put(t_2928, W[807], N(2.4f)); js_put(t_2928, W[87], N((w_1953 * num(E[1])))); js_put(t_2928, W[171], S(W[161])); js_assign(t_2928, more_1954); t_2928; }) }));
+return js_mcall(E[0], W[239], M_push, 1, Vs({ ({ V t_2928 = js_objlit(nullptr, nullptr, 0); js_put(t_2928, W[269], S(W[481])); js_put(t_2928, W[92], at_1950); js_put(t_2928, W[313], n_1951); js_put(t_2928, W[163], N((step_1952 * num(E[1])))); js_put(t_2928, W[806], N(2.4f)); js_put(t_2928, W[87], N((w_1953 * num(E[1])))); js_put(t_2928, W[171], S(W[161])); js_assign(t_2928, more_1954); t_2928; }) }));
 }
 static V w281(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b281(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF), (n > 2 ? num(A[2]) : NAN), (n > 3 ? num(A[3]) : NAN), (n > 4 ? A[4] : UNDEF))); }
 /* around, avatar-draw.js:70 */
@@ -4268,38 +4268,38 @@ V strings_1939 = js_arr(nullptr, 0); (void)strings_1939;
 V h_1940 = idx(HAIR_1685, js_mcall(P_1639, W[23], M_none, 2, Vs({ av_1937, S(W[161]) }))); (void)h_1940;
 V L_1941 = b278(num(get(get(av_1937, W[161], &C[1082]), W[27], &C[1083]))); (void)L_1941;
 V W_1942 = b279(num(get(get(av_1937, W[161], &C[1084]), W[24], &C[1085]))); (void)W_1942;
-V T_1943 = get(D_1938, W[483], &C[1086]); (void)T_1943;
+V T_1943 = get(D_1938, W[481], &C[1086]); (void)T_1943;
 V lock_1944 = js_fn(w281, Vs({ strings_1939, T_1943 }), 2); (void)lock_1944;
 V around_1945 = js_fn(w282, nullptr, 0); (void)around_1945;
-if ((eq(get(h_1940, W[859], &C[1087]), S(W[860])))) { { int i_1958 = 0; (void)i_1958; for (; ((i_1958 < 9)); i_1958++) { V a_1959 = js_call(mix_1648, 3, Vs({ N(1.25f), N((TAU_1651 - 1.25f)), N(((float)(i_1958) / (float)(8))) })); (void)a_1959;
-(void)js_call(lock_1944, 5, Vs({ js_call(around_1945, 2, Vs({ a_1959, N(0.12f) })), N((float)(2)), N((0.46f * num(L_1941))), N((0.52f * num(W_1942))), js_objlit(KT[268], Vs({ N(0.1f), js_arr(Vs({ N((sinf(num(a_1959)) * 0.25f)), N((float)((-1))), N((cosf(num(a_1959)) * 0.25f)) }), 3), S(W[861]) }), 3) })); } } }
-if ((eq(get(h_1940, W[859], &C[1088]), S(W[862])))) { { int i_1960 = 0; (void)i_1960; for (; ((i_1960 < 9)); i_1960++) { V a_1961 = js_call(mix_1648, 3, Vs({ N(1.3f), N((TAU_1651 - 1.3f)), N(((float)(i_1960) / (float)(8))) })); (void)a_1961;
+if ((eq(get(h_1940, W[858], &C[1087]), S(W[859])))) { { int i_1958 = 0; (void)i_1958; for (; ((i_1958 < 9)); i_1958++) { V a_1959 = js_call(mix_1648, 3, Vs({ N(1.25f), N((TAU_1651 - 1.25f)), N(((float)(i_1958) / (float)(8))) })); (void)a_1959;
+(void)js_call(lock_1944, 5, Vs({ js_call(around_1945, 2, Vs({ a_1959, N(0.12f) })), N((float)(2)), N((0.46f * num(L_1941))), N((0.52f * num(W_1942))), js_objlit(KT[268], Vs({ N(0.1f), js_arr(Vs({ N((sinf(num(a_1959)) * 0.25f)), N((float)((-1))), N((cosf(num(a_1959)) * 0.25f)) }), 3), S(W[860]) }), 3) })); } } }
+if ((eq(get(h_1940, W[858], &C[1088]), S(W[861])))) { { int i_1960 = 0; (void)i_1960; for (; ((i_1960 < 9)); i_1960++) { V a_1961 = js_call(mix_1648, 3, Vs({ N(1.3f), N((TAU_1651 - 1.3f)), N(((float)(i_1960) / (float)(8))) })); (void)a_1961;
 (void)js_call(lock_1944, 5, Vs({ js_call(around_1945, 2, Vs({ a_1961, N(0.15f) })), N((float)(3)), N((0.32f * num(L_1941))), N((0.46f * num(W_1942))), js_objlit(KT[269], Vs({ S(W[108]) }), 1) })); } } }
-if ((eq(get(h_1940, W[859], &C[1089]), S(W[863])))) { { int i_1962 = 0; (void)i_1962; for (; ((i_1962 < 6)); i_1962++) { V a_1963 = js_call(mix_1648, 3, Vs({ N(2.1f), N((TAU_1651 - 2.1f)), N(((float)(i_1962) / (float)(5))) })); (void)a_1963;
-(void)js_call(lock_1944, 5, Vs({ js_call(around_1945, 2, Vs({ a_1963, N((-0.15f)) })), N((float)(3)), N((0.36f * num(L_1941))), N((0.46f * num(W_1942))), js_objlit(KT[269], Vs({ S(W[861]) }), 1) })); } } }
-if ((eq(get(h_1940, W[859], &C[1090]), S(W[67])))) { (void)js_call(lock_1944, 5, Vs({ js_arr(Vs({ N(0.88f), N((-0.05f)), N(0.1f) }), 3), N((float)(5)), N((0.4f * num(L_1941))), N((0.46f * num(W_1942))), js_objlit(KT[270], Vs({ S(W[864]), js_arr(Vs({ N((float)(1)), N(0.1f), N(0.1f) }), 3), N((float)(1)) }), 3) })); }
-if (((eq(get(h_1940, W[859], &C[1091]), S(W[38]))) || (eq(get(h_1940, W[859], &C[1092]), S(W[865]))))) { bool wave_1964 = eq(get(h_1940, W[859], &C[1093]), S(W[865])); (void)wave_1964;
+if ((eq(get(h_1940, W[858], &C[1089]), S(W[862])))) { { int i_1962 = 0; (void)i_1962; for (; ((i_1962 < 6)); i_1962++) { V a_1963 = js_call(mix_1648, 3, Vs({ N(2.1f), N((TAU_1651 - 2.1f)), N(((float)(i_1962) / (float)(5))) })); (void)a_1963;
+(void)js_call(lock_1944, 5, Vs({ js_call(around_1945, 2, Vs({ a_1963, N((-0.15f)) })), N((float)(3)), N((0.36f * num(L_1941))), N((0.46f * num(W_1942))), js_objlit(KT[269], Vs({ S(W[860]) }), 1) })); } } }
+if ((eq(get(h_1940, W[858], &C[1090]), S(W[67])))) { (void)js_call(lock_1944, 5, Vs({ js_arr(Vs({ N(0.88f), N((-0.05f)), N(0.1f) }), 3), N((float)(5)), N((0.4f * num(L_1941))), N((0.46f * num(W_1942))), js_objlit(KT[270], Vs({ S(W[863]), js_arr(Vs({ N((float)(1)), N(0.1f), N(0.1f) }), 3), N((float)(1)) }), 3) })); }
+if (((eq(get(h_1940, W[858], &C[1091]), S(W[38]))) || (eq(get(h_1940, W[858], &C[1092]), S(W[864]))))) { bool wave_1964 = eq(get(h_1940, W[858], &C[1093]), S(W[864])); (void)wave_1964;
 { int i_1965 = 0; (void)i_1965; for (; ((i_1965 < 7)); i_1965++) { V a_1966 = js_call(mix_1648, 3, Vs({ N(1.75f), N((TAU_1651 - 1.75f)), N(((float)(i_1965) / (float)(6))) })); (void)a_1966;
-(void)js_call(lock_1944, 5, Vs({ js_call(around_1945, 2, Vs({ a_1966, N(0.1f) })), N((float)(5)), N((0.5f * num(L_1941))), N((0.56f * num(W_1942))), js_objlit(KT[269], Vs({ ((wave_1964) ? S(W[108]) : S(W[861])) }), 1) })); } }
-{ V l_2929 = js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2); if (l_2929.t != T_OBJ || l_2929.o->kind != K_ARR) js_bad("for of"); else for (int i_2930 = 0; i_2930 < l_2929.o->n; i_2930++) { V m_1967 = l_2929.o->v[i_2930]; (void)m_1967; { (void)js_call(lock_1944, 5, Vs({ js_call(around_1945, 3, Vs({ N((num(m_1967) * 1.36f)), N(0.2f), N(0.98f) })), N((float)(4)), N((0.5f * num(L_1941))), N((0.36f * num(W_1942))), js_objlit(KT[271], Vs({ ((wave_1964) ? S(W[108]) : S(W[861])), N((float)(1)) }), 2) })); } } } }
-if ((eq(get(h_1940, W[859], &C[1094]), S(W[864])))) { (void)js_call(lock_1944, 5, Vs({ js_arr(Vs({ N((float)(0)), N(0.62f), N((-0.86f)) }), 3), N((float)(6)), N((0.38f * num(L_1941))), N((0.52f * num(W_1942))), js_objlit(KT[272], Vs({ S(W[864]), js_arr(Vs({ N((float)(0)), N(0.45f), N((float)((-1))) }), 3) }), 2) })); }
-if ((eq(get(h_1940, W[859], &C[1095]), S(W[866])))) { { V l_2932 = js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2); if (l_2932.t != T_OBJ || l_2932.o->kind != K_ARR) js_bad("for of"); else for (int i_2933 = 0; i_2933 < l_2932.o->n; i_2933++) { V m_1968 = l_2932.o->v[i_2933]; (void)m_1968; { (void)js_call(lock_1944, 5, Vs({ js_arr(Vs({ N((num(m_1968) * 0.93f)), N(0.3f), N((-0.3f)) }), 3), N((float)(4)), N((0.38f * num(L_1941))), N((0.46f * num(W_1942))), js_objlit(KT[272], Vs({ S(W[864]), js_arr(Vs({ m_1968, N(0.15f), N((-0.3f)) }), 3) }), 2) })); } } } }
-if ((eq(get(h_1940, W[859], &C[1096]), S(W[867])))) { { V l_2935 = js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2); if (l_2935.t != T_OBJ || l_2935.o->kind != K_ARR) js_bad("for of"); else for (int i_2936 = 0; i_2936 < l_2935.o->n; i_2936++) { V m_1969 = l_2935.o->v[i_2936]; (void)m_1969; { (void)js_call(lock_1944, 5, Vs({ js_arr(Vs({ N((num(m_1969) * 0.9f)), N((-0.2f)), N((-0.3f)) }), 3), N((float)(5)), N((0.4f * num(L_1941))), N((0.34f * num(W_1942))), js_objlit(KT[271], Vs({ S(W[867]), N((float)(1)) }), 2) })); } } } }
-if ((eq(get(h_1940, W[859], &C[1097]), S(W[868])))) { { int i_1970 = 0; (void)i_1970; for (; ((i_1970 < 13)); i_1970++) { V a_1971 = js_call(mix_1648, 3, Vs({ N(1.62f), N((TAU_1651 - 1.62f)), N(((float)(i_1970) / (float)(12))) })); (void)a_1971;
-(void)js_call(lock_1944, 5, Vs({ js_call(around_1945, 2, Vs({ a_1971, N((0.02f - (0.25f * (float)((i_1970 % 2))))) })), N((float)(4)), N((0.42f * num(L_1941))), N((0.2f * num(W_1942))), js_objlit(KT[269], Vs({ S(W[868]) }), 1) })); } }
-{ V l_2938 = js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2); if (l_2938.t != T_OBJ || l_2938.o->kind != K_ARR) js_bad("for of"); else for (int i_2939 = 0; i_2939 < l_2938.o->n; i_2939++) { V m_1972 = l_2938.o->v[i_2939]; (void)m_1972; { { V l_2941 = js_arr(Vs({ js_arr(Vs({ N(1.1f), N(0.34f) }), 2), js_arr(Vs({ N(1.36f), N(0.4f) }), 2) }), 2); if (l_2941.t != T_OBJ || l_2941.o->kind != K_ARR) js_bad("for of"); else for (int i_2942 = 0; i_2942 < l_2941.o->n; i_2942++) { V t_2943 = l_2941.o->v[i_2942]; V a_1973 = idx(t_2943, 0); (void)a_1973; V l_1974 = idx(t_2943, 1); (void)l_1974; { (void)js_call(lock_1944, 5, Vs({ js_call(around_1945, 3, Vs({ N((num(m_1972) * num(a_1973))), N(0.3f), N((float)(1)) })), N((float)(4)), N((num(l_1974) * num(L_1941))), N((0.19f * num(W_1942))), js_objlit(KT[271], Vs({ S(W[868]), N((float)(1)) }), 2) })); } } } } } } }
-if ((eq(js_mcall(P_1639, W[23], M_none, 2, Vs({ av_1937, S(W[186]) })), S(W[596])))) { { V l_2944 = js_arr(Vs({ N((float)(0)), N((float)(1)) }), 2); if (l_2944.t != T_OBJ || l_2944.o->kind != K_ARR) js_bad("for of"); else for (int i_2945 = 0; i_2945 < l_2944.o->n; i_2945++) { V m_1975 = l_2944.o->v[i_2945]; (void)m_1975; { (void)js_mcall(strings_1939, W[239], M_push, 1, Vs({ js_objlit(KT[273], Vs({ S(W[579]), js_arr(Vs({ N((0.3f + (num(m_1975) * 0.1f))), N((-0.05f)), N((0.5f * num(get(D_1938, W[783], &C[1098])))) }), 3), N((float)(4)), N((0.36f * num(b279(num(get(get(av_1937, W[186], &C[1099]), W[24], &C[1100])))))), N(2.2f), N((0.36f * num(b279(num(get(get(av_1937, W[186], &C[1101]), W[24], &C[1102])))))), S(W[186]), S(W[869]), N((float)(1)) }), 9) })); } } } }
-if ((eq(js_mcall(P_1639, W[23], M_none, 2, Vs({ av_1937, S(W[186]) })), S(W[600])))) { { int i_1976 = 0; (void)i_1976; for (; ((i_1976 < 6)); i_1976++) { V x_1977 = js_call(mix_1648, 3, Vs({ N((float)((-1))), N((float)(1)), N(((float)(i_1976) / (float)(5))) })); (void)x_1977;
-(void)js_mcall(strings_1939, W[239], M_push, 1, Vs({ js_objlit(KT[274], Vs({ S(W[579]), js_arr(Vs({ N(((num(x_1977) * num(get(D_1938, W[780], &C[1103]))) * 0.95f)), N((-0.02f)), N(((-0.42f) * num(get(D_1938, W[783], &C[1104])))) }), 3), N((float)(6)), N(((0.16f * num(js_add(get(D_1938, W[778], &C[1105]), get(D_1938, W[777], &C[1106])))) * num(js_call(mix_1648, 3, Vs({ N(0.7f), N(1.15f), get(get(av_1937, W[186], &C[1107]), W[24], &C[1108]) }))))), N(3.2f), N(0.2f), S(W[186]), S(W[870]), N(0.05f), js_arr(Vs({ N((num(x_1977) * 0.5f)), N((float)((-1))), N((-0.35f)) }), 3) }), 10) })); } } }
-if ((eq(js_mcall(P_1639, W[23], M_none, 2, Vs({ av_1937, S(W[362]) })), S(W[635])))) { (void)js_mcall(strings_1939, W[239], M_push, 1, Vs({ js_objlit(KT[275], Vs({ S(W[218]), js_arr(Vs({ N((float)(0)), N(0.1f), N(0.1f) }), 3), N((float)(6)), N(0.62f), N((float)(5)), N(0.9f), N(0.05f), S(W[362]), S(W[871]) }), 9) })); }
-if ((eq(js_mcall(P_1639, W[23], M_none, 2, Vs({ av_1937, S(W[347]) })), S(W[551])))) { { V l_2947 = js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2); if (l_2947.t != T_OBJ || l_2947.o->kind != K_ARR) js_bad("for of"); else for (int i_2948 = 0; i_2948 < l_2947.o->n; i_2948++) { V m_1978 = l_2947.o->v[i_2948]; (void)m_1978; { (void)js_mcall(strings_1939, W[239], M_push, 1, Vs({ js_objlit(KT[273], Vs({ S(W[483]), js_arr(Vs({ N((num(m_1978) * 1.02f)), N((-0.12f)), N(0.1f) }), 3), N((float)(5)), N(0.42f), N((float)(2)), N(0.07f), S(W[347]), S(W[871]), N((float)(1)) }), 9) })); } } } }
-V pants_1946 = js_mcall(P_1639, W[23], M_none, 2, Vs({ av_1937, S(W[355]) })); (void)pants_1946;
-bool dress_1947 = eq(js_mcall(P_1639, W[23], M_none, 2, Vs({ av_1937, S(W[351]) })), S(W[407])); (void)dress_1947;
+(void)js_call(lock_1944, 5, Vs({ js_call(around_1945, 2, Vs({ a_1966, N(0.1f) })), N((float)(5)), N((0.5f * num(L_1941))), N((0.56f * num(W_1942))), js_objlit(KT[269], Vs({ ((wave_1964) ? S(W[108]) : S(W[860])) }), 1) })); } }
+{ V l_2929 = js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2); if (l_2929.t != T_OBJ || l_2929.o->kind != K_ARR) js_bad("for of"); else for (int i_2930 = 0; i_2930 < l_2929.o->n; i_2930++) { V m_1967 = l_2929.o->v[i_2930]; (void)m_1967; { (void)js_call(lock_1944, 5, Vs({ js_call(around_1945, 3, Vs({ N((num(m_1967) * 1.36f)), N(0.2f), N(0.98f) })), N((float)(4)), N((0.5f * num(L_1941))), N((0.36f * num(W_1942))), js_objlit(KT[271], Vs({ ((wave_1964) ? S(W[108]) : S(W[860])), N((float)(1)) }), 2) })); } } } }
+if ((eq(get(h_1940, W[858], &C[1094]), S(W[863])))) { (void)js_call(lock_1944, 5, Vs({ js_arr(Vs({ N((float)(0)), N(0.62f), N((-0.86f)) }), 3), N((float)(6)), N((0.38f * num(L_1941))), N((0.52f * num(W_1942))), js_objlit(KT[272], Vs({ S(W[863]), js_arr(Vs({ N((float)(0)), N(0.45f), N((float)((-1))) }), 3) }), 2) })); }
+if ((eq(get(h_1940, W[858], &C[1095]), S(W[865])))) { { V l_2932 = js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2); if (l_2932.t != T_OBJ || l_2932.o->kind != K_ARR) js_bad("for of"); else for (int i_2933 = 0; i_2933 < l_2932.o->n; i_2933++) { V m_1968 = l_2932.o->v[i_2933]; (void)m_1968; { (void)js_call(lock_1944, 5, Vs({ js_arr(Vs({ N((num(m_1968) * 0.93f)), N(0.3f), N((-0.3f)) }), 3), N((float)(4)), N((0.38f * num(L_1941))), N((0.46f * num(W_1942))), js_objlit(KT[272], Vs({ S(W[863]), js_arr(Vs({ m_1968, N(0.15f), N((-0.3f)) }), 3) }), 2) })); } } } }
+if ((eq(get(h_1940, W[858], &C[1096]), S(W[866])))) { { V l_2935 = js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2); if (l_2935.t != T_OBJ || l_2935.o->kind != K_ARR) js_bad("for of"); else for (int i_2936 = 0; i_2936 < l_2935.o->n; i_2936++) { V m_1969 = l_2935.o->v[i_2936]; (void)m_1969; { (void)js_call(lock_1944, 5, Vs({ js_arr(Vs({ N((num(m_1969) * 0.9f)), N((-0.2f)), N((-0.3f)) }), 3), N((float)(5)), N((0.4f * num(L_1941))), N((0.34f * num(W_1942))), js_objlit(KT[271], Vs({ S(W[866]), N((float)(1)) }), 2) })); } } } }
+if ((eq(get(h_1940, W[858], &C[1097]), S(W[867])))) { { int i_1970 = 0; (void)i_1970; for (; ((i_1970 < 13)); i_1970++) { V a_1971 = js_call(mix_1648, 3, Vs({ N(1.62f), N((TAU_1651 - 1.62f)), N(((float)(i_1970) / (float)(12))) })); (void)a_1971;
+(void)js_call(lock_1944, 5, Vs({ js_call(around_1945, 2, Vs({ a_1971, N((0.02f - (0.25f * (float)((i_1970 % 2))))) })), N((float)(4)), N((0.42f * num(L_1941))), N((0.2f * num(W_1942))), js_objlit(KT[269], Vs({ S(W[867]) }), 1) })); } }
+{ V l_2938 = js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2); if (l_2938.t != T_OBJ || l_2938.o->kind != K_ARR) js_bad("for of"); else for (int i_2939 = 0; i_2939 < l_2938.o->n; i_2939++) { V m_1972 = l_2938.o->v[i_2939]; (void)m_1972; { { V l_2941 = js_arr(Vs({ js_arr(Vs({ N(1.1f), N(0.34f) }), 2), js_arr(Vs({ N(1.36f), N(0.4f) }), 2) }), 2); if (l_2941.t != T_OBJ || l_2941.o->kind != K_ARR) js_bad("for of"); else for (int i_2942 = 0; i_2942 < l_2941.o->n; i_2942++) { V t_2943 = l_2941.o->v[i_2942]; V a_1973 = idx(t_2943, 0); (void)a_1973; V l_1974 = idx(t_2943, 1); (void)l_1974; { (void)js_call(lock_1944, 5, Vs({ js_call(around_1945, 3, Vs({ N((num(m_1972) * num(a_1973))), N(0.3f), N((float)(1)) })), N((float)(4)), N((num(l_1974) * num(L_1941))), N((0.19f * num(W_1942))), js_objlit(KT[271], Vs({ S(W[867]), N((float)(1)) }), 2) })); } } } } } } }
+if ((eq(js_mcall(P_1639, W[23], M_none, 2, Vs({ av_1937, S(W[186]) })), S(W[594])))) { { V l_2944 = js_arr(Vs({ N((float)(0)), N((float)(1)) }), 2); if (l_2944.t != T_OBJ || l_2944.o->kind != K_ARR) js_bad("for of"); else for (int i_2945 = 0; i_2945 < l_2944.o->n; i_2945++) { V m_1975 = l_2944.o->v[i_2945]; (void)m_1975; { (void)js_mcall(strings_1939, W[239], M_push, 1, Vs({ js_objlit(KT[273], Vs({ S(W[577]), js_arr(Vs({ N((0.3f + (num(m_1975) * 0.1f))), N((-0.05f)), N((0.5f * num(get(D_1938, W[781], &C[1098])))) }), 3), N((float)(4)), N((0.36f * num(b279(num(get(get(av_1937, W[186], &C[1099]), W[24], &C[1100])))))), N(2.2f), N((0.36f * num(b279(num(get(get(av_1937, W[186], &C[1101]), W[24], &C[1102])))))), S(W[186]), S(W[868]), N((float)(1)) }), 9) })); } } } }
+if ((eq(js_mcall(P_1639, W[23], M_none, 2, Vs({ av_1937, S(W[186]) })), S(W[598])))) { { int i_1976 = 0; (void)i_1976; for (; ((i_1976 < 6)); i_1976++) { V x_1977 = js_call(mix_1648, 3, Vs({ N((float)((-1))), N((float)(1)), N(((float)(i_1976) / (float)(5))) })); (void)x_1977;
+(void)js_mcall(strings_1939, W[239], M_push, 1, Vs({ js_objlit(KT[274], Vs({ S(W[577]), js_arr(Vs({ N(((num(x_1977) * num(get(D_1938, W[778], &C[1103]))) * 0.95f)), N((-0.02f)), N(((-0.42f) * num(get(D_1938, W[781], &C[1104])))) }), 3), N((float)(6)), N(((0.16f * num(js_add(get(D_1938, W[776], &C[1105]), get(D_1938, W[775], &C[1106])))) * num(js_call(mix_1648, 3, Vs({ N(0.7f), N(1.15f), get(get(av_1937, W[186], &C[1107]), W[24], &C[1108]) }))))), N(3.2f), N(0.2f), S(W[186]), S(W[869]), N(0.05f), js_arr(Vs({ N((num(x_1977) * 0.5f)), N((float)((-1))), N((-0.35f)) }), 3) }), 10) })); } } }
+if ((eq(js_mcall(P_1639, W[23], M_none, 2, Vs({ av_1937, S(W[360]) })), S(W[633])))) { (void)js_mcall(strings_1939, W[239], M_push, 1, Vs({ js_objlit(KT[275], Vs({ S(W[218]), js_arr(Vs({ N((float)(0)), N(0.1f), N(0.1f) }), 3), N((float)(6)), N(0.62f), N((float)(5)), N(0.9f), N(0.05f), S(W[360]), S(W[870]) }), 9) })); }
+if ((eq(js_mcall(P_1639, W[23], M_none, 2, Vs({ av_1937, S(W[345]) })), S(W[549])))) { { V l_2947 = js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2); if (l_2947.t != T_OBJ || l_2947.o->kind != K_ARR) js_bad("for of"); else for (int i_2948 = 0; i_2948 < l_2947.o->n; i_2948++) { V m_1978 = l_2947.o->v[i_2948]; (void)m_1978; { (void)js_mcall(strings_1939, W[239], M_push, 1, Vs({ js_objlit(KT[273], Vs({ S(W[481]), js_arr(Vs({ N((num(m_1978) * 1.02f)), N((-0.12f)), N(0.1f) }), 3), N((float)(5)), N(0.42f), N((float)(2)), N(0.07f), S(W[345]), S(W[870]), N((float)(1)) }), 9) })); } } } }
+V pants_1946 = js_mcall(P_1639, W[23], M_none, 2, Vs({ av_1937, S(W[353]) })); (void)pants_1946;
+bool dress_1947 = eq(js_mcall(P_1639, W[23], M_none, 2, Vs({ av_1937, S(W[349]) })), S(W[405])); (void)dress_1947;
 bool skirt_1948 = js_retest("kirt|Kilt|Tutu", pants_1946); (void)skirt_1948;
 V hem_1949 = NUL_(); (void)hem_1949;
-if (((dress_1947) || (skirt_1948))) { V s_1979 = ((dress_1947) ? get(av_1937, W[351], &C[1109]) : get(av_1937, W[355], &C[1110])); (void)s_1979;
-V l_1980 = ((dress_1947) ? js_call(mix_1648, 3, Vs({ N(0.3f), N(0.62f), get(s_1979, W[24], &C[1111]) })) : ((eq(pants_1946, S(W[615]))) ? js_call(mix_1648, 3, Vs({ N(0.6f), N(0.95f), get(s_1979, W[27], &C[1112]) })) : ((eq(pants_1946, S(W[620]))) ? js_call(mix_1648, 3, Vs({ N(0.12f), N(0.3f), get(s_1979, W[27], &C[1113]) })) : ((eq(pants_1946, S(W[619]))) ? js_call(mix_1648, 3, Vs({ N(0.3f), N(0.6f), get(s_1979, W[27], &C[1114]) })) : js_call(mix_1648, 3, Vs({ N(0.22f), N(0.55f), get(s_1979, W[27], &C[1115]) })))))); (void)l_1980;
-hem_1949 = js_objlit(KT[276], Vs({ N(((num(idx(get(D_1938, W[180], &C[1116]), 0)) * num(get(D_1938, W[783], &C[1117]))) * 0.9f)), N((((num(idx(get(D_1938, W[180], &C[1118]), 0)) * num(get(D_1938, W[783], &C[1119]))) * ((dress_1947) ? 1.5f : (((eq(pants_1946, S(W[620]))) ? 1.9f : ((eq(pants_1946, S(W[619]))) ? 1.05f : 1.2f)) + (0.8f * num(get(s_1979, W[24], &C[1120])))))) + 0.15f)), N(((dress_1947) ? 0.55f : 0.4f)), N((num(l_1980) * num(get(D_1938, W[777], &C[1121])))), ((dress_1947) ? S(W[351]) : S(W[355])) }), 5); }
+if (((dress_1947) || (skirt_1948))) { V s_1979 = ((dress_1947) ? get(av_1937, W[349], &C[1109]) : get(av_1937, W[353], &C[1110])); (void)s_1979;
+V l_1980 = ((dress_1947) ? js_call(mix_1648, 3, Vs({ N(0.3f), N(0.62f), get(s_1979, W[24], &C[1111]) })) : ((eq(pants_1946, S(W[613]))) ? js_call(mix_1648, 3, Vs({ N(0.6f), N(0.95f), get(s_1979, W[27], &C[1112]) })) : ((eq(pants_1946, S(W[618]))) ? js_call(mix_1648, 3, Vs({ N(0.12f), N(0.3f), get(s_1979, W[27], &C[1113]) })) : ((eq(pants_1946, S(W[617]))) ? js_call(mix_1648, 3, Vs({ N(0.3f), N(0.6f), get(s_1979, W[27], &C[1114]) })) : js_call(mix_1648, 3, Vs({ N(0.22f), N(0.55f), get(s_1979, W[27], &C[1115]) })))))); (void)l_1980;
+hem_1949 = js_objlit(KT[276], Vs({ N(((num(idx(get(D_1938, W[180], &C[1116]), 0)) * num(get(D_1938, W[781], &C[1117]))) * 0.9f)), N((((num(idx(get(D_1938, W[180], &C[1118]), 0)) * num(get(D_1938, W[781], &C[1119]))) * ((dress_1947) ? 1.5f : (((eq(pants_1946, S(W[618]))) ? 1.9f : ((eq(pants_1946, S(W[617]))) ? 1.05f : 1.2f)) + (0.8f * num(get(s_1979, W[24], &C[1120])))))) + 0.15f)), N(((dress_1947) ? 0.55f : 0.4f)), N((num(l_1980) * num(get(D_1938, W[775], &C[1121])))), ((dress_1947) ? S(W[349]) : S(W[353])) }), 5); }
 return js_objlit(KT[259], Vs({ strings_1939, hem_1949 }), 2);
 return UNDEF;
 }
@@ -4311,17 +4311,17 @@ return (0.5f * (((((float)(2) * num(idx(E[0], j_1996))) + ((num(idx(E[1], j_1996
 static V w284(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b284(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-draw.js:6 */
 static V b236(V *E, V i_1735) {
-return N(js_parseint(js_mcall(E[0], W[273], M_slice, 2, Vs({ i_1735, js_add(i_1735, (float)(2)) })), (float)(16)));
+return N(js_parseint(js_mcall(E[0], W[271], M_slice, 2, Vs({ i_1735, js_add(i_1735, (float)(2)) })), (float)(16)));
 }
 static V w236(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b236(E, (n > 0 ? A[0] : UNDEF))); }
 /* rgb, avatar-draw.js:6 */
 static V b235(V h_1734) {
-return js_mcall(js_arr(Vs({ N((float)(1)), N((float)(3)), N((float)(5)) }), 3), W[268], M_map, 1, Vs({ js_fn(w236, Vs({ h_1734 }), 1) }));
+return js_mcall(js_arr(Vs({ N((float)(1)), N((float)(3)), N((float)(5)) }), 3), W[266], M_map, 1, Vs({ js_fn(w236, Vs({ h_1734 }), 1) }));
 }
 static V w235(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b235((n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-draw.js:6 */
 static V b238(V *E, V v_1741, V i_1742) {
-return js_mcall(js_mcall(N(rnd(num(js_call(mix_1648, 3, Vs({ v_1741, idx(E[0], i_1742), E[1] }))))), W[873], M_toString, 1, Vs({ N((float)(16)) })), W[874], M_padStart, 2, Vs({ N((float)(2)), S(W[875]) }));
+return js_mcall(js_mcall(N(rnd(num(js_call(mix_1648, 3, Vs({ v_1741, idx(E[0], i_1742), E[1] }))))), W[872], M_toString, 1, Vs({ N((float)(16)) })), W[873], M_padStart, 2, Vs({ N((float)(2)), S(W[874]) }));
 }
 static V w238(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b238(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
 /* tint, avatar-draw.js:6 */
@@ -4336,12 +4336,12 @@ return num(js_lum(val(h_1743)));
 static V w239(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b239((n > 0 ? A[0] : UNDEF))); }
 /* down, avatar-draw.js:7 */
 static V b240(V h_1747, V k_1748) {
-if (k_1748.t == T_UNDEF) k_1748 = N(0.14f); return b237(h_1747, (((b239(h_1747) < 0.16f)) ? S(W[876]) : S(W[877])), k_1748);
+if (k_1748.t == T_UNDEF) k_1748 = N(0.14f); return b237(h_1747, (((b239(h_1747) < 0.16f)) ? S(W[875]) : S(W[876])), k_1748);
 }
 static V w240(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b240((n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
 /* strand, avatar-draw.js:88 */
 static V b283(V s_1981, V c_1982) {
-V p_1983 = js_mcall(get(s_1981, W[676], &C[1122]), W[268], M_map, 1, Vs({ at_1667 })); (void)p_1983;
+V p_1983 = js_mcall(get(s_1981, W[674], &C[1122]), W[266], M_map, 1, Vs({ at_1667 })); (void)p_1983;
 float n_1984 = js_len(p_1983); (void)n_1984;
 float w_1985 = (num(get(s_1981, W[87], &C[1123])) * num(S_1664)); (void)w_1985;
 if (((n_1984 < (float)(2)))) { return UNDEF; }
@@ -4353,15 +4353,15 @@ V e_1991 = idx(p_1983, mn((n_1984 - (float)(1)), (float)((i_1987 + 2)))); (void)
 { int k_1992 = 0; (void)k_1992; for (; ((k_1992 < 4)); k_1992++) { float t_1993 = ((float)(k_1992) / (float)(4)); (void)t_1993;
 float u_1994 = (t_1993 * t_1993); (void)u_1994;
 float v_1995 = (u_1994 * t_1993); (void)v_1995;
-(void)js_mcall(q_1986, W[239], M_push, 1, Vs({ js_mcall(js_arr(Vs({ N((float)(0)), N((float)(1)) }), 2), W[268], M_map, 1, Vs({ js_fn(w284, Vs({ b_1989, d_1990, a_1988, val(t_1993), e_1991, val(u_1994), val(v_1995) }), 7) })) })); } } } }
+(void)js_mcall(q_1986, W[239], M_push, 1, Vs({ js_mcall(js_arr(Vs({ N((float)(0)), N((float)(1)) }), 2), W[266], M_map, 1, Vs({ js_fn(w284, Vs({ b_1989, d_1990, a_1988, val(t_1993), e_1991, val(u_1994), val(v_1995) }), 7) })) })); } } } }
 (void)js_mcall(q_1986, W[239], M_push, 1, Vs({ idx(p_1983, (n_1984 - (float)(1))) }));
 if ((eq(get(s_1981, W[105], &C[1124]), S(W[108])))) { { int i_1997 = 1; (void)i_1997; for (; (((float)(i_1997) < js_len(q_1986))); i_1997++) { V d_1998 = js_arr(Vs({ N((num(idx(idx(q_1986, i_1997), 0)) - num(idx(idx(q_1986, (i_1997 - 1)), 0)))), N((num(idx(idx(q_1986, i_1997), 1)) - num(idx(idx(q_1986, (i_1997 - 1)), 1)))) }), 2); (void)d_1998;
 float l_1999 = ({ auto t_2950 = ({ V t_2951 = ({ V t_2952 = js_arr(nullptr, 0); js_push_all(t_2952, d_1998); t_2952; }); js_hypot(t_2951.o->n, t_2951.o->v); }); tru(t_2950) ? t_2950 : (float)(1); }); (void)l_1999;
 float k_2000 = ((sinf(((float)(i_1997) * 1.05f)) * w_1985) * 0.3f); (void)k_2000;
 setidx(q_1986, i_1997, js_arr(Vs({ N((num(idx(idx(q_1986, i_1997), 0)) - ((num(idx(d_1998, 1)) / l_1999) * k_2000))), js_add(idx(idx(q_1986, i_1997), 1), ((num(idx(d_1998, 0)) / l_1999) * k_2000)) }), 2)); } } }
-if ((eq(get(s_1981, W[105], &C[1125]), S(W[864])))) { { int i_2001 = 1; (void)i_2001; for (; (((float)(i_2001) < js_len(q_1986))); i_2001++) { (void)b244(js_arr(Vs({ idx(q_1986, (i_2001 - 1)), idx(q_1986, i_2001) }), 2), N(((w_1985 * (0.55f + (0.9f * sinf((PI_1650 * mn((float)(1), ((((float)(i_2001) / js_len(q_1986)) * 0.78f) + 0.12f))))))) * ((((float)(i_2001) > (js_len(q_1986) - (float)(5)))) ? 0.72f : (float)(1)))), c_1982, UNDEF); } }
+if ((eq(get(s_1981, W[105], &C[1125]), S(W[863])))) { { int i_2001 = 1; (void)i_2001; for (; (((float)(i_2001) < js_len(q_1986))); i_2001++) { (void)b244(js_arr(Vs({ idx(q_1986, (i_2001 - 1)), idx(q_1986, i_2001) }), 2), N(((w_1985 * (0.55f + (0.9f * sinf((PI_1650 * mn((float)(1), ((((float)(i_2001) / js_len(q_1986)) * 0.78f) + 0.12f))))))) * ((((float)(i_2001) > (js_len(q_1986) - (float)(5)))) ? 0.72f : (float)(1)))), c_1982, UNDEF); } }
 return UNDEF; }
-if ((eq(get(s_1981, W[105], &C[1126]), S(W[867])))) { { int i_2002 = 0; (void)i_2002; for (; (((float)(i_2002) < js_len(q_1986))); ({ auto t_2953 = (i_2002 + 2); i_2002 = t_2953; t_2953; })) { (void)b246(idx(idx(q_1986, i_2002), 0), idx(idx(q_1986, i_2002), 1), N((w_1985 * 0.56f)), (tru((i_2002 % 4)) ? c_1982 : b240(c_1982, N(0.12f)))); } }
+if ((eq(get(s_1981, W[105], &C[1126]), S(W[866])))) { { int i_2002 = 0; (void)i_2002; for (; (((float)(i_2002) < js_len(q_1986))); ({ auto t_2953 = (i_2002 + 2); i_2002 = t_2953; t_2953; })) { (void)b246(idx(idx(q_1986, i_2002), 0), idx(idx(q_1986, i_2002), 1), N((w_1985 * 0.56f)), (tru((i_2002 % 4)) ? c_1982 : b240(c_1982, N(0.12f)))); } }
 (void)b246(idx(idx(p_1983, (n_1984 - (float)(1))), 0), idx(idx(p_1983, (n_1984 - (float)(1))), 1), N((w_1985 * 0.36f)), b240(c_1982, N(0.3f)));
 return UNDEF; }
 (void)b244(q_1986, N(w_1985), c_1982, UNDEF);
@@ -4388,10 +4388,10 @@ V m_2011 = js_arr(Vs({ N(((num(js_add(idx(a_2009, 0), idx(t_2008, 0))) / (float)
 V n_2012 = js_arr(Vs({ N(((num(js_add(idx(b_2010, 0), idx(t_2008, 0))) / (float)(2)) + ((bend_2005 * (num(idx(t_2008, 1)) - num(idx(b_2010, 1)))) * 0.3f))), N(((num(js_add(idx(b_2010, 1), idx(t_2008, 1))) / (float)(2)) - ((bend_2005 * (num(idx(t_2008, 0)) - num(idx(b_2010, 0)))) * 0.3f))) }), 2); (void)n_2012;
 { int k_2013 = 0; (void)k_2013; for (; ((k_2013 <= 6)); k_2013++) { float s_2014 = ((float)(k_2013) / (float)(6)); (void)s_2014;
 float u_2015 = ((float)(1) - s_2014); (void)u_2015;
-(void)js_mcall(o_2006, W[239], M_push, 1, Vs({ js_mcall(js_arr(Vs({ N((float)(0)), N((float)(1)) }), 2), W[268], M_map, 1, Vs({ js_fn(w286, Vs({ val(u_2015), a_2009, val(s_2014), m_2011, t_2008 }), 5) })) })); } }
+(void)js_mcall(o_2006, W[239], M_push, 1, Vs({ js_mcall(js_arr(Vs({ N((float)(0)), N((float)(1)) }), 2), W[266], M_map, 1, Vs({ js_fn(w286, Vs({ val(u_2015), a_2009, val(s_2014), m_2011, t_2008 }), 5) })) })); } }
 { int k_2017 = 1; (void)k_2017; for (; ((k_2017 <= 6)); k_2017++) { float s_2018 = ((float)(k_2017) / (float)(6)); (void)s_2018;
 float u_2019 = ((float)(1) - s_2018); (void)u_2019;
-(void)js_mcall(o_2006, W[239], M_push, 1, Vs({ js_mcall(js_arr(Vs({ N((float)(0)), N((float)(1)) }), 2), W[268], M_map, 1, Vs({ js_fn(w287, Vs({ val(u_2019), t_2008, val(s_2018), n_2012, b_2010 }), 5) })) })); } } } }
+(void)js_mcall(o_2006, W[239], M_push, 1, Vs({ js_mcall(js_arr(Vs({ N((float)(0)), N((float)(1)) }), 2), W[266], M_map, 1, Vs({ js_fn(w287, Vs({ val(u_2019), t_2008, val(s_2018), n_2012, b_2010 }), 5) })) })); } } } }
 return o_2006;
 return UNDEF;
 }
@@ -4408,7 +4408,7 @@ return js_arr(Vs({ N((num(idx(t_2088, 0)) * ((float)(1) + (0.08f * (num(E[0]) - 
 static V w290(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b290(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-draw.js:110 */
 static V b291(V *E, V t_2089) {
-return js_mcall(E[0], W[855], M_none, 2, Vs({ N(((num(idx(t_2089, 0)) * num(E[1])) / 1.1f)), idx(t_2089, 1) }));
+return js_mcall(E[0], W[854], M_none, 2, Vs({ N(((num(idx(t_2089, 0)) * num(E[1])) / 1.1f)), idx(t_2089, 1) }));
 }
 static V w291(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b291(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-draw.js:112 */
@@ -4420,7 +4420,7 @@ return UNDEF;
 static V w292(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b292(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
 /* a function, avatar-draw.js:112 */
 static V b293(V *E, V t_2095) {
-return js_mcall(E[0], W[855], M_none, 2, Vs({ N((((num(idx(t_2095, 0)) * (float)(num(E[1]))) * num(E[2])) / 1.02f)), N(((num(idx(t_2095, 1)) * num(E[2])) / 1.02f)) }));
+return js_mcall(E[0], W[854], M_none, 2, Vs({ N((((num(idx(t_2095, 0)) * (float)(num(E[1]))) * num(E[2])) / 1.02f)), N(((num(idx(t_2095, 1)) * num(E[2])) / 1.02f)) }));
 }
 static V w293(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b293(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-draw.js:113 */
@@ -4430,15 +4430,15 @@ return js_arr(Vs({ idx(t_2096, 0), js_call(mix_1648, 3, Vs({ idx(idx(FRONT_1694,
 static V w294(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b294(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
 /* a function, avatar-draw.js:113 */
 static V b295(V *E, V t_2098) {
-V q_2099 = js_mcall(E[0], W[856], M_none, 3, Vs({ idx(t_2098, 0), idx(t_2098, 1), N(sqrtf(mx((float)(0), (((float)(1) - (num(idx(t_2098, 0)) * num(idx(t_2098, 0)))) - (num(idx(t_2098, 1)) * num(idx(t_2098, 1))))))) })); (void)q_2099;
-return js_mcall(E[0], W[855], M_none, 2, Vs({ idx(q_2099, 0), idx(q_2099, 1) }));
+V q_2099 = js_mcall(E[0], W[855], M_none, 3, Vs({ idx(t_2098, 0), idx(t_2098, 1), N(sqrtf(mx((float)(0), (((float)(1) - (num(idx(t_2098, 0)) * num(idx(t_2098, 0)))) - (num(idx(t_2098, 1)) * num(idx(t_2098, 1))))))) })); (void)q_2099;
+return js_mcall(E[0], W[854], M_none, 2, Vs({ idx(q_2099, 0), idx(q_2099, 1) }));
 return UNDEF;
 }
 static V w295(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b295(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-draw.js:115 */
 static V b296(V *E, V t_2102) {
-V q_2103 = js_mcall(E[0], W[856], M_none, 3, Vs({ idx(t_2102, 0), idx(t_2102, 1), idx(t_2102, 2) })); (void)q_2103;
-return js_mcall(E[0], W[855], M_none, 2, Vs({ idx(q_2103, 0), idx(q_2103, 1) }));
+V q_2103 = js_mcall(E[0], W[855], M_none, 3, Vs({ idx(t_2102, 0), idx(t_2102, 1), idx(t_2102, 2) })); (void)q_2103;
+return js_mcall(E[0], W[854], M_none, 2, Vs({ idx(q_2103, 0), idx(q_2103, 1) }));
 return UNDEF;
 }
 static V w296(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b296(E, (n > 0 ? A[0] : UNDEF))); }
@@ -4465,25 +4465,25 @@ return UNDEF;
 static V w269(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b269((n > 0 ? A[0] : UNDEF), (n > 1 && A[1].t != T_UNDEF ? num(A[1]) : (float)(4)))); }
 /* hairTop, avatar-draw.js:99 */
 static V b288(V B_2021, V H_2022, V back_2023) {
-V h_2024 = idx(HAIR_1685, js_mcall(P_1639, W[23], M_none, 2, Vs({ get(B_2021, W[787], &C[1127]), S(W[161]) }))); (void)h_2024;
-V c_2025 = js_mcall(P_1639, W[30], M_none, 2, Vs({ get(B_2021, W[787], &C[1128]), S(W[161]) })); (void)c_2025;
-V hat_2026 = idx(HATS_1686, js_mcall(P_1639, W[23], M_none, 2, Vs({ get(B_2021, W[787], &C[1129]), S(W[160]) }))); (void)hat_2026;
-V L_2027 = b278(num(get(get(get(B_2021, W[787], &C[1130]), W[161], &C[1131]), W[27], &C[1132]))); (void)L_2027;
-V W_2028 = b279(num(get(get(get(B_2021, W[787], &C[1133]), W[161], &C[1134]), W[24], &C[1135]))); (void)W_2028;
+V h_2024 = idx(HAIR_1685, js_mcall(P_1639, W[23], M_none, 2, Vs({ get(B_2021, W[786], &C[1127]), S(W[161]) }))); (void)h_2024;
+V c_2025 = js_mcall(P_1639, W[30], M_none, 2, Vs({ get(B_2021, W[786], &C[1128]), S(W[161]) })); (void)c_2025;
+V hat_2026 = idx(HATS_1686, js_mcall(P_1639, W[23], M_none, 2, Vs({ get(B_2021, W[786], &C[1129]), S(W[160]) }))); (void)hat_2026;
+V L_2027 = b278(num(get(get(get(B_2021, W[786], &C[1130]), W[161], &C[1131]), W[27], &C[1132]))); (void)L_2027;
+V W_2028 = b279(num(get(get(get(B_2021, W[786], &C[1133]), W[161], &C[1134]), W[24], &C[1135]))); (void)W_2028;
 bool low_2029 = eq(hat_2026, N((float)(1))); (void)low_2029;
-float fat_2030 = ((float)(1) + ((num(({ auto t_2955 = get(h_2024, W[878], &C[1136]); tru(t_2955) ? t_2955 : N((float)(1)); })) - (float)(1)) * num(W_2028))); (void)fat_2030;
+float fat_2030 = ((float)(1) + ((num(({ auto t_2955 = get(h_2024, W[877], &C[1136]); tru(t_2955) ? t_2955 : N((float)(1)); })) - (float)(1)) * num(W_2028))); (void)fat_2030;
 V F_2031 = js_fn(w289, Vs({ val(low_2029) }), 1); (void)F_2031;
-bool front_2032 = (num(idx(get(H_2022, W[805], &C[1137]), 2)) >= (float)(0)); (void)front_2032;
-if (tru(get(h_2024, W[879], &C[1138]))) { float R_2034 = ((1.18f + (0.42f * num(L_2027))) * ((low_2029) ? 0.92f : (float)(1))); (void)R_2034;
-V q_2035 = js_mcall(H_2022, W[856], M_none, 3, Vs({ N((float)(0)), N(((low_2029) ? 0.1f : 0.3f)), N((-0.18f)) })); (void)q_2035;
-V o_2036 = js_mcall(H_2022, W[855], M_none, 2, Vs({ idx(q_2035, 0), idx(q_2035, 1) })); (void)o_2036;
-if ((eq(back_2023, B(front_2032)))) { (void)b246(idx(o_2036, 0), idx(o_2036, 1), N(((R_2034 * (0.8f + (0.2f * num(W_2028)))) * num(get(H_2022, W[854], &C[1139])))), c_2025); } }
-{ V l_2956 = ({ auto t_2959 = get(h_2024, W[880], &C[1140]); tru(t_2959) ? t_2959 : js_arr(nullptr, 0); }); if (l_2956.t != T_OBJ || l_2956.o->kind != K_ARR) js_bad("for of"); else for (int i_2957 = 0; i_2957 < l_2956.o->n; i_2957++) { V t_2958 = l_2956.o->v[i_2957]; V x_2037 = idx(t_2958, 0); (void)x_2037; V y_2038 = idx(t_2958, 1); (void)y_2038; V z_2039 = idx(t_2958, 2); (void)z_2039; V r_2040 = idx(t_2958, 3); (void)r_2040; { if (((low_2029) && ((num(y_2038) > 0.5f)))) { continue; }
+bool front_2032 = (num(idx(get(H_2022, W[804], &C[1137]), 2)) >= (float)(0)); (void)front_2032;
+if (tru(get(h_2024, W[878], &C[1138]))) { float R_2034 = ((1.18f + (0.42f * num(L_2027))) * ((low_2029) ? 0.92f : (float)(1))); (void)R_2034;
+V q_2035 = js_mcall(H_2022, W[855], M_none, 3, Vs({ N((float)(0)), N(((low_2029) ? 0.1f : 0.3f)), N((-0.18f)) })); (void)q_2035;
+V o_2036 = js_mcall(H_2022, W[854], M_none, 2, Vs({ idx(q_2035, 0), idx(q_2035, 1) })); (void)o_2036;
+if ((eq(back_2023, B(front_2032)))) { (void)b246(idx(o_2036, 0), idx(o_2036, 1), N(((R_2034 * (0.8f + (0.2f * num(W_2028)))) * num(get(H_2022, W[853], &C[1139])))), c_2025); } }
+{ V l_2956 = ({ auto t_2959 = get(h_2024, W[879], &C[1140]); tru(t_2959) ? t_2959 : js_arr(nullptr, 0); }); if (l_2956.t != T_OBJ || l_2956.o->kind != K_ARR) js_bad("for of"); else for (int i_2957 = 0; i_2957 < l_2956.o->n; i_2957++) { V t_2958 = l_2956.o->v[i_2957]; V x_2037 = idx(t_2958, 0); (void)x_2037; V y_2038 = idx(t_2958, 1); (void)y_2038; V z_2039 = idx(t_2958, 2); (void)z_2039; V r_2040 = idx(t_2958, 3); (void)r_2040; { if (((low_2029) && ((num(y_2038) > 0.5f)))) { continue; }
 float k_2041 = (num(r_2040) * num(W_2028)); (void)k_2041;
-V q_2042 = js_mcall(H_2022, W[856], M_none, 3, Vs({ N((num(x_2037) * ((float)(1) + (0.25f * (num(W_2028) - (float)(1)))))), js_add(y_2038, ((num(W_2028) - (float)(1)) * 0.3f)), z_2039 })); (void)q_2042;
-V o_2043 = js_mcall(H_2022, W[855], M_none, 2, Vs({ idx(q_2042, 0), idx(q_2042, 1) })); (void)o_2043;
-if ((eq(B((num(idx(q_2042, 2)) < (float)(0))), back_2023))) { (void)b246(idx(o_2043, 0), idx(o_2043, 1), N((k_2041 * num(get(H_2022, W[854], &C[1141])))), b240(c_2025, N(0.06f))); } } } }
-if (tru(get(h_2024, W[881], &C[1142]))) { float R_2044 = (0.27f * num(W_2028)); (void)R_2044;
+V q_2042 = js_mcall(H_2022, W[855], M_none, 3, Vs({ N((num(x_2037) * ((float)(1) + (0.25f * (num(W_2028) - (float)(1)))))), js_add(y_2038, ((num(W_2028) - (float)(1)) * 0.3f)), z_2039 })); (void)q_2042;
+V o_2043 = js_mcall(H_2022, W[854], M_none, 2, Vs({ idx(q_2042, 0), idx(q_2042, 1) })); (void)o_2043;
+if ((eq(B((num(idx(q_2042, 2)) < (float)(0))), back_2023))) { (void)b246(idx(o_2043, 0), idx(o_2043, 1), N((k_2041 * num(get(H_2022, W[853], &C[1141])))), b240(c_2025, N(0.06f))); } } } }
+if (tru(get(h_2024, W[880], &C[1142]))) { float R_2044 = (0.27f * num(W_2028)); (void)R_2044;
 float far_2045 = ((float)(1) + (0.1f * num(L_2027))); (void)far_2045;
 { int k_2046 = 0; (void)k_2046; for (; ((k_2046 < 3)); k_2046++) { V y_2047 = idx(js_arr(Vs({ N(0.5f), N(0.86f), N(1.f) }), 3), k_2046); (void)y_2047;
 V n_2048 = idx(js_arr(Vs({ N((float)(13)), N((float)(8)), N((float)(1)) }), 3), k_2046); (void)n_2048;
@@ -4491,52 +4491,52 @@ if (((low_2029) && tru(k_2046))) { break; }
 { int i_2049 = 0; (void)i_2049; for (; (((float)(i_2049) < num(n_2048))); i_2049++) { float a_2050 = ((((float)(i_2049) / num(n_2048)) * TAU_1651) + ((float)(k_2046) * 0.3f)); (void)a_2050;
 float r_2051 = ((sqrtf(mx((float)(0), ((float)(1) - (num(y_2047) * num(y_2047))))) * far_2045) + ((((float)(k_2046) == (float)(1))) ? 0.1f : (float)(0))); (void)r_2051;
 float lower_2052 = ((((fabsf((((a_2050 > PI_1650)) ? (a_2050 - TAU_1651) : a_2050)) > 1.2f)) && (((float)(k_2046) == (float)(0)))) ? 0.32f : (float)(0)); (void)lower_2052;
-V q_2053 = js_mcall(H_2022, W[856], M_none, 3, Vs({ N((sinf(a_2050) * (r_2051 + (lower_2052 * 0.4f)))), N(((num(y_2047) - lower_2052) + ((((float)(k_2046) == (float)(2))) ? (0.12f * num(L_2027)) : (float)(0)))), N((cosf(a_2050) * (r_2051 + (lower_2052 * 0.4f)))) })); (void)q_2053;
-if ((eq(B((num(idx(q_2053, 2)) < (float)(0))), back_2023))) { V o_2054 = js_mcall(H_2022, W[855], M_none, 2, Vs({ idx(q_2053, 0), idx(q_2053, 1) })); (void)o_2054;
-(void)b246(idx(o_2054, 0), idx(o_2054, 1), N((((R_2044 * ((((float)(k_2046) == (float)(2))) ? 1.3f : (float)(1))) * num(js_call(mix_1648, 3, Vs({ N(0.8f), N(1.25f), get(get(get(B_2021, W[787], &C[1143]), W[161], &C[1144]), W[27], &C[1145]) })))) * num(get(H_2022, W[854], &C[1146])))), c_2025); } } } } } }
-if ((tru(get(h_2024, W[882], &C[1147])) && !(low_2029))) { float d_2055 = ((num(L_2027) * 0.5f) * (0.7f + (0.3f * num(W_2028)))); (void)d_2055;
+V q_2053 = js_mcall(H_2022, W[855], M_none, 3, Vs({ N((sinf(a_2050) * (r_2051 + (lower_2052 * 0.4f)))), N(((num(y_2047) - lower_2052) + ((((float)(k_2046) == (float)(2))) ? (0.12f * num(L_2027)) : (float)(0)))), N((cosf(a_2050) * (r_2051 + (lower_2052 * 0.4f)))) })); (void)q_2053;
+if ((eq(B((num(idx(q_2053, 2)) < (float)(0))), back_2023))) { V o_2054 = js_mcall(H_2022, W[854], M_none, 2, Vs({ idx(q_2053, 0), idx(q_2053, 1) })); (void)o_2054;
+(void)b246(idx(o_2054, 0), idx(o_2054, 1), N((((R_2044 * ((((float)(k_2046) == (float)(2))) ? 1.3f : (float)(1))) * num(js_call(mix_1648, 3, Vs({ N(0.8f), N(1.25f), get(get(get(B_2021, W[786], &C[1143]), W[161], &C[1144]), W[27], &C[1145]) })))) * num(get(H_2022, W[853], &C[1146])))), c_2025); } } } } } }
+if ((tru(get(h_2024, W[881], &C[1147])) && !(low_2029))) { float d_2055 = ((num(L_2027) * 0.5f) * (0.7f + (0.3f * num(W_2028)))); (void)d_2055;
 { V l_2960 = js_arr(Vs({ js_arr(Vs({ N(0.45f), N((float)(12)) }), 2), js_arr(Vs({ N(0.78f), N((float)(8)) }), 2), js_arr(Vs({ N(0.98f), N((float)(1)) }), 2) }), 3); if (l_2960.t != T_OBJ || l_2960.o->kind != K_ARR) js_bad("for of"); else for (int i_2961 = 0; i_2961 < l_2960.o->n; i_2961++) { V t_2962 = l_2960.o->v[i_2961]; V y_2056 = idx(t_2962, 0); (void)y_2056; V n_2057 = idx(t_2962, 1); (void)n_2057; { { int i_2058 = 0; (void)i_2058; for (; (((float)(i_2058) < num(n_2057))); i_2058++) { V a_2059 = js_add((((float)(i_2058) / num(n_2057)) * TAU_1651), y_2056); (void)a_2059;
 float k_2060 = sqrtf(((float)(1) - (num(y_2056) * num(y_2056)))); (void)k_2060;
 float ff_2061 = (cosf(num(a_2059)) * k_2060); (void)ff_2061;
-V q_2062 = js_mcall(H_2022, W[856], M_none, 3, Vs({ N((sinf(num(a_2059)) * k_2060)), y_2056, N(ff_2061) })); (void)q_2062;
+V q_2062 = js_mcall(H_2022, W[855], M_none, 3, Vs({ N((sinf(num(a_2059)) * k_2060)), y_2056, N(ff_2061) })); (void)q_2062;
 if (((!eq(B((num(idx(q_2062, 2)) < (float)(0))), back_2023)) || (((num(y_2056) < 0.5f)) && ((ff_2061 > 0.3f))))) { continue; }
 float t_2063 = ((float)(1) + d_2055); (void)t_2063;
-V tip_2064 = js_mcall(H_2022, W[856], M_none, 3, Vs({ N(((sinf(num(a_2059)) * k_2060) * t_2063)), N(((num(y_2056) * t_2063) + (0.1f * d_2055))), N((ff_2061 * t_2063)) })); (void)tip_2064;
-V p_2065 = js_mcall(H_2022, W[855], M_none, 2, Vs({ idx(tip_2064, 0), idx(tip_2064, 1) })); (void)p_2065;
-V m_2066 = js_mcall(H_2022, W[855], M_none, 2, Vs({ N((num(idx(q_2062, 0)) * 0.96f)), N((num(idx(q_2062, 1)) * 0.96f)) })); (void)m_2066;
+V tip_2064 = js_mcall(H_2022, W[855], M_none, 3, Vs({ N(((sinf(num(a_2059)) * k_2060) * t_2063)), N(((num(y_2056) * t_2063) + (0.1f * d_2055))), N((ff_2061 * t_2063)) })); (void)tip_2064;
+V p_2065 = js_mcall(H_2022, W[854], M_none, 2, Vs({ idx(tip_2064, 0), idx(tip_2064, 1) })); (void)p_2065;
+V m_2066 = js_mcall(H_2022, W[854], M_none, 2, Vs({ N((num(idx(q_2062, 0)) * 0.96f)), N((num(idx(q_2062, 1)) * 0.96f)) })); (void)m_2066;
 V v_2067 = js_arr(Vs({ N((num(idx(p_2065, 0)) - num(idx(m_2066, 0)))), N((num(idx(p_2065, 1)) - num(idx(m_2066, 1)))) }), 2); (void)v_2067;
 float l_2068 = ({ auto t_2963 = ({ V t_2964 = ({ V t_2965 = js_arr(nullptr, 0); js_push_all(t_2965, v_2067); t_2965; }); js_hypot(t_2964.o->n, t_2964.o->v); }); tru(t_2963) ? t_2963 : (float)(1); }); (void)l_2068;
-float w_2069 = ((0.24f * num(W_2028)) * num(get(H_2022, W[854], &C[1148]))); (void)w_2069;
+float w_2069 = ((0.24f * num(W_2028)) * num(get(H_2022, W[853], &C[1148]))); (void)w_2069;
 V e_2070 = js_arr(Vs({ N((((-num(idx(v_2067, 1))) / l_2068) * w_2069)), N(((num(idx(v_2067, 0)) / l_2068) * w_2069)) }), 2); (void)e_2070;
-(void)b245(js_arr(Vs({ js_arr(Vs({ js_add(idx(m_2066, 0), idx(e_2070, 0)), js_add(idx(m_2066, 1), idx(e_2070, 1)) }), 2), p_2065, js_arr(Vs({ N((num(idx(m_2066, 0)) - num(idx(e_2070, 0)))), N((num(idx(m_2066, 1)) - num(idx(e_2070, 1)))) }), 2) }), 3), c_2025, N((0.06f * num(get(H_2022, W[854], &C[1149]))))); } } } } } }
-if ((tru(get(h_2024, W[883], &C[1150])) && !(low_2029))) { V o_2071 = js_arr(nullptr, 0); (void)o_2071;
+(void)b245(js_arr(Vs({ js_arr(Vs({ js_add(idx(m_2066, 0), idx(e_2070, 0)), js_add(idx(m_2066, 1), idx(e_2070, 1)) }), 2), p_2065, js_arr(Vs({ N((num(idx(m_2066, 0)) - num(idx(e_2070, 0)))), N((num(idx(m_2066, 1)) - num(idx(e_2070, 1)))) }), 2) }), 3), c_2025, N((0.06f * num(get(H_2022, W[853], &C[1149]))))); } } } } } }
+if ((tru(get(h_2024, W[882], &C[1150])) && !(low_2029))) { V o_2071 = js_arr(nullptr, 0); (void)o_2071;
 { int i_2072 = 0; (void)i_2072; for (; ((i_2072 <= 10)); i_2072++) { V a_2073 = js_call(mix_1648, 3, Vs({ N((-0.95f)), N(1.9f), N(((float)(i_2072) / (float)(10))) })); (void)a_2073;
 float y_2074 = cosf(num(a_2073)); (void)y_2074;
 float z_2075 = (-sinf(num(a_2073))); (void)z_2075;
 float t_2076 = ((float)(1) + ((0.55f * num(L_2027)) * (0.75f + (0.25f * (float)((i_2072 % 2)))))); (void)t_2076;
-V q_2077 = js_mcall(H_2022, W[856], M_none, 3, Vs({ N((float)(0)), N((y_2074 * 0.97f)), N((z_2075 * 0.97f)) })); (void)q_2077;
-V s_2078 = js_mcall(H_2022, W[856], M_none, 3, Vs({ N((float)(0)), N((y_2074 * t_2076)), N((z_2075 * t_2076)) })); (void)s_2078;
-(void)js_mcall(o_2071, W[239], M_push, 1, Vs({ js_arr(Vs({ js_mcall(H_2022, W[855], M_none, 2, Vs({ idx(q_2077, 0), idx(q_2077, 1) })), js_mcall(H_2022, W[855], M_none, 2, Vs({ idx(s_2078, 0), idx(s_2078, 1) })), idx(q_2077, 2) }), 3) })); } }
-{ int i_2079 = 0; (void)i_2079; for (; (((float)(i_2079) < js_len(o_2071))); i_2079++) { if ((eq(B((num(idx(idx(o_2071, i_2079), 2)) < (float)(0))), back_2023))) { (void)b244(js_arr(Vs({ idx(idx(o_2071, i_2079), 0), idx(idx(o_2071, i_2079), 1) }), 2), N(((0.27f * num(W_2028)) * num(get(H_2022, W[854], &C[1151])))), c_2025, UNDEF); } } }
-if (!tru(back_2023)) { { int i_2080 = 1; (void)i_2080; for (; (((float)(i_2080) < js_len(o_2071))); i_2080++) { if ((((num(idx(idx(o_2071, i_2080), 2)) >= (-0.1f))) && ((num(idx(idx(o_2071, (i_2080 - 1)), 2)) >= (-0.1f))))) { (void)b244(js_arr(Vs({ idx(idx(o_2071, (i_2080 - 1)), 0), idx(idx(o_2071, i_2080), 0) }), 2), N(((0.3f * num(W_2028)) * num(get(H_2022, W[854], &C[1152])))), c_2025, UNDEF); } } } } }
+V q_2077 = js_mcall(H_2022, W[855], M_none, 3, Vs({ N((float)(0)), N((y_2074 * 0.97f)), N((z_2075 * 0.97f)) })); (void)q_2077;
+V s_2078 = js_mcall(H_2022, W[855], M_none, 3, Vs({ N((float)(0)), N((y_2074 * t_2076)), N((z_2075 * t_2076)) })); (void)s_2078;
+(void)js_mcall(o_2071, W[239], M_push, 1, Vs({ js_arr(Vs({ js_mcall(H_2022, W[854], M_none, 2, Vs({ idx(q_2077, 0), idx(q_2077, 1) })), js_mcall(H_2022, W[854], M_none, 2, Vs({ idx(s_2078, 0), idx(s_2078, 1) })), idx(q_2077, 2) }), 3) })); } }
+{ int i_2079 = 0; (void)i_2079; for (; (((float)(i_2079) < js_len(o_2071))); i_2079++) { if ((eq(B((num(idx(idx(o_2071, i_2079), 2)) < (float)(0))), back_2023))) { (void)b244(js_arr(Vs({ idx(idx(o_2071, i_2079), 0), idx(idx(o_2071, i_2079), 1) }), 2), N(((0.27f * num(W_2028)) * num(get(H_2022, W[853], &C[1151])))), c_2025, UNDEF); } } }
+if (!tru(back_2023)) { { int i_2080 = 1; (void)i_2080; for (; (((float)(i_2080) < js_len(o_2071))); i_2080++) { if ((((num(idx(idx(o_2071, i_2080), 2)) >= (-0.1f))) && ((num(idx(idx(o_2071, (i_2080 - 1)), 2)) >= (-0.1f))))) { (void)b244(js_arr(Vs({ idx(idx(o_2071, (i_2080 - 1)), 0), idx(idx(o_2071, i_2080), 0) }), 2), N(((0.3f * num(W_2028)) * num(get(H_2022, W[853], &C[1152])))), c_2025, UNDEF); } } } } }
 if (tru(back_2023)) { return UNDEF; }
-if ((tru(get(h_2024, W[96], &C[1153])) && (!eq(get(h_2024, W[96], &C[1154]), S(W[884]))))) { (void)b260(H_2022, idx(LINE_1684, get(h_2024, W[96], &C[1155])), fat_2030, (tru(get(h_2024, W[885], &C[1156])) ? b237(({ auto t_2966 = js_mcall(P_1639, W[30], M_none, 2, Vs({ get(B_2021, W[787], &C[1157]), S(W[330]) })); tru(t_2966) ? c_2025 : t_2966; }), idx(get(get(P_1639, W[648], &C[1158]), W[469], &C[1159]), get(get(get(B_2021, W[787], &C[1160]), W[330], &C[1161]), W[329], &C[1162])), N(0.35f)) : c_2025), UNDEF); }
-if (tru(get(h_2024, W[886], &C[1163]))) { (void)b260(H_2022, get(LINE_1684, W[887], &C[1164]), 1.015f, b237(c_2025, idx(get(get(P_1639, W[648], &C[1165]), W[469], &C[1166]), get(get(get(B_2021, W[787], &C[1167]), W[330], &C[1168]), W[329], &C[1169])), N(0.55f)), UNDEF);
-(void)b260(H_2022, get(LINE_1684, W[287], &C[1170]), fat_2030, c_2025, UNDEF); }
-if (tru(get(h_2024, W[213], &C[1171]))) { { int k_2081 = (-4); (void)k_2081; for (; ((k_2081 <= 4)); k_2081++) { V o_2082 = js_arr(nullptr, 0); (void)o_2082;
+if ((tru(get(h_2024, W[96], &C[1153])) && (!eq(get(h_2024, W[96], &C[1154]), S(W[883]))))) { (void)b260(H_2022, idx(LINE_1684, get(h_2024, W[96], &C[1155])), fat_2030, (tru(get(h_2024, W[884], &C[1156])) ? b237(({ auto t_2966 = js_mcall(P_1639, W[30], M_none, 2, Vs({ get(B_2021, W[786], &C[1157]), S(W[328]) })); tru(t_2966) ? c_2025 : t_2966; }), idx(get(get(P_1639, W[646], &C[1158]), W[467], &C[1159]), get(get(get(B_2021, W[786], &C[1160]), W[328], &C[1161]), W[327], &C[1162])), N(0.35f)) : c_2025), UNDEF); }
+if (tru(get(h_2024, W[885], &C[1163]))) { (void)b260(H_2022, get(LINE_1684, W[886], &C[1164]), 1.015f, b237(c_2025, idx(get(get(P_1639, W[646], &C[1165]), W[467], &C[1166]), get(get(get(B_2021, W[786], &C[1167]), W[328], &C[1168]), W[327], &C[1169])), N(0.55f)), UNDEF);
+(void)b260(H_2022, get(LINE_1684, W[284], &C[1170]), fat_2030, c_2025, UNDEF); }
+if (tru(get(h_2024, W[197], &C[1171]))) { { int k_2081 = (-4); (void)k_2081; for (; ((k_2081 <= 4)); k_2081++) { V o_2082 = js_arr(nullptr, 0); (void)o_2082;
 { int i_2083 = 0; (void)i_2083; for (; ((i_2083 <= 10)); i_2083++) { V a_2084 = js_call(mix_1648, 3, Vs({ N(0.62f), N((-0.9f)), N(((float)(i_2083) / (float)(10))) })); (void)a_2084;
 float x_2085 = ((float)(k_2081) * 0.2f); (void)x_2085;
 float e_2086 = sqrtf(mx((float)(0), ((float)(1) - (x_2085 * x_2085)))); (void)e_2086;
-V q_2087 = js_mcall(H_2022, W[856], M_none, 3, Vs({ N((x_2085 * 1.02f)), N(((cosf(num(a_2084)) * e_2086) * 1.03f)), N(((sinf(num(a_2084)) * e_2086) * 1.03f)) })); (void)q_2087;
-if (((num(idx(q_2087, 2)) > (float)(0)))) { (void)js_mcall(o_2082, W[239], M_push, 1, Vs({ js_mcall(H_2022, W[855], M_none, 2, Vs({ idx(q_2087, 0), idx(q_2087, 1) })) })); } } }
-(void)b244(o_2082, N(((0.05f * num(W_2028)) * num(get(H_2022, W[854], &C[1172])))), b237(c_2025, idx(get(get(P_1639, W[648], &C[1173]), W[469], &C[1174]), get(get(get(B_2021, W[787], &C[1175]), W[330], &C[1176]), W[329], &C[1177])), N(0.5f)), UNDEF); } } }
-if ((tru(get(h_2024, W[888], &C[1178])) && !(low_2029))) { (void)b245(js_mcall(b285(js_mcall(js_arr(Vs({ js_arr(Vs({ N((-0.86f)), N(0.98f) }), 2), js_arr(Vs({ N((-0.5f)), N(1.22f) }), 2), js_arr(Vs({ N((-0.05f)), N(1.3f) }), 2), js_arr(Vs({ N(0.4f), N(1.24f) }), 2), js_arr(Vs({ N(0.8f), N(1.f) }), 2) }), 5), W[268], M_map, 1, Vs({ js_fn(w290, Vs({ L_2027 }), 1) })), js_arr(Vs({ js_arr(Vs({ N((-0.98f)), N(0.5f) }), 2), js_arr(Vs({ N((-0.74f)), N(0.84f) }), 2), js_arr(Vs({ N((-0.36f)), N(1.02f) }), 2), js_arr(Vs({ N(0.1f), N(1.08f) }), 2), js_arr(Vs({ N(0.55f), N(0.97f) }), 2), js_arr(Vs({ N(0.94f), N(0.55f) }), 2) }), 6), (float)((-1))), W[268], M_map, 1, Vs({ js_fn(w291, Vs({ H_2022, val(fat_2030) }), 2) })), c_2025, UNDEF); }
-if (tru(get(h_2024, W[889], &C[1179]))) { int m_2090 = (tru(get(H_2022, W[858], &C[1180])) ? (-1) : 1); (void)m_2090;
-if (!(low_2029)) { V T_2091 = js_mcall(TIPS_1693, W[268], M_map, 1, Vs({ js_fn(w292, Vs({ L_2027 }), 1) })); (void)T_2091;
-(void)b245(js_mcall(js_mcall(b285(T_2091, BASE_1692, (float)((-1))), W[269], M_concat, 1, Vs({ js_arr(Vs({ js_arr(Vs({ N(0.8f), N(0.62f) }), 2), js_arr(Vs({ N((-0.8f)), N(0.62f) }), 2) }), 2) })), W[268], M_map, 1, Vs({ js_fn(w293, Vs({ H_2022, val(m_2090), val(fat_2030) }), 3) })), c_2025, UNDEF); }
-if (((num(idx(get(H_2022, W[805], &C[1181]), 2)) > 0.1f))) { (void)b245(js_mcall(js_mcall(b285(js_mcall(DROP_1695, W[268], M_map, 1, Vs({ js_fn(w294, Vs({ L_2027 }), 1) })), FRONT_1694, (-0.6f)), W[269], M_concat, 1, Vs({ js_arr(Vs({ js_arr(Vs({ N((-0.6f)), N(0.8f) }), 2), js_arr(Vs({ N(0.6f), N(0.8f) }), 2) }), 2) })), W[268], M_map, 1, Vs({ js_fn(w295, Vs({ H_2022 }), 1) })), c_2025, UNDEF); } }
-if (((tru(get(h_2024, W[890], &C[1182])) && !(low_2029)) && ((num(idx(get(H_2022, W[805], &C[1183]), 2)) > (-0.4f))))) { float k_2100 = (num(L_2027) * 0.9f); (void)k_2100;
-V o_2101 = js_mcall(js_arr(Vs({ js_arr(Vs({ N((-0.72f)), N(0.62f), N(0.4f) }), 3), js_arr(Vs({ N((-0.86f)), N(0.95f), N(0.5f) }), 3), js_arr(Vs({ N((-0.55f)), N((1.f + (0.38f * k_2100))), N(0.55f) }), 3), js_arr(Vs({ N(0.1f), N((1.02f + (0.62f * k_2100))), N(0.6f) }), 3), js_arr(Vs({ N(0.78f), N((0.98f + (0.48f * k_2100))), N(0.6f) }), 3), js_arr(Vs({ N(0.98f), N(0.98f), N(0.5f) }), 3), js_arr(Vs({ N(0.72f), N(0.74f), N(0.45f) }), 3), js_arr(Vs({ N(0.2f), N(0.66f), N(0.72f) }), 3), js_arr(Vs({ N((-0.3f)), N(0.6f), N(0.75f) }), 3) }), 9), W[268], M_map, 1, Vs({ js_fn(w296, Vs({ H_2022 }), 1) })); (void)o_2101;
+V q_2087 = js_mcall(H_2022, W[855], M_none, 3, Vs({ N((x_2085 * 1.02f)), N(((cosf(num(a_2084)) * e_2086) * 1.03f)), N(((sinf(num(a_2084)) * e_2086) * 1.03f)) })); (void)q_2087;
+if (((num(idx(q_2087, 2)) > (float)(0)))) { (void)js_mcall(o_2082, W[239], M_push, 1, Vs({ js_mcall(H_2022, W[854], M_none, 2, Vs({ idx(q_2087, 0), idx(q_2087, 1) })) })); } } }
+(void)b244(o_2082, N(((0.05f * num(W_2028)) * num(get(H_2022, W[853], &C[1172])))), b237(c_2025, idx(get(get(P_1639, W[646], &C[1173]), W[467], &C[1174]), get(get(get(B_2021, W[786], &C[1175]), W[328], &C[1176]), W[327], &C[1177])), N(0.5f)), UNDEF); } } }
+if ((tru(get(h_2024, W[887], &C[1178])) && !(low_2029))) { (void)b245(js_mcall(b285(js_mcall(js_arr(Vs({ js_arr(Vs({ N((-0.86f)), N(0.98f) }), 2), js_arr(Vs({ N((-0.5f)), N(1.22f) }), 2), js_arr(Vs({ N((-0.05f)), N(1.3f) }), 2), js_arr(Vs({ N(0.4f), N(1.24f) }), 2), js_arr(Vs({ N(0.8f), N(1.f) }), 2) }), 5), W[266], M_map, 1, Vs({ js_fn(w290, Vs({ L_2027 }), 1) })), js_arr(Vs({ js_arr(Vs({ N((-0.98f)), N(0.5f) }), 2), js_arr(Vs({ N((-0.74f)), N(0.84f) }), 2), js_arr(Vs({ N((-0.36f)), N(1.02f) }), 2), js_arr(Vs({ N(0.1f), N(1.08f) }), 2), js_arr(Vs({ N(0.55f), N(0.97f) }), 2), js_arr(Vs({ N(0.94f), N(0.55f) }), 2) }), 6), (float)((-1))), W[266], M_map, 1, Vs({ js_fn(w291, Vs({ H_2022, val(fat_2030) }), 2) })), c_2025, UNDEF); }
+if (tru(get(h_2024, W[888], &C[1179]))) { int m_2090 = (tru(get(H_2022, W[857], &C[1180])) ? (-1) : 1); (void)m_2090;
+if (!(low_2029)) { V T_2091 = js_mcall(TIPS_1693, W[266], M_map, 1, Vs({ js_fn(w292, Vs({ L_2027 }), 1) })); (void)T_2091;
+(void)b245(js_mcall(js_mcall(b285(T_2091, BASE_1692, (float)((-1))), W[267], M_concat, 1, Vs({ js_arr(Vs({ js_arr(Vs({ N(0.8f), N(0.62f) }), 2), js_arr(Vs({ N((-0.8f)), N(0.62f) }), 2) }), 2) })), W[266], M_map, 1, Vs({ js_fn(w293, Vs({ H_2022, val(m_2090), val(fat_2030) }), 3) })), c_2025, UNDEF); }
+if (((num(idx(get(H_2022, W[804], &C[1181]), 2)) > 0.1f))) { (void)b245(js_mcall(js_mcall(b285(js_mcall(DROP_1695, W[266], M_map, 1, Vs({ js_fn(w294, Vs({ L_2027 }), 1) })), FRONT_1694, (-0.6f)), W[267], M_concat, 1, Vs({ js_arr(Vs({ js_arr(Vs({ N((-0.6f)), N(0.8f) }), 2), js_arr(Vs({ N(0.6f), N(0.8f) }), 2) }), 2) })), W[266], M_map, 1, Vs({ js_fn(w295, Vs({ H_2022 }), 1) })), c_2025, UNDEF); } }
+if (((tru(get(h_2024, W[889], &C[1182])) && !(low_2029)) && ((num(idx(get(H_2022, W[804], &C[1183]), 2)) > (-0.4f))))) { float k_2100 = (num(L_2027) * 0.9f); (void)k_2100;
+V o_2101 = js_mcall(js_arr(Vs({ js_arr(Vs({ N((-0.72f)), N(0.62f), N(0.4f) }), 3), js_arr(Vs({ N((-0.86f)), N(0.95f), N(0.5f) }), 3), js_arr(Vs({ N((-0.55f)), N((1.f + (0.38f * k_2100))), N(0.55f) }), 3), js_arr(Vs({ N(0.1f), N((1.02f + (0.62f * k_2100))), N(0.6f) }), 3), js_arr(Vs({ N(0.78f), N((0.98f + (0.48f * k_2100))), N(0.6f) }), 3), js_arr(Vs({ N(0.98f), N(0.98f), N(0.5f) }), 3), js_arr(Vs({ N(0.72f), N(0.74f), N(0.45f) }), 3), js_arr(Vs({ N(0.2f), N(0.66f), N(0.72f) }), 3), js_arr(Vs({ N((-0.3f)), N(0.6f), N(0.75f) }), 3) }), 9), W[266], M_map, 1, Vs({ js_fn(w296, Vs({ H_2022 }), 1) })); (void)o_2101;
 (void)b245(b269(o_2101, (float)(4)), c_2025, UNDEF); }
 return UNDEF;
 }
@@ -4545,7 +4545,7 @@ static V w288(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b
 static V b299(V c_2109, V w_2110, V p_2967) {
 V p_2111 = p_2967; (void)p_2111; (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
 (void)js_mcall(g_1663, W[226], M_moveTo, 2, Vs({ idx(p_2111, 0), idx(p_2111, 1) }));
-if (((js_len(p_2111) == (float)(6)))) { (void)js_mcall(g_1663, W[252], M_quadraticCurveTo, 4, Vs({ idx(p_2111, 2), idx(p_2111, 3), idx(p_2111, 4), idx(p_2111, 5) })); } else { if (((js_len(p_2111) == (float)(8)))) { (void)({ V t_2968 = g_1663; V t_2969 = ({ V t_2970 = js_arr(nullptr, 0); js_push_all(t_2970, js_mcall(p_2111, W[273], M_slice, 1, Vs({ N((float)(2)) }))); t_2970; }); js_mcall(t_2968, W[298], M_bezierCurveTo, t_2969.o->n, t_2969.o->v); }); } else { { int i_2112 = 2; (void)i_2112; for (; (((float)(i_2112) < js_len(p_2111))); ({ auto t_2971 = (i_2112 + 2); i_2112 = t_2971; t_2971; })) { (void)js_mcall(g_1663, W[241], M_lineTo, 2, Vs({ idx(p_2111, i_2112), idx(p_2111, (i_2112 + 1)) })); } } } }
+if (((js_len(p_2111) == (float)(6)))) { (void)js_mcall(g_1663, W[252], M_quadraticCurveTo, 4, Vs({ idx(p_2111, 2), idx(p_2111, 3), idx(p_2111, 4), idx(p_2111, 5) })); } else { if (((js_len(p_2111) == (float)(8)))) { (void)({ V t_2968 = g_1663; V t_2969 = ({ V t_2970 = js_arr(nullptr, 0); js_push_all(t_2970, js_mcall(p_2111, W[271], M_slice, 1, Vs({ N((float)(2)) }))); t_2970; }); js_mcall(t_2968, W[295], M_bezierCurveTo, t_2969.o->n, t_2969.o->v); }); } else { { int i_2112 = 2; (void)i_2112; for (; (((float)(i_2112) < js_len(p_2111))); ({ auto t_2971 = (i_2112 + 2); i_2112 = t_2971; t_2971; })) { (void)js_mcall(g_1663, W[241], M_lineTo, 2, Vs({ idx(p_2111, i_2112), idx(p_2111, (i_2112 + 1)) })); } } } }
 set(g_1663, W[232], w_2110, &C[1184]);
 set(g_1663, W[234], c_2109, &C[1185]);
 (void)js_mcall(g_1663, W[236], M_stroke, 0, nullptr);
@@ -4556,8 +4556,8 @@ static V w299(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b
 static V b301(float r_2118) {
 (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
 (void)js_mcall(g_1663, W[226], M_moveTo, 2, Vs({ N((float)(0)), N((r_2118 * 0.9f)) }));
-(void)js_mcall(g_1663, W[298], M_bezierCurveTo, 6, Vs({ N(((-r_2118) * 1.5f)), N(((-r_2118) * 0.1f)), N(((-r_2118) * 0.8f)), N(((-r_2118) * 1.15f)), N((float)(0)), N(((-r_2118) * 0.42f)) }));
-(void)js_mcall(g_1663, W[298], M_bezierCurveTo, 6, Vs({ N((r_2118 * 0.8f)), N(((-r_2118) * 1.15f)), N((r_2118 * 1.5f)), N(((-r_2118) * 0.1f)), N((float)(0)), N((r_2118 * 0.9f)) }));
+(void)js_mcall(g_1663, W[295], M_bezierCurveTo, 6, Vs({ N(((-r_2118) * 1.5f)), N(((-r_2118) * 0.1f)), N(((-r_2118) * 0.8f)), N(((-r_2118) * 1.15f)), N((float)(0)), N(((-r_2118) * 0.42f)) }));
+(void)js_mcall(g_1663, W[295], M_bezierCurveTo, 6, Vs({ N((r_2118 * 0.8f)), N(((-r_2118) * 1.15f)), N((r_2118 * 1.5f)), N(((-r_2118) * 0.1f)), N((float)(0)), N((r_2118 * 0.9f)) }));
 (void)js_mcall(g_1663, W[235], M_closePath, 0, nullptr);
 return UNDEF;
 }
@@ -4581,34 +4581,34 @@ static V w300(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b
 static V b302(V kind_2119, V m_2120, V c_2121, V skin_2122, float shut_2123, V look_2124) {
 V lid_2125 = b240(skin_2122, N(0.5f)); (void)lid_2125;
 V ink_2126 = (((b239(skin_2122) < 0.3f)) ? PALE_1655 : DARK_1653); (void)ink_2126;
-if ((eq(kind_2119, S(W[493])))) { if (((num(m_2120) > (float)(0)))) { shut_2123 = (float)(1); }
-kind_2119 = S(W[337]); }
-if ((eq(kind_2119, S(W[491])))) { (void)b299(ink_2126, N(0.3f), js_arr(Vs({ N((-0.9f)), N(0.35f), N((float)(0)), N((-1.15f)), N(0.9f), N(0.35f) }), 6));
+if ((eq(kind_2119, S(W[491])))) { if (((num(m_2120) > (float)(0)))) { shut_2123 = (float)(1); }
+kind_2119 = S(W[335]); }
+if ((eq(kind_2119, S(W[489])))) { (void)b299(ink_2126, N(0.3f), js_arr(Vs({ N((-0.9f)), N(0.35f), N((float)(0)), N((-1.15f)), N(0.9f), N(0.35f) }), 6));
 return UNDEF; }
 if (((shut_2123 > 0.75f))) { (void)b299(ink_2126, N(0.24f), js_arr(Vs({ N((-0.9f)), N((float)(0)), N((float)(0)), N(0.75f), N(0.9f), N((float)(0)) }), 6));
 return UNDEF; }
 (void)js_mcall(g_1663, W[228], M_save, 0, nullptr);
-(void)js_mcall(g_1663, W[303], M_scale, 2, Vs({ N((float)(1)), N(((float)(1) - (shut_2123 * 0.9f))) }));
+(void)js_mcall(g_1663, W[300], M_scale, 2, Vs({ N((float)(1)), N(((float)(1) - (shut_2123 * 0.9f))) }));
 V x_2127 = val((num(idx(look_2124, 0)) * 0.28f)); (void)x_2127; V y_2128 = val((num(idx(look_2124, 1)) * 0.28f)); (void)y_2128;
-if ((eq(kind_2119, S(W[339])))) { if (((fabsf((b239(c_2121) - b239(skin_2122))) < 0.22f))) { (void)b246(N((float)(0)), N((float)(0)), N(1.16f), (((b239(c_2121) < 0.5f)) ? PALE_1655 : DARK_1653)); }
+if ((eq(kind_2119, S(W[337])))) { if (((fabsf((b239(c_2121) - b239(skin_2122))) < 0.22f))) { (void)b246(N((float)(0)), N((float)(0)), N(1.16f), (((b239(c_2121) < 0.5f)) ? PALE_1655 : DARK_1653)); }
 (void)b246(N((float)(0)), N((float)(0)), N((float)(1)), c_2121);
-(void)b246(x_2127, y_2128, N(0.44f), (((b239(c_2121) < 0.6f)) ? PALE_1655 : DARK_1653)); } else { if ((eq(kind_2119, S(W[490])))) { if (((fabsf((b239(c_2121) - b239(skin_2122))) < 0.15f))) { (void)b246(N((float)(0)), N((float)(0)), N(0.72f), PALE_1655); }
-(void)b246(x_2127, y_2128, N(0.55f), c_2121); } else { if ((eq(kind_2119, S(W[494])))) { (void)b301(1.25f);
+(void)b246(x_2127, y_2128, N(0.44f), (((b239(c_2121) < 0.6f)) ? PALE_1655 : DARK_1653)); } else { if ((eq(kind_2119, S(W[488])))) { if (((fabsf((b239(c_2121) - b239(skin_2122))) < 0.15f))) { (void)b246(N((float)(0)), N((float)(0)), N(0.72f), PALE_1655); }
+(void)b246(x_2127, y_2128, N(0.55f), c_2121); } else { if ((eq(kind_2119, S(W[492])))) { (void)b301(1.25f);
 set(g_1663, W[233], c_2121, &C[1186]);
-(void)js_mcall(g_1663, W[167], M_fill, 0, nullptr); } else { if ((eq(kind_2119, S(W[495])))) { (void)b246(N((float)(0)), N((float)(0)), N((float)(1)), PALE_1655);
+(void)js_mcall(g_1663, W[167], M_fill, 0, nullptr); } else { if ((eq(kind_2119, S(W[493])))) { (void)b246(N((float)(0)), N((float)(0)), N((float)(1)), PALE_1655);
 (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
 { int i_2129 = 0; (void)i_2129; for (; ((i_2129 <= 40)); i_2129++) { float a_2130 = ((((float)(i_2129) / (float)(40)) * 4.6f) * PI_1650); (void)a_2130;
 float q_2131 = ((0.85f * (float)(i_2129)) / (float)(40)); (void)q_2131;
 (void)js_mcall(g_1663, W[241], M_lineTo, 2, Vs({ N((cosf(a_2130) * q_2131)), N((sinf(a_2130) * q_2131)) })); } }
 set(g_1663, W[232], val(0.17f), &C[1187]);
 set(g_1663, W[234], c_2121, &C[1188]);
-(void)js_mcall(g_1663, W[236], M_stroke, 0, nullptr); } else { if ((eq(kind_2119, S(W[496])))) { (void)b246(N((float)(0)), N((float)(0)), N((float)(1)), c_2121);
-{ V l_2972 = js_arr(Vs({ js_arr(Vs({ N((-0.28f)), N((-0.28f)) }), 2), js_arr(Vs({ N(0.28f), N((-0.28f)) }), 2), js_arr(Vs({ N((-0.28f)), N(0.28f) }), 2), js_arr(Vs({ N(0.28f), N(0.28f) }), 2) }), 4); if (l_2972.t != T_OBJ || l_2972.o->kind != K_ARR) js_bad("for of"); else for (int i_2973 = 0; i_2973 < l_2972.o->n; i_2973++) { V t_2974 = l_2972.o->v[i_2973]; V a_2132 = idx(t_2974, 0); (void)a_2132; V b_2133 = idx(t_2974, 1); (void)b_2133; { (void)b246(a_2132, b_2133, N(0.16f), b241(c_2121)); } } } } else { if ((eq(kind_2119, S(W[492])))) { (void)b300(1.3f, 0.45f);
+(void)js_mcall(g_1663, W[236], M_stroke, 0, nullptr); } else { if ((eq(kind_2119, S(W[494])))) { (void)b246(N((float)(0)), N((float)(0)), N((float)(1)), c_2121);
+{ V l_2972 = js_arr(Vs({ js_arr(Vs({ N((-0.28f)), N((-0.28f)) }), 2), js_arr(Vs({ N(0.28f), N((-0.28f)) }), 2), js_arr(Vs({ N((-0.28f)), N(0.28f) }), 2), js_arr(Vs({ N(0.28f), N(0.28f) }), 2) }), 4); if (l_2972.t != T_OBJ || l_2972.o->kind != K_ARR) js_bad("for of"); else for (int i_2973 = 0; i_2973 < l_2972.o->n; i_2973++) { V t_2974 = l_2972.o->v[i_2973]; V a_2132 = idx(t_2974, 0); (void)a_2132; V b_2133 = idx(t_2974, 1); (void)b_2133; { (void)b246(a_2132, b_2133, N(0.16f), b241(c_2121)); } } } } else { if ((eq(kind_2119, S(W[490])))) { (void)b300(1.3f, 0.45f);
 set(g_1663, W[232], val(0.2f), &C[1189]);
 set(g_1663, W[233], ({ auto t_2975 = c_2121; set(g_1663, W[234], t_2975, &C[1190]); t_2975; }), &C[1191]);
 (void)js_mcall(g_1663, W[167], M_fill, 0, nullptr);
-(void)js_mcall(g_1663, W[236], M_stroke, 0, nullptr); } else { bool almond_2134 = ((eq(kind_2119, S(W[399]))) || (eq(kind_2119, S(W[401])))); (void)almond_2134;
-float R_2135 = ((eq(kind_2119, S(W[400]))) ? 1.28f : (float)(1)); (void)R_2135;
+(void)js_mcall(g_1663, W[236], M_stroke, 0, nullptr); } else { bool almond_2134 = ((eq(kind_2119, S(W[397]))) || (eq(kind_2119, S(W[399])))); (void)almond_2134;
+float R_2135 = ((eq(kind_2119, S(W[398]))) ? 1.28f : (float)(1)); (void)R_2135;
 if ((almond_2134)) { (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
 (void)js_mcall(g_1663, W[226], M_moveTo, 2, Vs({ N((-1.15f)), N((num(m_2120) * 0.22f)) }));
 (void)js_mcall(g_1663, W[252], M_quadraticCurveTo, 4, Vs({ N((-0.1f)), N((-1.25f)), N(1.15f), N(((-num(m_2120)) * 0.22f)) }));
@@ -4616,16 +4616,16 @@ if ((almond_2134)) { (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
 set(g_1663, W[233], PALE_1655, &C[1192]);
 (void)js_mcall(g_1663, W[167], M_fill, 0, nullptr);
 (void)js_mcall(g_1663, W[247], M_clip, 0, nullptr); } else { (void)b246(N((float)(0)), N((float)(0)), N(R_2135), PALE_1655); }
-if ((eq(kind_2119, S(W[401])))) { (void)b246(x_2127, y_2128, N(0.8f), c_2121);
-(void)b247(x_2127, y_2128, N(0.2f), N(0.66f), N((float)(0)), DARK_1653); } else { (void)b246(x_2127, y_2128, N(((eq(kind_2119, S(W[400]))) ? 0.92f : 0.62f)), c_2121);
-(void)b246(x_2127, y_2128, N(((eq(kind_2119, S(W[400]))) ? 0.5f : 0.32f)), (((b239(c_2121) < 0.2f)) ? S(W[891]) : DARK_1653));
+if ((eq(kind_2119, S(W[399])))) { (void)b246(x_2127, y_2128, N(0.8f), c_2121);
+(void)b247(x_2127, y_2128, N(0.2f), N(0.66f), N((float)(0)), DARK_1653); } else { (void)b246(x_2127, y_2128, N(((eq(kind_2119, S(W[398]))) ? 0.92f : 0.62f)), c_2121);
+(void)b246(x_2127, y_2128, N(((eq(kind_2119, S(W[398]))) ? 0.5f : 0.32f)), (((b239(c_2121) < 0.2f)) ? S(W[890]) : DARK_1653));
 (void)b246(N((num(x_2127) - (0.22f * R_2135))), N((num(y_2128) - (0.26f * R_2135))), N((0.17f * R_2135)), PALE_1655); } } } } } } }
 (void)js_mcall(g_1663, W[237], M_restore, 0, nullptr);
-if ((eq(kind_2119, S(W[368])))) { { V l_2976 = js_arr(Vs({ js_arr(Vs({ N((-0.45f)), N(0.42f) }), 2), js_arr(Vs({ N((-0.85f)), N(0.46f) }), 2), js_arr(Vs({ N((-1.25f)), N(0.4f) }), 2) }), 3); if (l_2976.t != T_OBJ || l_2976.o->kind != K_ARR) js_bad("for of"); else for (int i_2977 = 0; i_2977 < l_2976.o->n; i_2977++) { V t_2978 = l_2976.o->v[i_2977]; V a_2136 = idx(t_2978, 0); (void)a_2136; V l_2137 = idx(t_2978, 1); (void)l_2137; { V q_2138 = (((num(m_2120) > (float)(0))) ? a_2136 : N((PI_1650 - num(a_2136)))); (void)q_2138;
+if ((eq(kind_2119, S(W[366])))) { { V l_2976 = js_arr(Vs({ js_arr(Vs({ N((-0.45f)), N(0.42f) }), 2), js_arr(Vs({ N((-0.85f)), N(0.46f) }), 2), js_arr(Vs({ N((-1.25f)), N(0.4f) }), 2) }), 3); if (l_2976.t != T_OBJ || l_2976.o->kind != K_ARR) js_bad("for of"); else for (int i_2977 = 0; i_2977 < l_2976.o->n; i_2977++) { V t_2978 = l_2976.o->v[i_2977]; V a_2136 = idx(t_2978, 0); (void)a_2136; V l_2137 = idx(t_2978, 1); (void)l_2137; { V q_2138 = (((num(m_2120) > (float)(0))) ? a_2136 : N((PI_1650 - num(a_2136)))); (void)q_2138;
 (void)b299(ink_2126, N(0.17f), js_arr(Vs({ N((cosf(num(q_2138)) * 1.02f)), N((sinf(num(q_2138)) * 1.02f)), N((cosf(num(q_2138)) * num(js_add(1.02f, l_2137)))), N(((sinf(num(q_2138)) * num(js_add(1.02f, l_2137))) - 0.06f)) }), 4)); } } } }
-if (((eq(kind_2119, S(W[399]))) || (eq(kind_2119, S(W[368]))))) { (void)b299(ink_2126, N(0.16f), js_arr(Vs({ N((-1.12f)), N(((eq(kind_2119, S(W[399]))) ? (num(m_2120) * 0.2f) : (-0.05f))), N((-0.05f)), N(((eq(kind_2119, S(W[399]))) ? (-1.22f) : (-1.95f))), N(1.12f), N(((eq(kind_2119, S(W[399]))) ? ((-num(m_2120)) * 0.2f) : (-0.05f))) }), 6)); }
-if ((eq(kind_2119, S(W[497])))) { (void)js_mcall(g_1663, W[228], M_save, 0, nullptr);
-(void)js_mcall(g_1663, W[303], M_scale, 2, Vs({ m_2120, N((float)(1)) }));
+if (((eq(kind_2119, S(W[397]))) || (eq(kind_2119, S(W[366]))))) { (void)b299(ink_2126, N(0.16f), js_arr(Vs({ N((-1.12f)), N(((eq(kind_2119, S(W[397]))) ? (num(m_2120) * 0.2f) : (-0.05f))), N((-0.05f)), N(((eq(kind_2119, S(W[397]))) ? (-1.22f) : (-1.95f))), N(1.12f), N(((eq(kind_2119, S(W[397]))) ? ((-num(m_2120)) * 0.2f) : (-0.05f))) }), 6)); }
+if ((eq(kind_2119, S(W[495])))) { (void)js_mcall(g_1663, W[228], M_save, 0, nullptr);
+(void)js_mcall(g_1663, W[300], M_scale, 2, Vs({ m_2120, N((float)(1)) }));
 (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
 (void)js_mcall(g_1663, W[226], M_moveTo, 2, Vs({ N((-1.15f)), N((-0.2f)) }));
 (void)js_mcall(g_1663, W[241], M_lineTo, 2, Vs({ N((-1.15f)), N((-1.2f)) }));
@@ -4636,7 +4636,7 @@ set(g_1663, W[233], skin_2122, &C[1193]);
 (void)js_mcall(g_1663, W[167], M_fill, 0, nullptr);
 (void)b299(ink_2126, N(0.17f), js_arr(Vs({ N((-1.1f)), N((-0.15f)), N(1.1f), N((-0.72f)) }), 4));
 (void)js_mcall(g_1663, W[237], M_restore, 0, nullptr); }
-if ((eq(kind_2119, S(W[489])))) { (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
+if ((eq(kind_2119, S(W[487])))) { (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
 (void)js_mcall(g_1663, W[227], M_arc, 5, Vs({ N((float)(0)), N((float)(0)), N(1.06f), N(PI_1650), N(TAU_1651) }));
 (void)js_mcall(g_1663, W[235], M_closePath, 0, nullptr);
 set(g_1663, W[233], b240(skin_2122, N(0.16f)), &C[1194]);
@@ -4650,17 +4650,17 @@ static V b303(V kind_2139, V m_2140, V c_2141) {
 V b_2142 = idx(js_objlit(KT[277], Vs({ js_arr(Vs({ N(0.2f), N((-0.55f)), N(0.1f), N((float)(0)), N((-0.42f)), N(0.98f), N(0.16f) }), 7), js_arr(Vs({ N(0.22f), N((float)(0)), N((float)(0)), N((float)(0)), N((float)(0)), N((float)(1)), N((float)(0)) }), 7), js_arr(Vs({ N(0.17f), N((-0.2f)), N((-0.1f)), N(0.3f), N((-0.85f)), N(1.05f), N(0.2f) }), 7), js_arr(Vs({ N(0.4f), N((-0.15f)), N((float)(0)), N(0.1f), N((-0.4f)), N((float)(1)), N(0.14f) }), 7), js_arr(Vs({ N(0.1f), N((-0.2f)), N((float)(0)), N(0.2f), N((-0.6f)), N(1.05f), N(0.1f) }), 7), js_arr(Vs({ N(0.24f), N((-0.05f)), N(0.34f), N(0.4f), N((float)(0)), N((float)(1)), N((-0.28f)) }), 7), js_arr(Vs({ N(0.2f), N((-0.05f)), N((-0.34f)), N(0.4f), N((-0.2f)), N((float)(1)), N(0.28f) }), 7), js_arr(Vs({ N(0.3f), N((-1.6f)), N(0.02f), N((float)(0)), N((-0.3f)), N((float)(1)), N(0.1f) }), 7) }), 8), kind_2139); (void)b_2142;
 if (!tru(b_2142)) { return UNDEF; }
 (void)js_mcall(g_1663, W[228], M_save, 0, nullptr);
-(void)js_mcall(g_1663, W[303], M_scale, 2, Vs({ m_2140, N((float)(1)) }));
-if ((eq(kind_2139, S(W[341])))) { (void)b299(c_2141, idx(b_2142, 0), js_arr(Vs({ N((-0.95f)), N(0.1f), N((-0.1f)), N((-0.62f)), N(0.95f), N(0.14f) }), 6)); } else { (void)b299(c_2141, idx(b_2142, 0), js_arr(Vs({ N(((eq(kind_2139, S(W[503]))) ? (-1.35f) : (-0.95f))), js_add(idx(b_2142, 2), ((eq(kind_2139, S(W[503]))) ? 0.06f : (float)(0))), idx(b_2142, 3), idx(b_2142, 4), idx(b_2142, 5), idx(b_2142, 6) }), 6)); }
+(void)js_mcall(g_1663, W[300], M_scale, 2, Vs({ m_2140, N((float)(1)) }));
+if ((eq(kind_2139, S(W[339])))) { (void)b299(c_2141, idx(b_2142, 0), js_arr(Vs({ N((-0.95f)), N(0.1f), N((-0.1f)), N((-0.62f)), N(0.95f), N(0.14f) }), 6)); } else { (void)b299(c_2141, idx(b_2142, 0), js_arr(Vs({ N(((eq(kind_2139, S(W[501]))) ? (-1.35f) : (-0.95f))), js_add(idx(b_2142, 2), ((eq(kind_2139, S(W[501]))) ? 0.06f : (float)(0))), idx(b_2142, 3), idx(b_2142, 4), idx(b_2142, 5), idx(b_2142, 6) }), 6)); }
 (void)js_mcall(g_1663, W[237], M_restore, 0, nullptr);
 return UNDEF;
 }
 static V w303(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b303((n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF), (n > 2 ? A[2] : UNDEF))); }
 /* nose, avatar-draw.js:143 */
 static V b304(V kind_2143, V c_2144, V dark_2145) {
-if ((eq(kind_2143, S(W[342])))) { (void)b246(N((float)(0)), N((float)(0)), N(0.09f), c_2144); }
-if ((eq(kind_2143, S(W[405])))) { (void)b299(c_2144, N(0.07f), js_arr(Vs({ N(0.02f), N((-0.2f)), N(0.2f), N(0.1f), N((-0.05f)), N(0.1f) }), 6)); }
-if ((eq(kind_2143, S(W[406])))) { (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
+if ((eq(kind_2143, S(W[340])))) { (void)b246(N((float)(0)), N((float)(0)), N(0.09f), c_2144); }
+if ((eq(kind_2143, S(W[403])))) { (void)b299(c_2144, N(0.07f), js_arr(Vs({ N(0.02f), N((-0.2f)), N(0.2f), N(0.1f), N((-0.05f)), N(0.1f) }), 6)); }
+if ((eq(kind_2143, S(W[404])))) { (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
 (void)js_mcall(g_1663, W[226], M_moveTo, 2, Vs({ N((float)(0)), N((-0.12f)) }));
 (void)js_mcall(g_1663, W[241], M_lineTo, 2, Vs({ N(0.13f), N(0.1f) }));
 (void)js_mcall(g_1663, W[241], M_lineTo, 2, Vs({ N((-0.13f)), N(0.1f) }));
@@ -4669,34 +4669,34 @@ set(g_1663, W[233], ({ auto t_2979 = c_2144; set(g_1663, W[234], t_2979, &C[1195
 set(g_1663, W[232], val(0.06f), &C[1197]);
 (void)js_mcall(g_1663, W[167], M_fill, 0, nullptr);
 (void)js_mcall(g_1663, W[236], M_stroke, 0, nullptr); }
-if ((eq(kind_2143, S(W[372])))) { (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
+if ((eq(kind_2143, S(W[370])))) { (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
 (void)js_mcall(g_1663, W[226], M_moveTo, 2, Vs({ N((-0.06f)), N((-0.26f)) }));
 (void)js_mcall(g_1663, W[241], M_lineTo, 2, Vs({ N(0.06f), N((-0.26f)) }));
 (void)js_mcall(g_1663, W[252], M_quadraticCurveTo, 4, Vs({ N(0.2f), N(0.2f), N((float)(0)), N(0.2f) }));
 (void)js_mcall(g_1663, W[252], M_quadraticCurveTo, 4, Vs({ N((-0.2f)), N(0.2f), N((-0.06f)), N((-0.26f)) }));
 set(g_1663, W[233], c_2144, &C[1198]);
 (void)js_mcall(g_1663, W[167], M_fill, 0, nullptr); }
-if ((eq(kind_2143, S(W[485])))) { (void)b247(N((float)(0)), N(0.03f), N(0.22f), N(0.11f), N((float)(0)), c_2144);
+if ((eq(kind_2143, S(W[483])))) { (void)b247(N((float)(0)), N(0.03f), N(0.22f), N(0.11f), N((float)(0)), c_2144);
 (void)b246(N((-0.1f)), N(0.06f), N(0.035f), dark_2145);
 (void)b246(N(0.1f), N(0.06f), N(0.035f), dark_2145); }
-if ((eq(kind_2143, S(W[508])))) { (void)b246(N((float)(0)), N((float)(0)), N(0.2f), S(W[350]));
-(void)b246(N((-0.06f)), N((-0.07f)), N(0.05f), S(W[456])); }
-if ((eq(kind_2143, S(W[401])))) { (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
+if ((eq(kind_2143, S(W[506])))) { (void)b246(N((float)(0)), N((float)(0)), N(0.2f), S(W[348]));
+(void)b246(N((-0.06f)), N((-0.07f)), N(0.05f), S(W[454])); }
+if ((eq(kind_2143, S(W[399])))) { (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
 (void)js_mcall(g_1663, W[226], M_moveTo, 2, Vs({ N((-0.11f)), N((-0.06f)) }));
 (void)js_mcall(g_1663, W[241], M_lineTo, 2, Vs({ N(0.11f), N((-0.06f)) }));
 (void)js_mcall(g_1663, W[241], M_lineTo, 2, Vs({ N((float)(0)), N(0.07f) }));
 (void)js_mcall(g_1663, W[235], M_closePath, 0, nullptr);
-set(g_1663, W[233], ({ auto t_2980 = S(W[892]); set(g_1663, W[234], t_2980, &C[1199]); t_2980; }), &C[1200]);
+set(g_1663, W[233], ({ auto t_2980 = S(W[891]); set(g_1663, W[234], t_2980, &C[1199]); t_2980; }), &C[1200]);
 set(g_1663, W[232], val(0.05f), &C[1201]);
 (void)js_mcall(g_1663, W[167], M_fill, 0, nullptr);
 (void)js_mcall(g_1663, W[236], M_stroke, 0, nullptr);
 (void)b299(dark_2145, N(0.035f), js_arr(Vs({ N((float)(0)), N(0.08f), N((float)(0)), N(0.18f) }), 4)); }
-if ((eq(kind_2143, S(W[505])))) { (void)b246(N((float)(0)), N(0.02f), N(0.21f), c_2144); }
-if ((eq(kind_2143, S(W[506])))) { (void)b299(c_2144, N(0.08f), js_arr(Vs({ N((-0.04f)), N((-0.26f)), N(0.3f), N((float)(0)), N(0.16f), N(0.22f), N((-0.04f)), N(0.12f) }), 8)); }
-if ((eq(kind_2143, S(W[507])))) { (void)b299(c_2144, N(0.07f), js_arr(Vs({ N((-0.12f)), N(0.04f), N((float)(0)), N((-0.14f)), N(0.12f), N(0.04f) }), 6));
+if ((eq(kind_2143, S(W[503])))) { (void)b246(N((float)(0)), N(0.02f), N(0.21f), c_2144); }
+if ((eq(kind_2143, S(W[504])))) { (void)b299(c_2144, N(0.08f), js_arr(Vs({ N((-0.04f)), N((-0.26f)), N(0.3f), N((float)(0)), N(0.16f), N(0.22f), N((-0.04f)), N(0.12f) }), 8)); }
+if ((eq(kind_2143, S(W[505])))) { (void)b299(c_2144, N(0.07f), js_arr(Vs({ N((-0.12f)), N(0.04f), N((float)(0)), N((-0.14f)), N(0.12f), N(0.04f) }), 6));
 (void)b246(N((-0.06f)), N(0.06f), N(0.03f), dark_2145);
 (void)b246(N(0.06f), N(0.06f), N(0.03f), dark_2145); }
-if ((eq(kind_2143, S(W[490])))) { (void)b246(N((-0.07f)), N(0.04f), N(0.038f), c_2144);
+if ((eq(kind_2143, S(W[488])))) { (void)b246(N((-0.07f)), N(0.04f), N(0.038f), c_2144);
 (void)b246(N(0.07f), N(0.04f), N(0.038f), c_2144); }
 return UNDEF;
 }
@@ -4706,7 +4706,7 @@ static V b306(V *E, V w_2153, float h_2154, V y_2155, V teeth_2156) {
 if (y_2155.t == T_UNDEF) y_2155 = N((float)(0)); (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
 (void)js_mcall(g_1663, W[226], M_moveTo, 2, Vs({ N((-num(w_2153))), y_2155 }));
 (void)js_mcall(g_1663, W[252], M_quadraticCurveTo, 4, Vs({ N((float)(0)), N((num(y_2155) - (h_2154 * 0.25f))), w_2153, y_2155 }));
-(void)js_mcall(g_1663, W[298], M_bezierCurveTo, 6, Vs({ w_2153, js_add(y_2155, (h_2154 * 1.25f)), N((-num(w_2153))), js_add(y_2155, (h_2154 * 1.25f)), N((-num(w_2153))), y_2155 }));
+(void)js_mcall(g_1663, W[295], M_bezierCurveTo, 6, Vs({ w_2153, js_add(y_2155, (h_2154 * 1.25f)), N((-num(w_2153))), js_add(y_2155, (h_2154 * 1.25f)), N((-num(w_2153))), y_2155 }));
 (void)js_mcall(g_1663, W[235], M_closePath, 0, nullptr);
 set(g_1663, W[233], E[0], &C[1202]);
 (void)js_mcall(g_1663, W[167], M_fill, 0, nullptr);
@@ -4724,45 +4724,45 @@ return UNDEF;
 static V w306(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b306(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? num(A[1]) : NAN), (n > 2 ? A[2] : UNDEF), (n > 3 ? A[3] : UNDEF))); }
 /* mouth, avatar-draw.js:149 */
 static V b305(V kind_2146, V c_2147, V ink_2148, float open_2149) {
-V IN_2150 = S(W[893]); (void)IN_2150;
-V TONGUE_2151 = S(W[894]); (void)TONGUE_2151;
+V IN_2150 = S(W[892]); (void)IN_2150;
+V TONGUE_2151 = S(W[893]); (void)TONGUE_2151;
 V hole_2152 = js_fn(w306, Vs({ IN_2150, TONGUE_2151, c_2147, ink_2148 }), 4); (void)hole_2152;
-if ((((open_2149 > 0.15f)) && !tru(js_mcall(js_arr(Vs({ S(W[403]), S(W[513]), S(W[402]), S(W[512]) }), 4), W[267], M_includes, 1, Vs({ kind_2146 }))))) { (void)js_call(hole_2152, 3, Vs({ N((0.55f + (0.25f * open_2149))), N((0.5f + open_2149)), N((-0.1f)) }));
+if ((((open_2149 > 0.15f)) && !tru(js_mcall(js_arr(Vs({ S(W[401]), S(W[511]), S(W[400]), S(W[510]) }), 4), W[265], M_includes, 1, Vs({ kind_2146 }))))) { (void)js_call(hole_2152, 3, Vs({ N((0.55f + (0.25f * open_2149))), N((0.5f + open_2149)), N((-0.1f)) }));
 return UNDEF; }
-if ((eq(kind_2146, S(W[343])))) { (void)b299(c_2147, N(0.17f), js_arr(Vs({ N((-0.85f)), N((-0.12f)), N((float)(0)), N(0.85f), N(0.85f), N((-0.12f)) }), 6)); }
-if ((eq(kind_2146, S(W[404])))) { (void)b299(c_2147, N(0.17f), js_arr(Vs({ N((-0.7f)), N(0.18f), N(0.25f), N(0.5f), N(0.8f), N((-0.22f)) }), 6)); }
-if ((eq(kind_2146, S(W[397])))) { (void)b299(c_2147, N(0.17f), js_arr(Vs({ N((-0.6f)), N(0.08f), N(0.6f), N(0.08f) }), 4)); }
-if ((eq(kind_2146, S(W[514])))) { (void)b299(c_2147, N(0.17f), js_arr(Vs({ N((-0.7f)), N(0.32f), N((float)(0)), N((-0.35f)), N(0.7f), N(0.32f) }), 6)); }
-if ((eq(kind_2146, S(W[511])))) { (void)b299(c_2147, N(0.17f), js_arr(Vs({ N((-0.26f)), N(0.04f), N((float)(0)), N(0.3f), N(0.26f), N(0.04f) }), 6)); }
-if ((eq(kind_2146, S(W[516])))) { (void)b246(N((float)(0)), N(0.05f), N(0.26f), c_2147);
+if ((eq(kind_2146, S(W[341])))) { (void)b299(c_2147, N(0.17f), js_arr(Vs({ N((-0.85f)), N((-0.12f)), N((float)(0)), N(0.85f), N(0.85f), N((-0.12f)) }), 6)); }
+if ((eq(kind_2146, S(W[402])))) { (void)b299(c_2147, N(0.17f), js_arr(Vs({ N((-0.7f)), N(0.18f), N(0.25f), N(0.5f), N(0.8f), N((-0.22f)) }), 6)); }
+if ((eq(kind_2146, S(W[395])))) { (void)b299(c_2147, N(0.17f), js_arr(Vs({ N((-0.6f)), N(0.08f), N(0.6f), N(0.08f) }), 4)); }
+if ((eq(kind_2146, S(W[512])))) { (void)b299(c_2147, N(0.17f), js_arr(Vs({ N((-0.7f)), N(0.32f), N((float)(0)), N((-0.35f)), N(0.7f), N(0.32f) }), 6)); }
+if ((eq(kind_2146, S(W[509])))) { (void)b299(c_2147, N(0.17f), js_arr(Vs({ N((-0.26f)), N(0.04f), N((float)(0)), N(0.3f), N(0.26f), N(0.04f) }), 6)); }
+if ((eq(kind_2146, S(W[514])))) { (void)b246(N((float)(0)), N(0.05f), N(0.26f), c_2147);
 (void)b246(N((float)(0)), N(0.05f), N(0.11f), IN_2150); }
-if ((eq(kind_2146, S(W[517])))) { (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
+if ((eq(kind_2146, S(W[515])))) { (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
 (void)js_mcall(g_1663, W[226], M_moveTo, 2, Vs({ N((-0.75f)), N(0.1f) }));
-(void)js_mcall(g_1663, W[298], M_bezierCurveTo, 6, Vs({ N((-0.5f)), N((-0.25f)), N((-0.3f)), N((-0.25f)), N((-0.1f)), N(0.08f) }));
-(void)js_mcall(g_1663, W[298], M_bezierCurveTo, 6, Vs({ N(0.1f), N(0.4f), N(0.3f), N(0.35f), N(0.75f), N((-0.05f)) }));
+(void)js_mcall(g_1663, W[295], M_bezierCurveTo, 6, Vs({ N((-0.5f)), N((-0.25f)), N((-0.3f)), N((-0.25f)), N((-0.1f)), N(0.08f) }));
+(void)js_mcall(g_1663, W[295], M_bezierCurveTo, 6, Vs({ N(0.1f), N(0.4f), N(0.3f), N(0.35f), N(0.75f), N((-0.05f)) }));
 set(g_1663, W[232], val(0.17f), &C[1206]);
 set(g_1663, W[234], c_2147, &C[1207]);
 (void)js_mcall(g_1663, W[236], M_stroke, 0, nullptr); }
-if (((eq(kind_2146, S(W[518]))) || (eq(kind_2146, S(W[519]))))) { set(g_1663, W[233], PALE_1655, &C[1208]);
-if ((eq(kind_2146, S(W[518])))) { (void)js_mcall(g_1663, W[249], M_fillRect, 4, Vs({ N((-0.24f)), N((float)(0)), N(0.23f), N(0.42f) }));
+if (((eq(kind_2146, S(W[516]))) || (eq(kind_2146, S(W[517]))))) { set(g_1663, W[233], PALE_1655, &C[1208]);
+if ((eq(kind_2146, S(W[516])))) { (void)js_mcall(g_1663, W[249], M_fillRect, 4, Vs({ N((-0.24f)), N((float)(0)), N(0.23f), N(0.42f) }));
 (void)js_mcall(g_1663, W[249], M_fillRect, 4, Vs({ N(0.01f), N((float)(0)), N(0.23f), N(0.42f) })); } else { { V l_2981 = js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2); if (l_2981.t != T_OBJ || l_2981.o->kind != K_ARR) js_bad("for of"); else for (int i_2982 = 0; i_2982 < l_2981.o->n; i_2982++) { V m_2157 = l_2981.o->v[i_2982]; (void)m_2157; { (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
 (void)js_mcall(g_1663, W[226], M_moveTo, 2, Vs({ N((num(m_2157) * 0.52f)), N(0.1f) }));
 (void)js_mcall(g_1663, W[241], M_lineTo, 2, Vs({ N((num(m_2157) * 0.26f)), N(0.22f) }));
 (void)js_mcall(g_1663, W[241], M_lineTo, 2, Vs({ N((num(m_2157) * 0.36f)), N(0.62f) }));
 (void)js_mcall(g_1663, W[235], M_closePath, 0, nullptr);
 (void)js_mcall(g_1663, W[167], M_fill, 0, nullptr); } } } }
-(void)b299(c_2147, N(0.16f), js_arr(Vs({ N((-0.8f)), N((-0.1f)), N((float)(0)), N(((eq(kind_2146, S(W[519]))) ? 0.5f : 0.22f)), N(0.8f), N((-0.1f)) }), 6)); }
-if ((eq(kind_2146, S(W[403])))) { (void)js_call(hole_2152, 4, Vs({ N(0.9f), N((0.95f + (0.4f * open_2149))), N((-0.15f)), N((float)(1)) })); }
-if ((eq(kind_2146, S(W[513])))) { (void)b247(N((float)(0)), N(0.15f), N(0.32f), N((0.42f + (0.15f * open_2149))), N((float)(0)), IN_2150);
+(void)b299(c_2147, N(0.16f), js_arr(Vs({ N((-0.8f)), N((-0.1f)), N((float)(0)), N(((eq(kind_2146, S(W[517]))) ? 0.5f : 0.22f)), N(0.8f), N((-0.1f)) }), 6)); }
+if ((eq(kind_2146, S(W[401])))) { (void)js_call(hole_2152, 4, Vs({ N(0.9f), N((0.95f + (0.4f * open_2149))), N((-0.15f)), N((float)(1)) })); }
+if ((eq(kind_2146, S(W[511])))) { (void)b247(N((float)(0)), N(0.15f), N(0.32f), N((0.42f + (0.15f * open_2149))), N((float)(0)), IN_2150);
 (void)b247(N((float)(0)), N(0.38f), N(0.2f), N(0.14f), N((float)(0)), TONGUE_2151); }
-if (((eq(kind_2146, S(W[402]))) || (eq(kind_2146, S(W[515]))))) { (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
+if (((eq(kind_2146, S(W[400]))) || (eq(kind_2146, S(W[513]))))) { (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
 (void)js_mcall(g_1663, W[226], M_moveTo, 2, Vs({ N((-0.95f)), N((-0.2f)) }));
 (void)js_mcall(g_1663, W[252], M_quadraticCurveTo, 4, Vs({ N((float)(0)), N(0.05f), N(0.95f), N((-0.2f)) }));
-(void)js_mcall(g_1663, W[298], M_bezierCurveTo, 6, Vs({ N(0.8f), N(0.85f), N((-0.8f)), N(0.85f), N((-0.95f)), N((-0.2f)) }));
+(void)js_mcall(g_1663, W[295], M_bezierCurveTo, 6, Vs({ N(0.8f), N(0.85f), N((-0.8f)), N(0.85f), N((-0.95f)), N((-0.2f)) }));
 (void)js_mcall(g_1663, W[235], M_closePath, 0, nullptr);
 set(g_1663, W[233], PALE_1655, &C[1209]);
 (void)js_mcall(g_1663, W[167], M_fill, 0, nullptr);
-if ((eq(kind_2146, S(W[515])))) { (void)js_mcall(g_1663, W[228], M_save, 0, nullptr);
+if ((eq(kind_2146, S(W[513])))) { (void)js_mcall(g_1663, W[228], M_save, 0, nullptr);
 (void)js_mcall(g_1663, W[247], M_clip, 0, nullptr);
 set(g_1663, W[233], IN_2150, &C[1210]);
 (void)js_mcall(g_1663, W[249], M_fillRect, 4, Vs({ N((-0.09f)), N((-0.3f)), N(0.2f), N(0.7f) }));
@@ -4770,7 +4770,7 @@ set(g_1663, W[233], IN_2150, &C[1210]);
 set(g_1663, W[232], val(0.13f), &C[1211]);
 set(g_1663, W[234], c_2147, &C[1212]);
 (void)js_mcall(g_1663, W[236], M_stroke, 0, nullptr); }
-if ((eq(kind_2146, S(W[510])))) { V q_2158 = ((eq(c_2147, ink_2148)) ? b237(c_2147, S(W[455]), N(0.45f)) : c_2147); (void)q_2158;
+if ((eq(kind_2146, S(W[508])))) { V q_2158 = ((eq(c_2147, ink_2148)) ? b237(c_2147, S(W[453]), N(0.45f)) : c_2147); (void)q_2158;
 set(g_1663, W[233], q_2158, &C[1213]);
 (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
 (void)js_mcall(g_1663, W[226], M_moveTo, 2, Vs({ N((-0.72f)), N(0.06f) }));
@@ -4779,11 +4779,11 @@ set(g_1663, W[233], q_2158, &C[1213]);
 (void)js_mcall(g_1663, W[252], M_quadraticCurveTo, 4, Vs({ N((float)(0)), N(0.78f), N((-0.72f)), N(0.06f) }));
 (void)js_mcall(g_1663, W[167], M_fill, 0, nullptr);
 (void)b299(b240(q_2158, N(0.4f)), N(0.08f), js_arr(Vs({ N((-0.6f)), N(0.07f), N((float)(0)), N(0.2f), N(0.6f), N(0.07f) }), 6)); }
-if ((eq(kind_2146, S(W[512])))) { (void)b299(c_2147, N(0.17f), js_arr(Vs({ N((-0.8f)), N((-0.05f)), N((float)(0)), N(0.7f), N(0.8f), N((-0.05f)) }), 6));
+if ((eq(kind_2146, S(W[510])))) { (void)b299(c_2147, N(0.17f), js_arr(Vs({ N((-0.8f)), N((-0.05f)), N((float)(0)), N(0.7f), N(0.8f), N((-0.05f)) }), 6));
 (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
 (void)js_mcall(g_1663, W[226], M_moveTo, 2, Vs({ N((-0.05f)), N(0.3f) }));
 (void)js_mcall(g_1663, W[241], M_lineTo, 2, Vs({ N(0.5f), N(0.2f) }));
-(void)js_mcall(g_1663, W[298], M_bezierCurveTo, 6, Vs({ N(0.6f), N(0.95f), N(0.05f), N(1.05f), N((-0.05f)), N(0.3f) }));
+(void)js_mcall(g_1663, W[295], M_bezierCurveTo, 6, Vs({ N(0.6f), N(0.95f), N(0.05f), N(1.05f), N((-0.05f)), N(0.3f) }));
 set(g_1663, W[233], TONGUE_2151, &C[1214]);
 (void)js_mcall(g_1663, W[167], M_fill, 0, nullptr); }
 return UNDEF;
@@ -4817,8 +4817,8 @@ return b247(N((float)(0)), N((float)(0)), N((0.07f * num(E[0]))), N((0.1f * num(
 static V w310(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b310(E)); }
 /* a function, avatar-draw.js:164 */
 static V b311(V *E, V t_2172) {
-V q_2173 = ({ V t_2991 = E[0]; V t_2992 = ({ V t_2993 = js_arr(nullptr, 0); js_push_all(t_2993, t_2172); t_2993; }); js_mcall(t_2991, W[856], M_none, t_2992.o->n, t_2992.o->v); }); (void)q_2173;
-return js_mcall(E[0], W[855], M_none, 2, Vs({ idx(q_2173, 0), idx(q_2173, 1) }));
+V q_2173 = ({ V t_2991 = E[0]; V t_2992 = ({ V t_2993 = js_arr(nullptr, 0); js_push_all(t_2993, t_2172); t_2993; }); js_mcall(t_2991, W[855], M_none, t_2992.o->n, t_2992.o->v); }); (void)q_2173;
+return js_mcall(E[0], W[854], M_none, 2, Vs({ idx(q_2173, 0), idx(q_2173, 1) }));
 return UNDEF;
 }
 static V w311(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b311(E, (n > 0 ? A[0] : UNDEF))); }
@@ -4853,53 +4853,53 @@ return UNDEF;
 static V w314(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b314(E)); }
 /* a function, avatar-draw.js:168 */
 static V b315(V *E, V p_3003) {
-V x_2178 = idx(p_3003, 0); (void)x_2178; V y_2179 = idx(p_3003, 1); (void)y_2179; V q_2180 = js_mcall(E[0], W[856], M_none, 3, Vs({ N(((num(E[1]) * num(x_2178)) * sqrtf(((float)(1) - ((num(y_2179) * num(y_2179)) * 0.8f))))), y_2179, N((((num(x_2178) > 0.9f)) ? 0.05f : 0.5f)) })); (void)q_2180;
+V x_2178 = idx(p_3003, 0); (void)x_2178; V y_2179 = idx(p_3003, 1); (void)y_2179; V q_2180 = js_mcall(E[0], W[855], M_none, 3, Vs({ N(((num(E[1]) * num(x_2178)) * sqrtf(((float)(1) - ((num(y_2179) * num(y_2179)) * 0.8f))))), y_2179, N((((num(x_2178) > 0.9f)) ? 0.05f : 0.5f)) })); (void)q_2180;
 return q_2180;
 return UNDEF;
 }
 static V w315(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b315(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-draw.js:168 */
 static V b316(V *E, V q_2181) {
-return js_mcall(E[0], W[855], M_none, 2, Vs({ idx(q_2181, 0), idx(q_2181, 1) }));
+return js_mcall(E[0], W[854], M_none, 2, Vs({ idx(q_2181, 0), idx(q_2181, 1) }));
 }
 static V w316(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b316(E, (n > 0 ? A[0] : UNDEF))); }
 /* beard, avatar-draw.js:160 */
 static V b307(V B_2159, V H_2160, V L_2161) {
-V kind_2162 = js_mcall(P_1639, W[23], M_none, 2, Vs({ get(B_2159, W[787], &C[1215]), S(W[344]) })); (void)kind_2162;
-V c_2163 = js_mcall(P_1639, W[30], M_none, 2, Vs({ get(B_2159, W[787], &C[1216]), S(W[344]) })); (void)c_2163;
-V l_2164 = b278(num(get(get(get(B_2159, W[787], &C[1217]), W[344], &C[1218]), W[27], &C[1219]))); (void)l_2164;
-if ((eq(kind_2162, S(W[345])))) { return UNDEF; }
+V kind_2162 = js_mcall(P_1639, W[23], M_none, 2, Vs({ get(B_2159, W[786], &C[1215]), S(W[342]) })); (void)kind_2162;
+V c_2163 = js_mcall(P_1639, W[30], M_none, 2, Vs({ get(B_2159, W[786], &C[1216]), S(W[342]) })); (void)c_2163;
+V l_2164 = b278(num(get(get(get(B_2159, W[786], &C[1217]), W[342], &C[1218]), W[27], &C[1219]))); (void)l_2164;
+if ((eq(kind_2162, S(W[343])))) { return UNDEF; }
 V chin_2165 = js_fn(w308, nullptr, 0); (void)chin_2165;
-if ((eq(kind_2162, S(W[521])))) { (void)({ auto a_2986 = H_2160; auto a_2987 = js_call(chin_2165, 2, Vs({ N((-0.42f)), N((-0.3f)) })); auto a_2988 = 1.005f; auto a_2989 = b237(c_2163, idx(get(get(P_1639, W[648], &C[1220]), W[469], &C[1221]), get(get(get(B_2159, W[787], &C[1222]), W[330], &C[1223]), W[329], &C[1224])), N(0.68f)); auto a_2990 = N((float)(1)); b260(a_2986, a_2987, a_2988, a_2989, a_2990); }); }
-if ((eq(kind_2162, S(W[528])))) { (void)b260(H_2160, js_call(chin_2165, 2, Vs({ N((-0.84f)), N((-0.62f)) })), (1.02f + (0.05f * num(l_2164))), c_2163, N((float)(1))); }
-if ((eq(kind_2162, S(W[529])))) { (void)b259(H_2160, N((float)(0)), N((-0.79f)), (float)(1), js_fn(w310, Vs({ l_2164, c_2163 }), 2), UNDEF); }
-if (((eq(kind_2162, S(W[525]))) || (eq(kind_2162, S(W[526]))))) { (void)b260(H_2160, js_call(chin_2165, 2, Vs({ N((-0.36f)), N((-0.22f)) })), ((float)(1) + (0.1f * num(l_2164))), c_2163, N((float)(1)));
-if (((eq(kind_2162, S(W[526]))) && ((num(idx(get(H_2160, W[805], &C[1225]), 2)) > (-0.2f))))) { float w_2169 = 0.62f; (void)w_2169;
+if ((eq(kind_2162, S(W[519])))) { (void)({ auto a_2986 = H_2160; auto a_2987 = js_call(chin_2165, 2, Vs({ N((-0.42f)), N((-0.3f)) })); auto a_2988 = 1.005f; auto a_2989 = b237(c_2163, idx(get(get(P_1639, W[646], &C[1220]), W[467], &C[1221]), get(get(get(B_2159, W[786], &C[1222]), W[328], &C[1223]), W[327], &C[1224])), N(0.68f)); auto a_2990 = N((float)(1)); b260(a_2986, a_2987, a_2988, a_2989, a_2990); }); }
+if ((eq(kind_2162, S(W[526])))) { (void)b260(H_2160, js_call(chin_2165, 2, Vs({ N((-0.84f)), N((-0.62f)) })), (1.02f + (0.05f * num(l_2164))), c_2163, N((float)(1))); }
+if ((eq(kind_2162, S(W[527])))) { (void)b259(H_2160, N((float)(0)), N((-0.79f)), (float)(1), js_fn(w310, Vs({ l_2164, c_2163 }), 2), UNDEF); }
+if (((eq(kind_2162, S(W[523]))) || (eq(kind_2162, S(W[524]))))) { (void)b260(H_2160, js_call(chin_2165, 2, Vs({ N((-0.36f)), N((-0.22f)) })), ((float)(1) + (0.1f * num(l_2164))), c_2163, N((float)(1)));
+if (((eq(kind_2162, S(W[524]))) && ((num(idx(get(H_2160, W[804], &C[1225]), 2)) > (-0.2f))))) { float w_2169 = 0.62f; (void)w_2169;
 float d_2170 = ((0.75f * num(l_2164)) + 0.1f); (void)d_2170;
-V o_2171 = js_mcall(js_arr(Vs({ js_arr(Vs({ N((-w_2169)), N((-0.6f)), N(0.62f) }), 3), js_arr(Vs({ N(w_2169), N((-0.6f)), N(0.62f) }), 3), js_arr(Vs({ N((w_2169 * 0.8f)), N(((float)((-1)) - (d_2170 * 0.5f))), N(0.85f) }), 3), js_arr(Vs({ N((float)(0)), N(((-1.05f) - d_2170)), N(0.95f) }), 3), js_arr(Vs({ N(((-w_2169) * 0.8f)), N(((float)((-1)) - (d_2170 * 0.5f))), N(0.85f) }), 3) }), 5), W[268], M_map, 1, Vs({ js_fn(w311, Vs({ H_2160 }), 1) })); (void)o_2171;
+V o_2171 = js_mcall(js_arr(Vs({ js_arr(Vs({ N((-w_2169)), N((-0.6f)), N(0.62f) }), 3), js_arr(Vs({ N(w_2169), N((-0.6f)), N(0.62f) }), 3), js_arr(Vs({ N((w_2169 * 0.8f)), N(((float)((-1)) - (d_2170 * 0.5f))), N(0.85f) }), 3), js_arr(Vs({ N((float)(0)), N(((-1.05f) - d_2170)), N(0.95f) }), 3), js_arr(Vs({ N(((-w_2169) * 0.8f)), N(((float)((-1)) - (d_2170 * 0.5f))), N(0.85f) }), 3) }), 5), W[266], M_map, 1, Vs({ js_fn(w311, Vs({ H_2160 }), 1) })); (void)o_2171;
 (void)b245(b269(o_2171, (float)(4)), c_2163, UNDEF); } }
-if ((eq(kind_2162, S(W[524])))) { (void)b259(H_2160, N((float)(0)), N((-0.9f)), (float)(1), js_fn(w312, Vs({ l_2164, c_2163 }), 2), UNDEF); }
-if ((((eq(kind_2162, S(W[522]))) || (eq(kind_2162, S(W[525])))) || (eq(kind_2162, S(W[526]))))) { (void)b259(H_2160, N((float)(0)), N((-0.37f)), (float)(1), js_fn(w313, Vs({ l_2164, c_2163 }), 2), UNDEF); }
-if ((eq(kind_2162, S(W[523])))) { (void)b259(H_2160, N((float)(0)), N((-0.36f)), (float)(1), js_fn(w314, Vs({ c_2163, l_2164 }), 2), UNDEF); }
-if ((eq(kind_2162, S(W[527])))) { { V l_3000 = js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2); if (l_3000.t != T_OBJ || l_3000.o->kind != K_ARR) js_bad("for of"); else for (int i_3001 = 0; i_3001 < l_3000.o->n; i_3001++) { V m_2176 = l_3000.o->v[i_3001]; (void)m_2176; { V o_2177 = js_mcall(js_arr(Vs({ js_arr(Vs({ N(0.99f), N(0.15f) }), 2), js_arr(Vs({ N(0.99f), N(((-0.1f) - (0.3f * num(l_2164)))) }), 2), js_arr(Vs({ N(0.86f), N(((-0.12f) - (0.3f * num(l_2164)))) }), 2), js_arr(Vs({ N(0.83f), N(0.1f) }), 2) }), 4), W[268], M_map, 1, Vs({ js_fn(w315, Vs({ H_2160, m_2176 }), 2) })); (void)o_2177;
-if (((num(idx(idx(o_2177, 0), 2)) > (-0.25f)))) { (void)b245(js_mcall(o_2177, W[268], M_map, 1, Vs({ js_fn(w316, Vs({ H_2160 }), 1) })), c_2163, N((0.05f * num(get(H_2160, W[854], &C[1228]))))); } } } } }
+if ((eq(kind_2162, S(W[522])))) { (void)b259(H_2160, N((float)(0)), N((-0.9f)), (float)(1), js_fn(w312, Vs({ l_2164, c_2163 }), 2), UNDEF); }
+if ((((eq(kind_2162, S(W[520]))) || (eq(kind_2162, S(W[523])))) || (eq(kind_2162, S(W[524]))))) { (void)b259(H_2160, N((float)(0)), N((-0.37f)), (float)(1), js_fn(w313, Vs({ l_2164, c_2163 }), 2), UNDEF); }
+if ((eq(kind_2162, S(W[521])))) { (void)b259(H_2160, N((float)(0)), N((-0.36f)), (float)(1), js_fn(w314, Vs({ c_2163, l_2164 }), 2), UNDEF); }
+if ((eq(kind_2162, S(W[525])))) { { V l_3000 = js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2); if (l_3000.t != T_OBJ || l_3000.o->kind != K_ARR) js_bad("for of"); else for (int i_3001 = 0; i_3001 < l_3000.o->n; i_3001++) { V m_2176 = l_3000.o->v[i_3001]; (void)m_2176; { V o_2177 = js_mcall(js_arr(Vs({ js_arr(Vs({ N(0.99f), N(0.15f) }), 2), js_arr(Vs({ N(0.99f), N(((-0.1f) - (0.3f * num(l_2164)))) }), 2), js_arr(Vs({ N(0.86f), N(((-0.12f) - (0.3f * num(l_2164)))) }), 2), js_arr(Vs({ N(0.83f), N(0.1f) }), 2) }), 4), W[266], M_map, 1, Vs({ js_fn(w315, Vs({ H_2160, m_2176 }), 2) })); (void)o_2177;
+if (((num(idx(idx(o_2177, 0), 2)) > (-0.25f)))) { (void)b245(js_mcall(o_2177, W[266], M_map, 1, Vs({ js_fn(w316, Vs({ H_2160 }), 1) })), c_2163, N((0.05f * num(get(H_2160, W[853], &C[1228]))))); } } } } }
 return UNDEF;
 }
 static V w307(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b307((n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF), (n > 2 ? A[2] : UNDEF))); }
 /* ear, avatar-draw.js:170 */
 static V b317(V B_2182, V H_2183, float m_2184, V near_2185) {
-V q_2186 = js_mcall(H_2183, W[856], M_none, 3, Vs({ N((m_2184 * 1.03f)), N((-0.03f)), N((-0.04f)) })); (void)q_2186;
-V kind_2187 = js_mcall(P_1639, W[23], M_none, 2, Vs({ get(B_2182, W[787], &C[1229]), S(W[162]) })); (void)kind_2187;
+V q_2186 = js_mcall(H_2183, W[855], M_none, 3, Vs({ N((m_2184 * 1.03f)), N((-0.03f)), N((-0.04f)) })); (void)q_2186;
+V kind_2187 = js_mcall(P_1639, W[23], M_none, 2, Vs({ get(B_2182, W[786], &C[1229]), S(W[162]) })); (void)kind_2187;
 if ((!eq(B((num(idx(q_2186, 2)) >= 0.15f)), near_2185))) { return UNDEF; }
-float s_2188 = (num(b279(num(get(get(get(B_2182, W[787], &C[1230]), W[162], &C[1231]), W[24], &C[1232])))) * 0.22f); (void)s_2188;
-V c_2189 = b240(idx(get(get(P_1639, W[648], &C[1233]), W[469], &C[1234]), get(get(get(B_2182, W[787], &C[1235]), W[330], &C[1236]), W[329], &C[1237])), N((tru(near_2185) ? 0.1f : 0.05f))); (void)c_2189;
-V o_2190 = js_mcall(H_2183, W[855], M_none, 2, Vs({ idx(q_2186, 0), idx(q_2186, 1) })); (void)o_2190;
-V w_2191 = js_call(mix_1648, 3, Vs({ N(0.72f), N((float)(1)), N(fabsf(num(idx(get(H_2183, W[805], &C[1238]), 0)))) })); (void)w_2191;
+float s_2188 = (num(b279(num(get(get(get(B_2182, W[786], &C[1230]), W[162], &C[1231]), W[24], &C[1232])))) * 0.22f); (void)s_2188;
+V c_2189 = b240(idx(get(get(P_1639, W[646], &C[1233]), W[467], &C[1234]), get(get(get(B_2182, W[786], &C[1235]), W[328], &C[1236]), W[327], &C[1237])), N((tru(near_2185) ? 0.1f : 0.05f))); (void)c_2189;
+V o_2190 = js_mcall(H_2183, W[854], M_none, 2, Vs({ idx(q_2186, 0), idx(q_2186, 1) })); (void)o_2190;
+V w_2191 = js_call(mix_1648, 3, Vs({ N(0.72f), N((float)(1)), N(fabsf(num(idx(get(H_2183, W[804], &C[1238]), 0)))) })); (void)w_2191;
 (void)js_mcall(g_1663, W[228], M_save, 0, nullptr);
-(void)js_mcall(g_1663, W[301], M_translate, 2, Vs({ idx(o_2190, 0), idx(o_2190, 1) }));
-(void)js_mcall(g_1663, W[302], M_rotate, 1, Vs({ get(H_2183, W[853], &C[1239]) }));
-(void)js_mcall(g_1663, W[303], M_scale, 2, Vs({ N((s_2188 * num(get(H_2183, W[854], &C[1240])))), N((s_2188 * num(get(H_2183, W[854], &C[1241])))) }));
-if ((eq(kind_2187, S(W[398])))) { int d_2192 = (((num(idx(q_2186, 0)) >= (float)(0))) ? 1 : (-1)); (void)d_2192;
+(void)js_mcall(g_1663, W[298], M_translate, 2, Vs({ idx(o_2190, 0), idx(o_2190, 1) }));
+(void)js_mcall(g_1663, W[299], M_rotate, 1, Vs({ get(H_2183, W[852], &C[1239]) }));
+(void)js_mcall(g_1663, W[300], M_scale, 2, Vs({ N((s_2188 * num(get(H_2183, W[853], &C[1240])))), N((s_2188 * num(get(H_2183, W[853], &C[1241])))) }));
+if ((eq(kind_2187, S(W[396])))) { int d_2192 = (((num(idx(q_2186, 0)) >= (float)(0))) ? 1 : (-1)); (void)d_2192;
 (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
 (void)js_mcall(g_1663, W[226], M_moveTo, 2, Vs({ N(((float)((-d_2192)) * 0.5f)), N(0.8f) }));
 (void)js_mcall(g_1663, W[252], M_quadraticCurveTo, 4, Vs({ N(((float)(d_2192) * 1.2f)), N(0.6f), N(((float)(d_2192) * 1.7f)), N((-1.7f)) }));
@@ -4908,11 +4908,11 @@ if ((eq(kind_2187, S(W[398])))) { int d_2192 = (((num(idx(q_2186, 0)) >= (float)
 set(g_1663, W[233], c_2189, &C[1242]);
 (void)js_mcall(g_1663, W[167], M_fill, 0, nullptr); } else { (void)b247(N((float)(0)), N((float)(0)), w_2191, N(1.12f), N((float)(0)), c_2189); }
 if (tru(near_2185)) { (void)b247(N((float)(0)), N((float)(0)), N((num(w_2191) * 0.5f)), N(0.6f), N((float)(0)), b240(c_2189, N(0.18f))); }
-if ((eq(kind_2187, S(W[539])))) { (void)b246(N((float)(0)), N(1.25f), N(0.34f), S(W[895])); }
-if ((eq(kind_2187, S(W[540])))) { (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
+if ((eq(kind_2187, S(W[537])))) { (void)b246(N((float)(0)), N(1.25f), N(0.34f), S(W[894])); }
+if ((eq(kind_2187, S(W[538])))) { (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
 (void)js_mcall(g_1663, W[227], M_arc, 5, Vs({ N((float)(0)), N(1.9f), N(0.8f), N((float)(0)), N(TAU_1651) }));
 set(g_1663, W[232], val(0.24f), &C[1243]);
-set(g_1663, W[234], S(W[895]), &C[1244]);
+set(g_1663, W[234], S(W[894]), &C[1244]);
 (void)js_mcall(g_1663, W[236], M_stroke, 0, nullptr); }
 (void)js_mcall(g_1663, W[237], M_restore, 0, nullptr);
 return UNDEF;
@@ -4932,7 +4932,7 @@ return UNDEF;
 static V w319(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b319(E)); }
 /* a function, avatar-draw.js:175 */
 static V b320(V *E, V p_3004) {
-V a_2209 = idx(p_3004, 0); (void)a_2209; V y_2210 = idx(p_3004, 1); (void)y_2210; return js_mcall(E[0], W[856], M_none, 3, Vs({ N((sinf(num(a_2209)) * 1.04f)), y_2210, N((cosf(num(a_2209)) * 1.04f)) }));
+V a_2209 = idx(p_3004, 0); (void)a_2209; V y_2210 = idx(p_3004, 1); (void)y_2210; return js_mcall(E[0], W[855], M_none, 3, Vs({ N((sinf(num(a_2209)) * 1.04f)), y_2210, N((cosf(num(a_2209)) * 1.04f)) }));
 }
 static V w320(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b320(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-draw.js:175 */
@@ -4942,24 +4942,24 @@ return ((num(idx(q_2211, 2)) > (-0.05f)));
 static V w321(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b321((n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-draw.js:175 */
 static V b322(V *E, V q_2212) {
-return js_mcall(E[0], W[855], M_none, 2, Vs({ idx(q_2212, 0), idx(q_2212, 1) }));
+return js_mcall(E[0], W[854], M_none, 2, Vs({ idx(q_2212, 0), idx(q_2212, 1) }));
 }
 static V w322(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b322(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-draw.js:176 */
 static V b323(V *E) {
-bool dark_2214 = (((eq(E[0], S(W[542]))) || (eq(E[0], S(W[492])))) || (eq(E[0], S(W[494])))); (void)dark_2214;
-if ((eq(E[0], S(W[484])))) { (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
-(void)js_mcall(g_1663, W[258], M_roundRect, 5, Vs({ N((-0.95f)), N((-0.8f)), N(1.9f), N(1.6f), N(0.3f) })); } else { if ((eq(E[0], S(W[543])))) { (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
+bool dark_2214 = (((eq(E[0], S(W[540]))) || (eq(E[0], S(W[490])))) || (eq(E[0], S(W[492])))); (void)dark_2214;
+if ((eq(E[0], S(W[482])))) { (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
+(void)js_mcall(g_1663, W[257], M_roundRect, 5, Vs({ N((-0.95f)), N((-0.8f)), N(1.9f), N(1.6f), N(0.3f) })); } else { if ((eq(E[0], S(W[541])))) { (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
 (void)js_mcall(g_1663, W[226], M_moveTo, 2, Vs({ N(((-num(E[1])) * 0.9f)), N((-0.35f)) }));
 (void)js_mcall(g_1663, W[252], M_quadraticCurveTo, 4, Vs({ N((num(E[1]) * 0.2f)), N((-0.85f)), N((num(E[1]) * 1.35f)), N((-1.05f)) }));
 (void)js_mcall(g_1663, W[252], M_quadraticCurveTo, 4, Vs({ N((num(E[1]) * 1.1f)), N(0.75f), N((float)(0)), N(0.8f) }));
-(void)js_mcall(g_1663, W[252], M_quadraticCurveTo, 4, Vs({ N(((-num(E[1])) * 0.95f)), N(0.75f), N(((-num(E[1])) * 0.9f)), N((-0.35f)) })); } else { if ((eq(E[0], S(W[544])))) { (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
+(void)js_mcall(g_1663, W[252], M_quadraticCurveTo, 4, Vs({ N(((-num(E[1])) * 0.95f)), N(0.75f), N(((-num(E[1])) * 0.9f)), N((-0.35f)) })); } else { if ((eq(E[0], S(W[542])))) { (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
 (void)js_mcall(g_1663, W[227], M_arc, 5, Vs({ N((float)(0)), N(0.05f), N(0.92f), N((float)(0)), N(PI_1650) }));
-(void)js_mcall(g_1663, W[235], M_closePath, 0, nullptr); } else { if ((eq(E[0], S(W[542])))) { (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
+(void)js_mcall(g_1663, W[235], M_closePath, 0, nullptr); } else { if ((eq(E[0], S(W[540])))) { (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
 (void)js_mcall(g_1663, W[226], M_moveTo, 2, Vs({ N((float)((-1))), N((-0.6f)) }));
 (void)js_mcall(g_1663, W[241], M_lineTo, 2, Vs({ N((float)(1)), N((-0.6f)) }));
 (void)js_mcall(g_1663, W[252], M_quadraticCurveTo, 4, Vs({ N(1.1f), N(0.85f), N((float)(0)), N(0.85f) }));
-(void)js_mcall(g_1663, W[252], M_quadraticCurveTo, 4, Vs({ N((-1.1f)), N(0.85f), N((float)((-1))), N((-0.6f)) })); } else { if ((eq(E[0], S(W[492])))) { (void)b300(1.35f, 0.55f); } else { if ((eq(E[0], S(W[494])))) { (void)b301(1.25f); } else { (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
+(void)js_mcall(g_1663, W[252], M_quadraticCurveTo, 4, Vs({ N((-1.1f)), N(0.85f), N((float)((-1))), N((-0.6f)) })); } else { if ((eq(E[0], S(W[490])))) { (void)b300(1.35f, 0.55f); } else { if ((eq(E[0], S(W[492])))) { (void)b301(1.25f); } else { (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
 (void)js_mcall(g_1663, W[227], M_arc, 5, Vs({ N((float)(0)), N((float)(0)), N(0.95f), N((float)(0)), N(TAU_1651) })); } } } } } }
 (void)js_mcall(g_1663, W[235], M_closePath, 0, nullptr);
 set(g_1663, W[233], ((dark_2214) ? E[2] : E[3]), &C[1258]);
@@ -4967,82 +4967,82 @@ set(g_1663, W[233], ((dark_2214) ? E[2] : E[3]), &C[1258]);
 set(g_1663, W[232], val(0.17f), &C[1259]);
 set(g_1663, W[234], E[2], &C[1260]);
 (void)js_mcall(g_1663, W[236], M_stroke, 0, nullptr);
-if ((dark_2214)) { (void)b299(S(W[897]), N(0.12f), js_arr(Vs({ N((-0.5f)), N(0.1f), N((-0.1f)), N((-0.35f)) }), 4)); }
+if ((dark_2214)) { (void)b299(S(W[896]), N(0.12f), js_arr(Vs({ N((-0.5f)), N(0.1f), N((-0.1f)), N((-0.35f)) }), 4)); }
 return UNDEF;
 }
 static V w323(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b323(E)); }
 /* glasses, avatar-draw.js:173 */
 static V b318(V B_2193, V H_2194) {
-V kind_2195 = js_mcall(P_1639, W[23], M_none, 2, Vs({ get(B_2193, W[787], &C[1245]), S(W[346]) })); (void)kind_2195;
-if ((eq(kind_2195, S(W[345])))) { return UNDEF; }
-V c_2196 = js_mcall(P_1639, W[30], M_none, 2, Vs({ get(B_2193, W[787], &C[1246]), S(W[346]) })); (void)c_2196;
-V s_2197 = js_call(mix_1648, 3, Vs({ N(0.78f), N(1.25f), get(get(get(B_2193, W[787], &C[1247]), W[346], &C[1248]), W[24], &C[1249]) })); (void)s_2197;
-float X_2198 = (0.4f * num(js_call(mix_1648, 3, Vs({ N(0.86f), N(1.16f), get(get(get(B_2193, W[787], &C[1250]), W[244], &C[1251]), W[28], &C[1252]) })))); (void)X_2198;
-V glass_2199 = S(W[896]); (void)glass_2199;
-if ((eq(kind_2195, S(W[548])))) { (void)b259(H_2194, N((-X_2198)), N(0.06f), (0.4f * num(s_2197)), js_fn(w319, Vs({ c_2196 }), 1), UNDEF);
+V kind_2195 = js_mcall(P_1639, W[23], M_none, 2, Vs({ get(B_2193, W[786], &C[1245]), S(W[344]) })); (void)kind_2195;
+if ((eq(kind_2195, S(W[343])))) { return UNDEF; }
+V c_2196 = js_mcall(P_1639, W[30], M_none, 2, Vs({ get(B_2193, W[786], &C[1246]), S(W[344]) })); (void)c_2196;
+V s_2197 = js_call(mix_1648, 3, Vs({ N(0.78f), N(1.25f), get(get(get(B_2193, W[786], &C[1247]), W[344], &C[1248]), W[24], &C[1249]) })); (void)s_2197;
+float X_2198 = (0.4f * num(js_call(mix_1648, 3, Vs({ N(0.86f), N(1.16f), get(get(get(B_2193, W[786], &C[1250]), W[244], &C[1251]), W[28], &C[1252]) })))); (void)X_2198;
+V glass_2199 = S(W[895]); (void)glass_2199;
+if ((eq(kind_2195, S(W[546])))) { (void)b259(H_2194, N((-X_2198)), N(0.06f), (0.4f * num(s_2197)), js_fn(w319, Vs({ c_2196 }), 1), UNDEF);
 V o_2200 = js_arr(nullptr, 0); (void)o_2200;
 { int i_2201 = 0; (void)i_2201; for (; ((i_2201 <= 14)); i_2201++) { V a_2202 = js_call(mix_1648, 3, Vs({ N((-1.5f)), N(1.5f), N(((float)(i_2201) / (float)(14))) })); (void)a_2202;
-V q_2203 = js_mcall(H_2194, W[856], M_none, 3, Vs({ N((sinf(num(a_2202)) * 1.02f)), N((0.22f + ((0.22f * num(a_2202)) / 1.5f))), N((cosf(num(a_2202)) * 1.f)) })); (void)q_2203;
-if (((num(idx(q_2203, 2)) > (float)(0)))) { (void)js_mcall(o_2200, W[239], M_push, 1, Vs({ js_mcall(H_2194, W[855], M_none, 2, Vs({ idx(q_2203, 0), idx(q_2203, 1) })) })); } } }
-(void)b244(o_2200, N((0.06f * num(get(H_2194, W[854], &C[1254])))), c_2196, UNDEF);
+V q_2203 = js_mcall(H_2194, W[855], M_none, 3, Vs({ N((sinf(num(a_2202)) * 1.02f)), N((0.22f + ((0.22f * num(a_2202)) / 1.5f))), N((cosf(num(a_2202)) * 1.f)) })); (void)q_2203;
+if (((num(idx(q_2203, 2)) > (float)(0)))) { (void)js_mcall(o_2200, W[239], M_push, 1, Vs({ js_mcall(H_2194, W[854], M_none, 2, Vs({ idx(q_2203, 0), idx(q_2203, 1) })) })); } } }
+(void)b244(o_2200, N((0.06f * num(get(H_2194, W[853], &C[1254])))), c_2196, UNDEF);
 return UNDEF; }
-if (((eq(kind_2195, S(W[546]))) || (eq(kind_2195, S(W[547]))))) { V o_2204 = js_arr(nullptr, 0); (void)o_2204;
+if (((eq(kind_2195, S(W[544]))) || (eq(kind_2195, S(W[545]))))) { V o_2204 = js_arr(nullptr, 0); (void)o_2204;
 { int i_2206 = 0; (void)i_2206; for (; ((i_2206 <= 10)); i_2206++) { V a_2207 = js_call(mix_1648, 3, Vs({ N((-1.25f)), N(1.25f), N(((float)(i_2206) / (float)(10))) })); (void)a_2207;
 (void)js_mcall(o_2204, W[239], M_push, 1, Vs({ js_arr(Vs({ a_2207, N(((0.3f * num(s_2197)) + 0.06f)) }), 2) })); } }
 { int i_2208 = 10; (void)i_2208; for (; ((i_2208 >= 0)); i_2208--) { (void)js_mcall(o_2204, W[239], M_push, 1, Vs({ js_arr(Vs({ js_call(mix_1648, 3, Vs({ N((-1.25f)), N(1.25f), N(((float)(i_2208) / (float)(10))) })), N(((((-0.24f) * num(s_2197)) + 0.06f) + (0.1f * expf(((-powr((float)((i_2208 - 5)), (float)(2))) / (float)(2)))))) }), 2) })); } }
-V p_2205 = js_mcall(js_mcall(js_mcall(o_2204, W[268], M_map, 1, Vs({ js_fn(w320, Vs({ H_2194 }), 1) })), W[272], M_filter, 1, Vs({ js_fn(w321, nullptr, 0) })), W[268], M_map, 1, Vs({ js_fn(w322, Vs({ H_2194 }), 1) })); (void)p_2205;
-if ((eq(kind_2195, S(W[547])))) { (void)b245(p_2205, c_2196, N((0.16f * num(get(H_2194, W[854], &C[1255])))));
-(void)b245(p_2205, b237(c_2196, S(W[426]), N(0.75f)), N((0.01f * num(get(H_2194, W[854], &C[1256]))))); } else { (void)b245(p_2205, c_2196, N((0.04f * num(get(H_2194, W[854], &C[1257]))))); }
+V p_2205 = js_mcall(js_mcall(js_mcall(o_2204, W[266], M_map, 1, Vs({ js_fn(w320, Vs({ H_2194 }), 1) })), W[270], M_filter, 1, Vs({ js_fn(w321, nullptr, 0) })), W[266], M_map, 1, Vs({ js_fn(w322, Vs({ H_2194 }), 1) })); (void)p_2205;
+if ((eq(kind_2195, S(W[545])))) { (void)b245(p_2205, c_2196, N((0.16f * num(get(H_2194, W[853], &C[1255])))));
+(void)b245(p_2205, b237(c_2196, S(W[424]), N(0.75f)), N((0.01f * num(get(H_2194, W[853], &C[1256]))))); } else { (void)b245(p_2205, c_2196, N((0.04f * num(get(H_2194, W[853], &C[1257]))))); }
 return UNDEF; }
-{ V l_3005 = ((eq(kind_2195, S(W[545]))) ? js_arr(Vs({ N((float)(1)) }), 1) : js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2)); if (l_3005.t != T_OBJ || l_3005.o->kind != K_ARR) js_bad("for of"); else for (int i_3006 = 0; i_3006 < l_3005.o->n; i_3006++) { V m_2213 = l_3005.o->v[i_3006]; (void)m_2213; { (void)b259(H_2194, N((num(m_2213) * X_2198)), N(0.06f), (0.4f * num(s_2197)), js_fn(w323, Vs({ kind_2195, m_2213, c_2196, glass_2199 }), 4), UNDEF); } } }
-if ((eq(kind_2195, S(W[545])))) { V p_2215 = js_arr(Vs({ js_mcall(H_2194, W[857], M_none, 3, Vs({ N((X_2198 + (0.36f * num(s_2197)))), N((-0.05f)), N(0.85f) })), js_mcall(H_2194, W[857], M_none, 3, Vs({ N((X_2198 + 0.5f)), N((-0.5f)), N(0.7f) })), js_mcall(H_2194, W[857], M_none, 3, Vs({ N((X_2198 + 0.45f)), N((-1.05f)), N(0.5f) })) }), 3); (void)p_2215;
-if (((num(idx(get(H_2194, W[805], &C[1261]), 2)) > 0.1f))) { (void)b244(p_2215, N((0.035f * num(get(H_2194, W[854], &C[1262])))), c_2196, UNDEF); }
+{ V l_3005 = ((eq(kind_2195, S(W[543]))) ? js_arr(Vs({ N((float)(1)) }), 1) : js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2)); if (l_3005.t != T_OBJ || l_3005.o->kind != K_ARR) js_bad("for of"); else for (int i_3006 = 0; i_3006 < l_3005.o->n; i_3006++) { V m_2213 = l_3005.o->v[i_3006]; (void)m_2213; { (void)b259(H_2194, N((num(m_2213) * X_2198)), N(0.06f), (0.4f * num(s_2197)), js_fn(w323, Vs({ kind_2195, m_2213, c_2196, glass_2199 }), 4), UNDEF); } } }
+if ((eq(kind_2195, S(W[543])))) { V p_2215 = js_arr(Vs({ js_mcall(H_2194, W[856], M_none, 3, Vs({ N((X_2198 + (0.36f * num(s_2197)))), N((-0.05f)), N(0.85f) })), js_mcall(H_2194, W[856], M_none, 3, Vs({ N((X_2198 + 0.5f)), N((-0.5f)), N(0.7f) })), js_mcall(H_2194, W[856], M_none, 3, Vs({ N((X_2198 + 0.45f)), N((-1.05f)), N(0.5f) })) }), 3); (void)p_2215;
+if (((num(idx(get(H_2194, W[804], &C[1261]), 2)) > 0.1f))) { (void)b244(p_2215, N((0.035f * num(get(H_2194, W[853], &C[1262])))), c_2196, UNDEF); }
 return UNDEF; }
-if (((num(idx(get(H_2194, W[805], &C[1263]), 2)) > 0.1f))) { (void)b244(js_arr(Vs({ js_mcall(H_2194, W[857], M_none, 3, Vs({ N(((-X_2198) + (0.37f * num(s_2197)))), N(0.1f), N(0.96f) })), js_mcall(H_2194, W[857], M_none, 3, Vs({ N((float)(0)), N(0.15f), N(1.02f) })), js_mcall(H_2194, W[857], M_none, 3, Vs({ N((X_2198 - (0.37f * num(s_2197)))), N(0.1f), N(0.96f) })) }), 3), N((0.075f * num(get(H_2194, W[854], &C[1264])))), c_2196, UNDEF); }
-{ V l_3008 = js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2); if (l_3008.t != T_OBJ || l_3008.o->kind != K_ARR) js_bad("for of"); else for (int i_3009 = 0; i_3009 < l_3008.o->n; i_3009++) { V m_2216 = l_3008.o->v[i_3009]; (void)m_2216; { V a_2217 = js_mcall(H_2194, W[856], M_none, 3, Vs({ N((num(m_2216) * (X_2198 + (0.37f * num(s_2197))))), N(0.12f), N(0.8f) })); (void)a_2217;
-V b_2218 = js_mcall(H_2194, W[856], M_none, 3, Vs({ N((num(m_2216) * 1.02f)), N(0.06f), N((float)(0)) })); (void)b_2218;
-if ((((num(idx(a_2217, 2)) > 0.1f)) || ((num(idx(b_2218, 2)) > 0.2f)))) { V p_2219 = js_mcall(H_2194, W[855], M_none, 2, Vs({ idx(a_2217, 0), idx(a_2217, 1) })); (void)p_2219;
-V q_2220 = js_mcall(H_2194, W[855], M_none, 2, Vs({ idx(b_2218, 0), idx(b_2218, 1) })); (void)q_2220;
-if (((num(idx(a_2217, 2)) > (-0.2f)))) { (void)b244(js_arr(Vs({ p_2219, q_2220 }), 2), N((0.07f * num(get(H_2194, W[854], &C[1265])))), c_2196, UNDEF); } } } } }
+if (((num(idx(get(H_2194, W[804], &C[1263]), 2)) > 0.1f))) { (void)b244(js_arr(Vs({ js_mcall(H_2194, W[856], M_none, 3, Vs({ N(((-X_2198) + (0.37f * num(s_2197)))), N(0.1f), N(0.96f) })), js_mcall(H_2194, W[856], M_none, 3, Vs({ N((float)(0)), N(0.15f), N(1.02f) })), js_mcall(H_2194, W[856], M_none, 3, Vs({ N((X_2198 - (0.37f * num(s_2197)))), N(0.1f), N(0.96f) })) }), 3), N((0.075f * num(get(H_2194, W[853], &C[1264])))), c_2196, UNDEF); }
+{ V l_3008 = js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2); if (l_3008.t != T_OBJ || l_3008.o->kind != K_ARR) js_bad("for of"); else for (int i_3009 = 0; i_3009 < l_3008.o->n; i_3009++) { V m_2216 = l_3008.o->v[i_3009]; (void)m_2216; { V a_2217 = js_mcall(H_2194, W[855], M_none, 3, Vs({ N((num(m_2216) * (X_2198 + (0.37f * num(s_2197))))), N(0.12f), N(0.8f) })); (void)a_2217;
+V b_2218 = js_mcall(H_2194, W[855], M_none, 3, Vs({ N((num(m_2216) * 1.02f)), N(0.06f), N((float)(0)) })); (void)b_2218;
+if ((((num(idx(a_2217, 2)) > 0.1f)) || ((num(idx(b_2218, 2)) > 0.2f)))) { V p_2219 = js_mcall(H_2194, W[854], M_none, 2, Vs({ idx(a_2217, 0), idx(a_2217, 1) })); (void)p_2219;
+V q_2220 = js_mcall(H_2194, W[854], M_none, 2, Vs({ idx(b_2218, 0), idx(b_2218, 1) })); (void)q_2220;
+if (((num(idx(a_2217, 2)) > (-0.2f)))) { (void)b244(js_arr(Vs({ p_2219, q_2220 }), 2), N((0.07f * num(get(H_2194, W[853], &C[1265])))), c_2196, UNDEF); } } } } }
 return UNDEF;
 }
 static V w318(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b318((n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
 /* a function, avatar-draw.js:185 */
 static V b325(V *E) {
-if ((eq(E[0], S(W[531])))) { (void)b247(N((float)(0)), N((float)(0)), N(0.95f), N(0.62f), N((float)(0)), b237(E[1], E[2], N(0.5f))); }
-if ((eq(E[0], S(W[532])))) { { V l_3014 = js_arr(Vs({ js_arr(Vs({ N((-0.6f)), N((-0.2f)) }), 2), js_arr(Vs({ N((-0.1f)), N((-0.35f)) }), 2), js_arr(Vs({ N(0.4f), N((-0.1f)) }), 2), js_arr(Vs({ N((-0.3f)), N(0.25f) }), 2), js_arr(Vs({ N(0.2f), N(0.35f) }), 2) }), 5); if (l_3014.t != T_OBJ || l_3014.o->kind != K_ARR) js_bad("for of"); else for (int i_3015 = 0; i_3015 < l_3014.o->n; i_3015++) { V t_3016 = l_3014.o->v[i_3015]; V x_2229 = idx(t_3016, 0); (void)x_2229; V y_2230 = idx(t_3016, 1); (void)y_2230; { (void)b246(N((num(E[3]) * num(x_2229))), y_2230, N(0.12f), E[4]); } } } }
-if ((eq(E[0], S(W[534])))) { (void)b299(E[2], N(0.34f), js_arr(Vs({ N((-0.9f)), N((-0.2f)), N(0.9f), N((-0.2f)) }), 4));
+if ((eq(E[0], S(W[529])))) { (void)b247(N((float)(0)), N((float)(0)), N(0.95f), N(0.62f), N((float)(0)), b237(E[1], E[2], N(0.5f))); }
+if ((eq(E[0], S(W[530])))) { { V l_3014 = js_arr(Vs({ js_arr(Vs({ N((-0.6f)), N((-0.2f)) }), 2), js_arr(Vs({ N((-0.1f)), N((-0.35f)) }), 2), js_arr(Vs({ N(0.4f), N((-0.1f)) }), 2), js_arr(Vs({ N((-0.3f)), N(0.25f) }), 2), js_arr(Vs({ N(0.2f), N(0.35f) }), 2) }), 5); if (l_3014.t != T_OBJ || l_3014.o->kind != K_ARR) js_bad("for of"); else for (int i_3015 = 0; i_3015 < l_3014.o->n; i_3015++) { V t_3016 = l_3014.o->v[i_3015]; V x_2229 = idx(t_3016, 0); (void)x_2229; V y_2230 = idx(t_3016, 1); (void)y_2230; { (void)b246(N((num(E[3]) * num(x_2229))), y_2230, N(0.12f), E[4]); } } } }
+if ((eq(E[0], S(W[532])))) { (void)b299(E[2], N(0.34f), js_arr(Vs({ N((-0.9f)), N((-0.2f)), N(0.9f), N((-0.2f)) }), 4));
 (void)b299(E[2], N(0.34f), js_arr(Vs({ N((-0.8f)), N(0.4f), N(0.8f), N(0.4f) }), 4)); }
-if ((eq(E[0], S(W[492])))) { (void)b300((float)(1), 0.45f);
+if ((eq(E[0], S(W[490])))) { (void)b300((float)(1), 0.45f);
 set(g_1663, W[233], E[2], &C[1271]);
 (void)js_mcall(g_1663, W[167], M_fill, 0, nullptr); }
-if ((eq(E[0], S(W[536])))) { { V l_3017 = js_arr(Vs({ N((-0.4f)), N(0.1f), N(0.6f) }), 3); if (l_3017.t != T_OBJ || l_3017.o->kind != K_ARR) js_bad("for of"); else for (int i_3018 = 0; i_3018 < l_3017.o->n; i_3018++) { V y_2231 = l_3017.o->v[i_3018]; (void)y_2231; { (void)b299(E[4], N(0.13f), js_arr(Vs({ N(((-num(E[3])) * 0.3f)), N((0.1f + (num(y_2231) * 0.3f))), N((num(E[3]) * 1.4f)), y_2231 }), 4)); } } } }
-if ((((num(E[3]) > (float)(0))) && (eq(E[0], S(W[533]))))) { (void)b246(N((-0.5f)), N(0.75f), N(0.2f), E[4]); }
-if ((((num(E[3]) > (float)(0))) && (eq(E[0], S(W[535]))))) { (void)js_mcall(g_1663, W[228], M_save, 0, nullptr);
-(void)js_mcall(g_1663, W[302], M_rotate, 1, Vs({ N((-0.5f)) }));
+if ((eq(E[0], S(W[534])))) { { V l_3017 = js_arr(Vs({ N((-0.4f)), N(0.1f), N(0.6f) }), 3); if (l_3017.t != T_OBJ || l_3017.o->kind != K_ARR) js_bad("for of"); else for (int i_3018 = 0; i_3018 < l_3017.o->n; i_3018++) { V y_2231 = l_3017.o->v[i_3018]; (void)y_2231; { (void)b299(E[4], N(0.13f), js_arr(Vs({ N(((-num(E[3])) * 0.3f)), N((0.1f + (num(y_2231) * 0.3f))), N((num(E[3]) * 1.4f)), y_2231 }), 4)); } } } }
+if ((((num(E[3]) > (float)(0))) && (eq(E[0], S(W[531]))))) { (void)b246(N((-0.5f)), N(0.75f), N(0.2f), E[4]); }
+if ((((num(E[3]) > (float)(0))) && (eq(E[0], S(W[533]))))) { (void)js_mcall(g_1663, W[228], M_save, 0, nullptr);
+(void)js_mcall(g_1663, W[299], M_rotate, 1, Vs({ N((-0.5f)) }));
 (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
-(void)js_mcall(g_1663, W[258], M_roundRect, 5, Vs({ N((-0.95f)), N((-0.34f)), N(1.9f), N(0.68f), N(0.34f) }));
-set(g_1663, W[233], S(W[900]), &C[1272]);
+(void)js_mcall(g_1663, W[257], M_roundRect, 5, Vs({ N((-0.95f)), N((-0.34f)), N(1.9f), N(0.68f), N(0.34f) }));
+set(g_1663, W[233], S(W[899]), &C[1272]);
 (void)js_mcall(g_1663, W[167], M_fill, 0, nullptr);
 set(g_1663, W[233], E[2], &C[1273]);
 (void)js_mcall(g_1663, W[249], M_fillRect, 4, Vs({ N((-0.32f)), N((-0.34f)), N(0.64f), N(0.68f) }));
 (void)js_mcall(g_1663, W[237], M_restore, 0, nullptr); }
-if ((((num(E[3]) < (float)(0))) && (eq(E[0], S(W[537]))))) { (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
+if ((((num(E[3]) < (float)(0))) && (eq(E[0], S(W[535]))))) { (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
 (void)js_mcall(g_1663, W[226], M_moveTo, 2, Vs({ N(0.3f), N((-0.6f)) }));
-(void)js_mcall(g_1663, W[298], M_bezierCurveTo, 6, Vs({ N((float)(1)), N(0.4f), N(0.7f), N(0.8f), N(0.3f), N(0.8f) }));
-(void)js_mcall(g_1663, W[298], M_bezierCurveTo, 6, Vs({ N((-0.1f)), N(0.8f), N((-0.4f)), N(0.4f), N(0.3f), N((-0.6f)) }));
-set(g_1663, W[233], S(W[461]), &C[1274]);
+(void)js_mcall(g_1663, W[295], M_bezierCurveTo, 6, Vs({ N((float)(1)), N(0.4f), N(0.7f), N(0.8f), N(0.3f), N(0.8f) }));
+(void)js_mcall(g_1663, W[295], M_bezierCurveTo, 6, Vs({ N((-0.1f)), N(0.8f), N((-0.4f)), N(0.4f), N(0.3f), N((-0.6f)) }));
+set(g_1663, W[233], S(W[459]), &C[1274]);
 (void)js_mcall(g_1663, W[167], M_fill, 0, nullptr); }
 return UNDEF;
 }
 static V w325(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b325(E)); }
 /* marks, avatar-draw.js:183 */
 static V b324(V B_2221, V H_2222, V skin_2223) {
-V kind_2224 = js_mcall(P_1639, W[23], M_none, 2, Vs({ get(B_2221, W[787], &C[1266]), S(W[360]) })); (void)kind_2224;
-if ((eq(kind_2224, S(W[345])))) { return UNDEF; }
-V c_2225 = js_mcall(P_1639, W[30], M_none, 2, Vs({ get(B_2221, W[787], &C[1267]), S(W[360]) })); (void)c_2225;
-V s_2226 = b279(num(get(get(get(B_2221, W[787], &C[1268]), W[360], &C[1269]), W[24], &C[1270]))); (void)s_2226;
-V ink_2227 = (((b239(skin_2223) < 0.3f)) ? b237(skin_2223, S(W[898]), N(0.6f)) : b237(skin_2223, S(W[899]), N(0.55f))); (void)ink_2227;
+V kind_2224 = js_mcall(P_1639, W[23], M_none, 2, Vs({ get(B_2221, W[786], &C[1266]), S(W[358]) })); (void)kind_2224;
+if ((eq(kind_2224, S(W[343])))) { return UNDEF; }
+V c_2225 = js_mcall(P_1639, W[30], M_none, 2, Vs({ get(B_2221, W[786], &C[1267]), S(W[358]) })); (void)c_2225;
+V s_2226 = b279(num(get(get(get(B_2221, W[786], &C[1268]), W[358], &C[1269]), W[24], &C[1270]))); (void)s_2226;
+V ink_2227 = (((b239(skin_2223) < 0.3f)) ? b237(skin_2223, S(W[897]), N(0.6f)) : b237(skin_2223, S(W[898]), N(0.55f))); (void)ink_2227;
 { V l_3011 = js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2); if (l_3011.t != T_OBJ || l_3011.o->kind != K_ARR) js_bad("for of"); else for (int i_3012 = 0; i_3012 < l_3011.o->n; i_3012++) { V m_2228 = l_3011.o->v[i_3012]; (void)m_2228; { (void)b259(H_2222, N((num(m_2228) * 0.58f)), N((-0.24f)), (0.2f * num(s_2226)), js_fn(w325, Vs({ kind_2224, skin_2223, c_2225, m_2228, ink_2227 }), 5), UNDEF); } } }
 return UNDEF;
 }
@@ -5059,25 +5059,25 @@ return b307(b_2239, E[0], UNDEF);
 static V w328(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b328(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-draw.js:193 */
 static V b330(V *E) {
-return b305(js_mcall(P_1639, W[23], M_none, 2, Vs({ get(E[0], W[787], &C[1286]), S(W[79]) })), E[1], E[2], num(get(get(E[3], W[215], &C[1287]), W[104], &C[1288])));
+return b305(js_mcall(P_1639, W[23], M_none, 2, Vs({ get(E[0], W[786], &C[1286]), S(W[79]) })), E[1], E[2], num(get(get(E[3], W[215], &C[1287]), W[104], &C[1288])));
 }
 static V w330(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b330(E)); }
 /* a function, avatar-draw.js:193 */
 static V b329(V *E, V b_2240) {
-V c_2241 = ({ auto t_3020 = js_mcall(P_1639, W[30], M_none, 2, Vs({ get(b_2240, W[787], &C[1282]), S(W[79]) })); tru(t_3020) ? t_3020 : E[0]; }); (void)c_2241;
-(void)b259(E[1], N((float)(0)), N((-0.56f)), (0.36f * num(js_call(mix_1648, 3, Vs({ N(0.66f), N(1.4f), get(get(get(b_2240, W[787], &C[1283]), W[79], &C[1284]), W[24], &C[1285]) })))), js_fn(w330, Vs({ b_2240, c_2241, E[0], E[2] }), 4), UNDEF);
+V c_2241 = ({ auto t_3020 = js_mcall(P_1639, W[30], M_none, 2, Vs({ get(b_2240, W[786], &C[1282]), S(W[79]) })); tru(t_3020) ? t_3020 : E[0]; }); (void)c_2241;
+(void)b259(E[1], N((float)(0)), N((-0.56f)), (0.36f * num(js_call(mix_1648, 3, Vs({ N(0.66f), N(1.4f), get(get(get(b_2240, W[786], &C[1283]), W[79], &C[1284]), W[24], &C[1285]) })))), js_fn(w330, Vs({ b_2240, c_2241, E[0], E[2] }), 4), UNDEF);
 return UNDEF;
 }
 static V w329(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b329(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-draw.js:194 */
 static V b332(V *E) {
-return ({ auto a_3026 = js_mcall(P_1639, W[23], M_none, 2, Vs({ get(E[0], W[787], &C[1295]), S(W[244]) })); auto a_3027 = E[1]; auto a_3028 = js_mcall(P_1639, W[30], M_none, 2, Vs({ get(E[0], W[787], &C[1296]), S(W[244]) })); auto a_3029 = E[2]; auto a_3030 = mx(num(get(get(E[3], W[215], &C[1297]), W[223], &C[1298])), num(({ auto t_3024 = get(E[3], W[901], &C[1299]); tru(t_3024) ? t_3024 : N((float)(0)); }))); auto a_3031 = ({ auto t_3025 = get(E[3], W[105], &C[1300]); tru(t_3025) ? t_3025 : js_arr(Vs({ N((float)(0)), N((float)(0)) }), 2); }); b302(a_3026, a_3027, a_3028, a_3029, a_3030, a_3031); });
+return ({ auto a_3026 = js_mcall(P_1639, W[23], M_none, 2, Vs({ get(E[0], W[786], &C[1295]), S(W[244]) })); auto a_3027 = E[1]; auto a_3028 = js_mcall(P_1639, W[30], M_none, 2, Vs({ get(E[0], W[786], &C[1296]), S(W[244]) })); auto a_3029 = E[2]; auto a_3030 = mx(num(get(get(E[3], W[215], &C[1297]), W[223], &C[1298])), num(({ auto t_3024 = get(E[3], W[900], &C[1299]); tru(t_3024) ? t_3024 : N((float)(0)); }))); auto a_3031 = ({ auto t_3025 = get(E[3], W[105], &C[1300]); tru(t_3025) ? t_3025 : js_arr(Vs({ N((float)(0)), N((float)(0)) }), 2); }); b302(a_3026, a_3027, a_3028, a_3029, a_3030, a_3031); });
 }
 static V w332(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b332(E)); }
 /* a function, avatar-draw.js:194 */
 static V b331(V *E, V b_2242) {
-float X_2243 = (0.4f * num(js_call(mix_1648, 3, Vs({ N(0.78f), N(1.24f), get(get(get(b_2242, W[787], &C[1289]), W[244], &C[1290]), W[28], &C[1291]) })))); (void)X_2243;
-float s_2244 = (0.285f * num(js_call(mix_1648, 3, Vs({ N(0.68f), N(1.36f), get(get(get(b_2242, W[787], &C[1292]), W[244], &C[1293]), W[24], &C[1294]) })))); (void)s_2244;
+float X_2243 = (0.4f * num(js_call(mix_1648, 3, Vs({ N(0.78f), N(1.24f), get(get(get(b_2242, W[786], &C[1289]), W[244], &C[1290]), W[28], &C[1291]) })))); (void)X_2243;
+float s_2244 = (0.285f * num(js_call(mix_1648, 3, Vs({ N(0.68f), N(1.36f), get(get(get(b_2242, W[786], &C[1292]), W[244], &C[1293]), W[24], &C[1294]) })))); (void)s_2244;
 { V l_3021 = js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2); if (l_3021.t != T_OBJ || l_3021.o->kind != K_ARR) js_bad("for of"); else for (int i_3022 = 0; i_3022 < l_3021.o->n; i_3022++) { V m_2245 = l_3021.o->v[i_3022]; (void)m_2245; { (void)b259(E[0], N((num(m_2245) * X_2243)), N(0.06f), s_2244, js_fn(w332, Vs({ b_2242, m_2245, E[1], E[2] }), 4), UNDEF); } } }
 return UNDEF;
 }
@@ -5089,54 +5089,54 @@ return b303(E[0], E[1], E[2].o->v[0]);
 static V w334(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b334(E)); }
 /* a function, avatar-draw.js:195 */
 static V b333(V *E, V b_2246) {
-V kind_2247 = js_mcall(P_1639, W[23], M_none, 2, Vs({ get(b_2246, W[787], &C[1301]), S(W[340]) })); (void)kind_2247;
-Obj *c_2248 = box(js_mcall(P_1639, W[30], M_none, 2, Vs({ get(b_2246, W[787], &C[1302]), S(W[340]) })));
+V kind_2247 = js_mcall(P_1639, W[23], M_none, 2, Vs({ get(b_2246, W[786], &C[1301]), S(W[338]) })); (void)kind_2247;
+Obj *c_2248 = box(js_mcall(P_1639, W[30], M_none, 2, Vs({ get(b_2246, W[786], &C[1302]), S(W[338]) })));
 if (((fabsf((b239(c_2248->v[0]) - b239(E[0]))) < 0.1f))) { bset(c_2248, b237(c_2248->v[0], ((tru(E[1])) ? PALE_1655 : DARK_1653), N(0.4f))); }
-float up_2249 = ((0.44f + (0.1f * (num(get(get(get(b_2246, W[787], &C[1303]), W[244], &C[1304]), W[24], &C[1305])) - 0.5f))) + (0.1f * num(get(get(E[2], W[215], &C[1306]), W[104], &C[1307])))); (void)up_2249;
-float X_2250 = (0.42f * num(js_call(mix_1648, 3, Vs({ N(0.86f), N(1.16f), get(get(get(b_2246, W[787], &C[1308]), W[244], &C[1309]), W[28], &C[1310]) })))); (void)X_2250;
-{ V l_3032 = js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2); if (l_3032.t != T_OBJ || l_3032.o->kind != K_ARR) js_bad("for of"); else for (int i_3033 = 0; i_3033 < l_3032.o->n; i_3033++) { V m_2251 = l_3032.o->v[i_3033]; (void)m_2251; { (void)b259(E[3], N((num(m_2251) * X_2250)), N(up_2249), (0.27f * num(js_call(mix_1648, 3, Vs({ N(0.7f), N(1.35f), get(get(get(b_2246, W[787], &C[1311]), W[340], &C[1312]), W[24], &C[1313]) })))), js_fn(w334, Vs({ kind_2247, m_2251, O(c_2248) }), 3), UNDEF); } } }
+float up_2249 = ((0.44f + (0.1f * (num(get(get(get(b_2246, W[786], &C[1303]), W[244], &C[1304]), W[24], &C[1305])) - 0.5f))) + (0.1f * num(get(get(E[2], W[215], &C[1306]), W[104], &C[1307])))); (void)up_2249;
+float X_2250 = (0.42f * num(js_call(mix_1648, 3, Vs({ N(0.86f), N(1.16f), get(get(get(b_2246, W[786], &C[1308]), W[244], &C[1309]), W[28], &C[1310]) })))); (void)X_2250;
+{ V l_3032 = js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2); if (l_3032.t != T_OBJ || l_3032.o->kind != K_ARR) js_bad("for of"); else for (int i_3033 = 0; i_3033 < l_3032.o->n; i_3033++) { V m_2251 = l_3032.o->v[i_3033]; (void)m_2251; { (void)b259(E[3], N((num(m_2251) * X_2250)), N(up_2249), (0.27f * num(js_call(mix_1648, 3, Vs({ N(0.7f), N(1.35f), get(get(get(b_2246, W[786], &C[1311]), W[338], &C[1312]), W[24], &C[1313]) })))), js_fn(w334, Vs({ kind_2247, m_2251, O(c_2248) }), 3), UNDEF); } } }
 return UNDEF;
 }
 static V w333(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b333(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-draw.js:196 */
 static V b336(V *E) {
-return ({ auto a_3035 = js_mcall(P_1639, W[23], M_none, 2, Vs({ get(E[0], W[787], &C[1317]), S(W[80]) })); auto a_3036 = E[1]; auto a_3037 = b240(E[1], N(0.45f)); b304(a_3035, a_3036, a_3037); });
+return ({ auto a_3035 = js_mcall(P_1639, W[23], M_none, 2, Vs({ get(E[0], W[786], &C[1317]), S(W[80]) })); auto a_3036 = E[1]; auto a_3037 = b240(E[1], N(0.45f)); b304(a_3035, a_3036, a_3037); });
 }
 static V w336(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b336(E)); }
 /* a function, avatar-draw.js:196 */
 static V b335(V *E, V b_2252) {
-V c_2253 = ((tru(E[0])) ? b237(E[1], S(W[898]), N(0.4f)) : b240(E[1], N(0.3f))); (void)c_2253;
-(void)b259(E[2], N((float)(0)), N((-0.22f)), num(b279(num(get(get(get(b_2252, W[787], &C[1314]), W[80], &C[1315]), W[24], &C[1316])))), js_fn(w336, Vs({ b_2252, c_2253 }), 2), N(1.06f));
+V c_2253 = ((tru(E[0])) ? b237(E[1], S(W[897]), N(0.4f)) : b240(E[1], N(0.3f))); (void)c_2253;
+(void)b259(E[2], N((float)(0)), N((-0.22f)), num(b279(num(get(get(get(b_2252, W[786], &C[1314]), W[80], &C[1315]), W[24], &C[1316])))), js_fn(w336, Vs({ b_2252, c_2253 }), 2), N(1.06f));
 return UNDEF;
 }
 static V w335(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b335(E, (n > 0 ? A[0] : UNDEF))); }
 /* face, avatar-draw.js:190 */
 static V b326(V B_2232, V L_2233) {
-V H_2234 = get(B_2232, W[483], &C[1275]); (void)H_2234;
-V skin_2235 = idx(get(get(P_1639, W[648], &C[1276]), W[469], &C[1277]), get(get(get(B_2232, W[787], &C[1278]), W[330], &C[1279]), W[329], &C[1280])); (void)skin_2235;
+V H_2234 = get(B_2232, W[481], &C[1275]); (void)H_2234;
+V skin_2235 = idx(get(get(P_1639, W[646], &C[1276]), W[467], &C[1277]), get(get(get(B_2232, W[786], &C[1278]), W[328], &C[1279]), W[327], &C[1280])); (void)skin_2235;
 bool dark_2236 = (b239(skin_2235) < 0.3f); (void)dark_2236;
-V ink_2237 = ((dark_2236) ? b237(skin_2235, S(W[898]), N(0.62f)) : b237(skin_2235, S(W[899]), N(0.62f))); (void)ink_2237;
-if (((num(idx(get(H_2234, W[805], &C[1281]), 2)) < (-0.45f)))) { return UNDEF; }
-(void)js_call(L_2233, 2, Vs({ S(W[360]), js_fn(w327, Vs({ H_2234, skin_2235 }), 2) }));
-(void)js_call(L_2233, 2, Vs({ S(W[344]), js_fn(w328, Vs({ H_2234 }), 1) }));
+V ink_2237 = ((dark_2236) ? b237(skin_2235, S(W[897]), N(0.62f)) : b237(skin_2235, S(W[898]), N(0.62f))); (void)ink_2237;
+if (((num(idx(get(H_2234, W[804], &C[1281]), 2)) < (-0.45f)))) { return UNDEF; }
+(void)js_call(L_2233, 2, Vs({ S(W[358]), js_fn(w327, Vs({ H_2234, skin_2235 }), 2) }));
+(void)js_call(L_2233, 2, Vs({ S(W[342]), js_fn(w328, Vs({ H_2234 }), 1) }));
 (void)js_call(L_2233, 2, Vs({ S(W[79]), js_fn(w329, Vs({ ink_2237, H_2234, B_2232 }), 3) }));
 (void)js_call(L_2233, 2, Vs({ S(W[244]), js_fn(w331, Vs({ H_2234, skin_2235, B_2232 }), 3) }));
-(void)js_call(L_2233, 2, Vs({ S(W[340]), js_fn(w333, Vs({ skin_2235, val(dark_2236), B_2232, H_2234 }), 4) }));
+(void)js_call(L_2233, 2, Vs({ S(W[338]), js_fn(w333, Vs({ skin_2235, val(dark_2236), B_2232, H_2234 }), 4) }));
 (void)js_call(L_2233, 2, Vs({ S(W[80]), js_fn(w335, Vs({ val(dark_2236), skin_2235, H_2234 }), 3) }));
 return UNDEF;
 }
 static V w326(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b326((n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
 /* cup, avatar-draw.js:202 */
 static V b338(V *E, float m_2265, float x_2266, float w_2267, float h_2268, float d_2269, V col_2270, float round_2271) {
-V q_2272 = js_mcall(E[0], W[856], M_none, 3, Vs({ N((m_2265 * x_2266)), N((-0.04f)), N((float)(0)) })); (void)q_2272;
-V o_2273 = js_mcall(E[0], W[855], M_none, 2, Vs({ idx(q_2272, 0), idx(q_2272, 1) })); (void)o_2273;
-float W_2274 = (((w_2267 * fabsf(num(idx(get(E[0], W[94], &C[1326]), 0)))) + (d_2269 * fabsf(num(idx(get(E[0], W[805], &C[1327]), 0))))) * num(get(E[0], W[854], &C[1328]))); (void)W_2274;
-float T_2275 = (h_2268 * num(get(E[0], W[854], &C[1329]))); (void)T_2275;
+V q_2272 = js_mcall(E[0], W[855], M_none, 3, Vs({ N((m_2265 * x_2266)), N((-0.04f)), N((float)(0)) })); (void)q_2272;
+V o_2273 = js_mcall(E[0], W[854], M_none, 2, Vs({ idx(q_2272, 0), idx(q_2272, 1) })); (void)o_2273;
+float W_2274 = (((w_2267 * fabsf(num(idx(get(E[0], W[94], &C[1326]), 0)))) + (d_2269 * fabsf(num(idx(get(E[0], W[804], &C[1327]), 0))))) * num(get(E[0], W[853], &C[1328]))); (void)W_2274;
+float T_2275 = (h_2268 * num(get(E[0], W[853], &C[1329]))); (void)T_2275;
 (void)js_mcall(g_1663, W[228], M_save, 0, nullptr);
-(void)js_mcall(g_1663, W[301], M_translate, 2, Vs({ idx(o_2273, 0), idx(o_2273, 1) }));
-(void)js_mcall(g_1663, W[302], M_rotate, 1, Vs({ get(E[0], W[853], &C[1330]) }));
+(void)js_mcall(g_1663, W[298], M_translate, 2, Vs({ idx(o_2273, 0), idx(o_2273, 1) }));
+(void)js_mcall(g_1663, W[299], M_rotate, 1, Vs({ get(E[0], W[852], &C[1330]) }));
 (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
-(void)js_mcall(g_1663, W[258], M_roundRect, 5, Vs({ N(((-W_2274) / (float)(2))), N(((-T_2275) / (float)(2))), N(W_2274), N(T_2275), N(((mn(W_2274, T_2275) / (float)(2)) * round_2271)) }));
+(void)js_mcall(g_1663, W[257], M_roundRect, 5, Vs({ N(((-W_2274) / (float)(2))), N(((-T_2275) / (float)(2))), N(W_2274), N(T_2275), N(((mn(W_2274, T_2275) / (float)(2)) * round_2271)) }));
 set(g_1663, W[233], col_2270, &C[1331]);
 (void)js_mcall(g_1663, W[167], M_fill, 0, nullptr);
 (void)js_mcall(g_1663, W[237], M_restore, 0, nullptr);
@@ -5145,75 +5145,75 @@ return UNDEF;
 static V w338(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b338(E, (n > 0 ? num(A[0]) : NAN), (n > 1 ? num(A[1]) : NAN), (n > 2 ? num(A[2]) : NAN), (n > 3 ? num(A[3]) : NAN), (n > 4 ? num(A[4]) : NAN), (n > 5 ? A[5] : UNDEF), (n > 6 ? num(A[6]) : NAN))); }
 /* a function, avatar-draw.js:205 */
 static V b339(V *E, V p_3044) {
-V x_2291 = idx(p_3044, 0); (void)x_2291; V y_2292 = idx(p_3044, 1); (void)y_2292; V q_2293 = js_mcall(E[0], W[856], M_none, 3, Vs({ N((num(E[1]) * num(x_2291))), y_2292, N((float)(0)) })); (void)q_2293;
-return js_mcall(E[0], W[855], M_none, 2, Vs({ idx(q_2293, 0), idx(q_2293, 1) }));
+V x_2291 = idx(p_3044, 0); (void)x_2291; V y_2292 = idx(p_3044, 1); (void)y_2292; V q_2293 = js_mcall(E[0], W[855], M_none, 3, Vs({ N((num(E[1]) * num(x_2291))), y_2292, N((float)(0)) })); (void)q_2293;
+return js_mcall(E[0], W[854], M_none, 2, Vs({ idx(q_2293, 0), idx(q_2293, 1) }));
 return UNDEF;
 }
 static V w339(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b339(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-draw.js:205 */
 static V b340(V *E, V p_3045) {
-V x_2294 = idx(p_3045, 0); (void)x_2294; V y_2295 = idx(p_3045, 1); (void)y_2295; V q_2296 = js_mcall(E[0], W[856], M_none, 3, Vs({ N((num(E[1]) * num(x_2294))), y_2295, N(0.05f) })); (void)q_2296;
-return js_mcall(E[0], W[855], M_none, 2, Vs({ idx(q_2296, 0), idx(q_2296, 1) }));
+V x_2294 = idx(p_3045, 0); (void)x_2294; V y_2295 = idx(p_3045, 1); (void)y_2295; V q_2296 = js_mcall(E[0], W[855], M_none, 3, Vs({ N((num(E[1]) * num(x_2294))), y_2295, N(0.05f) })); (void)q_2296;
+return js_mcall(E[0], W[854], M_none, 2, Vs({ idx(q_2296, 0), idx(q_2296, 1) }));
 return UNDEF;
 }
 static V w340(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b340(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-draw.js:208 */
 static V b341(V *E, V t_2302) {
-return ({ V t_3049 = E[0]; V t_3050 = ({ V t_3051 = js_arr(nullptr, 0); js_push_all(t_3051, t_2302); t_3051; }); js_mcall(t_3049, W[856], M_none, t_3050.o->n, t_3050.o->v); });
+return ({ V t_3049 = E[0]; V t_3050 = ({ V t_3051 = js_arr(nullptr, 0); js_push_all(t_3051, t_2302); t_3051; }); js_mcall(t_3049, W[855], M_none, t_3050.o->n, t_3050.o->v); });
 }
 static V w341(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b341(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-draw.js:208 */
 static V b342(V *E, V t_2304) {
-return js_mcall(E[0], W[855], M_none, 2, Vs({ idx(t_2304, 0), idx(t_2304, 1) }));
+return js_mcall(E[0], W[854], M_none, 2, Vs({ idx(t_2304, 0), idx(t_2304, 1) }));
 }
 static V w342(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b342(E, (n > 0 ? A[0] : UNDEF))); }
 /* phones, avatar-draw.js:200 */
 static V b337(V B_2254, V H_2255, V back_2256) {
-V kind_2257 = js_mcall(P_1639, W[23], M_none, 2, Vs({ get(B_2254, W[787], &C[1318]), S(W[347]) })); (void)kind_2257;
-if ((eq(kind_2257, S(W[345])))) { return UNDEF; }
-V c_2258 = js_mcall(P_1639, W[30], M_none, 2, Vs({ get(B_2254, W[787], &C[1319]), S(W[347]) })); (void)c_2258;
-V s_2259 = b279(num(get(get(get(B_2254, W[787], &C[1320]), W[347], &C[1321]), W[24], &C[1322]))); (void)s_2259;
-V hat_2260 = idx(HATS_1686, js_mcall(P_1639, W[23], M_none, 2, Vs({ get(B_2254, W[787], &C[1323]), S(W[160]) }))); (void)hat_2260;
-V hair_2261 = idx(HAIR_1685, js_mcall(P_1639, W[23], M_none, 2, Vs({ get(B_2254, W[787], &C[1324]), S(W[161]) }))); (void)hair_2261;
-float R_2262 = (tru(get(hair_2261, W[879], &C[1325])) ? 1.3f : 1.17f); (void)R_2262;
+V kind_2257 = js_mcall(P_1639, W[23], M_none, 2, Vs({ get(B_2254, W[786], &C[1318]), S(W[345]) })); (void)kind_2257;
+if ((eq(kind_2257, S(W[343])))) { return UNDEF; }
+V c_2258 = js_mcall(P_1639, W[30], M_none, 2, Vs({ get(B_2254, W[786], &C[1319]), S(W[345]) })); (void)c_2258;
+V s_2259 = b279(num(get(get(get(B_2254, W[786], &C[1320]), W[345], &C[1321]), W[24], &C[1322]))); (void)s_2259;
+V hat_2260 = idx(HATS_1686, js_mcall(P_1639, W[23], M_none, 2, Vs({ get(B_2254, W[786], &C[1323]), S(W[160]) }))); (void)hat_2260;
+V hair_2261 = idx(HAIR_1685, js_mcall(P_1639, W[23], M_none, 2, Vs({ get(B_2254, W[786], &C[1324]), S(W[161]) }))); (void)hair_2261;
+float R_2262 = (tru(get(hair_2261, W[878], &C[1325])) ? 1.3f : 1.17f); (void)R_2262;
 V soft_2263 = b240(c_2258, N(0.3f)); (void)soft_2263;
 V cup_2264 = js_fn(w338, Vs({ H_2255 }), 1); (void)cup_2264;
-if (((eq(kind_2257, S(W[550]))) || (eq(kind_2257, S(W[551]))))) { { V l_3038 = js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2); if (l_3038.t != T_OBJ || l_3038.o->kind != K_ARR) js_bad("for of"); else for (int i_3039 = 0; i_3039 < l_3038.o->n; i_3039++) { V m_2276 = l_3038.o->v[i_3039]; (void)m_2276; { V q_2277 = js_mcall(H_2255, W[856], M_none, 3, Vs({ N((num(m_2276) * 1.02f)), N((-0.06f)), N(0.06f) })); (void)q_2277;
+if (((eq(kind_2257, S(W[548]))) || (eq(kind_2257, S(W[549]))))) { { V l_3038 = js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2); if (l_3038.t != T_OBJ || l_3038.o->kind != K_ARR) js_bad("for of"); else for (int i_3039 = 0; i_3039 < l_3038.o->n; i_3039++) { V m_2276 = l_3038.o->v[i_3039]; (void)m_2276; { V q_2277 = js_mcall(H_2255, W[855], M_none, 3, Vs({ N((num(m_2276) * 1.02f)), N((-0.06f)), N(0.06f) })); (void)q_2277;
 if ((!eq(B((num(idx(q_2277, 2)) < (-0.12f))), back_2256))) { continue; }
-V o_2278 = js_mcall(H_2255, W[855], M_none, 2, Vs({ idx(q_2277, 0), idx(q_2277, 1) })); (void)o_2278;
-V e_2279 = js_mcall(H_2255, W[855], M_none, 2, Vs({ idx(q_2277, 0), N((num(idx(q_2277, 1)) - (0.3f * num(s_2259)))) })); (void)e_2279;
-if ((eq(kind_2257, S(W[550])))) { (void)b244(js_arr(Vs({ o_2278, e_2279 }), 2), N(((0.11f * num(s_2259)) * num(get(H_2255, W[854], &C[1332])))), c_2258, UNDEF); }
-(void)b246(idx(o_2278, 0), idx(o_2278, 1), N(((0.12f * num(s_2259)) * num(get(H_2255, W[854], &C[1333])))), c_2258); } } }
+V o_2278 = js_mcall(H_2255, W[854], M_none, 2, Vs({ idx(q_2277, 0), idx(q_2277, 1) })); (void)o_2278;
+V e_2279 = js_mcall(H_2255, W[854], M_none, 2, Vs({ idx(q_2277, 0), N((num(idx(q_2277, 1)) - (0.3f * num(s_2259)))) })); (void)e_2279;
+if ((eq(kind_2257, S(W[548])))) { (void)b244(js_arr(Vs({ o_2278, e_2279 }), 2), N(((0.11f * num(s_2259)) * num(get(H_2255, W[853], &C[1332])))), c_2258, UNDEF); }
+(void)b246(idx(o_2278, 0), idx(o_2278, 1), N(((0.12f * num(s_2259)) * num(get(H_2255, W[853], &C[1333])))), c_2258); } } }
 return UNDEF; }
-if ((!tru(back_2256) && (!eq(kind_2257, S(W[884]))))) { V o_2280 = js_arr(nullptr, 0); (void)o_2280;
-float sq_2281 = ((eq(kind_2257, S(W[484]))) ? 0.55f : (float)(1)); (void)sq_2281;
-float w_2282 = ((((eq(kind_2257, S(W[511]))) ? 0.07f : ((eq(kind_2257, S(W[484]))) ? 0.1f : 0.13f)) * sqrtf(num(s_2259))) * num(get(H_2255, W[854], &C[1334]))); (void)w_2282;
+if ((!tru(back_2256) && (!eq(kind_2257, S(W[883]))))) { V o_2280 = js_arr(nullptr, 0); (void)o_2280;
+float sq_2281 = ((eq(kind_2257, S(W[482]))) ? 0.55f : (float)(1)); (void)sq_2281;
+float w_2282 = ((((eq(kind_2257, S(W[509]))) ? 0.07f : ((eq(kind_2257, S(W[482]))) ? 0.1f : 0.13f)) * sqrtf(num(s_2259))) * num(get(H_2255, W[853], &C[1334]))); (void)w_2282;
 { int i_2283 = 0; (void)i_2283; for (; ((i_2283 <= 28)); i_2283++) { float a_2284 = (((float)(i_2283) / (float)(28)) * PI_1650); (void)a_2284;
 float ca_2285 = cosf(a_2284); (void)ca_2285;
 float sa_2286 = sinf(a_2284); (void)sa_2286;
-V q_2287 = js_mcall(H_2255, W[856], M_none, 3, Vs({ N(((sgn(ca_2285) * powr(fabsf(ca_2285), sq_2281)) * R_2262)), N((powr(sa_2286, sq_2281) * (R_2262 + 0.02f))), N((float)(0)) })); (void)q_2287;
+V q_2287 = js_mcall(H_2255, W[855], M_none, 3, Vs({ N(((sgn(ca_2285) * powr(fabsf(ca_2285), sq_2281)) * R_2262)), N((powr(sa_2286, sq_2281) * (R_2262 + 0.02f))), N((float)(0)) })); (void)q_2287;
 if (((eq(hat_2260, N((float)(1)))) && ((sa_2286 > 0.5f)))) { if (tru(js_len(o_2280))) { (void)b244(o_2280, N(w_2282), c_2258, UNDEF); }
-js_set(o_2280, W[902], val(0), &C[1335]);
+js_set(o_2280, W[901], val(0), &C[1335]);
 continue; }
-(void)js_mcall(o_2280, W[239], M_push, 1, Vs({ js_mcall(H_2255, W[855], M_none, 2, Vs({ idx(q_2287, 0), idx(q_2287, 1) })) })); } }
+(void)js_mcall(o_2280, W[239], M_push, 1, Vs({ js_mcall(H_2255, W[854], M_none, 2, Vs({ idx(q_2287, 0), idx(q_2287, 1) })) })); } }
 (void)b244(o_2280, N(w_2282), c_2258, UNDEF);
-if (((eq(kind_2257, S(W[553]))) && (!eq(hat_2260, N((float)(1)))))) { { V l_3041 = js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2); if (l_3041.t != T_OBJ || l_3041.o->kind != K_ARR) js_bad("for of"); else for (int i_3042 = 0; i_3042 < l_3041.o->n; i_3042++) { V m_2288 = l_3041.o->v[i_3042]; (void)m_2288; { V a_2289 = js_mcall(js_arr(Vs({ js_arr(Vs({ N(0.28f), N(1.1f) }), 2), js_arr(Vs({ N(0.88f), N(0.78f) }), 2), js_arr(Vs({ N(0.86f), N(1.55f) }), 2) }), 3), W[268], M_map, 1, Vs({ js_fn(w339, Vs({ H_2255, m_2288 }), 2) })); (void)a_2289;
-(void)b245(a_2289, c_2258, N((0.1f * num(get(H_2255, W[854], &C[1336])))));
-V z_2290 = js_mcall(js_arr(Vs({ js_arr(Vs({ N(0.45f), N(1.12f) }), 2), js_arr(Vs({ N(0.76f), N(0.96f) }), 2), js_arr(Vs({ N(0.76f), N(1.34f) }), 2) }), 3), W[268], M_map, 1, Vs({ js_fn(w340, Vs({ H_2255, m_2288 }), 2) })); (void)z_2290;
-if (((num(idx(get(H_2255, W[805], &C[1337]), 2)) > (float)(0)))) { (void)b245(z_2290, b237(c_2258, S(W[466]), N(0.7f)), N((0.03f * num(get(H_2255, W[854], &C[1338]))))); } } } } } }
-{ V l_3046 = js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2); if (l_3046.t != T_OBJ || l_3046.o->kind != K_ARR) js_bad("for of"); else for (int i_3047 = 0; i_3047 < l_3046.o->n; i_3047++) { V m_2297 = l_3046.o->v[i_3047]; (void)m_2297; { V z_2298 = idx(js_mcall(H_2255, W[856], M_none, 3, Vs({ N((num(m_2297) * 1.2f)), N((float)(0)), N((float)(0)) })), 2); (void)z_2298;
+if (((eq(kind_2257, S(W[551]))) && (!eq(hat_2260, N((float)(1)))))) { { V l_3041 = js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2); if (l_3041.t != T_OBJ || l_3041.o->kind != K_ARR) js_bad("for of"); else for (int i_3042 = 0; i_3042 < l_3041.o->n; i_3042++) { V m_2288 = l_3041.o->v[i_3042]; (void)m_2288; { V a_2289 = js_mcall(js_arr(Vs({ js_arr(Vs({ N(0.28f), N(1.1f) }), 2), js_arr(Vs({ N(0.88f), N(0.78f) }), 2), js_arr(Vs({ N(0.86f), N(1.55f) }), 2) }), 3), W[266], M_map, 1, Vs({ js_fn(w339, Vs({ H_2255, m_2288 }), 2) })); (void)a_2289;
+(void)b245(a_2289, c_2258, N((0.1f * num(get(H_2255, W[853], &C[1336])))));
+V z_2290 = js_mcall(js_arr(Vs({ js_arr(Vs({ N(0.45f), N(1.12f) }), 2), js_arr(Vs({ N(0.76f), N(0.96f) }), 2), js_arr(Vs({ N(0.76f), N(1.34f) }), 2) }), 3), W[266], M_map, 1, Vs({ js_fn(w340, Vs({ H_2255, m_2288 }), 2) })); (void)z_2290;
+if (((num(idx(get(H_2255, W[804], &C[1337]), 2)) > (float)(0)))) { (void)b245(z_2290, b237(c_2258, S(W[464]), N(0.7f)), N((0.03f * num(get(H_2255, W[853], &C[1338]))))); } } } } } }
+{ V l_3046 = js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2); if (l_3046.t != T_OBJ || l_3046.o->kind != K_ARR) js_bad("for of"); else for (int i_3047 = 0; i_3047 < l_3046.o->n; i_3047++) { V m_2297 = l_3046.o->v[i_3047]; (void)m_2297; { V z_2298 = idx(js_mcall(H_2255, W[855], M_none, 3, Vs({ N((num(m_2297) * 1.2f)), N((float)(0)), N((float)(0)) })), 2); (void)z_2298;
 if ((!eq(B((num(z_2298) < (-0.25f))), back_2256))) { continue; }
-if ((eq(kind_2257, S(W[511])))) { (void)js_call(cup_2264, 7, Vs({ m_2297, N(1.12f), N((0.2f * num(s_2259))), N((0.56f * num(s_2259))), N((0.56f * num(s_2259))), c_2258, N((float)(1)) }));
+if ((eq(kind_2257, S(W[509])))) { (void)js_call(cup_2264, 7, Vs({ m_2297, N(1.12f), N((0.2f * num(s_2259))), N((0.56f * num(s_2259))), N((0.56f * num(s_2259))), c_2258, N((float)(1)) }));
 continue; }
 float h_2299 = (0.92f * num(s_2259)); (void)h_2299;
-bool sq_2300 = eq(kind_2257, S(W[484])); (void)sq_2300;
+bool sq_2300 = eq(kind_2257, S(W[482])); (void)sq_2300;
 (void)js_call(cup_2264, 7, Vs({ m_2297, N(1.03f), N((0.13f * num(s_2259))), N((h_2299 * 0.84f)), N((0.66f * num(s_2259))), soft_2263, N((float)(1)) }));
 (void)js_call(cup_2264, 7, Vs({ m_2297, N((1.24f + (0.05f * (num(s_2259) - (float)(1))))), N((0.3f * num(s_2259))), N(h_2299), N((0.78f * num(s_2259))), c_2258, N(((sq_2300) ? 0.5f : 0.95f)) }));
 if (((num(z_2298) > 0.3f))) { (void)js_call(cup_2264, 7, Vs({ m_2297, N(1.24f), N(0.1f), N((h_2299 * 0.46f)), N((0.4f * num(s_2259))), soft_2263, N((float)(1)) })); } } } }
-if (((eq(kind_2257, S(W[552]))) && !tru(back_2256))) { V p_2301 = js_mcall(js_arr(Vs({ js_arr(Vs({ N(1.2f), N((-0.25f)), N(0.1f) }), 3), js_arr(Vs({ N(1.12f), N((-0.62f)), N(0.5f) }), 3), js_arr(Vs({ N(0.72f), N((-0.7f)), N(0.92f) }), 3) }), 3), W[268], M_map, 1, Vs({ js_fn(w341, Vs({ H_2255 }), 1) })); (void)p_2301;
-if (((num(idx(idx(p_2301, 1), 2)) > (float)(0)))) { V q_2303 = js_mcall(p_2301, W[268], M_map, 1, Vs({ js_fn(w342, Vs({ H_2255 }), 1) })); (void)q_2303;
-(void)b244(q_2303, N((0.07f * num(get(H_2255, W[854], &C[1339])))), c_2258, UNDEF);
-(void)b246(idx(idx(q_2303, 2), 0), idx(idx(q_2303, 2), 1), N((0.12f * num(get(H_2255, W[854], &C[1340])))), c_2258); } }
+if (((eq(kind_2257, S(W[550]))) && !tru(back_2256))) { V p_2301 = js_mcall(js_arr(Vs({ js_arr(Vs({ N(1.2f), N((-0.25f)), N(0.1f) }), 3), js_arr(Vs({ N(1.12f), N((-0.62f)), N(0.5f) }), 3), js_arr(Vs({ N(0.72f), N((-0.7f)), N(0.92f) }), 3) }), 3), W[266], M_map, 1, Vs({ js_fn(w341, Vs({ H_2255 }), 1) })); (void)p_2301;
+if (((num(idx(idx(p_2301, 1), 2)) > (float)(0)))) { V q_2303 = js_mcall(p_2301, W[266], M_map, 1, Vs({ js_fn(w342, Vs({ H_2255 }), 1) })); (void)q_2303;
+(void)b244(q_2303, N((0.07f * num(get(H_2255, W[853], &C[1339])))), c_2258, UNDEF);
+(void)b246(idx(idx(q_2303, 2), 0), idx(idx(q_2303, 2), 1), N((0.12f * num(get(H_2255, W[853], &C[1340])))), c_2258); } }
 return UNDEF;
 }
 static V w337(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b337((n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF), (n > 2 ? A[2] : UNDEF))); }
@@ -5229,7 +5229,7 @@ return js_arr(Vs({ y_2323, N((k_2322 * num(E[0]))) }), 2);
 static V w344(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b344(E, (n > 0 ? num(A[0]) : NAN), (n > 1 ? A[1] : UNDEF))); }
 /* a function, avatar-draw.js:214 */
 static V b346(V *E) {
-(void)js_mcall(g_1663, W[303], M_scale, 2, Vs({ N((float)(1)), js_call(cl_1649, 3, Vs({ N(((float)(1) - (1.1f * num(idx(get(E[0], W[805], &C[1351]), 1))))), N(0.4f), N((float)(1)) })) }));
+(void)js_mcall(g_1663, W[300], M_scale, 2, Vs({ N((float)(1)), js_call(cl_1649, 3, Vs({ N(((float)(1) - (1.1f * num(idx(get(E[0], W[804], &C[1351]), 1))))), N(0.4f), N((float)(1)) })) }));
 (void)b246(N((float)(0)), N((float)(0)), N((float)(1)), E[1]);
 if (tru(E[2])) { (void)b246(N((float)(0)), N((float)(0)), N(0.9f), E[2]);
 (void)b246(N((float)(0)), N((float)(0)), N(0.79f), E[1]);
@@ -5244,8 +5244,8 @@ return b259(E[0], N((float)(0)), y_2324, num(r_2325), js_fn(w346, Vs({ E[0], col
 static V w345(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b345(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF), (n > 2 ? A[2] : UNDEF), (n > 3 ? A[3] : UNDEF), (n > 4 ? A[4] : UNDEF))); }
 /* a function, avatar-draw.js:214 */
 static V b348(V *E, V p_3054) {
-V a_2339 = idx(p_3054, 0); (void)a_2339; V r_2340 = idx(p_3054, 1); (void)r_2340; V y_2341 = idx(p_3054, 2); (void)y_2341; V q_2342 = js_mcall(E[0], W[856], M_none, 3, Vs({ N((sinf(num(a_2339)) * num(r_2340))), y_2341, N(((num(E[1]) * cosf(num(a_2339))) * num(r_2340))) })); (void)q_2342;
-return js_mcall(E[0], W[855], M_none, 2, Vs({ idx(q_2342, 0), idx(q_2342, 1) }));
+V a_2339 = idx(p_3054, 0); (void)a_2339; V r_2340 = idx(p_3054, 1); (void)r_2340; V y_2341 = idx(p_3054, 2); (void)y_2341; V q_2342 = js_mcall(E[0], W[855], M_none, 3, Vs({ N((sinf(num(a_2339)) * num(r_2340))), y_2341, N(((num(E[1]) * cosf(num(a_2339))) * num(r_2340))) })); (void)q_2342;
+return js_mcall(E[0], W[854], M_none, 2, Vs({ idx(q_2342, 0), idx(q_2342, 1) }));
 return UNDEF;
 }
 static V w348(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b348(E, (n > 0 ? A[0] : UNDEF))); }
@@ -5258,8 +5258,8 @@ float a0_2333 = 1.12f; (void)a0_2333;
 (void)js_mcall(o_2331, W[239], M_push, 1, Vs({ js_arr(Vs({ a_2336, N((1.08f * num(E[0]))), N(((num(E[1]) + 0.06f) - (0.2f * powr((num(a_2336) / a0_2333), (float)(2))))) }), 3) })); } }
 { int i_2337 = N_2332; (void)i_2337; for (; ((i_2337 >= 0)); i_2337--) { V a_2338 = js_call(mix_1648, 3, Vs({ N((-a0_2333)), N(a0_2333), N(((float)(i_2337) / (float)(N_2332))) })); (void)a_2338;
 (void)js_mcall(o_2331, W[239], M_push, 1, Vs({ js_arr(Vs({ a_2338, N(((1.1f + (0.8f * powr(cosf((((num(a_2338) / a0_2333) * PI_1650) / (float)(2))), 0.8f))) * num(E[0]))), N((((num(E[1]) + 0.02f) - (0.2f * powr((num(a_2338) / a0_2333), (float)(2)))) - (0.2f * cosf((((num(a_2338) / a0_2333) * PI_1650) / (float)(2)))))) }), 3) })); } }
-V p_2334 = js_mcall(o_2331, W[268], M_map, 1, Vs({ js_fn(w348, Vs({ E[2], val(m_2329) }), 2) })); (void)p_2334;
-(void)b245(p_2334, col_2330, N((0.07f * num(get(E[2], W[854], &C[1352])))));
+V p_2334 = js_mcall(o_2331, W[266], M_map, 1, Vs({ js_fn(w348, Vs({ E[2], val(m_2329) }), 2) })); (void)p_2334;
+(void)b245(p_2334, col_2330, N((0.07f * num(get(E[2], W[853], &C[1352])))));
 return UNDEF;
 }
 static V w347(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b347(E, (n > 0 ? num(A[0]) : NAN), (n > 1 ? A[1] : UNDEF))); }
@@ -5267,9 +5267,9 @@ static V w347(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b
 static V b349(V *E, V r_2343, V y_2344, V col_2345, float w_2346) {
 V o_2347 = js_arr(nullptr, 0); (void)o_2347;
 { int i_2348 = 0; (void)i_2348; for (; ((i_2348 < 40)); i_2348++) { float a_2349 = (((float)(i_2348) / (float)(40)) * TAU_1651); (void)a_2349;
-V q_2350 = js_mcall(E[0], W[856], M_none, 3, Vs({ N((sinf(a_2349) * num(js_call(r_2343, 1, Vs({ N(a_2349) }))))), js_call(y_2344, 1, Vs({ N(a_2349) })), N((cosf(a_2349) * num(js_call(r_2343, 1, Vs({ N(a_2349) }))))) })); (void)q_2350;
-(void)js_mcall(o_2347, W[239], M_push, 1, Vs({ js_mcall(E[0], W[855], M_none, 2, Vs({ idx(q_2350, 0), idx(q_2350, 1) })) })); } }
-(void)b245(o_2347, col_2345, N((w_2346 * num(get(E[0], W[854], &C[1353])))));
+V q_2350 = js_mcall(E[0], W[855], M_none, 3, Vs({ N((sinf(a_2349) * num(js_call(r_2343, 1, Vs({ N(a_2349) }))))), js_call(y_2344, 1, Vs({ N(a_2349) })), N((cosf(a_2349) * num(js_call(r_2343, 1, Vs({ N(a_2349) }))))) })); (void)q_2350;
+(void)js_mcall(o_2347, W[239], M_push, 1, Vs({ js_mcall(E[0], W[854], M_none, 2, Vs({ idx(q_2350, 0), idx(q_2350, 1) })) })); } }
+(void)b245(o_2347, col_2345, N((w_2346 * num(get(E[0], W[853], &C[1353])))));
 return UNDEF;
 }
 static V w349(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b349(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF), (n > 2 ? A[2] : UNDEF), (n > 3 && A[3].t != T_UNDEF ? num(A[3]) : 0.1f))); }
@@ -5284,8 +5284,8 @@ return UNDEF;
 static V w350(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b350(E, (n > 0 ? num(A[0]) : NAN), (n > 1 && A[1].t != T_UNDEF ? num(A[1]) : 1.1f))); }
 /* a function, avatar-draw.js:217 */
 static V b351(V *E, V x_2360, V i_2361) {
-V t_2362 = js_mcall(E[0], W[856], M_none, 3, Vs({ x_2360, js_add((num(E[1]) + 0.02f), idx(js_arr(Vs({ N((float)(0)), N(0.24f), N(0.32f), N(0.24f), N((float)(0)) }), 5), i_2361)), N((1.05f * num(E[2]))) })); (void)t_2362;
-return js_mcall(E[0], W[855], M_none, 2, Vs({ idx(t_2362, 0), idx(t_2362, 1) }));
+V t_2362 = js_mcall(E[0], W[855], M_none, 3, Vs({ x_2360, js_add((num(E[1]) + 0.02f), idx(js_arr(Vs({ N((float)(0)), N(0.24f), N(0.32f), N(0.24f), N((float)(0)) }), 5), i_2361)), N((1.05f * num(E[2]))) })); (void)t_2362;
+return js_mcall(E[0], W[854], M_none, 2, Vs({ idx(t_2362, 0), idx(t_2362, 1) }));
 return UNDEF;
 }
 static V w351(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b351(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
@@ -5311,12 +5311,12 @@ return ((num(E[0]) - 0.06f) + (0.42f * powr(sinf(num(a_2367)), (float)(2))));
 static V w355(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b355(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-draw.js:225 */
 static V b356(V *E, V t_2371) {
-return js_mcall(E[0], W[855], M_none, 2, Vs({ N(((num(idx(t_2371, 0)) * num(E[1])) * (float)((tru(get(E[0], W[858], &C[1363])) ? (-1) : 1)))), N(((num(idx(t_2371, 1)) * num(E[1])) + 0.02f)) }));
+return js_mcall(E[0], W[854], M_none, 2, Vs({ N(((num(idx(t_2371, 0)) * num(E[1])) * (float)((tru(get(E[0], W[857], &C[1363])) ? (-1) : 1)))), N(((num(idx(t_2371, 1)) * num(E[1])) + 0.02f)) }));
 }
 static V w356(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b356(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-draw.js:226 */
 static V b357(V *E, V t_2385) {
-return ({ V t_3058 = E[0]; V t_3059 = ({ V t_3060 = js_arr(nullptr, 0); js_push_all(t_3060, t_2385); t_3060; }); js_mcall(t_3058, W[856], M_none, t_3059.o->n, t_3059.o->v); });
+return ({ V t_3058 = E[0]; V t_3059 = ({ V t_3060 = js_arr(nullptr, 0); js_push_all(t_3060, t_2385); t_3060; }); js_mcall(t_3058, W[855], M_none, t_3059.o->n, t_3059.o->v); });
 }
 static V w357(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b357(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-draw.js:226 */
@@ -5331,12 +5331,12 @@ return (num(idx(a_2388, 0)) - num(idx(b_2389, 0)));
 static V w359(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b359((n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
 /* a function, avatar-draw.js:226 */
 static V b361(V *E, V q_2392) {
-return js_mcall(E[0], W[855], M_none, 2, Vs({ idx(q_2392, 0), idx(q_2392, 1) }));
+return js_mcall(E[0], W[854], M_none, 2, Vs({ idx(q_2392, 0), idx(q_2392, 1) }));
 }
 static V w361(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b361(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-draw.js:226 */
 static V b360(V *E, V p_3061) {
-V front_2390 = idx(p_3061, 0); (void)front_2390; V f_2391 = idx(p_3061, 1); (void)f_2391; return b245(js_mcall(f_2391, W[268], M_map, 1, Vs({ js_fn(w361, Vs({ E[0] }), 1) })), (tru(front_2390) ? E[1] : E[2]), N((0.05f * num(get(E[0], W[854], &C[1365])))));
+V front_2390 = idx(p_3061, 0); (void)front_2390; V f_2391 = idx(p_3061, 1); (void)f_2391; return b245(js_mcall(f_2391, W[266], M_map, 1, Vs({ js_fn(w361, Vs({ E[0] }), 1) })), (tru(front_2390) ? E[1] : E[2]), N((0.05f * num(get(E[0], W[853], &C[1365])))));
 }
 static V w360(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b360(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-draw.js:227 */
@@ -5349,19 +5349,19 @@ return UNDEF;
 static V w362(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b362(E)); }
 /* a function, avatar-draw.js:231 */
 static V b363(V *E, V t_2407) {
-V p_2408 = js_mcall(E[0], W[856], M_none, 3, Vs({ N((num(E[1]) * num(idx(t_2407, 0)))), idx(t_2407, 1), idx(t_2407, 2) })); (void)p_2408;
-return js_mcall(E[0], W[855], M_none, 2, Vs({ idx(p_2408, 0), idx(p_2408, 1) }));
+V p_2408 = js_mcall(E[0], W[855], M_none, 3, Vs({ N((num(E[1]) * num(idx(t_2407, 0)))), idx(t_2407, 1), idx(t_2407, 2) })); (void)p_2408;
+return js_mcall(E[0], W[854], M_none, 2, Vs({ idx(p_2408, 0), idx(p_2408, 1) }));
 return UNDEF;
 }
 static V w363(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b363(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-draw.js:235 */
 static V b364(V *E, V t_2427) {
-return ({ V t_3084 = E[0]; V t_3085 = ({ V t_3086 = js_arr(nullptr, 0); js_push_all(t_3086, t_2427); t_3086; }); js_mcall(t_3084, W[855], M_none, t_3085.o->n, t_3085.o->v); });
+return ({ V t_3084 = E[0]; V t_3085 = ({ V t_3086 = js_arr(nullptr, 0); js_push_all(t_3086, t_2427); t_3086; }); js_mcall(t_3084, W[854], M_none, t_3085.o->n, t_3085.o->v); });
 }
 static V w364(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b364(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-draw.js:236 */
 static V b365(V *E, V t_2431) {
-return js_mcall(E[0], W[857], M_none, 3, Vs({ N(((num(E[1]) * num(idx(t_2431, 0))) * num(E[2]))), idx(t_2431, 1), idx(t_2431, 2) }));
+return js_mcall(E[0], W[856], M_none, 3, Vs({ N(((num(E[1]) * num(idx(t_2431, 0))) * num(E[2]))), idx(t_2431, 1), idx(t_2431, 2) }));
 }
 static V w365(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b365(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-draw.js:17 */
@@ -5371,7 +5371,7 @@ return js_add(idx(E[0], j_1793), ((num(idx(E[0], j_1793)) - (num(js_add(idx(E[1]
 static V w250(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b250(E, (n > 0 ? A[0] : UNDEF))); }
 /* curve, avatar-draw.js:17 */
 static V b249(V a_1786, V e_1787, V b_1788, float n_1789, float k_1790) {
-V c_1791 = js_mcall(js_arr(Vs({ N((float)(0)), N((float)(1)), N((float)(2)) }), 3), W[268], M_map, 1, Vs({ js_fn(w250, Vs({ e_1787, a_1786, b_1788, val(k_1790) }), 4) })); (void)c_1791;
+V c_1791 = js_mcall(js_arr(Vs({ N((float)(0)), N((float)(1)), N((float)(2)) }), 3), W[266], M_map, 1, Vs({ js_fn(w250, Vs({ e_1787, a_1786, b_1788, val(k_1790) }), 4) })); (void)c_1791;
 V o_1792 = js_arr(nullptr, 0); (void)o_1792;
 { int i_1794 = 0; (void)i_1794; for (; (((float)(i_1794) <= n_1789)); i_1794++) { float t_1795 = ((float)(i_1794) / n_1789); (void)t_1795;
 float u_1796 = ((float)(1) - t_1795); (void)u_1796;
@@ -5390,65 +5390,65 @@ return b271(num(a_2433), js_arr(Vs({ js_arr(Vs({ N((float)(0)), N(0.42f) }), 2),
 static V w366(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b366((n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-draw.js:238 */
 static V b367(V *E, V p_3101) {
-V x_2440 = idx(p_3101, 0); (void)x_2440; V y_2441 = idx(p_3101, 1); (void)y_2441; V w_2442 = idx(p_3101, 2); (void)w_2442; return js_mcall(E[0], W[856], M_none, 3, Vs({ N((num(x_2440) * num(E[1]))), N(((num(y_2441) * (0.6f + (0.4f * num(E[2])))) + 0.12f)), N((num(w_2442) * num(E[1]))) }));
+V x_2440 = idx(p_3101, 0); (void)x_2440; V y_2441 = idx(p_3101, 1); (void)y_2441; V w_2442 = idx(p_3101, 2); (void)w_2442; return js_mcall(E[0], W[855], M_none, 3, Vs({ N((num(x_2440) * num(E[1]))), N(((num(y_2441) * (0.6f + (0.4f * num(E[2])))) + 0.12f)), N((num(w_2442) * num(E[1]))) }));
 }
 static V w367(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b367(E, (n > 0 ? A[0] : UNDEF))); }
 /* hat, avatar-draw.js:212 */
 static V b343(V B_2305, V H_2306, V back_2307) {
-V kind_2308 = js_mcall(P_1639, W[23], M_none, 2, Vs({ get(B_2305, W[787], &C[1341]), S(W[160]) })); (void)kind_2308;
-if ((eq(kind_2308, S(W[345])))) { return UNDEF; }
-V c_2309 = js_mcall(P_1639, W[30], M_none, 2, Vs({ get(B_2305, W[787], &C[1342]), S(W[160]) })); (void)c_2309;
-V z_2310 = b242(get(B_2305, W[787], &C[1343]), S(W[160]), c_2309); (void)z_2310;
-V s_2311 = js_call(mix_1648, 3, Vs({ N(0.9f), N(1.22f), get(get(get(B_2305, W[787], &C[1344]), W[160], &C[1345]), W[24], &C[1346]) })); (void)s_2311;
-V tall_2312 = js_call(mix_1648, 3, Vs({ N(0.7f), N(1.45f), get(get(get(B_2305, W[787], &C[1347]), W[160], &C[1348]), W[24], &C[1349]) })); (void)tall_2312;
-V band_2313 = ({ auto t_3053 = js_mcall(P_1639, W[31], M_trim, 2, Vs({ get(B_2305, W[787], &C[1350]), S(W[160]) })); tru(t_3053) ? t_3053 : b240(c_2309, N(0.3f)); }); (void)band_2313;
+V kind_2308 = js_mcall(P_1639, W[23], M_none, 2, Vs({ get(B_2305, W[786], &C[1341]), S(W[160]) })); (void)kind_2308;
+if ((eq(kind_2308, S(W[343])))) { return UNDEF; }
+V c_2309 = js_mcall(P_1639, W[30], M_none, 2, Vs({ get(B_2305, W[786], &C[1342]), S(W[160]) })); (void)c_2309;
+V z_2310 = b242(get(B_2305, W[786], &C[1343]), S(W[160]), c_2309); (void)z_2310;
+V s_2311 = js_call(mix_1648, 3, Vs({ N(0.9f), N(1.22f), get(get(get(B_2305, W[786], &C[1344]), W[160], &C[1345]), W[24], &C[1346]) })); (void)s_2311;
+V tall_2312 = js_call(mix_1648, 3, Vs({ N(0.7f), N(1.45f), get(get(get(B_2305, W[786], &C[1347]), W[160], &C[1348]), W[24], &C[1349]) })); (void)tall_2312;
+V band_2313 = ({ auto t_3053 = js_mcall(P_1639, W[31], M_trim, 2, Vs({ get(B_2305, W[786], &C[1350]), S(W[160]) })); tru(t_3053) ? t_3053 : b240(c_2309, N(0.3f)); }); (void)band_2313;
 float y0_2314 = 0.44f; (void)y0_2314;
 V Rr_2315 = js_fn(w344, Vs({ s_2311 }), 1); (void)Rr_2315;
 V badge_2316 = js_fn(w345, Vs({ H_2306 }), 1); (void)badge_2316;
 V peak_2317 = js_fn(w347, Vs({ s_2311, val(y0_2314), H_2306 }), 3); (void)peak_2317;
 V brim_2318 = js_fn(w349, Vs({ H_2306 }), 1); (void)brim_2318;
 V dome_2319 = js_fn(w350, Vs({ val(y0_2314), s_2311, H_2306, c_2309 }), 4); (void)dome_2319;
-int m_2320 = ((eq(kind_2308, S(W[556]))) ? (-1) : 1); (void)m_2320;
-bool peakBack_2321 = (((float)(m_2320) * num(idx(get(H_2306, W[805], &C[1354]), 2))) < (-0.05f)); (void)peakBack_2321;
+int m_2320 = ((eq(kind_2308, S(W[554]))) ? (-1) : 1); (void)m_2320;
+bool peakBack_2321 = (((float)(m_2320) * num(idx(get(H_2306, W[804], &C[1354]), 2))) < (-0.05f)); (void)peakBack_2321;
 if (((js_retest("ap", kind_2308)) && (js_retest("Baseball|backwards", kind_2308)))) { V p_2356 = b237(c_2309, z_2310, N(0.28f)); (void)p_2356;
 if (tru(back_2307)) { if ((peakBack_2321)) { (void)js_call(peak_2317, 2, Vs({ N((float)(m_2320)), p_2356 })); }
 return UNDEF; }
 (void)js_call(dome_2319, 1, Vs({ N(0.82f) }));
-V top_2357 = js_mcall(H_2306, W[856], M_none, 3, Vs({ N((float)(0)), N((y0_2314 + 0.84f)), N((float)(0)) })); (void)top_2357;
-V o_2358 = js_mcall(H_2306, W[855], M_none, 2, Vs({ idx(top_2357, 0), idx(top_2357, 1) })); (void)o_2358;
-(void)b246(idx(o_2358, 0), idx(o_2358, 1), N((0.07f * num(get(H_2306, W[854], &C[1355])))), p_2356);
-if (((m_2320 > 0))) { (void)js_call(badge_2316, 5, Vs({ N((y0_2314 + 0.445f)), N((0.23f * num(s_2311))), N(0.8f), z_2310, c_2309 })); } else { if (((num(idx(get(H_2306, W[805], &C[1356]), 2)) > (float)(0)))) { V q_2359 = js_mcall(js_arr(Vs({ N((-0.32f)), N((-0.2f)), N((float)(0)), N(0.2f), N(0.32f) }), 5), W[268], M_map, 1, Vs({ js_fn(w351, Vs({ H_2306, val(y0_2314), s_2311 }), 3) })); (void)q_2359;
-(void)b245(q_2359, idx(get(get(P_1639, W[648], &C[1357]), W[469], &C[1358]), get(get(get(B_2305, W[787], &C[1359]), W[330], &C[1360]), W[329], &C[1361])), UNDEF); } }
+V top_2357 = js_mcall(H_2306, W[855], M_none, 3, Vs({ N((float)(0)), N((y0_2314 + 0.84f)), N((float)(0)) })); (void)top_2357;
+V o_2358 = js_mcall(H_2306, W[854], M_none, 2, Vs({ idx(top_2357, 0), idx(top_2357, 1) })); (void)o_2358;
+(void)b246(idx(o_2358, 0), idx(o_2358, 1), N((0.07f * num(get(H_2306, W[853], &C[1355])))), p_2356);
+if (((m_2320 > 0))) { (void)js_call(badge_2316, 5, Vs({ N((y0_2314 + 0.445f)), N((0.23f * num(s_2311))), N(0.8f), z_2310, c_2309 })); } else { if (((num(idx(get(H_2306, W[804], &C[1356]), 2)) > (float)(0)))) { V q_2359 = js_mcall(js_arr(Vs({ N((-0.32f)), N((-0.2f)), N((float)(0)), N(0.2f), N(0.32f) }), 5), W[266], M_map, 1, Vs({ js_fn(w351, Vs({ H_2306, val(y0_2314), s_2311 }), 3) })); (void)q_2359;
+(void)b245(q_2359, idx(get(get(P_1639, W[646], &C[1357]), W[467], &C[1358]), get(get(get(B_2305, W[786], &C[1359]), W[328], &C[1360]), W[327], &C[1361])), UNDEF); } }
 if (!(peakBack_2321)) { (void)js_call(peak_2317, 2, Vs({ N((float)(m_2320)), p_2356 })); }
 return UNDEF; }
-if (tru(back_2307)) { if (((eq(kind_2308, S(W[566]))) || (eq(kind_2308, S(W[565]))))) { return UNDEF; }
+if (tru(back_2307)) { if (((eq(kind_2308, S(W[564]))) || (eq(kind_2308, S(W[563]))))) { return UNDEF; }
 return UNDEF; }
-if ((eq(kind_2308, S(W[557])))) { (void)js_call(dome_2319, 2, Vs({ N((0.88f * num(tall_2312))), N(1.13f) }));
+if ((eq(kind_2308, S(W[555])))) { (void)js_call(dome_2319, 2, Vs({ N((0.88f * num(tall_2312))), N(1.13f) }));
 (void)b265(H_2306, js_arr(Vs({ js_arr(Vs({ N((y0_2314 - 0.1f)), N((1.16f * num(s_2311))) }), 2), js_arr(Vs({ N((y0_2314 + 0.22f)), N((1.17f * num(s_2311))) }), 2) }), 2), band_2313);
-V q_2363 = js_mcall(H_2306, W[856], M_none, 3, Vs({ N((float)(0)), N((y0_2314 + (0.98f * num(tall_2312)))), N((float)(0)) })); (void)q_2363;
-V o_2364 = js_mcall(H_2306, W[855], M_none, 2, Vs({ idx(q_2363, 0), idx(q_2363, 1) })); (void)o_2364;
-(void)b246(idx(o_2364, 0), idx(o_2364, 1), N(((0.22f * num(s_2311)) * num(get(H_2306, W[854], &C[1362])))), z_2310); }
-if ((eq(kind_2308, S(W[558])))) { (void)b265(H_2306, js_arr(Vs({ js_arr(Vs({ N((y0_2314 - 0.02f)), N((1.62f * num(s_2311))) }), 2), js_arr(Vs({ N((y0_2314 + 0.05f)), N((1.62f * num(s_2311))) }), 2) }), 2), c_2309);
+V q_2363 = js_mcall(H_2306, W[855], M_none, 3, Vs({ N((float)(0)), N((y0_2314 + (0.98f * num(tall_2312)))), N((float)(0)) })); (void)q_2363;
+V o_2364 = js_mcall(H_2306, W[854], M_none, 2, Vs({ idx(q_2363, 0), idx(q_2363, 1) })); (void)o_2364;
+(void)b246(idx(o_2364, 0), idx(o_2364, 1), N(((0.22f * num(s_2311)) * num(get(H_2306, W[853], &C[1362])))), z_2310); }
+if ((eq(kind_2308, S(W[556])))) { (void)b265(H_2306, js_arr(Vs({ js_arr(Vs({ N((y0_2314 - 0.02f)), N((1.62f * num(s_2311))) }), 2), js_arr(Vs({ N((y0_2314 + 0.05f)), N((1.62f * num(s_2311))) }), 2) }), 2), c_2309);
 (void)b265(H_2306, js_arr(Vs({ js_arr(Vs({ N(y0_2314), N((1.04f * num(s_2311))) }), 2), js_arr(Vs({ N((y0_2314 + (1.15f * num(tall_2312)))), N((1.12f * num(s_2311))) }), 2) }), 2), c_2309);
 (void)b265(H_2306, js_arr(Vs({ js_arr(Vs({ N((y0_2314 + 0.06f)), N((1.05f * num(s_2311))) }), 2), js_arr(Vs({ N((y0_2314 + 0.3f)), N((1.06f * num(s_2311))) }), 2) }), 2), z_2310); }
-if ((eq(kind_2308, S(W[559])))) { (void)js_call(brim_2318, 3, Vs({ js_fn(w352, Vs({ s_2311 }), 1), js_fn(w353, Vs({ val(y0_2314) }), 1), c_2309 }));
+if ((eq(kind_2308, S(W[557])))) { (void)js_call(brim_2318, 3, Vs({ js_fn(w352, Vs({ s_2311 }), 1), js_fn(w353, Vs({ val(y0_2314) }), 1), c_2309 }));
 (void)b265(H_2306, js_arr(Vs({ js_arr(Vs({ N(y0_2314), N((1.08f * num(s_2311))) }), 2), js_arr(Vs({ N((y0_2314 + (0.6f * num(tall_2312)))), N((0.92f * num(s_2311))) }), 2), js_arr(Vs({ N((y0_2314 + (0.76f * num(tall_2312)))), N((0.7f * num(s_2311))) }), 2) }), 3), c_2309);
 (void)b265(H_2306, js_arr(Vs({ js_arr(Vs({ N((y0_2314 + 0.05f)), N((1.08f * num(s_2311))) }), 2), js_arr(Vs({ N((y0_2314 + 0.26f)), N((1.03f * num(s_2311))) }), 2) }), 2), band_2313); }
-if ((eq(kind_2308, S(W[560])))) { (void)js_call(brim_2318, 3, Vs({ js_fn(w354, Vs({ s_2311 }), 1), js_fn(w355, Vs({ val(y0_2314) }), 1), c_2309 }));
+if ((eq(kind_2308, S(W[558])))) { (void)js_call(brim_2318, 3, Vs({ js_fn(w354, Vs({ s_2311 }), 1), js_fn(w355, Vs({ val(y0_2314) }), 1), c_2309 }));
 (void)b265(H_2306, js_arr(Vs({ js_arr(Vs({ N(y0_2314), N((1.06f * num(s_2311))) }), 2), js_arr(Vs({ N((y0_2314 + (0.62f * num(tall_2312)))), N((0.9f * num(s_2311))) }), 2), js_arr(Vs({ N((y0_2314 + (0.8f * num(tall_2312)))), N((0.6f * num(s_2311))) }), 2) }), 3), c_2309);
 (void)b265(H_2306, js_arr(Vs({ js_arr(Vs({ N((y0_2314 + 0.04f)), N((1.07f * num(s_2311))) }), 2), js_arr(Vs({ N((y0_2314 + 0.2f)), N((1.03f * num(s_2311))) }), 2) }), 2), band_2313); }
-if ((eq(kind_2308, S(W[561])))) { (void)b265(H_2306, js_arr(Vs({ js_arr(Vs({ N(y0_2314), N((1.72f * num(s_2311))) }), 2), js_arr(Vs({ N((y0_2314 + 0.06f)), N((1.72f * num(s_2311))) }), 2) }), 2), c_2309);
+if ((eq(kind_2308, S(W[559])))) { (void)b265(H_2306, js_arr(Vs({ js_arr(Vs({ N(y0_2314), N((1.72f * num(s_2311))) }), 2), js_arr(Vs({ N((y0_2314 + 0.06f)), N((1.72f * num(s_2311))) }), 2) }), 2), c_2309);
 (void)b265(H_2306, js_arr(Vs({ js_arr(Vs({ N(y0_2314), N((1.04f * num(s_2311))) }), 2), js_arr(Vs({ N((y0_2314 + (0.55f * num(tall_2312)))), N((1.02f * num(s_2311))) }), 2) }), 2), c_2309);
 (void)b265(H_2306, js_arr(Vs({ js_arr(Vs({ N((y0_2314 + 0.07f)), N((1.05f * num(s_2311))) }), 2), js_arr(Vs({ N((y0_2314 + 0.28f)), N((1.05f * num(s_2311))) }), 2) }), 2), z_2310); }
-if ((eq(kind_2308, S(W[562])))) { (void)b265(H_2306, js_arr(Vs({ js_arr(Vs({ N((y0_2314 + 0.1f)), N((1.1f * num(s_2311))) }), 2), js_arr(Vs({ N((y0_2314 + (0.72f * num(tall_2312)))), N((0.94f * num(s_2311))) }), 2) }), 2), c_2309);
+if ((eq(kind_2308, S(W[560])))) { (void)b265(H_2306, js_arr(Vs({ js_arr(Vs({ N((y0_2314 + 0.1f)), N((1.1f * num(s_2311))) }), 2), js_arr(Vs({ N((y0_2314 + (0.72f * num(tall_2312)))), N((0.94f * num(s_2311))) }), 2) }), 2), c_2309);
 (void)b265(H_2306, js_arr(Vs({ js_arr(Vs({ N((y0_2314 - 0.2f)), N((1.42f * num(s_2311))) }), 2), js_arr(Vs({ N((y0_2314 + 0.16f)), N((1.1f * num(s_2311))) }), 2) }), 2), b237(c_2309, z_2310, N(0.14f))); }
-if ((eq(kind_2308, S(W[563])))) { V q_2368 = js_mcall(js_arr(Vs({ js_arr(Vs({ N((-1.02f)), N(y0_2314) }), 2), js_arr(Vs({ N((-1.35f)), N((y0_2314 + 0.3f)) }), 2), js_arr(Vs({ N((-1.f)), N((y0_2314 + 0.72f)) }), 2), js_arr(Vs({ N((float)(0)), N((y0_2314 + 0.84f)) }), 2), js_arr(Vs({ N(1.1f), N((y0_2314 + 0.74f)) }), 2), js_arr(Vs({ N(1.62f), N((y0_2314 + 0.34f)) }), 2), js_arr(Vs({ N(1.45f), N((y0_2314 + 0.05f)) }), 2), js_arr(Vs({ N(0.9f), N((y0_2314 + 0.02f)) }), 2) }), 8), W[268], M_map, 1, Vs({ js_fn(w356, Vs({ H_2306, s_2311 }), 2) })); (void)q_2368;
+if ((eq(kind_2308, S(W[561])))) { V q_2368 = js_mcall(js_arr(Vs({ js_arr(Vs({ N((-1.02f)), N(y0_2314) }), 2), js_arr(Vs({ N((-1.35f)), N((y0_2314 + 0.3f)) }), 2), js_arr(Vs({ N((-1.f)), N((y0_2314 + 0.72f)) }), 2), js_arr(Vs({ N((float)(0)), N((y0_2314 + 0.84f)) }), 2), js_arr(Vs({ N(1.1f), N((y0_2314 + 0.74f)) }), 2), js_arr(Vs({ N(1.62f), N((y0_2314 + 0.34f)) }), 2), js_arr(Vs({ N(1.45f), N((y0_2314 + 0.05f)) }), 2), js_arr(Vs({ N(0.9f), N((y0_2314 + 0.02f)) }), 2) }), 8), W[266], M_map, 1, Vs({ js_fn(w356, Vs({ H_2306, s_2311 }), 2) })); (void)q_2368;
 (void)b245(b269(q_2368, (float)(4)), c_2309, UNDEF);
 (void)b265(H_2306, js_arr(Vs({ js_arr(Vs({ N((y0_2314 - 0.06f)), N((1.07f * num(s_2311))) }), 2), js_arr(Vs({ N((y0_2314 + 0.08f)), N((1.07f * num(s_2311))) }), 2) }), 2), band_2313);
-V a_2369 = js_mcall(H_2306, W[855], M_none, 2, Vs({ N(0.08f), N((y0_2314 + (0.84f * num(s_2311)))) })); (void)a_2369;
-V b_2370 = js_mcall(H_2306, W[855], M_none, 2, Vs({ N(0.14f), N((y0_2314 + (1.f * num(s_2311)))) })); (void)b_2370;
-(void)b244(js_arr(Vs({ a_2369, b_2370 }), 2), N((0.09f * num(get(H_2306, W[854], &C[1364])))), c_2309, UNDEF); }
-if ((eq(kind_2308, S(W[564])))) { float r_2372 = (0.86f * num(s_2311)); (void)r_2372;
+V a_2369 = js_mcall(H_2306, W[854], M_none, 2, Vs({ N(0.08f), N((y0_2314 + (0.84f * num(s_2311)))) })); (void)a_2369;
+V b_2370 = js_mcall(H_2306, W[854], M_none, 2, Vs({ N(0.14f), N((y0_2314 + (1.f * num(s_2311)))) })); (void)b_2370;
+(void)b244(js_arr(Vs({ a_2369, b_2370 }), 2), N((0.09f * num(get(H_2306, W[853], &C[1364])))), c_2309, UNDEF); }
+if ((eq(kind_2308, S(W[562])))) { float r_2372 = (0.86f * num(s_2311)); (void)r_2372;
 int N_2373 = 10; (void)N_2373;
 float lo_2374 = (y0_2314 + 0.22f); (void)lo_2374;
 V o_2375 = js_arr(nullptr, 0); (void)o_2375;
@@ -5458,14 +5458,14 @@ float aa_2382 = (a_2381 - (PI_1650 / (float)(2))); (void)aa_2382;
 (void)js_mcall(p_2377, W[239], M_push, 1, Vs({ js_arr(Vs({ N((sinf(aa_2382) * r_2372)), N(((lo_2374 + (0.32f * num(tall_2312))) + (tru((i_2380 % 2)) ? (0.34f * num(tall_2312)) : (float)(0)))), N((cosf(aa_2382) * r_2372)) }), 3) })); } }
 { int i_2383 = N_2373; (void)i_2383; for (; ((i_2383 >= 0)); i_2383--) { float aa_2384 = (((((float)(i_2383) / (float)(N_2373)) * PI_1650) + (tru(w_2376) ? (float)(0) : PI_1650)) - (PI_1650 / (float)(2))); (void)aa_2384;
 (void)js_mcall(p_2377, W[239], M_push, 1, Vs({ js_arr(Vs({ N((sinf(aa_2384) * r_2372)), N(lo_2374), N((cosf(aa_2384) * r_2372)) }), 3) })); } }
-V f_2378 = js_mcall(p_2377, W[268], M_map, 1, Vs({ js_fn(w357, Vs({ H_2306 }), 1) })); (void)f_2378;
-bool front_2379 = (num(js_mcall(f_2378, W[903], M_reduce, 2, Vs({ js_fn(w358, nullptr, 0), N((float)(0)) }))) > (float)(0)); (void)front_2379;
+V f_2378 = js_mcall(p_2377, W[266], M_map, 1, Vs({ js_fn(w357, Vs({ H_2306 }), 1) })); (void)f_2378;
+bool front_2379 = (num(js_mcall(f_2378, W[902], M_reduce, 2, Vs({ js_fn(w358, nullptr, 0), N((float)(0)) }))) > (float)(0)); (void)front_2379;
 (void)js_mcall(o_2375, W[239], M_push, 1, Vs({ js_arr(Vs({ B(front_2379), f_2378 }), 2) })); } } }
-(void)js_mcall(js_mcall(o_2375, W[904], M_sort, 1, Vs({ js_fn(w359, nullptr, 0) })), W[224], M_forEach, 1, Vs({ js_fn(w360, Vs({ H_2306, c_2309, band_2313 }), 3) }));
-{ V l_3062 = js_arr(Vs({ N((-0.95f)), N((float)(0)), N(0.95f) }), 3); if (l_3062.t != T_OBJ || l_3062.o->kind != K_ARR) js_bad("for of"); else for (int i_3063 = 0; i_3063 < l_3062.o->n; i_3063++) { V a_2393 = l_3062.o->v[i_3063]; (void)a_2393; { V q_2394 = js_mcall(H_2306, W[856], M_none, 3, Vs({ N((sinf(num(a_2393)) * r_2372)), N((lo_2374 + 0.16f)), N(((cosf(num(a_2393)) * r_2372) * 1.02f)) })); (void)q_2394;
-if (((num(idx(q_2394, 2)) > 0.1f))) { V p_2395 = js_mcall(H_2306, W[855], M_none, 2, Vs({ idx(q_2394, 0), idx(q_2394, 1) })); (void)p_2395;
-(void)b246(idx(p_2395, 0), idx(p_2395, 1), N((0.075f * num(get(H_2306, W[854], &C[1366])))), (tru(a_2393) ? S(W[350]) : S(W[461]))); } } } } }
-if (((eq(kind_2308, S(W[565]))) || (eq(kind_2308, S(W[566]))))) { bool wz_2396 = eq(kind_2308, S(W[566])); (void)wz_2396;
+(void)js_mcall(js_mcall(o_2375, W[903], M_sort, 1, Vs({ js_fn(w359, nullptr, 0) })), W[224], M_forEach, 1, Vs({ js_fn(w360, Vs({ H_2306, c_2309, band_2313 }), 3) }));
+{ V l_3062 = js_arr(Vs({ N((-0.95f)), N((float)(0)), N(0.95f) }), 3); if (l_3062.t != T_OBJ || l_3062.o->kind != K_ARR) js_bad("for of"); else for (int i_3063 = 0; i_3063 < l_3062.o->n; i_3063++) { V a_2393 = l_3062.o->v[i_3063]; (void)a_2393; { V q_2394 = js_mcall(H_2306, W[855], M_none, 3, Vs({ N((sinf(num(a_2393)) * r_2372)), N((lo_2374 + 0.16f)), N(((cosf(num(a_2393)) * r_2372) * 1.02f)) })); (void)q_2394;
+if (((num(idx(q_2394, 2)) > 0.1f))) { V p_2395 = js_mcall(H_2306, W[854], M_none, 2, Vs({ idx(q_2394, 0), idx(q_2394, 1) })); (void)p_2395;
+(void)b246(idx(p_2395, 0), idx(p_2395, 1), N((0.075f * num(get(H_2306, W[853], &C[1366])))), (tru(a_2393) ? S(W[348]) : S(W[459]))); } } } } }
+if (((eq(kind_2308, S(W[563]))) || (eq(kind_2308, S(W[564]))))) { bool wz_2396 = eq(kind_2308, S(W[564])); (void)wz_2396;
 float h_2397 = (((wz_2396) ? 1.75f : 1.15f) * num(tall_2312)); (void)h_2397;
 float r_2398 = ((wz_2396) ? 1.06f : 0.66f); (void)r_2398;
 float lo_2399 = ((wz_2396) ? y0_2314 : 0.78f); (void)lo_2399;
@@ -5473,74 +5473,74 @@ if ((wz_2396)) { (void)b265(H_2306, js_arr(Vs({ js_arr(Vs({ N((y0_2314 - 0.04f))
 (void)b265(H_2306, js_arr(Vs({ js_arr(Vs({ N(lo_2399), N((r_2398 * num(s_2311))) }), 2), js_arr(Vs({ N((lo_2399 + (h_2397 * 0.5f))), N(((r_2398 * num(s_2311)) * 0.5f)) }), 2), js_arr(Vs({ N((lo_2399 + h_2397)), N(0.03f) }), 2) }), 3), c_2309);
 if ((wz_2396)) { (void)b265(H_2306, js_arr(Vs({ js_arr(Vs({ N((lo_2399 + 0.04f)), N((1.06f * num(s_2311))) }), 2), js_arr(Vs({ N((lo_2399 + 0.24f)), N((0.95f * num(s_2311))) }), 2) }), 2), z_2310); }
 { V l_3065 = ((wz_2396) ? js_arr(Vs({ js_arr(Vs({ N((-0.3f)), N(0.75f) }), 2), js_arr(Vs({ N(0.25f), N(0.95f) }), 2), js_arr(Vs({ N(0.02f), N(0.5f) }), 2) }), 3) : js_arr(Vs({ js_arr(Vs({ N((-0.22f)), N(0.3f) }), 2), js_arr(Vs({ N(0.2f), N(0.38f) }), 2), js_arr(Vs({ N((float)(0)), N(0.66f) }), 2) }), 3)); if (l_3065.t != T_OBJ || l_3065.o->kind != K_ARR) js_bad("for of"); else for (int i_3066 = 0; i_3066 < l_3065.o->n; i_3066++) { V t_3067 = l_3065.o->v[i_3066]; V x_2400 = idx(t_3067, 0); (void)x_2400; V y_2401 = idx(t_3067, 1); (void)y_2401; { (void)b259(H_2306, N((num(x_2400) * r_2398)), N((lo_2399 + ((num(y_2401) * h_2397) * 0.75f))), 0.1f, js_fn(w362, Vs({ val(wz_2396), z_2310 }), 2), N(0.55f)); } } }
-if (!(wz_2396)) { V q_2402 = js_mcall(H_2306, W[856], M_none, 3, Vs({ N((float)(0)), N((lo_2399 + h_2397)), N((float)(0)) })); (void)q_2402;
-V o_2403 = js_mcall(H_2306, W[855], M_none, 2, Vs({ idx(q_2402, 0), idx(q_2402, 1) })); (void)o_2403;
-(void)b246(idx(o_2403, 0), idx(o_2403, 1), N((0.16f * num(get(H_2306, W[854], &C[1368])))), z_2310); } }
-if ((eq(kind_2308, S(W[567])))) { (void)b265(H_2306, js_arr(Vs({ js_arr(Vs({ N(0.5f), N((1.f * powr(num(s_2311), 0.3f))) }), 2), js_arr(Vs({ N((0.5f + (0.24f * num(s_2311)))), N((0.97f * powr(num(s_2311), 0.3f))) }), 2) }), 2), c_2309); }
-if ((eq(kind_2308, S(W[568])))) { (void)b265(H_2306, js_arr(Vs({ js_arr(Vs({ N((y0_2314 - 0.02f)), N((1.34f * num(s_2311))) }), 2), js_arr(Vs({ N((y0_2314 + 0.06f)), N((1.3f * num(s_2311))) }), 2) }), 2), c_2309);
+if (!(wz_2396)) { V q_2402 = js_mcall(H_2306, W[855], M_none, 3, Vs({ N((float)(0)), N((lo_2399 + h_2397)), N((float)(0)) })); (void)q_2402;
+V o_2403 = js_mcall(H_2306, W[854], M_none, 2, Vs({ idx(q_2402, 0), idx(q_2402, 1) })); (void)o_2403;
+(void)b246(idx(o_2403, 0), idx(o_2403, 1), N((0.16f * num(get(H_2306, W[853], &C[1368])))), z_2310); } }
+if ((eq(kind_2308, S(W[565])))) { (void)b265(H_2306, js_arr(Vs({ js_arr(Vs({ N(0.5f), N((1.f * powr(num(s_2311), 0.3f))) }), 2), js_arr(Vs({ N((0.5f + (0.24f * num(s_2311)))), N((0.97f * powr(num(s_2311), 0.3f))) }), 2) }), 2), c_2309); }
+if ((eq(kind_2308, S(W[566])))) { (void)b265(H_2306, js_arr(Vs({ js_arr(Vs({ N((y0_2314 - 0.02f)), N((1.34f * num(s_2311))) }), 2), js_arr(Vs({ N((y0_2314 + 0.06f)), N((1.3f * num(s_2311))) }), 2) }), 2), c_2309);
 (void)js_call(dome_2319, 2, Vs({ N(0.86f), N(1.14f) }));
-{ V l_3068 = js_arr(Vs({ N((-0.32f)), N((float)(0)), N(0.32f) }), 3); if (l_3068.t != T_OBJ || l_3068.o->kind != K_ARR) js_bad("for of"); else for (int i_3069 = 0; i_3069 < l_3068.o->n; i_3069++) { V x_2404 = l_3068.o->v[i_3069]; (void)x_2404; { if (((num(idx(get(H_2306, W[805], &C[1369]), 2)) > 0.1f))) { (void)({ auto a_3071 = js_arr(Vs({ js_mcall(H_2306, W[857], M_none, 3, Vs({ x_2404, N((y0_2314 + 0.2f)), N(1.05f) })), js_mcall(H_2306, W[857], M_none, 3, Vs({ N((num(x_2404) * 0.9f)), N(((y0_2314 + 0.86f) - (fabsf(num(x_2404)) * 0.3f))), N(0.45f) })) }), 2); auto a_3072 = N((0.12f * num(get(H_2306, W[854], &C[1370])))); auto a_3073 = b237(c_2309, z_2310, N(0.25f)); auto a_3074 = UNDEF; b244(a_3071, a_3072, a_3073, a_3074); }); } } } } }
-if ((eq(kind_2308, S(W[570])))) { (void)b265(H_2306, js_arr(Vs({ js_arr(Vs({ N((y0_2314 + 0.28f)), N((1.06f * num(s_2311))) }), 2), js_arr(Vs({ N((y0_2314 + 0.52f)), N(((1.38f * num(s_2311)) * (0.8f + (0.2f * num(tall_2312))))) }), 2), js_arr(Vs({ N((y0_2314 + 0.7f)), N((1.2f * num(s_2311))) }), 2) }), 3), c_2309);
+{ V l_3068 = js_arr(Vs({ N((-0.32f)), N((float)(0)), N(0.32f) }), 3); if (l_3068.t != T_OBJ || l_3068.o->kind != K_ARR) js_bad("for of"); else for (int i_3069 = 0; i_3069 < l_3068.o->n; i_3069++) { V x_2404 = l_3068.o->v[i_3069]; (void)x_2404; { if (((num(idx(get(H_2306, W[804], &C[1369]), 2)) > 0.1f))) { (void)({ auto a_3071 = js_arr(Vs({ js_mcall(H_2306, W[856], M_none, 3, Vs({ x_2404, N((y0_2314 + 0.2f)), N(1.05f) })), js_mcall(H_2306, W[856], M_none, 3, Vs({ N((num(x_2404) * 0.9f)), N(((y0_2314 + 0.86f) - (fabsf(num(x_2404)) * 0.3f))), N(0.45f) })) }), 2); auto a_3072 = N((0.12f * num(get(H_2306, W[853], &C[1370])))); auto a_3073 = b237(c_2309, z_2310, N(0.25f)); auto a_3074 = UNDEF; b244(a_3071, a_3072, a_3073, a_3074); }); } } } } }
+if ((eq(kind_2308, S(W[568])))) { (void)b265(H_2306, js_arr(Vs({ js_arr(Vs({ N((y0_2314 + 0.28f)), N((1.06f * num(s_2311))) }), 2), js_arr(Vs({ N((y0_2314 + 0.52f)), N(((1.38f * num(s_2311)) * (0.8f + (0.2f * num(tall_2312))))) }), 2), js_arr(Vs({ N((y0_2314 + 0.7f)), N((1.2f * num(s_2311))) }), 2) }), 3), c_2309);
 (void)b265(H_2306, js_arr(Vs({ js_arr(Vs({ N(y0_2314), N((1.08f * num(s_2311))) }), 2), js_arr(Vs({ N((y0_2314 + 0.3f)), N((1.08f * num(s_2311))) }), 2) }), 2), band_2313);
 (void)js_call(badge_2316, 4, Vs({ N((y0_2314 + 0.5f)), N((0.17f * num(s_2311))), N(1.1f), z_2310 }));
 if (!(peakBack_2321)) { (void)js_call(peak_2317, 2, Vs({ N((float)(1)), DARK_1653 })); } }
-if ((eq(kind_2308, S(W[571])))) { { V l_3075 = js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2); if (l_3075.t != T_OBJ || l_3075.o->kind != K_ARR) js_bad("for of"); else for (int i_3076 = 0; i_3076 < l_3075.o->n; i_3076++) { V m_2405 = l_3075.o->v[i_3076]; (void)m_2405; { V q_2406 = js_mcall(js_arr(Vs({ js_arr(Vs({ N(0.34f), N(0.85f), N((float)(0)) }), 3), js_arr(Vs({ N(0.42f), N(1.35f), N((-0.05f)) }), 3), js_arr(Vs({ N(0.56f), N((1.35f + (0.75f * num(tall_2312)))), N((-0.1f)) }), 3) }), 3), W[268], M_map, 1, Vs({ js_fn(w363, Vs({ H_2306, m_2405 }), 2) })); (void)q_2406;
-(void)b244(q_2406, N(((0.36f * num(s_2311)) * num(get(H_2306, W[854], &C[1371])))), c_2309, UNDEF);
-if (((num(idx(get(H_2306, W[805], &C[1372]), 2)) > (float)(0)))) { (void)b244(js_arr(Vs({ idx(q_2406, 1), idx(q_2406, 2) }), 2), N(((0.15f * num(s_2311)) * num(get(H_2306, W[854], &C[1373])))), (((eq(z_2310, DARK_1653)) || (eq(z_2310, PALE_1655))) ? S(W[466]) : z_2310), UNDEF); } } } } }
-if ((eq(kind_2308, S(W[572])))) { { int i_2409 = 0; (void)i_2409; for (; ((i_2409 < 12)); i_2409++) { float a_2410 = (((float)(i_2409) / (float)(12)) * TAU_1651); (void)a_2410;
-V q_2411 = js_mcall(H_2306, W[856], M_none, 3, Vs({ N((sinf(a_2410) * 0.92f)), N(0.55f), N((cosf(a_2410) * 0.92f)) })); (void)q_2411;
+if ((eq(kind_2308, S(W[569])))) { { V l_3075 = js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2); if (l_3075.t != T_OBJ || l_3075.o->kind != K_ARR) js_bad("for of"); else for (int i_3076 = 0; i_3076 < l_3075.o->n; i_3076++) { V m_2405 = l_3075.o->v[i_3076]; (void)m_2405; { V q_2406 = js_mcall(js_arr(Vs({ js_arr(Vs({ N(0.34f), N(0.85f), N((float)(0)) }), 3), js_arr(Vs({ N(0.42f), N(1.35f), N((-0.05f)) }), 3), js_arr(Vs({ N(0.56f), N((1.35f + (0.75f * num(tall_2312)))), N((-0.1f)) }), 3) }), 3), W[266], M_map, 1, Vs({ js_fn(w363, Vs({ H_2306, m_2405 }), 2) })); (void)q_2406;
+(void)b244(q_2406, N(((0.36f * num(s_2311)) * num(get(H_2306, W[853], &C[1371])))), c_2309, UNDEF);
+if (((num(idx(get(H_2306, W[804], &C[1372]), 2)) > (float)(0)))) { (void)b244(js_arr(Vs({ idx(q_2406, 1), idx(q_2406, 2) }), 2), N(((0.15f * num(s_2311)) * num(get(H_2306, W[853], &C[1373])))), (((eq(z_2310, DARK_1653)) || (eq(z_2310, PALE_1655))) ? S(W[464]) : z_2310), UNDEF); } } } } }
+if ((eq(kind_2308, S(W[570])))) { { int i_2409 = 0; (void)i_2409; for (; ((i_2409 < 12)); i_2409++) { float a_2410 = (((float)(i_2409) / (float)(12)) * TAU_1651); (void)a_2410;
+V q_2411 = js_mcall(H_2306, W[855], M_none, 3, Vs({ N((sinf(a_2410) * 0.92f)), N(0.55f), N((cosf(a_2410) * 0.92f)) })); (void)q_2411;
 if (((num(idx(q_2411, 2)) < (-0.1f)))) { continue; }
-V o_2412 = js_mcall(H_2306, W[855], M_none, 2, Vs({ idx(q_2411, 0), idx(q_2411, 1) })); (void)o_2412;
-float k_2413 = (((tru((i_2409 % 2)) ? 0.2f : 0.15f) * num(s_2311)) * num(get(H_2306, W[854], &C[1374]))); (void)k_2413;
+V o_2412 = js_mcall(H_2306, W[854], M_none, 2, Vs({ idx(q_2411, 0), idx(q_2411, 1) })); (void)o_2412;
+float k_2413 = (((tru((i_2409 % 2)) ? 0.2f : 0.15f) * num(s_2311)) * num(get(H_2306, W[853], &C[1374]))); (void)k_2413;
 V col_2414 = (tru((i_2409 % 2)) ? c_2309 : b237(c_2309, PALE_1655, N(0.55f))); (void)col_2414;
 { int j_2415 = 0; (void)j_2415; for (; ((j_2415 < 5)); j_2415++) { (void)b246(js_add(idx(o_2412, 0), ((cosf(((float)(j_2415) * 1.257f)) * k_2413) * 0.7f)), js_add(idx(o_2412, 1), ((sinf(((float)(j_2415) * 1.257f)) * k_2413) * 0.7f)), N((k_2413 * 0.55f)), col_2414); } }
-(void)b246(idx(o_2412, 0), idx(o_2412, 1), N((k_2413 * 0.45f)), ((eq(z_2310, DARK_1653)) ? S(W[464]) : z_2310)); } } }
-if ((eq(kind_2308, S(W[573])))) { (void)js_call(dome_2319, 1, Vs({ N(0.8f) }));
+(void)b246(idx(o_2412, 0), idx(o_2412, 1), N((k_2413 * 0.45f)), ((eq(z_2310, DARK_1653)) ? S(W[462]) : z_2310)); } } }
+if ((eq(kind_2308, S(W[571])))) { (void)js_call(dome_2319, 1, Vs({ N(0.8f) }));
 (void)js_call(peak_2317, 2, Vs({ N((float)(1)), z_2310 }));
-float a_2416 = ((num(({ auto t_3078 = get(B_2305, W[222], &C[1375]); tru(t_3078) ? t_3078 : N((float)(0)); })) * (float)(9)) + (num(({ auto t_3079 = idx(idx(get(B_2305, W[785], &C[1376]), get(I_1641, W[824], &C[1377])), 1); tru(t_3079) ? t_3079 : N((float)(0)); })) * (float)(3))); (void)a_2416;
+float a_2416 = ((num(({ auto t_3078 = get(B_2305, W[222], &C[1375]); tru(t_3078) ? t_3078 : N((float)(0)); })) * (float)(9)) + (num(({ auto t_3079 = idx(idx(get(B_2305, W[783], &C[1376]), get(I_1641, W[823], &C[1377])), 1); tru(t_3079) ? t_3079 : N((float)(0)); })) * (float)(3))); (void)a_2416;
 V t_2417 = js_arr(Vs({ N(((cosf(a_2416) * 0.62f) * num(s_2311))), N((y0_2314 + 1.02f)), N(((sinf(a_2416) * 0.62f) * num(s_2311))) }), 3); (void)t_2417;
-V n_2418 = js_mcall(H_2306, W[857], M_none, 3, Vs({ N((float)(0)), N((y0_2314 + 0.8f)), N((float)(0)) })); (void)n_2418;
-V k_2419 = js_mcall(H_2306, W[857], M_none, 3, Vs({ N((float)(0)), N((y0_2314 + 1.02f)), N((float)(0)) })); (void)k_2419;
-(void)b244(js_arr(Vs({ n_2418, k_2419 }), 2), N((0.07f * num(get(H_2306, W[854], &C[1378])))), DARK_1653, UNDEF);
-(void)b244(js_arr(Vs({ js_mcall(H_2306, W[857], M_none, 3, Vs({ N((-num(idx(t_2417, 0)))), idx(t_2417, 1), N((-num(idx(t_2417, 2)))) })), ({ V t_3080 = H_2306; V t_3081 = ({ V t_3082 = js_arr(nullptr, 0); js_push_all(t_3082, t_2417); t_3082; }); js_mcall(t_3080, W[857], M_none, t_3081.o->n, t_3081.o->v); }) }), 2), N((0.15f * num(get(H_2306, W[854], &C[1379])))), z_2310, UNDEF); }
-if ((eq(kind_2308, S(W[574])))) { V o_2420 = js_arr(nullptr, 0); (void)o_2420;
+V n_2418 = js_mcall(H_2306, W[856], M_none, 3, Vs({ N((float)(0)), N((y0_2314 + 0.8f)), N((float)(0)) })); (void)n_2418;
+V k_2419 = js_mcall(H_2306, W[856], M_none, 3, Vs({ N((float)(0)), N((y0_2314 + 1.02f)), N((float)(0)) })); (void)k_2419;
+(void)b244(js_arr(Vs({ n_2418, k_2419 }), 2), N((0.07f * num(get(H_2306, W[853], &C[1378])))), DARK_1653, UNDEF);
+(void)b244(js_arr(Vs({ js_mcall(H_2306, W[856], M_none, 3, Vs({ N((-num(idx(t_2417, 0)))), idx(t_2417, 1), N((-num(idx(t_2417, 2)))) })), ({ V t_3080 = H_2306; V t_3081 = ({ V t_3082 = js_arr(nullptr, 0); js_push_all(t_3082, t_2417); t_3082; }); js_mcall(t_3080, W[856], M_none, t_3081.o->n, t_3081.o->v); }) }), 2), N((0.15f * num(get(H_2306, W[853], &C[1379])))), z_2310, UNDEF); }
+if ((eq(kind_2308, S(W[572])))) { V o_2420 = js_arr(nullptr, 0); (void)o_2420;
 { int i_2421 = 0; (void)i_2421; for (; ((i_2421 < 28)); i_2421++) { float a_2422 = (((float)(i_2421) / (float)(28)) * TAU_1651); (void)a_2422;
-(void)js_mcall(o_2420, W[239], M_push, 1, Vs({ js_mcall(H_2306, W[857], M_none, 3, Vs({ N(((sinf(a_2422) * 0.8f) * num(s_2311))), N(((1.45f + (0.06f * sinf((num(({ auto t_3083 = get(B_2305, W[222], &C[1380]); tru(t_3083) ? t_3083 : N((float)(0)); })) * (float)(3))))) + (cosf(a_2422) * 0.16f))), N(((cosf(a_2422) * 0.8f) * num(s_2311))) })) })); } }
-(void)b244(o_2420, N((0.13f * num(get(H_2306, W[854], &C[1381])))), c_2309, N((float)(1))); }
-if ((eq(kind_2308, S(W[575])))) { float h_2423 = (1.05f * num(tall_2312)); (void)h_2423;
-float sw_2424 = (mx((-0.7f), mn(0.7f, (tru(get(B_2305, W[316], &C[1382])) ? ((-num(idx(idx(get(B_2305, W[316], &C[1383]), get(I_1641, W[824], &C[1384])), 0))) * 0.06f) : (float)(0)))) + 0.5f); (void)sw_2424;
-V o_2425 = js_mcall(js_arr(Vs({ js_arr(Vs({ N(((-1.08f) * num(s_2311))), N((y0_2314 + 0.1f)) }), 2), js_arr(Vs({ N(((-0.7f) * num(s_2311))), N((y0_2314 + (0.62f * h_2423))) }), 2), js_arr(Vs({ N((sw_2424 * 0.5f)), N((y0_2314 + (h_2423 * 1.1f))) }), 2), js_arr(Vs({ N((sw_2424 * 1.6f)), N((y0_2314 + (h_2423 * 0.72f))) }), 2), js_arr(Vs({ N((0.95f * num(s_2311))), N((y0_2314 + (0.5f * h_2423))) }), 2), js_arr(Vs({ N((1.08f * num(s_2311))), N((y0_2314 + 0.1f)) }), 2) }), 6), W[268], M_map, 1, Vs({ js_fn(w364, Vs({ H_2306 }), 1) })); (void)o_2425;
-(void)b245(b269(o_2425, (float)(4)), c_2309, N((0.06f * num(get(H_2306, W[854], &C[1385])))));
+(void)js_mcall(o_2420, W[239], M_push, 1, Vs({ js_mcall(H_2306, W[856], M_none, 3, Vs({ N(((sinf(a_2422) * 0.8f) * num(s_2311))), N(((1.45f + (0.06f * sinf((num(({ auto t_3083 = get(B_2305, W[222], &C[1380]); tru(t_3083) ? t_3083 : N((float)(0)); })) * (float)(3))))) + (cosf(a_2422) * 0.16f))), N(((cosf(a_2422) * 0.8f) * num(s_2311))) })) })); } }
+(void)b244(o_2420, N((0.13f * num(get(H_2306, W[853], &C[1381])))), c_2309, N((float)(1))); }
+if ((eq(kind_2308, S(W[573])))) { float h_2423 = (1.05f * num(tall_2312)); (void)h_2423;
+float sw_2424 = (mx((-0.7f), mn(0.7f, (tru(get(B_2305, W[314], &C[1382])) ? ((-num(idx(idx(get(B_2305, W[314], &C[1383]), get(I_1641, W[823], &C[1384])), 0))) * 0.06f) : (float)(0)))) + 0.5f); (void)sw_2424;
+V o_2425 = js_mcall(js_arr(Vs({ js_arr(Vs({ N(((-1.08f) * num(s_2311))), N((y0_2314 + 0.1f)) }), 2), js_arr(Vs({ N(((-0.7f) * num(s_2311))), N((y0_2314 + (0.62f * h_2423))) }), 2), js_arr(Vs({ N((sw_2424 * 0.5f)), N((y0_2314 + (h_2423 * 1.1f))) }), 2), js_arr(Vs({ N((sw_2424 * 1.6f)), N((y0_2314 + (h_2423 * 0.72f))) }), 2), js_arr(Vs({ N((0.95f * num(s_2311))), N((y0_2314 + (0.5f * h_2423))) }), 2), js_arr(Vs({ N((1.08f * num(s_2311))), N((y0_2314 + 0.1f)) }), 2) }), 6), W[266], M_map, 1, Vs({ js_fn(w364, Vs({ H_2306 }), 1) })); (void)o_2425;
+(void)b245(b269(o_2425, (float)(4)), c_2309, N((0.06f * num(get(H_2306, W[853], &C[1385])))));
 (void)b265(H_2306, js_arr(Vs({ js_arr(Vs({ N((y0_2314 - 0.08f)), N((1.14f * num(s_2311))) }), 2), js_arr(Vs({ N((y0_2314 + 0.2f)), N((1.14f * num(s_2311))) }), 2) }), 2), ((eq(z_2310, DARK_1653)) ? PALE_1655 : z_2310));
-V p_2426 = js_mcall(H_2306, W[855], M_none, 2, Vs({ N((sw_2424 * 1.7f)), N((y0_2314 + (h_2423 * 0.62f))) })); (void)p_2426;
-(void)b246(idx(p_2426, 0), idx(p_2426, 1), N(((0.2f * num(s_2311)) * num(get(H_2306, W[854], &C[1386])))), ((eq(z_2310, DARK_1653)) ? PALE_1655 : z_2310)); }
-if ((eq(kind_2308, S(W[576])))) { { V l_3087 = js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2); if (l_3087.t != T_OBJ || l_3087.o->kind != K_ARR) js_bad("for of"); else for (int i_3088 = 0; i_3088 < l_3087.o->n; i_3088++) { V m_2428 = l_3087.o->v[i_3088]; (void)m_2428; { V q_2429 = js_mcall(js_arr(Vs({ js_arr(Vs({ N(1.02f), N((y0_2314 + 0.25f)), N((float)(0)) }), 3), js_arr(Vs({ N(1.5f), N((y0_2314 + 0.35f)), N((float)(0)) }), 3), js_arr(Vs({ N(1.72f), N(((y0_2314 + 0.6f) + (0.45f * num(tall_2312)))), N((float)(0)) }), 3) }), 3), W[268], M_map, 1, Vs({ js_fn(w365, Vs({ H_2306, m_2428, s_2311 }), 3) })); (void)q_2429;
-V e_2430 = ({ auto a_3093 = ({ V t_3090 = js_arr(nullptr, 0); js_push_all(t_3090, js_mcall(idx(q_2429, 0), W[273], M_slice, 2, Vs({ N((float)(0)), N((float)(2)) }))); js_push(t_3090, N((float)(0))); t_3090; }); auto a_3094 = ({ V t_3091 = js_arr(nullptr, 0); js_push_all(t_3091, js_mcall(idx(q_2429, 1), W[273], M_slice, 2, Vs({ N((float)(0)), N((float)(2)) }))); js_push(t_3091, N((float)(0))); t_3091; }); auto a_3095 = ({ V t_3092 = js_arr(nullptr, 0); js_push_all(t_3092, js_mcall(idx(q_2429, 2), W[273], M_slice, 2, Vs({ N((float)(0)), N((float)(2)) }))); js_push(t_3092, N((float)(0))); t_3092; }); auto a_3096 = (float)(8); auto a_3097 = 0.6f; b249(a_3093, a_3094, a_3095, a_3096, a_3097); }); (void)e_2430;
-{ int i_2432 = 1; (void)i_2432; for (; (((float)(i_2432) < js_len(e_2430))); i_2432++) { (void)b244(js_arr(Vs({ idx(e_2430, (i_2432 - 1)), idx(e_2430, i_2432) }), 2), N(((0.34f * num(get(H_2306, W[854], &C[1387]))) * ((float)(1) - (((float)(i_2432) / js_len(e_2430)) * 0.75f)))), ((eq(z_2310, DARK_1653)) ? PALE_1655 : z_2310), UNDEF); } } } } }
+V p_2426 = js_mcall(H_2306, W[854], M_none, 2, Vs({ N((sw_2424 * 1.7f)), N((y0_2314 + (h_2423 * 0.62f))) })); (void)p_2426;
+(void)b246(idx(p_2426, 0), idx(p_2426, 1), N(((0.2f * num(s_2311)) * num(get(H_2306, W[853], &C[1386])))), ((eq(z_2310, DARK_1653)) ? PALE_1655 : z_2310)); }
+if ((eq(kind_2308, S(W[574])))) { { V l_3087 = js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2); if (l_3087.t != T_OBJ || l_3087.o->kind != K_ARR) js_bad("for of"); else for (int i_3088 = 0; i_3088 < l_3087.o->n; i_3088++) { V m_2428 = l_3087.o->v[i_3088]; (void)m_2428; { V q_2429 = js_mcall(js_arr(Vs({ js_arr(Vs({ N(1.02f), N((y0_2314 + 0.25f)), N((float)(0)) }), 3), js_arr(Vs({ N(1.5f), N((y0_2314 + 0.35f)), N((float)(0)) }), 3), js_arr(Vs({ N(1.72f), N(((y0_2314 + 0.6f) + (0.45f * num(tall_2312)))), N((float)(0)) }), 3) }), 3), W[266], M_map, 1, Vs({ js_fn(w365, Vs({ H_2306, m_2428, s_2311 }), 3) })); (void)q_2429;
+V e_2430 = ({ auto a_3093 = ({ V t_3090 = js_arr(nullptr, 0); js_push_all(t_3090, js_mcall(idx(q_2429, 0), W[271], M_slice, 2, Vs({ N((float)(0)), N((float)(2)) }))); js_push(t_3090, N((float)(0))); t_3090; }); auto a_3094 = ({ V t_3091 = js_arr(nullptr, 0); js_push_all(t_3091, js_mcall(idx(q_2429, 1), W[271], M_slice, 2, Vs({ N((float)(0)), N((float)(2)) }))); js_push(t_3091, N((float)(0))); t_3091; }); auto a_3095 = ({ V t_3092 = js_arr(nullptr, 0); js_push_all(t_3092, js_mcall(idx(q_2429, 2), W[271], M_slice, 2, Vs({ N((float)(0)), N((float)(2)) }))); js_push(t_3092, N((float)(0))); t_3092; }); auto a_3096 = (float)(8); auto a_3097 = 0.6f; b249(a_3093, a_3094, a_3095, a_3096, a_3097); }); (void)e_2430;
+{ int i_2432 = 1; (void)i_2432; for (; (((float)(i_2432) < js_len(e_2430))); i_2432++) { (void)b244(js_arr(Vs({ idx(e_2430, (i_2432 - 1)), idx(e_2430, i_2432) }), 2), N(((0.34f * num(get(H_2306, W[853], &C[1387]))) * ((float)(1) - (((float)(i_2432) / js_len(e_2430)) * 0.75f)))), ((eq(z_2310, DARK_1653)) ? PALE_1655 : z_2310), UNDEF); } } } } }
 (void)js_call(dome_2319, 2, Vs({ N(0.86f), N(1.12f) }));
 (void)b265(H_2306, js_arr(Vs({ js_arr(Vs({ N((y0_2314 - 0.03f)), N((1.13f * num(s_2311))) }), 2), js_arr(Vs({ N((y0_2314 + 0.16f)), N((1.13f * num(s_2311))) }), 2) }), 2), b240(c_2309, N(0.3f))); }
-if ((eq(kind_2308, S(W[577])))) { (void)js_call(dome_2319, 2, Vs({ N(0.86f), N(1.2f) }));
+if ((eq(kind_2308, S(W[575])))) { (void)js_call(dome_2319, 2, Vs({ N(0.86f), N(1.2f) }));
 (void)b260(H_2306, js_fn(w366, nullptr, 0), (1.17f * powr(num(s_2311), 0.5f)), c_2309, UNDEF);
 { V l_3098 = js_arr(Vs({ N((-0.13f)), N(0.13f) }), 2); if (l_3098.t != T_OBJ || l_3098.o->kind != K_ARR) js_bad("for of"); else for (int i_3099 = 0; i_3099 < l_3098.o->n; i_3099++) { V x_2434 = l_3098.o->v[i_3099]; (void)x_2434; { V o_2435 = js_arr(nullptr, 0); (void)o_2435;
 { int i_2436 = 0; (void)i_2436; for (; ((i_2436 <= 10)); i_2436++) { V a_2437 = js_call(mix_1648, 3, Vs({ N(1.05f), N((-0.9f)), N(((float)(i_2436) / (float)(10))) })); (void)a_2437;
-V q_2438 = js_mcall(H_2306, W[856], M_none, 3, Vs({ x_2434, N((cosf(num(a_2437)) * 1.22f)), N((sinf(num(a_2437)) * 1.22f)) })); (void)q_2438;
-if (((num(idx(q_2438, 2)) > (float)(0)))) { (void)js_mcall(o_2435, W[239], M_push, 1, Vs({ js_mcall(H_2306, W[855], M_none, 2, Vs({ idx(q_2438, 0), idx(q_2438, 1) })) })); } } }
-(void)b244(o_2435, N((0.1f * num(get(H_2306, W[854], &C[1388])))), z_2310, UNDEF); } } } }
-if ((eq(kind_2308, S(W[569])))) { V q_2439 = js_mcall(js_arr(Vs({ js_arr(Vs({ N((-0.55f)), N(1.05f), N((float)(0)) }), 3), js_arr(Vs({ N(0.55f), N(1.05f), N((float)(0)) }), 3), js_arr(Vs({ N((float)(0)), N(1.05f), N((-0.5f)) }), 3), js_arr(Vs({ N((float)(0)), N(1.05f), N(0.5f) }), 3), js_arr(Vs({ N((float)(0)), N(1.35f), N((float)(0)) }), 3) }), 5), W[268], M_map, 1, Vs({ js_fn(w367, Vs({ H_2306, s_2311, tall_2312 }), 3) })); (void)q_2439;
-{ V l_3102 = q_2439; if (l_3102.t != T_OBJ || l_3102.o->kind != K_ARR) js_bad("for of"); else for (int i_3103 = 0; i_3103 < l_3102.o->n; i_3103++) { V t_2443 = l_3102.o->v[i_3103]; (void)t_2443; { V o_2444 = js_mcall(H_2306, W[855], M_none, 2, Vs({ idx(t_2443, 0), idx(t_2443, 1) })); (void)o_2444;
-(void)b246(idx(o_2444, 0), idx(o_2444, 1), N(((0.56f * num(s_2311)) * num(get(H_2306, W[854], &C[1389])))), c_2309); } } }
+V q_2438 = js_mcall(H_2306, W[855], M_none, 3, Vs({ x_2434, N((cosf(num(a_2437)) * 1.22f)), N((sinf(num(a_2437)) * 1.22f)) })); (void)q_2438;
+if (((num(idx(q_2438, 2)) > (float)(0)))) { (void)js_mcall(o_2435, W[239], M_push, 1, Vs({ js_mcall(H_2306, W[854], M_none, 2, Vs({ idx(q_2438, 0), idx(q_2438, 1) })) })); } } }
+(void)b244(o_2435, N((0.1f * num(get(H_2306, W[853], &C[1388])))), z_2310, UNDEF); } } } }
+if ((eq(kind_2308, S(W[567])))) { V q_2439 = js_mcall(js_arr(Vs({ js_arr(Vs({ N((-0.55f)), N(1.05f), N((float)(0)) }), 3), js_arr(Vs({ N(0.55f), N(1.05f), N((float)(0)) }), 3), js_arr(Vs({ N((float)(0)), N(1.05f), N((-0.5f)) }), 3), js_arr(Vs({ N((float)(0)), N(1.05f), N(0.5f) }), 3), js_arr(Vs({ N((float)(0)), N(1.35f), N((float)(0)) }), 3) }), 5), W[266], M_map, 1, Vs({ js_fn(w367, Vs({ H_2306, s_2311, tall_2312 }), 3) })); (void)q_2439;
+{ V l_3102 = q_2439; if (l_3102.t != T_OBJ || l_3102.o->kind != K_ARR) js_bad("for of"); else for (int i_3103 = 0; i_3103 < l_3102.o->n; i_3103++) { V t_2443 = l_3102.o->v[i_3103]; (void)t_2443; { V o_2444 = js_mcall(H_2306, W[854], M_none, 2, Vs({ idx(t_2443, 0), idx(t_2443, 1) })); (void)o_2444;
+(void)b246(idx(o_2444, 0), idx(o_2444, 1), N(((0.56f * num(s_2311)) * num(get(H_2306, W[853], &C[1389])))), c_2309); } } }
 (void)b265(H_2306, js_arr(Vs({ js_arr(Vs({ N(y0_2314), N((1.02f * num(s_2311))) }), 2), js_arr(Vs({ N((y0_2314 + 0.55f)), N((1.05f * num(s_2311))) }), 2) }), 2), b237(c_2309, z_2310, N(0.1f))); }
 return UNDEF;
 }
 static V w343(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b343((n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF), (n > 2 ? A[2] : UNDEF))); }
 /* a function, avatar-draw.js:243 */
 static float b369(V *E, float v_2460) {
-return (v_2460 * num(get(E[0], W[783], &C[1399])));
+return (v_2460 * num(get(E[0], W[781], &C[1399])));
 }
 static V w369(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b369(E, (n > 0 ? num(A[0]) : NAN))); }
 /* C, avatar-draw.js:244 */
 static V b370(V *E, V v_2461) {
-return js_call(add_1642, 3, Vs({ idx(E[0], get(I_1641, W[822], &C[1400])), js_call(sub_1643, 2, Vs({ idx(E[0], get(I_1641, W[823], &C[1401])), idx(E[0], get(I_1641, W[822], &C[1402])) })), v_2461 }));
+return js_call(add_1642, 3, Vs({ idx(E[0], get(I_1641, W[821], &C[1400])), js_call(sub_1643, 2, Vs({ idx(E[0], get(I_1641, W[822], &C[1401])), idx(E[0], get(I_1641, W[821], &C[1402])) })), v_2461 }));
 }
 static V w370(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b370(E, (n > 0 ? A[0] : UNDEF))); }
 /* half, avatar-draw.js:244 */
@@ -5589,17 +5589,17 @@ return UNDEF;
 static V w374(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b374(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? num(A[1]) : NAN), (n > 2 ? A[2] : UNDEF))); }
 /* torsoOf, avatar-draw.js:242 */
 static V b368(V B_2445) {
-V F_2446 = js_mcall(B_2445, W[821], M_none, 0, nullptr); (void)F_2446;
-V D_2447 = get(B_2445, W[788], &C[1390]); (void)D_2447;
-V q_2448 = get(B_2445, W[785], &C[1391]); (void)q_2448;
-V r_2449 = get(get(F_2446, W[579], &C[1392]), W[94], &C[1393]); (void)r_2449;
-V f_2450 = get(get(F_2446, W[579], &C[1394]), W[805], &C[1395]); (void)f_2450;
-V u_2451 = get(get(F_2446, W[579], &C[1396]), W[803], &C[1397]); (void)u_2451;
-V H_2452 = js_mcall(get(D_2447, W[180], &C[1398]), W[268], M_map, 1, Vs({ js_fn(w369, Vs({ D_2447 }), 1) })); (void)H_2452;
+V F_2446 = js_mcall(B_2445, W[820], M_none, 0, nullptr); (void)F_2446;
+V D_2447 = get(B_2445, W[787], &C[1390]); (void)D_2447;
+V q_2448 = get(B_2445, W[783], &C[1391]); (void)q_2448;
+V r_2449 = get(get(F_2446, W[577], &C[1392]), W[94], &C[1393]); (void)r_2449;
+V f_2450 = get(get(F_2446, W[577], &C[1394]), W[804], &C[1395]); (void)f_2450;
+V u_2451 = get(get(F_2446, W[577], &C[1396]), W[802], &C[1397]); (void)u_2451;
+V H_2452 = js_mcall(get(D_2447, W[180], &C[1398]), W[266], M_map, 1, Vs({ js_fn(w369, Vs({ D_2447 }), 1) })); (void)H_2452;
 float deep_2453 = 0.62f; (void)deep_2453;
 V C_2454 = js_fn(w370, Vs({ q_2448 }), 1); (void)C_2454;
 V half_2455 = js_fn(w371, Vs({ H_2452 }), 1); (void)half_2455;
-V hr_2456 = get(get(F_2446, W[781], &C[1403]), W[94], &C[1404]); (void)hr_2456;
+V hr_2456 = get(get(F_2446, W[779], &C[1403]), W[94], &C[1404]); (void)hr_2456;
 V turn_2457 = js_fn(w372, Vs({ r_2449, hr_2456 }), 2); (void)turn_2457;
 V skin_2458 = js_fn(w373, Vs({ turn_2457, half_2455, val(deep_2453), C_2454, u_2451 }), 5); (void)skin_2458;
 V ring_2459 = js_fn(w374, Vs({ turn_2457, half_2455, C_2454, u_2451, val(deep_2453) }), 5); (void)ring_2459;
@@ -5619,13 +5619,13 @@ return (((num(idx(a_2497, 0)) - num(idx(o_2496, 0))) * (num(idx(b_2498, 1)) - nu
 static V w378(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b378((n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF), (n > 2 ? A[2] : UNDEF))); }
 /* hull, avatar-draw.js:251 */
 static V b376(V p_2491) {
-p_2491 = js_mcall(js_mcall(p_2491, W[273], M_slice, 0, nullptr), W[904], M_sort, 1, Vs({ js_fn(w377, nullptr, 0) }));
+p_2491 = js_mcall(js_mcall(p_2491, W[271], M_slice, 0, nullptr), W[903], M_sort, 1, Vs({ js_fn(w377, nullptr, 0) }));
 V c_2492 = js_fn(w378, nullptr, 0); (void)c_2492;
 V h_2493 = js_arr(nullptr, 0); (void)h_2493;
-{ V l_3106 = js_arr(Vs({ p_2491, js_mcall(js_mcall(p_2491, W[273], M_slice, 0, nullptr), W[270], M_reverse, 0, nullptr) }), 2); if (l_3106.t != T_OBJ || l_3106.o->kind != K_ARR) js_bad("for of"); else for (int i_3107 = 0; i_3107 < l_3106.o->n; i_3107++) { V l_2499 = l_3106.o->v[i_3107]; (void)l_2499; { float s_2500 = js_len(h_2493); (void)s_2500;
-{ V l_3109 = l_2499; if (l_3109.t != T_OBJ || l_3109.o->kind != K_ARR) js_bad("for of"); else for (int i_3110 = 0; i_3110 < l_3109.o->n; i_3110++) { V q_2501 = l_3109.o->v[i_3110]; (void)q_2501; { while ((((js_len(h_2493) > (s_2500 + (float)(1)))) && ((num(js_call(c_2492, 3, Vs({ idx(h_2493, (js_len(h_2493) - (float)(2))), idx(h_2493, (js_len(h_2493) - (float)(1))), q_2501 }))) <= (float)(0))))) { (void)js_mcall(h_2493, W[907], M_pop, 0, nullptr); }
+{ V l_3106 = js_arr(Vs({ p_2491, js_mcall(js_mcall(p_2491, W[271], M_slice, 0, nullptr), W[268], M_reverse, 0, nullptr) }), 2); if (l_3106.t != T_OBJ || l_3106.o->kind != K_ARR) js_bad("for of"); else for (int i_3107 = 0; i_3107 < l_3106.o->n; i_3107++) { V l_2499 = l_3106.o->v[i_3107]; (void)l_2499; { float s_2500 = js_len(h_2493); (void)s_2500;
+{ V l_3109 = l_2499; if (l_3109.t != T_OBJ || l_3109.o->kind != K_ARR) js_bad("for of"); else for (int i_3110 = 0; i_3110 < l_3109.o->n; i_3110++) { V q_2501 = l_3109.o->v[i_3110]; (void)q_2501; { while ((((js_len(h_2493) > (s_2500 + (float)(1)))) && ((num(js_call(c_2492, 3, Vs({ idx(h_2493, (js_len(h_2493) - (float)(2))), idx(h_2493, (js_len(h_2493) - (float)(1))), q_2501 }))) <= (float)(0))))) { (void)js_mcall(h_2493, W[906], M_pop, 0, nullptr); }
 (void)js_mcall(h_2493, W[239], M_push, 1, Vs({ q_2501 })); } } }
-(void)js_mcall(h_2493, W[907], M_pop, 0, nullptr); } } }
+(void)js_mcall(h_2493, W[906], M_pop, 0, nullptr); } } }
 return h_2493;
 return UNDEF;
 }
@@ -5637,11 +5637,11 @@ return js_mcall(E[0], W[130], M_none, 3, Vs({ v_2513, N((float)(12)), N((num(E[1
 static V w380(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b380(E, (n > 0 ? A[0] : UNDEF))); }
 /* trunk, avatar-draw.js:252 */
 static V b379(V T_2502, V v0_2503, V v1_2504, float more_2505, V c_2506, float round_2507) {
-V a_2508 = b243(js_mcall(T_2502, W[906], M_none, 1, Vs({ v0_2503 }))); (void)a_2508;
-V b_2509 = b243(js_mcall(T_2502, W[906], M_none, 1, Vs({ v1_2504 }))); (void)b_2509;
+V a_2508 = b243(js_mcall(T_2502, W[905], M_none, 1, Vs({ v0_2503 }))); (void)a_2508;
+V b_2509 = b243(js_mcall(T_2502, W[905], M_none, 1, Vs({ v1_2504 }))); (void)b_2509;
 float d_2510 = hyp((num(idx(b_2509, 0)) - num(idx(a_2508, 0))), (num(idx(b_2509, 1)) - num(idx(a_2508, 1)))); (void)d_2510;
 V rim_2511 = js_fn(w380, Vs({ T_2502, val(more_2505), val(round_2507) }), 3); (void)rim_2511;
-if (((d_2510 > (((0.55f * fabsf((num(v1_2504) - num(v0_2503)))) * num(get(get(T_2502, W[788], &C[1405]), W[778], &C[1406]))) * num(S_1664))))) { V n_2514 = js_arr(Vs({ N(((-(num(idx(b_2509, 1)) - num(idx(a_2508, 1)))) / d_2510)), N(((num(idx(b_2509, 0)) - num(idx(a_2508, 0))) / d_2510)) }), 2); (void)n_2514;
+if (((d_2510 > (((0.55f * fabsf((num(v1_2504) - num(v0_2503)))) * num(get(get(T_2502, W[787], &C[1405]), W[776], &C[1406]))) * num(S_1664))))) { V n_2514 = js_arr(Vs({ N(((-(num(idx(b_2509, 1)) - num(idx(a_2508, 1)))) / d_2510)), N(((num(idx(b_2509, 0)) - num(idx(a_2508, 0))) / d_2510)) }), 2); (void)n_2514;
 V l_2515 = js_arr(nullptr, 0); (void)l_2515;
 V r_2516 = js_arr(nullptr, 0); (void)r_2516;
 float M_2517 = mx((float)(2), rnd(((num(v1_2504) - num(v0_2503)) * (float)(12)))); (void)M_2517;
@@ -5657,13 +5657,13 @@ if (((k_2525 > most_2523))) { most_2523 = k_2525;
 hi_2521 = q_2524; } } } }
 (void)js_mcall(l_2515, W[239], M_push, 1, Vs({ lo_2520 }));
 (void)js_mcall(r_2516, W[239], M_push, 1, Vs({ hi_2521 })); } }
-(void)b245(js_mcall(l_2515, W[269], M_concat, 1, Vs({ js_mcall(r_2516, W[270], M_reverse, 0, nullptr) })), c_2506, N((round_2507 * num(S_1664))));
+(void)b245(js_mcall(l_2515, W[267], M_concat, 1, Vs({ js_mcall(r_2516, W[268], M_reverse, 0, nullptr) })), c_2506, N((round_2507 * num(S_1664))));
 (void)b245(b376(js_call(rim_2511, 1, Vs({ v0_2503 }))), c_2506, N((round_2507 * num(S_1664))));
 (void)b245(b376(js_call(rim_2511, 1, Vs({ v1_2504 }))), c_2506, N((round_2507 * num(S_1664))));
 return UNDEF; }
 V p_2512 = js_arr(nullptr, 0); (void)p_2512;
 { int i_2526 = 0; (void)i_2526; for (; ((i_2526 <= 6)); i_2526++) { (void)js_mcall(p_2512, W[239], M_push, 1, Vs({ js_mcall(T_2502, W[130], M_none, 3, Vs({ js_call(mix_1648, 3, Vs({ v0_2503, v1_2504, N(((float)(i_2526) / (float)(6))) })), N((float)(8)), N((more_2505 - (round_2507 / (float)(2)))) })) })); } }
-{ int i_2527 = 0; (void)i_2527; for (; ((i_2527 < 6)); i_2527++) { (void)b245(b376(js_mcall(idx(p_2512, i_2527), W[269], M_concat, 1, Vs({ idx(p_2512, (i_2527 + 1)) }))), c_2506, N((round_2507 * num(S_1664)))); } }
+{ int i_2527 = 0; (void)i_2527; for (; ((i_2527 < 6)); i_2527++) { (void)b245(b376(js_mcall(idx(p_2512, i_2527), W[267], M_concat, 1, Vs({ idx(p_2512, (i_2527 + 1)) }))), c_2506, N((round_2507 * num(S_1664)))); } }
 return UNDEF;
 }
 static V w379(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b379((n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF), (n > 2 ? A[2] : UNDEF), (n > 3 ? num(A[3]) : NAN), (n > 4 ? A[4] : UNDEF), (n > 5 && A[5].t != T_UNDEF ? num(A[5]) : 0.16f))); }
@@ -5686,7 +5686,7 @@ static V w253(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b
 static V b252(V *E, float t_1806) {
 float i_1807 = mn((num(E[0]) - (float)(1)), floorf((t_1806 * num(E[0])))); (void)i_1807;
 float k_1808 = ((t_1806 * num(E[0])) - i_1807); (void)k_1808;
-(void)js_mcall(E[1], W[239], M_push, 1, Vs({ js_mcall(idx(E[2], i_1807), W[268], M_map, 1, Vs({ js_fn(w253, Vs({ E[2], val(i_1807), val(k_1808) }), 3) })) }));
+(void)js_mcall(E[1], W[239], M_push, 1, Vs({ js_mcall(idx(E[2], i_1807), W[266], M_map, 1, Vs({ js_fn(w253, Vs({ E[2], val(i_1807), val(k_1808) }), 3) })) }));
 return UNDEF;
 }
 static V w252(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b252(E, (n > 0 ? num(A[0]) : NAN))); }
@@ -5709,65 +5709,65 @@ return b243(js_call(add_1642, 3, Vs({ p_2590, js_arr(Vs({ N((float)(0)), N((floa
 static V w388(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b388((n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-draw.js:277 */
 static V b386(V *E, V b_2573) {
-V k_2574 = idx(SHOE_1719, js_mcall(P_1639, W[23], M_none, 2, Vs({ get(b_2573, W[787], &C[1433]), S(W[358]) }))); (void)k_2574;
-V s_2575 = js_call(mix_1648, 3, Vs({ N(0.8f), N(1.45f), get(get(get(b_2573, W[787], &C[1434]), W[358], &C[1435]), W[24], &C[1436]) })); (void)s_2575;
+V k_2574 = idx(SHOE_1719, js_mcall(P_1639, W[23], M_none, 2, Vs({ get(b_2573, W[786], &C[1433]), S(W[356]) }))); (void)k_2574;
+V s_2575 = js_call(mix_1648, 3, Vs({ N(0.8f), N(1.45f), get(get(get(b_2573, W[786], &C[1434]), W[356], &C[1435]), W[24], &C[1436]) })); (void)s_2575;
 V dim_2576 = js_fn(w387, Vs({ E[0] }), 1); (void)dim_2576;
-V c_2577 = js_call(dim_2576, 1, Vs({ js_mcall(P_1639, W[30], M_none, 2, Vs({ get(b_2573, W[787], &C[1437]), S(W[358]) })) })); (void)c_2577;
+V c_2577 = js_call(dim_2576, 1, Vs({ js_mcall(P_1639, W[30], M_none, 2, Vs({ get(b_2573, W[786], &C[1437]), S(W[356]) })) })); (void)c_2577;
 V low_2578 = js_call(add_1642, 3, Vs({ E[1], E[2], N(0.02f) })); (void)low_2578;
 float len_2579 = (((tru(get(k_2574, W[38], &C[1438])) ? 1.35f : 0.62f) * num(s_2575)) * (tru(get(k_2574, W[36], &C[1439])) ? 1.08f : (float)(1))); (void)len_2579;
-float w_2580 = (((tru(get(k_2574, W[908], &C[1440])) ? 0.4f : (tru(get(k_2574, W[36], &C[1441])) ? 0.38f : (tru(get(k_2574, W[878], &C[1442])) ? 0.58f : 0.5f))) * num(js_call(mix_1648, 3, Vs({ N(0.9f), N(1.25f), get(get(get(b_2573, W[787], &C[1443]), W[358], &C[1444]), W[24], &C[1445]) })))) * num(S_1664)); (void)w_2580;
-float lift_2581 = (tru(get(k_2574, W[909], &C[1446])) ? 0.16f : (float)(0)); (void)lift_2581;
+float w_2580 = (((tru(get(k_2574, W[907], &C[1440])) ? 0.4f : (tru(get(k_2574, W[36], &C[1441])) ? 0.38f : (tru(get(k_2574, W[877], &C[1442])) ? 0.58f : 0.5f))) * num(js_call(mix_1648, 3, Vs({ N(0.9f), N(1.25f), get(get(get(b_2573, W[786], &C[1443]), W[356], &C[1444]), W[24], &C[1445]) })))) * num(S_1664)); (void)w_2580;
+float lift_2581 = (tru(get(k_2574, W[908], &C[1446])) ? 0.16f : (float)(0)); (void)lift_2581;
 V heel_2582 = js_call(add_1642, 3, Vs({ js_call(add_1642, 3, Vs({ low_2578, E[3].o->v[0], N((-0.1f)) })), E[2], N((-lift_2581)) })); (void)heel_2582;
 V toe_2583 = js_call(add_1642, 3, Vs({ low_2578, E[3].o->v[0], N(len_2579) })); (void)toe_2583;
-if (tru(E[4])) { if (((num(get(k_2574, W[910], &C[1447])) > 0.5f))) { V p_2586 = js_mcall(b251(b249(idx(E[5], js_add(get(I_1641, W[831], &C[1448]), E[6])), idx(E[5], js_add(get(I_1641, W[833], &C[1449]), E[6])), E[1], (float)(12), 0.55f), N(((float)(1) - (num(get(k_2574, W[910], &C[1450])) * 0.5f))), N((float)(1))), W[268], M_map, 1, Vs({ at_1667 })); (void)p_2586;
+if (tru(E[4])) { if (((num(get(k_2574, W[909], &C[1447])) > 0.5f))) { V p_2586 = js_mcall(b251(b249(idx(E[5], js_add(get(I_1641, W[830], &C[1448]), E[6])), idx(E[5], js_add(get(I_1641, W[832], &C[1449]), E[6])), E[1], (float)(12), 0.55f), N(((float)(1) - (num(get(k_2574, W[909], &C[1450])) * 0.5f))), N((float)(1))), W[266], M_map, 1, Vs({ at_1667 })); (void)p_2586;
 set(g_1663, W[231], S(W[250]), &C[1451]);
-(void)b244(p_2586, N(((0.6f * num(get(E[7], W[784], &C[1452]))) * num(S_1664))), c_2577, UNDEF);
+(void)b244(p_2586, N(((0.6f * num(get(E[7], W[782], &C[1452]))) * num(S_1664))), c_2577, UNDEF);
 set(g_1663, W[231], S(W[229]), &C[1453]);
-(void)({ auto a_3119 = js_mcall(p_2586, W[273], M_slice, 2, Vs({ N((float)(0)), N((float)(2)) })); auto a_3120 = N((0.2f * num(S_1664))); auto a_3121 = js_call(dim_2576, 1, Vs({ b240(js_mcall(P_1639, W[30], M_none, 2, Vs({ get(b_2573, W[787], &C[1454]), S(W[358]) })), N(0.22f)) })); auto a_3122 = UNDEF; b244(a_3119, a_3120, a_3121, a_3122); }); }
+(void)({ auto a_3119 = js_mcall(p_2586, W[271], M_slice, 2, Vs({ N((float)(0)), N((float)(2)) })); auto a_3120 = N((0.2f * num(S_1664))); auto a_3121 = js_call(dim_2576, 1, Vs({ b240(js_mcall(P_1639, W[30], M_none, 2, Vs({ get(b_2573, W[786], &C[1454]), S(W[356]) })), N(0.22f)) })); auto a_3122 = UNDEF; b244(a_3119, a_3120, a_3121, a_3122); }); }
 return UNDEF; }
-if (tru(get(k_2574, W[911], &C[1455]))) { { V l_3123 = js_arr(Vs({ N((-0.12f)), N((len_2579 - 0.02f)) }), 2); if (l_3123.t != T_OBJ || l_3123.o->kind != K_ARR) js_bad("for of"); else for (int i_3124 = 0; i_3124 < l_3123.o->n; i_3124++) { V t_2587 = l_3123.o->v[i_3124]; (void)t_2587; { V p_2588 = b243(js_call(add_1642, 3, Vs({ js_call(add_1642, 3, Vs({ low_2578, E[3].o->v[0], t_2587 })), E[2], N(0.3f) }))); (void)p_2588;
+if (tru(get(k_2574, W[910], &C[1455]))) { { V l_3123 = js_arr(Vs({ N((-0.12f)), N((len_2579 - 0.02f)) }), 2); if (l_3123.t != T_OBJ || l_3123.o->kind != K_ARR) js_bad("for of"); else for (int i_3124 = 0; i_3124 < l_3123.o->n; i_3124++) { V t_2587 = l_3123.o->v[i_3124]; (void)t_2587; { V p_2588 = b243(js_call(add_1642, 3, Vs({ js_call(add_1642, 3, Vs({ low_2578, E[3].o->v[0], t_2587 })), E[2], N(0.3f) }))); (void)p_2588;
 (void)b246(idx(p_2588, 0), idx(p_2588, 1), N((0.13f * num(S_1664))), js_call(dim_2576, 1, Vs({ DARK_1653 }))); } } } }
-if (tru(get(k_2574, W[909], &C[1456]))) { (void)b244(js_arr(Vs({ b243(js_call(add_1642, 3, Vs({ heel_2582, E[3].o->v[0], N((-0.02f)) }))), b243(js_call(add_1642, 3, Vs({ js_call(add_1642, 3, Vs({ heel_2582, E[3].o->v[0], N((-0.04f)) })), E[2], N(0.34f) }))) }), 2), N((0.1f * num(S_1664))), c_2577, UNDEF); }
-if (tru(get(k_2574, W[912], &C[1457]))) { V sh_2589 = js_fn(w388, nullptr, 0); (void)sh_2589;
-(void)({ auto a_3126 = js_arr(Vs({ js_call(sh_2589, 1, Vs({ heel_2582 })), js_call(sh_2589, 1, Vs({ toe_2583 })) }), 2); auto a_3127 = N(w_2580); auto a_3128 = js_call(dim_2576, 1, Vs({ (tru(get(k_2574, W[913], &C[1458])) ? S(W[459]) : PALE_1655) })); auto a_3129 = UNDEF; b244(a_3126, a_3127, a_3128, a_3129); }); }
-if ((tru(get(k_2574, W[910], &C[1459])) && ((num(get(k_2574, W[910], &C[1460])) < 0.5f)))) { (void)b244(js_mcall(b251(b249(idx(E[5], js_add(get(I_1641, W[831], &C[1461]), E[6])), idx(E[5], js_add(get(I_1641, W[833], &C[1462]), E[6])), E[1], (float)(12), 0.55f), N(((float)(1) - (num(get(k_2574, W[910], &C[1463])) * 0.5f))), N((float)(1))), W[268], M_map, 1, Vs({ at_1667 })), N(((0.56f * num(get(E[7], W[784], &C[1464]))) * num(S_1664))), c_2577, UNDEF); }
-V body_2584 = (tru(get(k_2574, W[908], &C[1465])) ? js_call(dim_2576, 1, Vs({ E[8] })) : c_2577); (void)body_2584;
+if (tru(get(k_2574, W[908], &C[1456]))) { (void)b244(js_arr(Vs({ b243(js_call(add_1642, 3, Vs({ heel_2582, E[3].o->v[0], N((-0.02f)) }))), b243(js_call(add_1642, 3, Vs({ js_call(add_1642, 3, Vs({ heel_2582, E[3].o->v[0], N((-0.04f)) })), E[2], N(0.34f) }))) }), 2), N((0.1f * num(S_1664))), c_2577, UNDEF); }
+if (tru(get(k_2574, W[911], &C[1457]))) { V sh_2589 = js_fn(w388, nullptr, 0); (void)sh_2589;
+(void)({ auto a_3126 = js_arr(Vs({ js_call(sh_2589, 1, Vs({ heel_2582 })), js_call(sh_2589, 1, Vs({ toe_2583 })) }), 2); auto a_3127 = N(w_2580); auto a_3128 = js_call(dim_2576, 1, Vs({ (tru(get(k_2574, W[912], &C[1458])) ? S(W[457]) : PALE_1655) })); auto a_3129 = UNDEF; b244(a_3126, a_3127, a_3128, a_3129); }); }
+if ((tru(get(k_2574, W[909], &C[1459])) && ((num(get(k_2574, W[909], &C[1460])) < 0.5f)))) { (void)b244(js_mcall(b251(b249(idx(E[5], js_add(get(I_1641, W[830], &C[1461]), E[6])), idx(E[5], js_add(get(I_1641, W[832], &C[1462]), E[6])), E[1], (float)(12), 0.55f), N(((float)(1) - (num(get(k_2574, W[909], &C[1463])) * 0.5f))), N((float)(1))), W[266], M_map, 1, Vs({ at_1667 })), N(((0.56f * num(get(E[7], W[782], &C[1464]))) * num(S_1664))), c_2577, UNDEF); }
+V body_2584 = (tru(get(k_2574, W[907], &C[1465])) ? js_call(dim_2576, 1, Vs({ E[8] })) : c_2577); (void)body_2584;
 (void)b244(js_arr(Vs({ b243(heel_2582), b243(js_call(add_1642, 3, Vs({ heel_2582, E[3].o->v[0], N((len_2579 * 0.5f)) }))), b243(toe_2583) }), 3), N(w_2580), body_2584, UNDEF);
-if ((tru(get(k_2574, W[36], &C[1466])) && !tru(get(k_2574, W[908], &C[1467])))) { (void)b244(js_arr(Vs({ b243(js_call(add_1642, 3, Vs({ low_2578, E[3].o->v[0], N((len_2579 * 0.7f)) }))), b243(js_call(add_1642, 3, Vs({ toe_2583, E[3].o->v[0], N(0.1f) }))) }), 2), N((w_2580 * 0.62f)), body_2584, UNDEF); }
-if (tru(get(k_2574, W[914], &C[1468]))) { V p_2591 = js_call(add_1642, 3, Vs({ low_2578, E[3].o->v[0], N((len_2579 * 0.55f)) })); (void)p_2591;
+if ((tru(get(k_2574, W[36], &C[1466])) && !tru(get(k_2574, W[907], &C[1467])))) { (void)b244(js_arr(Vs({ b243(js_call(add_1642, 3, Vs({ low_2578, E[3].o->v[0], N((len_2579 * 0.7f)) }))), b243(js_call(add_1642, 3, Vs({ toe_2583, E[3].o->v[0], N(0.1f) }))) }), 2), N((w_2580 * 0.62f)), body_2584, UNDEF); }
+if (tru(get(k_2574, W[913], &C[1468]))) { V p_2591 = js_call(add_1642, 3, Vs({ low_2578, E[3].o->v[0], N((len_2579 * 0.55f)) })); (void)p_2591;
 (void)b244(js_arr(Vs({ b243(js_call(add_1642, 3, Vs({ p_2591, E[2], N((-0.2f)) }))), b243(js_call(add_1642, 3, Vs({ p_2591, E[2], N(0.1f) }))) }), 2), N((0.13f * num(S_1664))), c_2577, UNDEF);
 (void)b244(js_arr(Vs({ b243(js_call(add_1642, 3, Vs({ heel_2582, E[2], N((-0.2f)) }))), b243(js_call(add_1642, 3, Vs({ low_2578, E[3].o->v[0], N(0.12f) }))) }), 2), N((0.12f * num(S_1664))), c_2577, UNDEF); }
-if (tru(get(k_2574, W[915], &C[1469]))) { { V l_3130 = js_arr(Vs({ N(0.3f), N(0.55f) }), 2); if (l_3130.t != T_OBJ || l_3130.o->kind != K_ARR) js_bad("for of"); else for (int i_3131 = 0; i_3131 < l_3130.o->n; i_3131++) { V t_2592 = l_3130.o->v[i_3131]; (void)t_2592; { V p_2593 = js_call(add_1642, 3, Vs({ js_call(add_1642, 3, Vs({ low_2578, E[3].o->v[0], N((len_2579 * num(t_2592))) })), E[2], N((((-w_2580) / num(S_1664)) * 0.3f)) })); (void)p_2593;
+if (tru(get(k_2574, W[914], &C[1469]))) { { V l_3130 = js_arr(Vs({ N(0.3f), N(0.55f) }), 2); if (l_3130.t != T_OBJ || l_3130.o->kind != K_ARR) js_bad("for of"); else for (int i_3131 = 0; i_3131 < l_3130.o->n; i_3131++) { V t_2592 = l_3130.o->v[i_3131]; (void)t_2592; { V p_2593 = js_call(add_1642, 3, Vs({ js_call(add_1642, 3, Vs({ low_2578, E[3].o->v[0], N((len_2579 * num(t_2592))) })), E[2], N((((-w_2580) / num(S_1664)) * 0.3f)) })); (void)p_2593;
 V e_2594 = js_call(add_1642, 3, Vs({ js_arr(Vs({ N((float)(0)), N((float)(0)), N((float)(0)) }), 3), get(E[9], W[94], &C[1470]), N(0.1f) })); (void)e_2594;
-(void)({ auto a_3133 = js_arr(Vs({ b243(js_call(sub_1643, 2, Vs({ p_2593, e_2594 }))), b243(js_call(add_1642, 2, Vs({ p_2593, e_2594 }))) }), 2); auto a_3134 = N((0.06f * num(S_1664))); auto a_3135 = js_call(dim_2576, 1, Vs({ b242(get(b_2573, W[787], &C[1471]), S(W[358]), js_mcall(P_1639, W[30], M_none, 2, Vs({ get(b_2573, W[787], &C[1472]), S(W[358]) }))) })); auto a_3136 = UNDEF; b244(a_3133, a_3134, a_3135, a_3136); }); } } } }
+(void)({ auto a_3133 = js_arr(Vs({ b243(js_call(sub_1643, 2, Vs({ p_2593, e_2594 }))), b243(js_call(add_1642, 2, Vs({ p_2593, e_2594 }))) }), 2); auto a_3134 = N((0.06f * num(S_1664))); auto a_3135 = js_call(dim_2576, 1, Vs({ b242(get(b_2573, W[786], &C[1471]), S(W[356]), js_mcall(P_1639, W[30], M_none, 2, Vs({ get(b_2573, W[786], &C[1472]), S(W[356]) }))) })); auto a_3136 = UNDEF; b244(a_3133, a_3134, a_3135, a_3136); }); } } } }
 if (tru(get(k_2574, W[38], &C[1473]))) { V p_2595 = b243(toe_2583); (void)p_2595;
 (void)b246(idx(p_2595, 0), idx(p_2595, 1), N((w_2580 * 0.85f)), c_2577); }
-if (tru(get(k_2574, W[916], &C[1474]))) { { V l_3137 = js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2); if (l_3137.t != T_OBJ || l_3137.o->kind != K_ARR) js_bad("for of"); else for (int i_3138 = 0; i_3138 < l_3137.o->n; i_3138++) { V t_2597 = l_3137.o->v[i_3138]; (void)t_2597; { V p_2598 = js_call(add_1642, 3, Vs({ js_call(add_1642, 3, Vs({ low_2578, E[3].o->v[0], N((len_2579 * 0.55f)) })), get(E[9], W[94], &C[1475]), N((num(t_2597) * 0.1f)) })); (void)p_2598;
+if (tru(get(k_2574, W[915], &C[1474]))) { { V l_3137 = js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2); if (l_3137.t != T_OBJ || l_3137.o->kind != K_ARR) js_bad("for of"); else for (int i_3138 = 0; i_3138 < l_3137.o->n; i_3138++) { V t_2597 = l_3137.o->v[i_3138]; (void)t_2597; { V p_2598 = js_call(add_1642, 3, Vs({ js_call(add_1642, 3, Vs({ low_2578, E[3].o->v[0], N((len_2579 * 0.55f)) })), get(E[9], W[94], &C[1475]), N((num(t_2597) * 0.1f)) })); (void)p_2598;
 (void)b244(js_arr(Vs({ b243(p_2598), b243(js_call(add_1642, 3, Vs({ js_call(add_1642, 2, Vs({ p_2598, js_arr(Vs({ N((float)(0)), N(0.38f), N((float)(0)) }), 3) })), get(E[9], W[94], &C[1476]), N((num(t_2597) * 0.06f)) }))) }), 2), N((0.13f * num(S_1664))), c_2577, UNDEF); } } }
 V n_2596 = b243(js_call(add_1642, 3, Vs({ low_2578, E[3].o->v[0], N((len_2579 * 1.25f)) }))); (void)n_2596;
-(void)b246(idx(n_2596, 0), idx(n_2596, 1), N((0.06f * num(S_1664))), js_call(dim_2576, 1, Vs({ b242(get(b_2573, W[787], &C[1477]), S(W[358]), js_mcall(P_1639, W[30], M_none, 2, Vs({ get(b_2573, W[787], &C[1478]), S(W[358]) }))) }))); }
-if (tru(get(k_2574, W[917], &C[1479]))) { V p_2599 = b243(js_call(add_1642, 3, Vs({ low_2578, E[3].o->v[0], N(0.06f) }))); (void)p_2599;
+(void)b246(idx(n_2596, 0), idx(n_2596, 1), N((0.06f * num(S_1664))), js_call(dim_2576, 1, Vs({ b242(get(b_2573, W[786], &C[1477]), S(W[356]), js_mcall(P_1639, W[30], M_none, 2, Vs({ get(b_2573, W[786], &C[1478]), S(W[356]) }))) }))); }
+if (tru(get(k_2574, W[916], &C[1479]))) { V p_2599 = b243(js_call(add_1642, 3, Vs({ low_2578, E[3].o->v[0], N(0.06f) }))); (void)p_2599;
 (void)b246(idx(p_2599, 0), N((num(idx(p_2599, 1)) - (0.06f * num(S_1664)))), N((0.27f * num(S_1664))), js_call(dim_2576, 1, Vs({ PALE_1655 }))); }
 return UNDEF;
 }
 static V w386(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b386(E, (n > 0 ? A[0] : UNDEF))); }
 /* shoe, avatar-draw.js:275 */
 static V b385(V B_2558, V m_2559, V L_2560, V far_2561, V over_2562) {
-V q_2563 = get(B_2558, W[785], &C[1418]); (void)q_2563;
-V D_2564 = get(B_2558, W[788], &C[1419]); (void)D_2564;
-V F_2565 = get(js_mcall(B_2558, W[821], M_none, 0, nullptr), W[781], &C[1420]); (void)F_2565;
-V a_2566 = idx(q_2563, js_add(get(I_1641, W[835], &C[1421]), m_2559)); (void)a_2566;
-V sh_2567 = js_call(unit_1645, 1, Vs({ js_call(sub_1643, 2, Vs({ a_2566, idx(q_2563, js_add(get(I_1641, W[833], &C[1422]), m_2559)) })) })); (void)sh_2567;
+V q_2563 = get(B_2558, W[783], &C[1418]); (void)q_2563;
+V D_2564 = get(B_2558, W[787], &C[1419]); (void)D_2564;
+V F_2565 = get(js_mcall(B_2558, W[820], M_none, 0, nullptr), W[779], &C[1420]); (void)F_2565;
+V a_2566 = idx(q_2563, js_add(get(I_1641, W[834], &C[1421]), m_2559)); (void)a_2566;
+V sh_2567 = js_call(unit_1645, 1, Vs({ js_call(sub_1643, 2, Vs({ a_2566, idx(q_2563, js_add(get(I_1641, W[832], &C[1422]), m_2559)) })) })); (void)sh_2567;
 int o_2568 = (tru(m_2559) ? 1 : (-1)); (void)o_2568;
-Obj *v_2569 = box(js_call(add_1642, 3, Vs({ js_call(add_1642, 3, Vs({ js_arr(Vs({ N((float)(0)), N((float)(0)), N((float)(0)) }), 3), get(F_2565, W[805], &C[1423]), N((float)(1)) })), get(F_2565, W[94], &C[1424]), N(((float)(o_2568) * 0.62f)) })));
-bset(v_2569, js_call(add_1642, 3, Vs({ v_2569->v[0], get(F_2565, W[803], &C[1425]), N(0.38f) })));
+Obj *v_2569 = box(js_call(add_1642, 3, Vs({ js_call(add_1642, 3, Vs({ js_arr(Vs({ N((float)(0)), N((float)(0)), N((float)(0)) }), 3), get(F_2565, W[804], &C[1423]), N((float)(1)) })), get(F_2565, W[94], &C[1424]), N(((float)(o_2568) * 0.62f)) })));
+bset(v_2569, js_call(add_1642, 3, Vs({ v_2569->v[0], get(F_2565, W[802], &C[1425]), N(0.38f) })));
 bset(v_2569, js_call(add_1642, 3, Vs({ v_2569->v[0], sh_2567, N((-num(js_call(dot_1644, 2, Vs({ v_2569->v[0], sh_2567 }))))) })));
-float flat_2570 = (num(js_call(cl_1649, 1, Vs({ N(((float)(1) - ((num(idx(a_2566, 1)) - num(get(D_2564, W[782], &C[1426]))) / 0.5f))) }))) * num(js_call(cl_1649, 1, Vs({ N(((num(idx(get(F_2565, W[803], &C[1427]), 1)) - 0.3f) * (float)(2))) })))); (void)flat_2570;
+float flat_2570 = (num(js_call(cl_1649, 1, Vs({ N(((float)(1) - ((num(idx(a_2566, 1)) - num(get(D_2564, W[780], &C[1426]))) / 0.5f))) }))) * num(js_call(cl_1649, 1, Vs({ N(((num(idx(get(F_2565, W[802], &C[1427]), 1)) - 0.3f) * (float)(2))) })))); (void)flat_2570;
 bset(v_2569, js_call(unit_1645, 2, Vs({ v_2569->v[0], js_arr(Vs({ N((float)(0)), N((float)(0)), N((float)(1)) }), 3) })));
 bset(v_2569, js_call(unit_1645, 2, Vs({ js_arr(Vs({ idx(v_2569->v[0], 0), N((num(idx(v_2569->v[0], 1)) * ((float)(1) - flat_2570))), idx(v_2569->v[0], 2) }), 3), js_arr(Vs({ N((float)(0)), N((float)(0)), N((float)(1)) }), 3) })));
 V dn_2571 = js_call(unit_1645, 2, Vs({ js_call(add_1642, 3, Vs({ sh_2567, v_2569->v[0], N((-num(js_call(dot_1644, 2, Vs({ sh_2567, v_2569->v[0] }))))) })), js_arr(Vs({ N((float)(0)), N((float)((-1))), N((float)(0)) }), 3) })); (void)dn_2571;
-V skin_2572 = idx(get(get(P_1639, W[648], &C[1428]), W[469], &C[1429]), get(get(get(B_2558, W[787], &C[1430]), W[330], &C[1431]), W[329], &C[1432])); (void)skin_2572;
-(void)js_call(L_2560, 2, Vs({ S(W[358]), js_fn(w386, Vs({ far_2561, a_2566, dn_2571, O(v_2569), over_2562, q_2563, m_2559, D_2564, skin_2572, F_2565 }), 10) }));
+V skin_2572 = idx(get(get(P_1639, W[646], &C[1428]), W[467], &C[1429]), get(get(get(B_2558, W[786], &C[1430]), W[328], &C[1431]), W[327], &C[1432])); (void)skin_2572;
+(void)js_call(L_2560, 2, Vs({ S(W[356]), js_fn(w386, Vs({ far_2561, a_2566, dn_2571, O(v_2569), over_2562, q_2563, m_2559, D_2564, skin_2572, F_2565 }), 10) }));
 return UNDEF;
 }
 static V w385(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b385((n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF), (n > 2 ? A[2] : UNDEF), (n > 3 ? A[3] : UNDEF), (n > 4 ? A[4] : UNDEF))); }
@@ -5778,55 +5778,55 @@ return js_arr(Vs({ js_add(idx(v_2554, 0), num(E[0])), idx(v_2554, 1) }), 2);
 static V w384(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b384(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-draw.js:269 */
 static V b383(V *E, V b_2539) {
-V kind_2540 = js_mcall(P_1639, W[23], M_none, 2, Vs({ get(b_2539, W[787], &C[1480]), S(W[355]) })); (void)kind_2540;
+V kind_2540 = js_mcall(P_1639, W[23], M_none, 2, Vs({ get(b_2539, W[786], &C[1480]), S(W[353]) })); (void)kind_2540;
 V t_3140 = idx(PANTS_1720, kind_2540); V l_2541 = idx(t_3140, 0); (void)l_2541; V fat_2542 = idx(t_3140, 1); (void)fat_2542; V more_2543 = idx(t_3140, 2); (void)more_2543;
-V c_2544 = js_mcall(P_1639, W[30], M_none, 2, Vs({ get(b_2539, W[787], &C[1481]), S(W[355]) })); (void)c_2544;
-V A_2545 = get(get(b_2539, W[787], &C[1482]), W[355], &C[1483]); (void)A_2545;
+V c_2544 = js_mcall(P_1639, W[30], M_none, 2, Vs({ get(b_2539, W[786], &C[1481]), S(W[353]) })); (void)c_2544;
+V A_2545 = get(get(b_2539, W[786], &C[1482]), W[353], &C[1483]); (void)A_2545;
 if (!tru(l_2541)) { return UNDEF; }
-V e_2546 = js_call(cl_1649, 3, Vs({ N((num(l_2541) * num(((eq(kind_2540, S(W[409]))) ? js_call(mix_1648, 3, Vs({ N(0.5f), N(1.7f), get(A_2545, W[27], &C[1484]) })) : js_call(mix_1648, 3, Vs({ N(0.7f), N((float)(1)), N(mn((float)(1), (num(get(A_2545, W[27], &C[1485])) * (float)(2)))) })))))), N(0.1f), N((float)(1)) })); (void)e_2546;
+V e_2546 = js_call(cl_1649, 3, Vs({ N((num(l_2541) * num(((eq(kind_2540, S(W[407]))) ? js_call(mix_1648, 3, Vs({ N(0.5f), N(1.7f), get(A_2545, W[27], &C[1484]) })) : js_call(mix_1648, 3, Vs({ N(0.7f), N((float)(1)), N(mn((float)(1), (num(get(A_2545, W[27], &C[1485])) * (float)(2)))) })))))), N(0.1f), N((float)(1)) })); (void)e_2546;
 float W_2547 = (num(E[0]) + (((num(fat_2542) * num(js_call(mix_1648, 3, Vs({ N(0.3f), N(1.9f), get(A_2545, W[24], &C[1486]) })))) + 0.05f) * num(S_1664))); (void)W_2547;
-V t_2548 = js_mcall(b251(E[1], N((float)(0)), e_2546), W[268], M_map, 1, Vs({ at_1667 })); (void)t_2548;
+V t_2548 = js_mcall(b251(E[1], N((float)(0)), e_2546), W[266], M_map, 1, Vs({ at_1667 })); (void)t_2548;
 set(g_1663, W[231], S(W[250]), &C[1487]);
 (void)b244(t_2548, N(W_2547), js_call(E[2], 1, Vs({ c_2544 })), UNDEF);
 set(g_1663, W[231], S(W[229]), &C[1488]);
 (void)b246(idx(idx(t_2548, 0), 0), idx(idx(t_2548, 0), 1), N((W_2547 / (float)(2))), js_call(E[2], 1, Vs({ c_2544 })));
-if ((eq(more_2543, S(W[918])))) { V k_2549 = js_mcall(b251(E[1], N((num(e_2546) * 0.55f)), e_2546), W[268], M_map, 1, Vs({ at_1667 })); (void)k_2549;
+if ((eq(more_2543, S(W[917])))) { V k_2549 = js_mcall(b251(E[1], N((num(e_2546) * 0.55f)), e_2546), W[266], M_map, 1, Vs({ at_1667 })); (void)k_2549;
 { int i_2550 = 1; (void)i_2550; for (; (((float)(i_2550) < js_len(k_2549))); i_2550++) { set(g_1663, W[231], ((((float)(i_2550) == (js_len(k_2549) - (float)(1)))) ? S(W[250]) : S(W[229])), &C[1489]);
 (void)b244(js_arr(Vs({ idx(k_2549, (i_2550 - 1)), idx(k_2549, i_2550) }), 2), N((W_2547 * ((float)(1) + (0.75f * powr(((float)(i_2550) / (js_len(k_2549) - (float)(1))), 1.5f))))), js_call(E[2], 1, Vs({ c_2544 })), UNDEF); } }
 set(g_1663, W[231], S(W[229]), &C[1490]); }
-if ((eq(more_2543, S(W[919])))) { set(g_1663, W[231], S(W[250]), &C[1491]);
-(void)({ auto a_3141 = js_mcall(b251(E[1], N((num(e_2546) - 0.06f)), e_2546), W[268], M_map, 1, Vs({ at_1667 })); auto a_3142 = N((W_2547 * 0.9f)); auto a_3143 = js_call(E[2], 1, Vs({ b240(c_2544, N(0.28f)) })); auto a_3144 = UNDEF; b244(a_3141, a_3142, a_3143, a_3144); });
+if ((eq(more_2543, S(W[918])))) { set(g_1663, W[231], S(W[250]), &C[1491]);
+(void)({ auto a_3141 = js_mcall(b251(E[1], N((num(e_2546) - 0.06f)), e_2546), W[266], M_map, 1, Vs({ at_1667 })); auto a_3142 = N((W_2547 * 0.9f)); auto a_3143 = js_call(E[2], 1, Vs({ b240(c_2544, N(0.28f)) })); auto a_3144 = UNDEF; b244(a_3141, a_3142, a_3143, a_3144); });
 set(g_1663, W[231], S(W[229]), &C[1492]); }
-if ((eq(more_2543, S(W[920])))) { V s_2551 = get(js_mcall(E[3], W[821], M_none, 0, nullptr), W[781], &C[1493]); (void)s_2551;
+if ((eq(more_2543, S(W[919])))) { V s_2551 = get(js_mcall(E[3], W[820], M_none, 0, nullptr), W[779], &C[1493]); (void)s_2551;
 int o_2552 = (tru(E[4]) ? 1 : (-1)); (void)o_2552;
 float k_2553 = (((fabsf(num(idx(get(s_2551, W[94], &C[1494]), 2))) < 0.75f)) ? (((float)((o_2552 * (((num(idx(get(s_2551, W[94], &C[1495]), 0)) > (float)(0))) ? 1 : (-1)))) * W_2547) * 0.33f) : (float)(0)); (void)k_2553;
-(void)({ auto a_3145 = js_mcall(js_mcall(b251(E[1], N(0.06f), e_2546), W[268], M_map, 1, Vs({ at_1667 })), W[268], M_map, 1, Vs({ js_fn(w384, Vs({ val(k_2553) }), 1) })); auto a_3146 = N((0.09f * num(S_1664))); auto a_3147 = js_call(E[2], 1, Vs({ b242(get(b_2539, W[787], &C[1496]), S(W[355]), c_2544) })); auto a_3148 = UNDEF; b244(a_3145, a_3146, a_3147, a_3148); }); }
-if ((eq(more_2543, S(W[921])))) { V k_2555 = js_mcall(b251(E[1], N(0.34f), N(0.5f)), W[268], M_map, 1, Vs({ at_1667 })); (void)k_2555;
+(void)({ auto a_3145 = js_mcall(js_mcall(b251(E[1], N(0.06f), e_2546), W[266], M_map, 1, Vs({ at_1667 })), W[266], M_map, 1, Vs({ js_fn(w384, Vs({ val(k_2553) }), 1) })); auto a_3146 = N((0.09f * num(S_1664))); auto a_3147 = js_call(E[2], 1, Vs({ b242(get(b_2539, W[786], &C[1496]), S(W[353]), c_2544) })); auto a_3148 = UNDEF; b244(a_3145, a_3146, a_3147, a_3148); }); }
+if ((eq(more_2543, S(W[920])))) { V k_2555 = js_mcall(b251(E[1], N(0.34f), N(0.5f)), W[266], M_map, 1, Vs({ at_1667 })); (void)k_2555;
 set(g_1663, W[231], S(W[250]), &C[1497]);
 (void)b244(k_2555, N((W_2547 * 1.16f)), js_call(E[2], 1, Vs({ b240(c_2544, N(0.16f)) })), UNDEF);
-(void)({ auto a_3150 = js_mcall(k_2555, W[273], M_slice, 2, Vs({ N((float)(0)), N((float)(2)) })); auto a_3151 = N((W_2547 * 1.18f)); auto a_3152 = js_call(E[2], 1, Vs({ ({ auto t_3149 = js_mcall(P_1639, W[31], M_trim, 2, Vs({ get(b_2539, W[787], &C[1498]), S(W[355]) })); tru(t_3149) ? t_3149 : b240(c_2544, N(0.32f)); }) })); auto a_3153 = UNDEF; b244(a_3150, a_3151, a_3152, a_3153); });
+(void)({ auto a_3150 = js_mcall(k_2555, W[271], M_slice, 2, Vs({ N((float)(0)), N((float)(2)) })); auto a_3151 = N((W_2547 * 1.18f)); auto a_3152 = js_call(E[2], 1, Vs({ ({ auto t_3149 = js_mcall(P_1639, W[31], M_trim, 2, Vs({ get(b_2539, W[786], &C[1498]), S(W[353]) })); tru(t_3149) ? t_3149 : b240(c_2544, N(0.32f)); }) })); auto a_3153 = UNDEF; b244(a_3150, a_3151, a_3152, a_3153); });
 set(g_1663, W[231], S(W[229]), &C[1499]); }
-if ((eq(more_2543, S(W[922])))) { set(g_1663, W[231], S(W[250]), &C[1500]);
-{ V l_3154 = js_arr(Vs({ N(0.47f), N(0.53f), N(0.3f) }), 3); if (l_3154.t != T_OBJ || l_3154.o->kind != K_ARR) js_bad("for of"); else for (int i_3155 = 0; i_3155 < l_3154.o->n; i_3155++) { V v_2556 = l_3154.o->v[i_3155]; (void)v_2556; { (void)({ auto a_3157 = js_mcall(b251(E[1], v_2556, js_add(v_2556, 0.03f)), W[268], M_map, 1, Vs({ at_1667 })); auto a_3158 = N((W_2547 * 0.72f)); auto a_3159 = js_call(E[2], 1, Vs({ E[5] })); auto a_3160 = UNDEF; b244(a_3157, a_3158, a_3159, a_3160); }); } } }
+if ((eq(more_2543, S(W[921])))) { set(g_1663, W[231], S(W[250]), &C[1500]);
+{ V l_3154 = js_arr(Vs({ N(0.47f), N(0.53f), N(0.3f) }), 3); if (l_3154.t != T_OBJ || l_3154.o->kind != K_ARR) js_bad("for of"); else for (int i_3155 = 0; i_3155 < l_3154.o->n; i_3155++) { V v_2556 = l_3154.o->v[i_3155]; (void)v_2556; { (void)({ auto a_3157 = js_mcall(b251(E[1], v_2556, js_add(v_2556, 0.03f)), W[266], M_map, 1, Vs({ at_1667 })); auto a_3158 = N((W_2547 * 0.72f)); auto a_3159 = js_call(E[2], 1, Vs({ E[5] })); auto a_3160 = UNDEF; b244(a_3157, a_3158, a_3159, a_3160); }); } } }
 set(g_1663, W[231], S(W[229]), &C[1501]); }
-if ((eq(more_2543, S(W[923])))) { set(g_1663, W[231], S(W[250]), &C[1502]);
-{ float v_2557 = 0.1f; (void)v_2557; for (; ((v_2557 < num(e_2546))); ({ auto t_3161 = (v_2557 + 0.14f); v_2557 = t_3161; t_3161; })) { (void)({ auto a_3163 = js_mcall(b251(E[1], N(v_2557), N((v_2557 + 0.03f))), W[268], M_map, 1, Vs({ at_1667 })); auto a_3164 = N(W_2547); auto a_3165 = js_call(E[2], 1, Vs({ ({ auto t_3162 = js_mcall(P_1639, W[31], M_trim, 2, Vs({ get(b_2539, W[787], &C[1503]), S(W[355]) })); tru(t_3162) ? t_3162 : b240(c_2544, N(0.3f)); }) })); auto a_3166 = UNDEF; b244(a_3163, a_3164, a_3165, a_3166); }); } }
+if ((eq(more_2543, S(W[922])))) { set(g_1663, W[231], S(W[250]), &C[1502]);
+{ float v_2557 = 0.1f; (void)v_2557; for (; ((v_2557 < num(e_2546))); ({ auto t_3161 = (v_2557 + 0.14f); v_2557 = t_3161; t_3161; })) { (void)({ auto a_3163 = js_mcall(b251(E[1], N(v_2557), N((v_2557 + 0.03f))), W[266], M_map, 1, Vs({ at_1667 })); auto a_3164 = N(W_2547); auto a_3165 = js_call(E[2], 1, Vs({ ({ auto t_3162 = js_mcall(P_1639, W[31], M_trim, 2, Vs({ get(b_2539, W[786], &C[1503]), S(W[353]) })); tru(t_3162) ? t_3162 : b240(c_2544, N(0.3f)); }) })); auto a_3166 = UNDEF; b244(a_3163, a_3164, a_3165, a_3166); }); } }
 set(g_1663, W[231], S(W[229]), &C[1504]);
-(void)({ auto a_3168 = js_mcall(b251(E[1], N(0.03f), N((num(e_2546) - 0.01f))), W[268], M_map, 1, Vs({ at_1667 })); auto a_3169 = N((0.07f * num(S_1664))); auto a_3170 = js_call(E[2], 1, Vs({ ({ auto t_3167 = js_mcall(P_1639, W[31], M_trim, 2, Vs({ get(b_2539, W[787], &C[1505]), S(W[355]) })); tru(t_3167) ? t_3167 : b240(c_2544, N(0.3f)); }) })); auto a_3171 = UNDEF; b244(a_3168, a_3169, a_3170, a_3171); }); }
+(void)({ auto a_3168 = js_mcall(b251(E[1], N(0.03f), N((num(e_2546) - 0.01f))), W[266], M_map, 1, Vs({ at_1667 })); auto a_3169 = N((0.07f * num(S_1664))); auto a_3170 = js_call(E[2], 1, Vs({ ({ auto t_3167 = js_mcall(P_1639, W[31], M_trim, 2, Vs({ get(b_2539, W[786], &C[1505]), S(W[353]) })); tru(t_3167) ? t_3167 : b240(c_2544, N(0.3f)); }) })); auto a_3171 = UNDEF; b244(a_3168, a_3169, a_3170, a_3171); }); }
 return UNDEF;
 }
 static V w383(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b383(E, (n > 0 ? A[0] : UNDEF))); }
 /* leg, avatar-draw.js:266 */
 static V b381(V B_2528, V m_2529, V L_2530, V far_2531) {
-V q_2532 = get(B_2528, W[785], &C[1407]); (void)q_2532;
-V D_2533 = get(B_2528, W[788], &C[1408]); (void)D_2533;
-V skin_2534 = idx(get(get(P_1639, W[648], &C[1409]), W[469], &C[1410]), get(get(get(B_2528, W[787], &C[1411]), W[330], &C[1412]), W[329], &C[1413])); (void)skin_2534;
-V p_2535 = b249(idx(q_2532, js_add(get(I_1641, W[831], &C[1414]), m_2529)), idx(q_2532, js_add(get(I_1641, W[833], &C[1415]), m_2529)), idx(q_2532, js_add(get(I_1641, W[835], &C[1416]), m_2529)), (float)(12), 0.55f); (void)p_2535;
-float w_2536 = ((0.44f * num(get(D_2533, W[784], &C[1417]))) * num(S_1664)); (void)w_2536;
+V q_2532 = get(B_2528, W[783], &C[1407]); (void)q_2532;
+V D_2533 = get(B_2528, W[787], &C[1408]); (void)D_2533;
+V skin_2534 = idx(get(get(P_1639, W[646], &C[1409]), W[467], &C[1410]), get(get(get(B_2528, W[786], &C[1411]), W[328], &C[1412]), W[327], &C[1413])); (void)skin_2534;
+V p_2535 = b249(idx(q_2532, js_add(get(I_1641, W[830], &C[1414]), m_2529)), idx(q_2532, js_add(get(I_1641, W[832], &C[1415]), m_2529)), idx(q_2532, js_add(get(I_1641, W[834], &C[1416]), m_2529)), (float)(12), 0.55f); (void)p_2535;
+float w_2536 = ((0.44f * num(get(D_2533, W[782], &C[1417]))) * num(S_1664)); (void)w_2536;
 V dim_2537 = js_fn(w382, Vs({ far_2531 }), 1); (void)dim_2537;
-(void)({ auto a_3115 = js_mcall(p_2535, W[268], M_map, 1, Vs({ at_1667 })); auto a_3116 = N(w_2536); auto a_3117 = js_call(dim_2537, 1, Vs({ skin_2534 })); auto a_3118 = UNDEF; b244(a_3115, a_3116, a_3117, a_3118); });
+(void)({ auto a_3115 = js_mcall(p_2535, W[266], M_map, 1, Vs({ at_1667 })); auto a_3116 = N(w_2536); auto a_3117 = js_call(dim_2537, 1, Vs({ skin_2534 })); auto a_3118 = UNDEF; b244(a_3115, a_3116, a_3117, a_3118); });
 (void)b385(B_2528, m_2529, L_2530, far_2531, N((float)(0)));
-(void)js_call(L_2530, 2, Vs({ S(W[355]), js_fn(w383, Vs({ val(w_2536), p_2535, dim_2537, B_2528, m_2529, skin_2534 }), 6) }));
+(void)js_call(L_2530, 2, Vs({ S(W[353]), js_fn(w383, Vs({ val(w_2536), p_2535, dim_2537, B_2528, m_2529, skin_2534 }), 6) }));
 (void)b385(B_2528, m_2529, L_2530, far_2531, N((float)(1)));
 return UNDEF;
 }
@@ -5843,88 +5843,88 @@ return js_call(E[0], 6, Vs({ x_2631, N((-num(w_2632))), x_2631, w_2632, N(0.5f),
 static V w391(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b391(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF), (n > 2 ? A[2] : UNDEF))); }
 /* hands, avatar-draw.js:286 */
 static V b389(V B_2600, V m_2601, V far_2602) {
-V q_2603 = get(B_2600, W[785], &C[1506]); (void)q_2603;
-V F_2604 = get(js_mcall(B_2600, W[821], M_none, 0, nullptr), W[579], &C[1507]); (void)F_2604;
-V h_2605 = idx(q_2603, js_add(get(I_1641, W[829], &C[1508]), m_2601)); (void)h_2605;
-V e_2606 = js_call(unit_1645, 1, Vs({ js_call(sub_1643, 2, Vs({ h_2605, idx(q_2603, js_add(get(I_1641, W[827], &C[1509]), m_2601)) })) })); (void)e_2606;
+V q_2603 = get(B_2600, W[783], &C[1506]); (void)q_2603;
+V F_2604 = get(js_mcall(B_2600, W[820], M_none, 0, nullptr), W[577], &C[1507]); (void)F_2604;
+V h_2605 = idx(q_2603, js_add(get(I_1641, W[828], &C[1508]), m_2601)); (void)h_2605;
+V e_2606 = js_call(unit_1645, 1, Vs({ js_call(sub_1643, 2, Vs({ h_2605, idx(q_2603, js_add(get(I_1641, W[826], &C[1509]), m_2601)) })) })); (void)e_2606;
 V a_2607 = b243(h_2605); (void)a_2607;
 V b_2608 = b243(js_call(add_1642, 3, Vs({ h_2605, e_2606, N(0.5f) }))); (void)b_2608;
-V th_2609 = js_call(add_1642, 3, Vs({ js_call(add_1642, 3, Vs({ js_arr(Vs({ N((float)(0)), N((float)(0)), N((float)(0)) }), 3), get(F_2604, W[805], &C[1510]), N(0.5f) })), get(F_2604, W[94], &C[1511]), N((tru(m_2601) ? (-0.5f) : 0.5f)) })); (void)th_2609;
-V t_2610 = js_call(unit_1645, 1, Vs({ js_call(add_1642, 3, Vs({ js_call(add_1642, 3, Vs({ th_2609, e_2606, N((-num(js_call(dot_1644, 2, Vs({ th_2609, e_2606 }))))) })), get(F_2604, W[803], &C[1512]), N(1.1f) })) })); (void)t_2610;
+V th_2609 = js_call(add_1642, 3, Vs({ js_call(add_1642, 3, Vs({ js_arr(Vs({ N((float)(0)), N((float)(0)), N((float)(0)) }), 3), get(F_2604, W[804], &C[1510]), N(0.5f) })), get(F_2604, W[94], &C[1511]), N((tru(m_2601) ? (-0.5f) : 0.5f)) })); (void)th_2609;
+V t_2610 = js_call(unit_1645, 1, Vs({ js_call(add_1642, 3, Vs({ js_call(add_1642, 3, Vs({ th_2609, e_2606, N((-num(js_call(dot_1644, 2, Vs({ th_2609, e_2606 }))))) })), get(F_2604, W[802], &C[1512]), N(1.1f) })) })); (void)t_2610;
 V n_2611 = b243(js_call(add_1642, 3, Vs({ h_2605, t_2610, N(0.5f) }))); (void)n_2611;
-V kind_2612 = js_mcall(P_1639, W[23], M_none, 2, Vs({ get(B_2600, W[787], &C[1513]), S(W[363]) })); (void)kind_2612;
-if (((tru(m_2601) && tru(get(get(get(B_2600, W[787], &C[1514]), W[362], &C[1515]), W[328], &C[1516]))) && tru(idx(GRIP_1723, kind_2612)))) { kind_2612 = S(W[604]); }
-V own_2613 = js_mcall(P_1639, W[218], M_none, 1, Vs({ get(B_2600, W[787], &C[1517]) })); (void)own_2613;
+V kind_2612 = js_mcall(P_1639, W[23], M_none, 2, Vs({ get(B_2600, W[786], &C[1513]), S(W[361]) })); (void)kind_2612;
+if (((tru(m_2601) && tru(get(get(get(B_2600, W[786], &C[1514]), W[360], &C[1515]), W[326], &C[1516]))) && tru(idx(GRIP_1723, kind_2612)))) { kind_2612 = S(W[602]); }
+V own_2613 = js_mcall(P_1639, W[218], M_none, 1, Vs({ get(B_2600, W[786], &C[1517]) })); (void)own_2613;
 V c_2614 = b240(own_2613, N((tru(far_2602) ? 0.16f : 0.06f))); (void)c_2614;
 V ink_2615 = b240(c_2614, N(0.34f)); (void)ink_2615;
-float k_2616 = ((((0.27f * num(get(get(B_2600, W[788], &C[1518]), W[784], &C[1519]))) * num(b279(num(get(get(get(B_2600, W[787], &C[1520]), W[363], &C[1521]), W[24], &C[1522]))))) * ((float)(1) + (num(idx(h_2605, 2)) * 0.05f))) * num(S_1664)); (void)k_2616;
-if ((eq(kind_2612, S(W[364])))) { (void)b246(idx(a_2607, 0), idx(a_2607, 1), N(k_2616), c_2614);
+float k_2616 = ((((0.27f * num(get(get(B_2600, W[787], &C[1518]), W[782], &C[1519]))) * num(b279(num(get(get(get(B_2600, W[786], &C[1520]), W[361], &C[1521]), W[24], &C[1522]))))) * ((float)(1) + (num(idx(h_2605, 2)) * 0.05f))) * num(S_1664)); (void)k_2616;
+if ((eq(kind_2612, S(W[362])))) { (void)b246(idx(a_2607, 0), idx(a_2607, 1), N(k_2616), c_2614);
 V p_2624 = js_call(unit_1645, 1, Vs({ js_call(add_1642, 3, Vs({ t_2610, e_2606, N(0.55f) })) })); (void)p_2624;
-(void)b244(js_arr(Vs({ a_2607, b243(js_call(add_1642, 3, Vs({ h_2605, p_2624, N(((0.3f * num(get(get(B_2600, W[788], &C[1523]), W[784], &C[1524]))) * num(b279(num(get(get(get(B_2600, W[787], &C[1525]), W[363], &C[1526]), W[24], &C[1527])))))) }))) }), 2), N(((0.15f / 0.27f) * k_2616)), c_2614, UNDEF);
+(void)b244(js_arr(Vs({ a_2607, b243(js_call(add_1642, 3, Vs({ h_2605, p_2624, N(((0.3f * num(get(get(B_2600, W[787], &C[1523]), W[782], &C[1524]))) * num(b279(num(get(get(get(B_2600, W[786], &C[1525]), W[361], &C[1526]), W[24], &C[1527])))))) }))) }), 2), N(((0.15f / 0.27f) * k_2616)), c_2614, UNDEF);
 return UNDEF; }
 float X_2617 = (num(idx(b_2608, 0)) - num(idx(a_2607, 0))); (void)X_2617;
 float Y1_2618 = (num(idx(b_2608, 1)) - num(idx(a_2607, 1))); (void)Y1_2618;
 float long_2619 = (hyp(X_2617, Y1_2618) / (0.5f * num(S_1664))); (void)long_2619;
 float side_2620 = (((X_2617 * (num(idx(n_2611, 1)) - num(idx(a_2607, 1)))) - (Y1_2618 * (num(idx(n_2611, 0)) - num(idx(a_2607, 0))))) / (num(S_1664) * num(S_1664))); (void)side_2620;
-V keep_2621 = ({ auto t_3172 = ({ auto t_3173 = get(B_2600, W[924], &C[1528]); tru(t_3173) ? t_3173 : js_arr(Vs({ N((float)(1)), N((float)((-1))) }), 2); }); set(B_2600, W[924], t_3172, &C[1529]); t_3172; }); (void)keep_2621;
+V keep_2621 = ({ auto t_3172 = ({ auto t_3173 = get(B_2600, W[923], &C[1528]); tru(t_3173) ? t_3173 : js_arr(Vs({ N((float)(1)), N((float)((-1))) }), 2); }); set(B_2600, W[923], t_3172, &C[1529]); t_3172; }); (void)keep_2621;
 if (((fabsf(side_2620) > 0.02f))) { setidx(keep_2621, m_2601, val((((side_2620 < (float)(0))) ? 1 : (-1)))); }
 (void)js_mcall(g_1663, W[228], M_save, 0, nullptr);
-(void)js_mcall(g_1663, W[301], M_translate, 2, Vs({ idx(a_2607, 0), idx(a_2607, 1) }));
-(void)js_mcall(g_1663, W[302], M_rotate, 1, Vs({ N(atan2f(Y1_2618, X_2617)) }));
-(void)js_mcall(g_1663, W[303], M_scale, 2, Vs({ N(((k_2616 * 1.32f) * num(js_call(mix_1648, 3, Vs({ N(0.72f), N((float)(1)), js_call(cl_1649, 1, Vs({ N(long_2619) })) }))))), N(((k_2616 * 1.32f) * num(idx(keep_2621, m_2601)))) }));
+(void)js_mcall(g_1663, W[298], M_translate, 2, Vs({ idx(a_2607, 0), idx(a_2607, 1) }));
+(void)js_mcall(g_1663, W[299], M_rotate, 1, Vs({ N(atan2f(Y1_2618, X_2617)) }));
+(void)js_mcall(g_1663, W[300], M_scale, 2, Vs({ N(((k_2616 * 1.32f) * num(js_call(mix_1648, 3, Vs({ N(0.72f), N((float)(1)), js_call(cl_1649, 1, Vs({ N(long_2619) })) }))))), N(((k_2616 * 1.32f) * num(idx(keep_2621, m_2601)))) }));
 V f_2622 = js_fn(w390, Vs({ c_2614 }), 1); (void)f_2622;
 V cuff_2623 = js_fn(w391, Vs({ f_2622 }), 1); (void)cuff_2623;
-if ((eq(kind_2612, S(W[412])))) { (void)b246(N((float)(0)), N(0.12f), N(1.08f), c_2614);
+if ((eq(kind_2612, S(W[410])))) { (void)b246(N((float)(0)), N(0.12f), N(1.08f), c_2614);
 (void)js_call(f_2622, 5, Vs({ N(0.2f), N((-0.42f)), N(2.25f), N((-0.36f)), N(0.6f) }));
 (void)js_call(f_2622, 5, Vs({ N((-0.45f)), N((-0.55f)), N(0.55f), N((-1.02f)), N(0.6f) }));
 (void)b299(ink_2615, N(0.16f), js_arr(Vs({ N(0.72f), N((-0.72f)), N(0.12f), N((-0.12f)) }), 4));
 (void)b299(ink_2615, N(0.16f), js_arr(Vs({ N(0.22f), N(0.3f), N(0.6f), N(0.38f) }), 4));
 (void)b299(ink_2615, N(0.16f), js_arr(Vs({ N(0.22f), N(0.72f), N(0.56f), N(0.72f) }), 4)); }
-if ((eq(kind_2612, S(W[604])))) { (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
-(void)js_mcall(g_1663, W[258], M_roundRect, 5, Vs({ N((-0.85f)), N((-0.95f)), N(1.95f), N(1.95f), N(0.75f) }));
+if ((eq(kind_2612, S(W[602])))) { (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
+(void)js_mcall(g_1663, W[257], M_roundRect, 5, Vs({ N((-0.85f)), N((-0.95f)), N(1.95f), N(1.95f), N(0.75f) }));
 set(g_1663, W[233], c_2614, &C[1530]);
 (void)js_mcall(g_1663, W[167], M_fill, 0, nullptr);
 (void)js_call(f_2622, 5, Vs({ N((-0.3f)), N((-0.72f)), N(0.6f), N((-0.62f)), N(0.56f) }));
 { V l_3174 = js_arr(Vs({ N((-0.12f)), N(0.3f), N(0.7f) }), 3); if (l_3174.t != T_OBJ || l_3174.o->kind != K_ARR) js_bad("for of"); else for (int i_3175 = 0; i_3175 < l_3174.o->n; i_3175++) { V y_2634 = l_3174.o->v[i_3175]; (void)y_2634; { (void)b299(ink_2615, N(0.13f), js_arr(Vs({ N(0.62f), y_2634, N(1.02f), y_2634 }), 4)); } } }
 (void)b299(ink_2615, N(0.13f), js_arr(Vs({ N((-0.25f)), N((-0.38f)), N(0.72f), N((-0.3f)) }), 4)); }
-if ((eq(kind_2612, S(W[603])))) { (void)b246(N((float)(0)), N((float)(0)), N(0.95f), c_2614);
+if ((eq(kind_2612, S(W[601])))) { (void)b246(N((float)(0)), N((float)(0)), N(0.95f), c_2614);
 { V l_3177 = js_arr(Vs({ js_arr(Vs({ N(1.62f), N((-0.92f)) }), 2), js_arr(Vs({ N(2.f), N((-0.3f)) }), 2), js_arr(Vs({ N(1.95f), N(0.35f) }), 2), js_arr(Vs({ N(1.55f), N(0.92f) }), 2) }), 4); if (l_3177.t != T_OBJ || l_3177.o->kind != K_ARR) js_bad("for of"); else for (int i_3178 = 0; i_3178 < l_3177.o->n; i_3178++) { V t_3179 = l_3177.o->v[i_3178]; V x_2635 = idx(t_3179, 0); (void)x_2635; V y_2636 = idx(t_3179, 1); (void)y_2636; { (void)js_call(f_2622, 5, Vs({ N(0.3f), N((num(y_2636) * 0.55f)), x_2635, y_2636, N(0.5f) })); } } }
 (void)js_call(f_2622, 5, Vs({ N((-0.1f)), N((-0.4f)), N(0.5f), N((-1.4f)), N(0.54f) })); }
-if ((eq(kind_2612, S(W[341])))) { (void)b246(N((float)(0)), N((float)(0)), N(0.9f), c_2614);
+if ((eq(kind_2612, S(W[339])))) { (void)b246(N((float)(0)), N((float)(0)), N(0.9f), c_2614);
 { V l_3180 = js_arr(Vs({ js_arr(Vs({ N(2.f), N((-0.22f)) }), 2), js_arr(Vs({ N(1.9f), N(0.2f) }), 2), js_arr(Vs({ N(1.55f), N(0.55f) }), 2) }), 3); if (l_3180.t != T_OBJ || l_3180.o->kind != K_ARR) js_bad("for of"); else for (int i_3181 = 0; i_3181 < l_3180.o->n; i_3181++) { V t_3182 = l_3180.o->v[i_3181]; V x_2637 = idx(t_3182, 0); (void)x_2637; V y_2638 = idx(t_3182, 1); (void)y_2638; { (void)js_call(f_2622, 5, Vs({ N(0.1f), N((num(y_2638) * 0.8f)), x_2637, y_2638, N(0.62f) })); } } }
 (void)js_call(f_2622, 5, Vs({ N((-0.1f)), N((-0.3f)), N(1.f), N((-0.92f)), N(0.5f) }));
 (void)b299(ink_2615, N(0.12f), js_arr(Vs({ N(0.95f), N(0.02f), N(1.7f), N(0.02f) }), 4));
 (void)b299(ink_2615, N(0.12f), js_arr(Vs({ N(0.85f), N(0.42f), N(1.45f), N(0.4f) }), 4)); }
-if ((eq(kind_2612, S(W[605])))) { (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
-(void)js_mcall(g_1663, W[258], M_roundRect, 5, Vs({ N((-0.85f)), N((-0.75f)), N(1.9f), N(1.75f), N(0.7f) }));
+if ((eq(kind_2612, S(W[603])))) { (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
+(void)js_mcall(g_1663, W[257], M_roundRect, 5, Vs({ N((-0.85f)), N((-0.75f)), N(1.9f), N(1.75f), N(0.7f) }));
 set(g_1663, W[233], c_2614, &C[1531]);
 (void)js_mcall(g_1663, W[167], M_fill, 0, nullptr);
 (void)js_call(f_2622, 5, Vs({ N((-0.05f)), N((-0.4f)), N(0.02f), N((-1.75f)), N(0.66f) }));
 { V l_3183 = js_arr(Vs({ N((-0.2f)), N(0.2f), N(0.6f) }), 3); if (l_3183.t != T_OBJ || l_3183.o->kind != K_ARR) js_bad("for of"); else for (int i_3184 = 0; i_3184 < l_3183.o->n; i_3184++) { V y_2639 = l_3183.o->v[i_3184]; (void)y_2639; { (void)b299(ink_2615, N(0.13f), js_arr(Vs({ N(0.45f), y_2639, N(0.95f), y_2639 }), 4)); } } } }
-if (((eq(kind_2612, S(W[606]))) || (eq(kind_2612, S(W[576]))))) { (void)b246(N((float)(0)), N(0.05f), N((float)(1)), c_2614);
-bool p_2640 = eq(kind_2612, S(W[606])); (void)p_2640;
+if (((eq(kind_2612, S(W[604]))) || (eq(kind_2612, S(W[574]))))) { (void)b246(N((float)(0)), N(0.05f), N((float)(1)), c_2614);
+bool p_2640 = eq(kind_2612, S(W[604])); (void)p_2640;
 (void)js_call(f_2622, 5, Vs({ N(0.2f), N((-0.5f)), N(((p_2640) ? 2.1f : 2.f)), N(((p_2640) ? (-0.95f) : (-0.72f))), N(0.5f) }));
 (void)js_call(f_2622, 5, Vs({ N(0.2f), N(((p_2640) ? 0.05f : 0.55f)), N(((p_2640) ? 2.2f : 1.8f)), N(((p_2640) ? 0.15f : 0.75f)), N(((p_2640) ? 0.5f : 0.46f)) }));
 (void)js_call(f_2622, 6, Vs({ N((-0.2f)), N((-0.5f)), N(((p_2640) ? 0.85f : 0.55f)), N(((p_2640) ? 0.5f : (-0.02f))), N(0.48f), b240(c_2614, N(0.08f)) }));
 if ((p_2640)) { (void)b299(ink_2615, N(0.13f), js_arr(Vs({ N(0.5f), N(0.78f), N(0.8f), N(0.7f) }), 4)); } else { { V l_3186 = js_arr(Vs({ N((float)(0)), N(0.32f) }), 2); if (l_3186.t != T_OBJ || l_3186.o->kind != K_ARR) js_bad("for of"); else for (int i_3187 = 0; i_3187 < l_3186.o->n; i_3187++) { V y_2641 = l_3186.o->v[i_3187]; (void)y_2641; { (void)b299(ink_2615, N(0.13f), js_arr(Vs({ N(0.7f), y_2641, N((float)(1)), y_2641 }), 4)); } } } } }
-if ((eq(kind_2612, S(W[471])))) { (void)b247(N(0.35f), N(0.05f), N(1.35f), N(0.98f), N((float)(0)), c_2614);
+if ((eq(kind_2612, S(W[469])))) { (void)b247(N(0.35f), N(0.05f), N(1.35f), N(0.98f), N((float)(0)), c_2614);
 (void)js_call(f_2622, 5, Vs({ N((-0.1f)), N((-0.4f)), N(0.75f), N((-1.15f)), N(0.7f) }));
 (void)js_call(cuff_2623, 3, Vs({ N((-0.95f)), N(0.72f), b240(c_2614, N(0.28f)) })); }
-if ((eq(kind_2612, S(W[472])))) { (void)b246(N(0.05f), N((float)(0)), N(1.f), c_2614);
+if ((eq(kind_2612, S(W[470])))) { (void)b246(N(0.05f), N((float)(0)), N(1.f), c_2614);
 { V l_3189 = js_arr(Vs({ N((-0.55f)), N((float)(0)), N(0.55f) }), 3); if (l_3189.t != T_OBJ || l_3189.o->kind != K_ARR) js_bad("for of"); else for (int i_3190 = 0; i_3190 < l_3189.o->n; i_3190++) { V y_2642 = l_3189.o->v[i_3190]; (void)y_2642; { (void)js_call(f_2622, 5, Vs({ N(0.3f), y_2642, N((1.6f - (fabsf(num(y_2642)) * 0.4f))), N((num(y_2642) * 1.25f)), N(0.62f) })); } } }
 (void)js_call(f_2622, 5, Vs({ N((-0.1f)), N((-0.4f)), N(0.5f), N((-1.25f)), N(0.6f) }));
 { V l_3192 = js_arr(Vs({ N((-0.3f)), N((float)(0)), N(0.3f) }), 3); if (l_3192.t != T_OBJ || l_3192.o->kind != K_ARR) js_bad("for of"); else for (int i_3193 = 0; i_3193 < l_3192.o->n; i_3193++) { V y_2643 = l_3192.o->v[i_3193]; (void)y_2643; { (void)b299(ink_2615, N(0.11f), js_arr(Vs({ N((-0.35f)), y_2643, N(0.25f), y_2643 }), 4)); } } }
 (void)js_call(cuff_2623, 3, Vs({ N((-1.f)), N(0.7f), b240(c_2614, N(0.14f)) })); }
-if ((eq(kind_2612, S(W[473])))) { (void)b247(N(0.45f), N(0.1f), N(1.5f), N(1.28f), N((float)(0)), c_2614);
+if ((eq(kind_2612, S(W[471])))) { (void)b247(N(0.45f), N(0.1f), N(1.5f), N(1.28f), N((float)(0)), c_2614);
 (void)js_call(f_2622, 6, Vs({ N((-0.1f)), N((-0.65f)), N(0.85f), N((-1.f)), N(0.85f), b240(c_2614, N(0.1f)) }));
 (void)b247(N(0.75f), N((-0.35f)), N(0.3f), N(0.18f), N((float)(0)), b237(c_2614, PALE_1655, N(0.35f)));
 (void)js_call(f_2622, 6, Vs({ N((-1.1f)), N((-0.7f)), N((-1.1f)), N(0.7f), N(0.7f), PALE_1655 })); }
-if ((eq(kind_2612, S(W[607])))) { (void)b247(N(0.2f), N((float)(0)), N(1.25f), N(1.08f), N((float)(0)), c_2614);
+if ((eq(kind_2612, S(W[605])))) { (void)b247(N(0.2f), N((float)(0)), N(1.25f), N(1.08f), N((float)(0)), c_2614);
 { V l_3195 = js_arr(Vs({ N((-0.72f)), N((float)(0)), N(0.72f) }), 3); if (l_3195.t != T_OBJ || l_3195.o->kind != K_ARR) js_bad("for of"); else for (int i_3196 = 0; i_3196 < l_3195.o->n; i_3196++) { V y_2645 = l_3195.o->v[i_3196]; (void)y_2645; { (void)b246(N((1.2f - (fabsf(num(y_2645)) * 0.25f))), y_2645, N(0.44f), c_2614); } } }
-V pad_2644 = (((b239(own_2613) < 0.3f)) ? S(W[456]) : S(W[925])); (void)pad_2644;
+V pad_2644 = (((b239(own_2613) < 0.3f)) ? S(W[454]) : S(W[924])); (void)pad_2644;
 (void)b247(N(0.1f), N((float)(0)), N(0.42f), N(0.5f), N((float)(0)), pad_2644);
 { V l_3198 = js_arr(Vs({ N((-0.66f)), N((float)(0)), N(0.66f) }), 3); if (l_3198.t != T_OBJ || l_3198.o->kind != K_ARR) js_bad("for of"); else for (int i_3199 = 0; i_3199 < l_3198.o->n; i_3199++) { V y_2646 = l_3198.o->v[i_3199]; (void)y_2646; { (void)b246(N((1.05f - (fabsf(num(y_2646)) * 0.22f))), y_2646, N(0.19f), pad_2644); } } } }
-if ((eq(kind_2612, S(W[608])))) { (void)b246(N((float)(0)), N((float)(0)), N((float)(1)), c_2614);
+if ((eq(kind_2612, S(W[606])))) { (void)b246(N((float)(0)), N((float)(0)), N((float)(1)), c_2614);
 { V l_3201 = js_arr(Vs({ N((-0.85f)), N((-0.28f)), N(0.28f), N(0.85f) }), 4); if (l_3201.t != T_OBJ || l_3201.o->kind != K_ARR) js_bad("for of"); else for (int i_3202 = 0; i_3202 < l_3201.o->n; i_3202++) { V y_2647 = l_3201.o->v[i_3202]; (void)y_2647; { float x_2648 = (1.35f - (fabsf(num(y_2647)) * 0.4f)); (void)x_2648;
 (void)js_call(f_2622, 5, Vs({ N(0.2f), N((num(y_2647) * 0.7f)), N(x_2648), y_2647, N(0.44f) }));
 (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
@@ -5934,7 +5934,7 @@ if ((eq(kind_2612, S(W[608])))) { (void)b246(N((float)(0)), N((float)(0)), N((fl
 (void)js_mcall(g_1663, W[235], M_closePath, 0, nullptr);
 set(g_1663, W[233], PALE_1655, &C[1532]);
 (void)js_mcall(g_1663, W[167], M_fill, 0, nullptr); } } } }
-if ((eq(kind_2612, S(W[474])))) { (void)js_call(f_2622, 5, Vs({ N((-0.5f)), N((float)(0)), N(0.1f), N((float)(0)), N(0.8f) }));
+if ((eq(kind_2612, S(W[472])))) { (void)js_call(f_2622, 5, Vs({ N((-0.5f)), N((float)(0)), N(0.1f), N((float)(0)), N(0.8f) }));
 (void)b246(N(0.25f), N((float)(0)), N(0.62f), b240(c_2614, N(0.2f)));
 { V l_3204 = js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2); if (l_3204.t != T_OBJ || l_3204.o->kind != K_ARR) js_bad("for of"); else for (int i_3205 = 0; i_3205 < l_3204.o->n; i_3205++) { V s_2649 = l_3204.o->v[i_3205]; (void)s_2649; { (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
 (void)js_mcall(g_1663, W[226], M_moveTo, 2, Vs({ N(0.3f), N((num(s_2649) * 0.3f)) }));
@@ -5943,7 +5943,7 @@ set(g_1663, W[232], val(0.42f), &C[1533]);
 set(g_1663, W[234], c_2614, &C[1534]);
 (void)js_mcall(g_1663, W[236], M_stroke, 0, nullptr); } } }
 (void)b246(N(0.25f), N((float)(0)), N(0.22f), b241(own_2613)); }
-if ((eq(kind_2612, S(W[475])))) { (void)js_call(f_2622, 6, Vs({ N((-0.45f)), N((-0.45f)), N((-0.45f)), N(0.45f), N(0.9f), S(W[459]) }));
+if ((eq(kind_2612, S(W[473])))) { (void)js_call(f_2622, 6, Vs({ N((-0.45f)), N((-0.45f)), N((-0.45f)), N(0.45f), N(0.9f), S(W[457]) }));
 (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
 (void)js_mcall(g_1663, W[226], M_moveTo, 2, Vs({ N(0.1f), N((float)(0)) }));
 (void)js_mcall(g_1663, W[241], M_lineTo, 2, Vs({ N(0.65f), N((float)(0)) }));
@@ -5962,7 +5962,7 @@ return b240(c_2661, N((tru(E[0]) ? 0.16f : 0.06f)));
 static V w393(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b393(E, (n > 0 ? A[0] : UNDEF))); }
 /* plain, avatar-draw.js:310 */
 static V b394(V *E, V b_2662) {
-return ({ auto t_3211 = B(eq(js_mcall(P_1639, W[23], M_none, 2, Vs({ get(b_2662, W[787], &C[1548]), S(W[363]) })), S(W[364]))); tru(t_3211) ? t_3211 : ({ auto t_3212 = E[0]; tru(t_3212) ? get(get(get(b_2662, W[787], &C[1549]), W[362], &C[1550]), W[328], &C[1551]) : t_3212; }); });
+return ({ auto t_3211 = B(eq(js_mcall(P_1639, W[23], M_none, 2, Vs({ get(b_2662, W[786], &C[1548]), S(W[361]) })), S(W[362]))); tru(t_3211) ? t_3211 : ({ auto t_3212 = E[0]; tru(t_3212) ? get(get(get(b_2662, W[786], &C[1549]), W[360], &C[1550]), W[326], &C[1551]) : t_3212; }); });
 }
 static V w394(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b394(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-draw.js:310 */
@@ -5973,40 +5973,40 @@ return UNDEF;
 static V w395(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b395(E, (n > 0 ? A[0] : UNDEF))); }
 /* under, avatar-draw.js:250 */
 static V b375(V c_2490) {
-return (((b239(c_2490) > 0.8f)) ? S(W[426]) : PALE_1655);
+return (((b239(c_2490) > 0.8f)) ? S(W[424]) : PALE_1655);
 }
 static V w375(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b375((n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-draw.js:311 */
 static V b396(V *E, V b_2664) {
-V s_2665 = idx(SHIRT_1718, js_mcall(P_1639, W[23], M_none, 2, Vs({ get(b_2664, W[787], &C[1552]), S(W[351]) }))); (void)s_2665;
-V A_2666 = get(get(b_2664, W[787], &C[1553]), W[351], &C[1554]); (void)A_2666;
+V s_2665 = idx(SHIRT_1718, js_mcall(P_1639, W[23], M_none, 2, Vs({ get(b_2664, W[786], &C[1552]), S(W[349]) }))); (void)s_2665;
+V A_2666 = get(get(b_2664, W[786], &C[1553]), W[349], &C[1554]); (void)A_2666;
 if (!tru(get(s_2665, W[29], &C[1555]))) { return UNDEF; }
 V l_2667 = js_call(cl_1649, 3, Vs({ N((num(get(s_2665, W[29], &C[1556])) * num((((num(get(s_2665, W[29], &C[1557])) > 0.7f)) ? js_call(mix_1648, 3, Vs({ N(0.45f), N(1.02f), N(mn((float)(1), (num(get(A_2666, W[29], &C[1558])) * (float)(2)))) })) : js_call(mix_1648, 3, Vs({ N(0.4f), N(1.9f), get(A_2666, W[29], &C[1559]) })))))), N(0.1f), N(0.97f) })); (void)l_2667;
-V c0_2668 = js_mcall(P_1639, W[30], M_none, 2, Vs({ get(b_2664, W[787], &C[1560]), S(W[351]) })); (void)c0_2668;
-V z1_2669 = b242(get(b_2664, W[787], &C[1561]), S(W[351]), c0_2668); (void)z1_2669;
-V c_2670 = (tru(get(s_2665, W[926], &C[1562])) ? b375(c0_2668) : (tru(get(s_2665, W[927], &C[1563])) ? ((eq(z1_2669, DARK_1653)) ? PALE_1655 : z1_2669) : c0_2668)); (void)c_2670;
-float W_2671 = (num(E[0]) + (num(js_add(js_add(({ auto t_3213 = get(s_2665, W[878], &C[1564]); tru(t_3213) ? t_3213 : N((float)(0)); }), 0.06f), (0.16f * num(get(A_2666, W[24], &C[1565]))))) * num(S_1664))); (void)W_2671;
-V o_2672 = js_mcall(b251(E[1], N((float)(0)), l_2667), W[268], M_map, 1, Vs({ at_1667 })); (void)o_2672;
+V c0_2668 = js_mcall(P_1639, W[30], M_none, 2, Vs({ get(b_2664, W[786], &C[1560]), S(W[349]) })); (void)c0_2668;
+V z1_2669 = b242(get(b_2664, W[786], &C[1561]), S(W[349]), c0_2668); (void)z1_2669;
+V c_2670 = (tru(get(s_2665, W[925], &C[1562])) ? b375(c0_2668) : (tru(get(s_2665, W[926], &C[1563])) ? ((eq(z1_2669, DARK_1653)) ? PALE_1655 : z1_2669) : c0_2668)); (void)c_2670;
+float W_2671 = (num(E[0]) + (num(js_add(js_add(({ auto t_3213 = get(s_2665, W[877], &C[1564]); tru(t_3213) ? t_3213 : N((float)(0)); }), 0.06f), (0.16f * num(get(A_2666, W[24], &C[1565]))))) * num(S_1664))); (void)W_2671;
+V o_2672 = js_mcall(b251(E[1], N((float)(0)), l_2667), W[266], M_map, 1, Vs({ at_1667 })); (void)o_2672;
 (void)b244(o_2672, N(W_2671), js_call(E[2], 1, Vs({ c_2670 })), UNDEF);
-if (tru(get(s_2665, W[928], &C[1566]))) { set(g_1663, W[231], S(W[250]), &C[1567]);
-(void)({ auto a_3214 = js_mcall(b251(E[1], N((num(l_2667) * 0.55f)), l_2667), W[268], M_map, 1, Vs({ at_1667 })); auto a_3215 = N((W_2671 * 1.35f)); auto a_3216 = js_call(E[2], 1, Vs({ c_2670 })); auto a_3217 = UNDEF; b244(a_3214, a_3215, a_3216, a_3217); });
+if (tru(get(s_2665, W[927], &C[1566]))) { set(g_1663, W[231], S(W[250]), &C[1567]);
+(void)({ auto a_3214 = js_mcall(b251(E[1], N((num(l_2667) * 0.55f)), l_2667), W[266], M_map, 1, Vs({ at_1667 })); auto a_3215 = N((W_2671 * 1.35f)); auto a_3216 = js_call(E[2], 1, Vs({ c_2670 })); auto a_3217 = UNDEF; b244(a_3214, a_3215, a_3216, a_3217); });
 set(g_1663, W[231], S(W[229]), &C[1568]); }
-if (tru(get(s_2665, W[929], &C[1569]))) { V q_2673 = RAINBOW_1717; (void)q_2673;
+if (tru(get(s_2665, W[928], &C[1569]))) { V q_2673 = RAINBOW_1717; (void)q_2673;
 set(g_1663, W[231], S(W[250]), &C[1570]);
-{ int i_2674 = 0; (void)i_2674; for (; ((i_2674 < 5)); i_2674++) { (void)({ auto a_3218 = js_mcall(b251(E[1], N(((num(l_2667) * (float)(i_2674)) / (float)(5))), N(((num(l_2667) * (float)((i_2674 + 1))) / (float)(5)))), W[268], M_map, 1, Vs({ at_1667 })); auto a_3219 = N(W_2671); auto a_3220 = js_call(E[2], 1, Vs({ idx(q_2673, i_2674) })); auto a_3221 = UNDEF; b244(a_3218, a_3219, a_3220, a_3221); }); } }
+{ int i_2674 = 0; (void)i_2674; for (; ((i_2674 < 5)); i_2674++) { (void)({ auto a_3218 = js_mcall(b251(E[1], N(((num(l_2667) * (float)(i_2674)) / (float)(5))), N(((num(l_2667) * (float)((i_2674 + 1))) / (float)(5)))), W[266], M_map, 1, Vs({ at_1667 })); auto a_3219 = N(W_2671); auto a_3220 = js_call(E[2], 1, Vs({ idx(q_2673, i_2674) })); auto a_3221 = UNDEF; b244(a_3218, a_3219, a_3220, a_3221); }); } }
 set(g_1663, W[231], S(W[229]), &C[1571]); }
-if (tru(get(s_2665, W[930], &C[1572]))) { set(g_1663, W[231], S(W[250]), &C[1573]);
-{ float v_2675 = 0.12f; (void)v_2675; for (; ((v_2675 < num(l_2667))); ({ auto t_3222 = (v_2675 + 0.16f); v_2675 = t_3222; t_3222; })) { (void)({ auto a_3224 = js_mcall(b251(E[1], N(v_2675), N((v_2675 + 0.035f))), W[268], M_map, 1, Vs({ at_1667 })); auto a_3225 = N(W_2671); auto a_3226 = js_call(E[2], 1, Vs({ ({ auto t_3223 = js_mcall(P_1639, W[31], M_trim, 2, Vs({ get(b_2664, W[787], &C[1574]), S(W[351]) })); tru(t_3223) ? t_3223 : b240(c_2670, N(0.3f)); }) })); auto a_3227 = UNDEF; b244(a_3224, a_3225, a_3226, a_3227); }); } }
+if (tru(get(s_2665, W[929], &C[1572]))) { set(g_1663, W[231], S(W[250]), &C[1573]);
+{ float v_2675 = 0.12f; (void)v_2675; for (; ((v_2675 < num(l_2667))); ({ auto t_3222 = (v_2675 + 0.16f); v_2675 = t_3222; t_3222; })) { (void)({ auto a_3224 = js_mcall(b251(E[1], N(v_2675), N((v_2675 + 0.035f))), W[266], M_map, 1, Vs({ at_1667 })); auto a_3225 = N(W_2671); auto a_3226 = js_call(E[2], 1, Vs({ ({ auto t_3223 = js_mcall(P_1639, W[31], M_trim, 2, Vs({ get(b_2664, W[786], &C[1574]), S(W[349]) })); tru(t_3223) ? t_3223 : b240(c_2670, N(0.3f)); }) })); auto a_3227 = UNDEF; b244(a_3224, a_3225, a_3226, a_3227); }); } }
 set(g_1663, W[231], S(W[229]), &C[1575]); }
-if (tru(get(s_2665, W[931], &C[1576]))) { { V l_3228 = js_arr(Vs({ N(0.3f), N(0.72f) }), 2); if (l_3228.t != T_OBJ || l_3228.o->kind != K_ARR) js_bad("for of"); else for (int i_3229 = 0; i_3229 < l_3228.o->n; i_3229++) { V v_2676 = l_3228.o->v[i_3229]; (void)v_2676; { V k_2677 = b243(idx(b251(E[1], N((num(l_2667) * num(v_2676))), N(((num(l_2667) * num(v_2676)) + 0.01f))), 0)); (void)k_2677;
+if (tru(get(s_2665, W[930], &C[1576]))) { { V l_3228 = js_arr(Vs({ N(0.3f), N(0.72f) }), 2); if (l_3228.t != T_OBJ || l_3228.o->kind != K_ARR) js_bad("for of"); else for (int i_3229 = 0; i_3229 < l_3228.o->n; i_3229++) { V v_2676 = l_3228.o->v[i_3229]; (void)v_2676; { V k_2677 = b243(idx(b251(E[1], N((num(l_2667) * num(v_2676))), N(((num(l_2667) * num(v_2676)) + 0.01f))), 0)); (void)k_2677;
 (void)b246(idx(k_2677, 0), idx(k_2677, 1), N((0.09f * num(S_1664))), js_call(E[2], 1, Vs({ z1_2669 }))); } } } }
-if (tru(get(s_2665, W[932], &C[1577]))) { { int i_2678 = 1; (void)i_2678; for (; ((i_2678 < 4)); i_2678++) { V z_2679 = js_mcall(b251(E[1], N(((num(l_2667) * (float)(i_2678)) / (float)(4))), N((((num(l_2667) * (float)(i_2678)) / (float)(4)) + 0.05f))), W[268], M_map, 1, Vs({ at_1667 })); (void)z_2679;
+if (tru(get(s_2665, W[931], &C[1577]))) { { int i_2678 = 1; (void)i_2678; for (; ((i_2678 < 4)); i_2678++) { V z_2679 = js_mcall(b251(E[1], N(((num(l_2667) * (float)(i_2678)) / (float)(4))), N((((num(l_2667) * (float)(i_2678)) / (float)(4)) + 0.05f))), W[266], M_map, 1, Vs({ at_1667 })); (void)z_2679;
 set(g_1663, W[231], S(W[250]), &C[1578]);
 (void)b244(z_2679, N(W_2671), js_call(E[2], 1, Vs({ z1_2669 })), UNDEF);
 set(g_1663, W[231], S(W[229]), &C[1579]); } } }
-if (tru(get(s_2665, W[933], &C[1580]))) { (void)({ auto a_3231 = js_mcall(b251(E[1], N((num(l_2667) - 0.05f)), l_2667), W[268], M_map, 1, Vs({ at_1667 })); auto a_3232 = N((W_2671 * 0.95f)); auto a_3233 = js_call(E[2], 1, Vs({ b240(c_2670, N(0.22f)) })); auto a_3234 = UNDEF; b244(a_3231, a_3232, a_3233, a_3234); }); }
-if ((tru(get(s_2665, W[934], &C[1581])) && !tru(get(s_2665, W[927], &C[1582])))) { (void)({ auto a_3235 = js_mcall(b251(E[1], l_2667, N(mn((float)(1), num(js_add(l_2667, 0.03f))))), W[268], M_map, 1, Vs({ at_1667 })); auto a_3236 = N((W_2671 * 0.86f)); auto a_3237 = js_call(E[2], 1, Vs({ PALE_1655 })); auto a_3238 = UNDEF; b244(a_3235, a_3236, a_3237, a_3238); }); }
-if (tru(get(s_2665, W[935], &C[1583]))) { (void)({ auto a_3239 = js_mcall(b251(E[1], N((num(l_2667) - 0.03f)), l_2667), W[268], M_map, 1, Vs({ at_1667 })); auto a_3240 = N((W_2671 * 0.98f)); auto a_3241 = js_call(E[2], 1, Vs({ z1_2669 })); auto a_3242 = UNDEF; b244(a_3239, a_3240, a_3241, a_3242); }); }
+if (tru(get(s_2665, W[932], &C[1580]))) { (void)({ auto a_3231 = js_mcall(b251(E[1], N((num(l_2667) - 0.05f)), l_2667), W[266], M_map, 1, Vs({ at_1667 })); auto a_3232 = N((W_2671 * 0.95f)); auto a_3233 = js_call(E[2], 1, Vs({ b240(c_2670, N(0.22f)) })); auto a_3234 = UNDEF; b244(a_3231, a_3232, a_3233, a_3234); }); }
+if ((tru(get(s_2665, W[933], &C[1581])) && !tru(get(s_2665, W[926], &C[1582])))) { (void)({ auto a_3235 = js_mcall(b251(E[1], l_2667, N(mn((float)(1), num(js_add(l_2667, 0.03f))))), W[266], M_map, 1, Vs({ at_1667 })); auto a_3236 = N((W_2671 * 0.86f)); auto a_3237 = js_call(E[2], 1, Vs({ PALE_1655 })); auto a_3238 = UNDEF; b244(a_3235, a_3236, a_3237, a_3238); }); }
+if (tru(get(s_2665, W[934], &C[1583]))) { (void)({ auto a_3239 = js_mcall(b251(E[1], N((num(l_2667) - 0.03f)), l_2667), W[266], M_map, 1, Vs({ at_1667 })); auto a_3240 = N((W_2671 * 0.98f)); auto a_3241 = js_call(E[2], 1, Vs({ z1_2669 })); auto a_3242 = UNDEF; b244(a_3239, a_3240, a_3241, a_3242); }); }
 return UNDEF;
 }
 static V w396(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b396(E, (n > 0 ? A[0] : UNDEF))); }
@@ -6018,47 +6018,47 @@ return UNDEF;
 static V w397(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b397(E, (n > 0 ? A[0] : UNDEF))); }
 /* arm, avatar-draw.js:308 */
 static V b392(V B_2650, V m_2651, V L_2652, V far_2653) {
-V q_2654 = get(B_2650, W[785], &C[1537]); (void)q_2654;
-V D_2655 = get(B_2650, W[788], &C[1538]); (void)D_2655;
-V skin_2656 = idx(get(get(P_1639, W[648], &C[1539]), W[469], &C[1540]), get(get(get(B_2650, W[787], &C[1541]), W[330], &C[1542]), W[329], &C[1543])); (void)skin_2656;
-V p_2657 = b249(idx(q_2654, js_add(get(I_1641, W[825], &C[1544]), m_2651)), idx(q_2654, js_add(get(I_1641, W[827], &C[1545]), m_2651)), idx(q_2654, js_add(get(I_1641, W[829], &C[1546]), m_2651)), (float)(12), 0.7f); (void)p_2657;
-float w_2658 = ((0.36f * num(get(D_2655, W[784], &C[1547]))) * num(S_1664)); (void)w_2658;
+V q_2654 = get(B_2650, W[783], &C[1537]); (void)q_2654;
+V D_2655 = get(B_2650, W[787], &C[1538]); (void)D_2655;
+V skin_2656 = idx(get(get(P_1639, W[646], &C[1539]), W[467], &C[1540]), get(get(get(B_2650, W[786], &C[1541]), W[328], &C[1542]), W[327], &C[1543])); (void)skin_2656;
+V p_2657 = b249(idx(q_2654, js_add(get(I_1641, W[824], &C[1544]), m_2651)), idx(q_2654, js_add(get(I_1641, W[826], &C[1545]), m_2651)), idx(q_2654, js_add(get(I_1641, W[828], &C[1546]), m_2651)), (float)(12), 0.7f); (void)p_2657;
+float w_2658 = ((0.36f * num(get(D_2655, W[782], &C[1547]))) * num(S_1664)); (void)w_2658;
 V dim_2659 = js_fn(w393, Vs({ far_2653 }), 1); (void)dim_2659;
-(void)({ auto a_3207 = js_mcall(p_2657, W[268], M_map, 1, Vs({ at_1667 })); auto a_3208 = N(w_2658); auto a_3209 = js_call(dim_2659, 1, Vs({ skin_2656 })); auto a_3210 = UNDEF; b244(a_3207, a_3208, a_3209, a_3210); });
+(void)({ auto a_3207 = js_mcall(p_2657, W[266], M_map, 1, Vs({ at_1667 })); auto a_3208 = N(w_2658); auto a_3209 = js_call(dim_2659, 1, Vs({ skin_2656 })); auto a_3210 = UNDEF; b244(a_3207, a_3208, a_3209, a_3210); });
 V plain_2660 = js_fn(w394, Vs({ m_2651 }), 1); (void)plain_2660;
-(void)js_call(L_2652, 2, Vs({ S(W[363]), js_fn(w395, Vs({ plain_2660, m_2651, far_2653 }), 3) }));
-(void)js_call(L_2652, 2, Vs({ S(W[351]), js_fn(w396, Vs({ val(w_2658), p_2657, dim_2659 }), 3) }));
-(void)js_call(L_2652, 2, Vs({ S(W[363]), js_fn(w397, Vs({ plain_2660, m_2651, far_2653 }), 3) }));
+(void)js_call(L_2652, 2, Vs({ S(W[361]), js_fn(w395, Vs({ plain_2660, m_2651, far_2653 }), 3) }));
+(void)js_call(L_2652, 2, Vs({ S(W[349]), js_fn(w396, Vs({ val(w_2658), p_2657, dim_2659 }), 3) }));
+(void)js_call(L_2652, 2, Vs({ S(W[361]), js_fn(w397, Vs({ plain_2660, m_2651, far_2653 }), 3) }));
 return UNDEF;
 }
 static V w392(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b392((n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF), (n > 2 ? A[2] : UNDEF), (n > 3 ? A[3] : UNDEF))); }
 /* a function, avatar-draw.js:319 */
 static V b399(V *E, V b_2687) {
-if ((tru(get(b_2687, W[792], &C[1598])) && (eq(get(get(b_2687, W[792], &C[1599]), W[171], &C[1600]), S(W[351]))))) { return UNDEF; }
-V c_2688 = js_mcall(P_1639, W[30], M_none, 2, Vs({ get(b_2687, W[787], &C[1601]), S(W[355]) })); (void)c_2688;
-(void)b379(E[0], N((-0.12f)), N(0.16f), (0.03f + (0.06f * num(get(get(get(b_2687, W[787], &C[1602]), W[355], &C[1603]), W[24], &C[1604])))), c_2688, 0.3f);
+if ((tru(get(b_2687, W[791], &C[1598])) && (eq(get(get(b_2687, W[791], &C[1599]), W[171], &C[1600]), S(W[349]))))) { return UNDEF; }
+V c_2688 = js_mcall(P_1639, W[30], M_none, 2, Vs({ get(b_2687, W[786], &C[1601]), S(W[353]) })); (void)c_2688;
+(void)b379(E[0], N((-0.12f)), N(0.16f), (0.03f + (0.06f * num(get(get(get(b_2687, W[786], &C[1602]), W[353], &C[1603]), W[24], &C[1604])))), c_2688, 0.3f);
 return UNDEF;
 }
 static V w399(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b399(E, (n > 0 ? A[0] : UNDEF))); }
 /* on1, avatar-draw.js:322 */
 static V b401(V *E, V v_2701, V a_2702, V k_2703) {
-if (k_2703.t == T_UNDEF) k_2703 = N((float)(0)); return b243(js_mcall(E[0], W[469], M_none, 3, Vs({ v_2701, a_2702, js_add(E[1], k_2703) })));
+if (k_2703.t == T_UNDEF) k_2703 = N((float)(0)); return b243(js_mcall(E[0], W[467], M_none, 3, Vs({ v_2701, a_2702, js_add(E[1], k_2703) })));
 }
 static V w401(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b401(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF), (n > 2 ? A[2] : UNDEF))); }
 /* around, avatar-draw.js:326 */
 static V b402(V *E, V v_2705, float w_2706, V col_2707) {
 V p_2708 = js_arr(nullptr, 0); (void)p_2708;
 { int k_2709 = (-5); (void)k_2709; for (; ((k_2709 <= 5)); k_2709++) { float a_2710 = ((((float)(k_2709) / (float)(5)) * PI_1650) / (float)(2)); (void)a_2710;
-V F_2711 = get(get(E[0], W[905], &C[1628]), W[579], &C[1629]); (void)F_2711;
-(void)js_mcall(p_2708, W[239], M_push, 1, Vs({ js_call(E[1], 2, Vs({ v_2705, N((a_2710 - atan2f(num(idx(get(F_2711, W[805], &C[1630]), 0)), num(idx(get(F_2711, W[805], &C[1631]), 2))))) })) })); } }
+V F_2711 = get(get(E[0], W[904], &C[1628]), W[577], &C[1629]); (void)F_2711;
+(void)js_mcall(p_2708, W[239], M_push, 1, Vs({ js_call(E[1], 2, Vs({ v_2705, N((a_2710 - atan2f(num(idx(get(F_2711, W[804], &C[1630]), 0)), num(idx(get(F_2711, W[804], &C[1631]), 2))))) })) })); } }
 (void)b244(p_2708, N((w_2706 * num(S_1664))), col_2707, UNDEF);
 return UNDEF;
 }
 static V w402(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b402(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? num(A[1]) : NAN), (n > 2 ? A[2] : UNDEF))); }
 /* seen, avatar-draw.js:326 */
 static V b403(V *E, V v_2712, V a_2713) {
-V p_2714 = js_mcall(E[0], W[469], M_none, 3, Vs({ v_2712, a_2713, E[1] })); (void)p_2714;
-return (((num(idx(js_call(sub_1643, 2, Vs({ p_2714, js_mcall(E[0], W[906], M_none, 1, Vs({ v_2712 })) })), 2)) > 0.06f)) ? b243(p_2714) : NUL_());
+V p_2714 = js_mcall(E[0], W[467], M_none, 3, Vs({ v_2712, a_2713, E[1] })); (void)p_2714;
+return (((num(idx(js_call(sub_1643, 2, Vs({ p_2714, js_mcall(E[0], W[905], M_none, 1, Vs({ v_2712 })) })), 2)) > 0.06f)) ? b243(p_2714) : NUL_());
 return UNDEF;
 }
 static V w403(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b403(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
@@ -6074,88 +6074,88 @@ return b245(js_arr(Vs({ js_call(E[0], 2, Vs({ N(1.02f), N((-num(w_2732))) })), j
 static V w405(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b405(E, (n > 0 ? num(A[0]) : NAN), (n > 1 ? A[1] : UNDEF), (n > 2 ? A[2] : UNDEF))); }
 /* a function, avatar-draw.js:321 */
 static V b400(V *E, V b_2689) {
-V s_2690 = idx(SHIRT_1718, js_mcall(P_1639, W[23], M_none, 2, Vs({ get(b_2689, W[787], &C[1607]), S(W[351]) }))); (void)s_2690;
-V A_2691 = get(get(b_2689, W[787], &C[1608]), W[351], &C[1609]); (void)A_2691;
-V c_2692 = js_mcall(P_1639, W[30], M_none, 2, Vs({ get(b_2689, W[787], &C[1610]), S(W[351]) })); (void)c_2692;
-V z_2693 = b242(get(b_2689, W[787], &C[1611]), S(W[351]), c_2692); (void)z_2693;
-V more_2694 = js_add(js_add(({ auto t_3247 = get(s_2690, W[878], &C[1612]); tru(t_3247) ? t_3247 : N((float)(0)); }), 0.02f), (0.2f * (num(get(A_2691, W[24], &C[1613])) - 0.3f))); (void)more_2694;
-V base_2695 = (tru(get(s_2690, W[926], &C[1614])) ? b375(c_2692) : c_2692); (void)base_2695;
-V front_2696 = get(E[0], W[703], &C[1615]); (void)front_2696;
+V s_2690 = idx(SHIRT_1718, js_mcall(P_1639, W[23], M_none, 2, Vs({ get(b_2689, W[786], &C[1607]), S(W[349]) }))); (void)s_2690;
+V A_2691 = get(get(b_2689, W[786], &C[1608]), W[349], &C[1609]); (void)A_2691;
+V c_2692 = js_mcall(P_1639, W[30], M_none, 2, Vs({ get(b_2689, W[786], &C[1610]), S(W[349]) })); (void)c_2692;
+V z_2693 = b242(get(b_2689, W[786], &C[1611]), S(W[349]), c_2692); (void)z_2693;
+V more_2694 = js_add(js_add(({ auto t_3247 = get(s_2690, W[877], &C[1612]); tru(t_3247) ? t_3247 : N((float)(0)); }), 0.02f), (0.2f * (num(get(A_2691, W[24], &C[1613])) - 0.3f))); (void)more_2694;
+V base_2695 = (tru(get(s_2690, W[925], &C[1614])) ? b375(c_2692) : c_2692); (void)base_2695;
+V front_2696 = get(E[0], W[701], &C[1615]); (void)front_2696;
 V on1_2697 = js_fn(w401, Vs({ E[0], more_2694 }), 2); (void)on1_2697;
-V sh_2698 = js_mcall(js_arr(Vs({ idx(E[1], get(I_1641, W[825], &C[1616])), idx(E[1], get(I_1641, W[826], &C[1617])) }), 2), W[268], M_map, 1, Vs({ at_1667 })); (void)sh_2698;
-if (tru(get(s_2690, W[937], &C[1618]))) { (void)b379(E[0], N((float)(0)), N(0.1f), 0.02f, E[2], 0.16f);
+V sh_2698 = js_mcall(js_arr(Vs({ idx(E[1], get(I_1641, W[824], &C[1616])), idx(E[1], get(I_1641, W[825], &C[1617])) }), 2), W[266], M_map, 1, Vs({ at_1667 })); (void)sh_2698;
+if (tru(get(s_2690, W[936], &C[1618]))) { (void)b379(E[0], N((float)(0)), N(0.1f), 0.02f, E[2], 0.16f);
 (void)b379(E[0], N(0.5f), N(0.98f), (-0.02f), E[2], 0.16f);
-(void)b244(sh_2698, N(((0.42f * num(get(E[3], W[784], &C[1619]))) * num(S_1664))), E[2], UNDEF); }
-if (tru(get(s_2690, W[938], &C[1620]))) { V p_2704 = b243(js_call(add_1642, 3, Vs({ js_mcall(E[0], W[906], M_none, 1, Vs({ N(0.98f) })), get(E[0], W[805], &C[1621]), N((-0.35f)) }))); (void)p_2704;
+(void)b244(sh_2698, N(((0.42f * num(get(E[3], W[782], &C[1619]))) * num(S_1664))), E[2], UNDEF); }
+if (tru(get(s_2690, W[937], &C[1620]))) { V p_2704 = b243(js_call(add_1642, 3, Vs({ js_mcall(E[0], W[905], M_none, 1, Vs({ N(0.98f) })), get(E[0], W[804], &C[1621]), N((-0.35f)) }))); (void)p_2704;
 (void)b246(idx(p_2704, 0), idx(p_2704, 1), N((0.62f * num(S_1664))), b240(c_2692, N(0.14f))); }
-(void)b379(E[0], N((num(get(s_2690, W[939], &C[1622])) - (0.1f * (num(get(A_2691, W[24], &C[1623])) - 0.5f)))), N((tru(get(s_2690, W[937], &C[1624])) ? 0.78f : 0.96f)), num(more_2694), base_2695, 0.22f);
-if (!tru(get(s_2690, W[937], &C[1625]))) { (void)b244(js_arr(Vs({ idx(sh_2698, 0), b243(js_mcall(E[0], W[906], M_none, 1, Vs({ N(0.98f) }))), idx(sh_2698, 1) }), 3), N((num(js_add((0.46f * num(get(E[3], W[784], &C[1626]))), more_2694)) * num(S_1664))), (tru(get(s_2690, W[929], &C[1627])) ? idx(RAINBOW_1717, 0) : base_2695), UNDEF); }
+(void)b379(E[0], N((num(get(s_2690, W[938], &C[1622])) - (0.1f * (num(get(A_2691, W[24], &C[1623])) - 0.5f)))), N((tru(get(s_2690, W[936], &C[1624])) ? 0.78f : 0.96f)), num(more_2694), base_2695, 0.22f);
+if (!tru(get(s_2690, W[936], &C[1625]))) { (void)b244(js_arr(Vs({ idx(sh_2698, 0), b243(js_mcall(E[0], W[905], M_none, 1, Vs({ N(0.98f) }))), idx(sh_2698, 1) }), 3), N((num(js_add((0.46f * num(get(E[3], W[782], &C[1626]))), more_2694)) * num(S_1664))), (tru(get(s_2690, W[928], &C[1627])) ? idx(RAINBOW_1717, 0) : base_2695), UNDEF); }
 V around_2699 = js_fn(w402, Vs({ E[0], on1_2697 }), 2); (void)around_2699;
 V seen_2700 = js_fn(w403, Vs({ E[0], more_2694 }), 2); (void)seen_2700;
-if (tru(get(s_2690, W[929], &C[1632]))) { { int i_2715 = 4; (void)i_2715; for (; ((i_2715 >= 0)); i_2715--) { (void)b379(E[0], js_add(get(s_2690, W[939], &C[1633]), 0.02f), js_call(mix_1648, 3, Vs({ get(s_2690, W[939], &C[1634]), N(0.9f), N(((float)((5 - i_2715)) / (float)(5))) })), num(js_add(more_2694, (0.004f * (float)((4 - i_2715))))), idx(RAINBOW_1717, i_2715), 0.06f); } } }
-if (tru(get(s_2690, W[930], &C[1635]))) { V col_2716 = ({ auto t_3248 = js_mcall(P_1639, W[31], M_trim, 2, Vs({ get(b_2689, W[787], &C[1636]), S(W[351]) })); tru(t_3248) ? t_3248 : b240(c_2692, N(0.3f)); }); (void)col_2716;
+if (tru(get(s_2690, W[928], &C[1632]))) { { int i_2715 = 4; (void)i_2715; for (; ((i_2715 >= 0)); i_2715--) { (void)b379(E[0], js_add(get(s_2690, W[938], &C[1633]), 0.02f), js_call(mix_1648, 3, Vs({ get(s_2690, W[938], &C[1634]), N(0.9f), N(((float)((5 - i_2715)) / (float)(5))) })), num(js_add(more_2694, (0.004f * (float)((4 - i_2715))))), idx(RAINBOW_1717, i_2715), 0.06f); } } }
+if (tru(get(s_2690, W[929], &C[1635]))) { V col_2716 = ({ auto t_3248 = js_mcall(P_1639, W[31], M_trim, 2, Vs({ get(b_2689, W[786], &C[1636]), S(W[349]) })); tru(t_3248) ? t_3248 : b240(c_2692, N(0.3f)); }); (void)col_2716;
 { int i_2717 = 0; (void)i_2717; for (; ((i_2717 < 5)); i_2717++) { (void)js_call(around_2699, 3, Vs({ N((0.02f + ((float)(i_2717) * 0.2f))), N(0.07f), col_2716 })); } }
 { int k_2718 = 0; (void)k_2718; for (; ((k_2718 < 10)); k_2718++) { float a_2719 = (((float)(k_2718) / (float)(10)) * TAU_1651); (void)a_2719;
-V p_2720 = js_mcall(js_mcall(js_arr(Vs({ N((float)(0)), N(0.3f), N(0.6f), N(0.9f) }), 4), W[268], M_map, 1, Vs({ js_fn(w404, Vs({ seen_2700, val(a_2719) }), 2) })), W[272], M_filter, 1, Vs({ js_global("Boolean") })); (void)p_2720;
+V p_2720 = js_mcall(js_mcall(js_arr(Vs({ N((float)(0)), N(0.3f), N(0.6f), N(0.9f) }), 4), W[266], M_map, 1, Vs({ js_fn(w404, Vs({ seen_2700, val(a_2719) }), 2) })), W[270], M_filter, 1, Vs({ js_global("Boolean") })); (void)p_2720;
 if (((js_len(p_2720) > (float)(1)))) { (void)b244(p_2720, N((0.07f * num(S_1664))), col_2716, UNDEF); } } } }
-if (tru(get(s_2690, W[931], &C[1637]))) { { int i_2722 = 0; (void)i_2722; for (; ((i_2722 < 4)); i_2722++) { { int k_2723 = 0; (void)k_2723; for (; ((k_2723 < 9)); k_2723++) { V p_2724 = js_call(seen_2700, 2, Vs({ N((0.05f + ((float)(i_2722) * 0.25f))), N(((((float)(k_2723) + ((float)((i_2722 % 2)) / (float)(2))) / (float)(9)) * TAU_1651)) })); (void)p_2724;
+if (tru(get(s_2690, W[930], &C[1637]))) { { int i_2722 = 0; (void)i_2722; for (; ((i_2722 < 4)); i_2722++) { { int k_2723 = 0; (void)k_2723; for (; ((k_2723 < 9)); k_2723++) { V p_2724 = js_call(seen_2700, 2, Vs({ N((0.05f + ((float)(i_2722) * 0.25f))), N(((((float)(k_2723) + ((float)((i_2722 % 2)) / (float)(2))) / (float)(9)) * TAU_1651)) })); (void)p_2724;
 if (tru(p_2724)) { (void)b246(idx(p_2724, 0), idx(p_2724, 1), N((0.085f * num(S_1664))), z_2693); } } } } } }
-if (tru(get(s_2690, W[937], &C[1638]))) { { V l_3249 = js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2); if (l_3249.t != T_OBJ || l_3249.o->kind != K_ARR) js_bad("for of"); else for (int i_3250 = 0; i_3250 < l_3249.o->n; i_3250++) { V m_2725 = l_3249.o->v[i_3250]; (void)m_2725; { { V l_3252 = js_arr(Vs({ N((float)(0)), N(PI_1650) }), 2); if (l_3252.t != T_OBJ || l_3252.o->kind != K_ARR) js_bad("for of"); else for (int i_3253 = 0; i_3253 < l_3252.o->n; i_3253++) { V z0_2726 = l_3252.o->v[i_3253]; (void)z0_2726; { V a_2727 = js_add(z0_2726, (num(m_2725) * (tru(z0_2726) ? (-0.6f) : 0.6f))); (void)a_2727;
-V F_2728 = js_mcall(E[0], W[469], M_none, 3, Vs({ N(0.74f), a_2727, more_2694 })); (void)F_2728;
-V G2_2729 = js_mcall(E[0], W[469], M_none, 3, Vs({ N(1.02f), a_2727, N((-0.12f)) })); (void)G2_2729;
-if (((num(idx(js_call(sub_1643, 2, Vs({ F_2728, js_mcall(E[0], W[906], M_none, 1, Vs({ N(0.74f) })) })), 2)) > (-0.05f)))) { (void)b244(js_arr(Vs({ b243(F_2728), b243(G2_2729) }), 2), N((0.24f * num(S_1664))), base_2695, UNDEF); } } } } } } } }
+if (tru(get(s_2690, W[936], &C[1638]))) { { V l_3249 = js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2); if (l_3249.t != T_OBJ || l_3249.o->kind != K_ARR) js_bad("for of"); else for (int i_3250 = 0; i_3250 < l_3249.o->n; i_3250++) { V m_2725 = l_3249.o->v[i_3250]; (void)m_2725; { { V l_3252 = js_arr(Vs({ N((float)(0)), N(PI_1650) }), 2); if (l_3252.t != T_OBJ || l_3252.o->kind != K_ARR) js_bad("for of"); else for (int i_3253 = 0; i_3253 < l_3252.o->n; i_3253++) { V z0_2726 = l_3252.o->v[i_3253]; (void)z0_2726; { V a_2727 = js_add(z0_2726, (num(m_2725) * (tru(z0_2726) ? (-0.6f) : 0.6f))); (void)a_2727;
+V F_2728 = js_mcall(E[0], W[467], M_none, 3, Vs({ N(0.74f), a_2727, more_2694 })); (void)F_2728;
+V G2_2729 = js_mcall(E[0], W[467], M_none, 3, Vs({ N(1.02f), a_2727, N((-0.12f)) })); (void)G2_2729;
+if (((num(idx(js_call(sub_1643, 2, Vs({ F_2728, js_mcall(E[0], W[905], M_none, 1, Vs({ N(0.74f) })) })), 2)) > (-0.05f)))) { (void)b244(js_arr(Vs({ b243(F_2728), b243(G2_2729) }), 2), N((0.24f * num(S_1664))), base_2695, UNDEF); } } } } } } } }
 if (tru(front_2696)) { V neck_2730 = js_fn(w405, Vs({ on1_2697 }), 1); (void)neck_2730;
-if (((((!tru(get(s_2690, W[940], &C[1639])) && !tru(get(s_2690, W[934], &C[1640]))) && !tru(get(s_2690, W[938], &C[1641]))) && !tru(get(s_2690, W[941], &C[1642]))) && !tru(get(s_2690, W[937], &C[1643])))) { (void)js_call(neck_2730, 3, Vs({ N(0.13f), N(0.5f), b240(E[2], N(0.06f)) })); }
-if (tru(get(s_2690, W[937], &C[1644]))) { (void)js_call(neck_2730, 3, Vs({ N(0.28f), N(0.6f), E[2] })); }
-if (tru(get(s_2690, W[941], &C[1645]))) { (void)({ auto a_3255 = js_arr(Vs({ js_call(on1_2697, 2, Vs({ N(0.96f), N((float)(0)) })), js_call(on1_2697, 2, Vs({ N((-0.06f)), N((float)(0)) })) }), 2); auto a_3256 = N((0.05f * num(S_1664))); auto a_3257 = b240(c_2692, N(0.2f)); auto a_3258 = UNDEF; b244(a_3255, a_3256, a_3257, a_3258); });
+if (((((!tru(get(s_2690, W[939], &C[1639])) && !tru(get(s_2690, W[933], &C[1640]))) && !tru(get(s_2690, W[937], &C[1641]))) && !tru(get(s_2690, W[940], &C[1642]))) && !tru(get(s_2690, W[936], &C[1643])))) { (void)js_call(neck_2730, 3, Vs({ N(0.13f), N(0.5f), b240(E[2], N(0.06f)) })); }
+if (tru(get(s_2690, W[936], &C[1644]))) { (void)js_call(neck_2730, 3, Vs({ N(0.28f), N(0.6f), E[2] })); }
+if (tru(get(s_2690, W[940], &C[1645]))) { (void)({ auto a_3255 = js_arr(Vs({ js_call(on1_2697, 2, Vs({ N(0.96f), N((float)(0)) })), js_call(on1_2697, 2, Vs({ N((-0.06f)), N((float)(0)) })) }), 2); auto a_3256 = N((0.05f * num(S_1664))); auto a_3257 = b240(c_2692, N(0.2f)); auto a_3258 = UNDEF; b244(a_3255, a_3256, a_3257, a_3258); });
 { V l_3259 = js_arr(Vs({ N(0.74f), N(0.5f), N(0.26f), N(0.04f) }), 4); if (l_3259.t != T_OBJ || l_3259.o->kind != K_ARR) js_bad("for of"); else for (int i_3260 = 0; i_3260 < l_3259.o->n; i_3260++) { V v_2734 = l_3259.o->v[i_3260]; (void)v_2734; { V p_2735 = js_call(on1_2697, 2, Vs({ v_2734, N((float)(0)) })); (void)p_2735;
 (void)b246(idx(p_2735, 0), idx(p_2735, 1), N((0.055f * num(S_1664))), z_2693); } } } }
-if (tru(get(s_2690, W[942], &C[1646]))) { (void)js_call(neck_2730, 3, Vs({ N(0.16f), N(0.4f), E[2] }));
+if (tru(get(s_2690, W[941], &C[1646]))) { (void)js_call(neck_2730, 3, Vs({ N(0.16f), N(0.4f), E[2] }));
 { V l_3262 = js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2); if (l_3262.t != T_OBJ || l_3262.o->kind != K_ARR) js_bad("for of"); else for (int i_3263 = 0; i_3263 < l_3262.o->n; i_3263++) { V m_2736 = l_3262.o->v[i_3263]; (void)m_2736; { (void)({ auto a_3265 = js_arr(Vs({ js_call(on1_2697, 2, Vs({ N(1.04f), N((num(m_2736) * 0.62f)) })), js_call(on1_2697, 2, Vs({ N(0.8f), N((num(m_2736) * 0.34f)) })), js_call(on1_2697, 2, Vs({ N(0.92f), N((num(m_2736) * 0.04f)) })) }), 3); auto a_3266 = b240(c_2692, N(0.1f)); auto a_3267 = N((0.05f * num(S_1664))); b245(a_3265, a_3266, a_3267); }); } } } }
-if (tru(get(s_2690, W[934], &C[1647]))) { (void)b245(js_arr(Vs({ js_call(on1_2697, 2, Vs({ N(1.03f), N((-0.55f)) })), js_call(on1_2697, 2, Vs({ N(0.45f), N((float)(0)) })), js_call(on1_2697, 2, Vs({ N(1.03f), N(0.55f) })) }), 3), ((tru(get(s_2690, W[927], &C[1648])) && (!eq(z_2693, DARK_1653))) ? z_2693 : PALE_1655), N((0.05f * num(S_1664))));
+if (tru(get(s_2690, W[933], &C[1647]))) { (void)b245(js_arr(Vs({ js_call(on1_2697, 2, Vs({ N(1.03f), N((-0.55f)) })), js_call(on1_2697, 2, Vs({ N(0.45f), N((float)(0)) })), js_call(on1_2697, 2, Vs({ N(1.03f), N(0.55f) })) }), 3), ((tru(get(s_2690, W[926], &C[1648])) && (!eq(z_2693, DARK_1653))) ? z_2693 : PALE_1655), N((0.05f * num(S_1664))));
 { V l_3268 = js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2); if (l_3268.t != T_OBJ || l_3268.o->kind != K_ARR) js_bad("for of"); else for (int i_3269 = 0; i_3269 < l_3268.o->n; i_3269++) { V m_2737 = l_3268.o->v[i_3269]; (void)m_2737; { (void)({ auto a_3271 = js_arr(Vs({ js_call(on1_2697, 2, Vs({ N(1.03f), N((num(m_2737) * 0.5f)) })), js_call(on1_2697, 2, Vs({ N(0.42f), N((num(m_2737) * 0.02f)) })), js_call(on1_2697, 2, Vs({ N(0.7f), N((num(m_2737) * 0.75f)) })), js_call(on1_2697, 2, Vs({ N(0.95f), N((num(m_2737) * 0.85f)) })) }), 4); auto a_3272 = b240(c_2692, N(0.22f)); auto a_3273 = N((0.05f * num(S_1664))); b245(a_3271, a_3272, a_3273); }); } } }
 { V l_3274 = js_arr(Vs({ N(0.3f), N(0.1f) }), 2); if (l_3274.t != T_OBJ || l_3274.o->kind != K_ARR) js_bad("for of"); else for (int i_3275 = 0; i_3275 < l_3274.o->n; i_3275++) { V v_2738 = l_3274.o->v[i_3275]; (void)v_2738; { V p_2739 = js_call(on1_2697, 2, Vs({ v_2738, N(0.06f) })); (void)p_2739;
 (void)b246(idx(p_2739, 0), idx(p_2739, 1), N((0.06f * num(S_1664))), z_2693); } } }
 (void)({ auto a_3277 = js_arr(Vs({ js_call(on1_2697, 2, Vs({ N(0.42f), N(0.02f) })), js_call(on1_2697, 2, Vs({ N((-0.18f)), N((float)(0)) })) }), 2); auto a_3278 = N((0.045f * num(S_1664))); auto a_3279 = b240(c_2692, N(0.3f)); auto a_3280 = UNDEF; b244(a_3277, a_3278, a_3279, a_3280); }); }
-if (tru(get(s_2690, W[940], &C[1649]))) { (void)js_call(neck_2730, 3, Vs({ N(0.34f), N(0.42f), E[2] }));
+if (tru(get(s_2690, W[939], &C[1649]))) { (void)js_call(neck_2730, 3, Vs({ N(0.34f), N(0.42f), E[2] }));
 (void)({ auto a_3281 = js_arr(Vs({ js_call(on1_2697, 2, Vs({ N(1.02f), N(0.55f) })), js_call(on1_2697, 2, Vs({ N(0.62f), N(0.02f) })), js_call(on1_2697, 2, Vs({ N(0.2f), N((-0.7f)) })) }), 3); auto a_3282 = N((0.17f * num(S_1664))); auto a_3283 = b240(c_2692, N(0.16f)); auto a_3284 = UNDEF; b244(a_3281, a_3282, a_3283, a_3284); });
 (void)({ auto a_3285 = js_arr(Vs({ js_call(on1_2697, 2, Vs({ N(1.02f), N((-0.55f)) })), js_call(on1_2697, 2, Vs({ N(0.66f), N((-0.05f)) })) }), 2); auto a_3286 = N((0.17f * num(S_1664))); auto a_3287 = b240(c_2692, N(0.16f)); auto a_3288 = UNDEF; b244(a_3285, a_3286, a_3287, a_3288); }); }
-if (tru(get(s_2690, W[938], &C[1650]))) { (void)js_call(neck_2730, 3, Vs({ N(0.12f), N(0.5f), b240(E[2], N(0.06f)) }));
+if (tru(get(s_2690, W[937], &C[1650]))) { (void)js_call(neck_2730, 3, Vs({ N(0.12f), N(0.5f), b240(E[2], N(0.06f)) }));
 { V l_3289 = js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2); if (l_3289.t != T_OBJ || l_3289.o->kind != K_ARR) js_bad("for of"); else for (int i_3290 = 0; i_3290 < l_3289.o->n; i_3290++) { V m_2740 = l_3289.o->v[i_3290]; (void)m_2740; { (void)b244(js_arr(Vs({ js_call(on1_2697, 2, Vs({ N(0.9f), N((num(m_2740) * 0.3f)) })), js_call(on1_2697, 2, Vs({ N(0.66f), N((num(m_2740) * 0.3f)) })) }), 2), N((0.06f * num(S_1664))), z_2693, UNDEF); } } }
 (void)({ auto a_3292 = js_arr(Vs({ js_call(on1_2697, 2, Vs({ N(0.3f), N((-0.5f)) })), js_call(on1_2697, 2, Vs({ N(0.3f), N(0.5f) })), js_call(on1_2697, 2, Vs({ N(0.06f), N(0.85f) })), js_call(on1_2697, 2, Vs({ N(0.06f), N((-0.85f)) })) }), 4); auto a_3293 = b240(c_2692, N(0.12f)); auto a_3294 = N((0.08f * num(S_1664))); b245(a_3292, a_3293, a_3294); }); }
-if (tru(get(s_2690, W[943], &C[1651]))) { V p_2741 = js_call(on1_2697, 2, Vs({ N(0.55f), N((float)(0)) })); (void)p_2741;
+if (tru(get(s_2690, W[942], &C[1651]))) { V p_2741 = js_call(on1_2697, 2, Vs({ N(0.55f), N((float)(0)) })); (void)p_2741;
 (void)js_mcall(g_1663, W[228], M_save, 0, nullptr);
-(void)js_mcall(g_1663, W[301], M_translate, 2, Vs({ idx(p_2741, 0), idx(p_2741, 1) }));
-(void)js_mcall(g_1663, W[302], M_rotate, 1, Vs({ N(atan2f(num(idx(get(get(get(E[0], W[905], &C[1652]), W[579], &C[1653]), W[803], &C[1654]), 0)), num(idx(get(get(get(E[0], W[905], &C[1655]), W[579], &C[1656]), W[803], &C[1657]), 1)))) }));
-(void)js_mcall(g_1663, W[303], M_scale, 2, Vs({ js_call(cl_1649, 3, Vs({ idx(get(get(get(E[0], W[905], &C[1658]), W[579], &C[1659]), W[94], &C[1660]), 0), N(0.12f), N((float)(1)) })), N((float)(1)) }));
-if ((eq(get(s_2690, W[943], &C[1661]), S(W[944])))) { (void)b301((0.3f * num(S_1664))); } else { (void)b300((0.36f * num(S_1664)), 0.45f); }
+(void)js_mcall(g_1663, W[298], M_translate, 2, Vs({ idx(p_2741, 0), idx(p_2741, 1) }));
+(void)js_mcall(g_1663, W[299], M_rotate, 1, Vs({ N(atan2f(num(idx(get(get(get(E[0], W[904], &C[1652]), W[577], &C[1653]), W[802], &C[1654]), 0)), num(idx(get(get(get(E[0], W[904], &C[1655]), W[577], &C[1656]), W[802], &C[1657]), 1)))) }));
+(void)js_mcall(g_1663, W[300], M_scale, 2, Vs({ js_call(cl_1649, 3, Vs({ idx(get(get(get(E[0], W[904], &C[1658]), W[577], &C[1659]), W[94], &C[1660]), 0), N(0.12f), N((float)(1)) })), N((float)(1)) }));
+if ((eq(get(s_2690, W[942], &C[1661]), S(W[943])))) { (void)b301((0.3f * num(S_1664))); } else { (void)b300((0.36f * num(S_1664)), 0.45f); }
 set(g_1663, W[233], z_2693, &C[1662]);
 (void)js_mcall(g_1663, W[167], M_fill, 0, nullptr);
 (void)js_mcall(g_1663, W[237], M_restore, 0, nullptr); }
-if (tru(get(s_2690, W[935], &C[1663]))) { V p_2742 = js_call(on1_2697, 2, Vs({ N(0.56f), N((float)(0)) })); (void)p_2742;
+if (tru(get(s_2690, W[934], &C[1663]))) { V p_2742 = js_call(on1_2697, 2, Vs({ N(0.56f), N((float)(0)) })); (void)p_2742;
 (void)js_mcall(g_1663, W[228], M_save, 0, nullptr);
 set(g_1663, W[232], val((0.1f * num(S_1664))), &C[1664]);
 set(g_1663, W[234], z_2693, &C[1665]);
 (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
-(void)js_mcall(g_1663, W[852], M_ellipse, 7, Vs({ idx(p_2742, 0), idx(p_2742, 1), N(((0.27f * num(S_1664)) * mx(0.1f, num(idx(get(get(get(E[0], W[905], &C[1666]), W[579], &C[1667]), W[94], &C[1668]), 0))))), N((0.27f * num(S_1664))), N((float)(0)), N((float)(0)), N(TAU_1651) }));
+(void)js_mcall(g_1663, W[851], M_ellipse, 7, Vs({ idx(p_2742, 0), idx(p_2742, 1), N(((0.27f * num(S_1664)) * mx(0.1f, num(idx(get(get(get(E[0], W[904], &C[1666]), W[577], &C[1667]), W[94], &C[1668]), 0))))), N((0.27f * num(S_1664))), N((float)(0)), N((float)(0)), N(TAU_1651) }));
 (void)js_mcall(g_1663, W[236], M_stroke, 0, nullptr);
 (void)js_mcall(g_1663, W[237], M_restore, 0, nullptr); } }
-if (tru(get(s_2690, W[932], &C[1669]))) { { int i_2743 = 0; (void)i_2743; for (; ((i_2743 < 5)); i_2743++) { float v_2744 = (0.02f + ((float)(i_2743) * 0.19f)); (void)v_2744;
+if (tru(get(s_2690, W[931], &C[1669]))) { { int i_2743 = 0; (void)i_2743; for (; ((i_2743 < 5)); i_2743++) { float v_2744 = (0.02f + ((float)(i_2743) * 0.19f)); (void)v_2744;
 V p_2745 = js_arr(nullptr, 0); (void)p_2745;
 { int k_2746 = (-5); (void)k_2746; for (; ((k_2746 <= 5)); k_2746++) { float a_2747 = ((((float)(k_2746) / (float)(5)) * PI_1650) / (float)(2)); (void)a_2747;
-V F_2748 = get(get(E[0], W[905], &C[1670]), W[579], &C[1671]); (void)F_2748;
-float y_2749 = atan2f(num(idx(get(F_2748, W[805], &C[1672]), 0)), num(idx(get(F_2748, W[805], &C[1673]), 2))); (void)y_2749;
+V F_2748 = get(get(E[0], W[904], &C[1670]), W[577], &C[1671]); (void)F_2748;
+float y_2749 = atan2f(num(idx(get(F_2748, W[804], &C[1672]), 0)), num(idx(get(F_2748, W[804], &C[1673]), 2))); (void)y_2749;
 (void)js_mcall(p_2745, W[239], M_push, 1, Vs({ js_call(on1_2697, 2, Vs({ N(v_2744), N((a_2747 - y_2749)) })) })); } }
 (void)b244(p_2745, N((0.13f * num(S_1664))), z_2693, UNDEF); } } }
-if (tru(get(s_2690, W[933], &C[1674]))) { (void)b379(E[0], N((num(get(s_2690, W[939], &C[1675])) - 0.02f)), js_add(get(s_2690, W[939], &C[1676]), 0.06f), num(more_2694), b240(c_2692, N(0.22f)), 0.2f); }
-if (tru(get(s_2690, W[940], &C[1677]))) { (void)b379(E[0], N(0.13f), N(0.2f), num(js_add(more_2694, 0.02f)), DARK_1653, 0.1f);
+if (tru(get(s_2690, W[932], &C[1674]))) { (void)b379(E[0], N((num(get(s_2690, W[938], &C[1675])) - 0.02f)), js_add(get(s_2690, W[938], &C[1676]), 0.06f), num(more_2694), b240(c_2692, N(0.22f)), 0.2f); }
+if (tru(get(s_2690, W[939], &C[1677]))) { (void)b379(E[0], N(0.13f), N(0.2f), num(js_add(more_2694, 0.02f)), DARK_1653, 0.1f);
 if (tru(front_2696)) { { V l_3295 = js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2); if (l_3295.t != T_OBJ || l_3295.o->kind != K_ARR) js_bad("for of"); else for (int i_3296 = 0; i_3296 < l_3295.o->n; i_3296++) { V m_2750 = l_3295.o->v[i_3296]; (void)m_2750; { (void)b244(js_arr(Vs({ js_call(on1_2697, 3, Vs({ N(0.16f), N((num(m_2750) * 0.06f)), N(0.04f) })), js_call(on1_2697, 3, Vs({ N((-0.12f)), N((num(m_2750) * 0.22f)), N(0.06f) })) }), 2), N((0.12f * num(S_1664))), DARK_1653, UNDEF); } } } } }
-if (tru(get(s_2690, W[279], &C[1678]))) { (void)b379(E[0], N(0.3f), N(0.35f), num(more_2694), b240(c_2692, N(0.22f)), 0.1f); }
-if (tru(get(s_2690, W[926], &C[1679]))) { (void)b379(E[0], N((-0.06f)), N(0.3f), num(js_add(more_2694, 0.03f)), c_2692, 0.2f);
+if (tru(get(s_2690, W[277], &C[1678]))) { (void)b379(E[0], N(0.3f), N(0.35f), num(more_2694), b240(c_2692, N(0.22f)), 0.1f); }
+if (tru(get(s_2690, W[925], &C[1679]))) { (void)b379(E[0], N((-0.06f)), N(0.3f), num(js_add(more_2694, 0.03f)), c_2692, 0.2f);
 { V l_3298 = js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2); if (l_3298.t != T_OBJ || l_3298.o->kind != K_ARR) js_bad("for of"); else for (int i_3299 = 0; i_3299 < l_3298.o->n; i_3299++) { V m_2751 = l_3298.o->v[i_3299]; (void)m_2751; { { V l_3301 = js_arr(Vs({ N((float)(0)), N(PI_1650) }), 2); if (l_3301.t != T_OBJ || l_3301.o->kind != K_ARR) js_bad("for of"); else for (int i_3302 = 0; i_3302 < l_3301.o->n; i_3302++) { V z0_2752 = l_3301.o->v[i_3302]; (void)z0_2752; { V a_2753 = js_add(z0_2752, (num((tru(z0_2752) ? N((-num(m_2751))) : m_2751)) * 0.55f)); (void)a_2753;
-V p_2754 = js_mcall(E[0], W[469], M_none, 3, Vs({ N(0.72f), a_2753, js_add(more_2694, 0.02f) })); (void)p_2754;
-if (((num(idx(js_call(sub_1643, 2, Vs({ p_2754, js_mcall(E[0], W[906], M_none, 1, Vs({ N(0.72f) })) })), 2)) > (-0.02f)))) { (void)b244(js_arr(Vs({ b243(p_2754), b243(js_mcall(E[0], W[469], M_none, 3, Vs({ N(1.02f), a_2753, N(0.04f) }))) }), 2), N((0.16f * num(S_1664))), c_2692, UNDEF); } } } } } } }
-if (((num(idx(get(get(get(E[0], W[905], &C[1680]), W[579], &C[1681]), W[805], &C[1682]), 2)) > 0.06f))) { (void)b245(js_arr(Vs({ js_call(on1_2697, 2, Vs({ N(0.3f), N((-0.75f)) })), js_call(on1_2697, 2, Vs({ N(0.74f), N((-0.6f)) })), js_call(on1_2697, 2, Vs({ N(0.74f), N(0.6f) })), js_call(on1_2697, 2, Vs({ N(0.3f), N(0.75f) })) }), 4), c_2692, N((0.08f * num(S_1664))));
+V p_2754 = js_mcall(E[0], W[467], M_none, 3, Vs({ N(0.72f), a_2753, js_add(more_2694, 0.02f) })); (void)p_2754;
+if (((num(idx(js_call(sub_1643, 2, Vs({ p_2754, js_mcall(E[0], W[905], M_none, 1, Vs({ N(0.72f) })) })), 2)) > (-0.02f)))) { (void)b244(js_arr(Vs({ b243(p_2754), b243(js_mcall(E[0], W[467], M_none, 3, Vs({ N(1.02f), a_2753, N(0.04f) }))) }), 2), N((0.16f * num(S_1664))), c_2692, UNDEF); } } } } } } }
+if (((num(idx(get(get(get(E[0], W[904], &C[1680]), W[577], &C[1681]), W[804], &C[1682]), 2)) > 0.06f))) { (void)b245(js_arr(Vs({ js_call(on1_2697, 2, Vs({ N(0.3f), N((-0.75f)) })), js_call(on1_2697, 2, Vs({ N(0.74f), N((-0.6f)) })), js_call(on1_2697, 2, Vs({ N(0.74f), N(0.6f) })), js_call(on1_2697, 2, Vs({ N(0.3f), N(0.75f) })) }), 4), c_2692, N((0.08f * num(S_1664))));
 { V l_3304 = js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2); if (l_3304.t != T_OBJ || l_3304.o->kind != K_ARR) js_bad("for of"); else for (int i_3305 = 0; i_3305 < l_3304.o->n; i_3305++) { V m_2755 = l_3304.o->v[i_3305]; (void)m_2755; { V p_2756 = js_call(on1_2697, 2, Vs({ N(0.72f), N((num(m_2755) * 0.55f)) })); (void)p_2756;
 (void)b246(idx(p_2756, 0), idx(p_2756, 1), N((0.065f * num(S_1664))), z_2693); } } } } }
 return UNDEF;
@@ -6163,13 +6163,13 @@ return UNDEF;
 static V w400(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b400(E, (n > 0 ? A[0] : UNDEF))); }
 /* body, avatar-draw.js:316 */
 static V b398(V B_2681, V L_2682, V T_2683) {
-V D_2684 = get(B_2681, W[788], &C[1584]); (void)D_2684;
-V skin_2685 = idx(get(get(P_1639, W[648], &C[1585]), W[469], &C[1586]), get(get(get(B_2681, W[787], &C[1587]), W[330], &C[1588]), W[329], &C[1589])); (void)skin_2685;
-V q_2686 = get(B_2681, W[785], &C[1590]); (void)q_2686;
-if ((((eq(get(B_2681, W[936], &C[1591]), S(W[351]))) || (eq(get(B_2681, W[936], &C[1592]), S(W[355])))) || (tru(get(B_2681, W[797], &C[1593])) && (tru(get(get(B_2681, W[797], &C[1594]), W[351], &C[1595])) || tru(get(get(B_2681, W[797], &C[1596]), W[355], &C[1597])))))) { (void)b379(T_2683, N((float)(0)), N(0.95f), (-0.03f), S(W[876]), 0.16f); }
-(void)js_call(L_2682, 2, Vs({ S(W[355]), js_fn(w399, Vs({ T_2683 }), 1) }));
-(void)({ auto a_3243 = js_arr(Vs({ b243(js_mcall(T_2683, W[906], M_none, 1, Vs({ N(0.98f) }))), b243(idx(q_2686, get(I_1641, W[824], &C[1605]))) }), 2); auto a_3244 = N(((0.5f * num(get(D_2684, W[784], &C[1606]))) * num(S_1664))); auto a_3245 = b240(skin_2685, N(0.12f)); auto a_3246 = UNDEF; b244(a_3243, a_3244, a_3245, a_3246); });
-(void)js_call(L_2682, 2, Vs({ S(W[351]), js_fn(w400, Vs({ T_2683, q_2686, skin_2685, D_2684 }), 4) }));
+V D_2684 = get(B_2681, W[787], &C[1584]); (void)D_2684;
+V skin_2685 = idx(get(get(P_1639, W[646], &C[1585]), W[467], &C[1586]), get(get(get(B_2681, W[786], &C[1587]), W[328], &C[1588]), W[327], &C[1589])); (void)skin_2685;
+V q_2686 = get(B_2681, W[783], &C[1590]); (void)q_2686;
+if ((((eq(get(B_2681, W[935], &C[1591]), S(W[349]))) || (eq(get(B_2681, W[935], &C[1592]), S(W[353])))) || (tru(get(B_2681, W[796], &C[1593])) && (tru(get(get(B_2681, W[796], &C[1594]), W[349], &C[1595])) || tru(get(get(B_2681, W[796], &C[1596]), W[353], &C[1597])))))) { (void)b379(T_2683, N((float)(0)), N(0.95f), (-0.03f), S(W[875]), 0.16f); }
+(void)js_call(L_2682, 2, Vs({ S(W[353]), js_fn(w399, Vs({ T_2683 }), 1) }));
+(void)({ auto a_3243 = js_arr(Vs({ b243(js_mcall(T_2683, W[905], M_none, 1, Vs({ N(0.98f) }))), b243(idx(q_2686, get(I_1641, W[823], &C[1605]))) }), 2); auto a_3244 = N(((0.5f * num(get(D_2684, W[782], &C[1606]))) * num(S_1664))); auto a_3245 = b240(skin_2685, N(0.12f)); auto a_3246 = UNDEF; b244(a_3243, a_3244, a_3245, a_3246); });
+(void)js_call(L_2682, 2, Vs({ S(W[349]), js_fn(w400, Vs({ T_2683, q_2686, skin_2685, D_2684 }), 4) }));
 return UNDEF;
 }
 static V w398(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b398((n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF), (n > 2 ? A[2] : UNDEF))); }
@@ -6185,56 +6185,56 @@ return js_add(s_2767, idx(p_2768, 1));
 static V w408(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b408((n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
 /* hem, avatar-draw.js:345 */
 static V b406(V B_2757) {
-V h_2758 = get(B_2757, W[792], &C[1683]); (void)h_2758;
-if (((!tru(h_2758) || !tru(get(h_2758, W[676], &C[1684]))) || !tru(get(h_2758, W[287], &C[1685])))) { return UNDEF; }
-V c_2759 = js_mcall(P_1639, W[30], M_none, 2, Vs({ get(B_2757, W[787], &C[1686]), get(h_2758, W[171], &C[1687]) })); (void)c_2759;
-V top_2760 = js_mcall(get(h_2758, W[287], &C[1688]), W[268], M_map, 1, Vs({ at_1667 })); (void)top_2760;
-V bot_2761 = js_mcall(get(h_2758, W[676], &C[1689]), W[268], M_map, 1, Vs({ at_1667 })); (void)bot_2761;
-(void)b245(b376(js_mcall(top_2760, W[269], M_concat, 1, Vs({ bot_2761 }))), c_2759, N((0.14f * num(S_1664))));
-float inside_2762 = ((num(js_mcall(get(h_2758, W[676], &C[1690]), W[903], M_reduce, 2, Vs({ js_fn(w407, nullptr, 0), N((float)(0)) }))) / (float)(8)) - (num(js_mcall(get(h_2758, W[287], &C[1691]), W[903], M_reduce, 2, Vs({ js_fn(w408, nullptr, 0), N((float)(0)) }))) / (float)(8))); (void)inside_2762;
+V h_2758 = get(B_2757, W[791], &C[1683]); (void)h_2758;
+if (((!tru(h_2758) || !tru(get(h_2758, W[674], &C[1684]))) || !tru(get(h_2758, W[284], &C[1685])))) { return UNDEF; }
+V c_2759 = js_mcall(P_1639, W[30], M_none, 2, Vs({ get(B_2757, W[786], &C[1686]), get(h_2758, W[171], &C[1687]) })); (void)c_2759;
+V top_2760 = js_mcall(get(h_2758, W[284], &C[1688]), W[266], M_map, 1, Vs({ at_1667 })); (void)top_2760;
+V bot_2761 = js_mcall(get(h_2758, W[674], &C[1689]), W[266], M_map, 1, Vs({ at_1667 })); (void)bot_2761;
+(void)b245(b376(js_mcall(top_2760, W[267], M_concat, 1, Vs({ bot_2761 }))), c_2759, N((0.14f * num(S_1664))));
+float inside_2762 = ((num(js_mcall(get(h_2758, W[674], &C[1690]), W[902], M_reduce, 2, Vs({ js_fn(w407, nullptr, 0), N((float)(0)) }))) / (float)(8)) - (num(js_mcall(get(h_2758, W[284], &C[1691]), W[902], M_reduce, 2, Vs({ js_fn(w408, nullptr, 0), N((float)(0)) }))) / (float)(8))); (void)inside_2762;
 V low_2763 = b376(bot_2761); (void)low_2763;
 (void)b245(low_2763, b240(c_2759, N((((inside_2762 < (float)(0))) ? 0.1f : 0.25f))), N((0.06f * num(S_1664))));
-V kind_2764 = ((eq(get(h_2758, W[171], &C[1692]), S(W[355]))) ? js_mcall(P_1639, W[23], M_none, 2, Vs({ get(B_2757, W[787], &C[1693]), S(W[355]) })) : S(W[413])); (void)kind_2764;
-if (((eq(kind_2764, S(W[619]))) || (eq(kind_2764, S(W[620]))))) { V col_2769 = ({ auto t_3307 = js_mcall(P_1639, W[31], M_trim, 2, Vs({ get(B_2757, W[787], &C[1694]), S(W[355]) })); tru(t_3307) ? t_3307 : b240(c_2759, N(0.24f)); }); (void)col_2769;
-{ int i_2770 = 0; (void)i_2770; for (; ((i_2770 < 8)); i_2770++) { if ((((num(idx(idx(get(h_2758, W[676], &C[1695]), i_2770), 2)) - num(idx(idx(get(B_2757, W[785], &C[1696]), get(I_1641, W[822], &C[1697])), 2))) > (-0.1f)))) { (void)b244(js_arr(Vs({ idx(top_2760, i_2770), idx(bot_2761, i_2770) }), 2), N((((eq(kind_2764, S(W[619]))) ? 0.08f : 0.05f) * num(S_1664))), col_2769, UNDEF); } } } }
+V kind_2764 = ((eq(get(h_2758, W[171], &C[1692]), S(W[353]))) ? js_mcall(P_1639, W[23], M_none, 2, Vs({ get(B_2757, W[786], &C[1693]), S(W[353]) })) : S(W[411])); (void)kind_2764;
+if (((eq(kind_2764, S(W[617]))) || (eq(kind_2764, S(W[618]))))) { V col_2769 = ({ auto t_3307 = js_mcall(P_1639, W[31], M_trim, 2, Vs({ get(B_2757, W[786], &C[1694]), S(W[353]) })); tru(t_3307) ? t_3307 : b240(c_2759, N(0.24f)); }); (void)col_2769;
+{ int i_2770 = 0; (void)i_2770; for (; ((i_2770 < 8)); i_2770++) { if ((((num(idx(idx(get(h_2758, W[674], &C[1695]), i_2770), 2)) - num(idx(idx(get(B_2757, W[783], &C[1696]), get(I_1641, W[821], &C[1697])), 2))) > (-0.1f)))) { (void)b244(js_arr(Vs({ idx(top_2760, i_2770), idx(bot_2761, i_2770) }), 2), N((((eq(kind_2764, S(W[617]))) ? 0.08f : 0.05f) * num(S_1664))), col_2769, UNDEF); } } } }
 return UNDEF;
 }
 static V w406(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b406((n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-draw.js:347 */
 static bool b411(V s_2777) {
-return (eq(get(s_2777, W[105], &C[1699]), S(W[870])));
+return (eq(get(s_2777, W[105], &C[1699]), S(W[869])));
 }
 static V w411(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b411((n > 0 ? A[0] : UNDEF))); }
 /* cape, avatar-draw.js:347 */
 static V b410(V B_2773) {
-V l_2774 = js_mcall(get(B_2773, W[791], &C[1698]), W[272], M_filter, 1, Vs({ js_fn(w411, nullptr, 0) })); (void)l_2774;
+V l_2774 = js_mcall(get(B_2773, W[790], &C[1698]), W[270], M_filter, 1, Vs({ js_fn(w411, nullptr, 0) })); (void)l_2774;
 if (!tru(js_len(l_2774))) { return UNDEF; }
-V c_2775 = js_mcall(P_1639, W[30], M_none, 2, Vs({ get(B_2773, W[787], &C[1700]), S(W[186]) })); (void)c_2775;
-V n_2776 = get(idx(l_2774, 0), W[315], &C[1701]); (void)n_2776;
-{ int i_2778 = 0; (void)i_2778; for (; (((float)(i_2778) < (js_len(l_2774) - (float)(1)))); i_2778++) { V a_2779 = js_mcall(get(idx(l_2774, i_2778), W[676], &C[1702]), W[268], M_map, 1, Vs({ at_1667 })); (void)a_2779;
-V b_2780 = js_mcall(get(idx(l_2774, (i_2778 + 1)), W[676], &C[1703]), W[268], M_map, 1, Vs({ at_1667 })); (void)b_2780;
+V c_2775 = js_mcall(P_1639, W[30], M_none, 2, Vs({ get(B_2773, W[786], &C[1700]), S(W[186]) })); (void)c_2775;
+V n_2776 = get(idx(l_2774, 0), W[313], &C[1701]); (void)n_2776;
+{ int i_2778 = 0; (void)i_2778; for (; (((float)(i_2778) < (js_len(l_2774) - (float)(1)))); i_2778++) { V a_2779 = js_mcall(get(idx(l_2774, i_2778), W[674], &C[1702]), W[266], M_map, 1, Vs({ at_1667 })); (void)a_2779;
+V b_2780 = js_mcall(get(idx(l_2774, (i_2778 + 1)), W[674], &C[1703]), W[266], M_map, 1, Vs({ at_1667 })); (void)b_2780;
 { int k_2781 = 0; (void)k_2781; for (; (((float)(k_2781) < num(n_2776))); k_2781++) { (void)b245(js_arr(Vs({ idx(a_2779, k_2781), idx(b_2780, k_2781), idx(b_2780, (k_2781 + 1)), idx(a_2779, (k_2781 + 1)) }), 4), (tru((i_2778 % 2)) ? b240(c_2775, N(0.07f)) : c_2775), N((0.06f * num(S_1664)))); } } } }
 return UNDEF;
 }
 static V w410(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b410((n > 0 ? A[0] : UNDEF))); }
 /* q0, avatar-draw.js:346 */
 static V b409(V b_2771, V i_2772) {
-return idx(get(b_2771, W[785], &C[1707]), i_2772);
+return idx(get(b_2771, W[783], &C[1707]), i_2772);
 }
 static V w409(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b409((n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
 /* p, avatar-draw.js:351 */
 static V b414(V *E, V v_2796) {
-return js_mcall(E[0], W[469], M_none, 3, Vs({ v_2796, N((float)(0)), E[1] }));
+return js_mcall(E[0], W[467], M_none, 3, Vs({ v_2796, N((float)(0)), E[1] }));
 }
 static V w414(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b414(E, (n > 0 ? A[0] : UNDEF))); }
 /* flat, avatar-draw.js:351 */
 static V b415(V *E, V v_2797, V fn_2798) {
-if (((num(idx(get(E[0], W[805], &C[1719]), 2)) < 0.05f))) { return UNDEF; }
+if (((num(idx(get(E[0], W[804], &C[1719]), 2)) < 0.05f))) { return UNDEF; }
 V o_2799 = b243(js_call(E[1], 1, Vs({ v_2797 }))); (void)o_2799;
 (void)js_mcall(g_1663, W[228], M_save, 0, nullptr);
-(void)js_mcall(g_1663, W[301], M_translate, 2, Vs({ idx(o_2799, 0), idx(o_2799, 1) }));
-(void)js_mcall(g_1663, W[302], M_rotate, 1, Vs({ N(atan2f(num(idx(get(E[0], W[803], &C[1720]), 0)), num(idx(get(E[0], W[803], &C[1721]), 1)))) }));
-(void)js_mcall(g_1663, W[303], M_scale, 2, Vs({ N(((num(S_1664) * num(E[2])) * num(js_call(cl_1649, 3, Vs({ idx(get(E[0], W[94], &C[1722]), 0), N(0.15f), N((float)(1)) }))))), N((num(S_1664) * num(E[2]))) }));
+(void)js_mcall(g_1663, W[298], M_translate, 2, Vs({ idx(o_2799, 0), idx(o_2799, 1) }));
+(void)js_mcall(g_1663, W[299], M_rotate, 1, Vs({ N(atan2f(num(idx(get(E[0], W[802], &C[1720]), 0)), num(idx(get(E[0], W[802], &C[1721]), 1)))) }));
+(void)js_mcall(g_1663, W[300], M_scale, 2, Vs({ N(((num(S_1664) * num(E[2])) * num(js_call(cl_1649, 3, Vs({ idx(get(E[0], W[94], &C[1722]), 0), N(0.15f), N((float)(1)) }))))), N((num(S_1664) * num(E[2]))) }));
 (void)js_call(fn_2798, 0, nullptr);
 (void)js_mcall(g_1663, W[237], M_restore, 0, nullptr);
 return UNDEF;
@@ -6244,14 +6244,14 @@ static V w415(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b
 static V b416(V *E) {
 { V l_3311 = js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2); if (l_3311.t != T_OBJ || l_3311.o->kind != K_ARR) js_bad("for of"); else for (int i_3312 = 0; i_3312 < l_3311.o->n; i_3312++) { V m_2800 = l_3311.o->v[i_3312]; (void)m_2800; { (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
 (void)js_mcall(g_1663, W[226], M_moveTo, 2, Vs({ N((num(m_2800) * 0.06f)), N((-0.09f)) }));
-(void)js_mcall(g_1663, W[298], M_bezierCurveTo, 6, Vs({ N((num(m_2800) * 0.3f)), N((-0.28f)), N((num(m_2800) * 0.56f)), N((-0.36f)), N((num(m_2800) * 0.54f)), N((-0.08f)) }));
+(void)js_mcall(g_1663, W[295], M_bezierCurveTo, 6, Vs({ N((num(m_2800) * 0.3f)), N((-0.28f)), N((num(m_2800) * 0.56f)), N((-0.36f)), N((num(m_2800) * 0.54f)), N((-0.08f)) }));
 (void)js_mcall(g_1663, W[252], M_quadraticCurveTo, 4, Vs({ N((num(m_2800) * 0.5f)), N(0.02f), N((num(m_2800) * 0.54f)), N(0.12f) }));
-(void)js_mcall(g_1663, W[298], M_bezierCurveTo, 6, Vs({ N((num(m_2800) * 0.56f)), N(0.38f), N((num(m_2800) * 0.3f)), N(0.28f), N((num(m_2800) * 0.06f)), N(0.09f) }));
+(void)js_mcall(g_1663, W[295], M_bezierCurveTo, 6, Vs({ N((num(m_2800) * 0.56f)), N(0.38f), N((num(m_2800) * 0.3f)), N(0.28f), N((num(m_2800) * 0.06f)), N(0.09f) }));
 (void)js_mcall(g_1663, W[235], M_closePath, 0, nullptr);
 set(g_1663, W[233], E[0], &C[1723]);
 (void)js_mcall(g_1663, W[167], M_fill, 0, nullptr); } } }
 (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
-(void)js_mcall(g_1663, W[258], M_roundRect, 5, Vs({ N((-0.12f)), N((-0.12f)), N(0.24f), N(0.24f), N(0.08f) }));
+(void)js_mcall(g_1663, W[257], M_roundRect, 5, Vs({ N((-0.12f)), N((-0.12f)), N(0.24f), N(0.24f), N(0.08f) }));
 set(g_1663, W[233], b240(E[0], N(0.3f)), &C[1724]);
 (void)js_mcall(g_1663, W[167], M_fill, 0, nullptr);
 return UNDEF;
@@ -6284,24 +6284,24 @@ static V b418(V *E, V v0_2801, V v1_2802, float n_2803, float w_2804, V col_2805
 V o_2806 = js_arr(nullptr, 0); (void)o_2806;
 { int i_2807 = 0; (void)i_2807; for (; (((float)(i_2807) <= n_2803)); i_2807++) { V a_2808 = js_call(mix_1648, 3, Vs({ N((-1.5f)), N(1.5f), N(((float)(i_2807) / n_2803)) })); (void)a_2808;
 V v_2809 = js_call(mix_1648, 3, Vs({ v0_2801, v1_2802, N(cosf(((num(a_2808) * PI_1650) / (float)(3)))) })); (void)v_2809;
-V q_2810 = js_mcall(E[0], W[469], M_none, 3, Vs({ v_2809, N((num(a_2808) * 0.8f)), E[1] })); (void)q_2810;
-if (((num(idx(js_call(sub_1643, 2, Vs({ q_2810, js_mcall(E[0], W[906], M_none, 1, Vs({ v_2809 })) })), 2)) > (-0.08f)))) { (void)js_mcall(o_2806, W[239], M_push, 1, Vs({ b243(q_2810) })); } } }
+V q_2810 = js_mcall(E[0], W[467], M_none, 3, Vs({ v_2809, N((num(a_2808) * 0.8f)), E[1] })); (void)q_2810;
+if (((num(idx(js_call(sub_1643, 2, Vs({ q_2810, js_mcall(E[0], W[905], M_none, 1, Vs({ v_2809 })) })), 2)) > (-0.08f)))) { (void)js_mcall(o_2806, W[239], M_push, 1, Vs({ b243(q_2810) })); } } }
 (void)b244(o_2806, N((w_2804 * num(S_1664))), col_2805, UNDEF);
 return UNDEF;
 }
 static V w418(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b418(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF), (n > 2 ? num(A[2]) : NAN), (n > 3 ? num(A[3]) : NAN), (n > 4 ? A[4] : UNDEF))); }
 /* a function, avatar-draw.js:355 */
 static V b419(V *E) {
-(void)b246(N((float)(0)), N((float)(0)), N(((eq(E[0], S(W[598]))) ? 0.24f : 0.11f)), ((eq(E[0], S(W[598]))) ? S(W[895]) : E[1]));
-if ((eq(E[0], S(W[598])))) { (void)b300(0.14f, 0.45f);
-set(g_1663, W[233], S(W[945]), &C[1727]);
+(void)b246(N((float)(0)), N((float)(0)), N(((eq(E[0], S(W[596]))) ? 0.24f : 0.11f)), ((eq(E[0], S(W[596]))) ? S(W[894]) : E[1]));
+if ((eq(E[0], S(W[596])))) { (void)b300(0.14f, 0.45f);
+set(g_1663, W[233], S(W[944]), &C[1727]);
 (void)js_mcall(g_1663, W[167], M_fill, 0, nullptr); }
 return UNDEF;
 }
 static V w419(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b419(E)); }
 /* a function, avatar-draw.js:357 */
 static V b420(V *E, V q_2818, float i_2819) {
-if (((eq(get(q_2818, W[171], &C[1729]), S(W[186]))) && ((num(idx(get(get(get(E[0], W[905], &C[1730]), W[579], &C[1731]), W[805], &C[1732]), 2)) > (-0.2f))))) { (void)b283(q_2818, b240(E[1], N((tru(fmodf(i_2819, (float)(2))) ? 0.12f : (float)(0))))); }
+if (((eq(get(q_2818, W[171], &C[1729]), S(W[186]))) && ((num(idx(get(get(get(E[0], W[904], &C[1730]), W[577], &C[1731]), W[804], &C[1732]), 2)) > (-0.2f))))) { (void)b283(q_2818, b240(E[1], N((tru(fmodf(i_2819, (float)(2))) ? 0.12f : (float)(0))))); }
 return UNDEF;
 }
 static V w420(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b420(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? num(A[1]) : NAN))); }
@@ -6321,39 +6321,39 @@ return UNDEF;
 static V w421(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b421(E)); }
 /* a function, avatar-draw.js:349 */
 static V b413(V *E, V b_2785) {
-if ((eq(js_mcall(P_1639, W[23], M_none, 2, Vs({ get(b_2785, W[787], &C[1704]), S(W[186]) })), S(W[600])))) { if (tru(get(E[0], W[703], &C[1705]))) { V c_2794 = js_mcall(P_1639, W[30], M_none, 2, Vs({ get(b_2785, W[787], &C[1706]), S(W[186]) })); (void)c_2794;
-V l_2795 = js_mcall(js_arr(Vs({ b409(b_2785, get(I_1641, W[825], &C[1708])), js_mcall(E[0], W[906], M_none, 1, Vs({ N(0.94f) })), b409(b_2785, get(I_1641, W[826], &C[1709])) }), 3), W[268], M_map, 1, Vs({ at_1667 })); (void)l_2795;
+if ((eq(js_mcall(P_1639, W[23], M_none, 2, Vs({ get(b_2785, W[786], &C[1704]), S(W[186]) })), S(W[598])))) { if (tru(get(E[0], W[701], &C[1705]))) { V c_2794 = js_mcall(P_1639, W[30], M_none, 2, Vs({ get(b_2785, W[786], &C[1706]), S(W[186]) })); (void)c_2794;
+V l_2795 = js_mcall(js_arr(Vs({ b409(b_2785, get(I_1641, W[824], &C[1708])), js_mcall(E[0], W[905], M_none, 1, Vs({ N(0.94f) })), b409(b_2785, get(I_1641, W[825], &C[1709])) }), 3), W[266], M_map, 1, Vs({ at_1667 })); (void)l_2795;
 (void)b244(b249(({ V t_3308 = js_arr(nullptr, 0); js_push_all(t_3308, idx(l_2795, 0)); js_push(t_3308, N((float)(0))); t_3308; }), js_arr(Vs({ idx(idx(l_2795, 1), 0), js_add(idx(idx(l_2795, 1), 1), (0.12f * num(S_1664))), N((float)(0)) }), 3), ({ V t_3309 = js_arr(nullptr, 0); js_push_all(t_3309, idx(l_2795, 2)); js_push(t_3309, N((float)(0))); t_3309; }), (float)(8), 0.4f), N((0.16f * num(S_1664))), c_2794, UNDEF);
-(void)b246(idx(idx(l_2795, 1), 0), js_add(idx(idx(l_2795, 1), 1), (0.06f * num(S_1664))), N((0.12f * num(S_1664))), S(W[895])); }
+(void)b246(idx(idx(l_2795, 1), 0), js_add(idx(idx(l_2795, 1), 1), (0.06f * num(S_1664))), N((0.12f * num(S_1664))), S(W[894])); }
 return UNDEF; }
-V kind_2786 = js_mcall(P_1639, W[23], M_none, 2, Vs({ get(b_2785, W[787], &C[1710]), S(W[186]) })); (void)kind_2786;
-V c_2787 = js_mcall(P_1639, W[30], M_none, 2, Vs({ get(b_2785, W[787], &C[1711]), S(W[186]) })); (void)c_2787;
-V s_2788 = b279(num(get(get(get(b_2785, W[787], &C[1712]), W[186], &C[1713]), W[24], &C[1714]))); (void)s_2788;
-V F_2789 = get(get(E[0], W[905], &C[1715]), W[579], &C[1716]); (void)F_2789;
-if ((eq(kind_2786, S(W[345])))) { return UNDEF; }
-V fat_2790 = js_add(({ auto t_3310 = get(idx(SHIRT_1718, js_mcall(P_1639, W[23], M_none, 2, Vs({ get(b_2785, W[787], &C[1717]), S(W[351]) }))), W[878], &C[1718]); tru(t_3310) ? t_3310 : N((float)(0)); }), 0.06f); (void)fat_2790;
+V kind_2786 = js_mcall(P_1639, W[23], M_none, 2, Vs({ get(b_2785, W[786], &C[1710]), S(W[186]) })); (void)kind_2786;
+V c_2787 = js_mcall(P_1639, W[30], M_none, 2, Vs({ get(b_2785, W[786], &C[1711]), S(W[186]) })); (void)c_2787;
+V s_2788 = b279(num(get(get(get(b_2785, W[786], &C[1712]), W[186], &C[1713]), W[24], &C[1714]))); (void)s_2788;
+V F_2789 = get(get(E[0], W[904], &C[1715]), W[577], &C[1716]); (void)F_2789;
+if ((eq(kind_2786, S(W[343])))) { return UNDEF; }
+V fat_2790 = js_add(({ auto t_3310 = get(idx(SHIRT_1718, js_mcall(P_1639, W[23], M_none, 2, Vs({ get(b_2785, W[786], &C[1717]), S(W[349]) }))), W[877], &C[1718]); tru(t_3310) ? t_3310 : N((float)(0)); }), 0.06f); (void)fat_2790;
 V p_2791 = js_fn(w414, Vs({ E[0], fat_2790 }), 2); (void)p_2791;
 V flat_2792 = js_fn(w415, Vs({ F_2789, p_2791, s_2788 }), 3); (void)flat_2792;
-if ((eq(kind_2786, S(W[354])))) { (void)js_call(flat_2792, 2, Vs({ N(0.93f), js_fn(w416, Vs({ c_2787 }), 1) })); }
-if ((eq(kind_2786, S(W[595])))) { (void)js_call(flat_2792, 2, Vs({ N(0.93f), js_fn(w417, Vs({ c_2787 }), 1) })); }
+if ((eq(kind_2786, S(W[352])))) { (void)js_call(flat_2792, 2, Vs({ N(0.93f), js_fn(w416, Vs({ c_2787 }), 1) })); }
+if ((eq(kind_2786, S(W[593])))) { (void)js_call(flat_2792, 2, Vs({ N(0.93f), js_fn(w417, Vs({ c_2787 }), 1) })); }
 V loop_2793 = js_fn(w418, Vs({ E[0], fat_2790 }), 2); (void)loop_2793;
-if (((eq(kind_2786, S(W[597]))) || (eq(kind_2786, S(W[598]))))) { (void)js_call(loop_2793, 5, Vs({ N(1.04f), N(((eq(kind_2786, S(W[598]))) ? 0.52f : 0.78f)), N((float)(12)), N(((eq(kind_2786, S(W[598]))) ? 0.1f : 0.06f)), ((eq(kind_2786, S(W[598]))) ? c_2787 : S(W[895])) }));
-(void)js_call(flat_2792, 2, Vs({ N(((eq(kind_2786, S(W[598]))) ? 0.48f : 0.74f)), js_fn(w419, Vs({ kind_2786, c_2787 }), 2) })); }
-if (((eq(kind_2786, S(W[572]))) || (eq(kind_2786, S(W[601]))))) { { int i_2811 = 0; (void)i_2811; for (; ((i_2811 < 13)); i_2811++) { V a_2812 = js_call(mix_1648, 3, Vs({ N((-1.7f)), N(1.7f), N(((float)(i_2811) / (float)(12))) })); (void)a_2812;
-V q_2813 = js_mcall(E[0], W[469], M_none, 3, Vs({ js_call(mix_1648, 3, Vs({ N(1.04f), N(0.56f), N(powr(cosf((((num(a_2812) / 1.7f) * PI_1650) / (float)(2))), 0.8f)) })), N((num(a_2812) * 0.75f)), fat_2790 })); (void)q_2813;
+if (((eq(kind_2786, S(W[595]))) || (eq(kind_2786, S(W[596]))))) { (void)js_call(loop_2793, 5, Vs({ N(1.04f), N(((eq(kind_2786, S(W[596]))) ? 0.52f : 0.78f)), N((float)(12)), N(((eq(kind_2786, S(W[596]))) ? 0.1f : 0.06f)), ((eq(kind_2786, S(W[596]))) ? c_2787 : S(W[894])) }));
+(void)js_call(flat_2792, 2, Vs({ N(((eq(kind_2786, S(W[596]))) ? 0.48f : 0.74f)), js_fn(w419, Vs({ kind_2786, c_2787 }), 2) })); }
+if (((eq(kind_2786, S(W[570]))) || (eq(kind_2786, S(W[599]))))) { { int i_2811 = 0; (void)i_2811; for (; ((i_2811 < 13)); i_2811++) { V a_2812 = js_call(mix_1648, 3, Vs({ N((-1.7f)), N(1.7f), N(((float)(i_2811) / (float)(12))) })); (void)a_2812;
+V q_2813 = js_mcall(E[0], W[467], M_none, 3, Vs({ js_call(mix_1648, 3, Vs({ N(1.04f), N(0.56f), N(powr(cosf((((num(a_2812) / 1.7f) * PI_1650) / (float)(2))), 0.8f)) })), N((num(a_2812) * 0.75f)), fat_2790 })); (void)q_2813;
 V o_2814 = b243(q_2813); (void)o_2814;
-if (((num(idx(js_call(sub_1643, 2, Vs({ q_2813, js_mcall(E[0], W[906], M_none, 1, Vs({ N(0.8f) })) })), 2)) < (-0.1f)))) { continue; }
-if ((eq(kind_2786, S(W[601])))) { (void)b246(idx(o_2814, 0), idx(o_2814, 1), N(((0.085f * num(s_2788)) * num(S_1664))), c_2787); } else { float k_2815 = ((0.13f * num(s_2788)) * num(S_1664)); (void)k_2815;
+if (((num(idx(js_call(sub_1643, 2, Vs({ q_2813, js_mcall(E[0], W[905], M_none, 1, Vs({ N(0.8f) })) })), 2)) < (-0.1f)))) { continue; }
+if ((eq(kind_2786, S(W[599])))) { (void)b246(idx(o_2814, 0), idx(o_2814, 1), N(((0.085f * num(s_2788)) * num(S_1664))), c_2787); } else { float k_2815 = ((0.13f * num(s_2788)) * num(S_1664)); (void)k_2815;
 { int j_2816 = 0; (void)j_2816; for (; ((j_2816 < 5)); j_2816++) { (void)b246(js_add(idx(o_2814, 0), ((cosf(((float)(j_2816) * 1.257f)) * k_2815) * 0.75f)), js_add(idx(o_2814, 1), ((sinf(((float)(j_2816) * 1.257f)) * k_2815) * 0.75f)), N((k_2815 * 0.6f)), (tru((i_2811 % 2)) ? c_2787 : b237(c_2787, PALE_1655, N(0.5f)))); } }
-(void)b246(idx(o_2814, 0), idx(o_2814, 1), N((k_2815 * 0.5f)), S(W[464])); } } } }
-if ((eq(kind_2786, S(W[596])))) { (void)js_mcall(get(b_2785, W[791], &C[1728]), W[224], M_forEach, 1, Vs({ js_fn(w420, Vs({ E[0], c_2787 }), 2) }));
-V y_2817 = b243(js_mcall(E[0], W[906], M_none, 1, Vs({ N(1.f) }))); (void)y_2817;
+(void)b246(idx(o_2814, 0), idx(o_2814, 1), N((k_2815 * 0.5f)), S(W[462])); } } } }
+if ((eq(kind_2786, S(W[594])))) { (void)js_mcall(get(b_2785, W[790], &C[1728]), W[224], M_forEach, 1, Vs({ js_fn(w420, Vs({ E[0], c_2787 }), 2) }));
+V y_2817 = b243(js_mcall(E[0], W[905], M_none, 1, Vs({ N(1.f) }))); (void)y_2817;
 (void)js_mcall(g_1663, W[228], M_save, 0, nullptr);
-(void)js_mcall(g_1663, W[301], M_translate, 2, Vs({ idx(y_2817, 0), idx(y_2817, 1) }));
-(void)js_mcall(g_1663, W[302], M_rotate, 1, Vs({ N(atan2f(num(idx(get(F_2789, W[803], &C[1733]), 0)), num(idx(get(F_2789, W[803], &C[1734]), 1)))) }));
+(void)js_mcall(g_1663, W[298], M_translate, 2, Vs({ idx(y_2817, 0), idx(y_2817, 1) }));
+(void)js_mcall(g_1663, W[299], M_rotate, 1, Vs({ N(atan2f(num(idx(get(F_2789, W[802], &C[1733]), 0)), num(idx(get(F_2789, W[802], &C[1734]), 1)))) }));
 (void)b247(N((float)(0)), N(((-0.06f) * num(S_1664))), N(((0.6f * powr(num(s_2788), 0.5f)) * num(S_1664))), N(((0.27f * powr(num(s_2788), 0.5f)) * num(S_1664))), N((float)(0)), c_2787);
 (void)js_mcall(g_1663, W[237], M_restore, 0, nullptr); }
-if ((eq(kind_2786, S(W[599])))) { (void)js_call(flat_2792, 2, Vs({ N(0.94f), js_fn(w421, Vs({ c_2787 }), 1) })); }
+if ((eq(kind_2786, S(W[597])))) { (void)js_call(flat_2792, 2, Vs({ N(0.94f), js_fn(w421, Vs({ c_2787 }), 1) })); }
 return UNDEF;
 }
 static V w413(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b413(E, (n > 0 ? A[0] : UNDEF))); }
@@ -6372,9 +6372,9 @@ static V w423(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b
 static V b424(V *E, V k_2837, V fn_2838) {
 V o_2839 = js_call(E[0], 1, Vs({ k_2837 })); (void)o_2839;
 (void)js_mcall(g_1663, W[228], M_save, 0, nullptr);
-(void)js_mcall(g_1663, W[301], M_translate, 2, Vs({ idx(o_2839, 0), idx(o_2839, 1) }));
-(void)js_mcall(g_1663, W[302], M_rotate, 1, Vs({ N(num(E[1])) }));
-(void)js_mcall(g_1663, W[303], M_scale, 2, Vs({ N(num(E[2])), N(num(E[2])) }));
+(void)js_mcall(g_1663, W[298], M_translate, 2, Vs({ idx(o_2839, 0), idx(o_2839, 1) }));
+(void)js_mcall(g_1663, W[299], M_rotate, 1, Vs({ N(num(E[1])) }));
+(void)js_mcall(g_1663, W[300], M_scale, 2, Vs({ N(num(E[2])), N(num(E[2])) }));
 (void)js_call(fn_2838, 0, nullptr);
 (void)js_mcall(g_1663, W[237], M_restore, 0, nullptr);
 return UNDEF;
@@ -6382,7 +6382,7 @@ return UNDEF;
 static V w424(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b424(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
 /* a function, avatar-draw.js:364 */
 static bool b425(V v_2844) {
-return (eq(get(v_2844, W[171], &C[1747]), S(W[362])));
+return (eq(get(v_2844, W[171], &C[1747]), S(W[360])));
 }
 static V w425(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b425((n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-draw.js:365 */
@@ -6396,7 +6396,7 @@ static V w426(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b
 /* a function, avatar-draw.js:366 */
 static V b427(V *E) {
 { int i_2847 = 0; (void)i_2847; for (; ((i_2847 < 6)); i_2847++) { (void)b246(N((cosf(((float)(i_2847) * 1.047f)) * 0.22f)), N((sinf(((float)(i_2847) * 1.047f)) * 0.22f)), N(0.16f), E[0]); } }
-(void)b246(N((float)(0)), N((float)(0)), N(0.15f), S(W[464]));
+(void)b246(N((float)(0)), N((float)(0)), N(0.15f), S(W[462]));
 return UNDEF;
 }
 static V w427(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b427(E)); }
@@ -6407,7 +6407,7 @@ static V b428(V *E) {
 (void)js_mcall(g_1663, W[241], M_lineTo, 2, Vs({ N(0.22f), N((-0.3f)) }));
 (void)js_mcall(g_1663, W[241], M_lineTo, 2, Vs({ N((float)(0)), N(0.35f) }));
 (void)js_mcall(g_1663, W[235], M_closePath, 0, nullptr);
-set(g_1663, W[233], S(W[946]), &C[1752]);
+set(g_1663, W[233], S(W[945]), &C[1752]);
 (void)js_mcall(g_1663, W[167], M_fill, 0, nullptr);
 (void)b246(N((float)(0)), N((-0.42f)), N(0.28f), E[0]);
 (void)b246(N((float)(0)), N((-0.72f)), N(0.2f), b237(E[0], PALE_1655, N(0.55f)));
@@ -6419,9 +6419,9 @@ static V b429(V *E) {
 float w_2848 = (sinf((num(({ auto t_3317 = get(E[0], W[222], &C[1753]); tru(t_3317) ? t_3317 : N((float)(0)); })) * (float)(7))) * 0.08f); (void)w_2848;
 (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
 (void)js_mcall(g_1663, W[226], M_moveTo, 2, Vs({ N((float)(0)), N((float)(0)) }));
-(void)js_mcall(g_1663, W[298], M_bezierCurveTo, 6, Vs({ N(0.4f), N(((-0.16f) + w_2848)), N(0.7f), N((0.16f - w_2848)), N(1.1f), N(w_2848) }));
+(void)js_mcall(g_1663, W[295], M_bezierCurveTo, 6, Vs({ N(0.4f), N(((-0.16f) + w_2848)), N(0.7f), N((0.16f - w_2848)), N(1.1f), N(w_2848) }));
 (void)js_mcall(g_1663, W[241], M_lineTo, 2, Vs({ N(1.1f), N((0.68f + w_2848)) }));
-(void)js_mcall(g_1663, W[298], M_bezierCurveTo, 6, Vs({ N(0.7f), N((0.84f - w_2848)), N(0.4f), N((0.52f + w_2848)), N((float)(0)), N(0.68f) }));
+(void)js_mcall(g_1663, W[295], M_bezierCurveTo, 6, Vs({ N(0.7f), N((0.84f - w_2848)), N(0.4f), N((0.52f + w_2848)), N((float)(0)), N(0.68f) }));
 (void)js_mcall(g_1663, W[235], M_closePath, 0, nullptr);
 set(g_1663, W[233], E[1], &C[1754]);
 (void)js_mcall(g_1663, W[167], M_fill, 0, nullptr);
@@ -6447,29 +6447,29 @@ return UNDEF;
 static V w430(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b430(E)); }
 /* hold, avatar-draw.js:362 */
 static V b422(V B_2822) {
-V kind_2823 = js_mcall(P_1639, W[23], M_none, 2, Vs({ get(B_2822, W[787], &C[1736]), S(W[362]) })); (void)kind_2823;
-if ((eq(kind_2823, S(W[345])))) { return UNDEF; }
-V c_2824 = js_mcall(P_1639, W[30], M_none, 2, Vs({ get(B_2822, W[787], &C[1737]), S(W[362]) })); (void)c_2824;
-float s_2825 = (1.25f * num(b279(num(get(get(get(B_2822, W[787], &C[1738]), W[362], &C[1739]), W[24], &C[1740]))))); (void)s_2825;
-V q_2826 = get(B_2822, W[785], &C[1741]); (void)q_2826;
-V F_2827 = get(js_mcall(B_2822, W[821], M_none, 0, nullptr), W[579], &C[1742]); (void)F_2827;
-V h_2828 = idx(q_2826, get(I_1641, W[830], &C[1743])); (void)h_2828;
-V e_2829 = js_call(unit_1645, 1, Vs({ js_call(sub_1643, 2, Vs({ h_2828, idx(q_2826, get(I_1641, W[828], &C[1744])) })) })); (void)e_2829;
-V up_2830 = js_call(unit_1645, 1, Vs({ js_call(add_1642, 3, Vs({ js_call(add_1642, 3, Vs({ js_arr(Vs({ N((float)(0)), N((float)(0)), N((float)(0)) }), 3), get(F_2827, W[803], &C[1745]), N(0.9f) })), e_2829, N(0.35f) })) })); (void)up_2830;
+V kind_2823 = js_mcall(P_1639, W[23], M_none, 2, Vs({ get(B_2822, W[786], &C[1736]), S(W[360]) })); (void)kind_2823;
+if ((eq(kind_2823, S(W[343])))) { return UNDEF; }
+V c_2824 = js_mcall(P_1639, W[30], M_none, 2, Vs({ get(B_2822, W[786], &C[1737]), S(W[360]) })); (void)c_2824;
+float s_2825 = (1.25f * num(b279(num(get(get(get(B_2822, W[786], &C[1738]), W[360], &C[1739]), W[24], &C[1740]))))); (void)s_2825;
+V q_2826 = get(B_2822, W[783], &C[1741]); (void)q_2826;
+V F_2827 = get(js_mcall(B_2822, W[820], M_none, 0, nullptr), W[577], &C[1742]); (void)F_2827;
+V h_2828 = idx(q_2826, get(I_1641, W[829], &C[1743])); (void)h_2828;
+V e_2829 = js_call(unit_1645, 1, Vs({ js_call(sub_1643, 2, Vs({ h_2828, idx(q_2826, get(I_1641, W[827], &C[1744])) })) })); (void)e_2829;
+V up_2830 = js_call(unit_1645, 1, Vs({ js_call(add_1642, 3, Vs({ js_call(add_1642, 3, Vs({ js_arr(Vs({ N((float)(0)), N((float)(0)), N((float)(0)) }), 3), get(F_2827, W[802], &C[1745]), N(0.9f) })), e_2829, N(0.35f) })) })); (void)up_2830;
 V P1_2831 = js_fn(w423, Vs({ h_2828, up_2830, val(s_2825) }), 3); (void)P1_2831;
 V a_2832 = js_call(P1_2831, 1, Vs({ N((float)(0)) })); (void)a_2832;
 float z_2833 = atan2f((num(idx(js_call(P1_2831, 1, Vs({ N((float)(1)) })), 0)) - num(idx(a_2832, 0))), (num(idx(a_2832, 1)) - num(idx(js_call(P1_2831, 1, Vs({ N((float)(1)) })), 1)))); (void)z_2833;
 float K_2834 = (num(S_1664) * s_2825); (void)K_2834;
 V turned_2835 = js_fn(w424, Vs({ P1_2831, val(z_2833), val(K_2834) }), 3); (void)turned_2835;
-if ((eq(kind_2823, S(W[635])))) { V t_2840 = js_mcall(get(B_2822, W[791], &C[1746]), W[331], M_find, 1, Vs({ js_fn(w425, nullptr, 0) })); (void)t_2840;
-if ((!tru(t_2840) || !tru(get(t_2840, W[676], &C[1748])))) { return UNDEF; }
-V p_2841 = js_mcall(get(t_2840, W[676], &C[1749]), W[268], M_map, 1, Vs({ at_1667 })); (void)p_2841;
+if ((eq(kind_2823, S(W[633])))) { V t_2840 = js_mcall(get(B_2822, W[790], &C[1746]), W[329], M_find, 1, Vs({ js_fn(w425, nullptr, 0) })); (void)t_2840;
+if ((!tru(t_2840) || !tru(get(t_2840, W[674], &C[1748])))) { return UNDEF; }
+V p_2841 = js_mcall(get(t_2840, W[674], &C[1749]), W[266], M_map, 1, Vs({ at_1667 })); (void)p_2841;
 V o_2842 = idx(p_2841, (js_len(p_2841) - (float)(1))); (void)o_2842;
 V d_2843 = idx(p_2841, (js_len(p_2841) - (float)(2))); (void)d_2843;
 (void)b244(p_2841, N((0.045f * num(S_1664))), DARK_1653, UNDEF);
 (void)js_mcall(g_1663, W[228], M_save, 0, nullptr);
-(void)js_mcall(g_1663, W[301], M_translate, 2, Vs({ idx(o_2842, 0), idx(o_2842, 1) }));
-(void)js_mcall(g_1663, W[302], M_rotate, 1, Vs({ N(atan2f((num(idx(o_2842, 0)) - num(idx(d_2843, 0))), (num(idx(d_2843, 1)) - num(idx(o_2842, 1))))) }));
+(void)js_mcall(g_1663, W[298], M_translate, 2, Vs({ idx(o_2842, 0), idx(o_2842, 1) }));
+(void)js_mcall(g_1663, W[299], M_rotate, 1, Vs({ N(atan2f((num(idx(o_2842, 0)) - num(idx(d_2843, 0))), (num(idx(d_2843, 1)) - num(idx(o_2842, 1))))) }));
 (void)b247(N((float)(0)), N(((-0.75f) * K_2834)), N((0.68f * K_2834)), N((0.82f * K_2834)), N((float)(0)), c_2824);
 (void)js_mcall(g_1663, W[225], M_beginPath, 0, nullptr);
 (void)js_mcall(g_1663, W[226], M_moveTo, 2, Vs({ N((float)(0)), N(((-0.02f) * K_2834)) }));
@@ -6481,64 +6481,64 @@ set(g_1663, W[233], c_2824, &C[1750]);
 (void)b247(N(((-0.26f) * K_2834)), N(((-1.02f) * K_2834)), N((0.11f * K_2834)), N((0.2f * K_2834)), N(0.5f), b237(c_2824, PALE_1655, N(0.6f)));
 (void)js_mcall(g_1663, W[237], M_restore, 0, nullptr);
 return UNDEF; }
-if ((eq(kind_2823, S(W[636])))) { (void)b244(js_arr(Vs({ js_call(P1_2831, 1, Vs({ N((-0.15f)) })), js_call(P1_2831, 1, Vs({ N(0.6f) })) }), 2), N((0.17f * K_2834)), DARK_1653, UNDEF);
+if ((eq(kind_2823, S(W[634])))) { (void)b244(js_arr(Vs({ js_call(P1_2831, 1, Vs({ N((-0.15f)) })), js_call(P1_2831, 1, Vs({ N(0.6f) })) }), 2), N((0.17f * K_2834)), DARK_1653, UNDEF);
 V o_2845 = js_call(P1_2831, 1, Vs({ N(0.8f) })); (void)o_2845;
 (void)b246(idx(o_2845, 0), idx(o_2845, 1), N((0.23f * K_2834)), c_2824); }
-if ((eq(kind_2823, S(W[639])))) { (void)b244(js_arr(Vs({ js_call(P1_2831, 1, Vs({ N((-0.2f)) })), js_call(P1_2831, 1, Vs({ N(0.95f) })) }), 2), N((0.1f * K_2834)), DARK_1653, UNDEF);
+if ((eq(kind_2823, S(W[637])))) { (void)b244(js_arr(Vs({ js_call(P1_2831, 1, Vs({ N((-0.2f)) })), js_call(P1_2831, 1, Vs({ N(0.95f) })) }), 2), N((0.1f * K_2834)), DARK_1653, UNDEF);
 (void)js_call(turned_2835, 2, Vs({ N(1.15f), js_fn(w426, Vs({ c_2824 }), 1) })); }
-if ((eq(kind_2823, S(W[638])))) { V o_2846 = js_call(P1_2831, 1, Vs({ N(0.5f) })); (void)o_2846;
+if ((eq(kind_2823, S(W[636])))) { V o_2846 = js_call(P1_2831, 1, Vs({ N(0.5f) })); (void)o_2846;
 (void)b246(idx(o_2846, 0), idx(o_2846, 1), N((0.38f * K_2834)), c_2824);
 (void)b246(N((num(idx(o_2846, 0)) - (0.12f * K_2834))), N((num(idx(o_2846, 1)) - (0.13f * K_2834))), N((0.09f * K_2834)), b237(c_2824, PALE_1655, N(0.6f))); }
-if ((eq(kind_2823, S(W[637])))) { (void)b244(js_arr(Vs({ js_call(P1_2831, 1, Vs({ N((-0.35f)) })), js_call(P1_2831, 1, Vs({ N(0.75f) })) }), 2), N((0.08f * K_2834)), S(W[462]), UNDEF);
+if ((eq(kind_2823, S(W[635])))) { (void)b244(js_arr(Vs({ js_call(P1_2831, 1, Vs({ N((-0.35f)) })), js_call(P1_2831, 1, Vs({ N(0.75f) })) }), 2), N((0.08f * K_2834)), S(W[460]), UNDEF);
 (void)js_call(turned_2835, 2, Vs({ N(0.9f), js_fn(w427, Vs({ c_2824 }), 1) })); }
-if ((eq(kind_2823, S(W[642])))) { (void)js_call(turned_2835, 2, Vs({ N(0.42f), js_fn(w428, Vs({ c_2824 }), 1) })); }
-if ((eq(kind_2823, S(W[640])))) { (void)b244(js_arr(Vs({ js_call(P1_2831, 1, Vs({ N((-0.3f)) })), js_call(P1_2831, 1, Vs({ N(1.7f) })) }), 2), N((0.08f * K_2834)), DARK_1653, UNDEF);
+if ((eq(kind_2823, S(W[640])))) { (void)js_call(turned_2835, 2, Vs({ N(0.42f), js_fn(w428, Vs({ c_2824 }), 1) })); }
+if ((eq(kind_2823, S(W[638])))) { (void)b244(js_arr(Vs({ js_call(P1_2831, 1, Vs({ N((-0.3f)) })), js_call(P1_2831, 1, Vs({ N(1.7f) })) }), 2), N((0.08f * K_2834)), DARK_1653, UNDEF);
 (void)js_call(turned_2835, 2, Vs({ N(1.68f), js_fn(w429, Vs({ B_2822, c_2824 }), 2) })); }
-if ((eq(kind_2823, S(W[641])))) { (void)b244(js_arr(Vs({ js_call(P1_2831, 1, Vs({ N((-0.25f)) })), js_call(P1_2831, 1, Vs({ N(1.75f) })) }), 2), N((0.08f * K_2834)), DARK_1653, UNDEF);
+if ((eq(kind_2823, S(W[639])))) { (void)b244(js_arr(Vs({ js_call(P1_2831, 1, Vs({ N((-0.25f)) })), js_call(P1_2831, 1, Vs({ N(1.75f) })) }), 2), N((0.08f * K_2834)), DARK_1653, UNDEF);
 (void)js_call(turned_2835, 2, Vs({ N(1.75f), js_fn(w430, Vs({ c_2824 }), 1) })); }
 return UNDEF;
 }
 static V w422(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b422((n > 0 ? A[0] : UNDEF))); }
 /* L, avatar-draw.js:375 */
 static V b432(V *E, V part_2874, V fn_2875) {
-if ((tru(get(E[0], W[797], &C[1774])) && tru(idx(get(E[0], W[797], &C[1775]), part_2874)))) { return UNDEF; }
+if ((tru(get(E[0], W[796], &C[1774])) && tru(idx(get(E[0], W[796], &C[1775]), part_2874)))) { return UNDEF; }
 if ((!tru(E[1]) || (!eq(get(E[2], W[171], &C[1776]), part_2874)))) { return js_call(fn_2875, 1, Vs({ E[0] })); }
 (void)js_mcall(g_1663, W[228], M_save, 0, nullptr);
-(void)js_mcall(g_1663, W[301], M_translate, 2, Vs({ N((float)(0)), get(E[2], W[949], &C[1777]) }));
+(void)js_mcall(g_1663, W[298], M_translate, 2, Vs({ N((float)(0)), get(E[2], W[948], &C[1777]) }));
 (void)js_call(fn_2875, 1, Vs({ E[0] }));
 (void)js_mcall(g_1663, W[237], M_restore, 0, nullptr);
 (void)js_mcall(g_1663, W[228], M_save, 0, nullptr);
-(void)js_mcall(g_1663, W[301], M_translate, 2, Vs({ N((float)(0)), N((num(get(E[2], W[949], &C[1778])) - (sgn(num(({ auto t_3323 = get(E[2], W[949], &C[1779]); tru(t_3323) ? t_3323 : N((float)(1)); }))) * num(get(E[2], W[257], &C[1780]))))) }));
-(void)js_call(fn_2875, 1, Vs({ get(E[2], W[948], &C[1781]) }));
+(void)js_mcall(g_1663, W[298], M_translate, 2, Vs({ N((float)(0)), N((num(get(E[2], W[948], &C[1778])) - (sgn(num(({ auto t_3323 = get(E[2], W[948], &C[1779]); tru(t_3323) ? t_3323 : N((float)(1)); }))) * num(get(E[2], W[200], &C[1780]))))) }));
+(void)js_call(fn_2875, 1, Vs({ get(E[2], W[947], &C[1781]) }));
 (void)js_mcall(g_1663, W[237], M_restore, 0, nullptr);
 return UNDEF;
 }
 static V w432(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b432(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
 /* front, avatar-draw.js:376 */
 static bool b433(V *E, V m_2876) {
-return (((num(js_add(idx(idx(E[0], js_add(get(I_1641, W[829], &C[1788]), m_2876)), 2), idx(idx(E[0], js_add(get(I_1641, W[827], &C[1789]), m_2876)), 2))) / (float)(2)) > (num(js_call(mix_1648, 3, Vs({ E[1], E[2], N(0.4f) }))) - 0.12f)));
+return (((num(js_add(idx(idx(E[0], js_add(get(I_1641, W[828], &C[1788]), m_2876)), 2), idx(idx(E[0], js_add(get(I_1641, W[826], &C[1789]), m_2876)), 2))) / (float)(2)) > (num(js_call(mix_1648, 3, Vs({ E[1], E[2], N(0.4f) }))) - 0.12f)));
 }
 static V w433(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b433(E, (n > 0 ? A[0] : UNDEF))); }
 /* high, avatar-draw.js:376 */
 static bool b434(V *E, V m_2877) {
-return ((num(idx(idx(E[0], js_add(get(I_1641, W[829], &C[1790]), m_2877)), 2)) > num(js_add(idx(idx(E[0], get(I_1641, W[824], &C[1791])), 2), (0.35f * num(get(get(E[1], W[788], &C[1792]), W[483], &C[1793])))))));
+return ((num(idx(idx(E[0], js_add(get(I_1641, W[828], &C[1790]), m_2877)), 2)) > num(js_add(idx(idx(E[0], get(I_1641, W[823], &C[1791])), 2), (0.35f * num(get(get(E[1], W[787], &C[1792]), W[481], &C[1793])))))));
 }
 static V w434(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b434(E, (n > 0 ? A[0] : UNDEF))); }
 /* fore, avatar-draw.js:376 */
 static bool b435(V *E, V m_2878) {
-return (((num(js_add(idx(idx(E[0], js_add(get(I_1641, W[833], &C[1794]), m_2878)), 2), idx(idx(E[0], js_add(get(I_1641, W[835], &C[1795]), m_2878)), 2))) / (float)(2)) > num(js_add(E[1], 0.75f))));
+return (((num(js_add(idx(idx(E[0], js_add(get(I_1641, W[832], &C[1794]), m_2878)), 2), idx(idx(E[0], js_add(get(I_1641, W[834], &C[1795]), m_2878)), 2))) / (float)(2)) > num(js_add(E[1], 0.75f))));
 }
 static V w435(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b435(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-draw.js:117 */
 static V b298(V *E, V s_2107, float i_2108) {
-if (((eq(get(s_2107, W[171], &C[1807]), S(W[161]))) && (eq(B((!!tru(get(s_2107, W[703], &C[1808])))), E[0])))) { (void)b283(s_2107, (((eq(get(s_2107, W[105], &C[1809]), S(W[868]))) && tru(fmodf(i_2108, (float)(2)))) ? b240(E[1], N(0.1f)) : E[1])); }
+if (((eq(get(s_2107, W[171], &C[1807]), S(W[161]))) && (eq(B((!!tru(get(s_2107, W[701], &C[1808])))), E[0])))) { (void)b283(s_2107, (((eq(get(s_2107, W[105], &C[1809]), S(W[867]))) && tru(fmodf(i_2108, (float)(2)))) ? b240(E[1], N(0.1f)) : E[1])); }
 return UNDEF;
 }
 static V w298(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b298(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? num(A[1]) : NAN))); }
 /* locks, avatar-draw.js:117 */
 static V b297(V B_2104, V front_2105) {
-V c_2106 = js_mcall(P_1639, W[30], M_none, 2, Vs({ get(B_2104, W[787], &C[1805]), S(W[161]) })); (void)c_2106;
-(void)js_mcall(get(B_2104, W[791], &C[1806]), W[224], M_forEach, 1, Vs({ js_fn(w298, Vs({ front_2105, c_2106 }), 2) }));
+V c_2106 = js_mcall(P_1639, W[30], M_none, 2, Vs({ get(B_2104, W[786], &C[1805]), S(W[161]) })); (void)c_2106;
+(void)js_mcall(get(B_2104, W[790], &C[1806]), W[224], M_forEach, 1, Vs({ js_fn(w298, Vs({ front_2105, c_2106 }), 2) }));
 return UNDEF;
 }
 static V w297(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b297((n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
@@ -6556,18 +6556,18 @@ return UNDEF;
 static V w436(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b436(E)); }
 /* a function, avatar-draw.js:378 */
 static V b440(V *E, V s_2883) {
-if ((eq(get(s_2883, W[171], &C[1811]), S(W[347])))) { (void)b283(s_2883, js_mcall(P_1639, W[30], M_none, 2, Vs({ get(E[0], W[787], &C[1812]), S(W[347]) }))); }
+if ((eq(get(s_2883, W[171], &C[1811]), S(W[345])))) { (void)b283(s_2883, js_mcall(P_1639, W[30], M_none, 2, Vs({ get(E[0], W[786], &C[1812]), S(W[345]) }))); }
 return UNDEF;
 }
 static V w440(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b440(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-draw.js:378 */
 static V b439(V b_2882) {
-return js_mcall(get(b_2882, W[791], &C[1810]), W[224], M_forEach, 1, Vs({ js_fn(w440, Vs({ b_2882 }), 1) }));
+return js_mcall(get(b_2882, W[790], &C[1810]), W[224], M_forEach, 1, Vs({ js_fn(w440, Vs({ b_2882 }), 1) }));
 }
 static V w439(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b439((n > 0 ? A[0] : UNDEF))); }
 /* wires, avatar-draw.js:378 */
 static V b438(V *E) {
-return js_call(E[0], 2, Vs({ S(W[347]), js_fn(w439, nullptr, 0) }));
+return js_call(E[0], 2, Vs({ S(W[345]), js_fn(w439, nullptr, 0) }));
 }
 static V w438(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b438(E)); }
 /* a function, avatar-draw.js:380 */
@@ -6630,89 +6630,89 @@ static V w452(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b
 static V b441(V *E) {
 (void)js_call(E[0], 2, Vs({ S(W[160]), js_fn(w442, Vs({ E[1] }), 1) }));
 (void)js_call(E[0], 2, Vs({ S(W[161]), js_fn(w443, Vs({ E[1] }), 1) }));
-(void)js_call(E[0], 2, Vs({ S(W[347]), js_fn(w444, Vs({ E[1] }), 1) }));
+(void)js_call(E[0], 2, Vs({ S(W[345]), js_fn(w444, Vs({ E[1] }), 1) }));
 { V l_3324 = js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2); if (l_3324.t != T_OBJ || l_3324.o->kind != K_ARR) js_bad("for of"); else for (int i_3325 = 0; i_3325 < l_3324.o->n; i_3325++) { V m_2888 = l_3324.o->v[i_3325]; (void)m_2888; { (void)js_call(E[0], 2, Vs({ S(W[162]), js_fn(w445, Vs({ E[1], m_2888 }), 2) })); } } }
 V o_2884 = js_arr(nullptr, 0); (void)o_2884;
 { int i_2890 = 0; (void)i_2890; for (; ((i_2890 < 40)); i_2890++) { float a_2891 = (((float)(i_2890) / (float)(40)) * TAU_1651); (void)a_2891;
-(void)js_mcall(o_2884, W[239], M_push, 1, Vs({ js_mcall(E[1], W[855], M_none, 2, Vs({ N(cosf(a_2891)), N(sinf(a_2891)) })) })); } }
-(void)b245(o_2884, idx(get(get(P_1639, W[648], &C[1813]), W[469], &C[1814]), get(get(get(E[2], W[787], &C[1815]), W[330], &C[1816]), W[329], &C[1817])), UNDEF);
-if (((tru(E[3])) || ((num(idx(get(E[1], W[805], &C[1818]), 2)) > (-0.45f))))) { (void)b326(E[2], E[0]); }
+(void)js_mcall(o_2884, W[239], M_push, 1, Vs({ js_mcall(E[1], W[854], M_none, 2, Vs({ N(cosf(a_2891)), N(sinf(a_2891)) })) })); } }
+(void)b245(o_2884, idx(get(get(P_1639, W[646], &C[1813]), W[467], &C[1814]), get(get(get(E[2], W[786], &C[1815]), W[328], &C[1816]), W[327], &C[1817])), UNDEF);
+if (((tru(E[3])) || ((num(idx(get(E[1], W[804], &C[1818]), 2)) > (-0.45f))))) { (void)b326(E[2], E[0]); }
 (void)js_call(E[0], 2, Vs({ S(W[161]), js_fn(w446, Vs({ E[1] }), 1) }));
 { V l_3327 = js_arr(Vs({ N((float)((-1))), N((float)(1)) }), 2); if (l_3327.t != T_OBJ || l_3327.o->kind != K_ARR) js_bad("for of"); else for (int i_3328 = 0; i_3328 < l_3327.o->n; i_3328++) { V m_2893 = l_3327.o->v[i_3328]; (void)m_2893; { (void)js_call(E[0], 2, Vs({ S(W[162]), js_fn(w447, Vs({ E[1], m_2893 }), 2) })); } } }
-(void)js_call(E[0], 2, Vs({ S(W[346]), js_fn(w448, Vs({ E[1] }), 1) }));
+(void)js_call(E[0], 2, Vs({ S(W[344]), js_fn(w448, Vs({ E[1] }), 1) }));
 (void)js_call(E[0], 2, Vs({ S(W[161]), js_fn(w449, nullptr, 0) }));
 (void)js_call(E[0], 2, Vs({ S(W[160]), js_fn(w450, nullptr, 0) }));
-(void)js_call(E[0], 2, Vs({ S(W[347]), js_fn(w451, Vs({ E[1] }), 1) }));
+(void)js_call(E[0], 2, Vs({ S(W[345]), js_fn(w451, Vs({ E[1] }), 1) }));
 (void)js_call(E[0], 2, Vs({ S(W[160]), js_fn(w452, Vs({ E[1] }), 1) }));
 return UNDEF;
 }
 static V w441(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b441(E)); }
 /* a function, avatar-draw.js:386 */
 static V b453(V b_2902) {
-if ((tru(get(b_2902, W[792], &C[1829])) && (eq(get(get(b_2902, W[792], &C[1830]), W[171], &C[1831]), S(W[351]))))) { (void)b406(b_2902); }
+if ((tru(get(b_2902, W[791], &C[1829])) && (eq(get(get(b_2902, W[791], &C[1830]), W[171], &C[1831]), S(W[349]))))) { (void)b406(b_2902); }
 return UNDEF;
 }
 static V w453(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b453((n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-draw.js:386 */
 static V b454(V b_2903) {
-if ((tru(get(b_2903, W[792], &C[1832])) && (eq(get(get(b_2903, W[792], &C[1833]), W[171], &C[1834]), S(W[355]))))) { (void)b406(b_2903); }
+if ((tru(get(b_2903, W[791], &C[1832])) && (eq(get(get(b_2903, W[791], &C[1833]), W[171], &C[1834]), S(W[353]))))) { (void)b406(b_2903); }
 return UNDEF;
 }
 static V w454(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b454((n > 0 ? A[0] : UNDEF))); }
 /* draw, avatar-draw.js:373 */
 static V b431(V ctx_2851, V B_2852, V cam_2853, V slide_2854) {
 g_1663 = ctx_2851;
-S_1664 = get(cam_2853, W[947], &C[1758]);
-ox_1665 = get(cam_2853, W[296], &C[1759]);
+S_1664 = get(cam_2853, W[946], &C[1758]);
+ox_1665 = get(cam_2853, W[293], &C[1759]);
 oy_1666 = get(cam_2853, W[81], &C[1760]);
 (void)js_mcall(g_1663, W[228], M_save, 0, nullptr);
 set(g_1663, W[231], ({ auto t_3321 = S(W[229]); set(g_1663, W[230], t_3321, &C[1761]); t_3321; }), &C[1762]);
-V q_2855 = get(B_2852, W[785], &C[1763]); (void)q_2855;
-V two_2856 = ({ auto t_3322 = slide_2854; tru(t_3322) ? get(slide_2854, W[948], &C[1764]) : t_3322; }); (void)two_2856;
-set(B_2852, W[483], b254(B_2852), &C[1765]);
-if (tru(two_2856)) { set(get(slide_2854, W[948], &C[1767]), W[785], get(B_2852, W[785], &C[1766]), &C[1768]);
-set(get(slide_2854, W[948], &C[1770]), W[483], get(B_2852, W[483], &C[1769]), &C[1771]); }
-set(B_2852, W[936], (tru(two_2856) ? get(slide_2854, W[171], &C[1772]) : NUL_()), &C[1773]);
+V q_2855 = get(B_2852, W[783], &C[1763]); (void)q_2855;
+V two_2856 = ({ auto t_3322 = slide_2854; tru(t_3322) ? get(slide_2854, W[947], &C[1764]) : t_3322; }); (void)two_2856;
+set(B_2852, W[481], b254(B_2852), &C[1765]);
+if (tru(two_2856)) { set(get(slide_2854, W[947], &C[1767]), W[783], get(B_2852, W[783], &C[1766]), &C[1768]);
+set(get(slide_2854, W[947], &C[1770]), W[481], get(B_2852, W[481], &C[1769]), &C[1771]); }
+set(B_2852, W[935], (tru(two_2856) ? get(slide_2854, W[171], &C[1772]) : NUL_()), &C[1773]);
 V L_2857 = js_fn(w432, Vs({ B_2852, two_2856, slide_2854 }), 3); (void)L_2857;
-V H_2858 = get(B_2852, W[483], &C[1782]); (void)H_2858;
+V H_2858 = get(B_2852, W[481], &C[1782]); (void)H_2858;
 V T_2859 = b368(B_2852); (void)T_2859;
-V F_2860 = get(T_2859, W[905], &C[1783]); (void)F_2860;
-bool facing_2861 = (num(idx(get(get(F_2860, W[483], &C[1784]), W[805], &C[1785]), 2)) >= (-0.08f)); (void)facing_2861;
-V chestZ_2862 = idx(idx(q_2855, get(I_1641, W[823], &C[1786])), 2); (void)chestZ_2862;
-V hipZ_2863 = idx(idx(q_2855, get(I_1641, W[822], &C[1787])), 2); (void)hipZ_2863;
+V F_2860 = get(T_2859, W[904], &C[1783]); (void)F_2860;
+bool facing_2861 = (num(idx(get(get(F_2860, W[481], &C[1784]), W[804], &C[1785]), 2)) >= (-0.08f)); (void)facing_2861;
+V chestZ_2862 = idx(idx(q_2855, get(I_1641, W[822], &C[1786])), 2); (void)chestZ_2862;
+V hipZ_2863 = idx(idx(q_2855, get(I_1641, W[821], &C[1787])), 2); (void)hipZ_2863;
 V front_2864 = js_fn(w433, Vs({ q_2855, chestZ_2862, hipZ_2863 }), 3); (void)front_2864;
 V high_2865 = js_fn(w434, Vs({ q_2855, B_2852 }), 2); (void)high_2865;
 V fore_2866 = js_fn(w435, Vs({ q_2855, hipZ_2863 }), 2); (void)fore_2866;
-if ((!eq(get(cam_2853, W[62], &C[1796]), N((float)(0))))) { V x_2879 = js_add(ox_1665, ((num(js_add(idx(idx(q_2855, get(I_1641, W[822], &C[1797])), 0), (num(js_add(idx(idx(q_2855, get(I_1641, W[835], &C[1798])), 0), idx(idx(q_2855, get(I_1641, W[836], &C[1799])), 0))) / (float)(2)))) / (float)(2)) * num(S_1664))); (void)x_2879;
-V h_2880 = js_call(cl_1649, 3, Vs({ N(((float)(1) - (mn(mn(num(idx(idx(q_2855, get(I_1641, W[835], &C[1800])), 1)), num(idx(idx(q_2855, get(I_1641, W[836], &C[1801])), 1))), num(idx(idx(q_2855, get(I_1641, W[822], &C[1802])), 1))) / (float)(5)))), N(0.25f), N((float)(1)) })); (void)h_2880;
+if ((!eq(get(cam_2853, W[62], &C[1796]), N((float)(0))))) { V x_2879 = js_add(ox_1665, ((num(js_add(idx(idx(q_2855, get(I_1641, W[821], &C[1797])), 0), (num(js_add(idx(idx(q_2855, get(I_1641, W[834], &C[1798])), 0), idx(idx(q_2855, get(I_1641, W[835], &C[1799])), 0))) / (float)(2)))) / (float)(2)) * num(S_1664))); (void)x_2879;
+V h_2880 = js_call(cl_1649, 3, Vs({ N(((float)(1) - (mn(mn(num(idx(idx(q_2855, get(I_1641, W[834], &C[1800])), 1)), num(idx(idx(q_2855, get(I_1641, W[835], &C[1801])), 1))), num(idx(idx(q_2855, get(I_1641, W[821], &C[1802])), 1))) / (float)(5)))), N(0.25f), N((float)(1)) })); (void)h_2880;
 set(g_1663, W[248], val(0.16f), &C[1803]);
 (void)b247(x_2879, js_add(oy_1666, (0.06f * num(S_1664))), N(((1.7f * num(h_2880)) * num(S_1664))), N(((0.34f * num(h_2880)) * num(S_1664))), N((float)(0)), DARK_1653);
 set(g_1663, W[248], val(1), &C[1804]); }
 V hangBack_2867 = js_fn(w436, Vs({ L_2857 }), 1); (void)hangBack_2867;
 V wires_2868 = js_fn(w438, Vs({ L_2857 }), 1); (void)wires_2868;
 V head_2869 = js_fn(w441, Vs({ L_2857, H_2858, B_2852, val(facing_2861) }), 4); (void)head_2869;
-bool body0_2870 = (num(idx(get(get(F_2860, W[579], &C[1819]), W[805], &C[1820]), 2)) >= (float)(0)); (void)body0_2870;
+bool body0_2870 = (num(idx(get(get(F_2860, W[577], &C[1819]), W[804], &C[1820]), 2)) >= (float)(0)); (void)body0_2870;
 if ((body0_2870)) { (void)js_call(L_2857, 2, Vs({ S(W[186]), cape_1729 })); }
 if ((facing_2861)) { (void)js_call(hangBack_2867, 0, nullptr); }
-bool low_2871 = (num(idx(idx(q_2855, get(I_1641, W[824], &C[1821])), 2)) < (num(chestZ_2862) - 0.5f)); (void)low_2871;
-V order_2872 = (((num(js_add(idx(idx(q_2855, get(I_1641, W[833], &C[1822])), 2), idx(idx(q_2855, get(I_1641, W[835], &C[1823])), 2))) < num(js_add(idx(idx(q_2855, get(I_1641, W[834], &C[1824])), 2), idx(idx(q_2855, get(I_1641, W[836], &C[1825])), 2))))) ? js_arr(Vs({ N((float)(0)), N((float)(1)) }), 2) : js_arr(Vs({ N((float)(1)), N((float)(0)) }), 2)); (void)order_2872;
+bool low_2871 = (num(idx(idx(q_2855, get(I_1641, W[823], &C[1821])), 2)) < (num(chestZ_2862) - 0.5f)); (void)low_2871;
+V order_2872 = (((num(js_add(idx(idx(q_2855, get(I_1641, W[832], &C[1822])), 2), idx(idx(q_2855, get(I_1641, W[834], &C[1823])), 2))) < num(js_add(idx(idx(q_2855, get(I_1641, W[833], &C[1824])), 2), idx(idx(q_2855, get(I_1641, W[835], &C[1825])), 2))))) ? js_arr(Vs({ N((float)(0)), N((float)(1)) }), 2) : js_arr(Vs({ N((float)(1)), N((float)(0)) }), 2)); (void)order_2872;
 if ((low_2871)) { (void)js_call(head_2869, 0, nullptr); }
-{ V l_3330 = js_arr(Vs({ N((float)(0)), N((float)(1)) }), 2); if (l_3330.t != T_OBJ || l_3330.o->kind != K_ARR) js_bad("for of"); else for (int i_3331 = 0; i_3331 < l_3330.o->n; i_3331++) { V m_2900 = l_3330.o->v[i_3331]; (void)m_2900; { if (!tru(js_call(front_2864, 1, Vs({ m_2900 })))) { if (tru(m_2900)) { (void)js_call(L_2857, 2, Vs({ S(W[362]), hold_1731 })); }
+{ V l_3330 = js_arr(Vs({ N((float)(0)), N((float)(1)) }), 2); if (l_3330.t != T_OBJ || l_3330.o->kind != K_ARR) js_bad("for of"); else for (int i_3331 = 0; i_3331 < l_3330.o->n; i_3331++) { V m_2900 = l_3330.o->v[i_3331]; (void)m_2900; { if (!tru(js_call(front_2864, 1, Vs({ m_2900 })))) { if (tru(m_2900)) { (void)js_call(L_2857, 2, Vs({ S(W[360]), hold_1731 })); }
 (void)b392(B_2852, m_2900, L_2857, B(true)); } } } }
-V farLeg_2873 = (((fabsf(num(idx(get(get(F_2860, W[781], &C[1826]), W[94], &C[1827]), 0))) < 0.8f)) ? idx(order_2872, 0) : N((float)((-1)))); (void)farLeg_2873;
+V farLeg_2873 = (((fabsf(num(idx(get(get(F_2860, W[779], &C[1826]), W[94], &C[1827]), 0))) < 0.8f)) ? idx(order_2872, 0) : N((float)((-1)))); (void)farLeg_2873;
 { V l_3333 = order_2872; if (l_3333.t != T_OBJ || l_3333.o->kind != K_ARR) js_bad("for of"); else for (int i_3334 = 0; i_3334 < l_3333.o->n; i_3334++) { V m_2901 = l_3333.o->v[i_3334]; (void)m_2901; { if (!tru(js_call(fore_2866, 1, Vs({ m_2901 })))) { (void)b381(B_2852, m_2901, L_2857, B(eq(m_2901, farLeg_2873))); } } } }
-if ((!eq(idx(idx(q_2855, get(I_1641, W[822], &C[1828])), 1), UNDEF))) { (void)js_call(L_2857, 2, Vs({ S(W[351]), js_fn(w453, nullptr, 0) })); }
-(void)js_call(L_2857, 2, Vs({ S(W[355]), js_fn(w454, nullptr, 0) }));
+if ((!eq(idx(idx(q_2855, get(I_1641, W[821], &C[1828])), 1), UNDEF))) { (void)js_call(L_2857, 2, Vs({ S(W[349]), js_fn(w453, nullptr, 0) })); }
+(void)js_call(L_2857, 2, Vs({ S(W[353]), js_fn(w454, nullptr, 0) }));
 (void)b398(B_2852, L_2857, T_2859);
 { V l_3336 = order_2872; if (l_3336.t != T_OBJ || l_3336.o->kind != K_ARR) js_bad("for of"); else for (int i_3337 = 0; i_3337 < l_3336.o->n; i_3337++) { V m_2904 = l_3336.o->v[i_3337]; (void)m_2904; { if (tru(js_call(fore_2866, 1, Vs({ m_2904 })))) { (void)b381(B_2852, m_2904, L_2857, B(eq(m_2904, farLeg_2873))); } } } }
 (void)b412(B_2852, L_2857, T_2859);
 (void)js_call(wires_2868, 0, nullptr);
 if (!(body0_2870)) { (void)js_call(L_2857, 2, Vs({ S(W[186]), cape_1729 })); }
-{ V l_3339 = js_arr(Vs({ N((float)(0)), N((float)(1)) }), 2); if (l_3339.t != T_OBJ || l_3339.o->kind != K_ARR) js_bad("for of"); else for (int i_3340 = 0; i_3340 < l_3339.o->n; i_3340++) { V m_2905 = l_3339.o->v[i_3340]; (void)m_2905; { if ((tru(js_call(front_2864, 1, Vs({ m_2905 }))) && !tru(js_call(high_2865, 1, Vs({ m_2905 }))))) { if (tru(m_2905)) { (void)js_call(L_2857, 2, Vs({ S(W[362]), hold_1731 })); }
+{ V l_3339 = js_arr(Vs({ N((float)(0)), N((float)(1)) }), 2); if (l_3339.t != T_OBJ || l_3339.o->kind != K_ARR) js_bad("for of"); else for (int i_3340 = 0; i_3340 < l_3339.o->n; i_3340++) { V m_2905 = l_3339.o->v[i_3340]; (void)m_2905; { if ((tru(js_call(front_2864, 1, Vs({ m_2905 }))) && !tru(js_call(high_2865, 1, Vs({ m_2905 }))))) { if (tru(m_2905)) { (void)js_call(L_2857, 2, Vs({ S(W[360]), hold_1731 })); }
 (void)b392(B_2852, m_2905, L_2857, B(false)); } } } }
 if (!(low_2871)) { (void)js_call(head_2869, 0, nullptr); }
 if (!(facing_2861)) { (void)js_call(hangBack_2867, 0, nullptr); }
-{ V l_3342 = js_arr(Vs({ N((float)(0)), N((float)(1)) }), 2); if (l_3342.t != T_OBJ || l_3342.o->kind != K_ARR) js_bad("for of"); else for (int i_3343 = 0; i_3343 < l_3342.o->n; i_3343++) { V m_2906 = l_3342.o->v[i_3343]; (void)m_2906; { if ((tru(js_call(front_2864, 1, Vs({ m_2906 }))) && tru(js_call(high_2865, 1, Vs({ m_2906 }))))) { if (tru(m_2906)) { (void)js_call(L_2857, 2, Vs({ S(W[362]), hold_1731 })); }
+{ V l_3342 = js_arr(Vs({ N((float)(0)), N((float)(1)) }), 2); if (l_3342.t != T_OBJ || l_3342.o->kind != K_ARR) js_bad("for of"); else for (int i_3343 = 0; i_3343 < l_3342.o->n; i_3343++) { V m_2906 = l_3342.o->v[i_3343]; (void)m_2906; { if ((tru(js_call(front_2864, 1, Vs({ m_2906 }))) && tru(js_call(high_2865, 1, Vs({ m_2906 }))))) { if (tru(m_2906)) { (void)js_call(L_2857, 2, Vs({ S(W[360]), hold_1731 })); }
 (void)b392(B_2852, m_2906, L_2857, B(false)); } } } }
 (void)js_mcall(g_1663, W[237], M_restore, 0, nullptr);
 return UNDEF;
@@ -6720,36 +6720,36 @@ return UNDEF;
 static V w431(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b431((n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF), (n > 2 ? A[2] : UNDEF), (n > 3 ? A[3] : UNDEF))); }
 /* camera, avatar-draw.js:390 */
 static V b455(V B_2907, V view_2908, float R_2909, float cx_2910, V cy_2911, float follow_2912) {
-V D_2913 = get(B_2907, W[788], &C[1835]); (void)D_2913;
-V q_2914 = get(B_2907, W[785], &C[1836]); (void)q_2914;
-V all_2915 = js_mcall(Y_1640, W[842], M_none, 1, Vs({ D_2913 })); (void)all_2915;
+V D_2913 = get(B_2907, W[787], &C[1835]); (void)D_2913;
+V q_2914 = get(B_2907, W[783], &C[1836]); (void)q_2914;
+V all_2915 = js_mcall(Y_1640, W[841], M_none, 1, Vs({ D_2913 })); (void)all_2915;
 V t_3345 = view_2908; V what_2916 = idx(t_3345, 0); (void)what_2916; V r_2917 = idx(t_3345, 1); (void)r_2917;
-V k_2918 = get(D_2913, W[483], &C[1837]); (void)k_2918;
+V k_2918 = get(D_2913, W[481], &C[1837]); (void)k_2918;
 V y_2919 = UNDEF; (void)y_2919;
 V x_2920 = val(0); (void)x_2920;
 V S0_2921 = UNDEF; (void)S0_2921;
-V hd_2922 = (tru(q_2914) ? idx(q_2914, get(I_1641, W[824], &C[1838])) : js_arr(Vs({ N((float)(0)), N((num(all_2915) - num(k_2918))), N((float)(0)) }), 3)); (void)hd_2922;
-if ((eq(what_2916, S(W[477])))) { float h_2923 = (mx(6.4f, num(js_call(mix_1648, 3, Vs({ N(7.4f), all_2915, N(0.62f) })))) + 0.5f); (void)h_2923;
+V hd_2922 = (tru(q_2914) ? idx(q_2914, get(I_1641, W[823], &C[1838])) : js_arr(Vs({ N((float)(0)), N((num(all_2915) - num(k_2918))), N((float)(0)) }), 3)); (void)hd_2922;
+if ((eq(what_2916, S(W[475])))) { float h_2923 = (mx(6.4f, num(js_call(mix_1648, 3, Vs({ N(7.4f), all_2915, N(0.62f) })))) + 0.5f); (void)h_2923;
 S0_2921 = val(((((float)(2) * R_2909) * 0.8f) / h_2923));
-return js_objlit(KT[279], Vs({ S0_2921, N((cx_2910 - (((num(idx(idx(q_2914, get(I_1641, W[822], &C[1839])), 0)) * 0.35f) * follow_2912) * num(S0_2921)))), js_add(cy_2911, (R_2909 * 0.8f)) }), 3); }
-if ((((eq(what_2916, S(W[483]))) || (eq(what_2916, S(W[161])))) || (eq(what_2916, S(W[160]))))) { S0_2921 = val(((R_2909 * 0.72f) / (num(r_2917) * num(k_2918))));
+return js_objlit(KT[279], Vs({ S0_2921, N((cx_2910 - (((num(idx(idx(q_2914, get(I_1641, W[821], &C[1839])), 0)) * 0.35f) * follow_2912) * num(S0_2921)))), js_add(cy_2911, (R_2909 * 0.8f)) }), 3); }
+if ((((eq(what_2916, S(W[481]))) || (eq(what_2916, S(W[161])))) || (eq(what_2916, S(W[160]))))) { S0_2921 = val(((R_2909 * 0.72f) / (num(r_2917) * num(k_2918))));
 y_2919 = js_add(idx(hd_2922, 1), (((eq(what_2916, S(W[160]))) ? 0.55f : ((eq(what_2916, S(W[161]))) ? 0.18f : (float)(0))) * num(k_2918)));
 x_2920 = idx(hd_2922, 0);
 V z_2924 = idx(hd_2922, 2); (void)z_2924;
 return js_objlit(KT[279], Vs({ S0_2921, N((cx_2910 - (num(x_2920) * num(S0_2921)))), js_add(cy_2911, ((num(y_2919) - (num(z_2924) * 0.16f)) * num(S0_2921))) }), 3); }
-if ((eq(what_2916, S(W[363])))) { S0_2921 = val(((R_2909 * 0.7f) / num(r_2917)));
-y_2919 = val((num(js_add(idx(idx(q_2914, get(I_1641, W[829], &C[1840])), 1), idx(idx(q_2914, get(I_1641, W[830], &C[1841])), 1))) / (float)(2)));
-x_2920 = val((num(js_add(idx(idx(q_2914, get(I_1641, W[829], &C[1842])), 0), idx(idx(q_2914, get(I_1641, W[830], &C[1843])), 0))) / (float)(2)));
-return js_objlit(KT[279], Vs({ S0_2921, N((cx_2910 - (num(x_2920) * num(S0_2921)))), js_add(cy_2911, ((num(y_2919) - (num(js_add(idx(idx(q_2914, get(I_1641, W[829], &C[1844])), 2), idx(idx(q_2914, get(I_1641, W[830], &C[1845])), 2))) * 0.08f)) * num(S0_2921))) }), 3); }
-if ((eq(what_2916, S(W[579])))) { S0_2921 = val(((R_2909 * 0.64f) / num(r_2917)));
-y_2919 = val((num(idx(idx(q_2914, get(I_1641, W[823], &C[1846])), 1)) - 0.55f));
-x_2920 = idx(idx(q_2914, get(I_1641, W[823], &C[1847])), 0); }
-if ((eq(what_2916, S(W[610])))) { S0_2921 = val(((R_2909 * 0.6f) / ((num(get(D_2913, W[777], &C[1848])) * 0.5f) + 0.55f)));
-y_2919 = val(((num(idx(idx(q_2914, get(I_1641, W[822], &C[1849])), 1)) * 0.5f) + 0.2f));
-x_2920 = idx(idx(q_2914, get(I_1641, W[822], &C[1850])), 0); }
-if ((eq(what_2916, S(W[622])))) { S0_2921 = val(((R_2909 * 0.6f) / num(r_2917)));
-y_2919 = val((mn(num(idx(idx(q_2914, get(I_1641, W[835], &C[1851])), 1)), num(idx(idx(q_2914, get(I_1641, W[836], &C[1852])), 1))) + 0.4f));
-x_2920 = val((num(js_add(idx(idx(q_2914, get(I_1641, W[835], &C[1853])), 0), idx(idx(q_2914, get(I_1641, W[836], &C[1854])), 0))) / (float)(2))); }
+if ((eq(what_2916, S(W[361])))) { S0_2921 = val(((R_2909 * 0.7f) / num(r_2917)));
+y_2919 = val((num(js_add(idx(idx(q_2914, get(I_1641, W[828], &C[1840])), 1), idx(idx(q_2914, get(I_1641, W[829], &C[1841])), 1))) / (float)(2)));
+x_2920 = val((num(js_add(idx(idx(q_2914, get(I_1641, W[828], &C[1842])), 0), idx(idx(q_2914, get(I_1641, W[829], &C[1843])), 0))) / (float)(2)));
+return js_objlit(KT[279], Vs({ S0_2921, N((cx_2910 - (num(x_2920) * num(S0_2921)))), js_add(cy_2911, ((num(y_2919) - (num(js_add(idx(idx(q_2914, get(I_1641, W[828], &C[1844])), 2), idx(idx(q_2914, get(I_1641, W[829], &C[1845])), 2))) * 0.08f)) * num(S0_2921))) }), 3); }
+if ((eq(what_2916, S(W[577])))) { S0_2921 = val(((R_2909 * 0.64f) / num(r_2917)));
+y_2919 = val((num(idx(idx(q_2914, get(I_1641, W[822], &C[1846])), 1)) - 0.55f));
+x_2920 = idx(idx(q_2914, get(I_1641, W[822], &C[1847])), 0); }
+if ((eq(what_2916, S(W[608])))) { S0_2921 = val(((R_2909 * 0.6f) / ((num(get(D_2913, W[775], &C[1848])) * 0.5f) + 0.55f)));
+y_2919 = val(((num(idx(idx(q_2914, get(I_1641, W[821], &C[1849])), 1)) * 0.5f) + 0.2f));
+x_2920 = idx(idx(q_2914, get(I_1641, W[821], &C[1850])), 0); }
+if ((eq(what_2916, S(W[620])))) { S0_2921 = val(((R_2909 * 0.6f) / num(r_2917)));
+y_2919 = val((mn(num(idx(idx(q_2914, get(I_1641, W[834], &C[1851])), 1)), num(idx(idx(q_2914, get(I_1641, W[835], &C[1852])), 1))) + 0.4f));
+x_2920 = val((num(js_add(idx(idx(q_2914, get(I_1641, W[834], &C[1853])), 0), idx(idx(q_2914, get(I_1641, W[835], &C[1854])), 0))) / (float)(2))); }
 return js_objlit(KT[279], Vs({ S0_2921, N((cx_2910 - (num(x_2920) * num(S0_2921)))), js_add(cy_2911, (num(y_2919) * num(S0_2921))) }), 3);
 return UNDEF;
 }
@@ -6798,23 +6798,23 @@ static V b277(V a_1934) {
 return b271(num(a_1934), js_arr(Vs({ js_arr(Vs({ N((float)(0)), N(0.4f) }), 2), js_arr(Vs({ N(0.85f), N(0.36f) }), 2), js_arr(Vs({ N(1.2f), N((-0.1f)) }), 2), js_arr(Vs({ N(1.6f), N((-0.5f)) }), 2), js_arr(Vs({ N(3.2f), N((-0.7f)) }), 2) }), 5));
 }
 static V w277(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b277((n > 0 ? A[0] : UNDEF))); }
-static __attribute__((noinline)) V part106(void) { return js_objlit(KT[298], Vs({ js_objlit(KT[282], Vs({ S(W[887]), N(1.06f), N((float)(1)) }), 3), js_objlit(KT[283], Vs({ S(W[887]), N(1.1f), N((float)(1)) }), 3), js_objlit(KT[284], Vs({ S(W[887]), N(1.02f), N((float)(1)) }), 3), js_objlit(KT[285], Vs({ S(W[67]), N(1.16f) }), 2), js_objlit(KT[286], Vs({ S(W[164]), N(1.07f), N((float)(1)) }), 3), js_objlit(KT[287], Vs({ S(W[887]), N(1.05f), N((float)(1)) }), 3), js_objlit(KT[288], Vs({ S(W[887]), N(1.12f), N((float)(1)) }), 3), js_objlit(KT[289], Vs({ S(W[939]), N(1.2f), N((float)(1)) }), 3), js_objlit(KT[290], Vs({ S(W[884]), N((float)(1)) }), 2), js_objlit(KT[285], Vs({ S(W[951]), N(1.13f) }), 2), js_objlit(KT[291], Vs({ S(W[939]), N(1.12f), S(W[860]) }), 3), js_objlit(KT[291], Vs({ S(W[950]), N(1.08f), S(W[38]) }), 3), js_objlit(KT[291], Vs({ S(W[67]), N(1.13f), S(W[865]) }), 3), js_objlit(KT[291], Vs({ S(W[164]), N(1.05f), S(W[864]) }), 3), js_objlit(KT[292], Vs({ S(W[164]), N(1.05f), js_arr(Vs({ js_arr(Vs({ N((float)(0)), N(1.18f), N((-0.25f)), N(0.5f) }), 4) }), 1) }), 3), js_objlit(KT[291], Vs({ S(W[950]), N(1.05f), S(W[866]) }), 3), js_objlit(KT[291], Vs({ S(W[950]), N(1.05f), S(W[867]) }), 3), js_objlit(KT[291], Vs({ S(W[887]), N(1.12f), S(W[868]) }), 3), js_objlit(KT[292], Vs({ S(W[950]), N(1.05f), js_arr(Vs({ js_arr(Vs({ N((-0.72f)), N(0.92f), N((-0.1f)), N(0.42f) }), 4), js_arr(Vs({ N(0.72f), N(0.92f), N((-0.1f)), N(0.42f) }), 4) }), 2) }), 3), js_objlit(nullptr, nullptr, 0), js_objlit(KT[293], Vs({ S(W[164]), N(1.03f), N((float)(1)), js_arr(Vs({ js_arr(Vs({ N((float)(0)), N(1.12f), N((-0.05f)), N(0.36f) }), 4) }), 1) }), 4), js_objlit(KT[294], Vs({ S(W[887]), N(1.09f), N((float)(1)), S(W[863]) }), 4), js_objlit(KT[291], Vs({ S(W[67]), N(1.07f), S(W[67]) }), 3), js_objlit(KT[295], Vs({ S(W[164]), N(1.06f), js_arr(Vs({ js_arr(Vs({ N((float)(0)), N(1.14f), N((-0.2f)), N(0.34f) }), 4) }), 1), S(W[38]) }), 4), js_objlit(KT[296], Vs({ S(W[287]), N(1.1f), N((float)(1)), N((float)(1)) }), 4), js_objlit(KT[297], Vs({ S(W[887]), N(1.02f), N((float)(1)) }), 3), js_objlit(KT[291], Vs({ S(W[939]), N(1.1f), S(W[38]) }), 3), js_objlit(KT[291], Vs({ S(W[67]), N(1.12f), S(W[862]) }), 3) }), 28); }
+static __attribute__((noinline)) V part106(void) { return js_objlit(KT[298], Vs({ js_objlit(KT[282], Vs({ S(W[886]), N(1.06f), N((float)(1)) }), 3), js_objlit(KT[283], Vs({ S(W[886]), N(1.1f), N((float)(1)) }), 3), js_objlit(KT[284], Vs({ S(W[886]), N(1.02f), N((float)(1)) }), 3), js_objlit(KT[285], Vs({ S(W[67]), N(1.16f) }), 2), js_objlit(KT[286], Vs({ S(W[164]), N(1.07f), N((float)(1)) }), 3), js_objlit(KT[287], Vs({ S(W[886]), N(1.05f), N((float)(1)) }), 3), js_objlit(KT[288], Vs({ S(W[886]), N(1.12f), N((float)(1)) }), 3), js_objlit(KT[289], Vs({ S(W[938]), N(1.2f), N((float)(1)) }), 3), js_objlit(KT[290], Vs({ S(W[883]), N((float)(1)) }), 2), js_objlit(KT[285], Vs({ S(W[950]), N(1.13f) }), 2), js_objlit(KT[291], Vs({ S(W[938]), N(1.12f), S(W[859]) }), 3), js_objlit(KT[291], Vs({ S(W[949]), N(1.08f), S(W[38]) }), 3), js_objlit(KT[291], Vs({ S(W[67]), N(1.13f), S(W[864]) }), 3), js_objlit(KT[291], Vs({ S(W[164]), N(1.05f), S(W[863]) }), 3), js_objlit(KT[292], Vs({ S(W[164]), N(1.05f), js_arr(Vs({ js_arr(Vs({ N((float)(0)), N(1.18f), N((-0.25f)), N(0.5f) }), 4) }), 1) }), 3), js_objlit(KT[291], Vs({ S(W[949]), N(1.05f), S(W[865]) }), 3), js_objlit(KT[291], Vs({ S(W[949]), N(1.05f), S(W[866]) }), 3), js_objlit(KT[291], Vs({ S(W[886]), N(1.12f), S(W[867]) }), 3), js_objlit(KT[292], Vs({ S(W[949]), N(1.05f), js_arr(Vs({ js_arr(Vs({ N((-0.72f)), N(0.92f), N((-0.1f)), N(0.42f) }), 4), js_arr(Vs({ N(0.72f), N(0.92f), N((-0.1f)), N(0.42f) }), 4) }), 2) }), 3), js_objlit(nullptr, nullptr, 0), js_objlit(KT[293], Vs({ S(W[164]), N(1.03f), N((float)(1)), js_arr(Vs({ js_arr(Vs({ N((float)(0)), N(1.12f), N((-0.05f)), N(0.36f) }), 4) }), 1) }), 4), js_objlit(KT[294], Vs({ S(W[886]), N(1.09f), N((float)(1)), S(W[862]) }), 4), js_objlit(KT[291], Vs({ S(W[67]), N(1.07f), S(W[67]) }), 3), js_objlit(KT[295], Vs({ S(W[164]), N(1.06f), js_arr(Vs({ js_arr(Vs({ N((float)(0)), N(1.14f), N((-0.2f)), N(0.34f) }), 4) }), 1), S(W[38]) }), 4), js_objlit(KT[296], Vs({ S(W[284]), N(1.1f), N((float)(1)), N((float)(1)) }), 4), js_objlit(KT[297], Vs({ S(W[886]), N(1.02f), N((float)(1)) }), 3), js_objlit(KT[291], Vs({ S(W[938]), N(1.1f), S(W[38]) }), 3), js_objlit(KT[291], Vs({ S(W[67]), N(1.12f), S(W[861]) }), 3) }), 28); }
 static __attribute__((noinline)) V part107(void) { return js_arr(Vs({ js_arr(Vs({ N((-0.561f)), N(0.55f) }), 2), js_arr(Vs({ N((-0.465f)), N(0.473f) }), 2), js_arr(Vs({ N((-0.358f)), N(0.412f) }), 2), js_arr(Vs({ N((-0.243f)), N(0.367f) }), 2), js_arr(Vs({ N((-0.123f)), N(0.339f) }), 2), js_arr(Vs({ N(0.f), N(0.33f) }), 2), js_arr(Vs({ N(0.123f), N(0.339f) }), 2), js_arr(Vs({ N(0.243f), N(0.367f) }), 2), js_arr(Vs({ N(0.358f), N(0.412f) }), 2), js_arr(Vs({ N(0.465f), N(0.473f) }), 2), js_arr(Vs({ N(0.561f), N(0.55f) }), 2), js_arr(Vs({ N(0.495f), N(0.61f) }), 2), js_arr(Vs({ N(0.423f), N(0.663f) }), 2), js_arr(Vs({ N(0.345f), N(0.706f) }), 2), js_arr(Vs({ N(0.263f), N(0.741f) }), 2), js_arr(Vs({ N(0.177f), N(0.766f) }), 2), js_arr(Vs({ N(0.089f), N(0.781f) }), 2), js_arr(Vs({ N((-0.f)), N(0.786f) }), 2), js_arr(Vs({ N((-0.089f)), N(0.781f) }), 2), js_arr(Vs({ N((-0.177f)), N(0.766f) }), 2), js_arr(Vs({ N((-0.263f)), N(0.741f) }), 2), js_arr(Vs({ N((-0.345f)), N(0.706f) }), 2), js_arr(Vs({ N((-0.423f)), N(0.663f) }), 2), js_arr(Vs({ N((-0.495f)), N(0.61f) }), 2) }), 24); }
-static __attribute__((noinline)) V part108(void) { return js_objlit(KT[316], Vs({ js_objlit(KT[300], Vs({ N(0.38f), N((-0.1f)) }), 2), js_objlit(KT[300], Vs({ N(0.93f), N((-0.1f)) }), 2), js_objlit(KT[301], Vs({ N(0.93f), N((-0.12f)), N((float)(1)), N((float)(1)) }), 4), js_objlit(KT[302], Vs({ N(0.93f), N((-0.2f)), N((float)(1)), N(0.06f) }), 4), js_objlit(KT[303], Vs({ N(0.93f), N((-0.1f)), N((float)(1)), N(0.1f) }), 4), js_objlit(KT[304], Vs({ N((float)(0)), N((-0.08f)), N((float)(1)) }), 3), js_objlit(KT[305], Vs({ N(0.5f), N((-0.1f)), N((float)(1)) }), 3), js_objlit(KT[306], Vs({ N(0.24f), N((-0.16f)), N((float)(1)) }), 3), js_objlit(KT[307], Vs({ N(0.8f), N((-0.24f)), N((float)(1)), N(0.1f), N((float)(1)) }), 5), js_objlit(KT[308], Vs({ N(0.95f), N((-0.1f)), N((float)(1)), N(0.09f) }), 4), js_objlit(KT[309], Vs({ N(0.42f), N((-0.12f)), N((float)(1)), N(0.04f) }), 4), js_objlit(KT[310], Vs({ N(0.38f), N((float)(0)), N((float)(1)) }), 3), js_objlit(KT[311], Vs({ N(0.4f), N((-0.1f)), N((float)(1)) }), 3), js_objlit(KT[312], Vs({ N(0.4f), N((-0.1f)), S(W[944]) }), 3), js_objlit(KT[312], Vs({ N(0.93f), N((-0.1f)), S(W[699]) }), 3), js_objlit(KT[313], Vs({ N(0.9f), N((-0.12f)), N((float)(1)), N((float)(1)) }), 4), js_objlit(KT[314], Vs({ N(0.9f), N((-0.12f)), N((float)(1)), N((float)(1)), N((float)(1)) }), 5), js_objlit(KT[315], Vs({ N(0.9f), N((-0.1f)), N((float)(1)) }), 3) }), 18); }
+static __attribute__((noinline)) V part108(void) { return js_objlit(KT[316], Vs({ js_objlit(KT[300], Vs({ N(0.38f), N((-0.1f)) }), 2), js_objlit(KT[300], Vs({ N(0.93f), N((-0.1f)) }), 2), js_objlit(KT[301], Vs({ N(0.93f), N((-0.12f)), N((float)(1)), N((float)(1)) }), 4), js_objlit(KT[302], Vs({ N(0.93f), N((-0.2f)), N((float)(1)), N(0.06f) }), 4), js_objlit(KT[303], Vs({ N(0.93f), N((-0.1f)), N((float)(1)), N(0.1f) }), 4), js_objlit(KT[304], Vs({ N((float)(0)), N((-0.08f)), N((float)(1)) }), 3), js_objlit(KT[305], Vs({ N(0.5f), N((-0.1f)), N((float)(1)) }), 3), js_objlit(KT[306], Vs({ N(0.24f), N((-0.16f)), N((float)(1)) }), 3), js_objlit(KT[307], Vs({ N(0.8f), N((-0.24f)), N((float)(1)), N(0.1f), N((float)(1)) }), 5), js_objlit(KT[308], Vs({ N(0.95f), N((-0.1f)), N((float)(1)), N(0.09f) }), 4), js_objlit(KT[309], Vs({ N(0.42f), N((-0.12f)), N((float)(1)), N(0.04f) }), 4), js_objlit(KT[310], Vs({ N(0.38f), N((float)(0)), N((float)(1)) }), 3), js_objlit(KT[311], Vs({ N(0.4f), N((-0.1f)), N((float)(1)) }), 3), js_objlit(KT[312], Vs({ N(0.4f), N((-0.1f)), S(W[943]) }), 3), js_objlit(KT[312], Vs({ N(0.93f), N((-0.1f)), S(W[697]) }), 3), js_objlit(KT[313], Vs({ N(0.9f), N((-0.12f)), N((float)(1)), N((float)(1)) }), 4), js_objlit(KT[314], Vs({ N(0.9f), N((-0.12f)), N((float)(1)), N((float)(1)), N((float)(1)) }), 5), js_objlit(KT[315], Vs({ N(0.9f), N((-0.1f)), N((float)(1)) }), 3) }), 18); }
 static __attribute__((noinline)) V part109(void) { return js_objlit(KT[330], Vs({ js_objlit(KT[317], Vs({ N((float)(1)), N((float)(1)) }), 2), js_objlit(KT[318], Vs({ N((float)(1)), N((float)(1)), N(0.2f) }), 3), js_objlit(KT[319], Vs({ N((float)(1)), N((float)(1)), N(0.32f) }), 3), js_objlit(KT[319], Vs({ N((float)(1)), N((float)(1)), N(0.85f) }), 3), js_objlit(KT[320], Vs({ N((float)(1)), N((float)(1)), N((float)(1)) }), 3), js_objlit(KT[321], Vs({ N((float)(1)), N((float)(1)) }), 2), js_objlit(KT[322], Vs({ N((float)(1)), N((float)(1)), N((float)(1)), N((float)(1)) }), 4), js_objlit(KT[323], Vs({ N(0.28f), N((float)(1)), N((float)(1)), N((float)(1)) }), 4), js_objlit(KT[324], Vs({ N((float)(1)), N((float)(1)) }), 2), js_objlit(KT[325], Vs({ N((float)(1)) }), 1), js_objlit(KT[326], Vs({ N((float)(1)), N(0.55f), N((float)(1)), N((float)(1)) }), 4), js_objlit(KT[327], Vs({ N((float)(1)), N((float)(1)) }), 2), js_objlit(KT[328], Vs({ N((float)(1)), N((float)(1)) }), 2), js_objlit(KT[329], Vs({ N((float)(1)), N((float)(1)) }), 2) }), 14); }
-static __attribute__((noinline)) V part110(void) { return js_objlit(KT[331], Vs({ js_arr(Vs({ N(0.97f), N(0.1f) }), 2), js_arr(Vs({ N(0.9f), N(0.16f), S(W[919]) }), 3), js_arr(Vs({ N(0.98f), N(0.26f) }), 2), js_arr(Vs({ N(0.98f), N(0.06f), S(W[918]) }), 3), js_arr(Vs({ N(0.46f), N(0.18f) }), 2), js_arr(Vs({ N((float)(1)), N(0.01f) }), 2), js_arr(Vs({ N((float)(0)), N((float)(0)) }), 2), js_arr(Vs({ N((float)(0)), N((float)(0)) }), 2), js_arr(Vs({ N(0.96f), N(0.12f), S(W[920]) }), 3), js_arr(Vs({ N(0.97f), N(0.2f), S(W[921]) }), 3), js_arr(Vs({ N(0.97f), N(0.1f), S(W[922]) }), 3), js_arr(Vs({ N((float)(0)), N((float)(0)) }), 2), js_arr(Vs({ N((float)(0)), N((float)(0)) }), 2), js_arr(Vs({ N(0.97f), N(0.12f), S(W[923]) }), 3) }), 14); }
+static __attribute__((noinline)) V part110(void) { return js_objlit(KT[331], Vs({ js_arr(Vs({ N(0.97f), N(0.1f) }), 2), js_arr(Vs({ N(0.9f), N(0.16f), S(W[918]) }), 3), js_arr(Vs({ N(0.98f), N(0.26f) }), 2), js_arr(Vs({ N(0.98f), N(0.06f), S(W[917]) }), 3), js_arr(Vs({ N(0.46f), N(0.18f) }), 2), js_arr(Vs({ N((float)(1)), N(0.01f) }), 2), js_arr(Vs({ N((float)(0)), N((float)(0)) }), 2), js_arr(Vs({ N((float)(0)), N((float)(0)) }), 2), js_arr(Vs({ N(0.96f), N(0.12f), S(W[919]) }), 3), js_arr(Vs({ N(0.97f), N(0.2f), S(W[920]) }), 3), js_arr(Vs({ N(0.97f), N(0.1f), S(W[921]) }), 3), js_arr(Vs({ N((float)(0)), N((float)(0)) }), 2), js_arr(Vs({ N((float)(0)), N((float)(0)) }), 2), js_arr(Vs({ N(0.97f), N(0.12f), S(W[922]) }), 3) }), 14); }
 /* the script avatar-draw.js */
 static void s456(void) {
 line_1668 = js_fn(w244, nullptr, 0); area_1669 = js_fn(w245, nullptr, 0); ball_1670 = js_fn(w246, nullptr, 0); oval_1671 = js_fn(w247, nullptr, 0); headOf_1675 = js_fn(w254, nullptr, 0); on_1676 = js_fn(w259, nullptr, 0); cap_1677 = js_fn(w260, nullptr, 0); rings_1678 = js_fn(w265, nullptr, 0); hangs_1689 = js_fn(w280, nullptr, 0); strand_1690 = js_fn(w283, nullptr, 0); tufts_1691 = js_fn(w285, nullptr, 0); hairTop_1696 = js_fn(w288, nullptr, 0); eye_1701 = js_fn(w302, nullptr, 0); brow_1702 = js_fn(w303, nullptr, 0); nose_1703 = js_fn(w304, nullptr, 0); mouth_1704 = js_fn(w305, nullptr, 0); beard_1705 = js_fn(w307, nullptr, 0); ear_1706 = js_fn(w317, nullptr, 0); glasses_1707 = js_fn(w318, nullptr, 0); marks_1708 = js_fn(w324, nullptr, 0); face_1709 = js_fn(w326, nullptr, 0); phones_1710 = js_fn(w337, nullptr, 0); hat_1712 = js_fn(w343, nullptr, 0); torsoOf_1713 = js_fn(w368, nullptr, 0); hull_1715 = js_fn(w376, nullptr, 0); trunk_1716 = js_fn(w379, nullptr, 0); leg_1721 = js_fn(w381, nullptr, 0); shoe_1722 = js_fn(w385, nullptr, 0); hands_1724 = js_fn(w389, nullptr, 0); arm_1725 = js_fn(w392, nullptr, 0); body_1726 = js_fn(w398, nullptr, 0); hem_1727 = js_fn(w406, nullptr, 0); cape_1729 = js_fn(w410, nullptr, 0); tie_1730 = js_fn(w412, nullptr, 0); hold_1731 = js_fn(w422, nullptr, 0); draw_1732 = js_fn(w431, nullptr, 0); camera_1733 = js_fn(w455, nullptr, 0); 
-P_1639 = get(js_global("window"), W[661], &C[1855]);
-Y_1640 = get(js_global("window"), W[851], &C[1856]);
-V t_3346 = Y_1640; I_1641 = get(t_3346, W[850], &C[1857]); add_1642 = get(t_3346, W[843], &C[1858]); sub_1643 = get(t_3346, W[844], &C[1859]); dot_1644 = get(t_3346, W[68], &C[1860]); unit_1645 = get(t_3346, W[845], &C[1861]); len_1646 = get(t_3346, W[27], &C[1862]); mid_1647 = get(t_3346, W[846], &C[1863]); mix_1648 = get(t_3346, W[847], &C[1864]); cl_1649 = get(t_3346, W[848], &C[1865]);
+P_1639 = get(js_global("window"), W[659], &C[1855]);
+Y_1640 = get(js_global("window"), W[850], &C[1856]);
+V t_3346 = Y_1640; I_1641 = get(t_3346, W[849], &C[1857]); add_1642 = get(t_3346, W[842], &C[1858]); sub_1643 = get(t_3346, W[843], &C[1859]); dot_1644 = get(t_3346, W[68], &C[1860]); unit_1645 = get(t_3346, W[844], &C[1861]); len_1646 = get(t_3346, W[27], &C[1862]); mid_1647 = get(t_3346, W[845], &C[1863]); mix_1648 = get(t_3346, W[846], &C[1864]); cl_1649 = get(t_3346, W[847], &C[1865]);
 PI_1650 = 3.14159265f;
 TAU_1651 = ((float)(2) * PI_1650);
 HOUSE_1652 = ({ auto t_3356 = get(js_global("window"), W[6], &C[1866]); tru(t_3356) ? t_3356 : js_objlit(nullptr, nullptr, 0); });
 DARK_1653 = ({ auto t_3357 = get(HOUSE_1652, W[3], &C[1867]); tru(t_3357) ? t_3357 : S(W[0]); });
 LIGHT_1654 = ({ auto t_3358 = get(HOUSE_1652, W[4], &C[1868]); tru(t_3358) ? t_3358 : S(W[1]); });
-PALE_1655 = S(W[353]);
+PALE_1655 = S(W[351]);
 rgb_1656 = js_fn(w235, nullptr, 0);
 tint_1657 = js_fn(w237, nullptr, 0);
 lum_1658 = js_fn(w239, nullptr, 0);
@@ -6876,7 +6876,7 @@ HOME_1711 = part107();
 under_1714 = js_fn(w375, nullptr, 0);
 
 
-RAINBOW_1717 = js_arr(Vs({ S(W[350]), S(W[465]), S(W[464]), S(W[462]), S(W[357]) }), 5);
+RAINBOW_1717 = js_arr(Vs({ S(W[348]), S(W[463]), S(W[462]), S(W[460]), S(W[355]) }), 5);
 SHIRT_1718 = part108();
 SHOE_1719 = part109();
 PANTS_1720 = part110();
@@ -6893,7 +6893,7 @@ q0_1728 = js_fn(w409, nullptr, 0);
 
 
 
-set(js_global("window"), W[645], js_objlit(KT[333], Vs({ draw_1732, hangs_1689, camera_1733, tint_1657, lum_1658, down_1659, other_1660, DARK_1653, LIGHT_1654, PALE_1655 }), 10), &C[1869]);
+set(js_global("window"), W[643], js_objlit(KT[333], Vs({ draw_1732, hangs_1689, camera_1733, tint_1657, lum_1658, down_1659, other_1660, DARK_1653, LIGHT_1654, PALE_1655 }), 10), &C[1869]);
 
 }
 /* a function, avatar-stage.js:11 */
@@ -6901,7 +6901,7 @@ static V b465(V *E, V B_3394, V dt_3395, V at_3396) {
 bset(E[0].o, js_add(E[0].o->v[0], dt_3395));
 bset(E[1].o, val((num(E[1].o->v[0]) - num(dt_3395))));
 if (((num(E[1].o->v[0]) < (-0.13f)))) { bset(E[1].o, val((1.6f + (js_random() * (float)(3))))); }
-set(B_3394, W[901], val((((num(E[1].o->v[0]) < (float)(0))) ? 1 : 0)), &C[1870]);
+set(B_3394, W[900], val((((num(E[1].o->v[0]) < (float)(0))) ? 1 : 0)), &C[1870]);
 V to_3397 = ({ auto t_3514 = at_3396; tru(t_3514) ? t_3514 : js_arr(Vs({ N((sinf((num(E[0].o->v[0]) / 1.9f)) * 0.7f)), N((sinf((num(E[0].o->v[0]) / 2.7f)) * 0.3f)) }), 2); }); (void)to_3397;
 V was_3398 = ({ auto t_3515 = get(B_3394, W[105], &C[1871]); tru(t_3515) ? t_3515 : js_arr(Vs({ N((float)(0)), N((float)(0)) }), 2); }); (void)was_3398;
 set(B_3394, W[105], js_arr(Vs({ js_call(mix_3366, 3, Vs({ idx(was_3398, 0), idx(to_3397, 0), N(0.12f) })), js_call(mix_3366, 3, Vs({ idx(was_3398, 1), idx(to_3397, 1), N(0.12f) })) }), 2), &C[1872]);
@@ -6918,34 +6918,34 @@ return UNDEF;
 static V w464(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b464()); }
 /* less, avatar-stage.js:17 */
 static V b466(V av_3399, V on_3400) {
-V a_3401 = js_mcall(P_3361, W[656], M_none, 1, Vs({ av_3399 })); (void)a_3401;
+V a_3401 = js_mcall(P_3361, W[654], M_none, 1, Vs({ av_3399 })); (void)a_3401;
 V hide_3402 = js_objlit(nullptr, nullptr, 0); (void)hide_3402;
 V left_3403 = on_3400; (void)left_3403;
 { V l_3516 = BOXES_3373; if (l_3516.t != T_OBJ || l_3516.o->kind != K_ARR) js_bad("for of"); else for (int i_3517 = 0; i_3517 < l_3516.o->n; i_3517++) { V id_3404 = l_3516.o->v[i_3517]; (void)id_3404; { float yes_3405 = fmodf(num(left_3403), (float)(2)); (void)yes_3405;
 left_3403 = val(floorf((num(left_3403) / (float)(2))));
 if (tru(yes_3405)) { continue; }
-V s_3406 = js_mcall(P_3361, W[13], M_none, 2, Vs({ id_3404, ({ auto t_3519 = idx(NOTHING_3374, id_3404); tru(t_3519) ? t_3519 : S(W[345]); }) })); (void)s_3406;
-if (((num(s_3406) >= (float)(0)))) { set(idx(a_3401, id_3404), W[328], s_3406, &C[1873]); } else { setidx(hide_3402, id_3404, val(1)); } } } }
+V s_3406 = js_mcall(P_3361, W[13], M_none, 2, Vs({ id_3404, ({ auto t_3519 = idx(NOTHING_3374, id_3404); tru(t_3519) ? t_3519 : S(W[343]); }) })); (void)s_3406;
+if (((num(s_3406) >= (float)(0)))) { set(idx(a_3401, id_3404), W[326], s_3406, &C[1873]); } else { setidx(hide_3402, id_3404, val(1)); } } } }
 return js_objlit(KT[335], Vs({ a_3401, hide_3402 }), 2);
 return UNDEF;
 }
 static V w466(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b466((n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
 /* eyes, avatar-stage.js:28 */
 static V b469(V *E, V g_3416, V x_3417, V y_3418, V r_3419, V lx_3420, V ly_3421) {
-return js_mcall(E[0], W[274], M_none, 9, Vs({ g_3416, x_3417, y_3418, r_3419, ({ V t_3520 = js_objlit(nullptr, nullptr, 0); js_assign(t_3520, get(E[0], W[293], &C[1874])); js_put(t_3520, W[109], lx_3420); js_put(t_3520, W[110], ly_3421); js_put(t_3520, W[245], get(E[1], W[901], &C[1875])); js_put(t_3520, W[246], get(E[1], W[901], &C[1876])); t_3520; }), js_objlit(nullptr, nullptr, 0), idx(LINES_3378, 0), idx(LINES_3378, 1), PAGE_3377 }));
+return js_mcall(E[0], W[272], M_none, 9, Vs({ g_3416, x_3417, y_3418, r_3419, ({ V t_3520 = js_objlit(nullptr, nullptr, 0); js_assign(t_3520, get(E[0], W[290], &C[1874])); js_put(t_3520, W[109], lx_3420); js_put(t_3520, W[110], ly_3421); js_put(t_3520, W[245], get(E[1], W[900], &C[1875])); js_put(t_3520, W[246], get(E[1], W[900], &C[1876])); t_3520; }), js_objlit(nullptr, nullptr, 0), idx(LINES_3378, 0), idx(LINES_3378, 1), PAGE_3377 }));
 }
 static V w469(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b469(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF), (n > 2 ? A[2] : UNDEF), (n > 3 ? A[3] : UNDEF), (n > 4 ? A[4] : UNDEF), (n > 5 ? A[5] : UNDEF))); }
 /* him, avatar-stage.js:29 */
 static V b470(V *E, V g_3422, V x_3423, V y_3424, float k_3425, V p_3426) {
 float e_3427 = ((float)(E_3376) * k_3425); (void)e_3427;
-V on_3428 = js_mcall(E[0], W[278], M_none, 0, nullptr); (void)on_3428;
-V has_3429 = js_mcall(E[0], W[291], M_none, 0, nullptr); (void)has_3429;
-V q_3430 = ({ V t_3521 = js_objlit(nullptr, nullptr, 0); js_assign(t_3521, get(E[0], W[293], &C[1877])); js_assign(t_3521, p_3426); js_put(t_3521, W[245], get(E[1], W[901], &C[1878])); js_put(t_3521, W[246], get(E[1], W[901], &C[1879])); t_3521; }); (void)q_3430;
+V on_3428 = js_mcall(E[0], W[276], M_none, 0, nullptr); (void)on_3428;
+V has_3429 = js_mcall(E[0], W[288], M_none, 0, nullptr); (void)has_3429;
+V q_3430 = ({ V t_3521 = js_objlit(nullptr, nullptr, 0); js_assign(t_3521, get(E[0], W[290], &C[1877])); js_assign(t_3521, p_3426); js_put(t_3521, W[245], get(E[1], W[900], &C[1878])); js_put(t_3521, W[246], get(E[1], W[900], &C[1879])); t_3521; }); (void)q_3430;
 (void)js_mcall(g_3422, W[228], M_save, 0, nullptr);
-(void)js_mcall(g_3422, W[301], M_translate, 2, Vs({ x_3423, js_add(y_3424, ({ auto t_3522 = get(p_3426, W[322], &C[1880]); tru(t_3522) ? t_3522 : N((float)(0)); })) }));
-if (tru(get(p_3426, W[321], &C[1881]))) { (void)js_mcall(g_3422, W[302], M_rotate, 1, Vs({ get(p_3426, W[321], &C[1882]) })); }
-if (tru(js_len(on_3428))) { (void)js_mcall(E[0], W[280], M_none, 10, Vs({ g_3422, N((float)(0)), N((float)(0)), N(e_3427), on_3428, idx(LINES_3378, 0), idx(LINES_3378, 1), PAGE_3377, has_3429, q_3430 })); }
-(void)js_mcall(E[0], W[274], M_none, 9, Vs({ g_3422, N((float)(0)), N((float)(0)), N(e_3427), q_3430, has_3429, idx(LINES_3378, 0), idx(LINES_3378, 1), PAGE_3377 }));
+(void)js_mcall(g_3422, W[298], M_translate, 2, Vs({ x_3423, js_add(y_3424, ({ auto t_3522 = get(p_3426, W[320], &C[1880]); tru(t_3522) ? t_3522 : N((float)(0)); })) }));
+if (tru(get(p_3426, W[319], &C[1881]))) { (void)js_mcall(g_3422, W[299], M_rotate, 1, Vs({ get(p_3426, W[319], &C[1882]) })); }
+if (tru(js_len(on_3428))) { (void)js_mcall(E[0], W[278], M_none, 10, Vs({ g_3422, N((float)(0)), N((float)(0)), N(e_3427), on_3428, idx(LINES_3378, 0), idx(LINES_3378, 1), PAGE_3377, has_3429, q_3430 })); }
+(void)js_mcall(E[0], W[272], M_none, 9, Vs({ g_3422, N((float)(0)), N((float)(0)), N(e_3427), q_3430, has_3429, idx(LINES_3378, 0), idx(LINES_3378, 1), PAGE_3377 }));
 (void)js_mcall(g_3422, W[237], M_restore, 0, nullptr);
 return UNDEF;
 }
@@ -6964,10 +6964,10 @@ return UNDEF;
 static V w472(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b472(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF), (n > 2 ? A[2] : UNDEF), (n > 3 ? A[3] : UNDEF), (n > 4 ? A[4] : UNDEF))); }
 /* a function, avatar-stage.js:35 */
 static V b473(V *E, V g_3437) {
-V on_3438 = js_mcall(E[0], W[278], M_none, 0, nullptr); (void)on_3438;
-V has_3439 = js_mcall(E[0], W[291], M_none, 0, nullptr); (void)has_3439;
-V a_3440 = js_mcall(E[0], W[281], M_none, 2, Vs({ has_3439, on_3438 })); (void)a_3440;
-V b_3441 = js_mcall(E[0], W[282], M_none, 2, Vs({ has_3439, on_3438 })); (void)b_3441;
+V on_3438 = js_mcall(E[0], W[276], M_none, 0, nullptr); (void)on_3438;
+V has_3439 = js_mcall(E[0], W[288], M_none, 0, nullptr); (void)has_3439;
+V a_3440 = js_mcall(E[0], W[201], M_none, 2, Vs({ has_3439, on_3438 })); (void)a_3440;
+V b_3441 = js_mcall(E[0], W[279], M_none, 2, Vs({ has_3439, on_3438 })); (void)b_3441;
 float k_3442 = mn(mn((float)(1), (((0.8f * (float)(R_3365)) / mx(num(a_3440), num(b_3441))) / (float)(E_3376))), (((1.5f * (float)(R_3365)) / num(js_add(a_3440, b_3441))) / (float)(E_3376))); (void)k_3442;
 (void)js_call(E[1], 5, Vs({ g_3437, N((float)(0)), N(((((num(a_3440) - num(b_3441)) / (float)(2)) * (float)(E_3376)) * k_3442)), N(k_3442), js_objlit(KT[337], Vs({ idx(get(E[2], W[105], &C[1883]), 0), idx(get(E[2], W[105], &C[1884]), 1) }), 2) }));
 return UNDEF;
@@ -6989,7 +6989,7 @@ static V b475(V *E, V g_3447, V x_3448, V y_3449, V r_3450) {
 (void)js_mcall(g_3447, W[225], M_beginPath, 0, nullptr);
 (void)js_mcall(g_3447, W[227], M_arc, 5, Vs({ x_3448, y_3449, r_3450, N((float)(0)), N((float)(7)) }));
 (void)js_mcall(g_3447, W[247], M_clip, 0, nullptr);
-(void)js_mcall(V_3363, W[274], M_none, 4, Vs({ g_3447, E[0], js_mcall(V_3363, W[953], M_none, 5, Vs({ E[0], js_arr(Vs({ S(W[483]), N(1.22f) }), 2), r_3450, x_3448, y_3449 })), NUL_() }));
+(void)js_mcall(V_3363, W[272], M_none, 4, Vs({ g_3447, E[0], js_mcall(V_3363, W[952], M_none, 5, Vs({ E[0], js_arr(Vs({ S(W[481]), N(1.22f) }), 2), r_3450, x_3448, y_3449 })), NUL_() }));
 (void)js_mcall(g_3447, W[237], M_restore, 0, nullptr);
 return UNDEF;
 }
@@ -7011,7 +7011,7 @@ static V w477(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b
 /* a function, avatar-stage.js:41 */
 static V b478(V *E, V g_3457, V x_3458, V y_3459, float k_3460, V p_3461) {
 bset(E[0].o, js_arr(Vs({ get(p_3461, W[109], &C[1885]), get(p_3461, W[110], &C[1886]) }), 2));
-(void)js_call(E[1], 4, Vs({ g_3457, x_3458, js_add(y_3459, ({ auto t_3523 = get(p_3461, W[322], &C[1887]); tru(t_3523) ? t_3523 : N((float)(0)); })), N((k_3460 * (float)(150))) }));
+(void)js_call(E[1], 4, Vs({ g_3457, x_3458, js_add(y_3459, ({ auto t_3523 = get(p_3461, W[320], &C[1887]); tru(t_3523) ? t_3523 : N((float)(0)); })), N((k_3460 * (float)(150))) }));
 return UNDEF;
 }
 static V w478(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b478(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF), (n > 2 ? A[2] : UNDEF), (n > 3 ? num(A[3]) : NAN), (n > 4 ? A[4] : UNDEF))); }
@@ -7046,7 +7046,7 @@ return js_fn(w461, Vs({ m_3389 }), 1);
 static V w460(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b460((n > 0 ? A[0] : UNDEF))); }
 /* start, avatar-stage.js:9 */
 static V b463(V B_3390, V m_3391) {
-(void)js_mcall(B_3390, W[801], M_none, 2, Vs({ m_3391, ((tru(get(m_3391, W[674], &C[1895])) || tru(get(m_3391, W[687], &C[1896]))) ? NUL_() : b460(m_3391)) }));
+(void)js_mcall(B_3390, W[800], M_none, 2, Vs({ m_3391, ((tru(get(m_3391, W[672], &C[1895])) || tru(get(m_3391, W[685], &C[1896]))) ? NUL_() : b460(m_3391)) }));
 return UNDEF;
 }
 static V w463(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b463((n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
@@ -7054,7 +7054,7 @@ static V w463(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b
 static int b467(V av_3407) {
 int n_3408 = 0; (void)n_3408;
 int bit_3409 = 1; (void)bit_3409;
-{ V l_3528 = BOXES_3373; if (l_3528.t != T_OBJ || l_3528.o->kind != K_ARR) js_bad("for of"); else for (int i_3529 = 0; i_3529 < l_3528.o->n; i_3529++) { V id_3410 = l_3528.o->v[i_3529]; (void)id_3410; { if ((!eq(get(idx(av_3407, id_3410), W[328], &C[1898]), js_mcall(P_3361, W[13], M_none, 2, Vs({ id_3410, ({ auto t_3531 = idx(NOTHING_3374, id_3410); tru(t_3531) ? t_3531 : S(W[345]); }) }))))) { n_3408 += bit_3409; }
+{ V l_3528 = BOXES_3373; if (l_3528.t != T_OBJ || l_3528.o->kind != K_ARR) js_bad("for of"); else for (int i_3529 = 0; i_3529 < l_3528.o->n; i_3529++) { V id_3410 = l_3528.o->v[i_3529]; (void)id_3410; { if ((!eq(get(idx(av_3407, id_3410), W[326], &C[1898]), js_mcall(P_3361, W[13], M_none, 2, Vs({ id_3410, ({ auto t_3531 = idx(NOTHING_3374, id_3410); tru(t_3531) ? t_3531 : S(W[343]); }) }))))) { n_3408 += bit_3409; }
 bit_3409 *= 2; } } }
 return n_3408;
 return 0;
@@ -7076,8 +7076,8 @@ static V w480(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b
 static V b484(V *E, V av_3492) {
 bset(E[0].o, av_3492);
 V l_3493 = b466(av_3492, get(E[1], W[181], &C[1901])); (void)l_3493;
-if (tru(E[2].o->v[0])) { (void)js_mcall(E[2].o->v[0], W[800], M_none, 1, Vs({ get(l_3493, W[787], &C[1902]) })); } else { bset(E[2].o, js_mcall(Y_3362, W[838], M_none, 1, Vs({ get(l_3493, W[787], &C[1903]) }))); }
-set(E[2].o->v[0], W[797], get(l_3493, W[797], &C[1904]), &C[1905]);
+if (tru(E[2].o->v[0])) { (void)js_mcall(E[2].o->v[0], W[799], M_none, 1, Vs({ get(l_3493, W[786], &C[1902]) })); } else { bset(E[2].o, js_mcall(Y_3362, W[837], M_none, 1, Vs({ get(l_3493, W[786], &C[1903]) }))); }
+set(E[2].o->v[0], W[796], get(l_3493, W[796], &C[1904]), &C[1905]);
 return UNDEF;
 }
 static V w484(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b484(E, (n > 0 ? A[0] : UNDEF))); }
@@ -7088,20 +7088,20 @@ V l_3496 = (tru(k_3495) ? E[1].o->v[0] : E[2].o->v[0]); (void)l_3496;
 (void)({ float t_3533 = num(E[0].o->v[0]); bset(E[0].o, val((t_3533 + 1))); t_3533; });
 if (((k_3495 == (float)(3)))) { bset(E[3].o, val(1));
 bset(E[4].o, val(0));
-(void)js_mcall(E[5].o->v[0], W[801], M_none, 1, Vs({ idle_3368 }));
+(void)js_mcall(E[5].o->v[0], W[800], M_none, 1, Vs({ idle_3368 }));
 return UNDEF; }
 bset(E[6].o, val((((k_3495 == (float)(1))) ? 6 : 8)));
-(void)b463(E[5].o->v[0], (((k_3495 == (float)(1))) ? js_mcall(M_3364, W[772], M_none, 1, Vs({ S(W[724]) })) : idx(l_3496, b459(js_len(l_3496)))));
+(void)b463(E[5].o->v[0], (((k_3495 == (float)(1))) ? js_mcall(M_3364, W[770], M_none, 1, Vs({ S(W[722]) })) : idx(l_3496, b459(js_len(l_3496)))));
 return UNDEF;
 }
 static V w486(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b486(E)); }
 /* tell, avatar-stage.js:59 */
 static V b487(V *E) {
 (void)({ float t_3534 = num(E[0].o->v[0]); bset(E[0].o, val((t_3534 + 1))); t_3534; });
-V near_3497 = js_call(HOUR_NEAR_3383, 2, Vs({ js_mcall(E[1], W[324], M_none, 0, nullptr), js_mcall(E[1], W[325], M_none, 0, nullptr) })); (void)near_3497;
-bool digits_3498 = ((eq(get(E[1], W[965], &C[1906]), N((float)(2)))) || ((eq(get(E[1], W[965], &C[1907]), N((float)(3)))) && ((fmodf(num(E[0].o->v[0]), (float)(5)) > (float)(2))))); (void)digits_3498;
-float face_3499 = ((tru(near_3497) && tru(E[2].o->v[0])) ? (float)(4) : ((digits_3498) ? (float)((((((eq(get(E[1], W[965], &C[1908]), N((float)(2)))) ? ((fmodf(num(E[0].o->v[0]), (float)(3)) == (float)(2))) : ((fmodf(num(E[0].o->v[0]), (float)(5)) == (float)(4))))) && tru(E[2].o->v[0])) ? 4 : 3)) : fmodf(num(E[0].o->v[0]), (float)(((eq(get(E[1], W[965], &C[1909]), N((float)(3)))) ? 5 : 3))))); (void)face_3499;
-bset(E[3].o, js_mcall(js_global("window"), W[327], M_none, 1, Vs({ js_objlit(KT[343], Vs({ N(face_3499), get(E[1], W[214], &C[1910]), get(E[1], W[308], &C[1911]), get(E[1], W[180], &C[1912]), get(E[1], W[323], &C[1913]), get(E[1], W[324], &C[1914]), get(E[1], W[325], &C[1915]), E[2].o->v[0] }), 8) })));
+V near_3497 = js_call(HOUR_NEAR_3383, 2, Vs({ js_mcall(E[1], W[322], M_none, 0, nullptr), js_mcall(E[1], W[323], M_none, 0, nullptr) })); (void)near_3497;
+bool digits_3498 = ((eq(get(E[1], W[964], &C[1906]), N((float)(2)))) || ((eq(get(E[1], W[964], &C[1907]), N((float)(3)))) && ((fmodf(num(E[0].o->v[0]), (float)(5)) > (float)(2))))); (void)digits_3498;
+float face_3499 = ((tru(near_3497) && tru(E[2].o->v[0])) ? (float)(4) : ((digits_3498) ? (float)((((((eq(get(E[1], W[964], &C[1908]), N((float)(2)))) ? ((fmodf(num(E[0].o->v[0]), (float)(3)) == (float)(2))) : ((fmodf(num(E[0].o->v[0]), (float)(5)) == (float)(4))))) && tru(E[2].o->v[0])) ? 4 : 3)) : fmodf(num(E[0].o->v[0]), (float)(((eq(get(E[1], W[964], &C[1909]), N((float)(3)))) ? 5 : 3))))); (void)face_3499;
+bset(E[3].o, js_mcall(js_global("window"), W[325], M_none, 1, Vs({ js_objlit(KT[343], Vs({ N(face_3499), get(E[1], W[305], &C[1910]), get(E[1], W[306], &C[1911]), get(E[1], W[180], &C[1912]), get(E[1], W[321], &C[1913]), get(E[1], W[322], &C[1914]), get(E[1], W[323], &C[1915]), E[2].o->v[0] }), 8) })));
 bset(E[4].o, val(0));
 bset(E[5].o, val((face_3499 == (float)(4))));
 return UNDEF;
@@ -7117,12 +7117,12 @@ return UNDEF;
 static V w488(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b488(E)); }
 /* a function, avatar-stage.js:53 */
 static bool b482(V m_3490) {
-return ((eq(get(m_3490, W[672], &C[1917]), S(W[671]))) && (!eq(get(m_3490, W[332], &C[1918]), S(W[724]))));
+return ((eq(get(m_3490, W[670], &C[1917]), S(W[669]))) && (!eq(get(m_3490, W[330], &C[1918]), S(W[722]))));
 }
 static V w482(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b482((n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-stage.js:53 */
 static bool b483(V m_3491) {
-return (eq(get(m_3491, W[672], &C[1920]), S(W[698])));
+return (eq(get(m_3491, W[670], &C[1920]), S(W[696])));
 }
 static V w483(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b483((n > 0 ? A[0] : UNDEF))); }
 /* him, avatar-stage.js:55 */
@@ -7131,7 +7131,7 @@ static V b485(V *E, V g_3494) {
 (void)js_mcall(g_3494, W[225], M_beginPath, 0, nullptr);
 (void)js_mcall(g_3494, W[227], M_arc, 5, Vs({ N((float)(0)), N((float)(0)), N(HEAD_3384), N((float)(0)), N((float)(7)) }));
 (void)js_mcall(g_3494, W[247], M_clip, 0, nullptr);
-(void)js_mcall(V_3363, W[274], M_none, 4, Vs({ g_3494, E[0].o->v[0], js_mcall(V_3363, W[953], M_none, 5, Vs({ E[0].o->v[0], VIEW_3385, N(HEAD_3384), N((float)(0)), N((float)(0)) })), NUL_() }));
+(void)js_mcall(V_3363, W[272], M_none, 4, Vs({ g_3494, E[0].o->v[0], js_mcall(V_3363, W[952], M_none, 5, Vs({ E[0].o->v[0], VIEW_3385, N(HEAD_3384), N((float)(0)), N((float)(0)) })), NUL_() }));
 (void)js_mcall(g_3494, W[237], M_restore, 0, nullptr);
 return UNDEF;
 }
@@ -7144,35 +7144,35 @@ bset(E[2].o, val(mn((float)(1), num(js_add(E[2].o->v[0], (num(dt_3500) / OPENS_S
 if (((num(E[2].o->v[0]) >= (float)(1)))) { bset(E[3].o, NUL_()); }
 if (tru(E[4].o->v[0])) { (void)js_mcall(E[4].o->v[0], W[163], M_none, 1, Vs({ dt_3500 })); }
 if (!tru(E[5].o->v[0])) { return UNDEF; }
-V hour_3503 = js_call(HOUR_NEAR_3383, 2, Vs({ js_mcall(E[6], W[324], M_none, 0, nullptr), js_mcall(E[6], W[325], M_none, 0, nullptr) })); (void)hour_3503;
-if ((!tru(E[3].o->v[0]) && tru((tru(hour_3503) ? ({ auto t_3535 = E[4].o->v[0]; tru(t_3535) ? B((!tru(E[7].o->v[0]))) : t_3535; }) : ({ auto t_3536 = B((num(E[1].o->v[0]) > (float)(FACE_S_3381))); tru(t_3536) ? ({ auto t_3537 = E[4].o->v[0]; tru(t_3537) ? t_3537 : B(!eq(get(E[6], W[965], &C[1932]), N((float)(2)))); }) : t_3536; }))))) { (void)js_call(E[8].o->v[0], 0, nullptr); }
+V hour_3503 = js_call(HOUR_NEAR_3383, 2, Vs({ js_mcall(E[6], W[322], M_none, 0, nullptr), js_mcall(E[6], W[323], M_none, 0, nullptr) })); (void)hour_3503;
+if ((!tru(E[3].o->v[0]) && tru((tru(hour_3503) ? ({ auto t_3535 = E[4].o->v[0]; tru(t_3535) ? B((!tru(E[7].o->v[0]))) : t_3535; }) : ({ auto t_3536 = B((num(E[1].o->v[0]) > (float)(FACE_S_3381))); tru(t_3536) ? ({ auto t_3537 = E[4].o->v[0]; tru(t_3537) ? t_3537 : B(!eq(get(E[6], W[964], &C[1932]), N((float)(2)))); }) : t_3536; }))))) { (void)js_call(E[8].o->v[0], 0, nullptr); }
 (void)js_mcall(E[5].o->v[0], W[163], M_none, 1, Vs({ dt_3500 }));
 if (tru(E[3].o->v[0])) { (void)js_mcall(E[3].o->v[0], W[163], M_none, 1, Vs({ dt_3500 })); }
 return UNDEF; }
-if ((eq(E[9].o->v[0], N((float)(2))))) { (void)js_mcall(get(E[6], W[967], &C[1933]), W[163], M_none, 1, Vs({ dt_3500 }));
+if ((eq(E[9].o->v[0], N((float)(2))))) { (void)js_mcall(get(E[6], W[966], &C[1933]), W[163], M_none, 1, Vs({ dt_3500 }));
 float n_3504 = mn((float)(1), (num(dt_3500) * (float)(12))); (void)n_3504;
 V was_3505 = ({ auto t_3538 = get(E[10].o->v[0], W[105], &C[1934]); tru(t_3538) ? t_3538 : js_arr(Vs({ N((float)(0)), N((float)(0)) }), 2); }); (void)was_3505;
-set(E[10].o->v[0], W[105], js_arr(Vs({ js_call(mix_3366, 3, Vs({ idx(was_3505, 0), js_mcall(get(E[6], W[967], &C[1935]), W[803], M_none, 0, nullptr), N(n_3504) })), js_call(mix_3366, 3, Vs({ idx(was_3505, 1), js_mcall(get(E[6], W[967], &C[1936]), W[316], M_none, 0, nullptr), N(n_3504) })) }), 2), &C[1937]);
-set(E[10].o->v[0], W[901], val((((num(js_mcall(get(E[6], W[967], &C[1938]), W[968], M_none, 0, nullptr)) < 0.24f)) ? 1 : 0)), &C[1939]);
-if (!tru(js_mcall(get(E[6], W[967], &C[1940]), W[271], M_none, 0, nullptr))) { bset(E[9].o, val(3));
+set(E[10].o->v[0], W[105], js_arr(Vs({ js_call(mix_3366, 3, Vs({ idx(was_3505, 0), js_mcall(get(E[6], W[966], &C[1935]), W[802], M_none, 0, nullptr), N(n_3504) })), js_call(mix_3366, 3, Vs({ idx(was_3505, 1), js_mcall(get(E[6], W[966], &C[1936]), W[314], M_none, 0, nullptr), N(n_3504) })) }), 2), &C[1937]);
+set(E[10].o->v[0], W[900], val((((num(js_mcall(get(E[6], W[966], &C[1938]), W[967], M_none, 0, nullptr)) < 0.24f)) ? 1 : 0)), &C[1939]);
+if (!tru(js_mcall(get(E[6], W[966], &C[1940]), W[269], M_none, 0, nullptr))) { bset(E[9].o, val(3));
 bset(E[11].o, val(0)); }
 return UNDEF; }
 if (tru(E[9].o->v[0])) { bset(E[11].o, js_add(E[11].o->v[0], dt_3500));
 float p_3506 = b480((num(E[11].o->v[0]) / TRIP_S_3386)); (void)p_3506;
 bset(E[12].o, val(((eq(E[9].o->v[0], N((float)(1)))) ? p_3506 : ((float)(1) - p_3506))));
 if (((num(E[11].o->v[0]) > (TRIP_S_3386 + 0.3f)))) { if ((eq(E[9].o->v[0], N((float)(1))))) { bset(E[9].o, val(2));
-set(E[10].o->v[0], W[901], val(0), &C[1941]);
-(void)js_mcall(get(E[6], W[967], &C[1942]), W[969], M_none, 1, Vs({ E[13] }));
+set(E[10].o->v[0], W[900], val(0), &C[1941]);
+(void)js_mcall(get(E[6], W[966], &C[1942]), W[968], M_none, 1, Vs({ E[13] }));
 return UNDEF; }
 bset(E[9].o, val(0));
 bset(E[14].o, val(0.5f)); } } else { bset(E[14].o, val((num(E[14].o->v[0]) - num(dt_3500))));
 if (((num(E[14].o->v[0]) < (float)(0)))) { (void)js_call(E[15].o->v[0], 0, nullptr); } }
 (void)js_mcall(E[10].o->v[0], W[163], M_none, 1, Vs({ dt_3500 }));
 (void)js_mcall(E[16], W[163], M_none, 3, Vs({ E[10].o->v[0], dt_3500, NUL_() }));
-V to_3501 = ((eq(E[9].o->v[0], N((float)(1)))) ? js_mcall(V_3363, W[953], M_none, 5, Vs({ E[10].o->v[0], VIEW_3385, N(HEAD_3384), N((float)(R_3365)), N((float)(R_3365)) })) : js_mcall(V_3363, W[953], M_none, 6, Vs({ E[10].o->v[0], js_arr(Vs({ S(W[477]) }), 1), N((0.86f * (float)(R_3365))), N((float)(R_3365)), N((0.95f * (float)(R_3365))), N((float)(1)) }))); (void)to_3501;
+V to_3501 = ((eq(E[9].o->v[0], N((float)(1)))) ? js_mcall(V_3363, W[952], M_none, 5, Vs({ E[10].o->v[0], VIEW_3385, N(HEAD_3384), N((float)(R_3365)), N((float)(R_3365)) })) : js_mcall(V_3363, W[952], M_none, 6, Vs({ E[10].o->v[0], js_arr(Vs({ S(W[475]) }), 1), N((0.86f * (float)(R_3365))), N((float)(R_3365)), N((0.95f * (float)(R_3365))), N((float)(1)) }))); (void)to_3501;
 float k_3502 = mn((float)(1), (num(dt_3500) * (float)(5))); (void)k_3502;
-if (!tru(E[17].o->v[0])) { bset(E[17].o, ({ V t_3539 = js_objlit(nullptr, nullptr, 0); js_assign(t_3539, to_3501); t_3539; })); } else { set(E[17].o->v[0], W[947], js_call(mix_3366, 3, Vs({ get(E[17].o->v[0], W[947], &C[1943]), get(to_3501, W[947], &C[1944]), N(k_3502) })), &C[1945]);
-set(E[17].o->v[0], W[296], js_call(mix_3366, 3, Vs({ get(E[17].o->v[0], W[296], &C[1946]), get(to_3501, W[296], &C[1947]), N(k_3502) })), &C[1948]);
+if (!tru(E[17].o->v[0])) { bset(E[17].o, ({ V t_3539 = js_objlit(nullptr, nullptr, 0); js_assign(t_3539, to_3501); t_3539; })); } else { set(E[17].o->v[0], W[946], js_call(mix_3366, 3, Vs({ get(E[17].o->v[0], W[946], &C[1943]), get(to_3501, W[946], &C[1944]), N(k_3502) })), &C[1945]);
+set(E[17].o->v[0], W[293], js_call(mix_3366, 3, Vs({ get(E[17].o->v[0], W[293], &C[1946]), get(to_3501, W[293], &C[1947]), N(k_3502) })), &C[1948]);
 set(E[17].o->v[0], W[81], js_call(mix_3366, 3, Vs({ get(E[17].o->v[0], W[81], &C[1949]), get(to_3501, W[81], &C[1950]), N(k_3502) })), &C[1951]); }
 return UNDEF;
 }
@@ -7188,8 +7188,8 @@ static V w490(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b
 /* it, avatar-stage.js:81 */
 static V b492(V *E, V f_3513) {
 (void)js_mcall(E[0], W[228], M_save, 0, nullptr);
-(void)js_mcall(E[0], W[301], M_translate, 2, Vs({ js_add((float)(R_3365), E[1]), js_add((float)(R_3365), E[2]) }));
-(void)js_mcall(E[0], W[303], M_scale, 2, Vs({ E[3], E[3] }));
+(void)js_mcall(E[0], W[298], M_translate, 2, Vs({ js_add((float)(R_3365), E[1]), js_add((float)(R_3365), E[2]) }));
+(void)js_mcall(E[0], W[300], M_scale, 2, Vs({ E[3], E[3] }));
 (void)js_call(f_3513, 0, nullptr);
 (void)js_mcall(E[0], W[237], M_restore, 0, nullptr);
 return UNDEF;
@@ -7197,27 +7197,27 @@ return UNDEF;
 static V w492(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b492(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-stage.js:82 */
 static V b493(V *E) {
-if ((eq(E[0].o->v[0], N((float)(2))))) { (void)js_mcall(get(E[1], W[967], &C[1956]), W[326], M_none, 2, Vs({ E[2], E[3] })); } else { if (((num(E[4].o->v[0]) > (float)(0)))) { (void)js_mcall(E[2], W[225], M_beginPath, 0, nullptr);
+if ((eq(E[0].o->v[0], N((float)(2))))) { (void)js_mcall(get(E[1], W[966], &C[1956]), W[324], M_none, 2, Vs({ E[2], E[3] })); } else { if (((num(E[4].o->v[0]) > (float)(0)))) { (void)js_mcall(E[2], W[225], M_beginPath, 0, nullptr);
 (void)js_mcall(E[2], W[227], M_arc, 5, Vs({ N((float)(0)), N((float)(0)), js_call(mix_3366, 3, Vs({ N((1.5f * (float)(R_3365))), N(HEAD_3384), E[4].o->v[0] })), N((float)(0)), N((float)(7)) }));
 (void)js_mcall(E[2], W[247], M_clip, 0, nullptr); }
-(void)js_mcall(E[2], W[301], M_translate, 2, Vs({ N((float)((-R_3365))), N((float)((-R_3365))) }));
-(void)js_mcall(V_3363, W[274], M_none, 4, Vs({ E[2], E[5].o->v[0], E[6].o->v[0], NUL_() })); }
+(void)js_mcall(E[2], W[298], M_translate, 2, Vs({ N((float)((-R_3365))), N((float)((-R_3365))) }));
+(void)js_mcall(V_3363, W[272], M_none, 4, Vs({ E[2], E[5].o->v[0], E[6].o->v[0], NUL_() })); }
 return UNDEF;
 }
 static V w493(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b493(E)); }
 /* a function, avatar-stage.js:83 */
 static V b494(V *E) {
-return js_mcall(E[0].o->v[0], W[326], M_none, 1, Vs({ E[1] }));
+return js_mcall(E[0].o->v[0], W[324], M_none, 1, Vs({ E[1] }));
 }
 static V w494(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b494(E)); }
 /* a function, avatar-stage.js:83 */
 static V b495(V *E) {
-return js_mcall(E[0].o->v[0], W[326], M_none, 1, Vs({ E[1] }));
+return js_mcall(E[0].o->v[0], W[324], M_none, 1, Vs({ E[1] }));
 }
 static V w495(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b495(E)); }
 /* a function, avatar-stage.js:83 */
 static V b496(V *E) {
-return js_mcall(E[0].o->v[0], W[959], M_none, 1, Vs({ E[1] }));
+return js_mcall(E[0].o->v[0], W[958], M_none, 1, Vs({ E[1] }));
 }
 static V w496(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b496(E)); }
 /* a function, avatar-stage.js:80 */
@@ -7226,7 +7226,7 @@ static V b491(V *E, V g_3508, V x_3509, V y_3510, V k_3511) {
 (void)js_mcall(g_3508, W[225], M_beginPath, 0, nullptr);
 (void)js_mcall(g_3508, W[227], M_arc, 5, Vs({ N((float)(R_3365)), N((float)(R_3365)), N((float)(R_3365)), N((float)(0)), N((float)(7)) }));
 (void)js_mcall(g_3508, W[247], M_clip, 0, nullptr);
-set(g_3508, W[233], ((tru(E[0])) ? PAGE_3377 : get(V_3363, W[957], &C[1954])), &C[1955]);
+set(g_3508, W[233], ((tru(E[0])) ? PAGE_3377 : get(V_3363, W[956], &C[1954])), &C[1955]);
 (void)js_mcall(g_3508, W[249], M_fillRect, 4, Vs({ N((float)(0)), N((float)(0)), N((float)((2 * R_3365))), N((float)((2 * R_3365))) }));
 V it_3512 = js_fn(w492, Vs({ g_3508, x_3509, y_3510, k_3511 }), 4); (void)it_3512;
 if (!(tru(E[0]))) { if (tru(E[1].o->v[0])) { (void)js_call(it_3512, 1, Vs({ js_fn(w493, Vs({ O(E[2].o), E[3], g_3508, E[4], O(E[5].o), O(E[6].o), O(E[1].o) }), 7) })); }
@@ -7239,7 +7239,7 @@ if (tru(E[7].o->v[0])) { (void)js_call(it_3512, 1, Vs({ js_fn(w494, Vs({ O(E[7].
 set(g_3508, W[233], PAGE_3377, &C[1957]);
 (void)js_mcall(g_3508, W[249], M_fillRect, 4, Vs({ N((float)(0)), N((float)(0)), N((float)((2 * R_3365))), N((float)((2 * R_3365))) })); }
 if (tru(E[9].o->v[0])) { (void)js_call(it_3512, 1, Vs({ js_fn(w495, Vs({ O(E[9].o), g_3508 }), 2) })); } else { if (tru(E[10].o->v[0])) { (void)js_call(it_3512, 1, Vs({ js_fn(w496, Vs({ O(E[10].o), g_3508 }), 2) })); } }
-if (tru(get(E[3], W[970], &C[1958]))) { (void)js_mcall(E[3], W[970], M_none, 1, Vs({ g_3508 })); }
+if (tru(get(E[3], W[969], &C[1958]))) { (void)js_mcall(E[3], W[969], M_none, 1, Vs({ g_3508 })); }
 (void)js_mcall(g_3508, W[237], M_restore, 0, nullptr);
 return UNDEF;
 }
@@ -7251,7 +7251,7 @@ return (tru(E[0]));
 static V w497(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b497(E)); }
 /* a function, avatar-stage.js:85 */
 static V b498(V *E) {
-(void)js_mcall(get(E[0], W[967], &C[1959]), W[971], M_none, 0, nullptr);
+(void)js_mcall(get(E[0], W[966], &C[1959]), W[970], M_none, 0, nullptr);
 return UNDEF;
 }
 static V w498(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b498(E)); }
@@ -7272,8 +7272,8 @@ bset(trip_3477, val(0));
 bset(tt_3478, val(0));
 Obj *close_3479 = box(val(0));
 V life_3480 = b464(); (void)life_3480;
-bset(DANCES_3481, js_mcall(get(M_3364, W[771], &C[1916]), W[272], M_filter, 1, Vs({ js_fn(w482, nullptr, 0) })));
-bset(JUMPS_3482, js_mcall(get(M_3364, W[771], &C[1919]), W[272], M_filter, 1, Vs({ js_fn(w483, nullptr, 0) })));
+bset(DANCES_3481, js_mcall(get(M_3364, W[769], &C[1916]), W[270], M_filter, 1, Vs({ js_fn(w482, nullptr, 0) })));
+bset(JUMPS_3482, js_mcall(get(M_3364, W[769], &C[1919]), W[270], M_filter, 1, Vs({ js_fn(w483, nullptr, 0) })));
 bset(whole_3483, NUL_());
 
 V him_3485 = js_fn(w485, Vs({ O(B_3466) }), 1); (void)him_3485;
@@ -7281,11 +7281,11 @@ V him_3485 = js_fn(w485, Vs({ O(B_3466) }), 1); (void)him_3485;
 
 
 if (((num(get(opt_3465, W[40], &C[1921])) > (float)(0)))) { (void)js_call(put_3484->v[0], 1, Vs({ ((eq(get(opt_3465, W[40], &C[1922]), N((float)(2)))) ? js_mcall(P_3361, W[44], M_none, 1, Vs({ N(((float)(1) + b459((float)(999999)))) })) : get(opt_3465, W[50], &C[1923])) }));
-(void)js_mcall(B_3466->v[0], W[801], M_none, 1, Vs({ idle_3368 }));
+(void)js_mcall(B_3466->v[0], W[800], M_none, 1, Vs({ idle_3368 }));
 (void)js_mcall(B_3466->v[0], W[163], M_none, 1, Vs({ N(0.05f) })); }
-if ((((num(get(opt_3465, W[40], &C[1924])) >= (float)(0))) && (tru(get(opt_3465, W[965], &C[1925])) || !tru(get(opt_3465, W[40], &C[1926]))))) { bset(stands_3471, (tru(get(opt_3465, W[40], &C[1927])) ? b474(B_3466->v[0]) : b468(get(opt_3465, W[966], &C[1928])))); }
-if (tru(get(opt_3465, W[965], &C[1929]))) { (void)js_call(tell_3487->v[0], 0, nullptr); }
-bool dark_3489 = (((num(get(opt_3465, W[40], &C[1930])) <= (float)(0))) || !!tru(get(opt_3465, W[965], &C[1931]))); (void)dark_3489;
+if ((((num(get(opt_3465, W[40], &C[1924])) >= (float)(0))) && (tru(get(opt_3465, W[964], &C[1925])) || !tru(get(opt_3465, W[40], &C[1926]))))) { bset(stands_3471, (tru(get(opt_3465, W[40], &C[1927])) ? b474(B_3466->v[0]) : b468(get(opt_3465, W[965], &C[1928])))); }
+if (tru(get(opt_3465, W[964], &C[1929]))) { (void)js_call(tell_3487->v[0], 0, nullptr); }
+bool dark_3489 = (((num(get(opt_3465, W[40], &C[1930])) <= (float)(0))) || !!tru(get(opt_3465, W[964], &C[1931]))); (void)dark_3489;
 return js_objlit(KT[344], Vs({ js_fn(w489, Vs({ val(dark_3489), O(held_3472), O(over_3474), O(was_3473), O(stands_3471), O(clock_3470), opt_3465, O(juggled_3475), O(change_3488), O(trip_3477), O(B_3466), O(tt_3478), O(close_3479), him_3485, O(left_3469), O(next_3486), life_3480, O(cam_3467) }), 18), js_fn(w490, Vs({ opt_3465, O(B_3466), O(put_3484), O(whole_3483) }), 4), js_fn(w491, Vs({ val(dark_3489), O(cam_3467), O(trip_3477), opt_3465, him_3485, O(close_3479), O(B_3466), O(was_3473), O(over_3474), O(clock_3470), O(stands_3471) }), 11), js_fn(w497, Vs({ val(dark_3489) }), 1), js_fn(w498, Vs({ opt_3465 }), 1) }), 5);
 return UNDEF;
 }
@@ -7293,61 +7293,61 @@ static V w481(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b
 /* the script avatar-stage.js */
 static void s499(void) {
 alive_3372 = js_fn(w464, nullptr, 0); less_3375 = js_fn(w466, nullptr, 0); jonemo_3379 = js_fn(w468, nullptr, 0); other_3380 = js_fn(w474, nullptr, 0); 
-P_3361 = get(js_global("window"), W[661], &C[1888]);
-Y_3362 = get(js_global("window"), W[851], &C[1889]);
-V_3363 = get(js_global("window"), W[645], &C[1890]);
-M_3364 = get(js_global("window"), W[775], &C[1891]);
+P_3361 = get(js_global("window"), W[659], &C[1888]);
+Y_3362 = get(js_global("window"), W[850], &C[1889]);
+V_3363 = get(js_global("window"), W[643], &C[1890]);
+M_3364 = get(js_global("window"), W[773], &C[1891]);
 R_3365 = 180;
-V t_3524 = Y_3362; mix_3366 = get(t_3524, W[847], &C[1892]);
+V t_3524 = Y_3362; mix_3366 = get(t_3524, W[846], &C[1892]);
 any_3367 = js_fn(w459, nullptr, 0);
-idle_3368 = js_mcall(M_3364, W[772], M_none, 1, Vs({ S(W[677]) }));
-rest_3369 = ({ V t_3526 = js_objlit(nullptr, nullptr, 0); js_assign(t_3526, idle_3368); js_put(t_3526, W[674], N((float)(0))); js_put(t_3526, W[673], js_arr(Vs({ idx(get(idle_3368, W[673], &C[1893]), 0), ({ V t_3527 = js_objlit(nullptr, nullptr, 0); js_assign(t_3527, idx(get(idle_3368, W[673], &C[1894]), 1)); js_put(t_3527, W[222], N(0.5f)); t_3527; }) }), 2)); t_3526; });
+idle_3368 = js_mcall(M_3364, W[770], M_none, 1, Vs({ S(W[675]) }));
+rest_3369 = ({ V t_3526 = js_objlit(nullptr, nullptr, 0); js_assign(t_3526, idle_3368); js_put(t_3526, W[672], N((float)(0))); js_put(t_3526, W[671], js_arr(Vs({ idx(get(idle_3368, W[671], &C[1893]), 0), ({ V t_3527 = js_objlit(nullptr, nullptr, 0); js_assign(t_3527, idx(get(idle_3368, W[671], &C[1894]), 1)); js_put(t_3527, W[222], N(0.5f)); t_3527; }) }), 2)); t_3526; });
 again_3370 = js_fn(w460, nullptr, 0);
 start_3371 = js_fn(w463, nullptr, 0);
 
-set(js_global("window"), W[962], js_objlit(KT[341], Vs({ start_3371, alive_3372 }), 2), &C[1897]);
-BOXES_3373 = js_arr(Vs({ S(W[161]), S(W[340]), S(W[80]), S(W[79]), S(W[344]), S(W[360]), S(W[162]), S(W[346]), S(W[347]), S(W[160]), S(W[351]), S(W[186]), S(W[363]), S(W[355]), S(W[358]), S(W[362]) }), 16);
-NOTHING_3374 = js_objlit(KT[342], Vs({ S(W[393]), S(W[629]) }), 2);
+set(js_global("window"), W[961], js_objlit(KT[341], Vs({ start_3371, alive_3372 }), 2), &C[1897]);
+BOXES_3373 = js_arr(Vs({ S(W[161]), S(W[338]), S(W[80]), S(W[79]), S(W[342]), S(W[358]), S(W[162]), S(W[344]), S(W[345]), S(W[160]), S(W[349]), S(W[186]), S(W[361]), S(W[353]), S(W[356]), S(W[360]) }), 16);
+NOTHING_3374 = js_objlit(KT[342], Vs({ S(W[391]), S(W[627]) }), 2);
 
-set(js_global("window"), W[963], js_fn(w467, nullptr, 0), &C[1899]);
+set(js_global("window"), W[962], js_fn(w467, nullptr, 0), &C[1899]);
 E_3376 = 30;
-PAGE_3377 = S(W[304]);
-LINES_3378 = js_arr(Vs({ S(W[305]), PAGE_3377 }), 2);
+PAGE_3377 = S(W[301]);
+LINES_3378 = js_arr(Vs({ S(W[302]), PAGE_3377 }), 2);
 
 
 FACE_S_3381 = 60;
 OPENS_S_3382 = 0.7f;
-HOUR_NEAR_3383 = ({ auto t_3532 = js_fn(w479, nullptr, 0); set(js_global("window"), W[964], t_3532, &C[1900]); t_3532; });
+HOUR_NEAR_3383 = ({ auto t_3532 = js_fn(w479, nullptr, 0); set(js_global("window"), W[963], t_3532, &C[1900]); t_3532; });
 HEAD_3384 = (0.8f * (float)(R_3365));
-VIEW_3385 = js_arr(Vs({ S(W[483]), N(1.25f) }), 2);
+VIEW_3385 = js_arr(Vs({ S(W[481]), N(1.25f) }), 2);
 TRIP_S_3386 = 1.4f;
 soft_3387 = js_fn(w480, nullptr, 0);
-set(js_global("window"), W[973], js_fn(w481, nullptr, 0), &C[1960]);
+set(js_global("window"), W[972], js_fn(w481, nullptr, 0), &C[1960]);
 
 }
 /* beside, avatar-round.js:17 */
 static V b511(V *E, V way_3628) {
-if ((eq(get(js_call(E[0].o->v[0], 0, nullptr), W[332], &C[1961]), S(W[40])))) { if (!tru(E[1].o->v[0])) { setidx(E[2].o->v[0], 0, get(E[3].o->v[0], W[787], &C[1962])); }
+if ((eq(get(js_call(E[0].o->v[0], 0, nullptr), W[330], &C[1961]), S(W[40])))) { if (!tru(E[1].o->v[0])) { setidx(E[2].o->v[0], 0, get(E[3].o->v[0], W[786], &C[1962])); }
 return (((num(js_add(E[1].o->v[0], way_3628)) < (float)(0))) ? NUL_() : js_call(E[4].o->v[0], 1, Vs({ js_add(E[1].o->v[0], way_3628) }))); }
-if ((eq(get(js_call(E[0].o->v[0], 0, nullptr), W[332], &C[1963]), S(W[43])))) { return get(E[3].o->v[0], W[787], &C[1964]); }
-float n_3629 = js_len(get(js_call(E[5].o->v[0], 0, nullptr), W[333], &C[1965])); (void)n_3629;
-return js_mcall(E[6].o->v[0], W[657], M_none, 4, Vs({ get(E[3].o->v[0], W[787], &C[1966]), get(js_call(E[5].o->v[0], 0, nullptr), W[332], &C[1967]), S(W[23]), N(fmodf(num(js_add(js_add(get(idx(get(E[3].o->v[0], W[787], &C[1968]), get(js_call(E[5].o->v[0], 0, nullptr), W[332], &C[1969])), W[328], &C[1970]), way_3628), n_3629)), n_3629)) }));
+if ((eq(get(js_call(E[0].o->v[0], 0, nullptr), W[330], &C[1963]), S(W[43])))) { return get(E[3].o->v[0], W[786], &C[1964]); }
+float n_3629 = js_len(get(js_call(E[5].o->v[0], 0, nullptr), W[331], &C[1965])); (void)n_3629;
+return js_mcall(E[6].o->v[0], W[655], M_none, 4, Vs({ get(E[3].o->v[0], W[786], &C[1966]), get(js_call(E[5].o->v[0], 0, nullptr), W[330], &C[1967]), S(W[23]), N(fmodf(num(js_add(js_add(get(idx(get(E[3].o->v[0], W[786], &C[1968]), get(js_call(E[5].o->v[0], 0, nullptr), W[330], &C[1969])), W[326], &C[1970]), way_3628), n_3629)), n_3629)) }));
 return UNDEF;
 }
 static V w511(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b511(E, (n > 0 ? A[0] : UNDEF))); }
 /* wear, avatar-round.js:21 */
 static V b512(V *E, V av_3630) {
-(void)js_mcall(E[0].o->v[0], W[800], M_none, 1, Vs({ av_3630 }));
+(void)js_mcall(E[0].o->v[0], W[799], M_none, 1, Vs({ av_3630 }));
 return UNDEF;
 }
 static V w512(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b512(E, (n > 0 ? A[0] : UNDEF))); }
 /* take, avatar-round.js:22 */
 static V b513(V *E, V way_3631) {
-if ((eq(get(js_call(E[0].o->v[0], 0, nullptr), W[332], &C[1971]), S(W[43])))) { (void)js_call(E[1].o->v[0], 1, Vs({ js_add(E[2].o->v[0], way_3631) }));
+if ((eq(get(js_call(E[0].o->v[0], 0, nullptr), W[330], &C[1971]), S(W[43])))) { (void)js_call(E[1].o->v[0], 1, Vs({ js_add(E[2].o->v[0], way_3631) }));
 return UNDEF; }
 V av_3632 = js_call(E[3].o->v[0], 1, Vs({ way_3631 })); (void)av_3632;
 if (!tru(av_3632)) { return UNDEF; }
-if ((eq(get(js_call(E[0].o->v[0], 0, nullptr), W[332], &C[1972]), S(W[40])))) { bset(E[4].o, js_add(E[4].o->v[0], way_3631)); }
+if ((eq(get(js_call(E[0].o->v[0], 0, nullptr), W[330], &C[1972]), S(W[40])))) { bset(E[4].o, js_add(E[4].o->v[0], way_3631)); }
 (void)js_call(E[5].o->v[0], 1, Vs({ av_3632 }));
 bset(E[6].o, val(0));
 (void)js_call(E[7].o->v[0], 0, nullptr);
@@ -7366,15 +7366,15 @@ return UNDEF;
 static V w514(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b514(E, (n > 0 ? A[0] : UNDEF))); }
 /* go, avatar-round.js:27 */
 static V b516(V *E, V i_3636, V a_3637) {
-V was_3638 = get(js_call(E[0].o->v[0], 0, nullptr), W[332], &C[1973]); (void)was_3638;
+V was_3638 = get(js_call(E[0].o->v[0], 0, nullptr), W[330], &C[1973]); (void)was_3638;
 bset(E[1].o, js_call(E[2].o->v[0], 3, Vs({ i_3636, N((float)(0)), N((js_len(E[3].o->v[0]) - (float)(1))) })));
-bset(E[4].o, ((tru(a_3637) && tru(js_mcall(get(js_call(E[0].o->v[0], 0, nullptr), W[45], &C[1974]), W[267], M_includes, 1, Vs({ a_3637 })))) ? a_3637 : S(W[23])));
+bset(E[4].o, ((tru(a_3637) && tru(js_mcall(get(js_call(E[0].o->v[0], 0, nullptr), W[45], &C[1974]), W[265], M_includes, 1, Vs({ a_3637 })))) ? a_3637 : S(W[23])));
 bset(E[5].o, val(0));
 bset(E[6].o, val(0));
 bset(E[7].o, NUL_());
 bset(E[8].o, NUL_());
-if ((eq(get(js_call(E[0].o->v[0], 0, nullptr), W[332], &C[1975]), S(W[43])))) { if ((!eq(was_3638, S(W[43])))) { (void)js_call(E[9].o->v[0], 1, Vs({ js_call(E[10].o->v[0], 1, Vs({ E[11].o->v[0] })) })); } } else { if ((eq(was_3638, S(W[43])))) { (void)js_mcall(E[12].o->v[0], W[801], M_none, 1, Vs({ E[13].o->v[0] })); } }
-if ((eq(get(js_call(E[0].o->v[0], 0, nullptr), W[332], &C[1976]), S(W[40])))) { bset(E[14].o, js_arr(Vs({ get(E[12].o->v[0], W[787], &C[1977]) }), 1));
+if ((eq(get(js_call(E[0].o->v[0], 0, nullptr), W[330], &C[1975]), S(W[43])))) { if ((!eq(was_3638, S(W[43])))) { (void)js_call(E[9].o->v[0], 1, Vs({ js_call(E[10].o->v[0], 1, Vs({ E[11].o->v[0] })) })); } } else { if ((eq(was_3638, S(W[43])))) { (void)js_mcall(E[12].o->v[0], W[800], M_none, 1, Vs({ E[13].o->v[0] })); } }
+if ((eq(get(js_call(E[0].o->v[0], 0, nullptr), W[330], &C[1976]), S(W[40])))) { bset(E[14].o, js_arr(Vs({ get(E[12].o->v[0], W[786], &C[1977]) }), 1));
 bset(E[15].o, val(0)); }
 (void)js_call(E[16].o->v[0], 0, nullptr);
 return UNDEF;
@@ -7382,7 +7382,7 @@ return UNDEF;
 static V w516(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b516(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
 /* a function, avatar-round.js:32 */
 static bool b518(V p_3640) {
-return (eq(get(p_3640, W[332], &C[1979]), S(W[215])));
+return (eq(get(p_3640, W[330], &C[1979]), S(W[215])));
 }
 static V w518(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b518((n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-round.js:32 */
@@ -7394,7 +7394,7 @@ static V w519(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b
 static V b517(V *E) {
 (void)js_call(E[0].o->v[0], 0, nullptr);
 V av_3639 = js_mcall(E[1].o->v[0], W[44], M_none, 1, Vs({ N(((float)(1) + floorf((js_random() * (float)(999999))))) })); (void)av_3639;
-bset(E[2].o, js_add((float)(1), js_mcall(get(E[1].o->v[0], W[647], &C[1978]), W[974], M_findIndex, 1, Vs({ js_fn(w518, nullptr, 0) }))));
+bset(E[2].o, js_add((float)(1), js_mcall(get(E[1].o->v[0], W[645], &C[1978]), W[973], M_findIndex, 1, Vs({ js_fn(w518, nullptr, 0) }))));
 bset(E[3].o, S(W[23]));
 bset(E[4].o, E[2].o->v[0]);
 bset(E[5].o, val(0));
@@ -7405,7 +7405,7 @@ bset(E[9].o, val(0));
 (void)js_call(E[10].o->v[0], 1, Vs({ av_3639 }));
 bset(E[11].o, get(E[12].o->v[0], W[74], &C[1980]));
 bset(E[13].o, val(1));
-(void)js_mcall(E[14].o->v[0], W[801], M_none, 2, Vs({ js_mcall(E[15].o->v[0], W[772], M_none, 1, Vs({ S(W[108]) })), js_fn(w519, Vs({ O(E[16].o) }), 1) }));
+(void)js_mcall(E[14].o->v[0], W[800], M_none, 2, Vs({ js_mcall(E[15].o->v[0], W[770], M_none, 1, Vs({ S(W[108]) })), js_fn(w519, Vs({ O(E[16].o) }), 1) }));
 (void)js_call(E[17].o->v[0], 0, nullptr);
 return UNDEF;
 }
@@ -7426,20 +7426,20 @@ return UNDEF;
 static V w521(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b521(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-round.js:39 */
 static float b523(V *E, V s_3645) {
-return (num(get(js_mcall(E[0].o->v[0], W[255], M_measureText, 1, Vs({ get(s_3645, W[479], &C[1983]) })), W[256], &C[1984])) / num(E[1]));
+return (num(get(js_mcall(E[0].o->v[0], W[255], M_measureText, 1, Vs({ get(s_3645, W[477], &C[1983]) })), W[256], &C[1984])) / num(E[1]));
 }
 static V w523(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b523(E, (n > 0 ? A[0] : UNDEF))); }
 /* widths, avatar-round.js:39 */
 static V b522(V *E) {
 float px_3644 = (num(get(E[0].o->v[0], W[54], &C[1981])) * num(E[1].o->v[0])); (void)px_3644;
-set(E[2].o->v[0], W[254], js_add(js_add(js_add(S(W[975]), px_3644), S(W[976])), E[3].o->v[0]), &C[1982]);
-bset(E[4].o, js_mcall(E[5].o->v[0], W[268], M_map, 1, Vs({ js_fn(w523, Vs({ O(E[2].o), val(px_3644) }), 2) })));
+set(E[2].o->v[0], W[254], js_add(js_add(js_add(S(W[974]), px_3644), S(W[975])), E[3].o->v[0]), &C[1982]);
+bset(E[4].o, js_mcall(E[5].o->v[0], W[266], M_map, 1, Vs({ js_fn(w523, Vs({ O(E[2].o), val(px_3644) }), 2) })));
 return UNDEF;
 }
 static V w522(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b522(E)); }
 /* settle, avatar-round.js:45 */
 static V b531(V *E) {
-if (tru(E[0].o->v[0])) { V w_3648 = get(E[0].o->v[0], W[806], &C[1985]); (void)w_3648;
+if (tru(E[0].o->v[0])) { V w_3648 = get(E[0].o->v[0], W[805], &C[1985]); (void)w_3648;
 bset(E[0].o, NUL_());
 bset(E[1].o, val(0));
 bset(E[2].o, NUL_());
@@ -7452,7 +7452,7 @@ static V b532(V *E, V p_3649) {
 (void)js_call(E[0].o->v[0], 0, nullptr);
 bset(E[1].o, val(0));
 bset(E[2].o, NUL_());
-bset(E[3].o, js_objlit(KT[346], Vs({ p_3649, p_3649, E[4].o->v[0], E[5].o->v[0], NUL_(), js_arr(Vs({ ({ V t_3790 = js_arr(nullptr, 0); js_push(t_3790, E[4].o->v[0]); js_push_all(t_3790, p_3649); t_3790; }) }), 1), (((tru(js_call(E[6].o->v[0], 0, nullptr)) && (!eq(E[7].o->v[0], S(W[23])))) && !tru(js_call(E[8].o->v[0], 0, nullptr))) ? idx(idx(get(E[9].o->v[0], W[787], &C[1986]), get(js_call(E[10].o->v[0], 0, nullptr), W[332], &C[1987])), E[7].o->v[0]) : N((float)(0))), ((tru(js_call(E[6].o->v[0], 0, nullptr)) && tru(js_call(E[8].o->v[0], 0, nullptr))) ? idx(idx(get(E[9].o->v[0], W[787], &C[1988]), get(js_call(E[10].o->v[0], 0, nullptr), W[332], &C[1989])), js_call(E[11].o->v[0], 0, nullptr)) : N((float)(0))), B(false) }), 9));
+bset(E[3].o, js_objlit(KT[346], Vs({ p_3649, p_3649, E[4].o->v[0], E[5].o->v[0], NUL_(), js_arr(Vs({ ({ V t_3790 = js_arr(nullptr, 0); js_push(t_3790, E[4].o->v[0]); js_push_all(t_3790, p_3649); t_3790; }) }), 1), (((tru(js_call(E[6].o->v[0], 0, nullptr)) && (!eq(E[7].o->v[0], S(W[23])))) && !tru(js_call(E[8].o->v[0], 0, nullptr))) ? idx(idx(get(E[9].o->v[0], W[786], &C[1986]), get(js_call(E[10].o->v[0], 0, nullptr), W[330], &C[1987])), E[7].o->v[0]) : N((float)(0))), ((tru(js_call(E[6].o->v[0], 0, nullptr)) && tru(js_call(E[8].o->v[0], 0, nullptr))) ? idx(idx(get(E[9].o->v[0], W[786], &C[1988]), get(js_call(E[10].o->v[0], 0, nullptr), W[330], &C[1989])), js_call(E[11].o->v[0], 0, nullptr)) : N((float)(0))), B(false) }), 9));
 (void)js_call(E[12].o->v[0], 1, Vs({ p_3649 }));
 return UNDEF;
 }
@@ -7462,31 +7462,31 @@ static V b533(V *E, V p_3650) {
 (void)js_call(E[0].o->v[0], 1, Vs({ p_3650 }));
 if (!tru(E[1].o->v[0])) { return UNDEF; }
 V d_3651 = E[1].o->v[0]; (void)d_3651;
-float dx_3652 = (num(idx(p_3650, 0)) - num(idx(get(d_3651, W[676], &C[1990]), 0))); (void)dx_3652;
-float dy_3653 = (num(idx(p_3650, 1)) - num(idx(get(d_3651, W[676], &C[1991]), 1))); (void)dy_3653;
-set(d_3651, W[977], p_3650, &C[1992]);
-(void)js_mcall(get(d_3651, W[980], &C[1993]), W[239], M_push, 1, Vs({ ({ V t_3791 = js_arr(nullptr, 0); js_push(t_3791, E[2].o->v[0]); js_push_all(t_3791, p_3650); t_3791; }) }));
-if (((js_len(get(d_3651, W[980], &C[1994])) > (float)(6)))) { (void)js_mcall(get(d_3651, W[980], &C[1995]), W[983], M_shift, 0, nullptr); }
-if (tru(get(d_3651, W[789], &C[1996]))) { (void)js_mcall(E[3].o->v[0], W[813], M_none, 1, Vs({ js_call(E[4].o->v[0], 1, Vs({ p_3650 })) }));
+float dx_3652 = (num(idx(p_3650, 0)) - num(idx(get(d_3651, W[674], &C[1990]), 0))); (void)dx_3652;
+float dy_3653 = (num(idx(p_3650, 1)) - num(idx(get(d_3651, W[674], &C[1991]), 1))); (void)dy_3653;
+set(d_3651, W[976], p_3650, &C[1992]);
+(void)js_mcall(get(d_3651, W[979], &C[1993]), W[239], M_push, 1, Vs({ ({ V t_3791 = js_arr(nullptr, 0); js_push(t_3791, E[2].o->v[0]); js_push_all(t_3791, p_3650); t_3791; }) }));
+if (((js_len(get(d_3651, W[979], &C[1994])) > (float)(6)))) { (void)js_mcall(get(d_3651, W[979], &C[1995]), W[982], M_shift, 0, nullptr); }
+if (tru(get(d_3651, W[788], &C[1996]))) { (void)js_mcall(E[3].o->v[0], W[812], M_none, 1, Vs({ js_call(E[4].o->v[0], 1, Vs({ p_3650 })) }));
 return UNDEF; }
-if (!tru(get(d_3651, W[979], &C[1997]))) { if (((hyp(dx_3652, dy_3653) < (float)(9)))) { return UNDEF; }
-set(d_3651, W[979], (((fabsf(dx_3652) > fabsf(dy_3653))) ? S(W[296]) : S(W[81])), &C[1998]); }
-if ((eq(get(d_3651, W[979], &C[1999]), S(W[296])))) { if (!tru(E[5].o->v[0])) { return UNDEF; }
-float n_3654 = (num(get(d_3651, W[978], &C[2000])) - (dx_3652 / num(js_call(E[6].o->v[0], 1, Vs({ js_call(E[7].o->v[0], 3, Vs({ N(floorf(num(js_add(get(d_3651, W[978], &C[2001]), (((dx_3652 < (float)(0))) ? (float)(0) : (-0.01f)))))), N((float)(0)), N((num(E[8].o->v[0]) - (float)(1))) })) }))))); (void)n_3654;
+if (!tru(get(d_3651, W[978], &C[1997]))) { if (((hyp(dx_3652, dy_3653) < (float)(9)))) { return UNDEF; }
+set(d_3651, W[978], (((fabsf(dx_3652) > fabsf(dy_3653))) ? S(W[293]) : S(W[81])), &C[1998]); }
+if ((eq(get(d_3651, W[978], &C[1999]), S(W[293])))) { if (!tru(E[5].o->v[0])) { return UNDEF; }
+float n_3654 = (num(get(d_3651, W[977], &C[2000])) - (dx_3652 / num(js_call(E[6].o->v[0], 1, Vs({ js_call(E[7].o->v[0], 3, Vs({ N(floorf(num(js_add(get(d_3651, W[977], &C[2001]), (((dx_3652 < (float)(0))) ? (float)(0) : (-0.01f)))))), N((float)(0)), N((num(E[8].o->v[0]) - (float)(1))) })) }))))); (void)n_3654;
 (void)js_call(E[9].o->v[0], 1, Vs({ (((n_3654 < (float)(0))) ? N((n_3654 * 0.3f)) : (((n_3654 > num(E[8].o->v[0]))) ? js_add(E[8].o->v[0], ((n_3654 - num(E[8].o->v[0])) * 0.3f)) : N(n_3654))) }));
 return UNDEF; }
 { if ((eq(E[10].o->v[0], S(W[23])))) { int w_3655 = (((dy_3653 < (float)(0))) ? 1 : (-1)); (void)w_3655;
 V ok_3656 = js_call(E[11].o->v[0], 1, Vs({ N((float)(w_3655)) })); (void)ok_3656;
 bset(E[12].o, val((tru(ok_3656) ? dy_3653 : (dy_3653 * 0.25f))));
-if (((((!eq(get(js_call(E[13].o->v[0], 0, nullptr), W[332], &C[2002]), S(W[43]))) && tru(ok_3656)) && !tru(js_call(E[14].o->v[0], 0, nullptr))) && (!tru(E[15].o->v[0]) || (!eq(get(E[15].o->v[0], W[87], &C[2003]), N((float)(w_3655))))))) { bset(E[15].o, js_objlit(KT[347], Vs({ N((float)(w_3655)), js_mcall(E[16].o->v[0], W[839], M_none, 2, Vs({ E[3].o->v[0], ok_3656 })) }), 2)); }
-if (((tru(js_call(E[14].o->v[0], 0, nullptr)) && tru(ok_3656)) && (!tru(E[15].o->v[0]) || (!eq(get(E[15].o->v[0], W[87], &C[2004]), N((float)(w_3655))))))) { bset(E[15].o, js_objlit(KT[347], Vs({ N((float)(w_3655)), js_mcall(E[16].o->v[0], W[839], M_none, 2, Vs({ E[3].o->v[0], ok_3656 })) }), 2)); }
+if (((((!eq(get(js_call(E[13].o->v[0], 0, nullptr), W[330], &C[2002]), S(W[43]))) && tru(ok_3656)) && !tru(js_call(E[14].o->v[0], 0, nullptr))) && (!tru(E[15].o->v[0]) || (!eq(get(E[15].o->v[0], W[87], &C[2003]), N((float)(w_3655))))))) { bset(E[15].o, js_objlit(KT[347], Vs({ N((float)(w_3655)), js_mcall(E[16].o->v[0], W[838], M_none, 2, Vs({ E[3].o->v[0], ok_3656 })) }), 2)); }
+if (((tru(js_call(E[14].o->v[0], 0, nullptr)) && tru(ok_3656)) && (!tru(E[15].o->v[0]) || (!eq(get(E[15].o->v[0], W[87], &C[2004]), N((float)(w_3655))))))) { bset(E[15].o, js_objlit(KT[347], Vs({ N((float)(w_3655)), js_mcall(E[16].o->v[0], W[838], M_none, 2, Vs({ E[3].o->v[0], ok_3656 })) }), 2)); }
 if (!tru(ok_3656)) { bset(E[15].o, NUL_()); } } else { if (tru(js_call(E[17].o->v[0], 0, nullptr))) { float n_3657 = js_len(js_call(E[18].o->v[0], 0, nullptr)); (void)n_3657;
-V f_3658 = js_call(E[7].o->v[0], 3, Vs({ N((num(get(d_3651, W[982], &C[2005])) - (dy_3653 / num(E[19].o->v[0])))), N((float)(0)), N((n_3657 - (float)(1))) })); (void)f_3658;
+V f_3658 = js_call(E[7].o->v[0], 3, Vs({ N((num(get(d_3651, W[981], &C[2005])) - (dy_3653 / num(E[19].o->v[0])))), N((float)(0)), N((n_3657 - (float)(1))) })); (void)f_3658;
 float i_3659 = rnd(num(f_3658)); (void)i_3659;
 bset(E[20].o, val((num(f_3658) - i_3659)));
-if ((!eq(N(i_3659), idx(idx(get(E[3].o->v[0], W[787], &C[2006]), get(js_call(E[21].o->v[0], 0, nullptr), W[332], &C[2007])), js_call(E[22].o->v[0], 0, nullptr))))) { (void)js_call(E[23].o->v[0], 1, Vs({ js_mcall(E[24].o->v[0], W[657], M_none, 4, Vs({ get(E[3].o->v[0], W[787], &C[2008]), get(js_call(E[21].o->v[0], 0, nullptr), W[332], &C[2009]), E[10].o->v[0], N(i_3659) })) }));
-(void)js_call(E[25].o->v[0], 0, nullptr); } } else { V v_3660 = js_call(E[7].o->v[0], 1, Vs({ N((num(get(d_3651, W[981], &C[2010])) - (dy_3653 / num(E[26].o->v[0])))) })); (void)v_3660;
-(void)js_call(E[23].o->v[0], 1, Vs({ js_mcall(E[24].o->v[0], W[657], M_none, 4, Vs({ get(E[3].o->v[0], W[787], &C[2011]), get(js_call(E[21].o->v[0], 0, nullptr), W[332], &C[2012]), E[10].o->v[0], N((rnd((num(v_3660) * (float)(50))) / (float)(50))) })) }));
+if ((!eq(N(i_3659), idx(idx(get(E[3].o->v[0], W[786], &C[2006]), get(js_call(E[21].o->v[0], 0, nullptr), W[330], &C[2007])), js_call(E[22].o->v[0], 0, nullptr))))) { (void)js_call(E[23].o->v[0], 1, Vs({ js_mcall(E[24].o->v[0], W[655], M_none, 4, Vs({ get(E[3].o->v[0], W[786], &C[2008]), get(js_call(E[21].o->v[0], 0, nullptr), W[330], &C[2009]), E[10].o->v[0], N(i_3659) })) }));
+(void)js_call(E[25].o->v[0], 0, nullptr); } } else { V v_3660 = js_call(E[7].o->v[0], 1, Vs({ N((num(get(d_3651, W[980], &C[2010])) - (dy_3653 / num(E[26].o->v[0])))) })); (void)v_3660;
+(void)js_call(E[23].o->v[0], 1, Vs({ js_mcall(E[24].o->v[0], W[655], M_none, 4, Vs({ get(E[3].o->v[0], W[786], &C[2011]), get(js_call(E[21].o->v[0], 0, nullptr), W[330], &C[2012]), E[10].o->v[0], N((rnd((num(v_3660) * (float)(50))) / (float)(50))) })) }));
 (void)js_call(E[25].o->v[0], 0, nullptr); } } }
 return UNDEF;
 }
@@ -7494,24 +7494,24 @@ static V w533(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b
 /* end, avatar-round.js:55 */
 static V b534(V *E) {
 if (!tru(E[0].o->v[0])) { return UNDEF; }
-if ((eq(get(js_call(E[1].o->v[0], 0, nullptr), W[332], &C[2013]), S(W[43])))) { bset(E[2].o, val(0)); }
+if ((eq(get(js_call(E[1].o->v[0], 0, nullptr), W[330], &C[2013]), S(W[43])))) { bset(E[2].o, val(0)); }
 V d_3661 = E[0].o->v[0]; (void)d_3661;
-V p_3662 = get(d_3661, W[977], &C[2014]); (void)p_3662;
-V a_3663 = idx(get(d_3661, W[980], &C[2015]), 0); (void)a_3663;
-V z_3664 = idx(get(d_3661, W[980], &C[2016]), (js_len(get(d_3661, W[980], &C[2017])) - (float)(1))); (void)z_3664;
+V p_3662 = get(d_3661, W[976], &C[2014]); (void)p_3662;
+V a_3663 = idx(get(d_3661, W[979], &C[2015]), 0); (void)a_3663;
+V z_3664 = idx(get(d_3661, W[979], &C[2016]), (js_len(get(d_3661, W[979], &C[2017])) - (float)(1))); (void)z_3664;
 float dt_3665 = mx((float)(16), (num(idx(z_3664, 0)) - num(idx(a_3663, 0)))); (void)dt_3665;
 float vx_3666 = ((num(idx(z_3664, 1)) - num(idx(a_3663, 1))) / dt_3665); (void)vx_3666;
 float vy_3667 = ((num(idx(z_3664, 2)) - num(idx(a_3663, 2))) / dt_3665); (void)vy_3667;
-float dx_3668 = (num(idx(p_3662, 0)) - num(idx(get(d_3661, W[676], &C[2018]), 0))); (void)dx_3668;
-float dy_3669 = (num(idx(p_3662, 1)) - num(idx(get(d_3661, W[676], &C[2019]), 1))); (void)dy_3669;
+float dx_3668 = (num(idx(p_3662, 0)) - num(idx(get(d_3661, W[674], &C[2018]), 0))); (void)dx_3668;
+float dy_3669 = (num(idx(p_3662, 1)) - num(idx(get(d_3661, W[674], &C[2019]), 1))); (void)dy_3669;
 bset(E[0].o, NUL_());
-if (tru(get(d_3661, W[789], &C[2020]))) { { V l_3792 = get(E[3].o->v[0], W[316], &C[2021]); if (l_3792.t != T_OBJ || l_3792.o->kind != K_ARR) js_bad("for of"); else for (int i_3793 = 0; i_3793 < l_3792.o->n; i_3793++) { V v_3672 = l_3792.o->v[i_3793]; (void)v_3672; { ({ V t_3795 = v_3672; auto t_3796 = 0; auto t_3797 = js_add(idx(t_3795, t_3796), (num(js_call(E[4].o->v[0], 3, Vs({ N(((vx_3666 * (float)(1000)) / num(get(E[5].o->v[0], W[947], &C[2022])))), N((float)((-22))), N((float)(22)) }))) * 0.8f)); setidx(t_3795, t_3796, t_3797); (void)0; });
-({ V t_3798 = v_3672; auto t_3799 = 1; auto t_3800 = js_add(idx(t_3798, t_3799), (num(js_call(E[4].o->v[0], 3, Vs({ N((((-vy_3667) * (float)(1000)) / num(get(E[5].o->v[0], W[947], &C[2023])))), N((float)((-22))), N((float)(26)) }))) * 0.8f)); setidx(t_3798, t_3799, t_3800); (void)0; }); } } }
-(void)js_mcall(E[3].o->v[0], W[814], M_none, 0, nullptr);
+if (tru(get(d_3661, W[788], &C[2020]))) { { V l_3792 = get(E[3].o->v[0], W[314], &C[2021]); if (l_3792.t != T_OBJ || l_3792.o->kind != K_ARR) js_bad("for of"); else for (int i_3793 = 0; i_3793 < l_3792.o->n; i_3793++) { V v_3672 = l_3792.o->v[i_3793]; (void)v_3672; { ({ V t_3795 = v_3672; auto t_3796 = 0; auto t_3797 = js_add(idx(t_3795, t_3796), (num(js_call(E[4].o->v[0], 3, Vs({ N(((vx_3666 * (float)(1000)) / num(get(E[5].o->v[0], W[946], &C[2022])))), N((float)((-22))), N((float)(22)) }))) * 0.8f)); setidx(t_3795, t_3796, t_3797); (void)0; });
+({ V t_3798 = v_3672; auto t_3799 = 1; auto t_3800 = js_add(idx(t_3798, t_3799), (num(js_call(E[4].o->v[0], 3, Vs({ N((((-vy_3667) * (float)(1000)) / num(get(E[5].o->v[0], W[946], &C[2023])))), N((float)((-22))), N((float)(26)) }))) * 0.8f)); setidx(t_3798, t_3799, t_3800); (void)0; }); } } }
+(void)js_mcall(E[3].o->v[0], W[813], M_none, 0, nullptr);
 return UNDEF; }
-if (!tru(get(d_3661, W[979], &C[2024]))) { return js_call(E[6].o->v[0], 1, Vs({ p_3662 })); }
-if ((eq(get(d_3661, W[979], &C[2025]), S(W[296])))) { V n_3673 = (((fabsf(vx_3666) > 0.3f)) ? N((num(E[7].o->v[0]) - ((vx_3666 * (float)(160)) / num(js_call(E[8].o->v[0], 1, Vs({ js_call(E[4].o->v[0], 3, Vs({ E[9].o->v[0], N((float)(0)), N((num(E[10].o->v[0]) - (float)(1))) })) })))))) : E[7].o->v[0]); (void)n_3673;
-(void)js_call(E[11].o->v[0], 1, Vs({ ((((rnd(num(n_3673)) == rnd(num(get(d_3661, W[978], &C[2026]))))) && ((fabsf(vx_3666) > 0.3f))) ? N((num(get(d_3661, W[978], &C[2027])) - sgn(vx_3666))) : n_3673) }));
+if (!tru(get(d_3661, W[978], &C[2024]))) { return js_call(E[6].o->v[0], 1, Vs({ p_3662 })); }
+if ((eq(get(d_3661, W[978], &C[2025]), S(W[293])))) { V n_3673 = (((fabsf(vx_3666) > 0.3f)) ? N((num(E[7].o->v[0]) - ((vx_3666 * (float)(160)) / num(js_call(E[8].o->v[0], 1, Vs({ js_call(E[4].o->v[0], 3, Vs({ E[9].o->v[0], N((float)(0)), N((num(E[10].o->v[0]) - (float)(1))) })) })))))) : E[7].o->v[0]); (void)n_3673;
+(void)js_call(E[11].o->v[0], 1, Vs({ ((((rnd(num(n_3673)) == rnd(num(get(d_3661, W[977], &C[2026]))))) && ((fabsf(vx_3666) > 0.3f))) ? N((num(get(d_3661, W[977], &C[2027])) - sgn(vx_3666))) : n_3673) }));
 return UNDEF; }
 if ((!eq(E[12].o->v[0], S(W[23])))) { bset(E[13].o, val(0));
 return UNDEF; }
@@ -7529,7 +7529,7 @@ static V w537(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b
 /* tap, avatar-round.js:62 */
 static V b536(V *E, V p_3676) {
 if ((((fabsf((num(idx(p_3676, 0)) - (num(idx(get(E[0].o->v[0], W[44], &C[2028]), 0)) * num(E[1].o->v[0])))) < (num(get(E[0].o->v[0], W[73], &C[2029])) * num(E[1].o->v[0])))) && ((fabsf((num(idx(p_3676, 1)) - (num(js_add(idx(get(E[0].o->v[0], W[44], &C[2030]), 1), 0.05f)) * num(E[1].o->v[0])))) < (num(get(E[0].o->v[0], W[73], &C[2031])) * num(E[1].o->v[0])))))) { return js_call(E[2].o->v[0], 0, nullptr); }
-{ V l_3803 = E[3].o->v[0]; if (l_3803.t != T_OBJ || l_3803.o->kind != K_ARR) js_bad("for of"); else for (int i_3804 = 0; i_3804 < l_3803.o->n; i_3804++) { V w_3678 = l_3803.o->v[i_3804]; (void)w_3678; { if ((((fabsf((num(idx(p_3676, 0)) - num(get(w_3678, W[296], &C[2032])))) < ((num(get(w_3678, W[87], &C[2033])) / (float)(2)) + (float)(6)))) && ((fabsf((num(idx(p_3676, 1)) - num(get(w_3678, W[81], &C[2034])))) < (float)(22))))) { bset(E[4].o, get(w_3678, W[853], &C[2035]));
+{ V l_3803 = E[3].o->v[0]; if (l_3803.t != T_OBJ || l_3803.o->kind != K_ARR) js_bad("for of"); else for (int i_3804 = 0; i_3804 < l_3803.o->n; i_3804++) { V w_3678 = l_3803.o->v[i_3804]; (void)w_3678; { if ((((fabsf((num(idx(p_3676, 0)) - num(get(w_3678, W[293], &C[2032])))) < ((num(get(w_3678, W[87], &C[2033])) / (float)(2)) + (float)(6)))) && ((fabsf((num(idx(p_3676, 1)) - num(get(w_3678, W[81], &C[2034])))) < (float)(22))))) { bset(E[4].o, get(w_3678, W[852], &C[2035]));
 bset(E[5].o, val(0));
 (void)js_call(E[6].o->v[0], 0, nullptr);
 return UNDEF; } } } }
@@ -7541,31 +7541,31 @@ while ((((num(x_3679) < ((-(((num(idx(E[7].o->v[0], i_3680)) / (float)(2)) * num
 x_3679 = js_add(x_3679, js_call(E[10].o->v[0], 1, Vs({ i_3680 }))); }
 (void)js_call(E[11].o->v[0], 1, Vs({ i_3680 })); }
 return UNDEF; }
-if (((((tru(js_call(E[12].o->v[0], 0, nullptr)) && (!eq(E[4].o->v[0], S(W[23])))) && ((fabsf((num(idx(p_3676, 0)) - (num(get(E[0].o->v[0], W[66], &C[2042])) * num(E[1].o->v[0])))) < (0.16f * num(E[1].o->v[0]))))) && ((num(idx(p_3676, 1)) > ((num(idx(get(E[0].o->v[0], W[67], &C[2043]), 0)) - 0.12f) * num(E[1].o->v[0]))))) && ((num(idx(p_3676, 1)) < (num(js_add(idx(get(E[0].o->v[0], W[67], &C[2044]), 1), 0.12f)) * num(E[1].o->v[0])))))) { if (!tru(js_call(E[13].o->v[0], 0, nullptr))) { (void)js_call(E[14].o->v[0], 1, Vs({ js_mcall(E[15].o->v[0], W[657], M_none, 4, Vs({ get(E[16].o->v[0], W[787], &C[2045]), get(js_call(E[17].o->v[0], 0, nullptr), W[332], &C[2046]), E[4].o->v[0], N((rnd((num(js_call(E[18].o->v[0], 1, Vs({ N((((num(idx(get(E[0].o->v[0], W[67], &C[2047]), 1)) * num(E[1].o->v[0])) - num(idx(p_3676, 1))) / num(E[19].o->v[0]))) }))) * (float)(50))) / (float)(50))) })) }));
+if (((((tru(js_call(E[12].o->v[0], 0, nullptr)) && (!eq(E[4].o->v[0], S(W[23])))) && ((fabsf((num(idx(p_3676, 0)) - (num(get(E[0].o->v[0], W[66], &C[2042])) * num(E[1].o->v[0])))) < (0.16f * num(E[1].o->v[0]))))) && ((num(idx(p_3676, 1)) > ((num(idx(get(E[0].o->v[0], W[67], &C[2043]), 0)) - 0.12f) * num(E[1].o->v[0]))))) && ((num(idx(p_3676, 1)) < (num(js_add(idx(get(E[0].o->v[0], W[67], &C[2044]), 1), 0.12f)) * num(E[1].o->v[0])))))) { if (!tru(js_call(E[13].o->v[0], 0, nullptr))) { (void)js_call(E[14].o->v[0], 1, Vs({ js_mcall(E[15].o->v[0], W[655], M_none, 4, Vs({ get(E[16].o->v[0], W[786], &C[2045]), get(js_call(E[17].o->v[0], 0, nullptr), W[330], &C[2046]), E[4].o->v[0], N((rnd((num(js_call(E[18].o->v[0], 1, Vs({ N((((num(idx(get(E[0].o->v[0], W[67], &C[2047]), 1)) * num(E[1].o->v[0])) - num(idx(p_3676, 1))) / num(E[19].o->v[0]))) }))) * (float)(50))) / (float)(50))) })) }));
 (void)js_call(E[6].o->v[0], 0, nullptr);
 return UNDEF; }
-V i_3681 = js_add(idx(idx(get(E[16].o->v[0], W[787], &C[2048]), get(js_call(E[17].o->v[0], 0, nullptr), W[332], &C[2049])), js_call(E[20].o->v[0], 0, nullptr)), rnd(((num(idx(p_3676, 1)) - ((num(js_add(idx(get(E[0].o->v[0], W[67], &C[2050]), 0), idx(get(E[0].o->v[0], W[67], &C[2051]), 1))) / (float)(2)) * num(E[1].o->v[0]))) / num(E[21].o->v[0])))); (void)i_3681;
-if ((((num(i_3681) >= (float)(0))) && ((num(i_3681) < js_len(js_call(E[22].o->v[0], 0, nullptr)))))) { (void)js_call(E[14].o->v[0], 1, Vs({ js_mcall(E[15].o->v[0], W[657], M_none, 4, Vs({ get(E[16].o->v[0], W[787], &C[2052]), get(js_call(E[17].o->v[0], 0, nullptr), W[332], &C[2053]), E[4].o->v[0], i_3681 })) }));
+V i_3681 = js_add(idx(idx(get(E[16].o->v[0], W[786], &C[2048]), get(js_call(E[17].o->v[0], 0, nullptr), W[330], &C[2049])), js_call(E[20].o->v[0], 0, nullptr)), rnd(((num(idx(p_3676, 1)) - ((num(js_add(idx(get(E[0].o->v[0], W[67], &C[2050]), 0), idx(get(E[0].o->v[0], W[67], &C[2051]), 1))) / (float)(2)) * num(E[1].o->v[0]))) / num(E[21].o->v[0])))); (void)i_3681;
+if ((((num(i_3681) >= (float)(0))) && ((num(i_3681) < js_len(js_call(E[22].o->v[0], 0, nullptr)))))) { (void)js_call(E[14].o->v[0], 1, Vs({ js_mcall(E[15].o->v[0], W[655], M_none, 4, Vs({ get(E[16].o->v[0], W[786], &C[2052]), get(js_call(E[17].o->v[0], 0, nullptr), W[330], &C[2053]), E[4].o->v[0], i_3681 })) }));
 (void)js_call(E[6].o->v[0], 0, nullptr); }
 return UNDEF; }
-if ((eq(get(js_call(E[23].o->v[0], 0, nullptr), W[332], &C[2054]), S(W[43])))) { (void)js_call(E[24].o->v[0], 1, Vs({ js_call(E[25].o->v[0], 1, Vs({ E[26].o->v[0] })) }));
+if ((eq(get(js_call(E[23].o->v[0], 0, nullptr), W[330], &C[2054]), S(W[43])))) { (void)js_call(E[24].o->v[0], 1, Vs({ js_call(E[25].o->v[0], 1, Vs({ E[26].o->v[0] })) }));
 return UNDEF; }
-V m_3677 = idx(js_arr(Vs({ S(W[697]), S(W[108]), S(W[710]) }), 3), floorf((js_random() * (float)(3)))); (void)m_3677;
-(void)js_mcall(E[16].o->v[0], W[801], M_none, 2, Vs({ js_mcall(E[27].o->v[0], W[772], M_none, 1, Vs({ m_3677 })), js_fn(w537, Vs({ O(E[28].o) }), 1) }));
+V m_3677 = idx(js_arr(Vs({ S(W[695]), S(W[108]), S(W[708]) }), 3), floorf((js_random() * (float)(3)))); (void)m_3677;
+(void)js_mcall(E[16].o->v[0], W[800], M_none, 2, Vs({ js_mcall(E[27].o->v[0], W[770], M_none, 1, Vs({ m_3677 })), js_fn(w537, Vs({ O(E[28].o) }), 1) }));
 return UNDEF;
 }
 static V w536(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b536(E, (n > 0 ? A[0] : UNDEF))); }
 /* key, avatar-round.js:72 */
 static V b538(V *E, V k_3682) {
 (void)js_call(E[0].o->v[0], 0, nullptr);
-if (((eq(k_3682, S(W[985]))) || (eq(k_3682, S(W[986]))))) { return js_call(E[1].o->v[0], 1, Vs({ js_add(((eq(E[2].o->v[0], NUL_())) ? E[3].o->v[0] : E[2].o->v[0]), (float)(((eq(k_3682, S(W[986]))) ? 1 : (-1)))) })); }
-int w_3683 = ((eq(k_3682, S(W[987]))) ? 1 : (-1)); (void)w_3683;
+if (((eq(k_3682, S(W[984]))) || (eq(k_3682, S(W[985]))))) { return js_call(E[1].o->v[0], 1, Vs({ js_add(((eq(E[2].o->v[0], NUL_())) ? E[3].o->v[0] : E[2].o->v[0]), (float)(((eq(k_3682, S(W[985]))) ? 1 : (-1)))) })); }
+int w_3683 = ((eq(k_3682, S(W[986]))) ? 1 : (-1)); (void)w_3683;
 if ((eq(E[4].o->v[0], S(W[23])))) { V ok_3684 = js_call(E[5].o->v[0], 1, Vs({ N((float)(w_3683)) })); (void)ok_3684;
 if (!tru(ok_3684)) { return UNDEF; }
-if ((eq(get(js_call(E[6].o->v[0], 0, nullptr), W[332], &C[2055]), S(W[43])))) { return js_call(E[7].o->v[0], 1, Vs({ N((float)(w_3683)) })); }
-bset(E[8].o, js_objlit(KT[347], Vs({ N((float)(w_3683)), js_mcall(E[9].o->v[0], W[839], M_none, 2, Vs({ E[10].o->v[0], ok_3684 })) }), 2));
+if ((eq(get(js_call(E[6].o->v[0], 0, nullptr), W[330], &C[2055]), S(W[43])))) { return js_call(E[7].o->v[0], 1, Vs({ N((float)(w_3683)) })); }
+bset(E[8].o, js_objlit(KT[347], Vs({ N((float)(w_3683)), js_mcall(E[9].o->v[0], W[838], M_none, 2, Vs({ E[10].o->v[0], ok_3684 })) }), 2));
 bset(E[11].o, val((-w_3683)));
-bset(E[12].o, js_objlit(KT[348], Vs({ N((float)(w_3683)), N(((float)((-w_3683)) * num(js_call(E[13].o->v[0], 0, nullptr)))) }), 2)); } else { if (tru(js_call(E[14].o->v[0], 0, nullptr))) { (void)js_call(E[15].o->v[0], 1, Vs({ js_mcall(E[16].o->v[0], W[657], M_none, 4, Vs({ get(E[10].o->v[0], W[787], &C[2056]), get(js_call(E[17].o->v[0], 0, nullptr), W[332], &C[2057]), E[4].o->v[0], js_call(E[18].o->v[0], 3, Vs({ js_add(idx(idx(get(E[10].o->v[0], W[787], &C[2058]), get(js_call(E[17].o->v[0], 0, nullptr), W[332], &C[2059])), js_call(E[19].o->v[0], 0, nullptr)), (float)(w_3683)), N((float)(0)), N((js_len(js_call(E[20].o->v[0], 0, nullptr)) - (float)(1))) })) })) })); } else { (void)js_call(E[15].o->v[0], 1, Vs({ js_mcall(E[16].o->v[0], W[657], M_none, 4, Vs({ get(E[10].o->v[0], W[787], &C[2060]), get(js_call(E[17].o->v[0], 0, nullptr), W[332], &C[2061]), E[4].o->v[0], js_call(E[18].o->v[0], 1, Vs({ N((num(idx(idx(get(E[10].o->v[0], W[787], &C[2062]), get(js_call(E[17].o->v[0], 0, nullptr), W[332], &C[2063])), E[4].o->v[0])) - ((float)(w_3683) * 0.06f))) })) })) })); } }
+bset(E[12].o, js_objlit(KT[348], Vs({ N((float)(w_3683)), N(((float)((-w_3683)) * num(js_call(E[13].o->v[0], 0, nullptr)))) }), 2)); } else { if (tru(js_call(E[14].o->v[0], 0, nullptr))) { (void)js_call(E[15].o->v[0], 1, Vs({ js_mcall(E[16].o->v[0], W[655], M_none, 4, Vs({ get(E[10].o->v[0], W[786], &C[2056]), get(js_call(E[17].o->v[0], 0, nullptr), W[330], &C[2057]), E[4].o->v[0], js_call(E[18].o->v[0], 3, Vs({ js_add(idx(idx(get(E[10].o->v[0], W[786], &C[2058]), get(js_call(E[17].o->v[0], 0, nullptr), W[330], &C[2059])), js_call(E[19].o->v[0], 0, nullptr)), (float)(w_3683)), N((float)(0)), N((js_len(js_call(E[20].o->v[0], 0, nullptr)) - (float)(1))) })) })) })); } else { (void)js_call(E[15].o->v[0], 1, Vs({ js_mcall(E[16].o->v[0], W[655], M_none, 4, Vs({ get(E[10].o->v[0], W[786], &C[2060]), get(js_call(E[17].o->v[0], 0, nullptr), W[330], &C[2061]), E[4].o->v[0], js_call(E[18].o->v[0], 1, Vs({ N((num(idx(idx(get(E[10].o->v[0], W[786], &C[2062]), get(js_call(E[17].o->v[0], 0, nullptr), W[330], &C[2063])), E[4].o->v[0])) - ((float)(w_3683) * 0.06f))) })) })) })); } }
 (void)js_call(E[21].o->v[0], 0, nullptr);
 return UNDEF;
 }
@@ -7573,24 +7573,24 @@ static V w538(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b
 /* text, avatar-round.js:75 */
 static V b539(V *E, V t_3685, V x_3686, V y_3687, V px_3688, V weight_3689, V c_3690, V a_3691) {
 if (a_3691.t == T_UNDEF) a_3691 = N((float)(1)); set(E[0].o->v[0], W[248], a_3691, &C[2064]);
-set(E[0].o->v[0], W[254], js_add(js_add(js_add(js_add(weight_3689, S(W[988])), px_3688), S(W[976])), E[1].o->v[0]), &C[2065]);
-set(E[0].o->v[0], W[260], S(W[266]), &C[2066]);
-set(E[0].o->v[0], W[262], S(W[261]), &C[2067]);
+set(E[0].o->v[0], W[254], js_add(js_add(js_add(js_add(weight_3689, S(W[987])), px_3688), S(W[975])), E[1].o->v[0]), &C[2065]);
+set(E[0].o->v[0], W[258], S(W[264]), &C[2066]);
+set(E[0].o->v[0], W[260], S(W[259]), &C[2067]);
 set(E[0].o->v[0], W[233], c_3690, &C[2068]);
-(void)js_mcall(E[0].o->v[0], W[263], M_fillText, 3, Vs({ t_3685, x_3686, y_3687 }));
+(void)js_mcall(E[0].o->v[0], W[261], M_fillText, 3, Vs({ t_3685, x_3686, y_3687 }));
 set(E[0].o->v[0], W[248], val(1), &C[2069]);
 return UNDEF;
 }
 static V w539(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b539(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF), (n > 2 ? A[2] : UNDEF), (n > 3 ? A[3] : UNDEF), (n > 4 ? A[4] : UNDEF), (n > 5 ? A[5] : UNDEF), (n > 6 ? A[6] : UNDEF))); }
 /* where, avatar-round.js:77 */
 static V b542(V *E) {
-V held_3695 = ({ auto t_3808 = ({ auto t_3809 = E[0].o->v[0]; tru(t_3809) ? get(E[0].o->v[0], W[789], &C[2070]) : t_3809; }); tru(t_3808) ? t_3808 : get(E[1].o->v[0], W[696], &C[2071]); }); (void)held_3695;
-V all_3696 = ({ auto t_3810 = ({ auto t_3811 = held_3695; tru(t_3811) ? t_3811 : B((num(E[2].o->v[0]) > (float)(0))); }); tru(t_3810) ? t_3810 : B(eq(idx(get(js_call(E[3].o->v[0], 0, nullptr), W[480], &C[2072]), 0), S(W[477]))); }); (void)all_3696;
+V held_3695 = ({ auto t_3808 = ({ auto t_3809 = E[0].o->v[0]; tru(t_3809) ? get(E[0].o->v[0], W[788], &C[2070]) : t_3809; }); tru(t_3808) ? t_3808 : get(E[1].o->v[0], W[694], &C[2071]); }); (void)held_3695;
+V all_3696 = ({ auto t_3810 = ({ auto t_3811 = held_3695; tru(t_3811) ? t_3811 : B((num(E[2].o->v[0]) > (float)(0))); }); tru(t_3810) ? t_3810 : B(eq(idx(get(js_call(E[3].o->v[0], 0, nullptr), W[478], &C[2072]), 0), S(W[475]))); }); (void)all_3696;
 if (tru(all_3696)) { V tools_3698 = ({ auto t_3812 = ({ auto t_3813 = js_call(E[4].o->v[0], 0, nullptr); tru(t_3813) ? B((!tru(held_3695))) : t_3813; }); tru(t_3812) ? B((!((num(E[2].o->v[0]) > (float)(0))))) : t_3812; }); (void)tools_3698;
-bool who_3699 = ((eq(get(js_call(E[3].o->v[0], 0, nullptr), W[332], &C[2073]), S(W[40]))) && !tru(held_3695)); (void)who_3699;
+bool who_3699 = ((eq(get(js_call(E[3].o->v[0], 0, nullptr), W[330], &C[2073]), S(W[40]))) && !tru(held_3695)); (void)who_3699;
 float r_3700 = ((tru(tools_3698) ? 0.64f : ((who_3699) ? 0.74f : 0.86f)) * num(E[5].o->v[0])); (void)r_3700;
-return js_mcall(E[6].o->v[0], W[953], M_none, 6, Vs({ E[1].o->v[0], js_arr(Vs({ S(W[477]) }), 1), N(r_3700), E[5].o->v[0], js_add(E[5].o->v[0], ((tru(tools_3698) ? (-0.03f) : ((who_3699) ? 0.04f : (-0.05f))) * num(E[5].o->v[0]))), N((float)((tru(held_3695) ? 0 : 1))) })); }
-V c_3697 = js_mcall(E[6].o->v[0], W[953], M_none, 5, Vs({ E[1].o->v[0], get(js_call(E[3].o->v[0], 0, nullptr), W[480], &C[2074]), E[5].o->v[0], E[5].o->v[0], N((num(E[5].o->v[0]) - (0.04f * num(E[5].o->v[0])))) })); (void)c_3697;
+return js_mcall(E[6].o->v[0], W[952], M_none, 6, Vs({ E[1].o->v[0], js_arr(Vs({ S(W[475]) }), 1), N(r_3700), E[5].o->v[0], js_add(E[5].o->v[0], ((tru(tools_3698) ? (-0.03f) : ((who_3699) ? 0.04f : (-0.05f))) * num(E[5].o->v[0]))), N((float)((tru(held_3695) ? 0 : 1))) })); }
+V c_3697 = js_mcall(E[6].o->v[0], W[952], M_none, 5, Vs({ E[1].o->v[0], get(js_call(E[3].o->v[0], 0, nullptr), W[478], &C[2074]), E[5].o->v[0], E[5].o->v[0], N((num(E[5].o->v[0]) - (0.04f * num(E[5].o->v[0])))) })); (void)c_3697;
 if ((!eq(E[7].o->v[0], S(W[23])))) { ({ V t_3814 = c_3697;  auto t_3816 = (num(get(t_3814, W[81], &C[2075])) - (0.1f * num(E[5].o->v[0]))); set(t_3814, W[81], val(t_3816), &C[2075]); (void)0; }); }
 return c_3697;
 return UNDEF;
@@ -7598,35 +7598,35 @@ return UNDEF;
 static V w542(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b542(E)); }
 /* step, avatar-round.js:81 */
 static V b543(V *E, V dt_3701) {
-set(E[0].o->v[0], W[820], val(eq(get(js_call(E[1].o->v[0], 0, nullptr), W[332], &C[2076]), S(W[363]))), &C[2077]);
+set(E[0].o->v[0], W[819], val(eq(get(js_call(E[1].o->v[0], 0, nullptr), W[330], &C[2076]), S(W[361]))), &C[2077]);
 dt_3701 = val(mn(0.05f, num(dt_3701)));
 bset(E[2].o, js_add(E[2].o->v[0], (num(dt_3701) * (float)(1000))));
 bset(E[3].o, js_add(E[3].o->v[0], dt_3701));
 bset(E[4].o, val(mx((float)(0), (num(E[4].o->v[0]) - num(dt_3701)))));
 bset(E[5].o, val(mx((float)(0), (num(E[5].o->v[0]) - (num(dt_3701) * 1.6f)))));
-if (((((tru(E[6].o->v[0]) && !tru(get(E[6].o->v[0], W[979], &C[2078]))) && !tru(get(E[6].o->v[0], W[789], &C[2079]))) && (((num(E[2].o->v[0]) - num(get(E[6].o->v[0], W[222], &C[2080]))) > num(get(E[7].o->v[0], W[69], &C[2081]))))) && ((num(idx(get(E[6].o->v[0], W[676], &C[2082]), 1)) < (num(get(E[7].o->v[0], W[70], &C[2083])) * num(E[8].o->v[0])))))) { set(E[6].o->v[0], W[789], val(true), &C[2084]);
-(void)js_mcall(E[0].o->v[0], W[812], M_none, 1, Vs({ js_call(E[9].o->v[0], 1, Vs({ get(E[6].o->v[0], W[977], &C[2085]) })) }));
-(void)js_mcall(E[0].o->v[0], W[813], M_none, 1, Vs({ js_call(E[9].o->v[0], 1, Vs({ get(E[6].o->v[0], W[977], &C[2086]) })) }));
-if (tru(get(js_global("navigator"), W[989], &C[2087]))) { { (void)js_mcall(js_global("navigator"), W[989], M_none, 1, Vs({ N((float)(8)) })); } } }
+if (((((tru(E[6].o->v[0]) && !tru(get(E[6].o->v[0], W[978], &C[2078]))) && !tru(get(E[6].o->v[0], W[788], &C[2079]))) && (((num(E[2].o->v[0]) - num(get(E[6].o->v[0], W[222], &C[2080]))) > num(get(E[7].o->v[0], W[69], &C[2081]))))) && ((num(idx(get(E[6].o->v[0], W[674], &C[2082]), 1)) < (num(get(E[7].o->v[0], W[70], &C[2083])) * num(E[8].o->v[0])))))) { set(E[6].o->v[0], W[788], val(true), &C[2084]);
+(void)js_mcall(E[0].o->v[0], W[811], M_none, 1, Vs({ js_call(E[9].o->v[0], 1, Vs({ get(E[6].o->v[0], W[976], &C[2085]) })) }));
+(void)js_mcall(E[0].o->v[0], W[812], M_none, 1, Vs({ js_call(E[9].o->v[0], 1, Vs({ get(E[6].o->v[0], W[976], &C[2086]) })) }));
+if (tru(get(js_global("navigator"), W[988], &C[2087]))) { { (void)js_mcall(js_global("navigator"), W[988], M_none, 1, Vs({ N((float)(8)) })); } } }
 if ((!eq(E[10].o->v[0], NUL_()))) { V n_3705 = js_add(js_add(E[11].o->v[0], ((num(E[10].o->v[0]) - num(E[11].o->v[0])) * mn((float)(1), (num(dt_3701) * (float)(11))))), (sgn((num(E[10].o->v[0]) - num(E[11].o->v[0]))) * mn(fabsf((num(E[10].o->v[0]) - num(E[11].o->v[0]))), (num(dt_3701) * 0.6f)))); (void)n_3705;
 if (((fabsf((num(E[10].o->v[0]) - num(n_3705))) < 0.01f))) { V i_3706 = E[10].o->v[0]; (void)i_3706;
 bset(E[10].o, NUL_());
 (void)js_call(E[12].o->v[0], 1, Vs({ i_3706 })); } else { (void)js_call(E[12].o->v[0], 1, Vs({ n_3705 })); } }
-if (tru(E[13].o->v[0])) { bset(E[14].o, js_add(E[14].o->v[0], (((num(get(E[13].o->v[0], W[984], &C[2088])) - num(E[14].o->v[0])) * mn((float)(1), (num(dt_3701) * (float)(15)))) + (sgn((num(get(E[13].o->v[0], W[984], &C[2089])) - num(E[14].o->v[0]))) * mn(fabsf((num(get(E[13].o->v[0], W[984], &C[2090])) - num(E[14].o->v[0]))), (num(dt_3701) * (float)(260)))))));
-if (((fabsf((num(get(E[13].o->v[0], W[984], &C[2091])) - num(E[14].o->v[0]))) < (float)(3)))) { (void)js_call(E[15].o->v[0], 0, nullptr); } }
-bool still_3702 = ((!!tru(E[13].o->v[0]) || (!eq(E[10].o->v[0], NUL_()))) || !!(((tru(E[6].o->v[0]) && !tru(get(E[6].o->v[0], W[789], &C[2092]))) && tru(get(E[6].o->v[0], W[979], &C[2093]))) && ((eq(get(E[6].o->v[0], W[979], &C[2094]), S(W[296]))) || (eq(E[16].o->v[0], S(W[23])))))); (void)still_3702;
+if (tru(E[13].o->v[0])) { bset(E[14].o, js_add(E[14].o->v[0], (((num(get(E[13].o->v[0], W[983], &C[2088])) - num(E[14].o->v[0])) * mn((float)(1), (num(dt_3701) * (float)(15)))) + (sgn((num(get(E[13].o->v[0], W[983], &C[2089])) - num(E[14].o->v[0]))) * mn(fabsf((num(get(E[13].o->v[0], W[983], &C[2090])) - num(E[14].o->v[0]))), (num(dt_3701) * (float)(260)))))));
+if (((fabsf((num(get(E[13].o->v[0], W[983], &C[2091])) - num(E[14].o->v[0]))) < (float)(3)))) { (void)js_call(E[15].o->v[0], 0, nullptr); } }
+bool still_3702 = ((!!tru(E[13].o->v[0]) || (!eq(E[10].o->v[0], NUL_()))) || !!(((tru(E[6].o->v[0]) && !tru(get(E[6].o->v[0], W[788], &C[2092]))) && tru(get(E[6].o->v[0], W[978], &C[2093]))) && ((eq(get(E[6].o->v[0], W[978], &C[2094]), S(W[293]))) || (eq(E[16].o->v[0], S(W[23])))))); (void)still_3702;
 if (!(still_3702)) { (void)js_mcall(E[0].o->v[0], W[163], M_none, 1, Vs({ dt_3701 })); }
-if ((tru(E[17].o->v[0]) && (!(still_3702) || !tru(get(E[17].o->v[0], W[990], &C[2095]))))) { (void)js_mcall(get(E[17].o->v[0], W[948], &C[2096]), W[163], M_none, 0, nullptr);
-set(E[17].o->v[0], W[990], val(true), &C[2097]); }
+if ((tru(E[17].o->v[0]) && (!(still_3702) || !tru(get(E[17].o->v[0], W[989], &C[2095]))))) { (void)js_mcall(get(E[17].o->v[0], W[947], &C[2096]), W[163], M_none, 0, nullptr);
+set(E[17].o->v[0], W[989], val(true), &C[2097]); }
 (void)js_mcall(E[18].o->v[0], W[163], M_none, 3, Vs({ E[0].o->v[0], dt_3701, (tru(E[6].o->v[0]) ? E[19].o->v[0] : NUL_()) }));
-if (tru(E[17].o->v[0])) { set(get(E[17].o->v[0], W[948], &C[2099]), W[901], get(E[0].o->v[0], W[901], &C[2098]), &C[2100]);
-set(get(E[17].o->v[0], W[948], &C[2102]), W[105], get(E[0].o->v[0], W[105], &C[2101]), &C[2103]);
-set(get(E[17].o->v[0], W[948], &C[2105]), W[215], get(E[0].o->v[0], W[215], &C[2104]), &C[2106]); }
+if (tru(E[17].o->v[0])) { set(get(E[17].o->v[0], W[947], &C[2099]), W[900], get(E[0].o->v[0], W[900], &C[2098]), &C[2100]);
+set(get(E[17].o->v[0], W[947], &C[2102]), W[105], get(E[0].o->v[0], W[105], &C[2101]), &C[2103]);
+set(get(E[17].o->v[0], W[947], &C[2105]), W[215], get(E[0].o->v[0], W[215], &C[2104]), &C[2106]); }
 if (((still_3702) && tru(E[20].o->v[0]))) { return UNDEF; }
 V to_3703 = js_call(E[21].o->v[0], 0, nullptr); (void)to_3703;
-float k_3704 = mn((float)(1), (num(dt_3701) * (float)((((((num(E[4].o->v[0]) > (float)(0))) || ((num(E[3].o->v[0]) > num(js_add(get(E[7].o->v[0], W[74], &C[2107]), 1.5f))))) || (!eq(idx(E[22].o->v[0], 0), get(E[0].o->v[0], W[787], &C[2108])))) ? 9 : 4)))); (void)k_3704;
-if (!tru(E[20].o->v[0])) { bset(E[20].o, ({ V t_3817 = js_objlit(nullptr, nullptr, 0); js_assign(t_3817, to_3703); t_3817; })); } else { set(E[20].o->v[0], W[947], val(expf(num(js_call(E[23].o->v[0], 3, Vs({ N(logf(num(get(E[20].o->v[0], W[947], &C[2109])))), N(logf(num(get(to_3703, W[947], &C[2110])))), N(k_3704) }))))), &C[2111]);
-set(E[20].o->v[0], W[296], js_call(E[23].o->v[0], 3, Vs({ get(E[20].o->v[0], W[296], &C[2112]), get(to_3703, W[296], &C[2113]), N(k_3704) })), &C[2114]);
+float k_3704 = mn((float)(1), (num(dt_3701) * (float)((((((num(E[4].o->v[0]) > (float)(0))) || ((num(E[3].o->v[0]) > num(js_add(get(E[7].o->v[0], W[74], &C[2107]), 1.5f))))) || (!eq(idx(E[22].o->v[0], 0), get(E[0].o->v[0], W[786], &C[2108])))) ? 9 : 4)))); (void)k_3704;
+if (!tru(E[20].o->v[0])) { bset(E[20].o, ({ V t_3817 = js_objlit(nullptr, nullptr, 0); js_assign(t_3817, to_3703); t_3817; })); } else { set(E[20].o->v[0], W[946], val(expf(num(js_call(E[23].o->v[0], 3, Vs({ N(logf(num(get(E[20].o->v[0], W[946], &C[2109])))), N(logf(num(get(to_3703, W[946], &C[2110])))), N(k_3704) }))))), &C[2111]);
+set(E[20].o->v[0], W[293], js_call(E[23].o->v[0], 3, Vs({ get(E[20].o->v[0], W[293], &C[2112]), get(to_3703, W[293], &C[2113]), N(k_3704) })), &C[2114]);
 set(E[20].o->v[0], W[81], js_call(E[23].o->v[0], 3, Vs({ get(E[20].o->v[0], W[81], &C[2115]), get(to_3703, W[81], &C[2116]), N(k_3704) })), &C[2117]); }
 return UNDEF;
 }
@@ -7658,12 +7658,12 @@ return js_call(E[0].o->v[0], 1, Vs({ N(((float)(1) - fabsf((i_3736 - num(E[1].o-
 static V w548(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b548(E, (n > 0 ? num(A[0]) : NAN))); }
 /* put, avatar-round.js:101 */
 static V b549(V *E, V i_3737, V x_3738) {
-return js_call(E[0].o->v[0], 7, Vs({ get(idx(E[1].o->v[0], i_3737), W[479], &C[2139]), js_add(E[2].o->v[0], x_3738), js_add(js_add(E[2].o->v[0], (num(get(E[3].o->v[0], W[53], &C[2140])) * num(E[2].o->v[0]))), num(E[4])), N((num(js_call(E[5].o->v[0], 3, Vs({ get(E[3].o->v[0], W[55], &C[2141]), get(E[3].o->v[0], W[54], &C[2142]), js_call(E[6], 1, Vs({ i_3737 })) }))) * num(E[2].o->v[0]))), N((float)(600)), E[7].o->v[0], js_call(E[5].o->v[0], 3, Vs({ get(E[3].o->v[0], W[56], &C[2143]), N((float)(1)), js_call(E[6], 1, Vs({ i_3737 })) })) }));
+return js_call(E[0].o->v[0], 7, Vs({ get(idx(E[1].o->v[0], i_3737), W[477], &C[2139]), js_add(E[2].o->v[0], x_3738), js_add(js_add(E[2].o->v[0], (num(get(E[3].o->v[0], W[53], &C[2140])) * num(E[2].o->v[0]))), num(E[4])), N((num(js_call(E[5].o->v[0], 3, Vs({ get(E[3].o->v[0], W[55], &C[2141]), get(E[3].o->v[0], W[54], &C[2142]), js_call(E[6], 1, Vs({ i_3737 })) }))) * num(E[2].o->v[0]))), N((float)(600)), E[7].o->v[0], js_call(E[5].o->v[0], 3, Vs({ get(E[3].o->v[0], W[56], &C[2143]), N((float)(1)), js_call(E[6], 1, Vs({ i_3737 })) })) }));
 }
 static V w549(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b549(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
 /* a function, avatar-round.js:107 */
 static V b550(V *E, V n_3761) {
-return js_objlit(KT[350], Vs({ n_3761, ({ auto t_3822 = ({ auto t_3823 = B(eq(n_3761, S(W[30]))); tru(t_3823) ? get(js_call(E[0].o->v[0], 0, nullptr), W[481], &C[2157]) : t_3823; }); tru(t_3822) ? t_3822 : idx(get(E[1].o->v[0], W[649], &C[2158]), n_3761); }) }), 2);
+return js_objlit(KT[350], Vs({ n_3761, ({ auto t_3822 = ({ auto t_3823 = B(eq(n_3761, S(W[30]))); tru(t_3823) ? get(js_call(E[0].o->v[0], 0, nullptr), W[479], &C[2157]) : t_3823; }); tru(t_3822) ? t_3822 : idx(get(E[1].o->v[0], W[647], &C[2158]), n_3761); }) }), 2);
 }
 static V w550(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b550(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-round.js:107 */
@@ -7685,16 +7685,16 @@ static V w553(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b
 /* a function, avatar-round.js:108 */
 static V b554(V *E, V l_3767, V i_3768) {
 V mid_3769 = js_add(E[0].o->v[0], (num(idx(E[1], i_3768)) / (float)(2))); (void)mid_3769;
-bool on_3770 = eq(get(l_3767, W[853], &C[2164]), E[2].o->v[0]); (void)on_3770;
+bool on_3770 = eq(get(l_3767, W[852], &C[2164]), E[2].o->v[0]); (void)on_3770;
 if ((on_3770)) { (void)js_mcall(E[3].o->v[0], W[225], M_beginPath, 0, nullptr);
-(void)js_mcall(E[3].o->v[0], W[258], M_roundRect, 5, Vs({ js_add(E[4].o->v[0], E[0].o->v[0]), N((num(js_add(E[4].o->v[0], num(E[5]))) - ((num(get(E[6].o->v[0], W[64], &C[2165])) / (float)(2)) * num(E[4].o->v[0])))), idx(E[1], i_3768), N((num(get(E[6].o->v[0], W[64], &C[2166])) * num(E[4].o->v[0]))), N(((num(get(E[6].o->v[0], W[64], &C[2167])) / (float)(2)) * num(E[4].o->v[0]))) }));
-set(E[3].o->v[0], W[233], S(W[995]), &C[2168]);
+(void)js_mcall(E[3].o->v[0], W[257], M_roundRect, 5, Vs({ js_add(E[4].o->v[0], E[0].o->v[0]), N((num(js_add(E[4].o->v[0], num(E[5]))) - ((num(get(E[6].o->v[0], W[64], &C[2165])) / (float)(2)) * num(E[4].o->v[0])))), idx(E[1], i_3768), N((num(get(E[6].o->v[0], W[64], &C[2166])) * num(E[4].o->v[0]))), N(((num(get(E[6].o->v[0], W[64], &C[2167])) / (float)(2)) * num(E[4].o->v[0]))) }));
+set(E[3].o->v[0], W[233], S(W[994]), &C[2168]);
 (void)js_mcall(E[3].o->v[0], W[167], M_fill, 0, nullptr); } else { (void)js_mcall(E[3].o->v[0], W[225], M_beginPath, 0, nullptr);
-(void)js_mcall(E[3].o->v[0], W[258], M_roundRect, 5, Vs({ js_add(E[4].o->v[0], E[0].o->v[0]), N((num(js_add(E[4].o->v[0], num(E[5]))) - ((num(get(E[6].o->v[0], W[64], &C[2169])) / (float)(2)) * num(E[4].o->v[0])))), idx(E[1], i_3768), N((num(get(E[6].o->v[0], W[64], &C[2170])) * num(E[4].o->v[0]))), N(((num(get(E[6].o->v[0], W[64], &C[2171])) / (float)(2)) * num(E[4].o->v[0]))) }));
-set(E[3].o->v[0], W[233], S(W[994]), &C[2172]);
+(void)js_mcall(E[3].o->v[0], W[257], M_roundRect, 5, Vs({ js_add(E[4].o->v[0], E[0].o->v[0]), N((num(js_add(E[4].o->v[0], num(E[5]))) - ((num(get(E[6].o->v[0], W[64], &C[2169])) / (float)(2)) * num(E[4].o->v[0])))), idx(E[1], i_3768), N((num(get(E[6].o->v[0], W[64], &C[2170])) * num(E[4].o->v[0]))), N(((num(get(E[6].o->v[0], W[64], &C[2171])) / (float)(2)) * num(E[4].o->v[0]))) }));
+set(E[3].o->v[0], W[233], S(W[993]), &C[2172]);
 (void)js_mcall(E[3].o->v[0], W[167], M_fill, 0, nullptr); }
 (void)js_call(E[7].o->v[0], 6, Vs({ get(l_3767, W[222], &C[2173]), js_add(E[4].o->v[0], mid_3769), js_add(js_add(E[4].o->v[0], num(E[5])), (0.003f * num(E[4].o->v[0]))), N((num(E[8]) * num(E[9]))), N((float)(600)), ((on_3770) ? E[10].o->v[0] : E[11].o->v[0]) }));
-(void)js_mcall(E[12].o->v[0], W[239], M_push, 1, Vs({ js_objlit(KT[351], Vs({ get(l_3767, W[853], &C[2174]), mid_3769, N(num(E[5])), idx(E[1], i_3768) }), 4) }));
+(void)js_mcall(E[12].o->v[0], W[239], M_push, 1, Vs({ js_objlit(KT[351], Vs({ get(l_3767, W[852], &C[2174]), mid_3769, N(num(E[5])), idx(E[1], i_3768) }), 4) }));
 bset(E[0].o, js_add(E[0].o->v[0], js_add(idx(E[1], i_3768), ((0.015f * num(E[4].o->v[0])) * num(E[9])))));
 return UNDEF;
 }
@@ -7711,9 +7711,9 @@ set(E[2].o->v[0], W[233], E[4].o->v[0], &C[2118]);
 (void)js_mcall(E[2].o->v[0], W[249], M_fillRect, 4, Vs({ N((float)(0)), N((float)(0)), N(((float)(2) * num(E[3].o->v[0]))), N(((float)(2) * num(E[3].o->v[0]))) }));
 if (!tru(E[5].o->v[0])) { (void)js_call(E[6].o->v[0], 0, nullptr); }
 V c_3708 = E[0].o->v[0]; (void)c_3708;
-bool moves_3709 = eq(get(js_call(E[7].o->v[0], 0, nullptr), W[332], &C[2119]), S(W[43])); (void)moves_3709;
-if (((tru(E[8].o->v[0]) && tru(js_call(E[9].o->v[0], 0, nullptr))) && tru(E[10].o->v[0]))) { (void)js_mcall(E[11].o->v[0], W[274], M_none, 3, Vs({ E[2].o->v[0], E[12].o->v[0], ({ V t_3818 = js_objlit(nullptr, nullptr, 0); js_assign(t_3818, c_3708); js_put(t_3818, W[81], js_add(get(c_3708, W[81], &C[2120]), E[8].o->v[0])); t_3818; }) }));
-(void)js_mcall(E[11].o->v[0], W[274], M_none, 3, Vs({ E[2].o->v[0], get(E[10].o->v[0], W[948], &C[2121]), ({ V t_3819 = js_objlit(nullptr, nullptr, 0); js_assign(t_3819, c_3708); js_put(t_3819, W[81], N((num(js_add(get(c_3708, W[81], &C[2122]), E[8].o->v[0])) - (sgn(num(E[8].o->v[0])) * num(js_call(E[13].o->v[0], 0, nullptr)))))); t_3819; }) })); } else { (void)js_mcall(E[11].o->v[0], W[274], M_none, 4, Vs({ E[2].o->v[0], E[12].o->v[0], c_3708, (((tru(E[8].o->v[0]) && tru(E[10].o->v[0])) && !(moves_3709)) ? js_objlit(KT[349], Vs({ get(js_call(E[14].o->v[0], 0, nullptr), W[332], &C[2123]), get(E[10].o->v[0], W[948], &C[2124]), E[8].o->v[0], js_call(E[13].o->v[0], 0, nullptr) }), 4) : NUL_()) })); }
+bool moves_3709 = eq(get(js_call(E[7].o->v[0], 0, nullptr), W[330], &C[2119]), S(W[43])); (void)moves_3709;
+if (((tru(E[8].o->v[0]) && tru(js_call(E[9].o->v[0], 0, nullptr))) && tru(E[10].o->v[0]))) { (void)js_mcall(E[11].o->v[0], W[272], M_none, 3, Vs({ E[2].o->v[0], E[12].o->v[0], ({ V t_3818 = js_objlit(nullptr, nullptr, 0); js_assign(t_3818, c_3708); js_put(t_3818, W[81], js_add(get(c_3708, W[81], &C[2120]), E[8].o->v[0])); t_3818; }) }));
+(void)js_mcall(E[11].o->v[0], W[272], M_none, 3, Vs({ E[2].o->v[0], get(E[10].o->v[0], W[947], &C[2121]), ({ V t_3819 = js_objlit(nullptr, nullptr, 0); js_assign(t_3819, c_3708); js_put(t_3819, W[81], N((num(js_add(get(c_3708, W[81], &C[2122]), E[8].o->v[0])) - (sgn(num(E[8].o->v[0])) * num(js_call(E[13].o->v[0], 0, nullptr)))))); t_3819; }) })); } else { (void)js_mcall(E[11].o->v[0], W[272], M_none, 4, Vs({ E[2].o->v[0], E[12].o->v[0], c_3708, (((tru(E[8].o->v[0]) && tru(E[10].o->v[0])) && !(moves_3709)) ? js_objlit(KT[349], Vs({ get(js_call(E[14].o->v[0], 0, nullptr), W[330], &C[2123]), get(E[10].o->v[0], W[947], &C[2124]), E[8].o->v[0], js_call(E[13].o->v[0], 0, nullptr) }), 4) : NUL_()) })); }
 V a_3710 = (((num(E[15].o->v[0]) > (float)(0))) ? js_call(E[16].o->v[0], 1, Vs({ N(((float)(1) - ((num(get(E[17].o->v[0], W[74], &C[2125])) - num(E[15].o->v[0])) * (float)(5)))) })) : (((moves_3709) && !tru(E[18].o->v[0])) ? js_call(E[16].o->v[0], 1, Vs({ N(((float)(1) - ((num(E[19].o->v[0]) - num(get(E[17].o->v[0], W[75], &C[2126]))) * 2.5f))) })) : N((float)(1)))); (void)a_3710;
 float fade_3711 = (num(js_call(E[16].o->v[0], 1, Vs({ N(((float)(1) - (fabsf(num(E[8].o->v[0])) / (0.7f * num(E[3].o->v[0]))))) }))) * num(js_call(E[16].o->v[0], 1, Vs({ N(((float)(1) - (fabsf((num(E[20].o->v[0]) - num(E[21].o->v[0]))) * 2.4f))) })))); (void)fade_3711;
 float up_3712 = (((-((float)(1) - num(a_3710))) * 0.36f) * num(E[3].o->v[0])); (void)up_3712;
@@ -7722,12 +7722,12 @@ V ring_3714 = js_fn(w545, Vs({ O(E[2].o), O(E[3].o), ay_3713 }), 3); (void)ring_
 V t_3820 = get(E[17].o->v[0], W[62], &C[2130]); V n_3715 = idx(t_3820, 0); (void)n_3715; V w_3716 = idx(t_3820, 1); (void)w_3716; V inner_3717 = idx(t_3820, 2); (void)inner_3717; V outer_3718 = idx(t_3820, 3); (void)outer_3718;
 V sq_3719 = js_fn(w546, nullptr, 0); (void)sq_3719;
 set(E[2].o->v[0], W[231], S(W[250]), &C[2131]);
-{ int i_3732 = 0; (void)i_3732; for (; (((float)(i_3732) < num(n_3715))); i_3732++) { (void)js_call(ring_3714, 3, Vs({ N(((num(get(E[17].o->v[0], W[60], &C[2132])) * num(E[3].o->v[0])) + (((num(w_3716) * num(E[3].o->v[0])) * ((float)(i_3732) + 0.5f)) / num(n_3715)))), N(((num(w_3716) * num(E[3].o->v[0])) / num(n_3715))), js_add(js_add(S(W[991]), (num(outer_3718) * num(js_call(sq_3719, 1, Vs({ N(((float)(1) - ((float)(i_3732) / num(n_3715)))) }))))), S(W[992])) })); } }
+{ int i_3732 = 0; (void)i_3732; for (; (((float)(i_3732) < num(n_3715))); i_3732++) { (void)js_call(ring_3714, 3, Vs({ N(((num(get(E[17].o->v[0], W[60], &C[2132])) * num(E[3].o->v[0])) + (((num(w_3716) * num(E[3].o->v[0])) * ((float)(i_3732) + 0.5f)) / num(n_3715)))), N(((num(w_3716) * num(E[3].o->v[0])) / num(n_3715))), js_add(js_add(S(W[990]), (num(outer_3718) * num(js_call(sq_3719, 1, Vs({ N(((float)(1) - ((float)(i_3732) / num(n_3715)))) }))))), S(W[991])) })); } }
 (void)js_mcall(E[2].o->v[0], W[225], M_beginPath, 0, nullptr);
 (void)js_mcall(E[2].o->v[0], W[227], M_arc, 5, Vs({ E[3].o->v[0], ay_3713, N((num(get(E[17].o->v[0], W[60], &C[2133])) * num(E[3].o->v[0]))), N((float)(0)), N((float)(7)) }));
 set(E[2].o->v[0], W[233], E[22].o->v[0], &C[2134]);
 (void)js_mcall(E[2].o->v[0], W[167], M_fill, 0, nullptr);
-{ int i_3733 = 0; (void)i_3733; for (; (((float)(i_3733) < num(n_3715))); i_3733++) { (void)js_call(ring_3714, 3, Vs({ N(((num(get(E[17].o->v[0], W[60], &C[2135])) * num(E[3].o->v[0])) - (((num(w_3716) * num(E[3].o->v[0])) * ((float)(i_3733) + 0.5f)) / num(n_3715)))), N(((num(w_3716) * num(E[3].o->v[0])) / num(n_3715))), js_add(js_add(S(W[993]), (num(inner_3717) * num(js_call(sq_3719, 1, Vs({ N(((float)(1) - ((float)(i_3733) / num(n_3715)))) }))))), S(W[992])) })); } }
+{ int i_3733 = 0; (void)i_3733; for (; (((float)(i_3733) < num(n_3715))); i_3733++) { (void)js_call(ring_3714, 3, Vs({ N(((num(get(E[17].o->v[0], W[60], &C[2135])) * num(E[3].o->v[0])) - (((num(w_3716) * num(E[3].o->v[0])) * ((float)(i_3733) + 0.5f)) / num(n_3715)))), N(((num(w_3716) * num(E[3].o->v[0])) / num(n_3715))), js_add(js_add(S(W[992]), (num(inner_3717) * num(js_call(sq_3719, 1, Vs({ N(((float)(1) - ((float)(i_3733) / num(n_3715)))) }))))), S(W[991])) })); } }
 (void)js_mcall(E[2].o->v[0], W[228], M_save, 0, nullptr);
 (void)js_mcall(E[2].o->v[0], W[225], M_beginPath, 0, nullptr);
 (void)js_mcall(E[2].o->v[0], W[227], M_arc, 5, Vs({ E[3].o->v[0], ay_3713, N((num(get(E[17].o->v[0], W[60], &C[2136])) * num(E[3].o->v[0]))), N((float)(0)), N((float)(7)) }));
@@ -7755,8 +7755,8 @@ float q_3743 = (num(get(E[17].o->v[0], W[71], &C[2149])) * num(E[3].o->v[0])); (
 float a0_3744 = ((-0.9f) + (6.283f * num(js_call(E[28].o->v[0], 1, Vs({ E[29].o->v[0] }))))); (void)a0_3744;
 float a1_3745 = (a0_3744 + 5.1f); (void)a1_3745;
 (void)js_mcall(E[2].o->v[0], W[225], M_beginPath, 0, nullptr);
-(void)js_mcall(E[2].o->v[0], W[258], M_roundRect, 5, Vs({ N((num(X_3741) - (0.16f * num(E[3].o->v[0])))), N((num(Y_3742) - (0.115f * num(E[3].o->v[0])))), N((0.32f * num(E[3].o->v[0]))), N((0.33f * num(E[3].o->v[0]))), N((0.1f * num(E[3].o->v[0]))) }));
-set(E[2].o->v[0], W[233], S(W[994]), &C[2150]);
+(void)js_mcall(E[2].o->v[0], W[257], M_roundRect, 5, Vs({ N((num(X_3741) - (0.16f * num(E[3].o->v[0])))), N((num(Y_3742) - (0.115f * num(E[3].o->v[0])))), N((0.32f * num(E[3].o->v[0]))), N((0.33f * num(E[3].o->v[0]))), N((0.1f * num(E[3].o->v[0]))) }));
+set(E[2].o->v[0], W[233], S(W[993]), &C[2150]);
 (void)js_mcall(E[2].o->v[0], W[167], M_fill, 0, nullptr);
 set(E[2].o->v[0], W[234], E[22].o->v[0], &C[2151]);
 set(E[2].o->v[0], W[232], val((0.022f * num(E[3].o->v[0]))), &C[2152]);
@@ -7774,11 +7774,11 @@ float z_3748 = (0.62f * q_3743); (void)z_3748;
 (void)js_mcall(E[2].o->v[0], W[236], M_stroke, 0, nullptr);
 (void)js_call(E[25].o->v[0], 6, Vs({ get(E[30].o->v[0], W[44], &C[2154]), X_3741, js_add(Y_3742, (0.155f * num(E[3].o->v[0]))), N((num(get(E[17].o->v[0], W[72], &C[2155])) * num(E[3].o->v[0]))), N((float)(550)), E[22].o->v[0] })); }
 bset(E[31].o, js_arr(nullptr, 0));
-if ((tru(js_call(E[32].o->v[0], 0, nullptr)) && !((num(E[15].o->v[0]) > (float)(0))))) { V list_3749 = js_mcall(get(js_call(E[7].o->v[0], 0, nullptr), W[45], &C[2156]), W[268], M_map, 1, Vs({ js_fn(w550, Vs({ O(E[14].o), O(E[33].o) }), 2) })); (void)list_3749;
+if ((tru(js_call(E[32].o->v[0], 0, nullptr)) && !((num(E[15].o->v[0]) > (float)(0))))) { V list_3749 = js_mcall(get(js_call(E[7].o->v[0], 0, nullptr), W[45], &C[2156]), W[266], M_map, 1, Vs({ js_fn(w550, Vs({ O(E[14].o), O(E[33].o) }), 2) })); (void)list_3749;
 float px_3750 = (num(get(E[17].o->v[0], W[65], &C[2159])) * num(E[3].o->v[0])); (void)px_3750;
-set(E[2].o->v[0], W[254], js_add(js_add(js_add(S(W[975]), px_3750), S(W[976])), E[34].o->v[0]), &C[2160]);
-V w_3751 = js_mcall(list_3749, W[268], M_map, 1, Vs({ js_fn(w551, Vs({ O(E[2].o), O(E[3].o) }), 2) })); (void)w_3751;
-V sum0_3752 = js_add(js_mcall(w_3751, W[903], M_reduce, 2, Vs({ js_fn(w552, nullptr, 0), N((float)(0)) })), ((0.015f * num(E[3].o->v[0])) * (js_len(list_3749) - (float)(1)))); (void)sum0_3752;
+set(E[2].o->v[0], W[254], js_add(js_add(js_add(S(W[974]), px_3750), S(W[975])), E[34].o->v[0]), &C[2160]);
+V w_3751 = js_mcall(list_3749, W[266], M_map, 1, Vs({ js_fn(w551, Vs({ O(E[2].o), O(E[3].o) }), 2) })); (void)w_3751;
+V sum0_3752 = js_add(js_mcall(w_3751, W[902], M_reduce, 2, Vs({ js_fn(w552, nullptr, 0), N((float)(0)) })), ((0.015f * num(E[3].o->v[0])) * (js_len(list_3749) - (float)(1)))); (void)sum0_3752;
 float fit_3753 = mn((float)(1), ((1.5f * num(E[3].o->v[0])) / num(sum0_3752))); (void)fit_3753;
 float sum_3754 = (num(sum0_3752) * fit_3753); (void)sum_3754;
 (void)js_mcall(w_3751, W[224], M_forEach, 1, Vs({ js_fn(w553, Vs({ w_3751, val(fit_3753) }), 2) }));
@@ -7790,7 +7790,7 @@ V y0_3758 = js_add(E[3].o->v[0], (num(idx(get(E[17].o->v[0], W[67], &C[2176]), 0
 V y1_3759 = js_add(E[3].o->v[0], (num(idx(get(E[17].o->v[0], W[67], &C[2177]), 1)) * num(E[3].o->v[0]))); (void)y1_3759;
 float px1_3760 = (0.066f * num(E[3].o->v[0])); (void)px1_3760;
 if (tru(js_call(E[36].o->v[0], 0, nullptr))) { V C_3771 = js_call(E[37].o->v[0], 0, nullptr); (void)C_3771;
-V n_3772 = js_add(idx(idx(get(E[12].o->v[0], W[787], &C[2178]), get(js_call(E[14].o->v[0], 0, nullptr), W[332], &C[2179])), js_call(E[38].o->v[0], 0, nullptr)), E[39].o->v[0]); (void)n_3772;
+V n_3772 = js_add(idx(idx(get(E[12].o->v[0], W[786], &C[2178]), get(js_call(E[14].o->v[0], 0, nullptr), W[330], &C[2179])), js_call(E[38].o->v[0], 0, nullptr)), E[39].o->v[0]); (void)n_3772;
 float y_3773 = (num(js_add(y0_3758, y1_3759)) / (float)(2)); (void)y_3773;
 { int i_3774 = 0; (void)i_3774; for (; (((float)(i_3774) < js_len(C_3771))); i_3774++) { float d_3775 = (((float)(i_3774) - num(n_3772)) * num(E[40].o->v[0])); (void)d_3775;
 if (((fabsf(d_3775) > (2.4f * num(E[40].o->v[0]))))) { continue; }
@@ -7803,18 +7803,18 @@ set(E[2].o->v[0], W[233], E[4].o->v[0], &C[2181]);
 (void)js_mcall(E[2].o->v[0], W[167], M_fill, 0, nullptr);
 (void)js_mcall(E[2].o->v[0], W[225], M_beginPath, 0, nullptr);
 (void)js_mcall(E[2].o->v[0], W[227], M_arc, 5, Vs({ X_3757, N((y_3773 + d_3775)), N(r_3777), N((float)(0)), N((float)(7)) }));
-set(E[2].o->v[0], W[233], ({ auto t_3824 = idx(C_3771, i_3774); tru(t_3824) ? t_3824 : js_mcall(E[33].o->v[0], W[653], M_none, 3, Vs({ get(E[12].o->v[0], W[787], &C[2182]), get(js_call(E[14].o->v[0], 0, nullptr), W[332], &C[2183]), E[35].o->v[0] })); }), &C[2184]);
+set(E[2].o->v[0], W[233], ({ auto t_3824 = idx(C_3771, i_3774); tru(t_3824) ? t_3824 : js_mcall(E[33].o->v[0], W[651], M_none, 3, Vs({ get(E[12].o->v[0], W[786], &C[2182]), get(js_call(E[14].o->v[0], 0, nullptr), W[330], &C[2183]), E[35].o->v[0] })); }), &C[2184]);
 (void)js_mcall(E[2].o->v[0], W[167], M_fill, 0, nullptr);
-set(E[2].o->v[0], W[248], val(1), &C[2185]); } } } else { if ((!eq(E[35].o->v[0], S(W[23])))) { V v_3778 = idx(idx(get(E[12].o->v[0], W[787], &C[2186]), get(js_call(E[14].o->v[0], 0, nullptr), W[332], &C[2187])), E[35].o->v[0]); (void)v_3778;
-V t_3825 = idx(get(E[33].o->v[0], W[650], &C[2188]), E[35].o->v[0]); V e0_3779 = idx(t_3825, 0); (void)e0_3779; V e1_3780 = idx(t_3825, 1); (void)e1_3780;
+set(E[2].o->v[0], W[248], val(1), &C[2185]); } } } else { if ((!eq(E[35].o->v[0], S(W[23])))) { V v_3778 = idx(idx(get(E[12].o->v[0], W[786], &C[2186]), get(js_call(E[14].o->v[0], 0, nullptr), W[330], &C[2187])), E[35].o->v[0]); (void)v_3778;
+V t_3825 = idx(get(E[33].o->v[0], W[648], &C[2188]), E[35].o->v[0]); V e0_3779 = idx(t_3825, 0); (void)e0_3779; V e1_3780 = idx(t_3825, 1); (void)e1_3780;
 float y_3781 = (num(y1_3759) - ((num(y1_3759) - num(y0_3758)) * num(v_3778))); (void)y_3781;
 (void)js_mcall(E[2].o->v[0], W[225], M_beginPath, 0, nullptr);
-(void)js_mcall(E[2].o->v[0], W[258], M_roundRect, 5, Vs({ N((num(X_3757) - (0.13f * num(E[3].o->v[0])))), N((num(y0_3758) - (0.19f * num(E[3].o->v[0])))), N((0.26f * num(E[3].o->v[0]))), N(((num(y1_3759) - num(y0_3758)) + (0.38f * num(E[3].o->v[0])))), N((0.12f * num(E[3].o->v[0]))) }));
-set(E[2].o->v[0], W[233], S(W[996]), &C[2189]);
+(void)js_mcall(E[2].o->v[0], W[257], M_roundRect, 5, Vs({ N((num(X_3757) - (0.13f * num(E[3].o->v[0])))), N((num(y0_3758) - (0.19f * num(E[3].o->v[0])))), N((0.26f * num(E[3].o->v[0]))), N(((num(y1_3759) - num(y0_3758)) + (0.38f * num(E[3].o->v[0])))), N((0.12f * num(E[3].o->v[0]))) }));
+set(E[2].o->v[0], W[233], S(W[995]), &C[2189]);
 (void)js_mcall(E[2].o->v[0], W[167], M_fill, 0, nullptr);
 set(E[2].o->v[0], W[231], S(W[229]), &C[2190]);
 set(E[2].o->v[0], W[232], val((0.028f * num(E[3].o->v[0]))), &C[2191]);
-set(E[2].o->v[0], W[234], S(W[997]), &C[2192]);
+set(E[2].o->v[0], W[234], S(W[996]), &C[2192]);
 (void)js_mcall(E[2].o->v[0], W[225], M_beginPath, 0, nullptr);
 (void)js_mcall(E[2].o->v[0], W[226], M_moveTo, 2, Vs({ X_3757, y0_3758 }));
 (void)js_mcall(E[2].o->v[0], W[241], M_lineTo, 2, Vs({ X_3757, y1_3759 }));
@@ -7830,23 +7830,23 @@ set(E[2].o->v[0], W[233], E[22].o->v[0], &C[2194]);
 (void)js_mcall(E[2].o->v[0], W[167], M_fill, 0, nullptr);
 (void)js_call(E[25].o->v[0], 6, Vs({ e1_3780, X_3757, N((num(y0_3758) - (0.125f * num(E[3].o->v[0])))), N(px1_3760), N((float)(500)), E[22].o->v[0] }));
 (void)js_call(E[25].o->v[0], 6, Vs({ e0_3779, X_3757, js_add(y1_3759, (0.125f * num(E[3].o->v[0]))), N(px1_3760), N((float)(500)), E[22].o->v[0] })); } } }
-if ((!eq(get(E[41].o->v[0], W[288], &C[2195]), B(false)))) { (void)js_mcall(E[2].o->v[0], W[225], M_beginPath, 0, nullptr);
+if ((!eq(get(E[41].o->v[0], W[285], &C[2195]), B(false)))) { (void)js_mcall(E[2].o->v[0], W[225], M_beginPath, 0, nullptr);
 (void)js_mcall(E[2].o->v[0], W[227], M_arc, 5, Vs({ E[3].o->v[0], js_add(E[3].o->v[0], (2.62f * num(E[3].o->v[0]))), N((1.82f * num(E[3].o->v[0]))), N((float)(0)), N((float)(7)) }));
 set(E[2].o->v[0], W[233], E[22].o->v[0], &C[2196]);
 (void)js_mcall(E[2].o->v[0], W[167], M_fill, 0, nullptr);
-(void)js_call(E[25].o->v[0], 6, Vs({ ({ auto t_3826 = get(E[41].o->v[0], W[227], &C[2197]); tru(t_3826) ? t_3826 : S(W[998]); }), E[3].o->v[0], js_add(E[3].o->v[0], (0.9f * num(E[3].o->v[0]))), N((0.076f * num(E[3].o->v[0]))), N((float)(600)), E[4].o->v[0] })); }
+(void)js_call(E[25].o->v[0], 6, Vs({ ({ auto t_3826 = get(E[41].o->v[0], W[227], &C[2197]); tru(t_3826) ? t_3826 : S(W[997]); }), E[3].o->v[0], js_add(E[3].o->v[0], (0.9f * num(E[3].o->v[0]))), N((0.076f * num(E[3].o->v[0]))), N((float)(600)), E[4].o->v[0] })); }
 (void)js_mcall(E[2].o->v[0], W[237], M_restore, 0, nullptr);
 return UNDEF;
 }
 static V w544(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b544(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-round.js:9 */
 static bool b503(V *E, V m_3624) {
-return (eq(get(m_3624, W[672], &C[2213]), E[0]));
+return (eq(get(m_3624, W[670], &C[2213]), E[0]));
 }
 static V w503(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b503(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-round.js:9 */
 static V b502(V *E, V n_3623) {
-return js_mcall(get(E[0].o->v[0], W[771], &C[2212]), W[272], M_filter, 1, Vs({ js_fn(w503, Vs({ n_3623 }), 1) }));
+return js_mcall(get(E[0].o->v[0], W[769], &C[2212]), W[270], M_filter, 1, Vs({ js_fn(w503, Vs({ n_3623 }), 1) }));
 }
 static V w502(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b502(E, (n > 0 ? A[0] : UNDEF))); }
 /* stop, avatar-round.js:11 */
@@ -7856,22 +7856,22 @@ return idx(E[0].o->v[0], E[1].o->v[0]);
 static V w504(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b504(E)); }
 /* part, avatar-round.js:11 */
 static V b505(V *E) {
-return idx(get(E[0].o->v[0], W[647], &C[2218]), (num(E[1].o->v[0]) - (float)(1)));
+return idx(get(E[0].o->v[0], W[645], &C[2218]), (num(E[1].o->v[0]) - (float)(1)));
 }
 static V w505(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b505(E)); }
 /* isPart, avatar-round.js:11 */
 static bool b506(V *E) {
-return (((num(E[0].o->v[0]) > (float)(0))) && ((num(E[0].o->v[0]) <= js_len(get(E[1].o->v[0], W[647], &C[2219])))));
+return (((num(E[0].o->v[0]) > (float)(0))) && ((num(E[0].o->v[0]) <= js_len(get(E[1].o->v[0], W[645], &C[2219])))));
 }
 static V w506(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b506(E)); }
 /* tell, avatar-round.js:11 */
 static V b507(V *E) {
-return ({ auto t_3836 = get(E[0].o->v[0], W[657], &C[2220]); tru(t_3836) ? js_mcall(E[0].o->v[0], W[657], M_none, 1, Vs({ E[1].o->v[0] })) : t_3836; });
+return ({ auto t_3836 = get(E[0].o->v[0], W[655], &C[2220]); tru(t_3836) ? js_mcall(E[0].o->v[0], W[655], M_none, 1, Vs({ E[1].o->v[0] })) : t_3836; });
 }
 static V w507(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b507(E)); }
 /* moveOf, avatar-round.js:15 */
 static V b508(V *E, float i_3625) {
-return (((i_3625 >= js_len(E[0]))) ? js_mcall(E[1].o->v[0], W[773], M_none, 1, Vs({ N(((i_3625 - js_len(E[0])) + (float)(1))) })) : idx(E[0], fmodf((i_3625 + js_len(E[0])), js_len(E[0]))));
+return (((i_3625 >= js_len(E[0]))) ? js_mcall(E[1].o->v[0], W[771], M_none, 1, Vs({ N(((i_3625 - js_len(E[0])) + (float)(1))) })) : idx(E[0], fmodf((i_3625 + js_len(E[0])), js_len(E[0]))));
 }
 static V w508(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b508(E, (n > 0 ? num(A[0]) : NAN))); }
 /* fix, avatar-round.js:15 */
@@ -7888,7 +7888,7 @@ return UNDEF;
 static V w510(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b510(E, (n > 0 ? num(A[0]) : NAN))); }
 /* start, avatar-round.js:26 */
 static V b515(V *E, V m_3635) {
-(void)js_mcall(get(js_global("window"), W[962], &C[2221]), W[960], M_none, 2, Vs({ E[0].o->v[0], m_3635 }));
+(void)js_mcall(get(js_global("window"), W[961], &C[2221]), W[959], M_none, 2, Vs({ E[0].o->v[0], m_3635 }));
 return UNDEF;
 }
 static V w515(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b515(E, (n > 0 ? A[0] : UNDEF))); }
@@ -7899,12 +7899,12 @@ return (num(js_add((((num(js_add(idx(E[0].o->v[0], i_3646), idx(E[0].o->v[0], js
 static V w524(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b524(E, (n > 0 ? A[0] : UNDEF))); }
 /* toBody, avatar-round.js:43 */
 static V b525(V *E, V p_3647) {
-return js_arr(Vs({ N(((num(js_add(idx(p_3647, 0), E[0].o->v[0])) - num(get(E[1].o->v[0], W[296], &C[2225]))) / num(get(E[1].o->v[0], W[947], &C[2226])))), N((((num(get(E[1].o->v[0], W[81], &C[2227])) - num(idx(p_3647, 1))) - num(E[0].o->v[0])) / num(get(E[1].o->v[0], W[947], &C[2228])))) }), 2);
+return js_arr(Vs({ N(((num(js_add(idx(p_3647, 0), E[0].o->v[0])) - num(get(E[1].o->v[0], W[293], &C[2225]))) / num(get(E[1].o->v[0], W[946], &C[2226])))), N((((num(get(E[1].o->v[0], W[81], &C[2227])) - num(idx(p_3647, 1))) - num(E[0].o->v[0])) / num(get(E[1].o->v[0], W[946], &C[2228])))) }), 2);
 }
 static V w525(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b525(E, (n > 0 ? A[0] : UNDEF))); }
 /* whole, avatar-round.js:44 */
 static V b526(V *E) {
-return idx(js_objlit(KT[353], Vs({ N((float)(1)), N((float)(1)) }), 2), get(js_call(E[0].o->v[0], 0, nullptr), W[332], &C[2229]));
+return idx(js_objlit(KT[353], Vs({ N((float)(1)), N((float)(1)) }), 2), get(js_call(E[0].o->v[0], 0, nullptr), W[330], &C[2229]));
 }
 static V w526(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b526(E)); }
 /* WIDE, avatar-round.js:44 */
@@ -7914,7 +7914,7 @@ return (1.55f * num(E[0].o->v[0]));
 static V w527(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b527(E)); }
 /* colors, avatar-round.js:44 */
 static V b528(V *E) {
-return js_mcall(E[0].o->v[0], W[652], M_none, 2, Vs({ js_call(E[1].o->v[0], 0, nullptr), E[2].o->v[0] }));
+return js_mcall(E[0].o->v[0], W[650], M_none, 2, Vs({ js_call(E[1].o->v[0], 0, nullptr), E[2].o->v[0] }));
 }
 static V w528(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b528(E)); }
 /* isColor, avatar-round.js:44 */
@@ -7924,7 +7924,7 @@ return ((eq(E[0].o->v[0], S(W[30]))) || (eq(E[0].o->v[0], S(W[31]))));
 static V w529(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b529(E)); }
 /* cKey, avatar-round.js:44 */
 static V b530(V *E) {
-return ((eq(E[0].o->v[0], S(W[31]))) ? S(W[222]) : S(W[329]));
+return ((eq(E[0].o->v[0], S(W[31]))) ? S(W[222]) : S(W[327]));
 }
 static V w530(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b530(E)); }
 /* aim, avatar-round.js:61 */
@@ -7936,23 +7936,23 @@ return UNDEF;
 static V w535(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b535(E, (n > 0 ? A[0] : UNDEF))); }
 /* nth, avatar-round.js:76 */
 static V b540(V *E, V t_3692, V i_3693, V n_3694) {
-return js_add(js_add(js_add(js_add(js_add(js_add(t_3692, S(W[1000])), js_add(i_3693, (float)(1))), S(W[988])), get(E[0].o->v[0], W[13], &C[2233])), S(W[988])), n_3694);
+return js_add(js_add(js_add(js_add(js_add(js_add(t_3692, S(W[999])), js_add(i_3693, (float)(1))), S(W[987])), get(E[0].o->v[0], W[13], &C[2233])), S(W[987])), n_3694);
 }
 static V w540(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b540(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF), (n > 2 ? A[2] : UNDEF))); }
 /* name, avatar-round.js:76 */
 static V b541(V *E) {
-return ((eq(get(js_call(E[0].o->v[0], 0, nullptr), W[332], &C[2234]), S(W[40]))) ? (tru(E[1].o->v[0]) ? get(E[2].o->v[0], W[40], &C[2235]) : get(E[2].o->v[0], W[41], &C[2236])) : ((eq(get(js_call(E[0].o->v[0], 0, nullptr), W[332], &C[2237]), S(W[43]))) ? (((num(E[3].o->v[0]) < js_len(E[4]))) ? js_call(E[5], 3, Vs({ get(js_call(E[6].o->v[0], 1, Vs({ E[3].o->v[0] })), W[479], &C[2238]), E[3].o->v[0], N(js_len(E[4])) })) : get(js_call(E[6].o->v[0], 1, Vs({ E[3].o->v[0] })), W[479], &C[2239])) : js_call(E[5], 3, Vs({ idx(get(js_call(E[7].o->v[0], 0, nullptr), W[333], &C[2240]), get(idx(get(E[8].o->v[0], W[787], &C[2241]), get(js_call(E[7].o->v[0], 0, nullptr), W[332], &C[2242])), W[328], &C[2243])), get(idx(get(E[8].o->v[0], W[787], &C[2244]), get(js_call(E[7].o->v[0], 0, nullptr), W[332], &C[2245])), W[328], &C[2246]), N(js_len(get(js_call(E[7].o->v[0], 0, nullptr), W[333], &C[2247]))) }))));
+return ((eq(get(js_call(E[0].o->v[0], 0, nullptr), W[330], &C[2234]), S(W[40]))) ? (tru(E[1].o->v[0]) ? get(E[2].o->v[0], W[40], &C[2235]) : get(E[2].o->v[0], W[41], &C[2236])) : ((eq(get(js_call(E[0].o->v[0], 0, nullptr), W[330], &C[2237]), S(W[43]))) ? (((num(E[3].o->v[0]) < js_len(E[4]))) ? js_call(E[5], 3, Vs({ get(js_call(E[6].o->v[0], 1, Vs({ E[3].o->v[0] })), W[477], &C[2238]), E[3].o->v[0], N(js_len(E[4])) })) : get(js_call(E[6].o->v[0], 1, Vs({ E[3].o->v[0] })), W[477], &C[2239])) : js_call(E[5], 3, Vs({ idx(get(js_call(E[7].o->v[0], 0, nullptr), W[331], &C[2240]), get(idx(get(E[8].o->v[0], W[786], &C[2241]), get(js_call(E[7].o->v[0], 0, nullptr), W[330], &C[2242])), W[326], &C[2243])), get(idx(get(E[8].o->v[0], W[786], &C[2244]), get(js_call(E[7].o->v[0], 0, nullptr), W[330], &C[2245])), W[326], &C[2246]), N(js_len(get(js_call(E[7].o->v[0], 0, nullptr), W[331], &C[2247]))) }))));
 }
 static V w541(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b541(E)); }
 /* a function, avatar-round.js:116 */
 static V b555(V *E) {
-return get(E[0].o->v[0], W[787], &C[2248]);
+return get(E[0].o->v[0], W[786], &C[2248]);
 return UNDEF;
 }
 static V w555(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b555(E)); }
 /* a function, avatar-round.js:116 */
 static V b556(V *E) {
-return get(js_call(E[0].o->v[0], 0, nullptr), W[332], &C[2249]);
+return get(js_call(E[0].o->v[0], 0, nullptr), W[330], &C[2249]);
 return UNDEF;
 }
 static V w556(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b556(E)); }
@@ -7964,7 +7964,7 @@ return UNDEF;
 static V w557(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b557(E)); }
 /* a function, avatar-round.js:116 */
 static V b558(V *E) {
-return get(js_call(E[0].o->v[0], 1, Vs({ E[1].o->v[0] })), W[332], &C[2250]);
+return get(js_call(E[0].o->v[0], 1, Vs({ E[1].o->v[0] })), W[330], &C[2250]);
 return UNDEF;
 }
 static V w558(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b558(E)); }
@@ -7972,37 +7972,37 @@ static V w558(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b
 static V b559(V *E, V av_3782) {
 (void)js_call(E[0].o->v[0], 0, nullptr);
 (void)js_call(E[1].o->v[0], 1, Vs({ av_3782 }));
-if ((!eq(get(js_call(E[2].o->v[0], 0, nullptr), W[332], &C[2251]), S(W[40])))) { bset(E[3].o, js_arr(Vs({ av_3782 }), 1)); }
+if ((!eq(get(js_call(E[2].o->v[0], 0, nullptr), W[330], &C[2251]), S(W[40])))) { bset(E[3].o, js_arr(Vs({ av_3782 }), 1)); }
 (void)js_call(E[4].o->v[0], 0, nullptr);
 return UNDEF;
 }
 static V w559(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b559(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-round.js:117 */
 static bool b561(V *E, V s_3785) {
-return (eq(get(s_3785, W[332], &C[2252]), E[0]));
+return (eq(get(s_3785, W[330], &C[2252]), E[0]));
 }
 static V w561(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b561(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-round.js:117 */
 static V b560(V *E, V id_3783, V a_3784) {
 (void)js_call(E[0].o->v[0], 0, nullptr);
 bset(E[1].o, NUL_());
-bset(E[2].o, js_mcall(E[3].o->v[0], W[974], M_findIndex, 1, Vs({ js_fn(w561, Vs({ id_3783 }), 1) })));
+bset(E[2].o, js_mcall(E[3].o->v[0], W[973], M_findIndex, 1, Vs({ js_fn(w561, Vs({ id_3783 }), 1) })));
 (void)js_call(E[4].o->v[0], 2, Vs({ E[2].o->v[0], a_3784 }));
 return UNDEF;
 }
 static V w560(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b560(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
 /* a function, avatar-round.js:118 */
 static bool b563(V *E, V m_3787) {
-return (eq(get(m_3787, W[332], &C[2254]), E[0]));
+return (eq(get(m_3787, W[330], &C[2254]), E[0]));
 }
 static V w563(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b563(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-round.js:118 */
 static V b562(V *E, V id_3786) {
 (void)js_call(E[0].o->v[0], 0, nullptr);
-if ((!eq(get(js_call(E[1].o->v[0], 0, nullptr), W[332], &C[2253]), S(W[43])))) { bset(E[2].o, val(({ auto t_3841 = (js_len(E[4].o->v[0]) - (float)(1)); bset(E[3].o, val(t_3841)); t_3841; })));
+if ((!eq(get(js_call(E[1].o->v[0], 0, nullptr), W[330], &C[2253]), S(W[43])))) { bset(E[2].o, val(({ auto t_3841 = (js_len(E[4].o->v[0]) - (float)(1)); bset(E[3].o, val(t_3841)); t_3841; })));
 bset(E[5].o, NUL_());
 bset(E[6].o, S(W[23])); }
-(void)js_call(E[7].o->v[0], 1, Vs({ ((eq(S(js_typeof(id_3786)), S(W[669]))) ? N((num(js_add(js_len(E[8]), id_3786)) - (float)(1))) : js_mcall(E[8], W[974], M_findIndex, 1, Vs({ js_fn(w563, Vs({ id_3786 }), 1) }))) }));
+(void)js_call(E[7].o->v[0], 1, Vs({ ((eq(S(js_typeof(id_3786)), S(W[667]))) ? N((num(js_add(js_len(E[8]), id_3786)) - (float)(1))) : js_mcall(E[8], W[973], M_findIndex, 1, Vs({ js_fn(w563, Vs({ id_3786 }), 1) }))) }));
 return UNDEF;
 }
 static V w562(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b562(E, (n > 0 ? A[0] : UNDEF))); }
@@ -8014,7 +8014,7 @@ return UNDEF;
 static V w564(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b564(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, avatar-round.js:118 */
 static V b565(V *E) {
-return js_arr(Vs({ get(js_call(E[0].o->v[0], 0, nullptr), W[479], &C[2256]), js_call(E[1].o->v[0], 0, nullptr) }), 2);
+return js_arr(Vs({ get(js_call(E[0].o->v[0], 0, nullptr), W[477], &C[2256]), js_call(E[1].o->v[0], 0, nullptr) }), 2);
 return UNDEF;
 }
 static V w565(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b565(E)); }
@@ -8022,21 +8022,21 @@ static V w565(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b
 static V b501(V p_3789) {
 Obj *opt_3540 = box(p_3789); Obj *P_3541 = box(UNDEF); Obj *Y_3542 = box(UNDEF); Obj *V_3543 = box(UNDEF); Obj *M_3544 = box(UNDEF); Obj *cl_3545 = box(UNDEF); Obj *mix_3546 = box(UNDEF); Obj *soft_3547 = box(UNDEF); Obj *LIGHT_3548 = box(UNDEF); Obj *DARK_3549 = box(UNDEF); Obj *FACE_3550 = box(UNDEF); Obj *T_3551 = box(UNDEF); Obj *L_3552 = box(UNDEF); Obj *STOPS_3553 = box(UNDEF); Obj *g_3556 = box(UNDEF); Obj *B_3557 = box(UNDEF); Obj *R_3558 = box(UNDEF); Obj *at_3559 = box(UNDEF); Obj *attr_3560 = box(UNDEF); Obj *cam_3561 = box(UNDEF); Obj *down_3562 = box(UNDEF); Obj *slide_3563 = box(UNDEF); Obj *goal_3564 = box(UNDEF); Obj *tw_3565 = box(UNDEF); Obj *shown_3566 = box(UNDEF); Obj *moveNo_3567 = box(UNDEF); Obj *people_3568 = box(UNDEF); Obj *who_3569 = box(UNDEF); Obj *strip_3571 = box(UNDEF); Obj *words_3572 = box(UNDEF); Obj *row_3573 = box(UNDEF); Obj *wide_3574 = box(UNDEF); Obj *run_3575 = box(UNDEF); Obj *look_3576 = box(UNDEF); Obj *clock_3577 = box(UNDEF); Obj *meet_3578 = box(UNDEF); Obj *turn_3579 = box(UNDEF); Obj *life_3580 = box(UNDEF); Obj *idle_3581 = box(UNDEF); Obj *stop_3582 = box(UNDEF); Obj *part_3583 = box(UNDEF); Obj *isPart_3584 = box(UNDEF); Obj *tell_3585 = box(UNDEF); Obj *moveOf_3586 = box(UNDEF); Obj *fix_3587 = box(UNDEF); Obj *person_3588 = box(UNDEF); Obj *beside_3589 = box(UNDEF); Obj *wear_3590 = box(UNDEF); Obj *take_3591 = box(UNDEF); Obj *play_3592 = box(UNDEF); Obj *start_3593 = box(UNDEF); Obj *go_3594 = box(UNDEF); Obj *anyone_3595 = box(UNDEF); Obj *last__3596 = box(UNDEF); Obj *to_3597 = box(UNDEF); Obj *roll_3598 = box(UNDEF); Obj *widths_3599 = box(UNDEF); Obj *next__3600 = box(UNDEF); Obj *toBody_3601 = box(UNDEF); Obj *whole_3602 = box(UNDEF); Obj *WIDE_3603 = box(UNDEF); Obj *LONG_3604 = box(UNDEF); Obj *STEP_3605 = box(UNDEF); Obj *colors_3606 = box(UNDEF); Obj *isColor_3607 = box(UNDEF); Obj *cKey_3608 = box(UNDEF); Obj *settle_3609 = box(UNDEF); Obj *aim_3613 = box(UNDEF); Obj *tap_3614 = box(UNDEF); Obj *text_3616 = box(UNDEF); Obj *name_3618 = box(UNDEF); Obj *where_3619 = box(UNDEF); Obj *step_3620 = box(UNDEF); Obj *api_3622 = box(UNDEF); bset(beside_3589, js_fn(w511, Vs({ O(stop_3582), O(who_3569), O(people_3568), O(B_3557), O(person_3588), O(part_3583), O(P_3541) }), 7)); bset(wear_3590, js_fn(w512, Vs({ O(B_3557) }), 1)); bset(take_3591, js_fn(w513, Vs({ O(stop_3582), O(play_3592), O(moveNo_3567), O(beside_3589), O(who_3569), O(wear_3590), O(shown_3566), O(tell_3585) }), 8)); bset(play_3592, js_fn(w514, Vs({ O(moveNo_3567), O(fix_3587), O(moveOf_3586), O(start_3593), O(shown_3566), O(tell_3585) }), 6)); bset(go_3594, js_fn(w516, Vs({ O(stop_3582), O(at_3559), O(cl_3545), O(STOPS_3553), O(attr_3560), O(shown_3566), O(slide_3563), O(goal_3564), O(tw_3565), O(start_3593), O(moveOf_3586), O(moveNo_3567), O(B_3557), O(idle_3581), O(people_3568), O(who_3569), O(tell_3585) }), 17)); bset(anyone_3595, js_fn(w517, Vs({ O(settle_3609), O(P_3541), O(at_3559), O(attr_3560), O(run_3575), O(slide_3563), O(tw_3565), O(shown_3566), O(people_3568), O(who_3569), O(wear_3590), O(meet_3578), O(L_3552), O(turn_3579), O(B_3557), O(M_3544), O(idle_3581), O(tell_3585) }), 18)); bset(to_3597, js_fn(w520, Vs({ O(run_3575), O(cl_3545), O(last__3596) }), 3)); bset(roll_3598, js_fn(w521, Vs({ O(row_3573), O(cl_3545), O(last__3596), O(at_3559), O(go_3594) }), 5)); bset(widths_3599, js_fn(w522, Vs({ O(L_3552), O(R_3558), O(g_3556), O(FACE_3550), O(wide_3574), O(STOPS_3553) }), 6)); bset(settle_3609, js_fn(w531, Vs({ O(goal_3564), O(slide_3563), O(tw_3565), O(take_3591) }), 4)); V press_3610 = js_fn(w532, Vs({ O(settle_3609), O(meet_3578), O(run_3575), O(down_3562), O(clock_3577), O(row_3573), O(isPart_3584), O(attr_3560), O(isColor_3607), O(B_3557), O(part_3583), O(cKey_3608), O(aim_3613) }), 13); (void)press_3610; V drag_3611 = js_fn(w533, Vs({ O(aim_3613), O(down_3562), O(clock_3577), O(B_3557), O(toBody_3601), O(wide_3574), O(next__3600), O(cl_3545), O(last__3596), O(roll_3598), O(attr_3560), O(beside_3589), O(slide_3563), O(stop_3582), O(whole_3602), O(tw_3565), O(Y_3542), O(isColor_3607), O(colors_3606), O(STEP_3605), O(strip_3571), O(part_3583), O(cKey_3608), O(wear_3590), O(P_3541), O(tell_3585), O(LONG_3604) }), 27); (void)drag_3611; V end_3612 = js_fn(w534, Vs({ O(down_3562), O(stop_3582), O(shown_3566), O(B_3557), O(cl_3545), O(cam_3561), O(tap_3614), O(row_3573), O(next__3600), O(at_3559), O(last__3596), O(to_3597), O(attr_3560), O(strip_3571), O(slide_3563), O(R_3558), O(beside_3589), O(goal_3564), O(WIDE_3603) }), 19); (void)end_3612; bset(tap_3614, js_fn(w536, Vs({ O(L_3552), O(R_3558), O(anyone_3595), O(words_3572), O(attr_3560), O(shown_3566), O(tell_3585), O(wide_3574), O(at_3559), O(last__3596), O(next__3600), O(to_3597), O(isPart_3584), O(isColor_3607), O(wear_3590), O(P_3541), O(B_3557), O(part_3583), O(cl_3545), O(LONG_3604), O(cKey_3608), O(STEP_3605), O(colors_3606), O(stop_3582), O(start_3593), O(moveOf_3586), O(moveNo_3567), O(M_3544), O(idle_3581) }), 29)); V key_3615 = js_fn(w538, Vs({ O(settle_3609), O(to_3597), O(run_3575), O(at_3559), O(attr_3560), O(beside_3589), O(stop_3582), O(take_3591), O(tw_3565), O(Y_3542), O(B_3557), O(slide_3563), O(goal_3564), O(WIDE_3603), O(isColor_3607), O(wear_3590), O(P_3541), O(part_3583), O(cl_3545), O(cKey_3608), O(colors_3606), O(tell_3585) }), 22); (void)key_3615; bset(text_3616, js_fn(w539, Vs({ O(g_3556), O(FACE_3550) }), 2)); bset(where_3619, js_fn(w542, Vs({ O(down_3562), O(B_3557), O(meet_3578), O(stop_3582), O(isPart_3584), O(R_3558), O(V_3543), O(attr_3560) }), 8)); bset(step_3620, js_fn(w543, Vs({ O(B_3557), O(stop_3582), O(clock_3577), O(shown_3566), O(meet_3578), O(turn_3579), O(down_3562), O(L_3552), O(R_3558), O(toBody_3601), O(run_3575), O(row_3573), O(roll_3598), O(goal_3564), O(slide_3563), O(settle_3609), O(attr_3560), O(tw_3565), O(life_3580), O(look_3576), O(cam_3561), O(where_3619), O(people_3568), O(mix_3546) }), 24)); V paint_3621 = js_fn(w544, Vs({ O(cam_3561), O(step_3620), O(g_3556), O(R_3558), O(LIGHT_3548), O(wide_3574), O(widths_3599), O(stop_3582), O(slide_3563), O(whole_3602), O(tw_3565), O(V_3543), O(B_3557), O(WIDE_3603), O(part_3583), O(meet_3578), O(cl_3545), O(L_3552), O(down_3562), O(shown_3566), O(row_3573), O(at_3559), O(DARK_3549), O(last__3596), O(mix_3546), O(text_3616), O(STOPS_3553), O(name_3618), O(soft_3547), O(turn_3579), O(T_3551), O(words_3572), O(isPart_3584), O(P_3541), O(FACE_3550), O(attr_3560), O(isColor_3607), O(colors_3606), O(cKey_3608), O(strip_3571), O(STEP_3605), O(opt_3540) }), 42); (void)paint_3621; 
 bset(opt_3540, ({ auto t_3827 = opt_3540->v[0]; tru(t_3827) ? t_3827 : js_objlit(nullptr, nullptr, 0); }));
-bset(P_3541, get(js_global("window"), W[661], &C[2198]));
-bset(Y_3542, get(js_global("window"), W[851], &C[2199]));
-bset(V_3543, get(js_global("window"), W[645], &C[2200]));
-bset(M_3544, get(js_global("window"), W[775], &C[2201]));
-V t_3828 = Y_3542->v[0]; bset(cl_3545, get(t_3828, W[848], &C[2202])); bset(mix_3546, get(t_3828, W[847], &C[2203])); bset(soft_3547, get(t_3828, W[849], &C[2204]));
-bset(LIGHT_3548, get(V_3543->v[0], W[957], &C[2205]));
-bset(DARK_3549, get(V_3543->v[0], W[956], &C[2206]));
-bset(FACE_3550, S(W[999]));
+bset(P_3541, get(js_global("window"), W[659], &C[2198]));
+bset(Y_3542, get(js_global("window"), W[850], &C[2199]));
+bset(V_3543, get(js_global("window"), W[643], &C[2200]));
+bset(M_3544, get(js_global("window"), W[773], &C[2201]));
+V t_3828 = Y_3542->v[0]; bset(cl_3545, get(t_3828, W[847], &C[2202])); bset(mix_3546, get(t_3828, W[846], &C[2203])); bset(soft_3547, get(t_3828, W[848], &C[2204]));
+bset(LIGHT_3548, get(V_3543->v[0], W[956], &C[2205]));
+bset(DARK_3549, get(V_3543->v[0], W[955], &C[2206]));
+bset(FACE_3550, S(W[998]));
 bset(T_3551, ({ V t_3832 = js_objlit(nullptr, nullptr, 0); js_put(t_3832, W[40], S(W[8])); js_put(t_3832, W[41], S(W[9])); js_put(t_3832, W[42], S(W[10])); js_put(t_3832, W[43], S(W[11])); js_put(t_3832, W[44], S(W[12])); js_put(t_3832, W[13], S(W[13])); js_assign(t_3832, get(opt_3540->v[0], W[49], &C[2207])); t_3832; }));
 bset(L_3552, ({ V t_3833 = js_objlit(nullptr, nullptr, 0); js_put(t_3833, W[53], N((-0.86f))); js_put(t_3833, W[54], N(0.122f)); js_put(t_3833, W[55], N(0.072f)); js_put(t_3833, W[56], N(0.52f)); js_put(t_3833, W[57], N(0.115f)); js_put(t_3833, W[58], N((-0.725f))); js_put(t_3833, W[59], N(0.076f)); js_put(t_3833, W[60], N(1.82f)); js_put(t_3833, W[61], N((-2.455f))); js_put(t_3833, W[62], js_arr(Vs({ N((float)(8)), N(0.11f), N(0.45f), N(0.26f) }), 4)); js_put(t_3833, W[63], N(0.595f)); js_put(t_3833, W[64], N(0.146f)); js_put(t_3833, W[65], N(0.074f)); js_put(t_3833, W[66], N((-0.76f))); js_put(t_3833, W[67], js_arr(Vs({ N((-0.27f)), N(0.33f) }), 2)); js_put(t_3833, W[68], N(0.2f)); js_put(t_3833, W[69], N((float)(360))); js_put(t_3833, W[70], N(0.5f)); js_put(t_3833, W[44], js_arr(Vs({ N(0.74f), N((-0.4f)) }), 2)); js_put(t_3833, W[71], N(0.07f)); js_put(t_3833, W[72], N(0.068f)); js_put(t_3833, W[73], N(0.2f)); js_put(t_3833, W[74], N(1.8f)); js_put(t_3833, W[75], N((float)(4))); js_assign(t_3833, get(opt_3540->v[0], W[105], &C[2208])); t_3833; }));
-bset(STOPS_3553, ({ V t_3834 = js_arr(nullptr, 0); js_push(t_3834, js_objlit(KT[352], Vs({ S(W[40]), get(T_3551->v[0], W[42], &C[2209]), js_arr(Vs({ S(W[477]) }), 1), js_arr(Vs({ S(W[23]) }), 1) }), 4)); js_push_all(t_3834, get(P_3541->v[0], W[647], &C[2210])); js_push(t_3834, js_objlit(KT[352], Vs({ S(W[43]), get(T_3551->v[0], W[43], &C[2211]), js_arr(Vs({ S(W[477]) }), 1), js_arr(Vs({ S(W[23]) }), 1) }), 4)); t_3834; }));
-V ORDER_3554 = js_arr(Vs({ S(W[671]), S(W[698]), S(W[717]), S(W[712]), S(W[679]) }), 5); (void)ORDER_3554;
-V MOVES_3555 = js_mcall(ORDER_3554, W[414], M_flatMap, 1, Vs({ js_fn(w502, Vs({ O(M_3544) }), 1) })); (void)MOVES_3555;
+bset(STOPS_3553, ({ V t_3834 = js_arr(nullptr, 0); js_push(t_3834, js_objlit(KT[352], Vs({ S(W[40]), get(T_3551->v[0], W[42], &C[2209]), js_arr(Vs({ S(W[475]) }), 1), js_arr(Vs({ S(W[23]) }), 1) }), 4)); js_push_all(t_3834, get(P_3541->v[0], W[645], &C[2210])); js_push(t_3834, js_objlit(KT[352], Vs({ S(W[43]), get(T_3551->v[0], W[43], &C[2211]), js_arr(Vs({ S(W[475]) }), 1), js_arr(Vs({ S(W[23]) }), 1) }), 4)); t_3834; }));
+V ORDER_3554 = js_arr(Vs({ S(W[669]), S(W[696]), S(W[715]), S(W[710]), S(W[677]) }), 5); (void)ORDER_3554;
+V MOVES_3555 = js_mcall(ORDER_3554, W[412], M_flatMap, 1, Vs({ js_fn(w502, Vs({ O(M_3544) }), 1) })); (void)MOVES_3555;
 bset(g_3556, NUL_());
-bset(B_3557, js_mcall(Y_3542->v[0], W[838], M_none, 1, Vs({ ({ auto t_3835 = get(opt_3540->v[0], W[50], &C[2214]); tru(t_3835) ? t_3835 : js_mcall(P_3541->v[0], W[654], M_none, 0, nullptr); }) })));
+bset(B_3557, js_mcall(Y_3542->v[0], W[837], M_none, 1, Vs({ ({ auto t_3835 = get(opt_3540->v[0], W[50], &C[2214]); tru(t_3835) ? t_3835 : js_mcall(P_3541->v[0], W[652], M_none, 0, nullptr); }) })));
 bset(R_3558, val(180));
 bset(at_3559, ((eq(get(opt_3540->v[0], W[92], &C[2215]), UNDEF)) ? N((float)(1)) : get(opt_3540->v[0], W[92], &C[2216])));
 bset(attr_3560, S(W[23]));
@@ -8059,13 +8059,13 @@ bset(look_3576, js_arr(Vs({ N((float)(0)), N((float)(0)) }), 2));
 bset(clock_3577, val(0));
 bset(meet_3578, val(0));
 bset(turn_3579, val(0));
-bset(life_3580, js_mcall(get(js_global("window"), W[962], &C[2217]), W[961], M_none, 0, nullptr));
-bset(idle_3581, js_mcall(M_3544->v[0], W[772], M_none, 1, Vs({ S(W[677]) })));
+bset(life_3580, js_mcall(get(js_global("window"), W[961], &C[2217]), W[960], M_none, 0, nullptr));
+bset(idle_3581, js_mcall(M_3544->v[0], W[770], M_none, 1, Vs({ S(W[675]) })));
 bset(stop_3582, js_fn(w504, Vs({ O(STOPS_3553), O(at_3559) }), 2));
 bset(part_3583, js_fn(w505, Vs({ O(P_3541), O(at_3559) }), 2));
 bset(isPart_3584, js_fn(w506, Vs({ O(at_3559), O(P_3541) }), 2));
 bset(tell_3585, js_fn(w507, Vs({ O(opt_3540), O(api_3622) }), 2));
-(void)js_mcall(B_3557->v[0], W[801], M_none, 1, Vs({ idle_3581->v[0] }));
+(void)js_mcall(B_3557->v[0], W[800], M_none, 1, Vs({ idle_3581->v[0] }));
 (void)js_mcall(B_3557->v[0], W[163], M_none, 1, Vs({ N(0.05f) }));
 bset(row_3573, at_3559->v[0]);
 bset(moveOf_3586, js_fn(w508, Vs({ MOVES_3555, O(M_3544) }), 2));
@@ -8104,36 +8104,36 @@ bset(name_3618, js_fn(w541, Vs({ O(stop_3582), O(who_3569), O(T_3551), O(moveNo_
 
 
 
-bset(api_3622, ({ V t_3840 = js_objlit(nullptr, nullptr, 0); { V g_ = js_fn(w555, Vs({ O(B_3557) }), 1); g_.t = T_GET; js_put(t_3840, W[50], g_); } { V g_ = js_fn(w556, Vs({ O(stop_3582) }), 1); g_.t = T_GET; js_put(t_3840, W[971], g_); } { V g_ = js_fn(w557, Vs({ O(attr_3560) }), 1); g_.t = T_GET; js_put(t_3840, W[1001], g_); } { V g_ = js_fn(w558, Vs({ O(moveOf_3586), O(moveNo_3567) }), 2); g_.t = T_GET; js_put(t_3840, W[43], g_); } js_put(t_3840, W[1002], MOVES_3555); js_put(t_3840, W[330], B_3557->v[0]); js_put(t_3840, W[800], js_fn(w559, Vs({ O(settle_3609), O(wear_3590), O(stop_3582), O(people_3568), O(tell_3585) }), 5)); js_put(t_3840, W[969], js_fn(w560, Vs({ O(settle_3609), O(run_3575), O(row_3573), O(STOPS_3553), O(go_3594) }), 5)); js_put(t_3840, W[1003], anyone_3595->v[0]); js_put(t_3840, W[801], js_fn(w562, Vs({ O(settle_3609), O(stop_3582), O(at_3559), O(row_3573), O(STOPS_3553), O(run_3575), O(attr_3560), O(play_3592), MOVES_3555 }), 9)); js_put(t_3840, W[132], js_fn(w564, Vs({ O(B_3557) }), 1)); js_put(t_3840, W[1004], press_3610); js_put(t_3840, W[807], drag_3611); js_put(t_3840, W[972], end_3612); js_put(t_3840, W[1005], aim_3613->v[0]); js_put(t_3840, W[1006], key_3615); js_put(t_3840, W[163], step_3620->v[0]); js_put(t_3840, W[326], paint_3621); { V g_ = js_fn(w565, Vs({ O(stop_3582), O(name_3618) }), 2); g_.t = T_GET; js_put(t_3840, W[47], g_); } t_3840; }));
+bset(api_3622, ({ V t_3840 = js_objlit(nullptr, nullptr, 0); { V g_ = js_fn(w555, Vs({ O(B_3557) }), 1); g_.t = T_GET; js_put(t_3840, W[50], g_); } { V g_ = js_fn(w556, Vs({ O(stop_3582) }), 1); g_.t = T_GET; js_put(t_3840, W[970], g_); } { V g_ = js_fn(w557, Vs({ O(attr_3560) }), 1); g_.t = T_GET; js_put(t_3840, W[1000], g_); } { V g_ = js_fn(w558, Vs({ O(moveOf_3586), O(moveNo_3567) }), 2); g_.t = T_GET; js_put(t_3840, W[43], g_); } js_put(t_3840, W[1001], MOVES_3555); js_put(t_3840, W[328], B_3557->v[0]); js_put(t_3840, W[799], js_fn(w559, Vs({ O(settle_3609), O(wear_3590), O(stop_3582), O(people_3568), O(tell_3585) }), 5)); js_put(t_3840, W[968], js_fn(w560, Vs({ O(settle_3609), O(run_3575), O(row_3573), O(STOPS_3553), O(go_3594) }), 5)); js_put(t_3840, W[1002], anyone_3595->v[0]); js_put(t_3840, W[800], js_fn(w562, Vs({ O(settle_3609), O(stop_3582), O(at_3559), O(row_3573), O(STOPS_3553), O(run_3575), O(attr_3560), O(play_3592), MOVES_3555 }), 9)); js_put(t_3840, W[132], js_fn(w564, Vs({ O(B_3557) }), 1)); js_put(t_3840, W[1003], press_3610); js_put(t_3840, W[806], drag_3611); js_put(t_3840, W[971], end_3612); js_put(t_3840, W[1004], aim_3613->v[0]); js_put(t_3840, W[1005], key_3615); js_put(t_3840, W[163], step_3620->v[0]); js_put(t_3840, W[324], paint_3621); { V g_ = js_fn(w565, Vs({ O(stop_3582), O(name_3618) }), 2); g_.t = T_GET; js_put(t_3840, W[47], g_); } t_3840; }));
 return api_3622->v[0];
 return UNDEF;
 }
 static V w501(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b501((n > 0 ? A[0] : UNDEF))); }
 /* the script avatar-round.js */
 static void s566(void) {
-set(js_global("window"), W[1007], js_fn(w501, nullptr, 0), &C[2257]);
+set(js_global("window"), W[1006], js_fn(w501, nullptr, 0), &C[2257]);
 
 }
 /* kept, circle-avatar.js:6 */
 static V b569(V *E) {
-{ return js_mcall(get(js_global("window"), W[661], &C[2270]), W[660], M_none, 1, Vs({ js_mcall(js_global("localStorage"), W[1009], M_getItem, 1, Vs({ E[0] })) })); }
+{ return js_mcall(get(js_global("window"), W[659], &C[2270]), W[658], M_none, 1, Vs({ js_mcall(js_global("localStorage"), W[1008], M_getItem, 1, Vs({ E[0] })) })); }
 return UNDEF;
 }
 static V w569(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b569(E)); }
 /* keep, circle-avatar.js:6 */
 static V b570(V *E) {
-{ (void)js_mcall(js_global("localStorage"), W[1010], M_setItem, 2, Vs({ E[0], js_mcall(get(js_global("window"), W[661], &C[2271]), W[659], M_none, 1, Vs({ get(E[1].o->v[0], W[50], &C[2272]) })) })); }
+{ (void)js_mcall(js_global("localStorage"), W[1009], M_setItem, 2, Vs({ E[0], js_mcall(get(js_global("window"), W[659], &C[2271]), W[657], M_none, 1, Vs({ get(E[1].o->v[0], W[50], &C[2272]) })) })); }
 return UNDEF;
 }
 static V w570(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b570(E)); }
 /* open, circle-avatar.js:7 */
 static V b571(V *E) {
-return ({ auto t_3892 = E[0].o->v[0]; tru(t_3892) ? t_3892 : ({ auto t_3893 = js_mcall(js_global("window"), W[1007], M_none, 1, Vs({ js_objlit(KT[354], Vs({ ({ auto t_3894 = js_call(E[1], 0, nullptr); tru(t_3894) ? t_3894 : js_mcall(get(js_global("window"), W[661], &C[2273]), W[654], M_none, 0, nullptr); }), N((float)(3)), B(false), E[2], E[3] }), 5) })); bset(E[0].o, t_3893); t_3893; }); });
+return ({ auto t_3892 = E[0].o->v[0]; tru(t_3892) ? t_3892 : ({ auto t_3893 = js_mcall(js_global("window"), W[1006], M_none, 1, Vs({ js_objlit(KT[354], Vs({ ({ auto t_3894 = js_call(E[1], 0, nullptr); tru(t_3894) ? t_3894 : js_mcall(get(js_global("window"), W[659], &C[2273]), W[652], M_none, 0, nullptr); }), N((float)(3)), B(false), E[2], E[3] }), 5) })); bset(E[0].o, t_3893); t_3893; }); });
 }
 static V w571(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b571(E)); }
 /* at, circle-avatar.js:7 */
 static V b572(V *E, float x_3854, float y_3855) {
-V t_3895 = js_mcall(E[0], W[1011], M_none, 0, nullptr); V cx_3856 = get(t_3895, W[1012], &C[2274]); (void)cx_3856; V cy_3857 = get(t_3895, W[1013], &C[2275]); (void)cy_3857; V R_3858 = get(t_3895, W[664], &C[2276]); (void)R_3858;
+V t_3895 = js_mcall(E[0], W[1010], M_none, 0, nullptr); V cx_3856 = get(t_3895, W[1011], &C[2274]); (void)cx_3856; V cy_3857 = get(t_3895, W[1012], &C[2275]); (void)cy_3857; V R_3858 = get(t_3895, W[662], &C[2276]); (void)R_3858;
 return js_arr(Vs({ N((((x_3854 - num(cx_3856)) / num(R_3858)) * (float)(180))), N((((y_3855 - num(cy_3857)) / num(R_3858)) * (float)(180))) }), 2);
 return UNDEF;
 }
@@ -8141,28 +8141,28 @@ static V w572(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b
 /* a function, circle-avatar.js:9 */
 static V b574(V *E, V x_3859, float cx_3860, float cy_3861, float R_3862) {
 (void)js_mcall(x_3859, W[228], M_save, 0, nullptr);
-(void)js_mcall(x_3859, W[301], M_translate, 2, Vs({ N((cx_3860 - R_3862)), N((cy_3861 - R_3862)) }));
-(void)js_mcall(x_3859, W[303], M_scale, 2, Vs({ N((R_3862 / (float)(180))), N((R_3862 / (float)(180))) }));
-(void)js_mcall(js_call(E[0], 0, nullptr), W[326], M_none, 1, Vs({ x_3859 }));
+(void)js_mcall(x_3859, W[298], M_translate, 2, Vs({ N((cx_3860 - R_3862)), N((cy_3861 - R_3862)) }));
+(void)js_mcall(x_3859, W[300], M_scale, 2, Vs({ N((R_3862 / (float)(180))), N((R_3862 / (float)(180))) }));
+(void)js_mcall(js_call(E[0], 0, nullptr), W[324], M_none, 1, Vs({ x_3859 }));
 (void)js_mcall(x_3859, W[237], M_restore, 0, nullptr);
 return UNDEF;
 }
 static V w574(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b574(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? num(A[1]) : NAN), (n > 2 ? num(A[2]) : NAN), (n > 3 ? num(A[3]) : NAN))); }
 /* a function, circle-avatar.js:10 */
 static V b576(V *E, V p_3865, V q_3866) {
-return js_mcall(E[0].o->v[0], W[807], M_none, 1, Vs({ js_call(E[1], 2, Vs({ p_3865, q_3866 })) }));
+return js_mcall(E[0].o->v[0], W[806], M_none, 1, Vs({ js_call(E[1], 2, Vs({ p_3865, q_3866 })) }));
 }
 static V w576(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b576(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
 /* a function, circle-avatar.js:10 */
 static V b577(V *E) {
-(void)js_mcall(E[0].o->v[0], W[972], M_none, 0, nullptr);
+(void)js_mcall(E[0].o->v[0], W[971], M_none, 0, nullptr);
 (void)js_call(E[1], 0, nullptr);
 return UNDEF;
 }
 static V w577(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b577(E)); }
 /* a function, circle-avatar.js:10 */
 static V b575(V *E, V x_3863, V y_3864) {
-(void)({ V t_3899 = js_call(E[0], 0, nullptr); js_mcall(t_3899, W[1004], M_none, 1, Vs({ js_call(E[1], 2, Vs({ x_3863, y_3864 })) })); });
+(void)({ V t_3899 = js_call(E[0], 0, nullptr); js_mcall(t_3899, W[1003], M_none, 1, Vs({ js_call(E[1], 2, Vs({ x_3863, y_3864 })) })); });
 return js_objlit(KT[355], Vs({ js_fn(w576, Vs({ O(E[2].o), E[1] }), 2), js_fn(w577, Vs({ O(E[2].o), E[3] }), 2) }), 2);
 return UNDEF;
 }
@@ -8176,58 +8176,58 @@ return 0;
 static V w578(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b578(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, circle-avatar.js:11 */
 static V b579(V *E) {
-if (tru(E[0].o->v[0])) { (void)js_mcall(E[0].o->v[0], W[972], M_none, 0, nullptr);
+if (tru(E[0].o->v[0])) { (void)js_mcall(E[0].o->v[0], W[971], M_none, 0, nullptr);
 (void)js_call(E[1], 0, nullptr); }
 return UNDEF;
 }
 static V w579(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b579(E)); }
 /* page, circle-avatar.js:8 */
 static V b573(V *E) {
-return js_objlit(KT[356], Vs({ B(true), S(W[413]), B(true), js_arr(nullptr, 0), js_fn(w574, Vs({ E[0] }), 1), js_fn(w575, Vs({ E[0], E[1], O(E[2].o), E[3] }), 4), js_fn(w578, Vs({ E[0] }), 1), js_fn(w579, Vs({ O(E[2].o), E[3] }), 2) }), 8);
+return js_objlit(KT[356], Vs({ B(true), S(W[411]), B(true), js_arr(nullptr, 0), js_fn(w574, Vs({ E[0] }), 1), js_fn(w575, Vs({ E[0], E[1], O(E[2].o), E[3] }), 4), js_fn(w578, Vs({ E[0] }), 1), js_fn(w579, Vs({ O(E[2].o), E[3] }), 2) }), 8);
 }
 static V w573(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b573(E)); }
 /* a function, circle-avatar.js:15 */
 static V b581(V *E) {
-return js_mcall(E[0], W[1019], M_none, 0, nullptr);
+return js_mcall(E[0], W[1018], M_none, 0, nullptr);
 }
 static V w581(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b581(E)); }
 /* a function, circle-avatar.js:15 */
 static bool b582(V *E) {
-return ((num(js_mcall(E[0], W[1020], M_none, 0, nullptr)) > (float)(0)));
+return ((num(js_mcall(E[0], W[1019], M_none, 0, nullptr)) > (float)(0)));
 }
 static V w582(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b582(E)); }
 /* a function, circle-avatar.js:15 */
 static V b583(V *E, V dt_3869) {
-return js_mcall(E[0], W[1021], M_none, 1, Vs({ dt_3869 }));
+return js_mcall(E[0], W[1020], M_none, 1, Vs({ dt_3869 }));
 }
 static V w583(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b583(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, circle-avatar.js:15 */
 static V b584(V *E) {
-return js_mcall(E[0], W[1022], M_none, 0, nullptr);
+return js_mcall(E[0], W[1021], M_none, 0, nullptr);
 }
 static V w584(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b584(E)); }
 /* a function, circle-avatar.js:15 */
 static V b585(V *E) {
-return js_mcall(E[0], W[1023], M_none, 0, nullptr);
+return js_mcall(E[0], W[1022], M_none, 0, nullptr);
 }
 static V w585(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b585(E)); }
 /* a function, circle-avatar.js:15 */
 static V b586(V *E) {
-return js_mcall(E[0], W[1024], M_none, 0, nullptr);
+return js_mcall(E[0], W[1023], M_none, 0, nullptr);
 }
 static V w586(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b586(E)); }
 /* a function, circle-avatar.js:15 */
 static V b587(V *E) {
-return js_mcall(E[0], W[1025], M_none, 0, nullptr);
+return js_mcall(E[0], W[1024], M_none, 0, nullptr);
 }
 static V w587(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b587(E)); }
 /* a function, circle-avatar.js:15 */
 static V b588(V *E, V g_3870, V him_3871) {
 (void)js_mcall(g_3870, W[228], M_save, 0, nullptr);
-(void)js_mcall(g_3870, W[301], M_translate, 2, Vs({ js_mcall(E[0], W[1026], M_none, 0, nullptr), js_mcall(E[0], W[1027], M_none, 0, nullptr) }));
-(void)js_mcall(g_3870, W[302], M_rotate, 1, Vs({ js_mcall(E[0], W[1028], M_none, 0, nullptr) }));
-(void)js_mcall(g_3870, W[303], M_scale, 2, Vs({ js_mcall(E[0], W[1029], M_none, 0, nullptr), js_mcall(E[0], W[1029], M_none, 0, nullptr) }));
-(void)js_mcall(g_3870, W[301], M_translate, 2, Vs({ N((float)(0)), N((-num(js_mcall(E[0], W[1030], M_none, 0, nullptr)))) }));
+(void)js_mcall(g_3870, W[298], M_translate, 2, Vs({ js_mcall(E[0], W[1025], M_none, 0, nullptr), js_mcall(E[0], W[1026], M_none, 0, nullptr) }));
+(void)js_mcall(g_3870, W[299], M_rotate, 1, Vs({ js_mcall(E[0], W[1027], M_none, 0, nullptr) }));
+(void)js_mcall(g_3870, W[300], M_scale, 2, Vs({ js_mcall(E[0], W[1028], M_none, 0, nullptr), js_mcall(E[0], W[1028], M_none, 0, nullptr) }));
+(void)js_mcall(g_3870, W[298], M_translate, 2, Vs({ N((float)(0)), N((-num(js_mcall(E[0], W[1029], M_none, 0, nullptr)))) }));
 (void)js_call(him_3871, 1, Vs({ g_3870 }));
 (void)js_mcall(g_3870, W[237], M_restore, 0, nullptr);
 return UNDEF;
@@ -8235,8 +8235,8 @@ return UNDEF;
 static V w588(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b588(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
 /* a function, circle-avatar.js:16 */
 static V b589(V *E, V him_3872) {
-V q_3873 = js_mcall(get(js_global("window"), W[1018], &C[2278]), W[1031], M_none, 2, Vs({ him_3872, get(E[0], W[1032], &C[2279]) })); (void)q_3873;
-bset(E[1].o, (tru(q_3873) ? js_mcall(js_global("window"), W[1018], M_none, 2, Vs({ get(q_3873, W[151], &C[2280]), get(q_3873, W[846], &C[2281]) })) : NUL_()));
+V q_3873 = js_mcall(get(js_global("window"), W[1017], &C[2278]), W[1030], M_none, 2, Vs({ him_3872, get(E[0], W[1031], &C[2279]) })); (void)q_3873;
+bset(E[1].o, (tru(q_3873) ? js_mcall(js_global("window"), W[1017], M_none, 2, Vs({ get(q_3873, W[151], &C[2280]), get(q_3873, W[845], &C[2281]) })) : NUL_()));
 return UNDEF;
 }
 static V w589(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b589(E, (n > 0 ? A[0] : UNDEF))); }
@@ -8248,7 +8248,7 @@ static V w590(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b
 /* a function, circle-avatar.js:16 */
 static V b591(V *E, V dt_3874) {
 if (tru(E[0].o->v[0])) { (void)js_mcall(E[0].o->v[0], W[163], M_none, 1, Vs({ dt_3874 }));
-if (tru(get(E[0].o->v[0], W[1033], &C[2282]))) { bset(E[0].o, NUL_()); } }
+if (tru(get(E[0].o->v[0], W[1032], &C[2282]))) { bset(E[0].o, NUL_()); } }
 return UNDEF;
 }
 static V w591(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b591(E, (n > 0 ? A[0] : UNDEF))); }
@@ -8260,29 +8260,29 @@ return UNDEF;
 static V w592(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b592(E)); }
 /* a function, circle-avatar.js:16 */
 static V b593(V *E) {
-return (tru(E[0].o->v[0]) ? idx(get(E[0].o->v[0], W[1034], &C[2283]), 0) : N((float)(0)));
+return (tru(E[0].o->v[0]) ? idx(get(E[0].o->v[0], W[1033], &C[2283]), 0) : N((float)(0)));
 }
 static V w593(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b593(E)); }
 /* a function, circle-avatar.js:16 */
 static V b594(V *E) {
-return (tru(E[0].o->v[0]) ? idx(get(E[0].o->v[0], W[1034], &C[2284]), 1) : N((float)(0)));
+return (tru(E[0].o->v[0]) ? idx(get(E[0].o->v[0], W[1033], &C[2284]), 1) : N((float)(0)));
 }
 static V w594(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b594(E)); }
 /* a function, circle-avatar.js:16 */
 static V b595(V *E) {
-return (tru(E[0].o->v[0]) ? get(E[0].o->v[0], W[1035], &C[2285]) : N((float)(9)));
+return (tru(E[0].o->v[0]) ? get(E[0].o->v[0], W[1034], &C[2285]) : N((float)(9)));
 }
 static V w595(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b595(E)); }
 /* a function, circle-avatar.js:16 */
 static V b596(V *E, V g_3875, V him_3876) {
-V m_3877 = js_mcall(g_3875, W[1036], M_none, 0, nullptr); (void)m_3877;
-if (tru(E[0].o->v[0])) { (void)js_mcall(E[0].o->v[0], W[326], M_none, 4, Vs({ g_3875, N(hyp(num(get(m_3877, W[853], &C[2286])), num(get(m_3877, W[662], &C[2287])))), him_3876, get(E[1], W[1032], &C[2288]) })); } else { (void)js_call(him_3876, 1, Vs({ g_3875 })); }
+V m_3877 = js_mcall(g_3875, W[1035], M_none, 0, nullptr); (void)m_3877;
+if (tru(E[0].o->v[0])) { (void)js_mcall(E[0].o->v[0], W[324], M_none, 4, Vs({ g_3875, N(hyp(num(get(m_3877, W[852], &C[2286])), num(get(m_3877, W[660], &C[2287])))), him_3876, get(E[1], W[1031], &C[2288]) })); } else { (void)js_call(him_3876, 1, Vs({ g_3875 })); }
 return UNDEF;
 }
 static V w596(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b596(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? A[1] : UNDEF))); }
 /* across, circle-avatar.js:14 */
 static V b580(V *E) {
-if (!tru(get(js_global("window"), W[1018], &C[2277]))) { return js_objlit(KT[357], Vs({ js_fn(w581, Vs({ E[0] }), 1), js_fn(w582, Vs({ E[0] }), 1), js_fn(w583, Vs({ E[0] }), 1), js_fn(w584, Vs({ E[0] }), 1), js_fn(w585, Vs({ E[0] }), 1), js_fn(w586, Vs({ E[0] }), 1), js_fn(w587, Vs({ E[0] }), 1), js_fn(w588, Vs({ E[0] }), 1) }), 8); }
+if (!tru(get(js_global("window"), W[1017], &C[2277]))) { return js_objlit(KT[357], Vs({ js_fn(w581, Vs({ E[0] }), 1), js_fn(w582, Vs({ E[0] }), 1), js_fn(w583, Vs({ E[0] }), 1), js_fn(w584, Vs({ E[0] }), 1), js_fn(w585, Vs({ E[0] }), 1), js_fn(w586, Vs({ E[0] }), 1), js_fn(w587, Vs({ E[0] }), 1), js_fn(w588, Vs({ E[0] }), 1) }), 8); }
 Obj *b_3868 = box(NUL_());
 return js_objlit(KT[357], Vs({ js_fn(w589, Vs({ E[0], O(b_3868) }), 2), js_fn(w590, Vs({ O(b_3868) }), 1), js_fn(w591, Vs({ O(b_3868) }), 1), js_fn(w592, Vs({ O(b_3868) }), 1), js_fn(w593, Vs({ O(b_3868) }), 1), js_fn(w594, Vs({ O(b_3868) }), 1), js_fn(w595, Vs({ O(b_3868) }), 1), js_fn(w596, Vs({ O(b_3868), E[0] }), 2) }), 8);
 return UNDEF;
@@ -8290,7 +8290,7 @@ return UNDEF;
 static V w580(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b580(E)); }
 /* a function, circle-avatar.js:19 */
 static V b598(V *E, V q_3883) {
-return js_mcall(E[0], W[271], M_none, 1, Vs({ q_3883 }));
+return js_mcall(E[0], W[269], M_none, 1, Vs({ q_3883 }));
 }
 static V w598(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b598(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, circle-avatar.js:19 */
@@ -8300,44 +8300,44 @@ return (false);
 static V w599(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b599()); }
 /* a function, circle-avatar.js:20 */
 static V b601(V *E) {
-return js_mcall(E[0], W[214], M_none, 0, nullptr);
+return js_mcall(E[0], W[305], M_none, 0, nullptr);
 }
 static V w601(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b601(E)); }
 /* a function, circle-avatar.js:20 */
 static V b602(V *E) {
-return js_mcall(E[0], W[308], M_none, 0, nullptr);
+return js_mcall(E[0], W[306], M_none, 0, nullptr);
 }
 static V w602(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b602(E)); }
 /* a function, circle-avatar.js:20 */
 static V b603(V *E) {
-return js_mcall(E[0], W[323], M_none, 0, nullptr);
+return js_mcall(E[0], W[321], M_none, 0, nullptr);
 }
 static V w603(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b603(E)); }
 /* a function, circle-avatar.js:20 */
 static V b604(V *E) {
-return js_mcall(E[0], W[324], M_none, 0, nullptr);
+return js_mcall(E[0], W[322], M_none, 0, nullptr);
 }
 static V w604(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b604(E)); }
 /* a function, circle-avatar.js:20 */
 static V b605(V *E) {
-return js_mcall(E[0], W[325], M_none, 0, nullptr);
+return js_mcall(E[0], W[323], M_none, 0, nullptr);
 }
 static V w605(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b605(E)); }
 /* make, circle-avatar.js:20 */
 static V b600(V *E) {
-if (tru(E[0].o->v[0])) { (void)js_mcall(E[0].o->v[0], W[972], M_none, 0, nullptr); }
+if (tru(E[0].o->v[0])) { (void)js_mcall(E[0].o->v[0], W[971], M_none, 0, nullptr); }
 bset(E[1].o, js_mcall(E[2], W[40], M_none, 0, nullptr));
-bset(E[3].o, js_mcall(E[2], W[965], M_none, 0, nullptr));
-V own_3884 = ({ auto t_3900 = js_call(E[4], 0, nullptr); tru(t_3900) ? t_3900 : js_mcall(get(js_global("window"), W[661], &C[2289]), W[654], M_none, 0, nullptr); }); (void)own_3884;
-(void)js_mcall(E[2], W[291], M_none, 1, Vs({ js_mcall(js_global("window"), W[963], M_none, 1, Vs({ own_3884 })) }));
-bset(E[0].o, js_mcall(js_global("window"), W[973], M_none, 1, Vs({ js_objlit(KT[359], Vs({ own_3884, E[1].o->v[0], js_mcall(E[2], W[181], M_none, 0, nullptr), E[3].o->v[0], js_fn(w601, Vs({ E[2] }), 1), js_fn(w602, Vs({ E[2] }), 1), js_mcall(E[2], W[180], M_none, 0, nullptr), js_fn(w603, Vs({ E[2] }), 1), js_fn(w604, Vs({ E[2] }), 1), js_fn(w605, Vs({ E[2] }), 1), E[5], get(E[2], W[970], &C[2290]), js_call(E[6], 0, nullptr) }), 13) })));
+bset(E[3].o, js_mcall(E[2], W[964], M_none, 0, nullptr));
+V own_3884 = ({ auto t_3900 = js_call(E[4], 0, nullptr); tru(t_3900) ? t_3900 : js_mcall(get(js_global("window"), W[659], &C[2289]), W[652], M_none, 0, nullptr); }); (void)own_3884;
+(void)js_mcall(E[2], W[288], M_none, 1, Vs({ js_mcall(js_global("window"), W[962], M_none, 1, Vs({ own_3884 })) }));
+bset(E[0].o, js_mcall(js_global("window"), W[972], M_none, 1, Vs({ js_objlit(KT[359], Vs({ own_3884, E[1].o->v[0], js_mcall(E[2], W[181], M_none, 0, nullptr), E[3].o->v[0], js_fn(w601, Vs({ E[2] }), 1), js_fn(w602, Vs({ E[2] }), 1), js_mcall(E[2], W[180], M_none, 0, nullptr), js_fn(w603, Vs({ E[2] }), 1), js_fn(w604, Vs({ E[2] }), 1), js_fn(w605, Vs({ E[2] }), 1), E[5], get(E[2], W[969], &C[2290]), js_call(E[6], 0, nullptr) }), 13) })));
 return UNDEF;
 }
 static V w600(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b600(E)); }
 /* a function, circle-avatar.js:22 */
 static bool b606(V *E, V dt_3885) {
-if (((!eq(E[0].o->v[0], js_mcall(E[1], W[40], M_none, 0, nullptr))) || (!eq(E[2].o->v[0], js_mcall(E[1], W[965], M_none, 0, nullptr))))) { (void)js_call(E[3], 0, nullptr); }
-(void)js_mcall(E[4].o->v[0], W[855], M_none, 1, Vs({ js_mcall(E[1], W[181], M_none, 0, nullptr) }));
+if (((!eq(E[0].o->v[0], js_mcall(E[1], W[40], M_none, 0, nullptr))) || (!eq(E[2].o->v[0], js_mcall(E[1], W[964], M_none, 0, nullptr))))) { (void)js_call(E[3], 0, nullptr); }
+(void)js_mcall(E[4].o->v[0], W[854], M_none, 1, Vs({ js_mcall(E[1], W[181], M_none, 0, nullptr) }));
 (void)js_mcall(E[4].o->v[0], W[163], M_none, 1, Vs({ dt_3885 }));
 return (true);
 return 0;
@@ -8346,9 +8346,9 @@ static V w606(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b
 /* a function, circle-avatar.js:22 */
 static V b607(V *E, V x_3886, float cx_3887, float cy_3888, float R_3889) {
 (void)js_mcall(x_3886, W[228], M_save, 0, nullptr);
-(void)js_mcall(x_3886, W[301], M_translate, 2, Vs({ N((cx_3887 - R_3889)), N((cy_3888 - R_3889)) }));
-(void)js_mcall(x_3886, W[303], M_scale, 2, Vs({ N((R_3889 / (float)(180))), N((R_3889 / (float)(180))) }));
-(void)js_mcall(E[0].o->v[0], W[326], M_none, 4, Vs({ x_3886, js_mcall(E[1], W[1037], M_none, 0, nullptr), js_mcall(E[1], W[1038], M_none, 0, nullptr), js_mcall(E[1], W[1039], M_none, 0, nullptr) }));
+(void)js_mcall(x_3886, W[298], M_translate, 2, Vs({ N((cx_3887 - R_3889)), N((cy_3888 - R_3889)) }));
+(void)js_mcall(x_3886, W[300], M_scale, 2, Vs({ N((R_3889 / (float)(180))), N((R_3889 / (float)(180))) }));
+(void)js_mcall(E[0].o->v[0], W[324], M_none, 4, Vs({ x_3886, js_mcall(E[1], W[1036], M_none, 0, nullptr), js_mcall(E[1], W[1037], M_none, 0, nullptr), js_mcall(E[1], W[1038], M_none, 0, nullptr) }));
 (void)js_mcall(x_3886, W[237], M_restore, 0, nullptr);
 return UNDEF;
 }
@@ -8361,12 +8361,12 @@ return UNDEF;
 static V w608(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b608()); }
 /* a function, circle-avatar.js:22 */
 static V b609(V *E) {
-return js_mcall(E[0].o->v[0], W[913], M_none, 0, nullptr);
+return js_mcall(E[0].o->v[0], W[912], M_none, 0, nullptr);
 }
 static V w609(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b609(E)); }
 /* stage, circle-avatar.js:18 */
 static V b597(V *E) {
-V FACE_3878 = js_mcall(js_global("window"), W[295], M_none, 1, Vs({ js_objlit(KT[358], Vs({ js_fn(w598, Vs({ E[0] }), 1), js_fn(w599, nullptr, 0) }), 2) })); (void)FACE_3878;
+V FACE_3878 = js_mcall(js_global("window"), W[292], M_none, 1, Vs({ js_objlit(KT[358], Vs({ js_fn(w598, Vs({ E[0] }), 1), js_fn(w599, nullptr, 0) }), 2) })); (void)FACE_3878;
 Obj *S_3879 = box(NUL_());
 Obj *who_3880 = box(val(0));
 Obj *clock_3881 = box(val(0));
@@ -8383,13 +8383,13 @@ return !!tru(js_call(E[0], 0, nullptr));
 static V w610(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b610(E)); }
 /* a function, circle-avatar.js:24 */
 static V b611(V *E) {
-{ return ({ auto t_3901 = js_mcall(js_global("localStorage"), W[1009], M_getItem, 1, Vs({ E[0] })); tru(t_3901) ? t_3901 : S(W[413]); }); }
+{ return ({ auto t_3901 = js_mcall(js_global("localStorage"), W[1008], M_getItem, 1, Vs({ E[0] })); tru(t_3901) ? t_3901 : S(W[411]); }); }
 return UNDEF;
 }
 static V w611(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b611(E)); }
 /* a function, circle-avatar.js:24 */
 static V b612(V *E) {
-return js_mcall(js_global("window"), W[963], M_none, 1, Vs({ ({ auto t_3902 = js_call(E[0], 0, nullptr); tru(t_3902) ? t_3902 : js_mcall(get(js_global("window"), W[661], &C[2291]), W[654], M_none, 0, nullptr); }) }));
+return js_mcall(js_global("window"), W[962], M_none, 1, Vs({ ({ auto t_3902 = js_call(E[0], 0, nullptr); tru(t_3902) ? t_3902 : js_mcall(get(js_global("window"), W[659], &C[2291]), W[652], M_none, 0, nullptr); }) }));
 }
 static V w612(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b612(E)); }
 /* a function, circle-avatar.js:24 */
@@ -8400,12 +8400,12 @@ static V w613(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b
 /* a function, circle-avatar.js:3 */
 static V b568(V api_3842) {
 
-V KEY_3843 = S(W[1008]); (void)KEY_3843;
+V KEY_3843 = S(W[1007]); (void)KEY_3843;
 V T_3844 = get(get(get(get(js_global("window"), W[52], &C[2258]), W[51], &C[2259]), W[50], &C[2260]), W[49], &C[2261]); (void)T_3844;
 V L_3845 = get(get(js_global("window"), W[221], &C[2262]), W[50], &C[2263]); (void)L_3845;
 Obj *A_3846 = box(NUL_());
-(void)({ V t_3890 = get(get(js_global("window"), W[661], &C[2264]), W[649], &C[2265]); js_assign(t_3890, get(T_3844, W[45], &C[2266])); t_3890; });
-(void)({ V t_3891 = get(get(js_global("window"), W[661], &C[2267]), W[650], &C[2268]); js_assign(t_3891, get(T_3844, W[46], &C[2269])); t_3891; });
+(void)({ V t_3890 = get(get(js_global("window"), W[659], &C[2264]), W[647], &C[2265]); js_assign(t_3890, get(T_3844, W[45], &C[2266])); t_3890; });
+(void)({ V t_3891 = get(get(js_global("window"), W[659], &C[2267]), W[648], &C[2268]); js_assign(t_3891, get(T_3844, W[46], &C[2269])); t_3891; });
 V kept_3847 = js_fn(w569, Vs({ KEY_3843 }), 1); (void)kept_3847;
 V keep_3848 = js_fn(w570, Vs({ KEY_3843, O(A_3846) }), 2); (void)keep_3848;
 V open_3849 = js_fn(w571, Vs({ O(A_3846), kept_3847, T_3844, L_3845 }), 4); (void)open_3849;
@@ -8419,8 +8419,8 @@ return UNDEF;
 static V w568(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b568((n > 0 ? A[0] : UNDEF))); }
 /* the script circle-avatar.js */
 static void s614(void) {
-set(js_global("window"), W[1043], js_fn(w568, nullptr, 0), &C[2292]);
+set(js_global("window"), W[1042], js_fn(w568, nullptr, 0), &C[2292]);
 
 }
 static void start(void) { const uint16_t *k = KI; const Str **o = KT_; for (int i = 0; i < 363; i++) { int n = *k++; KT[i] = o; while (n--) *o++ = W[*k++]; } for (V &g : G) g = UNDEF; s2(); s59(); s71(); s112(); s154(); s173(); s232(); s456(); s499(); s566(); s614(); }
-extern const JsPart js_avatar = { WS, W, 1044, G, 249, start };
+extern const JsPart js_avatar = { WS, W, 1043, G, 249, start };

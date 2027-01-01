@@ -2,6 +2,18 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.628 (2027-01-01)
+
+Screensaver and Advanced on one page each
+- Settings > Display > Screensaver is one still page of four even rows: Start after, Show avatar, Show clock and With seconds, each with its wheel at the right, which grows in when its switch goes on. Preview at the foot starts the screensaver at once, and a touch ends it.
+- The avatar has a page of its own, Settings > Avatar, with Create avatar and Parts.
+- Settings > General > Advanced holds every switch on one page, with no circles. Solid, Fades and Glow stand side by side under Bottom bar and are pale while it is off. The page Bottom bar is gone.
+- Settings > General > Developer has only circles: what was on Tools stands right there. Tools and Word list are gone.
+- A swipe that starts at the bottom edge only goes back: a wheel under the finger no longer turns with it, however the swipe ends.
+- Fixed: while the screensaver was waiting for memory for its first picture, every touch was lost, for up to 12 seconds. A touch now ends the waiting and works on the page.
+- Every wheel magnifies what stands in front.
+- The names on small circles stay clear of the circle's edge.
+
 ## v1.1.627 (2027-01-01)
 
 A way back from every live page, Advanced and Developer stand beside each other, and a clock has its page's own colors

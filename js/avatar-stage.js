@@ -1,4 +1,4 @@
-/* avatar-stage.js: an avatar by himself, with no words and no finger (task 27): all of him, going through his moves one after another, for the screensaver and the live pages of Settings > Display > Screensaver, which show the same full size.
+/* avatar-stage.js: an avatar by himself, with no words and no finger (task 27): all of him, going through his moves one after another, for the screensaver and the live pages of Settings > Avatar, which show the same full size.
    AVATAR_LIFE is what every avatar on a screen does by himself, in the avatar maker (js/avatar-round.js) too: he blinks, looks about, and does a move again and again.
    window.AVATAR_STAGE(opt) answers { step, paint }, or him in a clock (js/clock-faces.js), or the clock alone: points are from the top left of a square of 360, as in AVATAR_SCREEN. Plain script, no library. */
 (() => {
@@ -12,7 +12,7 @@
   }
   window.AVATAR_LIFE = { start, alive };
 
-  /* What is left of him with some of the boxes of Settings > Display > Screensaver > Parts off: on has a bit for each of BOXES, in that order. A part with a style for nothing gets that, the others are not drawn */
+  /* What is left of him with some of the boxes of Settings > Avatar > Parts off: on has a bit for each of BOXES, in that order. A part with a style for nothing gets that, the others are not drawn */
   const BOXES = ['hair', 'brows', 'nose', 'mouth', 'beard', 'marks', 'ears', 'glasses', 'phones', 'hat', 'shirt', 'neck', 'hands', 'pants', 'shoes', 'hold'], NOTHING = { hair: 'Bald', shoes: 'Barefoot' };
   function less(av, on) {
     const a = P.copy(av), hide = {}; let left = on; for (const id of BOXES) { const yes = left % 2; left = Math.floor(left / 2); if (yes) continue; const s = P.of(id, NOTHING[id] || 'None'); if (s >= 0) a[id].s = s; else hide[id] = 1; }

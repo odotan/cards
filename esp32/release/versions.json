@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.628",
+   "board": "big",
+   "file": "jonemo-big-v1.1.628.bin",
+   "sha256": "19e28a4e04c0b7c0dd339154a09f608d5bc4953658d2aa8d4884bb7c32687249",
+   "date": "2027-01-01",
+   "what": "the Screensaver page and the Advanced page, each on one glass"
+ },
+ {
    "version": "1.1.627",
    "board": "big",
    "file": "jonemo-big-v1.1.627.bin",
    "sha256": "f1ddb48a53d2e326ae7dd61bc847c4c71b94441318e18c6f226a8dc90105360e",
    "date": "2027-01-01",
+   "signed": "2027-01-01T01:03:27Z",
    "what": "a way back from every live page, Advanced and Developer, a clock in its page's colors"
  },
  {

@@ -60,17 +60,17 @@ LANG.words({
 "Copied": "已复制",
 "Download from GitHub": "从 GitHub 下载",
 "Where the circle stands": "圆圈的位置",
-"Type a word, or the start of one. Nothing is saved.": "输入一个词，或它的开头。什么都不会保存。",
-"{word} isn’t on the list.": "{word} 不在词表里。",
+
+
 "{words} and {n} more": "{words}，还有 {n} 个",
-"No word on the list starts with {letters}.": "词表里没有以 {letters} 开头的词。",
-"That word is on the list.": "这个词在词表里。",
-"{n} words, all on the list.": "{n} 个词，都在词表里。",
-"Those words are a valid seed phrase. Nothing was saved.": "这些词是有效的助记词。什么都没有保存。",
-"Those words aren’t a valid seed phrase: the last word is a check on the others. Nothing was saved.": "这些词不是有效的助记词：最后一个词是用来校验其他词的。什么都没有保存。",
-"Try the word list with any words.": "用任意的词试试词表。",
-"Start again": "重新开始",
-"Type a word": "输入一个词",
+
+
+
+
+
+
+
+
 "{n} min left": "还剩 {n} 分钟",
 "{n} s left": "还剩 {n} 秒",
 "Can’t work out the sound here: {why}": "这里没法生成声音：{why}",
@@ -440,7 +440,7 @@ LANG.words({
 "The app's memory": "应用的存储",
 "Show avatar": "显示头像",
 "Show tips": "显示提示",
-"Word list": "词表",
+
 "Video": "视频",
 "Erase the app's memory?": "清除应用的存储？",
 "Hold one circle for {n} seconds,\nthen the other.": "先按住一个圆圈 {n} 秒，\n再按另一个。",
@@ -448,7 +448,7 @@ LANG.words({
 "Resetting in": "即将重置",
 "Security": "安全",
 "Extras": "更多功能",
-"Tools": "工具",
+
 "Add to Home Screen": "添加到主屏幕",
 "Eyebrows": "眉毛",
 "Nose": "鼻子",
@@ -887,7 +887,7 @@ LANG.words({
 "Flippers": "脚蹼",
 "Ballet shoes": "芭蕾舞鞋",
 "Bunny slippers": "兔子拖鞋",
-"Show clock": "显示时钟", "Seconds": "秒", "Ball": "小球", "On every page": "每个页面上", "Fill": "填充", "Hand": "指针", "Analog": "指针", "Digital": "数字",
+"Avatar": "头像", "Preview": "预览", "Gliding seconds": "平滑秒针", "With seconds": "显示秒", "Show clock": "显示时钟", "Ball": "小球", "On every page": "每个页面上", "Fill": "填充", "Hand": "指针", "Analog": "指针", "Digital": "数字",
 "of": "/", "Holding": "手里拿着", "Parts": "部件", "My avatar": "我的头像",
 "Balloon": "气球",
 "Microphone": "麦克风",

@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: 6ca624484ad1bb5e8e183108479fdd7278636c20409ecf37dc077f5f06c8b61e */
+/* SHA-256 of shared/words.js: dbc0c9101b76037dd9c14311d69eef0329db86375f1168f60a1927094b8fee23 */
 #pragma once
 #define W_COMMON_BACK "Back"
 #define W_COMMON_NEXT "Next"
@@ -11,8 +11,6 @@
 #define W_COMMON_COULD_NOT_MAKE_WATCH_KEY "Could not make the watch key."
 #define W_COMMON_WI_FI "Wi-Fi"
 #define W_COMMON_USE "Use"
-#define W_COMMON_THOSE_WORDS_MAKE_VALID_SEED "Those words are a valid seed phrase. Nothing was saved."
-#define W_COMMON_THOSE_WORDS_DONT_MAKE_VALID "Those words aren't a valid seed phrase: the last word is a check on the others. Nothing was saved."
 #define W_COMMON_N_WORDS "%d words"
 #define W_COMMON_SHOW_PRIVATE_KEY "Show the private key?"
 #define W_COMMON_ANYONE_WHO_SEES_KEY_CAN_TAKE "Whoever sees it can take all coins at this address. Be alone, no camera."
@@ -145,7 +143,6 @@
 #define W_MAKING_GIVES_12_WORD_SEED_SAME_AS_APP "Gives a 12-word seed phrase, the same as the app"
 #define W_MAKING_NO_TEXT "No text"
 #define W_MAKING_TEXT_DID_NOT_FIT_TRY_AGAIN "The text did not fit. Try again."
-#define W_MAKING_TRY_LETTER_RING_WORD_LIST "Try the keyboard and the word list. Nothing is saved."
 #define W_MAKING_HOW_MANY_WORDS_ARE_SEED "How many words are in your seed phrase?"
 #define W_MAKING_WHERE_SHOULD_SEED_MADE "Where should the seed phrase be made?"
 #define W_MAKING_HOW_SHOULD_MADE_WRITE_PAPER "How should it be made? You write it on paper"
@@ -208,7 +205,6 @@
 #define W_TYPING_TYPE_YOUR_TEXT "Type your text"
 #define W_TYPING_TYPE_PASSPHRASE "Exactly as you wrote it"
 #define W_TYPING_CHANGE_PASSPHRASE "Change passphrase"
-#define W_TYPING_PRACTICE_DONE "Practice done"
 #define W_TYPING_FULL "Full: %s characters"
 #define W_TYPING_SLIDE_TO_MOVE "Hold space to move in the text"
 #define W_TYPING_PAD_TO_MOVE "Swipe under the keys to move"
@@ -219,14 +215,6 @@
 #define W_SPIN_SWIPE_AROUND_SPIN "Swipe around to spin it"
 #define W_SPIN_HOLD_STILL_STOP_EACH_STOP_ADDS "Touch it to stop it"
 #define W_SPIN_REAL_SWIPE "Give it a real swipe"
-#define W_PRACTICE_TYPE_WORD_OR_START_ONE_NOTHING "Type a word, or the start of one. Nothing is saved."
-#define W_PRACTICE_WORD_ISNT_LIST "%s isn't on the list."
-#define W_PRACTICE_NO_WORD_LIST_STARTS_LETTERS "No word on the list starts with %s."
-#define W_PRACTICE_WORD_LIST "That word is on the list."
-#define W_PRACTICE_N_WORDS_ALL_LIST "%d words, all on the list."
-#define W_PRACTICE_TRY_WORD_LIST_ANY_WORDS "Try the word list with any words."
-#define W_PRACTICE_TYPE_A_WORD "Type a word"
-#define W_PRACTICE_START_AGAIN "Start again"
 #define W_HIDDEN_SHOW_LETTERS "Show the letters"
 #define W_HIDDEN_HIDE_LETTERS "Hide the letters"
 #define W_HIDDEN_TRIED_N_STORY "Tried %d story"

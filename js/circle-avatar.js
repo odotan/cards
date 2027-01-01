@@ -1,4 +1,4 @@
-/* circle-avatar.js: Settings > Display > Screensaver > Create avatar.
+/* circle-avatar.js: Settings > Avatar > Create avatar.
    A page for js/circle.js in the shape js/circle-swap.js has: paint, grab, tick, leave. Everything on the screen but the app's own bottom arc is src/round.js AVATAR_SCREEN. Plain script, no library. */
 window.CIRCLE_AVATAR = api => {
   'use strict';
@@ -9,7 +9,7 @@ window.CIRCLE_AVATAR = api => {
     paint: (x, cx, cy, R) => { x.save(); x.translate(cx - R, cy - R); x.scale(R / 180, R / 180); open().paint(x); x.restore(); },
     grab: (x, y) => { open().press(at(x, y)); return { move: (p, q) => A.drag(at(p, q)), up: () => { A.end(); keep(); } }; },
     tick: dt => { open().step(dt); return true; }, leave: () => { if (A) { A.end(); keep(); } } });
-  /* What was chosen on Settings > Display > Screensaver, for the screensaver and the live pages there (js/avatar-stage.js). What that is, the time, which of his parts Jonemo has on and where it all stands are the app's or the device's to say, at any time, and it hears which parts his own avatar has */
+  /* What was chosen on Settings > Display > Screensaver, for the screensaver and the live pages of Settings > Avatar (js/avatar-stage.js). What that is, the time, which of his parts Jonemo has on and where it all stands are the app's or the device's to say, at any time, and it hears which parts his own avatar has */
   // On his way across the glass: js/bounce.js here; on the device its own bounce.c, which measures him and puts the dent in by itself
   const across = () => {
     if (!window.BOUNCE) return { go: () => api.bounce_go(), on: () => api.bounce_on() > 0, step: dt => api.bounce_step(dt), stop: () => api.bounce_off(), u: () => api.bounce_u(), v: () => api.bounce_v(), since: () => api.bounce_since(), paint: (g, him) => { g.save(); g.translate(api.bounce_x(), api.bounce_y()); g.rotate(api.bounce_a()); g.scale(api.bounce_k(), api.bounce_k()); g.translate(0, -api.bounce_mid()); him(g); g.restore(); } };

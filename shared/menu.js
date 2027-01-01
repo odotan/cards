@@ -123,7 +123,7 @@ window.SHARED_MENU = {
  },
  "sheet": {
   "about": "The sheet with Settings comes down from the top edge over every page but these, by the web app's own ids: Settings itself, and where a finger types, turns or plays, the camera looks, something is heard or signed, or a code fills the glass. Jonemo marks its own in main/ui.c, sheet_none",
-  "none": ["settings", "type", "letters", "paper", "hidorder", "hidtype", "hidopen", "passphrase", "send", "scan", "sound_test", "puckseed", "recording", "sendcheck", "puckpay", "payqr", "watchkey", "key", "calm", "globe", "mycol", "lines", "circle", "soft", "swap", "swap_slot", "swap_people", "sim", "keyboard", "size", "practice", "carry", "reset_ask"]
+  "none": ["settings", "type", "letters", "paper", "hidorder", "hidtype", "hidopen", "passphrase", "send", "scan", "sound_test", "puckseed", "recording", "sendcheck", "puckpay", "payqr", "watchkey", "key", "calm", "globe", "mycol", "lines", "circle", "soft", "swap", "swap_slot", "swap_people", "sim", "keyboard", "size", "carry", "reset_ask"]
  },
  "swipes": {
   "about": "The first steps, after the first setup of Jonemo, circles, then what comes from the top. Each goes on by what it teaches: a tap on the circle, and Settings pulled down. Over Settings the lesson stays, here and on, in the web app too the first time that Settings is pulled down there: its circles are quiet until the swipe up, the way back, which leads on. The guide says both swipes again where they are used first (shared/guide.js pull, back)",
@@ -253,12 +253,10 @@ window.SHARED_MENU = {
    "wallets": "Wallets",
    "advanced": "Advanced",
    "testing": "Developer",
-   "tools": "Tools",
-   "bar": "Bottom bar",
    "wallet_name": "Name",
    "watch_key": "Watch key",
    "face": "Screensaver",
-   "clocks": "Clock",
+   "avatars": "Avatar",
    "page_face": "On every page",
    "palettes": "Colors",
    "mycol": "My colors",
@@ -290,7 +288,6 @@ window.SHARED_MENU = {
    "offline": "Offline copy",
    "sound_test": "Sound test",
    "verify": "Verify it",
-   "practice": "Word list",
    "recorder": "Voice recorder",
    "video": "Video",
    "recordings": "Recordings",
@@ -748,11 +745,12 @@ window.SHARED_MENU = {
    "title": "Settings",
    "inside": 0.42,
    "inside_note": "How much of the glass its circles take together; shared/styles.js map.inside on every other screen",
-   "about": "Three circles, and Wi-Fi on Jonemo. What only one of the two has stands on its own page: on",
+   "about": "Four circles, and Wi-Fi on Jonemo. What only one of the two has stands on its own page: on",
    "items": [
     {"id": "general", "label": "General", "look": ["Starlight", false], "r": 58, "on": ["web", "puck"]},
     {"id": "security", "label": "Security", "look": ["Silver", true], "r": 56, "on": ["web", "puck"], "when": "open", "about": "web: only with a wallet open, since there is nothing on it before"},
     {"id": "screen", "label": "Display", "look": ["Glacier", true], "r": 54, "on": ["web", "puck"]},
+    {"id": "avatars", "label": "Avatar", "look": ["Burgundy", true], "r": 50, "on": ["web", "puck"]},
     {"id": "wifi", "label": "Wi-Fi", "look": ["Citrus", false], "r": 48, "on": ["puck"], "about": "The network it joins to look for new versions and amounts; the web app has the phone's"}
    ]
   },
@@ -764,7 +762,7 @@ window.SHARED_MENU = {
     {"id": "clock", "label": "Date & Time", "look": ["Lavender", true], "r": 60, "puck_r": 48, "on": ["puck"]},
     {"id": "reset", "label": "Reset", "look": ["Burgundy", true], "r": 56, "puck_r": 46, "on": ["web", "puck"]},
     {"id": "home_screen", "label": "Add to Home Screen", "look": ["Lavender", false], "r": 52, "on": ["web"], "when": "can_add", "about": "Only where it can be done, and not once the app runs from there (js/circle-add.js)"},
-    {"id": "advanced", "label": "Advanced", "look": ["Starlight", false], "r": 50, "on": ["web", "puck"], "about": "What may end up in the app"},
+    {"id": "advanced", "label": "Advanced", "look": ["Starlight", false], "r": 50, "on": ["web", "puck"], "when": "testing", "about": "All the switches that aren't the user's"},
     {"id": "testing", "label": "Developer", "look": ["Sage", true], "r": 46, "on": ["web", "puck"], "when": "show_tests", "about": "The last and the smallest: experiments that most likely go"}
    ]
   },
@@ -775,11 +773,11 @@ window.SHARED_MENU = {
     {"id": "flat", "label": "Flat look", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "flat", "names": ["Off", "On"]}},
     {"id": "light", "label": "Invert colors", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "light", "names": ["Off", "On"]}, "about": "The two colors of every circle change places. Off to start with: 0 in shared/settings.js light, the dark first screen"},
     {"id": "hand", "label": "Mirror", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "hand", "names": ["Off", "On"]}, "about": "The circles stand the other way round, left and right"},
-    {"id": "colors", "label": "Colors", "look": ["Citrus", false], "r": 62, "on": ["web", "puck"]},
-    {"id": "face", "label": "Screensaver", "look": ["Burgundy", false], "r": 64, "on": ["web", "puck"]},
-    {"id": "timing", "label": "Brightness", "look": ["Glacier", false], "r": 60, "on": ["web", "puck"]},
-    {"id": "page_face", "label": "On every page", "look": ["Sage", true], "r": 58, "on": ["web", "puck"]},
-    {"id": "rotation", "label": "Rotation", "look": ["Lavender", true], "r": 56, "on": ["puck"]},
+    {"id": "colors", "label": "Colors", "look": ["Citrus", false], "r": 62, "puck_r": 42, "on": ["web", "puck"]},
+    {"id": "face", "label": "Screensaver", "look": ["Burgundy", false], "r": 64, "puck_r": 54, "on": ["web", "puck"]},
+    {"id": "timing", "label": "Brightness", "look": ["Glacier", false], "r": 60, "puck_r": 50, "on": ["web", "puck"]},
+    {"id": "page_face", "label": "On every page", "look": ["Sage", true], "r": 58, "puck_r": 42, "on": ["web", "puck"]},
+    {"id": "rotation", "label": "Rotation", "look": ["Lavender", true], "r": 56, "puck_r": 42, "on": ["puck"]},
     {"id": "guide", "label": "Show tips", "look": ["Indigo", false], "on": ["web", "puck"], "toggle": { "key": "guide", "names": ["Off", "On"] }, "about": "He comes up and says what to do on each screen"}
    ]
   },
@@ -894,23 +892,23 @@ window.SHARED_MENU = {
    "title": "Screensaver",
    "after": { "label": ["Start after"], "key": "saver_s", "on_key": "saver_on" },
    "who": ["Jonemo", "My avatar", "Random"],
+   "kinds": ["Analog", "Digital", "Random"],
+   "ways": ["Ball", "Fill", "Hand"],
    "unset": "Set Date & Time first",
-   "about": "Settings > Display > Screensaver, a live page (shared/styles.js live): behind everything on it goes what the screensaver will show. Two rows, each a switch with what belongs to it. Show avatar: who it is, Jonemo, the avatar made in Create avatar, which opens by itself when there is none yet, or somebody new each time; and after how many seconds the screensaver starts (after), which stays with the switch off, since the clock needs it. Show clock: which clocks; in their place unset, while Jonemo doesn't know the time. With both on whoever it is stands in the clock; with both off the screensaver never starts. A wheel whose switch is off is grayed. Seconds is there only with a clock, Parts and Create avatar only with somebody they are about",
+   "preview": "Preview",
+   "about": "Settings > Display > Screensaver: four rows of one shape, a name or a switch at the left and the wheel that belongs to it at the right, shared/styles.js live.saver. After how many seconds it starts (after). Show avatar: who it is (who), Jonemo, the avatar made in Create avatar, which opens by itself when there is none yet, or somebody new each time. Show clock: which clocks (kinds); in their place unset, while Jonemo doesn't know the time. With seconds: how those show them (ways); only with a clock. With both an avatar and a clock whoever it is stands in the clock; with neither the screensaver never starts. A wheel whose switch is off is small and faint, and grows in when it is switched on. preview: the area at the foot, which starts the screensaver at once; any touch ends it",
    "items": [
     { "id": "show_face", "label": "Show avatar", "look": ["Citrus", false], "on": ["web", "puck"], "toggle": { "key": "show_face", "names": ["Off", "On"] } },
     { "id": "show_clock", "label": "Show clock", "look": ["Citrus", false], "on": ["web", "puck"], "toggle": { "key": "show_clock", "names": ["Off", "On"] } },
-    { "id": "clocks", "label": "Seconds", "look": ["Indigo", false], "on": ["web", "puck"] },
-    { "id": "parts", "label": "Parts", "look": ["Lavender", false], "on": ["web", "puck"] },
-    { "id": "avatar", "label": "Create avatar", "look": ["Sage", true], "on": ["web", "puck"] }
+    { "id": "show_secs", "label": "With seconds", "look": ["Citrus", false], "on": ["web", "puck"], "toggle": { "key": "show_secs", "names": ["Off", "On"] }, "under": "show_clock" }
    ]
   },
-  "clocks": {
-   "title": "Seconds",
-   "kinds": ["Analog", "Digital", "Random"],
-   "ways": ["Off", "Ball", "Fill", "Hand"],
-   "about": "Settings > Display > Screensaver > Seconds, a live page as that one: how the clocks show the seconds (ways), and the switch that lets them glide. kinds: which clocks, a wheel on Screensaver",
+  "avatars": {
+   "title": "Avatar",
+   "about": "Settings > Avatar: whoever was chosen on Screensaver stands on it, alive but in his place, over the circles for what he has on and for making one",
    "items": [
-    { "id": "glide", "label": "Glide", "look": ["Citrus", false], "on": ["web", "puck"], "toggle": { "key": "glide", "names": ["Off", "On"] } }
+    { "id": "parts", "label": "Parts", "look": ["Lavender", false], "on": ["web", "puck"] },
+    { "id": "avatar", "label": "Create avatar", "look": ["Sage", true], "on": ["web", "puck"] }
    ]
   },
   "page_face": {
@@ -921,7 +919,7 @@ window.SHARED_MENU = {
   },
   "parts": {
    "title": "Parts",
-   "about": "Settings > Display > Screensaver > Parts, a live page: a wheel at the left of all of him, with a check mark at each name; a tap on one puts that part on or takes it off. part: which part of an avatar, js/avatar-parts.js, in the order of js/avatar-stage.js BOXES; an avatar's are kept as one number, av_parts, with a bit for each. key: Jonemo's own setting for it, with: another that goes along; one without a key is something he doesn't have, and gray while he is chosen",
+   "about": "Settings > Avatar > Parts: a wheel at the left of all of him, with a check mark at each name; a tap on one puts that part on or takes it off. part: which part of an avatar, js/avatar-parts.js, in the order of js/avatar-stage.js BOXES; an avatar's are kept as one number, av_parts, with a bit for each. key: Jonemo's own setting for it, with: another that goes along; one without a key is something he doesn't have, and gray while he is chosen",
    "items": [],
    "checks": [
     { "key": "hair", "label": "Hair", "part": "hair" }, { "key": "brow", "with": "lash", "label": "Eyebrows", "part": "brows" }, { "key": "nose", "label": "Nose", "part": "nose" }, { "key": "mouth", "label": "Mouth", "part": "mouth" },
@@ -1114,54 +1112,40 @@ window.SHARED_MENU = {
   },
   "advanced": {
    "title": "Advanced",
-   "about": "Settings > General > Advanced: what may end up in the app, and the switch that shows and hides Developer beside it, as long as testing (under the screens) is true. row: the switch stands in a list, one over the other, with its name at the left. under: it is about that switch, stands a little further in, and is pale while that one is off, but for one that is still of use then (still)",
+   "about": "Settings > General > Advanced: every switch that isn't the user's, on one page with no circles. Like Developer beside it, it is there only as long as testing (under the screens) is true. row: the switch stands in a list, one over the other, with its name at the left. Those without it on such a page stand side by side, under the row before them. under: it is about that switch, and is pale while that one is off",
    "items": [
+    {"id": "bar_on", "label": "Bottom bar", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "bar_on", "names": ["Off", "On"]}, "row": true, "about": "The home bar at the foot of a page. Off: nothing is drawn there, and a swipe up goes back all the same"},
+    {"id": "bar_look", "label": "Solid", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "bar_look", "names": ["On", "Off"], "turned": true}, "under": "bar_on", "about": "On: the circles rest on the home bar. Off: it is a light, and they lie behind it. turned: its setting is 0 where this is on"},
+    {"id": "bar_fades", "label": "Fades", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "bar_fades", "names": ["Off", "On"], "box": true}, "under": "bar_on", "about": "The home bar goes a while after a page came up. box: a check box, since it is only about the switch over it"},
+    {"id": "bar_glow", "label": "Glow", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "bar_glow", "names": ["Off", "On"], "box": true}, "under": "bar_on", "about": "On: a line of light with a halo. Off: a plain line. So is the bar at the top of the first screen"},
     {"id": "letters", "label": "Capitals", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "caps", "names": ["Off", "On"]}, "row": true},
     {"id": "tapzoom", "kind": "step", "label": "Double-tap zoom", "look": ["Citrus", true], "on": ["web"], "row": true},
     {"id": "keys_move", "label": "Growing keys", "look": ["Silver", true], "on": ["puck"], "toggle": {"key": "keys_move", "names": ["Off", "On"]}, "row": true, "about": "On the keyboard the letters that are likelier next get larger, and none of them moves. Off: only the places where they can be pressed grow"},
-    {"id": "show_tests", "label": "Developer options", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "show_tests", "names": ["Off", "On"]}, "row": true, "when": "testing", "about": "Off: the circle Developer is gone from General, and what was chosen there goes on working"},
-    {"id": "bar", "label": "Bottom bar", "look": ["Sage", true], "r": 64, "on": ["web", "puck"], "about": "How the home bar at the foot of a page looks, and whether there is one"},
-    {"id": "practice", "label": "Word list", "look": ["Starlight", false], "r": 58, "on": ["web", "puck"]},
-    {"id": "view_size", "label": "Size on screen", "look": ["Glacier", true], "r": 54, "on": ["web"]}
+    {"id": "glide", "label": "Gliding seconds", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "glide", "names": ["Off", "On"]}, "row": true, "about": "On the clocks of the screensaver. Off: they jump from one second to the next"},
+    {"id": "fps", "label": "Frame rate", "look": ["Silver", false], "on": ["puck"], "toggle": {"names": ["Off", "On"]}, "row": true},
+    {"id": "view_size", "kind": "step", "label": "Size on screen", "look": ["Glacier", true], "on": ["web"], "row": true, "about": "Opens the slider for it"},
+    {"id": "show_tests", "label": "Developer options", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "show_tests", "names": ["Off", "On"]}, "row": true, "when": "testing", "about": "Off: the circle Developer is gone from General, and what was chosen there goes on working"}
    ]
   },
   "testing": {
    "title": "Developer",
-   "about": "Settings > General > Developer: purely experiments, and Tools. None of it will be in the final version, where testing (under the screens) is false",
+   "about": "Settings > General > Developer: only circles, purely experiments and what tries the app itself. None of it will be in the final version, where testing (under the screens) is false",
    "items": [
-    {"id": "swap", "label": "Swap tray", "look": ["Glacier", false], "r": 72, "on": ["web", "puck"], "about": "Sample coins only"},
-    {"id": "recorder", "label": "Voice recorder", "look": ["Burgundy", true], "r": 66, "on": ["web", "puck"]},
-    {"id": "line", "label": "Line stories", "look": ["Deep Blue", false], "r": 64, "on": ["web", "puck"], "about": "The fellow who is one line acts out poems made on the spot"},
-    {"id": "game", "label": "Game", "look": ["Burgundy", false], "r": 58, "on": ["web", "puck"]},
-    {"id": "ipod", "label": "Music", "look": ["Lavender", false], "r": 56, "on": ["web", "puck"]},
-    {"id": "sing", "label": "Sing", "look": ["Citrus", false], "r": 54, "on": ["web", "puck"]},
-    {"id": "video", "label": "Video", "look": ["Glacier", true], "r": 54, "on": ["web"]},
-    {"id": "tools", "label": "Tools", "look": ["Sage", true], "r": 50, "on": ["web", "puck"], "about": "The switches and pages that try the app itself"}
-   ]
-  },
-  "tools": {
-   "title": "Tools",
-   "about": "Developer > Tools: switches and pages that try the app itself",
-   "items": [
-    {"id": "fps", "label": "Frame rate", "look": ["Silver", false], "on": ["puck"], "toggle": {"names": ["Off", "On"]}, "row": true},
-    {"id": "simulator", "label": "Simulator", "look": ["Lavender", false], "r": 62, "on": ["web", "puck"], "about": "Every setting of how the circles move and lie, on one screen"},
-    {"id": "sound", "label": "Sound", "look": ["Citrus", true], "r": 56, "on": ["web", "puck"]},
-    {"id": "load_times", "label": "Update times", "look": ["Citrus", false], "r": 52, "on": ["puck"], "about": "How long the last download, a new version or the speech files, took to fetch, to make room for and to write"}
-   ]
-  },
-  "bar": {
-   "title": "Bottom bar",
-   "about": "Settings > General > Advanced > Bottom bar",
-   "items": [
-    {"id": "bar_on", "label": "Bottom bar", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "bar_on", "names": ["Off", "On"]}, "row": true, "about": "The home bar at the foot of a page. Off: nothing is drawn there, and a swipe up goes back all the same"},
-    {"id": "bar_look", "label": "Solid", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "bar_look", "names": ["On", "Off"], "turned": true}, "row": true, "under": "bar_on", "about": "On: the circles rest on the home bar. Off: it is a light, and they lie behind it. turned: its setting is 0 where this is on"},
-    {"id": "bar_fades", "label": "Fades", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "bar_fades", "names": ["Off", "On"], "box": true}, "row": true, "under": "bar_on", "about": "The home bar goes a while after a page came up. box: a check box, since it is only about the switch over it"},
-    {"id": "bar_glow", "label": "Glow", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "bar_glow", "names": ["Off", "On"], "box": true}, "row": true, "under": "bar_on", "still": true, "about": "On: a line of light with a halo. Off: a plain line. still: never pale, since it is also about the bar at the top of the first screen, which is there without the one at the bottom"}
+    {"id": "swap", "label": "Swap tray", "look": ["Glacier", false], "r": 58, "puck_r": 46, "on": ["web", "puck"], "about": "Sample coins only"},
+    {"id": "recorder", "label": "Voice recorder", "look": ["Burgundy", true], "r": 60, "puck_r": 50, "on": ["web", "puck"]},
+    {"id": "line", "label": "Line stories", "look": ["Deep Blue", false], "r": 56, "puck_r": 45, "on": ["web", "puck"], "about": "The fellow who is one line acts out poems made on the spot"},
+    {"id": "simulator", "label": "Simulator", "look": ["Lavender", true], "r": 60, "puck_r": 51, "on": ["web", "puck"], "about": "Every setting of how the circles move and lie, on one screen"},
+    {"id": "load_times", "label": "Update times", "look": ["Citrus", true], "r": 52, "puck_r": 46, "on": ["puck"], "about": "How long the last download, a new version or the speech files, took to fetch, to make room for and to write"},
+    {"id": "sound", "label": "Sound", "look": ["Sage", true], "r": 50, "puck_r": 42, "on": ["web", "puck"]},
+    {"id": "game", "label": "Game", "look": ["Burgundy", false], "r": 48, "puck_r": 40, "on": ["web", "puck"]},
+    {"id": "ipod", "label": "Music", "look": ["Lavender", false], "r": 48, "puck_r": 40, "on": ["web", "puck"]},
+    {"id": "video", "label": "Video", "look": ["Glacier", true], "r": 48, "on": ["web"]},
+    {"id": "sing", "label": "Sing", "look": ["Citrus", false], "r": 46, "puck_r": 36, "on": ["web", "puck"]}
    ]
   },
   "speech": {
    "title": "Speech",
-   "about": "Developer > Tools > Sound > Speech, on the puck: under its name what the last speaking took and what the last Speed check measured, and both come back to it",
+   "about": "Developer > Sound > Speech, on the puck: under its name what the last speaking took and what the last Speed check measured, and both come back to it",
    "items": [
     {"id": "speak", "label": "Speak", "look": ["Silver", true], "r": 62, "on": ["puck"], "about": "The keyboard with its microphone, to try speaking in place of typing (esp32/main/hear.c)"},
     {"id": "speech_check", "label": "Speed check", "look": ["Glacier", true], "r": 58, "on": ["puck"], "about": "How quick the reading of speech is, with the same sound every time and nobody speaking"}
@@ -1322,13 +1306,13 @@ window.SHARED_MENU = {
     { "id": "gravity", "label": "Gravity" }, { "id": "bounce", "label": "Bounce" }, { "id": "glide", "label": "Glide" }, { "id": "attract", "label": "Attraction" }, { "id": "reach", "label": "Pull reach" },
     { "id": "gap", "label": "Gap" }, { "id": "size", "label": "Size" }, { "id": "edge_size", "label": "Edge size" }, { "id": "edge_deep", "label": "Edge depth" }, { "id": "edge_gap", "label": "Edge gap" }
    ],
-   "about": "General > Developer > Tools > Simulator: how the circles move and lie, tried on real ones. In place of Interaction, Edge circles and Sliders" },
+   "about": "General > Developer > Simulator: how the circles move and lie, tried on real ones. In place of Interaction, Edge circles and Sliders" },
   "avatar": {
    "title": "Create avatar", "items": [], "words": {
    "who": "Somebody new", "hint": "Swipe for a new one", "person": "Person", "move": "Moves", "random": "Random", "of": "of",
    "attrs": { "style": "Style", "size": "Size", "height": "Height", "build": "Build", "len": "Length", "apart": "Apart", "sleeve": "Sleeves", "color": "Color", "trim": "Trim" },
    "ends": { "size": ["small", "big"], "height": ["short", "tall"], "build": ["slim", "broad"], "len": ["short", "long"], "apart": ["close", "apart"], "sleeve": ["short", "long"] } },
-   "about": "Settings > Display > Screensaver > Create avatar (task 27): the words on its screen. The names of the parts, their styles and the moves are data of their own, js/avatar-parts.js and js/avatar-moves.js, which the device's tables come from too"
+   "about": "Settings > Avatar > Create avatar (task 27): the words on its screen. The names of the parts, their styles and the moves are data of their own, js/avatar-parts.js and js/avatar-moves.js, which the device's tables come from too"
   },
   "swap": {
    "title": "Swap trays",
@@ -1375,6 +1359,6 @@ window.SHARED_MENU = {
    }
   }
  },
- "edge": "An item with edge peeks in from the screen's edge, like the circle it opens: the number is its weight, times shared/styles.js map.sizes for General > Developer > Tools > Simulator. An item without lies inside the screen."
+ "edge": "An item with edge peeks in from the screen's edge, like the circle it opens: the number is its weight, times shared/styles.js map.sizes for General > Developer > Simulator. An item without lies inside the screen."
 };
 /* END-SHARED-MENU-JSON */

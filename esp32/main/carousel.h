@@ -8,7 +8,7 @@ typedef struct {
     bool seam;                                              /* a round one with an end: harder to pull past it, and a flick stops there. One that isn't round stops at its first and its last, gives a little and springs back */
     bool bare;                                              /* only its turning: its screen draws the items, where rolls says it stands */
     float (*side)(void *ctx);                               /* bare: how far from the middle a tap has to be to bring the one beside it, pixels */
-    int high; float step_deg, beside, mag; bool band;       /* one of its own height: so high, so many degrees from one to the next, beside: the ink of those next to the one in front, which is mag times as big and, with band, has a shade behind it */
+    int high; float step_deg, beside, mag; bool band;       /* one of its own height: so high, so many degrees from one to the next, beside: the ink of those next to the one in front, which is mag times as big (0: as on every wheel, STY_CAR_MAG) and, with band, has a shade behind it */
     float soft[2];                                          /* the writing gets blurred toward the sides of the glass: from so far from its middle, in radii, until so far, where one only sees that something stands there. 0, 0: sharp everywhere */
     float word;                                             /* a word among numbers is so big, against them; 0: as big */
     bool taps;                                              /* a tap on the one in front brings the next */
@@ -32,6 +32,8 @@ void carousel_same(bool yes);                               /* wheels made while
 void carousel_set(lv_obj_t *o, int at);                      /* another item in front, or its items changed: drawn again */
 void carousel_fill(lv_obj_t *o, const char *lines, int at);  /* other lines */
 void carousel_touch(lv_obj_t *o, lv_event_code_t c, lv_point_t p);   /* a finger that is on its screen, not on itself, turns it all the same */
+void carousel_low(bool yes);                                /* the finger that comes down now is from the bottom edge, where a swipe goes back: no wheel has anything of it but a tap */
+bool carousel_held_low(void);                               /* it lies on a wheel */
 void carousel_go(lv_obj_t *o, float at);                     /* turned by its screen: there at once, between two items as well */
 void carousel_roll(lv_obj_t *o, float at, bool done);        /* turned by the wheel in the bottom arc, as by a finger: item at comes to the front, between two as well, and .turned hears of it */
 float carousel_pos(lv_obj_t *o); int carousel_n(lv_obj_t *o); int carousel_finger(lv_obj_t *o); bool carousel_loops(lv_obj_t *o);   /* where it stands; how many items; how far a finger goes from one to the next, pixels */

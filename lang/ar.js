@@ -60,17 +60,17 @@ LANG.words({
 "Copied": "تم النسخ",
 "Download from GitHub": "التنزيل من GitHub",
 "Where the circle stands": "موضع الدائرة",
-"Type a word, or the start of one. Nothing is saved.": "اكتبوا كلمة أو بدايتها. لا يُحفظ شيء.",
-"{word} isn’t on the list.": "{word} ليست في القائمة.",
+
+
 "{words} and {n} more": "{words} و{n} غيرها",
-"No word on the list starts with {letters}.": "لا توجد في القائمة كلمة تبدأ بـ {letters}.",
-"That word is on the list.": "هذه الكلمة في القائمة.",
-"{n} words, all on the list.": "عدد الكلمات: {n}، وكلها في القائمة.",
-"Those words are a valid seed phrase. Nothing was saved.": "هذه الكلمات عبارة استرداد صالحة. لم يُحفظ شيء.",
-"Those words aren’t a valid seed phrase: the last word is a check on the others. Nothing was saved.": "هذه الكلمات ليست عبارة استرداد صالحة: الكلمة الأخيرة تتحقق من الكلمات الأخرى. لم يُحفظ شيء.",
-"Try the word list with any words.": "جرّبوا قائمة الكلمات بأي كلمات.",
-"Start again": "البدء من جديد",
-"Type a word": "اكتبوا كلمة",
+
+
+
+
+
+
+
+
 "{n} min left": "باقٍ {n} د",
 "{n} s left": "باقٍ {n} ث",
 "Can’t work out the sound here: {why}": "تعذّر إعداد الصوت هنا: {why}",
@@ -440,7 +440,7 @@ LANG.words({
 "The app's memory": "ذاكرة التطبيق",
 "Show avatar": "إظهار الصورة الرمزية",
 "Show tips": "إظهار النصائح",
-"Word list": "قائمة الكلمات",
+
 "Video": "فيديو",
 "Erase the app's memory?": "هل تريدون مسح ذاكرة التطبيق؟",
 "Hold one circle for {n} seconds,\nthen the other.": "اضغط مطولًا على دائرة لمدة {n} ثوانٍ،\nثم على الأخرى.",
@@ -448,7 +448,7 @@ LANG.words({
 "Resetting in": "إعادة الضبط خلال",
 "Security": "الأمان",
 "Extras": "إضافات",
-"Tools": "أدوات",
+
 "Add to Home Screen": "إضافة إلى الشاشة الرئيسية",
 "Eyebrows": "الحواجب",
 "Nose": "الأنف",
@@ -887,7 +887,7 @@ LANG.words({
 "Flippers": "زعانف",
 "Ballet shoes": "حذاء باليه",
 "Bunny slippers": "شبشب أرنب",
-"Show clock": "إظهار الساعة", "Seconds": "الثواني", "Ball": "كرة", "On every page": "في كل صفحة", "Fill": "امتلاء", "Hand": "عقرب", "Analog": "بعقارب", "Digital": "رقمية",
+"Avatar": "الشخصية", "Preview": "معاينة", "Gliding seconds": "ثوانٍ انسيابية", "With seconds": "مع الثواني", "Show clock": "إظهار الساعة", "Ball": "كرة", "On every page": "في كل صفحة", "Fill": "امتلاء", "Hand": "عقرب", "Analog": "بعقارب", "Digital": "رقمية",
 "of": "من", "Holding": "في اليد", "Parts": "الأجزاء", "My avatar": "صورتي الرمزية",
 "Balloon": "بالون",
 "Microphone": "ميكروفون",

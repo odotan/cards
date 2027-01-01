@@ -60,17 +60,17 @@ LANG.words({
 "Copied": "הועתק",
 "Download from GitHub": "הורדה מ-GitHub",
 "Where the circle stands": "איפה נמצא העיגול",
-"Type a word, or the start of one. Nothing is saved.": "הקלידו מילה, או את ההתחלה שלה. שום דבר לא נשמר.",
-"{word} isn’t on the list.": "{word} לא נמצאת ברשימה.",
+
+
 "{words} and {n} more": "{words} ועוד {n}",
-"No word on the list starts with {letters}.": "אין ברשימה מילה שמתחילה ב-{letters}.",
-"That word is on the list.": "המילה הזאת נמצאת ברשימה.",
-"{n} words, all on the list.": "מילים: {n}, כולן מהרשימה.",
-"Those words are a valid seed phrase. Nothing was saved.": "המילים האלה הן מילות שחזור תקינות. שום דבר לא נשמר.",
-"Those words aren’t a valid seed phrase: the last word is a check on the others. Nothing was saved.": "המילים האלה אינן מילות שחזור תקינות: המילה האחרונה היא בדיקה של כל האחרות. שום דבר לא נשמר.",
-"Try the word list with any words.": "נסו את רשימת המילים עם כל מילה שתרצו.",
-"Start again": "להתחיל מחדש",
-"Type a word": "הקלידו מילה",
+
+
+
+
+
+
+
+
 "{n} min left": "עוד {n} דק׳",
 "{n} s left": "עוד {n} שנ׳",
 "Can’t work out the sound here: {why}": "אי אפשר ליצור כאן את הצליל: {why}",
@@ -440,7 +440,7 @@ LANG.words({
 "The app's memory": "הזיכרון של האפליקציה",
 "Show avatar": "הצגת אווטאר",
 "Show tips": "הצגת טיפים",
-"Word list": "רשימת מילים",
+
 "Video": "סרטון",
 "Erase the app's memory?": "למחוק את הזיכרון של האפליקציה?",
 "Hold one circle for {n} seconds,\nthen the other.": "החזיקו עיגול אחד {n} שניות,\nואז את השני.",
@@ -448,7 +448,7 @@ LANG.words({
 "Resetting in": "איפוס בעוד",
 "Security": "אבטחה",
 "Extras": "תוספות",
-"Tools": "כלים",
+
 "Add to Home Screen": "הוספה למסך הבית",
 "Eyebrows": "גבות",
 "Nose": "אף",
@@ -887,7 +887,7 @@ LANG.words({
 "Flippers": "סנפירים",
 "Ballet shoes": "נעלי בלט",
 "Bunny slippers": "נעלי ארנב",
-"Show clock": "הצגת שעון", "Seconds": "שניות", "Ball": "כדור", "On every page": "בכל עמוד", "Fill": "מילוי", "Hand": "מחוג", "Analog": "אנלוגי", "Digital": "דיגיטלי",
+"Avatar": "אווטאר", "Preview": "תצוגה מקדימה", "Gliding seconds": "שניות רציפות", "With seconds": "עם שניות", "Show clock": "הצגת שעון", "Ball": "כדור", "On every page": "בכל עמוד", "Fill": "מילוי", "Hand": "מחוג", "Analog": "אנלוגי", "Digital": "דיגיטלי",
 "of": "מתוך", "Holding": "ביד", "Parts": "חלקים", "My avatar": "האווטאר שלי",
 "Balloon": "בלון",
 "Microphone": "מיקרופון",

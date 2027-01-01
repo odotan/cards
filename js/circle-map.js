@@ -81,7 +81,7 @@
   }
   /* No word lies on the shaded edge of its circle: it is as wide here as js/circle-dome.js draws it, from the same two numbers (shared/styles.js dome edge, edge_most). shade: the edge of a circle of radius r;
      holds: how big a circle has to be for words that reach so far from its middle */
-  const DE = window.SHARED_STYLES.dome, shade = r => Math.min(DE.edge / 50 * r, DE.edge_most), holds = far => Math.min(far / (1 - DE.edge / 50), far + DE.edge_most);
+  const DE = window.SHARED_STYLES.dome, shade = r => Math.min(DE.edge / 50 * r, DE.edge_most), holds = far => Math.min(far / (1 - DE.edge / 50), far + DE.edge_most) + DE.word_air;
   const corner = (x, y, w, h) => Math.hypot(Math.abs(x) + w / 2, Math.abs(y) + h / 2), LINE = 1.16, HIGH = .86;   // a line's height, and how much of it its letters fill, in letters' sizes
   // wide(text, px): how wide it is, in radii. steps: letter sizes in px, each em radii high. Clear of the circle's own edge (at bx, by, of radius br) and of the glass's
   function within(name, steps, em, wide, bx, by, br) {

@@ -60,17 +60,17 @@ LANG.words({
 "Copied": "コピーしました",
 "Download from GitHub": "GitHubからダウンロード",
 "Where the circle stands": "円の位置",
-"Type a word, or the start of one. Nothing is saved.": "単語か、その最初の部分を入力してください。何も保存されません。",
-"{word} isn’t on the list.": "{word}はリストにありません。",
+
+
 "{words} and {n} more": "{words}、ほか{n}個",
-"No word on the list starts with {letters}.": "{letters}で始まる単語はリストにありません。",
-"That word is on the list.": "その単語はリストにあります。",
-"{n} words, all on the list.": "{n}語、全部リストにあります。",
-"Those words are a valid seed phrase. Nothing was saved.": "この単語は有効なシードフレーズです。何も保存していません。",
-"Those words aren’t a valid seed phrase: the last word is a check on the others. Nothing was saved.": "この単語は有効なシードフレーズではありません。最後の単語は、ほかの単語が正しいかを確かめるものです。何も保存していません。",
-"Try the word list with any words.": "好きな単語で、単語リストを試せます。",
-"Start again": "最初から",
-"Type a word": "単語を入力",
+
+
+
+
+
+
+
+
 "{n} min left": "残り{n}分",
 "{n} s left": "残り{n}秒",
 "Can’t work out the sound here: {why}": "ここでは音を作れません：{why}",
@@ -440,7 +440,7 @@ LANG.words({
 "The app's memory": "アプリのメモリ",
 "Show avatar": "アバターを表示",
 "Show tips": "ヒントを表示",
-"Word list": "単語リスト",
+
 "Video": "動画",
 "Erase the app's memory?": "アプリのメモリを消しますか？",
 "Hold one circle for {n} seconds,\nthen the other.": "片方の円を{n}秒、\n次にもう片方を長押しします。",
@@ -448,7 +448,7 @@ LANG.words({
 "Resetting in": "リセットまで",
 "Security": "セキュリティ",
 "Extras": "おまけ",
-"Tools": "ツール",
+
 "Add to Home Screen": "ホーム画面に追加",
 "Eyebrows": "まゆ毛",
 "Nose": "鼻",
@@ -887,7 +887,7 @@ LANG.words({
 "Flippers": "足ひれ",
 "Ballet shoes": "バレエ靴",
 "Bunny slippers": "うさスリッパ",
-"Show clock": "時計を表示", "Seconds": "秒", "Ball": "玉", "On every page": "すべてのページに", "Fill": "塗りつぶし", "Hand": "針", "Analog": "アナログ", "Digital": "デジタル",
+"Avatar": "アバター", "Preview": "プレビュー", "Gliding seconds": "なめらかな秒", "With seconds": "秒も表示", "Show clock": "時計を表示", "Ball": "玉", "On every page": "すべてのページに", "Fill": "塗りつぶし", "Hand": "針", "Analog": "アナログ", "Digital": "デジタル",
 "of": "/", "Holding": "手に持つ物", "Parts": "パーツ", "My avatar": "自分のアバター",
 "Balloon": "風船",
 "Microphone": "マイク",

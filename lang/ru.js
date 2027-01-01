@@ -60,17 +60,17 @@ LANG.words({
 "Copied": "Скопировано",
 "Download from GitHub": "Скачать с GitHub",
 "Where the circle stands": "Где стоит круг",
-"Type a word, or the start of one. Nothing is saved.": "Введи слово или его начало. Ничего не сохраняется.",
-"{word} isn’t on the list.": "Слова {word} нет в списке.",
+
+
 "{words} and {n} more": "{words} и ещё {n}",
-"No word on the list starts with {letters}.": "В списке нет слов, которые начинаются на {letters}.",
-"That word is on the list.": "Это слово есть в списке.",
-"{n} words, all on the list.": "Слов: {n}, все есть в списке.",
-"Those words are a valid seed phrase. Nothing was saved.": "Эти слова — верная сид-фраза. Ничего не сохранено.",
-"Those words aren’t a valid seed phrase: the last word is a check on the others. Nothing was saved.": "Эти слова — не сид-фраза: последнее слово проверяет остальные. Ничего не сохранено.",
-"Try the word list with any words.": "Попробуй список на любых словах.",
-"Start again": "Начать заново",
-"Type a word": "Введи слово",
+
+
+
+
+
+
+
+
 "{n} min left": "осталось {n} мин",
 "{n} s left": "осталось {n} с",
 "Can’t work out the sound here: {why}": "Не удалось создать звук: {why}",
@@ -440,7 +440,7 @@ LANG.words({
 "The app's memory": "Память приложения",
 "Show avatar": "Показывать аватар",
 "Show tips": "Показывать подсказки",
-"Word list": "Список слов",
+
 "Video": "Видео",
 "Erase the app's memory?": "Стереть память приложения?",
 "Hold one circle for {n} seconds,\nthen the other.": "Удерживайте один круг {n} секунд,\nзатем другой.",
@@ -448,7 +448,7 @@ LANG.words({
 "Resetting in": "Сброс через",
 "Security": "Безопасность",
 "Extras": "Разное",
-"Tools": "Инструменты",
+
 "Add to Home Screen": "На экран «Домой»",
 "Eyebrows": "Брови",
 "Nose": "Нос",
@@ -887,7 +887,7 @@ LANG.words({
 "Flippers": "Ласты",
 "Ballet shoes": "Пуанты",
 "Bunny slippers": "Тапки-зайцы",
-"Show clock": "Показывать часы", "Seconds": "Секунды", "Ball": "Шарик", "On every page": "На каждой странице", "Fill": "Заполнение", "Hand": "Стрелка", "Analog": "Стрелки", "Digital": "Цифры",
+"Avatar": "Аватар", "Preview": "Просмотр", "Gliding seconds": "Плавные секунды", "With seconds": "С секундами", "Show clock": "Показывать часы", "Ball": "Шарик", "On every page": "На каждой странице", "Fill": "Заполнение", "Hand": "Стрелка", "Analog": "Стрелки", "Digital": "Цифры",
 "of": "из", "Holding": "В руке", "Parts": "Детали", "My avatar": "Мой аватар",
 "Balloon": "Воздушный шар",
 "Microphone": "Микрофон",

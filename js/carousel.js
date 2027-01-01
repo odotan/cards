@@ -55,24 +55,24 @@ window.CAROUSEL = function (api) {
       const now = performance.now(), N = C.nudge; if (now - last > 400) seen = 0; else seen += Math.min(.05, (now - last) / 1000); last = now; if (held || v || Math.abs(off) > .002) seen = 1e3;
       const t = (seen - N.wait_s) / N.s; return spec.five || spec.n() < 2 || t <= 0 || t >= 1 || api.calm && api.calm() ? 0 : (spec.loop || spec.at() < spec.n() - 1 ? -1 : 1) * N.by * Math.sin(Math.PI * t) * (1.35 - .7 * t);
     }
-    function draw(x, cx, cy) {
-      step_(); const by = nudged(); off += by; drawAt(x, cx, cy); off -= by;
+    function draw(x, cx, cy, others = 1) {                 // others: how much is seen of those beside the one in front
+      step_(); const by = nudged(); off += by; drawAt(x, cx, cy, others); off -= by;
     }
-    function drawAt(x, cx, cy) {
+    function drawAt(x, cx, cy, others) {
       const pen = spec.ink ? spec.ink() : api.theme().ink, dpr = api.dpr(), r = radius(spec), rr = Math.round(r * dpr), wide = up ? spec.wide() : 0, hh = Math.round((up ? wide / 2 : C.px * Z * .7 * k()) * dpr), like = out(D), room = C.room * Z * k() * dpr, items = [];
       for (let d = -3; d <= 3; d++) {
         const i = spec.at() + d, n = spec.n(); if (!spec.loop && (i < 0 || i >= n)) continue; const q = spec.item(step(i, 0)), f = faceOf(q, wt, pen, Z * (q.small || 1), up ? spec.wide() * dpr * C.px * Z * k() / (Z * C.px * k()) : 0), fit = Math.min(1, up ? wide * dpr / f.width : room / (f.wide || f.width));   // one too long for its place is a little smaller
         const deg = (d + off) * D.step_deg + apart(i) - nearer(f, fit, d + off, rr);
-        if (Math.abs(deg) <= C.seen_deg) items.push([f, deg, fit]);
+        const u = Math.min(1, Math.abs(d + off)), by = u * u * (3 - 2 * u); if (Math.abs(deg) <= C.seen_deg) items.push([f, deg, fit * (1 + (1 / C.mag - 1) * by), 1 + (others - 1) * u]);
       }
-      const key = [rr, hh, pen, ...items.map(q => q[1].toFixed(2) + ':' + q[2])].join('|');
+      const key = [rr, hh, pen, ...items.map(q => q[1].toFixed(2) + ':' + q[2] + ':' + q[3].toFixed(2))].join('|');
       if (key !== drawn || items.some((q, i) => q[0] !== was[i])) {
         drawn = key; was = items.map(q => q[0]); cv.width = 2 * (up ? hh : rr); cv.height = 2 * (up ? rr : hh); const g = cv.getContext('2d'), end = C.seen_deg * RAD; g.clearRect(0, 0, cv.width, cv.height);
-        for (const [f, deg, fit] of items) {
+        for (const [f, deg, fit, seen] of items) {
           const len = up ? f.height : f.width, a0 = deg * RAD, small = size(a0 * like) * fit, reach = len / 2 * small / rr, from = Math.max(-end, a0 - reach), to = Math.min(end, a0 + reach); if (from >= to) continue;
           const at = p => Math.max(0, Math.min(len, (Math.asin(Math.max(-1, Math.min(1, p / rr - 1))) - a0) * rr / small + len / 2));
           for (let p = Math.max(0, Math.floor(rr + rr * Math.sin(from))), e = Math.min(2 * rr, Math.ceil(rr + rr * Math.sin(to))); p < e; p++) {
-            const a = Math.asin((p + .5) / rr - 1), s0 = at(p), s1 = at(p + 1), z = size(a * like) * fit; if (s1 - s0 < .01) continue; g.globalAlpha = ink(a * like, f.pic, D);
+            const a = Math.asin((p + .5) / rr - 1), s0 = at(p), s1 = at(p + 1), z = size(a * like) * fit; if (s1 - s0 < .01) continue; g.globalAlpha = ink(a * like, f.pic, D) * seen;
             if (up) g.drawImage(f, 0, s0, f.width, s1 - s0, hh - f.width / 2 * z, p, f.width * z, 1); else g.drawImage(f, s0, 0, s1 - s0, f.height, p, hh - f.height / 2 * z, 1, f.height * z);
           }
         }

@@ -175,7 +175,7 @@ static void paint(wheel *q) {
     if (q->half) { if (!rows_for(q, t, n)) return; } else if (!q->px) return; else memset(q->px, 0, q->w * q->h);
     for (int k = 0; k < n; k++) lay_down(q, &t[k]);
         #else
-        { const float far = fabsf(by), u = LV_MIN(1.0f, far); dim_now = q->c.beside > 0 ? 1 + (q->c.beside - 1) * u * u * (3 - 2 * u) - .02f * LV_MAX(0.0f, far - 1) : 1; mag_now = q->c.mag > 1 ? (1 + (q->c.mag - 1) * (1 - u * u * (3 - 2 * u))) / q->c.mag : 1; dim_now *= 1 + (q->others - 1) * u; mag_now *= q->mag; } lay(q, f, deg); dim_now = mag_now = 1;
+        { const float far = fabsf(by), u = LV_MIN(1.0f, far); dim_now = q->c.beside > 0 ? 1 + (q->c.beside - 1) * u * u * (3 - 2 * u) - .02f * LV_MAX(0.0f, far - 1) : 1; mag_now = 1 + (1 / (q->c.mag > 0 ? q->c.mag : STY_CAR_MAG) - 1) * u * u * (3 - 2 * u); dim_now *= 1 + (q->others - 1) * u; mag_now *= q->mag; } lay(q, f, deg); dim_now = mag_now = 1;
     }
         #endif
     q->soft_old = true; lv_obj_invalidate(q->cv);
@@ -198,10 +198,15 @@ static void run(lv_timer_t *t) {                            /* let go, a long li
     if (!q->off) { stop(q); if (q->c.runs && q->c.turned) q->c.turned(q->c.ctx, q->at, true); }
     paint(q);
 }
+static bool low_hold, low_has; static lv_point_t low_at;   /* this finger came from the bottom edge; a wheel lies under it */
+void carousel_low(bool yes) { low_hold = yes; low_has = false; }
+bool carousel_held_low(void) { return low_hold && low_has; }
 static void touched(lv_obj_t *o, wheel *q, lv_event_code_t c, lv_point_t p) {
+    if (low_hold && c == LV_EVENT_PRESSED) { low_has = true; low_at = p; }
     const int at = q->c.along ? (int)lrintf(q->c.along(q->c.ctx, c == LV_EVENT_PRESSED)) : q->c.up ? p.y : p.x;
     q->held = c == LV_EVENT_PRESSED || c == LV_EVENT_PRESSING;
     if (c == LV_EVENT_PRESSED) { q->nudged = true; q->lost = q->run && fabsf(q->v) > STY_CAR_SNAP_SPEED; stop(q); q->last = at; q->side = p.x; q->moved = 0; q->t = lv_tick_get(); return; }   /* lost: this touch stopped it as it ran on, so it is no tap */
+    if (low_hold && c != LV_EVENT_PRESSED) { if (hypotf(p.x - low_at.x, p.y - low_at.y) >= STY_CAR_TAP) q->lost = true; if (c == LV_EVENT_PRESSING) return; }   /* nothing of it but a tap is the wheel's */
     if (c == LV_EVENT_PRESSING) {
         int by = at - q->last; if (q->c.up && q->moved < STY_CAR_TAP && LV_ABS(p.x - q->side) > STY_CAR_TAP && LV_ABS(by) < LV_ABS(p.x - q->side)) { q->lost = true; return; }   /* a word's list is also swiped sideways, by its screen: that finger is no tap when it lifts */
         q->last = at; q->moved += LV_ABS(by);

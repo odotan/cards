@@ -60,17 +60,17 @@ LANG.words({
 "Copied": "कॉपी हो गया",
 "Download from GitHub": "GitHub से डाउनलोड करें",
 "Where the circle stands": "गोला कहाँ रहे",
-"Type a word, or the start of one. Nothing is saved.": "कोई शब्द टाइप कीजिए, या उसकी शुरुआत। कुछ भी सेव नहीं होता।",
-"{word} isn’t on the list.": "{word} लिस्ट में नहीं है।",
+
+
 "{words} and {n} more": "{words} और {n} और",
-"No word on the list starts with {letters}.": "लिस्ट का कोई शब्द {letters} से शुरू नहीं होता।",
-"That word is on the list.": "यह शब्द लिस्ट में है।",
-"{n} words, all on the list.": "{n} शब्द, सब लिस्ट में हैं।",
-"Those words are a valid seed phrase. Nothing was saved.": "ये शब्द एक मान्य सीड फ़्रेज़ हैं। कुछ भी सेव नहीं हुआ।",
-"Those words aren’t a valid seed phrase: the last word is a check on the others. Nothing was saved.": "ये शब्द मान्य सीड फ़्रेज़ नहीं हैं: आखिरी शब्द बाकी शब्दों की जाँच होता है। कुछ भी सेव नहीं हुआ।",
-"Try the word list with any words.": "शब्दों की लिस्ट को किन्हीं भी शब्दों से आज़माइए।",
-"Start again": "फिर से शुरू करें",
-"Type a word": "शब्द टाइप करें",
+
+
+
+
+
+
+
+
 "{n} min left": "{n} मि बाकी",
 "{n} s left": "{n} से. बाकी",
 "Can’t work out the sound here: {why}": "यहाँ आवाज़ तैयार नहीं हो पाई: {why}",
@@ -440,7 +440,7 @@ LANG.words({
 "The app's memory": "ऐप की मेमोरी",
 "Show avatar": "अवतार दिखाएँ",
 "Show tips": "सुझाव दिखाएँ",
-"Word list": "शब्द सूची",
+
 "Video": "वीडियो",
 "Erase the app's memory?": "ऐप की मेमोरी मिटाएँ?",
 "Hold one circle for {n} seconds,\nthen the other.": "एक गोले को {n} सेकंड दबाए रखें,\nफिर दूसरे को।",
@@ -448,7 +448,7 @@ LANG.words({
 "Resetting in": "रीसेट होने में",
 "Security": "सुरक्षा",
 "Extras": "एक्स्ट्रा",
-"Tools": "टूल्स",
+
 "Add to Home Screen": "होम स्क्रीन पर जोड़ें",
 "Eyebrows": "भौंहें",
 "Nose": "नाक",
@@ -887,7 +887,7 @@ LANG.words({
 "Flippers": "फ़्लिपर",
 "Ballet shoes": "बैले जूते",
 "Bunny slippers": "खरगोश चप्पल",
-"Show clock": "घड़ी दिखाएँ", "Seconds": "सेकंड", "Ball": "गेंद", "On every page": "हर पेज पर", "Fill": "भरना", "Hand": "सुई", "Analog": "एनालॉग", "Digital": "डिजिटल",
+"Avatar": "अवतार", "Preview": "पूर्वावलोकन", "Gliding seconds": "सरकते सेकंड", "With seconds": "सेकंड के साथ", "Show clock": "घड़ी दिखाएँ", "Ball": "गेंद", "On every page": "हर पेज पर", "Fill": "भरना", "Hand": "सुई", "Analog": "एनालॉग", "Digital": "डिजिटल",
 "of": "/", "Holding": "हाथ में", "Parts": "हिस्से", "My avatar": "मेरा अवतार",
 "Balloon": "गुब्बारा",
 "Microphone": "माइक",

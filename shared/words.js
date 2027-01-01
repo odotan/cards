@@ -12,8 +12,6 @@ window.TEXT = {
     could_not_make_watch_key: "Could not make the watch key.",
     wi_fi: "Wi-Fi",
     use: "Use",
-    those_words_make_valid_seed: "Those words are a valid seed phrase. Nothing was saved.",
-    those_words_dont_make_valid: "Those words aren’t a valid seed phrase: the last word is a check on the others. Nothing was saved.",
     n_words: "{n} words",
     show_private_key: "Show the private key?",
     anyone_who_sees_key_can_take: "Whoever sees it can take all coins at this address. Be alone, no camera.",
@@ -156,7 +154,6 @@ window.TEXT = {
     gives_12_word_seed_same_as_app: "Gives a 12-word seed phrase, the same as the app",
     no_text: "No text",
     text_did_not_fit_try_again: "The text did not fit. Try again.",
-    try_letter_ring_word_list: "Try the keyboard and the word list. Nothing is saved.",
     how_many_words_are_seed: "How many words are in your seed phrase?",
     where_should_seed_made: "Where should the seed phrase be made?",
     how_should_made_write_paper: "How should it be made? You write it on paper",
@@ -223,7 +220,6 @@ window.TEXT = {
     type_your_text: "Type your text",
     type_passphrase: "Exactly as you wrote it",
     change_passphrase: "Change passphrase",
-    practice_done: "Practice done",
     full: "Full: {count} characters",
     slide_to_move: "Hold space to move in the text",
     pad_to_move: "Swipe under the keys to move",
@@ -236,16 +232,6 @@ window.TEXT = {
     swipe_around_spin: "Swipe around to spin it",
     hold_still_stop_each_stop_adds: "Touch it to stop it",
     real_swipe: "Give it a real swipe"
-  },
-  practice: {
-    type_word_or_start_one_nothing: "Type a word, or the start of one. Nothing is saved.",
-    word_isnt_list: "{word} isn’t on the list.",
-    no_word_list_starts_letters: "No word on the list starts with {letters}.",
-    word_list: "That word is on the list.",
-    n_words_all_list: "{n} words, all on the list.",
-    try_word_list_any_words: "Try the word list with any words.",
-    type_a_word: "Type a word",
-    start_again: "Start again"
   },
   hidden: {
     show_letters: "Show the letters",

@@ -73,7 +73,7 @@ static void draw(lv_event_t *e) {
     const float x = a.x1 + s->x, y = a.y1 + s->y, p = 1 - s->give; const int wide = lv_area_get_width(&a);
     if (s->w.row) {
         const float k = STY_SIGNS_LIST_SIZE * p, sx = a.x2 + 1 - K(STY_SIGNS_SWITCH_W) * STY_SIGNS_LIST_SIZE / 2; if (s->w.box) mark_draw(l, sx, y, K(STY_SIGNS_SWITCH_H) * 1.15f * k, s->seen, s->ink, opa); else switch_draw(l, sx, y, k, s->seen, s->ink, s->paper, opa);
-        const int tw = lv_text_get_width(s->name, strlen(s->name), &lv_font_montserrat_18, 0); words(l, s->name, &lv_font_montserrat_18, a.x1 + s->w.in + tw / 2.0f, y, tw + 4, s->ink, s->w.box ? (lv_opa_t)(opa * (STY_CHECK_NAME + (1 - STY_CHECK_NAME) * s->seen)) : opa); return;
+        const int tw = lv_text_get_width(s->name, strlen(s->name), &lv_font_montserrat_18, 0); words(l, s->name, &lv_font_montserrat_18, a.x1 + tw / 2.0f, y, tw + 4, s->ink, s->w.box ? (lv_opa_t)(opa * (STY_CHECK_NAME + (1 - STY_CHECK_NAME) * s->seen)) : opa); return;
     }
     if (s->w.icon) sign_draw(l, s->w.icon, x, y, K(s->w.big ? STY_SIGNS_BIG : STY_SIGNS_ICON / 24 * SIZE(s)) * p, s->ink, opa);
     else if (s->w.at) {

@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: 274a74c07eddb4d21163e24f810a5942703d2d87279f2d089489f6ccd77000a3 */
+/* SHA-256 of shared/menu.js: d575c2085663ea6db6e5efbc0f4d1bec515bb0175ce8c207cff8d107e0dae125 */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -19,7 +19,7 @@
 static const uint8_t MENU_DEF_PLACE[MENU_PAL_N] = { 1, 2, 0, 3, 4, 5, 6, 7, 8 };
 /* the same for a scheme of MENU_PAIRS pairs, which are kept by their numbers */
 static const uint8_t MENU_PAIR_PLACE[MENU_PAIRS] = { 1, 2, 0, 3, 4, 5, 6 };
-typedef struct { const char *id, *label; uint8_t ci, inv; const char *state[2]; const char *pick[4]; uint8_t pick_n, r; const char *why, *says[4]; float edge; bool arc; uint8_t sign; bool away, acts, box, row; const char *under; bool still; } menu_look;      /* under: it is about that switch, and stands further in; still: it is never pale; arc: it lies in the bottom arc, on a screen that has nothing to go back to; pick: the words of a picker, in its marble of radius r, and the line that stands there while it can not be chosen; ci: the place in the shared order; inv: the inverse look; state: a toggle's words for off and on, shown under its name */
+typedef struct { const char *id, *label; uint8_t ci, inv; const char *state[2]; const char *pick[4]; uint8_t pick_n, r; const char *why, *says[4]; float edge; bool arc; uint8_t sign; bool away, acts, box, row; const char *under; } menu_look;      /* under: it is about that switch, and pale while that one is off; arc: it lies in the bottom arc, on a screen that has nothing to go back to; pick: the words of a picker, in its marble of radius r, and the line that stands there while it can not be chosen; ci: the place in the shared order; inv: the inverse look; state: a toggle's words for off and on, shown under its name */
 typedef struct { const char *key, *title; uint8_t n; const menu_look *items; bool alike; float inside; bool leads; } menu_screen;
 static const menu_look MENU_I_home[] = { { "create", "Create a seed phrase", 0, 0 }, { "have", "I have a seed phrase", 1, 0 }, { "settings", "Settings", 2, 0, .arc = true } };
 static const menu_look MENU_I_create[] = { { "on_puck", "On this device", 2, 0 }, { "on_phone", "On another device", 1, 1 } };
@@ -31,30 +31,28 @@ static const menu_look MENU_I_wallets[] = { { "copy_now", "Copy it now", 5, 0 },
 static const menu_look MENU_I_another[] = { { "create", "Create a seed phrase", 1, 0, .edge = 1.14f }, { "have", "I have a seed phrase", 1, 1, .edge = 1.14f } };
 static const menu_look MENU_I_address[] = { { "send", "Send", 0, 0 }, { "copy", "Copy", 5, 0, .away = true, .acts = true }, { "share", "Share", 4, 0, .away = true, .acts = true }, { "key", "Other side", 1, 0 } };
 static const menu_look MENU_I_home_kept[] = { { "watch_key", "Show my watch key to another device", 4, 0 }, { "sign", "Sign a transaction from another device", 0, 0 }, { "wipe", "Wipe the device", 1, 0 }, { "addresses", "My coins", 5, 0 }, { "settings", "Settings", 2, 0, .arc = true } };
-static const menu_look MENU_I_settings[] = { { "general", "General", 8, 0 }, { "security", "Security", 7, 1 }, { "screen", "Display", 0, 1 }, { "wifi", "Wi-Fi", 5, 0 } };
+static const menu_look MENU_I_settings[] = { { "general", "General", 8, 0 }, { "security", "Security", 7, 1 }, { "screen", "Display", 0, 1 }, { "avatars", "Avatar", 1, 1 }, { "wifi", "Wi-Fi", 5, 0 } };
 static const menu_look MENU_I_general[] = { { "about", "About", 0, 0, .r = 48 }, { "update", "Software update", 2, 1, .r = 54 }, { "clock", "Date & Time", 3, 1, .r = 48 }, { "reset", "Reset", 1, 1, .r = 46 }, { "home_screen", "Add to Home Screen", 3, 0, .away = true }, { "advanced", "Advanced", 8, 0 }, { "testing", "Developer", 4, 1 } };
-static const menu_look MENU_I_screen[] = { { "flat", "Flat look", 7, 1, { "Off", "On" }, .acts = true }, { "light", "Invert colors", 7, 1, { "Off", "On" }, .acts = true }, { "hand", "Mirror", 7, 1, { "Off", "On" }, .acts = true }, { "colors", "Colors", 5, 0 }, { "face", "Screensaver", 1, 0 }, { "timing", "Brightness", 0, 0 }, { "page_face", "On every page", 4, 1 }, { "rotation", "Rotation", 3, 1 }, { "guide", "Show tips", 6, 0, { "Off", "On" }, .acts = true } };
+static const menu_look MENU_I_screen[] = { { "flat", "Flat look", 7, 1, { "Off", "On" }, .acts = true }, { "light", "Invert colors", 7, 1, { "Off", "On" }, .acts = true }, { "hand", "Mirror", 7, 1, { "Off", "On" }, .acts = true }, { "colors", "Colors", 5, 0, .r = 42 }, { "face", "Screensaver", 1, 0, .r = 54 }, { "timing", "Brightness", 0, 0, .r = 50 }, { "page_face", "On every page", 4, 1, .r = 42 }, { "rotation", "Rotation", 3, 1, .r = 42 }, { "guide", "Show tips", 6, 0, { "Off", "On" }, .acts = true } };
 static const menu_look MENU_I_pin[] = { { "pin_wait", "Require PIN", 0, 0 }, { "pin_change", "Change it", 3, 1 }, { "pin_off", "Turn it off", 1, 0 } };
 static const menu_look MENU_I_pin_copy[] = { { "copy_paper", "On paper", 0, 0 }, { "copy_card", "SD card", 4, 0 }, { "copy_show", "Show my words", 1, 1 }, { "copy_skip", "Skip for now", 6, 1 } };
 static const menu_look MENU_I_card_wallets[] = { { "card_add", "Add this wallet", 4, 0 } };
 static const menu_look MENU_I_card_wallet[] = { { "card_open", "Open it", 1, 0 }, { "card_erase", "Erase it", 6, 0 } };
 static const menu_look MENU_I_card_lock[] = { { "lock_password", "Password", 1, 0 }, { "lock_pin", "PIN", 3, 0 }, { "lock_open", "Not locked", 5, 0 } };
-static const menu_look MENU_I_face[] = { { "show_face", "Show avatar", 5, 0, { "Off", "On" }, .acts = true }, { "show_clock", "Show clock", 5, 0, { "Off", "On" }, .acts = true }, { "clocks", "Seconds", 6, 0 }, { "parts", "Parts", 3, 0 }, { "avatar", "Create avatar", 4, 1 } };
-static const menu_look MENU_I_clocks[] = { { "glide", "Glide", 5, 0, { "Off", "On" }, .acts = true } };
+static const menu_look MENU_I_face[] = { { "show_face", "Show avatar", 5, 0, { "Off", "On" }, .acts = true }, { "show_clock", "Show clock", 5, 0, { "Off", "On" }, .acts = true }, { "show_secs", "With seconds", 5, 0, { "Off", "On" }, .acts = true, .under = "show_clock" } };
+static const menu_look MENU_I_avatars[] = { { "parts", "Parts", 3, 0 }, { "avatar", "Create avatar", 4, 1 } };
 #define MENU_CHECKS_PARTS { { "hair", "", "Hair" }, { "brow", "lash", "Eyebrows" }, { "nose", "", "Nose" }, { "mouth", "", "Mouth" }, { "", "", "Beard" }, { "", "", "Cheeks" }, { "ears", "", "Ears" }, { "", "", "Glasses" }, { "headphones", "", "Headphones" }, { "hat", "", "Hat" }, { "", "", "Shirt" }, { "tie", "", "Neck" }, { "hands", "", "Hands" }, { "", "", "Pants" }, { "", "", "Shoes" }, { "", "", "Holding" } }   /* a page of check boxes: each box's setting and its words */
 #define MENU_CHECKS_PARTS_N 16
 static const menu_look MENU_I_sound[] = { { "microphone", "Microphone", 0, 0 }, { "sound_test_puck", "Sound test", 4, 1 }, { "setup_again", "Set up again", 5, 0 }, { "speech", "Speech", 7, 1 } };
 static const menu_look MENU_I_security[] = { { "pin", "PIN code", 0, 0 }, { "backup", "Backup", 0, 1 }, { "forget", "Save seed phrase\nto device memory", 5, 0, { "Off", "On" }, .acts = true }, { "keep_card", "Save seed phrase\nto SD card", 5, 1, { "Off", "On" }, .acts = true }, { "add_wallet", "Add another wallet", 3, 0 } };
 static const menu_look MENU_I_update[] = { { "upd_look", "Check for updates", 0, 0, { "Off", "On" }, .acts = true }, { "upd_auto", "Auto update", 5, 1, { "Off", "On" }, .acts = true }, { "look_now", "Check now", 0, 0 }, { "from_file", "From a file", 3, 1 } };
 static const menu_look MENU_I_palettes[] = { { "random", "Random", 0, 0, .sign = SIGN_AGAIN, .acts = true }, { "mine", "My own", 1, 1 } };
-static const menu_look MENU_I_advanced[] = { { "letters", "Capitals", 7, 1, { "Off", "On" }, .acts = true, .row = true }, { "tapzoom", "Double-tap zoom", 5, 1, .away = true, .acts = true, .row = true }, { "keys_move", "Growing keys", 7, 1, { "Off", "On" }, .acts = true, .row = true }, { "show_tests", "Developer options", 7, 1, { "Off", "On" }, .acts = true, .row = true }, { "bar", "Bottom bar", 4, 1 }, { "practice", "Word list", 8, 0 }, { "view_size", "Size on screen", 0, 1, .away = true } };
-static const menu_look MENU_I_testing[] = { { "swap", "Swap tray", 0, 0 }, { "recorder", "Voice recorder", 1, 1 }, { "line", "Line stories", 2, 0 }, { "game", "Game", 1, 0 }, { "ipod", "Music", 3, 0 }, { "sing", "Sing", 5, 0 }, { "video", "Video", 0, 1, .away = true }, { "tools", "Tools", 4, 1 } };
-static const menu_look MENU_I_tools[] = { { "fps", "Frame rate", 7, 0, { "Off", "On" }, .acts = true, .row = true }, { "simulator", "Simulator", 3, 0 }, { "sound", "Sound", 5, 1 }, { "load_times", "Update times", 5, 0 } };
-static const menu_look MENU_I_bar[] = { { "bar_on", "Bottom bar", 7, 1, { "Off", "On" }, .acts = true, .row = true }, { "bar_look", "Solid", 7, 1, { "On", "Off" }, .acts = true, .row = true, .under = "bar_on" }, { "bar_fades", "Fades", 7, 1, { "Off", "On" }, .acts = true, .box = true, .row = true, .under = "bar_on" }, { "bar_glow", "Glow", 7, 1, { "Off", "On" }, .acts = true, .box = true, .row = true, .under = "bar_on", .still = true } };
+static const menu_look MENU_I_advanced[] = { { "bar_on", "Bottom bar", 7, 1, { "Off", "On" }, .acts = true, .row = true }, { "bar_look", "Solid", 7, 1, { "On", "Off" }, .acts = true, .under = "bar_on" }, { "bar_fades", "Fades", 7, 1, { "Off", "On" }, .acts = true, .box = true, .under = "bar_on" }, { "bar_glow", "Glow", 7, 1, { "Off", "On" }, .acts = true, .box = true, .under = "bar_on" }, { "letters", "Capitals", 7, 1, { "Off", "On" }, .acts = true, .row = true }, { "tapzoom", "Double-tap zoom", 5, 1, .away = true, .acts = true, .row = true }, { "keys_move", "Growing keys", 7, 1, { "Off", "On" }, .acts = true, .row = true }, { "glide", "Gliding seconds", 7, 1, { "Off", "On" }, .acts = true, .row = true }, { "fps", "Frame rate", 7, 0, { "Off", "On" }, .acts = true, .row = true }, { "view_size", "Size on screen", 0, 1, .away = true, .acts = true, .row = true }, { "show_tests", "Developer options", 7, 1, { "Off", "On" }, .acts = true, .row = true } };
+static const menu_look MENU_I_testing[] = { { "swap", "Swap tray", 0, 0, .r = 46 }, { "recorder", "Voice recorder", 1, 1, .r = 50 }, { "line", "Line stories", 2, 0, .r = 45 }, { "simulator", "Simulator", 3, 1, .r = 51 }, { "load_times", "Update times", 5, 1, .r = 46 }, { "sound", "Sound", 4, 1, .r = 42 }, { "game", "Game", 1, 0, .r = 40 }, { "ipod", "Music", 3, 0, .r = 40 }, { "video", "Video", 0, 1, .away = true }, { "sing", "Sing", 5, 0, .r = 36 } };
 static const menu_look MENU_I_speech[] = { { "speak", "Speak", 7, 1 }, { "speech_check", "Speed check", 0, 1 } };
 static const menu_look MENU_I_recorder[] = { { "record", "Record", 1, 1 }, { "recordings", "Recordings", 0, 1, .edge = 1.22f } };
-static const menu_screen MENU_SCREENS[] = { { "home", "Jonemo", 3, MENU_I_home, true, 0.205f, false }, { "create", "Create a seed phrase", 2, MENU_I_create }, { "ways", "Create a seed phrase", 3, MENU_I_ways }, { "any", "Any text", 3, MENU_I_any }, { "count", "Mnemonic phrase", 5, MENU_I_count }, { "have", "I have a seed phrase", 6, MENU_I_have }, { "wallets", "Wallets", 3, MENU_I_wallets }, { "wallet_name", "Name", 0, NULL }, { "another", "Another wallet", 2, MENU_I_another }, { "address", "", 4, MENU_I_address }, { "home_kept", "Jonemo", 5, MENU_I_home_kept, false, 0.000f, true }, { "settings", "Settings", 4, MENU_I_settings, false, 0.420f, false }, { "general", "General", 7, MENU_I_general }, { "screen", "Display", 9, MENU_I_screen }, { "pin", "PIN code", 3, MENU_I_pin }, { "pin_copy", "Your copy", 4, MENU_I_pin_copy }, { "card_wallets", "On this card", 1, MENU_I_card_wallets }, { "card_wallet", "Copy", 2, MENU_I_card_wallet }, { "card_lock", "Lock this copy?", 3, MENU_I_card_lock }, { "reset", "Reset", 0, NULL }, { "face", "Screensaver", 5, MENU_I_face }, { "clocks", "Seconds", 1, MENU_I_clocks }, { "page_face", "On every page", 0, NULL }, { "parts", "Parts", 0, NULL }, { "clock", "Date & Time", 0, NULL }, { "timing", "Brightness", 0, NULL }, { "sound", "Sound", 4, MENU_I_sound }, { "security", "Security", 5, MENU_I_security }, { "update", "Software update", 4, MENU_I_update, false, 0.170f, false }, { "palettes", "Colors", 2, MENU_I_palettes }, { "advanced", "Advanced", 7, MENU_I_advanced }, { "testing", "Developer", 8, MENU_I_testing }, { "tools", "Tools", 4, MENU_I_tools }, { "bar", "Bottom bar", 4, MENU_I_bar }, { "speech", "Speech", 2, MENU_I_speech }, { "recorder", "Voice recorder", 2, MENU_I_recorder }, { "keyboard", "Keyboard", 0, NULL }, { "sim", "Simulator", 0, NULL }, { "avatar", "Create avatar", 0, NULL }, { "swap", "Swap trays", 0, NULL } };
-#define MENU_SCREENS_N 40
+static const menu_screen MENU_SCREENS[] = { { "home", "Jonemo", 3, MENU_I_home, true, 0.205f, false }, { "create", "Create a seed phrase", 2, MENU_I_create }, { "ways", "Create a seed phrase", 3, MENU_I_ways }, { "any", "Any text", 3, MENU_I_any }, { "count", "Mnemonic phrase", 5, MENU_I_count }, { "have", "I have a seed phrase", 6, MENU_I_have }, { "wallets", "Wallets", 3, MENU_I_wallets }, { "wallet_name", "Name", 0, NULL }, { "another", "Another wallet", 2, MENU_I_another }, { "address", "", 4, MENU_I_address }, { "home_kept", "Jonemo", 5, MENU_I_home_kept, false, 0.000f, true }, { "settings", "Settings", 5, MENU_I_settings, false, 0.420f, false }, { "general", "General", 7, MENU_I_general }, { "screen", "Display", 9, MENU_I_screen }, { "pin", "PIN code", 3, MENU_I_pin }, { "pin_copy", "Your copy", 4, MENU_I_pin_copy }, { "card_wallets", "On this card", 1, MENU_I_card_wallets }, { "card_wallet", "Copy", 2, MENU_I_card_wallet }, { "card_lock", "Lock this copy?", 3, MENU_I_card_lock }, { "reset", "Reset", 0, NULL }, { "face", "Screensaver", 3, MENU_I_face }, { "avatars", "Avatar", 2, MENU_I_avatars }, { "page_face", "On every page", 0, NULL }, { "parts", "Parts", 0, NULL }, { "clock", "Date & Time", 0, NULL }, { "timing", "Brightness", 0, NULL }, { "sound", "Sound", 4, MENU_I_sound }, { "security", "Security", 5, MENU_I_security }, { "update", "Software update", 4, MENU_I_update, false, 0.170f, false }, { "palettes", "Colors", 2, MENU_I_palettes }, { "advanced", "Advanced", 11, MENU_I_advanced }, { "testing", "Developer", 10, MENU_I_testing }, { "speech", "Speech", 2, MENU_I_speech }, { "recorder", "Voice recorder", 2, MENU_I_recorder }, { "keyboard", "Keyboard", 0, NULL }, { "sim", "Simulator", 0, NULL }, { "avatar", "Create avatar", 0, NULL }, { "swap", "Swap trays", 0, NULL } };
+#define MENU_SCREENS_N 38
 /* the screens without Back in the bottom arc and why: */
 /*   setup_clock: The first setup's clock: what is before it found out how the screen and the microphone are wired, and nobody goes back into that */
 /*   setup_mic: The first setup's microphone: the page before it found out how the screen is wired */
@@ -85,6 +83,7 @@ static const char *const MENU_SIM_NAMES[] = { "Gravity", "Bounce", "Glide", "Att
 #define MENU_SWIPES_HERE "These are your settings"
 #define MENU_SWIPES_ON "Swipe up to go back"
 #define MENU_FACE_UNSET "Set Date & Time first"
+#define MENU_FACE_PREVIEW "Preview"
 #define MENU_FACE_AFTER "Start after"
 #define MENU_TIMING_LIGHT "Screen\nbrightness"
 #define MENU_TIMING_LIGHT_UNIT "%"
@@ -93,10 +92,10 @@ static const char *const MENU_SIM_NAMES[] = { "Gravity", "Bounce", "Glide", "Att
 #define MENU_SHOW_WAKE "Swipe up to unlock"
 #define MENU_FACE_WHO { "Jonemo", "My avatar", "Random" }
 #define MENU_FACE_WHO_N 3
-#define MENU_CLOCKS_KINDS { "Analog", "Digital", "Random" }
-#define MENU_CLOCKS_KINDS_N 3
-#define MENU_CLOCKS_WAYS { "Off", "Ball", "Fill", "Hand" }
-#define MENU_CLOCKS_WAYS_N 4
+#define MENU_FACE_KINDS { "Analog", "Digital", "Random" }
+#define MENU_FACE_KINDS_N 3
+#define MENU_FACE_WAYS { "Ball", "Fill", "Hand" }
+#define MENU_FACE_WAYS_N 3
 #define MENU_PAGE_WHO { "Jonemo", "My avatar", "Clock", "Off" }
 #define MENU_PAGE_WHO_N 4
 #define MENU_SHOW_BULB_KEPT "Screen stays on"
@@ -121,12 +120,10 @@ static const char *const MENU_SIM_NAMES[] = { "Gravity", "Bounce", "Glide", "Att
 #define PAGE_WALLETS "Wallets"
 #define PAGE_ADVANCED "Advanced"
 #define PAGE_TESTING "Developer"
-#define PAGE_TOOLS "Tools"
-#define PAGE_BAR "Bottom bar"
 #define PAGE_WALLET_NAME "Name"
 #define PAGE_WATCH_KEY "Watch key"
 #define PAGE_FACE "Screensaver"
-#define PAGE_CLOCKS "Clock"
+#define PAGE_AVATARS "Avatar"
 #define PAGE_PAGE_FACE "On every page"
 #define PAGE_PALETTES "Colors"
 #define PAGE_MYCOL "My colors"
@@ -158,7 +155,6 @@ static const char *const MENU_SIM_NAMES[] = { "Gravity", "Bounce", "Glide", "Att
 #define PAGE_OFFLINE "Offline copy"
 #define PAGE_SOUND_TEST "Sound test"
 #define PAGE_VERIFY "Verify it"
-#define PAGE_PRACTICE "Word list"
 #define PAGE_RECORDER "Voice recorder"
 #define PAGE_VIDEO "Video"
 #define PAGE_RECORDINGS "Recordings"

@@ -60,17 +60,17 @@ LANG.words({
 "Copied": "Copiado",
 "Download from GitHub": "Descargar de GitHub",
 "Where the circle stands": "Dónde está el círculo",
-"Type a word, or the start of one. Nothing is saved.": "Escribe una palabra, o cómo empieza. No se guarda nada.",
-"{word} isn’t on the list.": "{word} no está en la lista.",
+
+
 "{words} and {n} more": "{words} y {n} más",
-"No word on the list starts with {letters}.": "Ninguna palabra de la lista empieza por {letters}.",
-"That word is on the list.": "Esa palabra está en la lista.",
-"{n} words, all on the list.": "{n} palabras, todas en la lista.",
-"Those words are a valid seed phrase. Nothing was saved.": "Esas palabras son una frase semilla válida. No se guardó nada.",
-"Those words aren’t a valid seed phrase: the last word is a check on the others. Nothing was saved.": "Esas palabras no son una frase semilla válida: la última sirve para comprobar las demás. No se guardó nada.",
-"Try the word list with any words.": "Prueba la lista con las palabras que quieras.",
-"Start again": "Empezar de nuevo",
-"Type a word": "Escribe una palabra",
+
+
+
+
+
+
+
+
 "{n} min left": "quedan {n} min",
 "{n} s left": "quedan {n} s",
 "Can’t work out the sound here: {why}": "No se puede preparar el sonido aquí: {why}",
@@ -440,7 +440,7 @@ LANG.words({
 "The app's memory": "La memoria de la app",
 "Show avatar": "Mostrar avatar",
 "Show tips": "Mostrar consejos",
-"Word list": "Lista de palabras",
+
 "Video": "Video",
 "Erase the app's memory?": "¿Borrar la memoria de la app?",
 "Hold one circle for {n} seconds,\nthen the other.": "Mantén un círculo {n} segundos,\nluego el otro.",
@@ -448,7 +448,7 @@ LANG.words({
 "Resetting in": "Se restablece en",
 "Security": "Seguridad",
 "Extras": "Extras",
-"Tools": "Herramientas",
+
 "Add to Home Screen": "Añadir a pantalla de inicio",
 "Eyebrows": "Cejas",
 "Nose": "Nariz",
@@ -887,7 +887,7 @@ LANG.words({
 "Flippers": "Aletas",
 "Ballet shoes": "De ballet",
 "Bunny slippers": "De conejito",
-"Show clock": "Mostrar el reloj", "Seconds": "Segundos", "Ball": "Bola", "On every page": "En cada página", "Fill": "Relleno", "Hand": "Manecilla", "Analog": "Analógico", "Digital": "Digital",
+"Avatar": "Avatar", "Preview": "Vista previa", "Gliding seconds": "Segundos continuos", "With seconds": "Con segundos", "Show clock": "Mostrar el reloj", "Ball": "Bola", "On every page": "En cada página", "Fill": "Relleno", "Hand": "Manecilla", "Analog": "Analógico", "Digital": "Digital",
 "of": "de", "Holding": "En la mano", "Parts": "Partes", "My avatar": "Mi avatar",
 "Balloon": "Globo",
 "Microphone": "Micrófono",
