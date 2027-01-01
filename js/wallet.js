@@ -155,7 +155,7 @@ function addressAt(id, acct, chain, i) {
   const pub = childPub(acct, chain, i);
   return coin.kind === 'account' ? ethAddress(pub) : payment(coin, pub).address;
 }
-const addressesIn = (view, id) => TOKENS[id] ? 10000 : Array.isArray(view.keys[id]) ? view.keys[id].length : 10000;   // how many addresses a view key can show
+const addressesIn = (view, id) => Array.isArray(view.keys[id]) ? view.keys[id].length : 10000;   // how many addresses a view key can show
 const fullPath = (id, chain, i) => COINS[id].account + '/' + chain + '/' + i;
 
 /* -------------------------------------------------------

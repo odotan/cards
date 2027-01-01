@@ -554,7 +554,7 @@
   };
 
   // v1.1.403: the open wallet's screens, in js/circle-wallet.js: they stay in the circle, not on the old page
-  const CW = window.CIRCLE_WALLET ? window.CIRCLE_WALLET({ turned: q => turned(q), arcBig: () => AW.big, many: () => MW,
+  const CW = window.CIRCLE_WALLET ? window.CIRCLE_WALLET({ turned: q => turned(q), arcBig: () => AW.big, many: () => MW, oneBall: l => oneBall(l),
     hx: c => hx(c), mix: (a, b, t) => mix(a, b, t), font: (w, p) => font(w, p), k: () => k(), wrap: (t, m) => wrap(t, m), rows: (...a) => rowsAt(...a), txt, pal: () => pal(), getSet, putSet, menuBalls, menuTitle,
     carousel: CAR, gloss: () => GLOSS, ball: (g, bx, by, r, c) => ballFill(g, bx, by, r, c),
     dpr: () => DPR, still: () => atRest(), dt: () => lastDt, theme: () => theme() || { paper: NAVY, ink: BACK_C }, soft: () => { const t = theme(); return t || day ? mix(hx(t ? t.paper : NAVY), hx(t ? t.ink : BACK_C), .7) : '#a3afc9'; }, lightInk: () => turned([BACK_C, NAVY])[0],

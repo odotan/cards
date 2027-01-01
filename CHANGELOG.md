@@ -2,6 +2,15 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.651 (2027-01-01)
+
+USDC and USDT: choose the network, then swipe through its addresses
+- On the page of USDC or USDT a tap on the network's name, as in "USDC on Ethereum", opens a wheel with every network the coin is on and, beside each, what is on it. Choose goes back to the coin's page on that network. The names stand in the middle until an amount is known.
+- Up and down on that page are the addresses of the network chosen, 1, 2, 3 and on, and no longer one network after the other. Solana and Tron have more than one address there now too, as far as the wallet can tell them: a watch key has Solana's first one.
+- The network chosen for each of the two coins stays, also after a restart.
+- Web app, Send: a tap on the network in the second row opens the same wheel, and what was typed stays.
+- The name of the coin with its amount gets a little smaller before the amount moves to a row of its own.
+
 ## v1.1.650 (2027-01-01)
 
 The Send page has room for everything, and a hidden key is three soft rows

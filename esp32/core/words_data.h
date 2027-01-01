@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: 615d847d5ec23a46f6dcb51ee3381cdf159637c4caf5cfab8928f07a68db8c36 */
+/* SHA-256 of shared/words.js: 6e0a882a3ab6593049f280657661b9585ff293346e0f3bbd3c574fdced7a76d3 */
 #pragma once
 #include "lang.h"
 #define W_COMMON_BACK LT("Back")
@@ -384,6 +384,7 @@
 #define W_WALLET_SCAN_SIGN LT("Scan it to sign")
 #define W_WALLET_SENT LT("Sent")
 #define W_WALLET_COIN_ON_NETWORK LT("%s on %s")
+#define W_WALLET_COIN_ON LT("%s on")
 #define W_WALLET_PAYMENT_WENT_THROUGH LT("The payment went through.")
 #define W_WALLET_PAYMENT_WAY_TAKES_FEW_MINUTES LT("The payment is on its way. It takes a few minutes to confirm.")
 #define W_WALLET_IF_CHOSE_USE_ONCE_PUCK_WIPE LT("If you chose Use once on the device, wipe it now.")

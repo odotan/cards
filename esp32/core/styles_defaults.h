@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 5ccc2264c5ac6dc37d9cf0206f62f173bdd74c5073e1260ee77d29e022aabeb1 */
+/* SHA-256 of shared/styles.js: d032052cf0192082900153d044e2704c609f66dd13a38f509cc3a3f61abdbbd9 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -312,6 +312,15 @@
 #define STY_CAR_MAG 1.300f
 #define STY_CAR_WORD 0.640f
 #define STY_CAR_END_PULL 0.450f
+#define STY_CAR_NET_Y 12.60f
+#define STY_CAR_NET_HIGH 151.20f
+#define STY_CAR_NET_NAME_X -50.40f
+#define STY_CAR_NET_NAME_WIDE 149.40f
+#define STY_CAR_NET_SUM_X 90.00f
+#define STY_CAR_NET_SUM_WIDE 93.60f
+#define STY_CAR_NET_TAP 18.00f
+#define STY_CAR_NET_STEP 18.0f
+#define STY_CAR_NET_PX 24
 #define STY_CAR_LANGUAGE_Y -0.040f
 #define STY_CAR_LANGUAGE_WIDE 0.874f
 #define STY_CAR_FINGER 50

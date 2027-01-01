@@ -36,13 +36,18 @@ const network *network_at(int coin) { EACH_NET(q) if (q->coin == coin) return q;
 /* the path as numbers; ed25519 paths are all hardened, as SLIP-10 needs */
 static const token TOK[] = TOKENS;
 enum { N_TOK = sizeof TOK / sizeof *TOK, WHAT = 128, WHAT_EACH = 16 }; _Static_assert((int)AC_COUNT <= (int)WHAT && TOKENS_ON <= (int)WHAT_EACH && WHAT + N_TOK * WHAT_EACH <= 256, "an amount is known by a byte");
-#define ONCE(net) ((net) == AC_SOL || (net) == AC_TRX)   /* networks where a dollar coin has address 1 alone: a watch key has no more of them */
-static const token *token_in(int c, uint32_t i, int *k, uint32_t *at) {
-    for (const token *t = TOK; t < TOK + N_TOK; t++) if (t->coin == c) { const uint32_t n = t->n; uint32_t m = 0; for (uint32_t j = 0; j < n; j++) m += !ONCE(t->on[j].net); if (i < n) { *k = (int)i; *at = 0; return t; } uint32_t q = (i - n) % m; *at = 1 + (i - n) / m; for (*k = 0; ONCE(t->on[*k].net) || q--; ++*k) {} return t; } return NULL;
-}
-const token *token_at(int *c, uint32_t *i) { int k; uint32_t n; const token *const t = token_in(*c, *i, &k, &n); if (t) { *c = t->on[k].net; *i = n; } return t; }
+static uint8_t shown_on[N_TOK];                           /* the network each dollar coin is shown on, its place in the list above */
+static const token *token_in(int c, int *k) { for (const token *t = TOK; t < TOK + N_TOK; t++) if (t->coin == c) { *k = shown_on[t - TOK]; return t; } return NULL; }
+int token_nets(int c) { int k; const token *const t = token_in(c, &k); return t ? t->n : 0; }
+int token_net(int c, int k) { int is; const token *const t = token_in(c, &is); return t && k >= 0 && k < t->n ? t->on[k].net : c; }
+int token_shown(int c) { int k; return token_in(c, &k) ? k : 0; }
+void token_show(int c, int k) { int is; const token *const t = token_in(c, &is); if (t && k >= 0 && k < t->n) shown_on[t - TOK] = (uint8_t)k; }
+uint32_t token_kept(void) { uint32_t v = 0; for (int i = 0; i < N_TOK; i++) v |= (uint32_t)shown_on[i] << 4 * i; return v; }
+void token_keep(uint32_t v) { for (int i = 0; i < N_TOK; i++) token_show(TOK[i].coin, v >> 4 * i & 15); }
+const token *token_at(int *c) { int k; const token *const t = token_in(*c, &k); if (t) *c = t->on[k].net; return t; }
 const token *token_of(int net, const char *at) { for (const token *t = TOK; t < TOK + N_TOK; t++) for (int k = 0; k < t->n; k++) if (t->on[k].net == net && !(t->on[k].at[0] == '0' ? strcasecmp(t->on[k].at, at) : strcmp(t->on[k].at, at))) return t; return NULL; }
-int amount_of(int c, uint32_t i) { int k; uint32_t n; const token *const t = token_in(c, i, &k, &n); return t ? WHAT + (int)(t - TOK) * WHAT_EACH + k : c; }
+int amount_on(int c, int k) { int is; const token *const t = token_in(c, &is); return t ? WHAT + (int)(t - TOK) * WHAT_EACH + k : c; }
+int amount_of(int c) { return amount_on(c, token_shown(c)); }
 const token *amount_token(int what, int *net, const char **at) { if (what < WHAT || what >= WHAT + N_TOK * WHAT_EACH) return NULL; const token *const t = &TOK[(what - WHAT) / WHAT_EACH]; const int k = (what - WHAT) % WHAT_EACH; if (k >= t->n) return NULL; *net = t->on[k].net; *at = t->on[k].at; return t; }
 
 static int path_of(int c, uint32_t i, uint32_t p[5]) {
@@ -55,7 +60,7 @@ static int path_of(int c, uint32_t i, uint32_t p[5]) {
     }
 }
 void app_path_text(int c, uint32_t i, char *out, size_t cap) {
-    token_at(&c, &i); uint32_t p[5]; int n = path_of(c, i, p); size_t o = 0;
+    token_at(&c); uint32_t p[5]; int n = path_of(c, i, p); size_t o = 0;
     o += snprintf(out, cap, "m");
     for (int k = 0; k < n && o < cap; k++)
         o += snprintf(out + o, cap - o, "/%u%s", (unsigned)(p[k] & 0x7fffffffu), (p[k] & 0x80000000u) ? "'" : "");
@@ -133,7 +138,7 @@ void ed_shut(ed_node *ed, uint32_t fp) {
     }
     memzero(ed, sizeof *ed);
 }
-uint32_t app_addresses(int c, bool shut) { return shut && APP_COINS[c].ed25519 ? ED_WATCHED : 10000; }
+uint32_t app_addresses(int c, bool shut) { token_at(&c); return shut && APP_COINS[c].ed25519 ? ED_WATCHED : 10000; }
 
 static bool key_of(const hd_node *m, const ed_node *ed, int c, uint32_t i, uint8_t key[32], uint8_t pub[33]) {
     uint32_t p[5]; int n = path_of(c, i, p);
@@ -156,7 +161,7 @@ bool app_key(const hd_node *m, const ed_node *ed, int c, uint32_t i, uint8_t key
 
 bool app_address(const hd_node *m, const ed_node *ed, int c, uint32_t i, char *out, size_t cap) {
     uint8_t key[32], pub[33], b[64], w[80]; size_t wn; bool ok = false;
-    token_at(&c, &i); if (c < 0 || c >= AC_COUNT || cap < 100 || !key_of(m, ed, c, i, key, pub)) return false;
+    token_at(&c); if (c < 0 || c >= AC_COUNT || cap < 100 || !key_of(m, ed, c, i, key, pub)) return false;
     memzero(key, sizeof key);
     if (network_at(c)) { eth_like(pub, out); memzero(key, sizeof key); return true; }
     switch (c) {
@@ -181,7 +186,7 @@ bool app_address(const hd_node *m, const ed_node *ed, int c, uint32_t i, char *o
 
 bool app_secret(const hd_node *m, const ed_node *ed, int c, uint32_t i, char *out, size_t cap, const char **kind) {
     uint8_t key[32], pub[33], b[64];
-    token_at(&c, &i); if (c < 0 || c >= AC_COUNT || cap < 130 || hd_is_shut(m) || !key_of(m, ed, c, i, key, pub)) return false;
+    token_at(&c); if (c < 0 || c >= AC_COUNT || cap < 130 || hd_is_shut(m) || !key_of(m, ed, c, i, key, pub)) return false;
     bool ok = true;
     int wif = c == AC_BTC || c == AC_ZEC ? 0x80 : c == AC_LTC ? 0xb0 : c == AC_DOGE ? 0x9e : c == AC_DASH ? 0xcc : -1;
     if (wif >= 0) { b[0] = wif; memcpy(b + 1, key, 32); b[33] = 1; ok = b58chk(b, 34, out, cap); *kind = "WIF"; }

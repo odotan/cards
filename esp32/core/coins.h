@@ -16,11 +16,14 @@ typedef struct {
 extern const app_coin APP_COINS[AC_COUNT];
 /* Ethereum and the networks like it, from shared/amounts.js. They share its keys, its addresses and the way it is paid with, and the chain number in a payment says which one it is for */
 const network *network_of(uint64_t chain);
-/* A dollar coin's i-th address is one on one of its networks: first address 1 on each, then address 2 on each but Solana, and on. Gives the network's coin and the address there; NULL: no such coin, and nothing changes */
+/* A dollar coin is shown on one of its networks at a time, and its addresses are that network's. Gives the network's coin; NULL: no such coin, and nothing changes */
 bool tron_hash(const char *address, uint8_t out[20]);   /* the 20 bytes in a Tron address; false: it is none */
-const token *token_at(int *coin, uint32_t *i);
+const token *token_at(int *coin);
+int token_nets(int coin); int token_net(int coin, int k);   /* how many networks it is on, 0 for another kind of coin, and the coin of the k-th */
+int token_shown(int coin); void token_show(int coin, int k);   /* the one it is shown on */
+uint32_t token_kept(void); void token_keep(uint32_t v);     /* all of them in a number, four bits for each coin, as shared/settings.js dollar_nets has it */
 const token *token_of(int net, const char *at);      /* by its program's address on that network */
-int amount_of(int coin, uint32_t i);                 /* what main/amounts.c knows an amount by: the coin, and for a dollar coin its network too */
+int amount_on(int coin, int k); int amount_of(int coin);                 /* what main/amounts.c knows an amount by: the coin, and for a dollar coin its network too */
 const token *amount_token(int what, int *net, const char **at);
 bool sol_token_account(const char *owner, const char *mint, char *out, size_t cap);   /* where a Solana address holds a dollar coin */
 const network *network_at(int coin);                 /* NULL: another kind of coin */

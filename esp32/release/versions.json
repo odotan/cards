@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.651",
+   "board": "big",
+   "file": "jonemo-big-v1.1.651.bin",
+   "sha256": "883b33ee56308117e0a59f602a1d288d269d28096fb632698e5e06bfcb943fc2",
+   "date": "2027-01-01",
+   "what": "USDC and USDT: a tap on the network's name opens a wheel with all of them and the amounts; swiping up and down goes through that network's addresses"
+ },
+ {
    "version": "1.1.650",
    "board": "big",
    "file": "jonemo-big-v1.1.650.bin",
    "sha256": "a1c7d3c1f55fdbac01b350ece37a3f7c857877ce463745123fc35c2be5ed3950",
    "date": "2027-01-01",
+   "signed": "2027-01-01T15:46:12Z",
    "what": "Web app: on Send, All of it and the fee take every tap; a hidden key is three soft rows without a box; the avatar stands in front of the edge's shade"
  },
  {

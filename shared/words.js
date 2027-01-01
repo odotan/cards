@@ -412,6 +412,7 @@ window.TEXT = {
     scan_sign: "Scan it to sign",
     sent: "Sent",
     coin_on_network: "{coin} on {network}",
+    coin_on: "{coin} on",
     payment_went_through: "The payment went through.",
     payment_way_takes_few_minutes: "The payment is on its way. It takes a few minutes to confirm.",
     if_chose_use_once_puck_wipe: "If you chose Use once on the device, wipe it now.",
