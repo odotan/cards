@@ -2,11 +2,24 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.634 (2027-01-01)
+
+Setting a PIN takes seconds again, and Software update lines up at the middle
+- "Hardening your PIN" waited up to 20 seconds for a part of the memory that it held itself. It no longer does: about 4 seconds, and with a first wallet the PIN isn't worked through a second time. Where the speech or a new version still has that memory, it waits for it once and no longer than 4 seconds; then the page says so and can be tried again, and never makes a weaker lock. The ring fills by the rounds that are done and is never full while work goes on. A locked copy on a card is made the same way.
+- Software update: a name ends at the middle of the glass, and what belongs to it, a switch, a version or a time, begins there; so does the page after an update. "Check for updates" is called "Auto check", so that it has room.
+- My coins: the sheet at the top has the page's two colors the other way round, and so has Other coins under it.
+- The microphone stands on the right of a field and the eye on the left, on every page where something is typed or spoken.
+- Going back from newly made words asks "Delete these words?" first; a poem, a story and a text of one's own ask too. In the app as well.
+- With two circles to hold, the page says what goes before they come, and then has only a few words under them: "Skip the check?", "One mistake loses everything."
+- Whatever bounces or falls turns round at the real edge of the glass, from one place in the code.
+- A copy on a card: "With a PIN" leads to the PIN at once, and its page says that a computer can guess a PIN fast and a long password is safer.
+- Settings > General > Advanced: Easy PINs, on for now. Off, a PIN like 123456 is refused.
+
 ## v1.1.633 (2027-01-01)
 
 A swipe goes to the page even where it starts on a button, and the first setup asks in plainer words
 - A quick swipe that starts on a round button is a swipe of the page: up from the bottom goes back. The button stays where it is and isn't pressed. It is picked up once the finger has rested on it for 0.3 seconds, and can then be carried or thrown as before. In the app too.
-- Spin a seed phrase: the wheel could stay out of sight when memory was short, while its number went on. It now takes half the memory, in small pieces, what is only kept to be quick gives way to it, and if there still is none, a plain wheel is drawn and the other one comes as soon as it can.
+- Spin a seed phrase: the wheel could stay out of sight when memory was short, while its number went on. It now takes a third less memory, most of it in small pieces, what is only kept to be quick gives way to it, and if there still is none, a plain wheel is drawn and the other one comes as soon as it can.
 - While that wheel is too fast to be read, blurred numbers roll through the place of the number, the way the wheel goes, and pass into the real ones as it slows down.
 - Its page before asks "How long should your seed phrase be?" and says how the wheel picks the words. Going back after the first spin asks first, and Keep spinning goes on with every spin that counted.
 - The first setup, "Where will you keep a copy?": a switch before each line, paper's always on, and a second one, Locked, beside the device and the SD card once they are on. Without it the device keeps the seed phrase without a PIN and doesn't ask for one, and the card gets a copy that isn't locked. The line under them says what the row tapped last means.

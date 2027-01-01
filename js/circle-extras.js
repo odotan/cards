@@ -45,8 +45,8 @@ window.CIRCLE_EXTRAS = function (api) {
       const fx = push.px + (push.x - push.px) * k / n, fy = push.py + (push.y - push.py) * k / n;
       for (const b of gm) {
         if (b.touch) { b.vx *= roll; b.vy *= roll; b.touch = false; } b.x += b.vx * dt; b.y += (b.vy + g * dt / 2) * dt; b.vy += g * dt;
-        const dx = b.x - C, dy = b.y - C, d = Math.hypot(dx, dy), lim = C - G.rim - b.r;
-        if (d > lim) { const nx = dx / d, ny = dy / d, vn = b.vx * nx + b.vy * ny, lies = vn <= slow; b.x = C + nx * lim; b.y = C + ny * lim; b.touch = lies; b.lay = b.lay || lies; if (vn > 0) { const q = 1 + (lies && !ever ? 0 : e); b.vx -= q * vn * nx; b.vy -= q * vn * ny; } }
+        const o = window.EDGE.past(b.x - C, b.y - C, b.r, C);
+        if (o) { const lies = b.vx * o.nx + b.vy * o.ny <= slow; b.x -= o.nx * o.by; b.y -= o.ny * o.by; b.touch = lies; b.lay = b.lay || lies; window.EDGE.back(b, o, lies && !ever ? 0 : e); }
         if (push.on && push.moved) {                       // the finger is a round pusher
           const X = b.x - fx, Y = b.y - fy, m = b.r + G.finger, p = Math.hypot(X, Y); if (p < m && p > .01) { const nx = X / p, ny = Y / p, rv = (b.vx - fvx) * nx + (b.vy - fvy) * ny; b.x = fx + nx * m; b.y = fy + ny * m; if (rv < 0) { b.vx -= G.push * rv * nx; b.vy -= G.push * rv * ny; } }
         }
@@ -96,8 +96,8 @@ window.CIRCLE_EXTRAS = function (api) {
     V.dust.forEach((o, i) => {
       o.vy += (S.sink - blow * 1100 * (o.y / 360) * (.4 + Math.random())) * dt; o.vx += blow * 1800 * rnd(-1, 1) * dt;
       for (const p of V.dust.slice(0, i)) { let dx = o.x - p.x, dy = o.y - p.y, d = Math.hypot(dx, dy); const over = 2 * r + 2 - d; if (over <= 0) continue; if (d < .1) { dx = 1; dy = 0; d = 1; } const m = over * .5 / d; o.x += dx * m; o.y += dy * m; p.x -= dx * m; p.y -= dy * m; }   // beside each other, never on top
-      o.vx *= keep; o.vy *= keep; o.x += o.vx * dt; o.y += o.vy * dt; const dx = o.x - C, dy = o.y - C, d = Math.hypot(dx, dy), lim = C - 6 - r;
-      if (d > lim) { const nx = dx / d, ny = dy / d, vn = o.vx * nx + o.vy * ny; o.x = C + nx * lim; o.y = C + ny * lim; if (vn > 0) { o.vx -= 1.3 * vn * nx; o.vy -= 1.3 * vn * ny; } if (!blow) { o.vx *= .9; o.vy *= .9; } }
+      o.vx *= keep; o.vy *= keep; o.x += o.vx * dt; o.y += o.vy * dt; const q = window.EDGE.past(o.x - C, o.y - C, r, C);
+      if (q) { o.x -= q.nx * q.by; o.y -= q.ny * q.by; window.EDGE.back(o, q, .3); if (!blow) { o.vx *= .9; o.vy *= .9; } }
     });
   }
   function lines(g, t, Y, px, max, color, wt) { const s = at(0, 0)[2]; g.font = api.font(wt, px * 390 / 360); const l = api.even(tr(t), max * s); l.forEach((q, i) => write(g, q, C, Y + i * px * 1.25, px, color, wt)); return Y + l.length * px * 1.25; }

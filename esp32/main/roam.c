@@ -1,7 +1,7 @@
 #include "roam.h"
 #include <math.h>
 #include "esp_random.h"
-#include "styles_defaults.h"
+#include "edge.h"
 static float rnd(float a, float b) { return a + (b - a) * (float)(esp_random() / 4294967296.0); }
 static void goes(roam_ball *b, float way) { const float v = b->much * rnd(STY_ROAM_SPEED0, STY_ROAM_SPEED1); b->vx = v * cosf(way); b->vy = v * sinf(way); }
 void roam_put(roam_ball *b, float x, float y, float r, float much) { *b = (roam_ball){ .x = x, .y = y, .r = r, .much = much }; goes(b, rnd(0, 6.2832f)); }
@@ -11,7 +11,7 @@ static void off(roam_ball *b, float nx, float ny) {
     float to = atan2f(b->vy - 2 * in * ny, b->vx - 2 * in * nx) + rnd(-STY_ROAM_TURN, STY_ROAM_TURN) - out; to = fmaxf(-STY_ROAM_WIDEST, fminf(STY_ROAM_WIDEST, remainderf(to, 6.2832f))); goes(b, out + to);
 }
 static void inside(roam_ball *b, float top, float low) {
-    const float d = hypotf(b->x, b->y), R = STY_ROAM_RIM - b->r; if (d > R && d > 0) { const float nx = -b->x / d, ny = -b->y / d; b->x = -nx * R; b->y = -ny * R; off(b, nx, ny); }
+    float nx, ny; const float by = edge_past(b->x, b->y, b->r, 180, &nx, &ny); if (by > 0) { b->x -= nx * by; b->y -= ny * by; off(b, -nx, -ny); }
     if (b->y + b->r > low) { b->y = low - b->r; off(b, 0, -1); } if (b->y - b->r < top) { b->y = top + b->r; off(b, 0, 1); }
 }
 void roam_step(roam_ball *b, int n, float dt, float top, float low) {
@@ -22,7 +22,7 @@ void roam_step(roam_ball *b, int n, float dt, float top, float low) {
     }
 }
 void roam_away(roam_ball *b, float top, float low) {
-    const float x = b->x, y = b->y; for (int i = 0; i < 40; i++) { b->y = rnd(top + b->r, low - b->r); const float w = sqrtf(fmaxf(0, (STY_ROAM_RIM - b->r) * (STY_ROAM_RIM - b->r) - b->y * b->y)); b->x = rnd(-w, w); if (hypotf(b->x - x, b->y - y) > STY_ROAM_AWAY) break; }
+    const float x = b->x, y = b->y; for (int i = 0; i < 40; i++) { b->y = rnd(top + b->r, low - b->r); const float w = sqrtf(fmaxf(0, edge_most(b->r, 180) * edge_most(b->r, 180) - b->y * b->y)); b->x = rnd(-w, w); if (hypotf(b->x - x, b->y - y) > STY_ROAM_AWAY) break; }
     goes(b, rnd(0, 6.2832f));
 }
 float roam_beside(float x, float y, float out, float r, float edge, const roam_box *b, int n) {

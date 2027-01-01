@@ -1,6 +1,7 @@
 /* news_data.h - made by tools/news_data.mjs from the app's shared/news.js. Do not edit by hand. */
 #pragma once
 static const struct { const char *v, *line[3]; } NEWS[] = {
+    { "1.1.634", { "Setting a PIN takes seconds, not a quarter minute", "Going back from new words asks before deleting them", "Software update: all lined up at the middle" } },
     { "1.1.633", { "Swipe anywhere, buttons stay: rest on one to move it", "Setup: what keeps a copy, and whether it's locked", "Spin a seed phrase: the wheel always shows" } },
     { "1.1.632", { "Hold a circle: the page stays, a ring counts", "Create another avatar: one swipe, one part", "Tap > to read more about your seed phrase" } },
     { "1.1.631", { "A stripe hops: swipe up there", "Spanish, under General, Language", "Offline is called cold" } },
@@ -10,5 +11,4 @@ static const struct { const char *v, *line[3]; } NEWS[] = {
     { "1.1.627", { "The way back always works", "New in General: Developer", "Clock in the page colors" } },
     { "1.1.626", { "Advanced: a page for testing", "Date & Time: switches move", "Why is Jonemo safe? A page" } },
     { "1.1.625", { "Screensaver shown live", "On every page: eyes or clock", "Wheels stop at their ends" } },
-    { "1.1.624", { "The clock comes within seconds", "Screensaver: Start after", "Brightness from 1%" } },
 };

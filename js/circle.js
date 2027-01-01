@@ -517,10 +517,13 @@
     type: () => ({ zoom: 2, title: LANG(TEXT.common.your_words), get sub() { return typedNote().says || LANG(TEXT.pages.any_text_works_each_change); }, get sub_ink() { return !!typedNote().says; }, editor: true, ...(making() ? {} : choiceOn(oldWords)), balls: [
       { label: TEXT.pages.use_these_words, r: 68, c: 0, act: useTyped, dim: () => typedNote().stops ? .4 : 1 }] }),
     mnem: () => ({ map: true, title: menuTitle('count'), sub: LANG(TEXT.pages.standard_bip39_words), balls: menuBalls('count', { twelve: { go: 'words', pre: () => newWords(128) }, twentyfour: { go: 'words', pre: () => newWords(256) } }) }),
-    words: () => ({ zoom: 1.75, title: LANG(TEXT.common.n_words, { n: words.split(' ').length }), grid: words.split(' '), foot: LANG(TEXT.pages.write_words_down_order), balls: [
+    words: () => ({ zoom: 1.75, title: LANG(TEXT.common.n_words, { n: words.split(' ').length }), grid: words.split(' '), foot: LANG(TEXT.pages.write_words_down_order), backAct: () => go('words_drop'), balls: [
       act(TEXT.pages.new_words, 'again', ST.sign_at.words[0], () => { newWords(words.split(' ').length === 24 ? 256 : 128); redraw(); }),
       { label: TEXT.pages.use_these_words, r: PM.use_r, c: 0, from: .6, go: 'wallet', pre: () => { clearBox(); setBox(words); } },
       copyWords(words)] }),
+    // one page back from new words: they may be on paper already, so it is asked first. Back from here is to keep them
+    words_drop: () => ({ zoom: 1.35, title: LANG(TEXT.seed.delete_words), mood: 'calm', sub: LANG(TEXT.seed.delete_words_says), balls: [
+      { label: TEXT.seed.keep_them, r: 64, c: 0, act: () => goBack() }, { label: TEXT.typing.delete, r: 46, c: 1, act: () => { words = ''; PART.dropUnder(1); goBack(); } }] }),
     // A wallet is open and the person starts another: the same warning as the X on the story card, before anything goes
     newer: () => ({ zoom: 1.35, title: LANG(TEXT.pages.update_jonemo), sub: LANG(TEXT.pages.newer_ready_have_mine_updating, { newer: newer.v, mine: mine() }), balls: [{ label: TEXT.pages.update, r: 58, c: 0, act: () => newer.go() }] }),
     replace: () => ({ zoom: 1.35, title: LANG(TEXT.pages.start_another_wallet), mood: 'calm', sub: LANG(TEXT.pages.removes_open_story_bip39_words), balls: [
@@ -539,7 +542,7 @@
     ground: (...a) => pageGround(...a), topArc: (cx, cy, R, low, c, under) => topArc(cx, cy, R, low, c, under),
     coinOut: b => coinOut(b), meterHigh: () => HE.meterHigh(k()), headEnd: () => headOf().end, free: () => !film && !arr && !touches.size && !balls.some(b => b.away),
     dropUnder: n => { dropped = stack.splice(-1 - n, n); tints.splice(-1 - n, n); saved.splice(stack.length - 1, n); },   // the n screens under this one go, so Back passes them by
-    repair: (coin, pair) => { const b = balls.find(q => q.coin === coin); if (b) b.pair = pair; }, sheetPair: () => lookIn('home', 'settings'),
+    repair: (coin, pair) => { const b = balls.find(q => q.coin === coin); if (b) b.pair = pair; },
     copyWords: l => copyWords(l), tick: (l, i) => tick(l, i), act: (...a) => act(...a), note: (l, t) => { const b = balls.find(q => q.label === l); if (b) b.note = t; }, player: o => SO.player(o),
     said: t => say(t), open: (n, pair) => goFrom(n, pair), lookIn: (...a) => lookIn(...a), here: () => !film, awake: () => { idle = 0; }, name: (l, t) => { const b = balls.find(q => q.label === l); if (b) { b.name = LANG(t); if (b.el) b.el.textContent = hitName(b); } },   // name: what a circle says now, its label staying what it is known by
   }) : null;
@@ -962,7 +965,7 @@
   /* A circle that keeps bouncing while the page works (shared/styles.js order.bounce): off the bottom arc and the edge with all its speed, so it never comes to rest, and never over its roof */
   function bounceStep(raw) {
     const b = balls.find(q => q.bounce), arc = b && balls.find(q => q.back); if (!arc || film) return;
-    const o = b.bounce, R = D / 2, cx = W / 2, cy = H / 2, gap = 4 * k(), near = arc.r + b.r + gap, rim = R - b.r - gap, top = cy + o.roof * R + b.r, wide = Math.min(W / 2 - b.r - 6, rim * .9);
+    const o = b.bounce, R = D / 2, cx = W / 2, cy = H / 2, gap = 4 * k(), near = arc.r + b.r + gap, rim = window.EDGE.most(b.r, R), top = cy + o.roof * R + b.r, wide = Math.min(W / 2 - b.r - 6, rim * .9);
     const arcY = X => { const q = near * near - (X - arc.x) ** 2; return q > 0 ? arc.y - Math.sqrt(q) : Infinity; }, rimY = X => cy + Math.sqrt(Math.max(0, rim * rim - (X - cx) ** 2)), low = X => Math.min(arcY(X), rimY(X));
     b.sleep = true; b.in = true; if (!b.on) { b.on = true; b.x = cx; b.y = low(cx); b.vx = b.vy = 0; if (!calm) b.pop = -.04; }
     const rise = low(cx) - top, g = 8 * Math.max(0, rise) / (o.period_s * o.period_s); if (calm || dragged(b)) return; if (rise < .04 * R) { b.y = low(b.x); return; }
@@ -1010,7 +1013,7 @@
     const onBar = floored(), barGap = cur.map ? lay.gap : MAP.LOOK.gap;
     for (const b of M) {
       if (still(b)) { b.touch = false; continue; }
-      let gx = 0, gy = g; const ux = b.x - cx, uy = b.y - cy, lim = Math.max(1, R - b.r - (cur.map ? 1.5 * lay.gap * R : 5 * k())), side = cur.map ? Infinity : W / 2 - b.r - 6;   // side: where the screen's own edge cuts the circle
+      let gx = 0, gy = g; const ux = b.x - cx, uy = b.y - cy, lim = Math.max(1, window.EDGE.most(b.r, R)), side = cur.map ? Infinity : W / 2 - b.r - 6;   // side: where the screen's own edge cuts the circle
       b.glide = Math.max(0, (b.glide || 0) - h);
       if (b.out) { const ud = Math.hypot(ux, uy) || 1; if (ud > lim) { const nx = ux / ud, ny = uy / ud, side = (b.vy * nx - b.vx * ny) * Math.min(1, 1.5 * h); gx = -nx * b.pull; gy = -ny * b.pull; b.vx += side * ny; b.vy -= side * nx; } else { gx = -Math.sign(ux) * b.pull; gy = 0; } }   // past the edge, down is towards the circle
       else if (b.thrown && b.aimed && tun) {   // thrown towards the circle above, it is drawn in: no need to aim to the pixel
@@ -1026,10 +1029,10 @@
         if (b.mayOut && vn > MO.break_out * R && b.y - cy < MO.out_below * R) { b.out = true; b.mayOut = false; b.pull = Math.max(g, (b.vx * b.vx + b.vy * b.vy) / (2 * (OUTER_X * R * .985 - b.r - Math.hypot(b.x - cx, b.y - cy)))); return;   // so strong that the hardest throw turns back just inside the big circle's line, whichever way it goes
          }
         back(); const rest = vn <= slow; b.lay = b.lay || rest; b.touch = b.touch || rest; if (!rest) b.mayOut = false;
-        if (vn > 0) { const q = 1 + (rest && !ever ? 0 : e); b.vx -= q * vn * nx; b.vy -= q * vn * ny; }
+        window.EDGE.back(b, { nx, ny }, rest && !ever ? 0 : e);
       };
       const dx = b.x - cx, dy = b.y - cy, d = Math.hypot(dx, dy) || .01;
-      if (!b.out && d > lim && (b.in || dy > -R / 3)) { const nx = dx / d, ny = dy / d; hit(nx, ny, () => { b.x = cx + nx * lim; b.y = cy + ny * lim; }); }
+      const past = window.EDGE.past(dx, dy, b.r, R); if (past && !b.out && (b.in || dy > -R / 3)) hit(past.nx, past.ny, () => { b.x -= past.nx * past.by; b.y -= past.ny * past.by; });
       if (onBar && !b.out && b.in) { const q = MAP.floor((b.x - cx) / R, (b.y - cy) / R, b.r / R, barGap, barUp()); if (q) hit(-q.ux, -q.uy, () => { const o = Math.min(q.deep, 1.2 * h) * R; b.x += q.ux * o; b.y += q.uy * o; }); }   // the home bar is a floor; one that it comes up under is lifted, never thrown off it
       if (!b.out && Math.abs(b.x - cx) > side) { const s = b.x < cx ? -1 : 1; hit(s, 0, () => { b.x = cx + s * side; }); }
       if (d < lim) { b.in = true; if (b.out && Math.abs(dx) < side) b.out = false; }

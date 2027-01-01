@@ -20,7 +20,7 @@
   const BX = Math.sin(BAR.half), BY = Math.cos(BAR.half), floor = (x, y, r, g = LOOK.gap, up = LOOK.floor) => {   // up: 1 where it lies, on the way to 0 it sinks out of the glass, as it does while it rests
     const far = Math.hypot(x, y), q = BAR.r + (1 - up) * BAR.sinks; if (up <= 0 || y <= 0 || far + r + g < q - BAR.line / 2) return null; const over = Math.abs(x) * BY <= y * BX, dx = x - q * (over ? x / far : Math.sign(x) * BX), dy = y - q * (over ? y / far : BY), d = Math.hypot(dx, dy) || 1e-6, deep = r + BAR.line / 2 + g - d; return deep > 0 ? { ux: dx / d, uy: dy / d, deep } : null; };
   // How low the middle of a circle of radius r is, x beside the glass's, where it comes to rest: on the home bar, or at the foot of the glass where there is none. For a page's own round button; those of a menu fall there by themselves
-  const restAt = (x, r, up = LOOK.floor) => { let y = Math.sqrt(Math.max(0, (1 - 1.5 * LOOK.gap - r) ** 2 - x * x)), q; for (let i = 0; i < 40 && (q = floor(x, y, r, LOOK.gap, up)) && q.deep > .0005; i++) y -= q.deep / Math.max(-q.uy, .4); return y; };
+  const restAt = (x, r, up = LOOK.floor) => { let y = Math.sqrt(Math.max(0, window.EDGE.most(r, 1) ** 2 - x * x)), q; for (let i = 0; i < 40 && (q = floor(x, y, r, LOOK.gap, up)) && q.deep > .0005; i++) y -= q.deep / Math.max(-q.uy, .4); return y; };
   // The circle above, on the one screen that has one (Other coins, over Addresses): the bottom arc turned over
   const above = out => { const q = arc(out); q.y = -q.y; return q; };
   // The line along which a screen A and the screen B that comes out of its circle b touch, z of the way: its direction a from the middle, how far out it stands
@@ -44,7 +44,7 @@
     const path = [], keep = () => path.push(all.map(o => [o.x, o.y])), bounce = v => -v * (1 + (v < -.8 ? F.bounce : 0)); keep();
     const hold = (o, t) => {   // on its way in it keeps to its line; one that peeks in stays that far out
       const into = (t - o.at) / .16; if (!o.d && into > 1) { o.inside = true; return; }
-      const L = Math.hypot(o.x, o.y), m = lerp(1 + o.r + .04, o.m || 1 - o.r - g * 1.5, soft(into)), ux = o.x / L, uy = o.y / L, v = o.vx * ux + o.vy * uy; o.x = ux * m; o.y = uy * m; o.vx -= v * ux; o.vy -= v * uy;
+      const L = Math.hypot(o.x, o.y), m = lerp(1 + o.r + .04, o.m || window.EDGE.most(o.r, 1), soft(into)), ux = o.x / L, uy = o.y / L, v = o.vx * ux + o.vy * uy; o.x = ux * m; o.y = uy * m; o.vx -= v * ux; o.vy -= v * uy;
     };
     for (let t = 0, quiet = 0, most = F.most + Math.max(0, list.length - 8) * .5; t < most && quiet < .1; t += H) {   // a full screen needs a little longer
       const next = all.find(o => o.at === 9), on = all.filter(o => t >= o.at), gone = t - on[on.length - 1].at, clear = e => on.every(o => Math.hypot(o.x - e.ex, o.y - e.ey) > o.r + next.r + g);
@@ -63,7 +63,7 @@
         }
         for (const o of on) {
           for (const c of fixed) { const dx = o.x - c.x, dy = o.y - c.y, m = o.r + c.r + g, d2 = dx * dx + dy * dy; if (d2 >= m * m) continue; const L = Math.sqrt(d2), ux = dx / L, uy = dy / L; o.x += ux * (m - L); o.y += uy * (m - L); const v = o.vx * ux + o.vy * uy; if (v < 0) { const q = bounce(v); o.vx += ux * q; o.vy += uy * q; } }
-          if (o.inside) { const L = Math.hypot(o.x, o.y), e = L - (1 - o.r - g * 1.5); if (e > 0) { const ux = o.x / L, uy = o.y / L; o.x -= ux * e; o.y -= uy * e; const v = o.vx * ux + o.vy * uy; if (v > 0) { const q = bounce(-v); o.vx -= ux * q; o.vy -= uy * q; } } }
+          if (o.inside) { const e = window.EDGE.past(o.x, o.y, o.r, 1); if (e) { o.x -= e.nx * e.by; o.y -= e.ny * e.by; window.EDGE.back(o, e, o.vx * e.nx + o.vy * e.ny > .8 ? F.bounce : 0); } }
           if (!bare && o.inside) { const q = floor(o.x, o.y, o.r, g); if (q) { o.x += q.ux * q.deep; o.y += q.uy * q.deep; const v = o.vx * q.ux + o.vy * q.uy; if (v < 0) { const w = bounce(v); o.vx += q.ux * w; o.vy += q.uy * w; } } }
           hold(o, t);
         }

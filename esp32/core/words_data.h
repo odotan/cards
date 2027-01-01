@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: 800091b7dbd3689072a5c8a9c6e716eecd8d54f9fdf49853ad7479797e834300 */
+/* SHA-256 of shared/words.js: 777c4b06f9b09c72e0fcd7557b8bf0de51f5c8ede417a0e77b56296c91874b9b */
 #pragma once
 #include "lang.h"
 #define W_COMMON_BACK LT("Back")
@@ -165,6 +165,13 @@
 #define W_SEED_PASS_NOW LT("Do you use a passphrase? Then add it now.")
 #define W_SEED_PASS_LOSE LT("Lose it, and your coins are lost too.")
 #define W_SEED_NEVER_SAVED LT("Never saved")
+#define W_SEED_DELETE_WORDS LT("Delete these words?")
+#define W_SEED_DELETE_WORDS_SAYS LT("If you wrote them down, that paper won't match your new words.")
+#define W_SEED_KEEP_THEM LT("Keep them")
+#define W_SEED_DELETE_TEXT LT("Delete this text?")
+#define W_SEED_DELETE_TEXT_SAYS LT("If you wrote it down, that paper won't match your new one.")
+#define W_SEED_DELETE_TYPED LT("Delete your text?")
+#define W_SEED_KEEP_IT LT("Keep it")
 #define W_SEED_NOT_A_TRANSACTION LT("Not a transaction")
 #define W_SEED_SOUND_WASNT_TRANSACTION_SIGN LT("That sound wasn't a transaction to sign.")
 #define W_SEED_CANT_SIGN_THIS LT("Can't sign this")
@@ -633,10 +640,9 @@
 #define W_UPDATE_UPDATED_FROM LT("from %s")
 #define W_UPDATE_UPDATED_WORD LT("Updated")
 #define W_UPDATE_WHATS_NEW LT("What's new")
-#define W_UPDATE_WHY_NO_LOOK LT("Check for updates is off, so none comes by itself")
+#define W_UPDATE_WHY_NO_LOOK LT("Auto check is off, so none comes by itself")
 #define W_UPDATE_WHY_NO_WIFI LT("No Wi-Fi yet, so none comes by itself")
 #define W_UPDATE_WHY_SKIPPED LT("You skipped the newest one")
-#define W_UPDATE_WHY_PUT_OFF LT("Put off until %s")
 #define W_UPDATE_WHY_NO_COPY LT("A wallet has no copy yet, so it asks first")
 #define W_UPDATE_WHY_ASKS LT("Auto update is off, so it asks first")
 #define W_UPDATE_STAY_OFFLINE LT("Staying offline?")

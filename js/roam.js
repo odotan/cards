@@ -11,7 +11,7 @@ window.ROAM = (() => {
     to -= Math.round(to / (2 * Math.PI)) * 2 * Math.PI; goes(b, out + Math.max(-S.widest, Math.min(S.widest, to)));
   }
   function inside(b, top, low) {
-    const d = Math.hypot(b.x, b.y), R = S.rim - b.r; if (d > R && d > 0) { const nx = -b.x / d, ny = -b.y / d; b.x = -nx * R; b.y = -ny * R; off(b, nx, ny); }
+    const e = window.EDGE.past(b.x, b.y, b.r, 180); if (e) { b.x -= e.nx * e.by; b.y -= e.ny * e.by; off(b, -e.nx, -e.ny); }
     if (b.y + b.r > low) { b.y = low - b.r; off(b, 0, -1); } if (b.y - b.r < top) { b.y = top + b.r; off(b, 0, 1); }
   }
   function beside(x, y, out, r, edge, L) {

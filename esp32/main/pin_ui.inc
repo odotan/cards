@@ -10,7 +10,7 @@
    gray until enough is typed, and there is always one that takes the last digit back, gray while there is none. Those two don't fall: they stand low in the middle, always there. */
 static struct {
     lv_obj_t *s, *title, *dots, *low, *ring, *ball[PIN_KEYS]; lv_timer_t *t; uint32_t t0, last; int n, held, deals; pin_kind kind; bool lies; lv_point_t p0;
-    float part, over, r[PIN_KEYS], x[PIN_KEYS], y[PIN_KEYS], seen[PIN_KEYS]; uint8_t is[PIN_KEYS]; int keys, least, most, places; float lit[2]; circle_fall fall; lv_obj_t *does; bool counts, acts; void (*typed)(void); uint32_t again; char text[PIN_MOST + 1];
+    float part, r[PIN_KEYS], x[PIN_KEYS], y[PIN_KEYS], seen[PIN_KEYS]; uint8_t is[PIN_KEYS]; int keys, least, most, places; float lit[2]; circle_fall fall; lv_obj_t *does; bool counts, acts; void (*typed)(void); uint32_t again; char text[PIN_MOST + 1];
 } pd;   /* again: when the one that takes a digit back, held, takes the next; held: the one under a finger, or -1; deals: how many bad piles there were; lies: all lie still, and may be typed; part, over: how much of the ring shows, and how long the work takes; seen: how big each is just now, of its size; least: with so many digits there is something for the OK to do; most: and no more than that; places: so many empty ones are shown; lit: how far those two are from gray; counts: the words under the dots say how many there are; acts: those words can be pressed; does: what is being done with the PIN */
 static float pd_at(float y) { return LCD_R + y * LCD_F; }
 static int pd_gap(int n) { return LV_MIN((int)(STY_PIN_DOT_GAP * STY_GLASS), (int)(STY_PIN_DOTS * STY_GLASS) / LV_MAX(n, 1)); }   /* from one dot to the next, whole pixels, so that each is round */
@@ -76,6 +76,12 @@ static void pd_falls(void) {                                /* one more pile, wo
     if (!fall_there(&pd.fall) || !pin_pile_good(x, y, d.r, d.n)) { if (++pd.deals >= STY_PIN_DEALS) { pd_drops(); pd_rows(); pd_shows(); } return; }
     pd.keys = d.n; for (int i = 0; i < d.n; i++) { pd.is[i] = d.number[i]; pd.r[i] = d.r[i]; const bool stands = i >= PIN_ERASE; pd.x[i] = stands ? c[i].x : fall_at(&pd.fall, 0, i, 0); pd.y[i] = stands ? c[i].y : fall_at(&pd.fall, 0, i, 1); } pd_shows(); pd.t0 = lv_tick_get(); pd.deals = -1;
 }
+static void ring_works(lv_obj_t *ring, float *part, float dt) { *part = LV_MAX(*part, mixf(*part, pin_work_done(), LV_MIN(1.0f, dt * 8))); lv_arc_set_value(ring, (int)(1000 * *part)); }   /* a ring that fills by what pinwork.c has done */
+#if SPEAKS
+static void ears_shut(void) { const hear_state h = hear_now(); if (h == HEAR_LISTENS || h == HEAR_ENDS) say_drops(); }   /* the speech works in the memory that a PIN needs */
+#else
+#define ears_shut() ((void)0)
+#endif
 static void pd_tick(lv_timer_t *t) {
     const float dt = LV_MIN(.05f, lv_tick_elaps(pd.last) / 1000.0f); pd.last = lv_tick_get(); if (fm.on || lv_screen_active() != pd.s || sleep_stage >= 2) return;
     if (!pd.lies && pd.deals >= 0) { pd_falls(); return; }
@@ -87,13 +93,13 @@ static void pd_tick(lv_timer_t *t) {
     if (pd.held >= 0 && pd.is[pd.held] == PIN_ERASE && pd.n && (int32_t)(lv_tick_get() - pd.again) >= 0) { pd_type(PIN_ERASE); pd.again = lv_tick_get() + PD_AGAIN[1]; }
     for (int i = PIN_ERASE; i < pd.keys; i++) { float *const q = &pd.lit[pd.is[i] - PIN_ERASE]; const float v = nearer_to(*q, pd_can(pd.is[i]), dt * 12); if (v != *q) { *q = v; pd_lights(i); } }
     for (int i = 0; i < pd.keys; i++) { const float to = pn.busy ? 0 : i == pd.held ? STY_PIN_HELD : 1, v = fabsf(to - pd.seen[i]) < .01f ? to : mixf(pd.seen[i], to, LV_MIN(1.0f, dt * 28)); if (v != pd.seen[i]) { pd.seen[i] = v; pd_put(i); } }
-    if (pn.busy) { pd.part += (1 - pd.part) * LV_MIN(1.0f, dt / pd.over); lv_arc_set_value(pd.ring, (int)(1000 * pd.part)); }   /* how long it takes isn't known to the second: it slows down towards the end, and never stands still */
+    if (pn.busy) ring_works(pd.ring, &pd.part, dt);
 }
 static void pd_again(const char *title) {                   /* the numbers anew, and nothing typed */
     pd_says(title); pd_empty(); pd_drops(); if (pd.does) lv_obj_delete(pd.does); pd.does = NULL; pd.lies = false; pd.held = -1; pd.deals = 0; pd.part = 0; lv_obj_add_flag(pd.ring, LV_OBJ_FLAG_HIDDEN); pd.lit[0] = pd.lit[1] = 0; for (int i = 0; i < PIN_KEYS; i++) lv_obj_add_flag(pd.ball[i], LV_OBJ_FLAG_HIDDEN); if (pd.low) { lv_obj_remove_flag(pd.low, LV_OBJ_FLAG_HIDDEN); pd_low_at(); }
 }
-static void pd_works(float seconds, const char *what) {     /* the numbers go, and in their place stands what is being done with the PIN */
-    pd.over = seconds / 2.3f; pd.part = 0; lv_arc_set_value(pd.ring, 0); lv_obj_remove_flag(pd.ring, LV_OBJ_FLAG_HIDDEN); lv_obj_move_foreground(pd.ring); if (pd.low) lv_obj_add_flag(pd.low, LV_OBJ_FLAG_HIDDEN);
+static void pd_works(const char *what) {     /* the numbers go, and in their place stands what is being done with the PIN */
+    pd.part = 0; lv_arc_set_value(pd.ring, 0); lv_obj_remove_flag(pd.ring, LV_OBJ_FLAG_HIDDEN); lv_obj_move_foreground(pd.ring); if (pd.low) lv_obj_add_flag(pd.low, LV_OBJ_FLAG_HIDDEN);
     pd.does = waits_line(pd.s, what, STY_PIN_DOES_FONT, 280); lv_obj_align(pd.does, LV_ALIGN_CENTER, 0, (int)lrintf(STY_PIN_DOES_Y * LCD_F));
 }
 static lv_obj_t *low_words(lv_obj_t *s, const char *t, const lv_font_t *f, lv_event_cb_t cb) {   /* a few quiet words, and with cb they can be pressed */
@@ -124,11 +130,11 @@ static bool act_open(void) { return !wal[wal_at].kept || wal_open(wal_at); }   /
 static bool lock_opens(void) { bool ok = wal_open(wal_at); for (int k = 0; k < SEEDS && !ok; k++) ok = wal[k].on && wal_open(k); return ok && keys_away(); }
 static void lock_then(void) { pn.locked = false; pn.page = NULL; if (have_seed) screen_home(); else screen_error(W_SEED_KEPT_SEED, W_SEED_SEED_KEPT_INSIDE_PUCK_NOT); }
 static void job_ask(void *x) { job.a = pin_ask(job.pin, pn.key); memzero(job.pin, sizeof job.pin); if (job.a == PIN_YES) { pn.held = true; job.ok = !job.does || job.does(); } }
-static bool job_start(pin_job what, float seconds, const char *says) {   /* the page's ring fills meanwhile */
-    if (pn.busy) return false; ap_wait(); job.from = pd.s; job.ok = false; pn.busy = true; pn.late = false; ui_spare(); if (!pin_work_start(what, NULL)) { pn.busy = false; return false; } pd_works(seconds, says); return true;
+static bool job_start(pin_job what, int looks, bool trial, const char *says) {   /* the page's ring fills meanwhile */
+    if (pn.busy) return false; ap_wait(); job.from = pd.s; job.ok = false; pn.busy = true; pn.late = false; ears_shut(); ui_spare(); if (!pin_work_start(what, NULL, looks, trial)) { pn.busy = false; return false; } pd_works(says); return true;
 }
 static const char *ask_title(void) { return asks.back ? MENU_PIN_YOURS : MENU_PIN_LOCKED; }   /* the lock leads nowhere, so it says what it is */
-static void ask_typed(void) { snprintf(job.pin, sizeof job.pin, "%s", pd.text); job.does = asks.does; job.sets = false; if (!job_start(job_ask, 2.4f, MENU_PIN_CHECKS)) { memzero(job.pin, sizeof job.pin); pd_again(ask_title()); } }
+static void ask_typed(void) { snprintf(job.pin, sizeof job.pin, "%s", pd.text); job.does = asks.does; job.sets = false; if (!job_start(job_ask, 1, false, MENU_PIN_CHECKS)) { memzero(job.pin, sizeof job.pin); pd_again(ask_title()); } }
 static void pin_act(bool (*does)(void), void (*then)(void), lv_event_cb_t back) {
     if (!pn.on || pn.unread) { then(); return; } asks.does = does; asks.then = then; asks.back = back; ask_page(NULL);
 }
@@ -136,7 +142,7 @@ static void asks_again(lv_event_t *e) { ask_page(NULL); }
 static void lock_page(void) { asks.does = lock_opens; asks.then = lock_then; asks.back = NULL; ask_page(NULL); }
 static void lock_go(lv_event_t *e) { lock_page(); }
 static void asks_way(lv_obj_t *s) { pn.page = NULL; if (asks.back) add_back(s, asks.back); else { no_back(s, "lock"); show_here(s, lock_go); sheet_none(s); pn.page = s; } }
-static void pin_forgot(lv_event_t *e) { if (pn.busy) return; rs.had = rs.what; rs.what = RS_MEMORY; rs.pin = true; rs_ask(); }   /* the very same page as General > Reset with Erase device memory on, but without the PIN */
+static void pin_forgot(lv_event_t *e) { if (pn.busy) return; rs.had = rs.what; rs.what = RS_MEMORY; rs.pin = true; rs_warn(); }   /* the very same page as General > Reset with Erase device memory on, but without the PIN */
 /* Over the page that the lock leads to stands the lock itself, and with the right PIN it opens before the page goes */
 static struct { lv_obj_t *o; him_pic *pic; lv_timer_t *t; uint32_t t0; } lk;
 static void lk_gone(lv_event_t *e) { if (lv_event_get_target(e) != lk.o) return; if (lk.t) lv_timer_delete(lk.t); him_free(lk.pic); memset(&lk, 0, sizeof lk); }
@@ -178,7 +184,6 @@ static void pin_erased(void) {                              /* that was the tent
 static void pin_yes(void) {
     if (job.does && !job.ok) { pin_end(); if (asks.back) note_ok(MOOD_CARE, W_SEED_NOT_OPENED, W_SEED_WALLET_COULD_NOT_READ, asks.back); else lock_then(); return; } pn.scr = NULL; asks.then(); if (!pn.scr) pin_end();
 }
-static void pin_restart(lv_event_t *e) { restart_clean(); }
 static void pin_came(void) {                                /* the work beside the screen is over */
     pn.busy = false; const bool here = pd.s && job.from == pd.s && lv_screen_active() == pd.s, late = pn.late; pn.late = false;
     if (job.sets) { if (!here || late) pin_end(); pin_done(); return; }
@@ -187,7 +192,7 @@ static void pin_came(void) {                                /* the work beside t
     switch (job.a) {
     case PIN_YES: if (!lk_opens()) pin_yes(); return;
     case PIN_JUST_NOW: pd_again(MENU_PIN_SAME); return;
-    case PIN_AGAIN: { lv_obj_t *s = new_screen(), *c = body_with(s, BODY_MAIN, MOOD_CALM); headline(c, MENU_PIN_RESTART, &lv_font_montserrat_24, 240); text(c, MENU_PIN_RESTART_SAYS, &lv_font_montserrat_18, 250); round_main(s, MENU_PIN_RESTART_BUTTON, pin_restart, LV_EVENT_CLICKED); asks_way(s); show(s); return; }
+    case PIN_AGAIN: { lv_obj_t *s = new_screen(), *c = body_with(s, BODY_MAIN, MOOD_CALM); headline(c, MENU_PIN_NO_ROOM, &lv_font_montserrat_24, 240); text(c, MENU_PIN_NO_ROOM_SAYS, &lv_font_montserrat_18, 250); round_main(s, MENU_PIN_NO_ROOM_BUTTON, asks_again, LV_EVENT_CLICKED); asks_way(s); show(s); return; }
     case PIN_FAULT: note_ok(MOOD_CARE, MENU_PIN_FAULT, MENU_PIN_FAULT_SAYS, asks_again); return;
     default: wait_page(); return;
     }
@@ -209,7 +214,7 @@ static void sure_tick(lv_timer_t *t) {
     const float dt = LV_MIN(.05f, lv_tick_elaps(sk.last) / 1000.0f); sk.last = lv_tick_get(); if (fm.on || pull.on || lv_screen_active() != sk.s) return; if (both_runs(&sk.two, dt)) { lv_timer_pause(t); sk.then(); }
 }
 static void sure_page(const char *title, const char *says, void (*then)(void), lv_event_cb_t back) {
-    lv_obj_t *s = new_screen(), *c = body_with(s, HOLD_BODY, MOOD_CALM); lv_obj_add_flag(c, BODY_WHOLE); keep_awake = true; lv_obj_set_style_pad_row(c, 5, 0); text(c, title, &lv_font_montserrat_20, 270); text(c, says, &lv_font_montserrat_18, 250); text(c, both_says(true), &lv_font_montserrat_18, 270);
+    lv_obj_t *s = new_screen(), *c = both_words(s, title, says); keep_awake = true;
     if (sk.t) lv_timer_delete(sk.t); both_make(s, &sk.two, c, true); sk.s = s; sk.then = then; sk.last = lv_tick_get(); sk.t = lv_timer_create(sure_tick, 16, NULL); lv_obj_add_event_cb(s, sure_gone, LV_EVENT_DELETE, NULL); add_back(s, back); show(s);
 }
 /* The test of what was written down: three words out of it, each to be picked from three that all stand in it. One part for a text and for the words of a mnemonic. In a text only a word that stands there once is asked about, so that one answer is right */
@@ -296,7 +301,7 @@ static void copy_card(lv_event_t *e) {
 static void card_put(void) { copy_card(NULL); }
 /* Skip for now: without a copy */
 static void skip_done(void) { if (cp.all) { copy_lacks_set(cp.k, true); cp.k++; copy_next(); return; } void (*const then)(void) = cp.then; copy_end(); copy_skipped = true; then(); }
-static void copy_skip(lv_event_t *e) { char says[140]; snprintf(says, sizeof says, cp.all && wal_several() ? MENU_COPY_SKIP_SAYS_OF : MENU_COPY_SKIP_SAYS, wal_name(cp.k)); sure_page(MENU_COPY_SKIP, says, skip_done, copy_back); }
+static void copy_skip(lv_event_t *e) { sure_page(MENU_COPY_SKIP, MENU_COPY_SKIP_SAYS, skip_done, copy_back); }
 static void copy_page(void) {
     const menu_do does[] = { { "copy_paper", copy_paper, 0 }, { "copy_card", copy_card, 0 }, { "copy_show", cp.text ? NULL : copy_show, 0 }, { "copy_skip", cp.late ? NULL : copy_skip, 0 } }; static EXT_RAM_BSS_ATTR menu_item it[5]; int n = menu_from("pin_copy", does, MENU_N(does), it, 4); it[n++] = menu_back(copy_leave);
     int o = snprintf(cp.sub, sizeof cp.sub, cp.all && wal_several() ? MENU_COPY_SUB_OF : MENU_COPY_SUB, wal_name(cp.k)); if (cp.pass[0] && o < (int)sizeof cp.sub) snprintf(cp.sub + o, sizeof cp.sub - (size_t)o, " %s", MENU_COPY_WITH_PASS);
@@ -325,21 +330,21 @@ static void screen_splash(void), first_ask(void);
 static void new_leave(lv_event_t *e) { memzero(np.pin, sizeof np.pin); if (np.seed) { np.seed = false; confirm_again(NULL); } else if (np.first) first_ask(); else screen_pin(NULL); }
 static void new_done(lv_event_t *e) { if (np.seed) { np.seed = false; take_then(); } else if (np.first) { np.first = false; screen_splash(); } else screen_pin(NULL); }
 static void job_set(void *x) {
-    job.ok = np.change ? pin_change(pn.key, np.pin, np.kind) : pin_turn_on(np.pin, np.kind); pn.on = pin_is_on(NULL); if (pn.on && !np.change) keys_away();
-    if (np.seed && job.ok) { pn.held = pin_ask(np.pin, pn.key) == PIN_YES; if (pn.held) take_does(); } memzero(np.pin, sizeof np.pin);   /* the first wallet goes behind it with the key that is here now, so that it isn't asked for again */
+    job.ok = np.change ? pin_change(pn.key, np.pin, np.kind) : pin_turn_on(np.pin, np.kind, pn.key); pn.on = pin_is_on(NULL); if (pn.on && !np.change) keys_away();
+    if (np.seed && job.ok) { pn.held = true; take_does(); } else if (!np.change) memzero(pn.key, sizeof pn.key); memzero(np.pin, sizeof np.pin);   /* the first wallet goes behind it with the key that is here now, so that it isn't asked for again */
 }
 static void pin_done(void) {
     const bool here = job.from && job.from == pd.s && lv_screen_active() == pd.s; if (np.seed) { pin_end(); if (job.ok) setting_save_int("pin_first", 0); } if (!here) { np.seed = false; return; }
-    if (!job.ok) note_ok(MOOD_CARE, MENU_PIN_FAILED, MENU_PIN_FAILED_SAYS, new_leave); else note_low(MOOD_GOOD, np.change ? MENU_PIN_CHANGED : MENU_PIN_DONE, np.change ? MENU_PIN_CHANGED_SAYS : MENU_PIN_DONE_SAYS, new_done);
+    if (!job.ok && pin_work_no_room()) note_ok(MOOD_CARE, MENU_PIN_NO_ROOM, MENU_PIN_NO_ROOM_SAYS, new_leave); else if (!job.ok) note_ok(MOOD_CARE, MENU_PIN_FAILED, MENU_PIN_FAILED_SAYS, new_leave); else note_low(MOOD_GOOD, np.change ? MENU_PIN_CHANGED : MENU_PIN_DONE, np.change ? MENU_PIN_CHANGED_SAYS : MENU_PIN_DONE_SAYS, new_done);
 }
 static void new_again(void) {
-    if (strcmp(np.pin, pd.text)) { memzero(np.pin, sizeof np.pin); new_pin(MENU_PIN_DIFFER); return; } job.sets = true; if (!job_start(job_set, np.seed ? 9.4f : 7, MENU_PIN_HARDENS)) { memzero(np.pin, sizeof np.pin); new_pin(NULL); }
+    if (strcmp(np.pin, pd.text)) { memzero(np.pin, sizeof np.pin); new_pin(MENU_PIN_DIFFER); return; } job.sets = true; if (!job_start(job_set, 2, true, MENU_PIN_HARDENS)) { memzero(np.pin, sizeof np.pin); new_pin(NULL); }
 }
 static void again_back(lv_event_t *e) { memzero(np.pin, sizeof np.pin); new_pin(NULL); }   /* from the second time, and from the question about an easy one: to choose another */
 static void again_page(void) { mm_called = NULL; lv_obj_t *s = pd_make(MENU_PIN_AGAIN, np.kind, PIN_LEAST, np.kind == PIN_SIX ? 6 : 0, new_again, MENU_PIN_AGAIN_SAYS, NULL); add_back(s, again_back); pin_holds(s); show(s); }
 static void easy_yes(lv_event_t *e) { again_page(); }
 static void new_typed(void) {
-    snprintf(np.pin, sizeof np.pin, "%s", pd.text); np.kind = strlen(np.pin) == 6 ? PIN_SIX : PIN_DIGITS; if (!pin_plain(np.pin)) { again_page(); return; }   /* six are checked with the sixth from here on, any more with OK */
+    snprintf(np.pin, sizeof np.pin, "%s", pd.text); np.kind = strlen(np.pin) == 6 ? PIN_SIX : PIN_DIGITS; if (!pin_too_easy(np.pin)) { again_page(); return; }   /* six are checked with the sixth from here on, any more with OK */
     lv_obj_t *s = new_screen(), *c = body_with(s, PILL_Y - 40, MOOD_HUH); headline(c, MENU_PIN_EASY, &lv_font_montserrat_24, 240); text(c, MENU_PIN_EASY_SAYS, &lv_font_montserrat_18, 240); lv_obj_align(pill(s, MENU_PIN_EASY_YES, easy_yes, LV_EVENT_CLICKED), LV_ALIGN_TOP_MID, 0, PILL_Y - 52);
     round_main(s, MENU_PIN_EASY_NO, again_back, LV_EVENT_CLICKED); add_back(s, again_back); pin_holds(s); show(s);
 }

@@ -2,7 +2,7 @@
 #include <math.h>
 #include <stddef.h>
 #include "bounce.h"
-#include "styles_defaults.h"
+#include "edge.h"
 #define PI 3.14159265f
 #define TAU (2 * PI)
 #define T 360
@@ -23,8 +23,8 @@ static float angle(float y, float x) {                      /* atan2, to a few t
     const float a = fabsf(x), b = fabsf(y), m = a > b ? a : b; if (m < 1e-6f) return 0; const float z = (a > b ? b : a) / m, s = z * z; float r = ((-.0464964749f * s + .15931422f) * s - .327622764f) * s * z + z; if (b > a) r = PI / 2 - r; if (x < 0) r = PI - r; return y < 0 ? -r : r;
 }
 static const past *look(void) {                             /* which points are past the edge now, and the one that is most */
-    int most = -1; q.n = 0;
-    for (int i = 0; i < BOUNCE_N; i++) { const float b = i * (TAU / BOUNCE_N) + q.p.a, r = q.reach[i] * q.p.k, X = q.p.x + cosf(b) * r, Y = q.p.y + sinf(b) * r, s = sqrtf(X * X + Y * Y); if (s <= STY_BOUNCE_WALL) continue; q.over[q.n] = (past){ s - STY_BOUNCE_WALL, atan2f(Y, X), X / s, Y / s, r, i }; if (most < 0 || q.over[q.n].by > q.over[most].by) most = q.n; q.n++; }
+    int most = -1; float nx, ny; q.n = 0;
+    for (int i = 0; i < BOUNCE_N; i++) { const float b = i * (TAU / BOUNCE_N) + q.p.a, r = q.reach[i] * q.p.k, X = q.p.x + cosf(b) * r, Y = q.p.y + sinf(b) * r, by = edge_past(X, Y, 0, 180, &nx, &ny); if (by <= 0) continue; q.over[q.n] = (past){ by, atan2f(Y, X), nx, ny, r, i }; if (most < 0 || q.over[q.n].by > q.over[most].by) most = q.n; q.n++; }
     return most < 0 ? NULL : &q.over[most];
 }
 static void home(float s) {
@@ -77,11 +77,11 @@ bool bounce_ready(void) {
 /* So far in as the dent goes he is pushed together, the outermost part the most, and spread sideways; afterwards the place swings out and in once or twice */
 float bounce_from(float X, float Y, float o[2]) {
     float rim = 1; if (d.most > 0) {
-        const float s2 = X * X + Y * Y, in = STY_BOUNCE_WALL - (2 * d.most > STY_BOUNCE_DEEP ? 2 * d.most : STY_BOUNCE_DEEP);
+        const float s2 = X * X + Y * Y, in = STY_GLASS_EDGE - (2 * d.most > STY_BOUNCE_DEEP ? 2 * d.most : STY_BOUNCE_DEEP);
         if (s2 > in * in) {
-            const float s1 = sqrtf(s2); rim = cl(STY_BOUNCE_WALL - s1 + .5f, 0, 1); if (rim <= 0) return 0; const float w = angle(Y, X), i = (w + PI) * (T / TAU); const int i0 = (int)cl(i, 0, T); const float e = d.e[i0] + (d.e[i0 + 1] - d.e[i0]) * (i - i0);
+            const float s1 = sqrtf(s2); rim = cl(STY_GLASS_EDGE - s1 + .5f, 0, 1); if (rim <= 0) return 0; const float w = angle(Y, X), i = (w + PI) * (T / TAU); const int i0 = (int)cl(i, 0, T); const float e = d.e[i0] + (d.e[i0 + 1] - d.e[i0]) * (i - i0);
             if (e > .05f) {
-                const float top = STY_BOUNCE_WALL + e, deep = 2 * e > STY_BOUNCE_DEEP ? 2 * e : STY_BOUNCE_DEEP; float s = s1, u = 0; for (int j = 0; j < 4; j++) { u = cl((s - top + deep) / deep, 0, 1); s = s1 + e * u * u * (3 - 2 * u); } u = cl((s - top + deep) / deep, 0, 1);
+                const float top = STY_GLASS_EDGE + e, deep = 2 * e > STY_BOUNCE_DEEP ? 2 * e : STY_BOUNCE_DEEP; float s = s1, u = 0; for (int j = 0; j < 4; j++) { u = cl((s - top + deep) / deep, 0, 1); s = s1 + e * u * u * (3 - 2 * u); } u = cl((s - top + deep) / deep, 0, 1);
                 const float t = around(w - d.at) * (1 / (1 + STY_BOUNCE_SIDE * e / deep * u * 2) - 1), c = cosf(t) * s / s1, z = sinf(t) * s / s1, x = X * c - Y * z; Y = X * z + Y * c; X = x;
             }
         }

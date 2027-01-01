@@ -10,7 +10,7 @@
 static struct { lv_obj_t *o; lv_timer_t *t; const quick_api *api; lv_color_t sheet, ink; him_pic *pic; bool plays, hung, goes; float edge, side, at, deep; lv_obj_t *say; int seen; uint32_t last; sheet_way w; } q;   /* o: what is seen, down to row seen; plays: it shows itself, for at seconds now; hung: a finger has it; goes: it moves by itself */
 static void lose(void) { him_free(q.pic); q.pic = NULL; q.plays = q.hung = q.goes = false; q.edge = q.side = 0; q.seen = 0; lv_obj_add_flag(q.o, LV_OBJ_FLAG_HIDDEN); lv_obj_invalidate(lv_obj_get_parent(q.o)); }
 static bool come(void) { if (!q.pic && !(q.pic = him_new_short(POINTS))) return false; q.plays = q.hung = q.goes = false; q.side = 0; return true; }
-static void draw(lv_event_t *e) { if (!q.pic) return; q.api->ground(e, q.side, q.edge); q.api->into(e, q.pic); }
+static void draw(lv_event_t *e) { if (!q.pic) return; q.api->ground(e, q.sheet, q.side, q.edge); q.api->into(e, q.pic); }
 static void bar(void) {                                     /* the short bar along the sheet's edge: it can be pulled on */
     enum { N = 12 }; const float r = STY_ARC_R * R - STY_TOP_HANG_BAR_UP, y = q.edge - STY_ARC_R * R, half = STY_TOP_HANG_BAR_HALF / (STY_ARC_R * R); float o[N + 1][2];
     for (int i = 0; i <= N; i++) { const float t = half * (2.0f * i / N - 1); o[i][0] = R + q.side + r * sinf(t); o[i][1] = y + r * cosf(t); }

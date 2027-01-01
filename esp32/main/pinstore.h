@@ -14,7 +14,7 @@ pin_answer pin_ask(const char *pin, uint8_t key[32]);       /* the key: for the 
 uint32_t pin_wait_s(void);
 int pin_tries_left(void);
 void pin_seconds(uint32_t n);                               /* that went by, from the chip's own clock: once a second is enough */
-bool pin_turn_on(const char *pin, pin_kind kind);           /* every kept seed goes behind it, and its open copy is written over */
+bool pin_turn_on(const char *pin, pin_kind kind, uint8_t key[32]);   /* every kept seed goes behind it, and its open copy is written over. key: NULL, or what pin_ask would give, so that it isn't worked out twice */
 bool pin_change(const uint8_t key[32], const char *pin, pin_kind kind);
 bool pin_turn_off(const uint8_t key[32]);
 bool pin_keep(const uint8_t key[32], int k, const char *words, const char *pass);

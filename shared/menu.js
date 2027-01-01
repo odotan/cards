@@ -119,11 +119,11 @@ window.SHARED_MENU = {
  },
  "middle": {
   "about": "The screens in the middle of something with a next step: making or bringing a wallet, typing words, paying, signing. The screensaver never moves their circles about, on the puck and in the web app. The light goes down and off as elsewhere. By the ids of bottom_arc.pages",
-  "pages": ["create", "have", "on_puck", "on_phone", "any", "story", "poem", "type", "count", "words", "mnem", "letters", "paper", "hidden", "hidorder", "hidstory", "hidkeep", "hidleave", "hidtype", "hidopen", "passphrase", "send", "sendcheck", "puckpay", "puckseed", "ready", "replace", "remove", "keyask", "pin_copy", "card_lock", "pin_new", "reset", "reset_ask"]
+  "pages": ["create", "have", "on_puck", "on_phone", "any", "story", "poem", "type", "count", "words", "mnem", "letters", "paper", "hidden", "hidorder", "hidstory", "hidkeep", "hidleave", "words_drop", "hidtype", "hidopen", "passphrase", "send", "sendcheck", "puckpay", "puckseed", "ready", "replace", "remove", "keyask", "pin_copy", "card_lock", "pin_new", "reset", "reset_warn", "reset_ask"]
  },
  "sheet": {
   "about": "The sheet with Settings comes down from the top edge over every page but these, by the web app's own ids: Settings itself, and where a finger types, turns or plays, the camera looks, something is heard or signed, or a code fills the glass. Jonemo marks its own in main/ui.c, sheet_none",
-  "none": ["settings", "type", "letters", "paper", "hidorder", "hidtype", "hidopen", "passphrase", "send", "scan", "sound_test", "puckseed", "recording", "sendcheck", "puckpay", "payqr", "watchkey", "key", "calm", "globe", "mycol", "lines", "circle", "soft", "swap", "swap_slot", "swap_people", "sim", "keyboard", "size", "carry", "reset_ask"]
+  "none": ["settings", "type", "letters", "paper", "hidorder", "hidtype", "hidopen", "passphrase", "send", "scan", "sound_test", "puckseed", "recording", "sendcheck", "puckpay", "payqr", "watchkey", "key", "calm", "globe", "mycol", "lines", "circle", "soft", "swap", "swap_slot", "swap_people", "sim", "keyboard", "size", "carry", "reset_warn", "reset_ask"]
  },
  "swipes": {
   "about": "The first steps, after the first setup of Jonemo, circles, then what comes from the top. Each goes on by what it teaches: a tap on the circle, and Settings pulled down. Over Settings the lesson stays, here and on, in the web app too the first time that Settings is pulled down there: its circles are quiet until the swipe up, the way back, which leads on. The guide says both swipes again where they are used first (shared/guide.js pull, back)",
@@ -291,6 +291,7 @@ window.SHARED_MENU = {
    "about": "About",
    "update": "Software update",
    "reset": "Reset",
+   "reset_warn": "Reset",
    "reset_ask": "Reset",
    "home_screen": "Add to Home Screen",
    "language": "Language",
@@ -822,7 +823,7 @@ window.SHARED_MENU = {
     "done": "Your PIN is on", "done_says": "If you forget it, you have to reset the device. Then only your backup can restore your coins.", "changed": "New PIN set", "changed_says": "If you forget it, you have to reset the device. Then only your backup can restore your coins.",
     "failed": "Not changed", "failed_says": "Jonemo could not write it down. Everything is as it was. Try again.",
     "wrong": "Not that one", "next": "Next try in {t}", "left": "{n} tries left", "left_one": "1 try left", "last": "After that, the seed phrase kept here is erased.", "plugged": "Keep it plugged in", "same": "Same one again", "forgot_long": "Forgot PIN",
-    "restart": "Restart first", "restart_says": "There is not enough memory free to check it now. After a restart there is. This did not count as a try.", "restart_button": "Restart",
+    "no_room": "Not enough memory", "no_room_says": "Wait a moment and try again. If this stays, turn the device off and on.", "no_room_button": "Try again",
     "fault": "Not checked", "fault_says": "Jonemo could not write the try down, so it did not look. This did not count.",
     "gone": "Erased", "gone_says": "That was the tenth wrong PIN. The seed phrase is gone from the device. Only your written words bring it back.",
     "unread": "The lock can't be read", "unread_says": "Nothing was erased. Get the newest version, or reset the device in Settings, General.",
@@ -840,9 +841,9 @@ window.SHARED_MENU = {
     {"id": "copy_skip", "label": "Skip for now", "look": ["Indigo", true], "r": 58, "on": ["puck"]}
    ],
    "words": {
-    "sub": "10 wrong PINs erase the seed phrase from this device. Where would you like to keep a copy?", "sub_of": "10 wrong PINs erase the wallets from this device. Where would you like to keep a copy of {name}?", "asks": "What is word {n}?", "asks_text": "Fill in the blank:\n\"{word} _____\"", "test": "Check your copy", "skips": "Skip the check", "acts": " skip continue ok okay cancel ignore next back done yes no enter exit close open save send start stop delete remove erase reset confirm accept agree approve return select undo retry repeat update finish forget hold wait tap swipe press push pull go ", "test_skip": "Go on without the check?", "test_skip_says": "One wrong word on your paper, and your coins are gone.", "text": "Your text", "text_says": "Write it exactly like this", "with_pass": "Its passphrase has to be there too.",
+    "sub": "10 wrong PINs erase the seed phrase from this device. Where would you like to keep a copy?", "sub_of": "10 wrong PINs erase the wallets from this device. Where would you like to keep a copy of {name}?", "asks": "What is word {n}?", "asks_text": "Fill in the blank:\n\"{word} _____\"", "test": "Check your copy", "skips": "Skip the check", "acts": " skip continue ok okay cancel ignore next back done yes no enter exit close open save send start stop delete remove erase reset confirm accept agree approve return select undo retry repeat update finish forget hold wait tap swipe press push pull go ", "test_skip": "Skip the check?", "test_skip_says": "One mistake loses everything.", "text": "Your text", "text_says": "Write it exactly like this", "with_pass": "Its passphrase has to be there too.",
     "wrong": "Not that word", "wrong_says": "Compare your paper once more. Then there are three new questions.", "right": "Your copy is good", "right_says": "It brings {name} back if anything happens to the device.",
-    "skip": "Go on without a copy?", "skip_says": "If the device gets lost, breaks or is erased, your coins are gone for good.", "skip_says_of": "If the device gets lost, breaks or is erased, the coins in {name} are gone for good.", "none": "{name} has no copy yet", "none_short": "No copy yet",
+    "skip": "Skip the copy?", "skip_says": "Lost device, lost coins.", "none": "{name} has no copy yet", "none_short": "No copy yet",
     "card_none": "No SD card", "card_put": "Put in an SD card", "card_none_says": "Put one in, and it goes on by itself.", "card_wait_in": "Waiting for an SD card", "card_wait_other": "Waiting for another card", "card_wait_out": "Waiting for the card", "card_other": "This card is full", "card_other_says": "It already holds {n} wallets. Use another one.",
     "card_failed": "Not written", "card_failed_says": "The copy on the SD card could not be read back. Try another card.", "card_out": "Now take the card out", "card_out_says": "The words on it can be read by anyone. Keep it as safe as paper."
    }
@@ -867,38 +868,38 @@ window.SHARED_MENU = {
    ],
    "words": {
     "password": "Its password", "password_wrong": "Not that password", "pin": "Its PIN", "pin_wrong": "Not that PIN", "opening": "Opening the copy", "same": "This copy is good", "same_says": "It holds the wallet that is open now.",
-    "broken": "Can't open it", "broken_says": "This copy is damaged, or a newer Jonemo wrote it.", "erase_ask": "Erase {name}?", "erase_says": "Only this copy on the card goes. The device and your paper stay as they are.", "erased_not": "Not erased", "erased_not_says": "The card may be locked. Look at the small switch on its side."
+    "broken": "Can't open it", "broken_says": "This copy is damaged, or a newer Jonemo wrote it.", "erase_ask": "Erase {name}?", "erase_says": "Only this copy goes.", "erased_not": "Not erased", "erased_not_says": "The card may be locked. Look at the small switch on its side."
    }
   },
   "card_lock": {
    "title": "Lock this copy?",
    "sub": "With a password it's safe even if someone finds the card",
-   "about": "Three ways to write a copy, each with a page that says what speaks for it and against it. The password is what is suggested, so it is the biggest and first. A PIN and Not locked have the better way beside them once more. Where the setup was told Locked, only the first two are left, as a question: which",
+   "about": "Three ways to write a copy, each with a page that says what speaks for it and against it. The password is what is suggested, so it is the biggest and first. A password and a PIN go on with Next; only Not locked has the better way beside it once more. Where the setup was told Locked, only the first two are left, as a question: which",
    "items": [
     {"id": "lock_password", "label": "Password", "look": ["Burgundy", false], "r": 74, "on": ["puck"]},
     {"id": "lock_pin", "label": "PIN", "look": ["Lavender", false], "r": 50, "on": ["puck"]},
     {"id": "lock_open", "label": "Not locked", "look": ["Citrus", false], "r": 50, "on": ["puck"]}
    ],
    "words": {
-    "which": "Password or PIN?", "password": "With a password", "password_says": "Safe if you lose the card. If you forget the password, only your paper helps.", "pin": "With a PIN", "pin_says": "Choose a PIN you use nowhere else. A computer can guess it fast. If you forget it, only your paper helps.",
-    "open": "Not locked", "open_says": "Whoever has this card has your coins. It works even if you forget your PIN.", "use_pin": "Use a PIN", "use_password": "Use a password", "dont": "Don't lock", "lock": "Lock it",
+    "which": "Password or PIN?", "password": "With a password", "password_says": "Safe if you lose the card. If you forget the password, only your paper helps.", "pin": "With a PIN", "pin_says": "A computer can guess a PIN fast. A long password is safer. If you forget it, only your paper helps.",
+    "open": "Not locked", "open_says": "Whoever has this card has your coins. It works even if you forget your PIN.", "dont": "Don't lock", "lock": "Lock it",
     "type": "Password", "least": "At least {n} letters", "again": "The same once more", "differ": "Not the same. Again", "pin_new": "PIN for this card", "pin_again": "The same PIN again", "pin_differ": "Not the same.\nPIN for this card", "pin_easy": "Too easy to guess.\nAnother PIN",
     "locking": "Locking the copy", "done": "It's on the card", "done_password": "Write its password on paper too. Without it, this copy can't be opened.", "done_pin": "Write its PIN on paper too. Without it, this copy can't be opened.", "done_open": "Take the card out and keep it as safe as your paper.",
-    "there": "It's there already", "there_says": "This card has a copy of this wallet that isn't locked.", "not_done": "Not written", "not_done_says": "The card could not be written. Check that it is in properly and try again.", "no_room": "Not enough memory", "no_room_says": "Turn the device off and on, then try again.",
+    "there": "It's there already", "there_says": "This card has a copy of this wallet that isn't locked.", "not_done": "Not written", "not_done_says": "The card could not be written. Check that it is in properly and try again.",
     "is_locked": "This copy is locked", "is_locked_says": "If you forget its password, it can't bring your coins back.", "paper": "My paper", "add_open": "Add one not locked"
    }
   },
   "reset": {
    "title": "Reset",
-   "about": "Settings > General > Reset, on the web app and on Jonemo. Switches, all off whenever the page is opened from General, and one button, dim until one is on. Then a page that says what goes, by the switches that are on, with two circles that bounce about (shared/styles.js roam): both are to be tapped, and the first tap is forgotten when the second takes too long. Then a countdown with Press to cancel reset, the ring running back, and what is lost with it: lose, with more than one wallet lose_more, and lose_card where only a backup on the card goes; a page back cancels too, and nothing is erased before 0. How long, and where all of it stands: shared/styles.js erase. {rec}: what the voice recorder keeps, or nothing. A wallet's own Delete, with more than one, is the same page",
+   "about": "Settings > General > Reset, on the web app and on Jonemo. Switches, all off whenever the page is opened from General, and one button, dim until one is on. Then a page that stands still and says what goes, by the switches that are on (ask, says), with Next. Then the two circles that bounce about (shared/styles.js roam), over the same question and one short line (line; on the device bare_line where there is no seed phrase,): each is to be held, one after the other, and the first is forgotten when the second takes too long. Then a countdown with Press to cancel reset, the ring running back, and what is lost with it: lose, with more than one wallet lose_more, and lose_card where only a backup on the card goes; a page back cancels too, and nothing is erased before 0. How long, and where all of it stands: shared/styles.js erase. {rec}: what the voice recorder keeps, or nothing. A wallet's own Delete, with more than one, is the same page",
    "rows": [
-    { "id": "memory", "label": "The device's memory", "ask": "Erase the memory?", "says": "Your settings and seed phrase will be deleted. Only your paper or a copy on a card brings it back.", "more": "Your settings and every seed phrase will be deleted. Only your paper or copies on a card bring them back.", "bare": "Your settings will be deleted. No seed phrase is on the device.", "on": ["puck"] },
-    { "id": "card", "label": "The SD card", "none": "No SD card in", "ask": "Erase the SD card?", "says": "Everything on it will be deleted: recordings{rec} and every copy of a wallet.", "on": ["puck"] },
-    { "id": "app", "label": "The app's memory", "ask": "Erase the app's memory?", "says": "Settings, colors, balances and the watch key will be deleted. Only your paper brings your wallet back.", "on": ["web"] }
+    { "id": "memory", "label": "The device's memory", "ask": "Erase the memory?", "says": "Your settings and seed phrase will be deleted. Only your paper or a copy on a card brings it back.", "more": "Your settings and every seed phrase will be deleted. Only your paper or copies on a card bring them back.", "bare": "Your settings will be deleted. No seed phrase is on the device.", "line": "Your seed phrase goes too.", "bare_line": "All your settings go.", "on": ["puck"] },
+    { "id": "card", "label": "The SD card", "none": "No SD card in", "ask": "Erase the SD card?", "says": "Everything on it will be deleted: recordings{rec} and every copy of a wallet.", "line": "Everything on it goes.", "on": ["puck"] },
+    { "id": "app", "label": "The app's memory", "ask": "Erase the app's memory?", "says": "Settings, colors, balances and the watch key will be deleted. Only your paper brings your wallet back.", "line": "Your wallet goes too.", "on": ["web"] }
    ],
-   "both": { "ask": "Erase the device's memory and the SD card?", "says": "Everything on both will be deleted, your seed phrase too. Only your paper brings it back.", "more": "Everything on both will be deleted, every seed phrase too. Only your paper brings them back.", "bare": "Everything on both will be deleted, even a seed phrase on the card." },
-   "seed": { "ask": "Delete {name}?", "says": "Its seed phrase will be deleted from the device. Only your paper or a copy on a card brings it back." },
-   "words": { "button": "Reset", "hold": "Hold for {n} sec", "keep": "Hold", "both": "Hold one circle for {n} seconds,\nthen the other.", "in": "Resetting in", "now": "Resetting", "cancel": "Press to cancel reset", "lose": "You will need your original words, or you will not be able to restore your coins.", "lose_more": "You will need the original words of every wallet, or you will not be able to restore your coins.", "lose_card": "The backup on the card will be deleted too. Without another copy of your words, you will not be able to restore your coins.", "done": "Erased", "restarts": "Restarting", "failed": "Not erased", "failed_card": "The SD card could not be erased. Check it is in properly and try again.", "failed_memory": "The device's memory could not be erased. Try again.", "card_done": "The SD card is empty now." }
+   "both": { "ask": "Erase both?", "says": "Everything on both will be deleted, your seed phrase too. Only your paper brings it back.", "more": "Everything on both will be deleted, every seed phrase too. Only your paper brings them back.", "bare": "Everything on both will be deleted, even a seed phrase on the card.", "line": "Everything on both goes." },
+   "seed": { "ask": "Delete {name}?", "says": "Its seed phrase will be deleted from the device. Only your paper or a copy on a card brings it back.", "line": "Its seed phrase goes too." },
+   "words": { "button": "Reset", "hold": "Hold for {n} sec", "keep": "Hold", "in": "Resetting in", "now": "Resetting", "cancel": "Press to cancel reset", "lose": "You will need your original words, or you will not be able to restore your coins.", "lose_more": "You will need the original words of every wallet, or you will not be able to restore your coins.", "lose_card": "The backup on the card will be deleted too. Without another copy of your words, you will not be able to restore your coins.", "done": "Erased", "restarts": "Restarting", "failed": "Not erased", "failed_card": "The SD card could not be erased. Check it is in properly and try again.", "failed_memory": "The device's memory could not be erased. Try again.", "card_done": "The SD card is empty now." }
   },
   "face": {
    "title": "Screensaver",
@@ -1023,16 +1024,17 @@ window.SHARED_MENU = {
    "title": "Software update",
    "inside": 0.17,
    "about": "Jonemo only (it joins Wi-Fi, loads a new version, installs it and restarts by itself, with as little to do as possible). One page does it all, whether somebody pressed Check now or he found it himself (main/ui.c nv); install, cancel: its two bars where it asks, closes: what is said there with a wallet open; words: wherever a new version is offered, on Jonemo, on jonemo.com/install and in the web app, it says both",
-   "words": { "have": "You have", "can_get": "You can get", "newest": "the latest", "checked": "Last checked", "offer": "New update", "version": "Version", "loading": "Downloading", "writes": "Writing", "loaded": "Downloaded", "installs": "Updating in", "restarts": "Restarting", "of": "of", "mb": "MB", "speed_kb": "@ %d KB/s", "speed_b": "@ %d B/s", "time_left": "about %s remaining", "minute": "minute", "minutes": "minutes", "seconds": "seconds", "soon": "%s is almost ready", "again": "Jonemo looks again by himself in a minute", "swipe": "Swipe up to cancel", "plugged": "Keep it plugged in", "stop": "Cancel the update?", "stop_offer": "Update later?", "keep": "Keep updating", "now": "Update now", "cancel": "Cancel update", "later": "Later", "skip": "Skip this version", "install": "Update", "closes": "It closes your open wallet" },
+   "words": { "have": "You have", "can_get": "You can get", "newest": "the latest", "checked": "Last checked", "put_off": "Put off until", "offer": "New update", "version": "Version", "loading": "Downloading", "writes": "Writing", "loaded": "Downloaded", "installs": "Updating in", "restarts": "Restarting", "of": "of", "mb": "MB", "speed_kb": "@ %d KB/s", "speed_b": "@ %d B/s", "time_left": "about %s remaining", "minute": "minute", "minutes": "minutes", "seconds": "seconds", "soon": "%s is almost ready", "again": "Jonemo looks again by himself in a minute", "swipe": "Swipe up to cancel", "plugged": "Keep it plugged in", "stop": "Cancel the update?", "stop_offer": "Update later?", "keep": "Keep updating", "now": "Update now", "cancel": "Cancel update", "later": "Later", "skip": "Skip this version", "install": "Update", "closes": "It closes your open wallet" },
    "items": [
     {
      "id": "upd_look",
-     "label": "Check for updates",
+     "label": "Auto check",
      "look": [
       "Glacier",
       false
      ],
      "r": 54,
+     "row": "middle",
      "on": [
       "puck"
      ],
@@ -1053,6 +1055,7 @@ window.SHARED_MENU = {
       true
      ],
      "r": 54,
+     "row": "middle",
      "on": [
       "puck"
      ],
@@ -1136,6 +1139,7 @@ window.SHARED_MENU = {
     {"id": "letters", "label": "Capitals", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "caps", "names": ["Off", "On"]}, "row": true},
     {"id": "tapzoom", "kind": "step", "label": "Double-tap zoom", "look": ["Citrus", true], "on": ["web"], "row": true},
     {"id": "keys_move", "label": "Growing keys", "look": ["Silver", true], "on": ["puck"], "toggle": {"key": "keys_move", "names": ["Off", "On"]}, "row": true, "about": "Where the words of a seed phrase are typed, the letters that can come next get larger and the others a little smaller, and none of them moves. Off: the others are only paler"},
+    {"id": "easy_pins", "label": "Easy PINs", "look": ["Silver", true], "on": ["puck"], "toggle": {"key": "easy_pins", "names": ["Off", "On"]}, "row": true, "when": "testing", "about": "A new PIN like 111111 or 123456 is taken, the device's own and a card's. Where testing is false such a PIN is always refused"},
     {"id": "glide", "label": "Gliding seconds", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "glide", "names": ["Off", "On"]}, "row": true, "about": "On the clocks of the screensaver. Off: they jump from one second to the next"},
     {"id": "fps", "label": "Frame rate", "look": ["Silver", false], "on": ["puck"], "toggle": {"names": ["Off", "On"]}, "row": true},
     {"id": "view_size", "kind": "step", "label": "Size on screen", "look": ["Glacier", true], "on": ["web"], "row": true, "about": "Opens the slider for it"},

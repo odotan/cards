@@ -7,7 +7,7 @@
 #include "esp_heap_caps.h"
 #include "boards.h"
 #include "esp_attr.h"
-#include "styles_defaults.h"
+#include "edge.h"
 #include "settings_defaults.h"
 #ifdef ESP_PLATFORM
 #include "freertos/FreeRTOS.h"
@@ -43,7 +43,7 @@ float circles_floor(float x, float y, float r, float gap, float up, float *ux, f
     const bool over = fabsf(x) * cs <= y * sn; const float dx = x - (over ? x / far * at : x < 0 ? -sn : sn), dy = y - (over ? y / far * at : cs), d = fmaxf(len(dx, dy), 1e-6f); *ux = dx / d; *uy = dy / d; return r + STY_BAR_LINE / 2 + gap - d;
 }
 float circles_rest(float x, float r, bool bar) {
-    const float D = 1 - 1.5f * GAP - r; float y = sqrtf(fmaxf(0, D * D - x * x)), ux, uy, in; for (int i = 0; bar && look.floor && i < 40 && (in = circles_floor(x, y, r, GAP, 1, &ux, &uy)) > .0005f; i++) y -= in / fmaxf(-uy, .4f); return y;
+    const float D = edge_most(r, 1); float y = sqrtf(fmaxf(0, D * D - x * x)), ux, uy, in; for (int i = 0; bar && look.floor && i < 40 && (in = circles_floor(x, y, r, GAP, 1, &ux, &uy)) > .0005f; i++) y -= in / fmaxf(-uy, .4f); return y;
 }
 static bool stands(const fixed *s, int ns, float x, float y, float r) { for (int i = 0; i < ns; i++) if (len(x - s[i].x, y - s[i].y) < r + s[i].r + GAP * 2) return true; return false; }
 static float enter(const fixed *s, int ns, float sd, float m, float r) {   /* left or right of the top, further round if the arc or an edge circle stands there */
@@ -62,7 +62,7 @@ static int settle(circle_at *c, int n, const fixed *s, int ns, bool bar, const f
     if (!n) return 0;
     static ball b[CIRCLES_MAX]; ball *on[CIRCLES_MAX]; const float G = 4 / (STY_MAP_FALL_S * STY_MAP_FALL_S), H = 1.0f / STEPS; float left = 0, right = 0;
     for (int i = 0; i < n; i++) {
-        ball *o = &b[i]; memset(o, 0, sizeof *o); o->r = c[i].r; o->d = c[i].d; o->m = c[i].d > 0 ? 1 + c[i].r - c[i].d : 1 - c[i].r - GAP * 1.5f; const float m = c[i].d > 0 ? o->m : 1 - o->r;
+        ball *o = &b[i]; memset(o, 0, sizeof *o); o->r = c[i].r; o->d = c[i].d; o->m = c[i].d > 0 ? 1 + c[i].r - c[i].d : edge_most(c[i].r, 1); const float m = c[i].d > 0 ? o->m : 1 - o->r;
         const float al = enter(s, ns, -1, m, o->r), ar = enter(s, ns, 1, m, o->r); float sd = left <= right ? -1 : 1; if ((sd < 0 ? al : ar) > 1.7f && (sd < 0 ? ar : al) < 1.7f) sd = -sd;
         if (sd < 0) left += o->r; else right += o->r; float w[4]; from(w, in ? in[i] : sd * (sd < 0 ? al : ar), o->r, m); o->x = w[0]; o->y = w[1]; o->ex = w[2]; o->ey = w[3];
         from(o->other[o->others++], sd < 0 ? ar : -al, o->r, m); static const float top[7] = { .45f, -.45f, .3f, -.3f, .15f, -.15f, 0 };
@@ -105,7 +105,7 @@ static int settle(circle_at *c, int n, const fixed *s, int ns, bool bar, const f
                 ball *o = on[i];
                 for (; p < nq && sa[p][0] == i; p++) { const int k = sa[p][1]; const float dx = o->x - s[k].x, dy = o->y - s[k].y, m = o->r + s[k].r + GAP, d2 = dx * dx + dy * dy; if (d2 >= m * m) continue;
                     const float L = sqrtf(d2), ux = dx / L, uy = dy / L; o->x += ux * (m - L); o->y += uy * (m - L); const float v = o->vx * ux + o->vy * uy; if (v < 0) { const float q = bounce(v); o->vx += ux * q; o->vy += uy * q; } }
-                if (o->inside) { const float m = 1 - o->r - GAP * 1.5f, d2 = o->x * o->x + o->y * o->y; if (d2 > m * m) { const float L = sqrtf(d2), ux = o->x / L, uy = o->y / L; o->x -= ux * (L - m); o->y -= uy * (L - m); const float v = o->vx * ux + o->vy * uy; if (v > 0) { const float q = bounce(-v); o->vx -= ux * q; o->vy -= uy * q; } } }
+                if (o->inside) { float ux, uy; const float by = edge_past(o->x, o->y, o->r, 1, &ux, &uy); if (by > 0) { o->x -= ux * by; o->y -= uy * by; edge_back(&o->vx, &o->vy, ux, uy, o->vx * ux + o->vy * uy > .8f ? STY_MAP_BOUNCE : 0); } }
                 float ux, uy, deep; if (bar && o->inside && (deep = circles_floor(o->x, o->y, o->r, GAP, 1, &ux, &uy)) > 0) { o->x += ux * deep; o->y += uy * deep; const float v = o->vx * ux + o->vy * uy; if (v < 0) { const float q = bounce(v); o->vx += ux * q; o->vy += uy * q; } }
                 if (!o->inside) hold(o, t);
             }

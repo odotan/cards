@@ -55,7 +55,7 @@ static uint8_t key[32];
 static bool nothing_open(void) { return !puck_seed_exists(-1) && !flash_holds("legal") && !flash_holds("advice") && !flash_holds("second"); }
 static bool both_open(void) { return open_is(0, W1, "") && open_is(3, W2, "a second word"); }
 static bool opens(const char *pin) { return pin_ask(pin, key) == PIN_YES && safe_is(key, 0, W1, "") && safe_is(key, 3, W2, "a second word"); }
-static void on(void) { pin_turn_on("582913", PIN_SIX); }
+static void on(void) { pin_turn_on("582913", PIN_SIX, NULL); }
 static bool on_or_off(pin_start s) { return s == START_NO_PIN ? both_open() && !pin_has(0) && !flash_holds("tries") : s == START_PIN && nothing_open() && opens("582913"); }
 static void two_on(void) { two(); on(); opens("582913"); }
 static void other(void) { pin_change(key, "hunter-42", PIN_LETTERS); }
@@ -102,7 +102,7 @@ int main(int c, char **a) {
     text[200] = 0; ok(card_open(&pc, "x", text, w, 300, p, 260) == PIN_BROKEN && card_open(&pc, "x", "", w, 300, p, 260) == PIN_BROKEN && card_open(&pc, "x", "#", w, 300, p, 260) == PIN_BROKEN && !card_locked(W1, NULL), "half a card, an empty one, plain words");
 
     most = 70000; two(); most = 2u << 20; ok(!pin_is_on(NULL) && both_open(), "no PIN to start with");
-    two(); ok(pin_turn_on("582913", PIN_SIX) && nothing_open() && opens("582913"), "on: nothing readable is left"); pin_kind kind; ok(pin_is_on(&kind) && kind == PIN_SIX, "its kind");
+    two(); ok(pin_turn_on("582913", PIN_SIX, NULL) && nothing_open() && opens("582913"), "on: nothing readable is left"); pin_kind kind; ok(pin_is_on(&kind) && kind == PIN_SIX, "its kind");
     ok(pin_keep(key, 5, W2, "") && pin_read(key, 5, w, 300, p, 260) && !strcmp(w, W2) && !puck_seed_exists(-1), "a new wallet goes straight behind it"); ok(pin_drop(5) && !pin_has(5) && pin_has(3), "one of them away");
     { uint8_t wrong[32]; memcpy(wrong, key, 32); wrong[7] ^= 1; ok(!pin_change(wrong, "1234567", PIN_DIGITS) && pin_has(0), "a key that doesn't open what is kept changes nothing"); }
     ok(pin_change(key, "1234567", PIN_DIGITS) && pin_is_on(&kind) && kind == PIN_DIGITS && pin_ask("582913", key) == PIN_NO, "changed: the old one is wrong now"); wait_out(); ok(opens("1234567"), "the new one opens"); ok(pin_turn_off(key) && both_open() && !pin_has(0) && !flash_holds("JP"), "off: as it was");
@@ -119,7 +119,7 @@ int main(int c, char **a) {
     two_on(); broken = 1; ok(pin_ask("111111", key) == PIN_FAULT, "what can't be counted isn't looked at"); broken = 0; most = 1000; ok(pin_ask("582913", key) == PIN_AGAIN && pin_tries_left() == 10 && !pin_wait_s(), "no memory: not counted"); most = 2u << 20; ok(opens("582913"), "then it opens");
     flash_clear(); nvs_set_blob(1, "lock", OLD_LOCK, sizeof OLD_LOCK); nvs_set_blob(1, "s0", OLD_SAFE, sizeof OLD_SAFE); ok(pin_begin(&pc) == START_PIN && pin_is_on(&kind) && kind == PIN_DIGITS && pin_ask("8302", key) == PIN_YES && pin_read(key, 0, w, 300, p, 260) && !strncmp(w, "abandon", 7), "four digits, set with 1.1.537, still open");
     ok(!pin_change(key, "1234", PIN_DIGITS) && pin_ask("8302", key) == PIN_YES && pin_change(key, "123457", PIN_SIX) && pin_ask("123457", key) == PIN_YES, "but a new one has six or more");
-    two_on(); flash_flip("lock"); ok(pin_begin(&pc) == START_UNREAD && pin_has(0) && pin_ask("582913", key) == PIN_FAULT && !pin_turn_on("222222", PIN_SIX) && pin_has(3), "a lock that can't be read keeps its safes"); flash_flip("lock"); ok(pin_begin(&pc) == START_PIN && opens("582913"), "and opens once it can");
+    two_on(); flash_flip("lock"); ok(pin_begin(&pc) == START_UNREAD && pin_has(0) && pin_ask("582913", key) == PIN_FAULT && !pin_turn_on("222222", PIN_SIX, NULL) && pin_has(3), "a lock that can't be read keeps its safes"); flash_flip("lock"); ok(pin_begin(&pc) == START_PIN && opens("582913"), "and opens once it can");
 
     most = 1u << 20;
     cuts("turning the PIN on", two, on, on_or_off); cuts("another PIN", two_on, other, old_or_new); cuts("turning it off", two_on, off, on_or_off); cuts("a wrong PIN", two_on, first, counted); cuts("the right PIN", two_on, right, right_whole); cuts("the tenth wrong PIN", nine, tenth, nine_or_gone);

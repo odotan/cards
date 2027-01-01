@@ -7,7 +7,7 @@
    Without the memory for the film's pictures the finger's sheet is here too, all the way down, bare, and what stands on it comes as it lies there. shared/styles.js home_top, top_area, sheet */
 typedef struct {
     void (*into)(lv_event_t *e, const him_pic *p);          /* the picture into what LVGL draws */
-    void (*ground)(lv_event_t *e, float dx, float edge);    /* the sheet itself, its lowest point there, hanging so far to the side */
+    void (*ground)(lv_event_t *e, lv_color_t sheet, float dx, float edge);   /* the sheet itself, its lowest point there, hanging so far to the side */
     void (*all)(void);                                      /* all of it is down */
 } quick_api;
 enum { SAY_WAKE, SAY_BULB, SAYS };                          /* the words of wake.c, and what a tap on the bulb did */

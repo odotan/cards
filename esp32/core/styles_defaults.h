@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 44b9e3b4b07252041a605ce4f2d12c2a98907d01105d2cf8ffbf9bc9b2ec864c */
+/* SHA-256 of shared/styles.js: d1441ca84dd3303ddbf508eefe13b6398c29586ecb314e2efe24c2355ac474f4 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -434,7 +434,6 @@
 #define STY_COLOUR_SAME 25   /* two colours closer than this (redmean RGB distance) look the same (app v1.1.376) */
 #define GM_MOST 40
 #define GM_START 12
-#define GM_RIM 4
 #define GM_FINGER 20
 #define GM_LOOK_MS 250
 #define GM_STILL_PX 2
@@ -1006,10 +1005,10 @@
 /* circles that bounce across the glass, main/roam.c: px of the 360 glass, seconds, radians */
 #define STY_ROAM_SPEED0 150.0000f
 #define STY_ROAM_SPEED1 260.0000f
+#define STY_GLASS_EDGE 179.0f
 #define STY_ROAM_CALM 0.5000f
 #define STY_ROAM_TURN 0.5500f
 #define STY_ROAM_WIDEST 1.1500f
-#define STY_ROAM_RIM 165.0000f
 #define STY_ROAM_GAP 3.0000f
 #define STY_ROAM_AWAY 110.0000f
 #define STY_ROAM_BOTH_STAYS_S 10.0000f
@@ -1069,7 +1068,6 @@
 #define STY_BOUNCE_SMALL_S 1.4000f
 #define STY_BOUNCE_BACK_S 1.6000f
 #define STY_BOUNCE_QUICK_S 0.5000f
-#define STY_BOUNCE_WALL 178.5000f
 #define STY_BOUNCE_GRIP 0.5500f
 #define STY_BOUNCE_SLOW 0.0300f
 #define STY_BOUNCE_ROUGH 0.2600f
@@ -1224,7 +1222,7 @@
 #define STY_SIGN_AT_LOW { 0.0000f, 0.4500f }
 #define STY_SIGN_AT_PAGE { 0.0000f, 0.4800f }
 #define STY_SIGN_AT_SEND { 0.6600f, -0.1300f }
-#define STY_SIGN_AT_EYE { 0.7400f, -0.1500f }
+#define STY_SIGN_AT_EYE { -0.7400f, -0.1500f }
 #define STY_SIGN_AT_UNDER_CODE { 0.0000f, 0.6000f }
 #define STY_SIGN_AT_RECORD { { 0.0000f, 0.1500f }, { 0.5000f, 0.3600f } }
 /* what acts at once stands in rows under the page's name, with no circle round it: main/signs.c, and sign_rows in main/ui.c */
@@ -1257,10 +1255,11 @@
 #define STY_SIGNS_OFF 0.3000f
 #define STY_SIGNS_SPRING_MS 420.0000f
 #define STY_SIGNS_LIST_TOP -0.4700f
-#define STY_SIGNS_LIST_ROW 0.1420f
+#define STY_SIGNS_LIST_ROW 0.1280f
+#define STY_SIGNS_LIST_LOWER 0.0400f
 #define STY_SIGNS_LIST_WIDE 0.6000f
 #define STY_SIGNS_LIST_BESIDE 0.4200f
-#define STY_SIGNS_LIST_HIGH 0.3100f
+#define STY_SIGNS_LIST_HIGH 0.2700f
 #define STY_SIGNS_LIST_UNDER 0.0800f
 #define STY_SIGNS_LIST_SIZE 0.8600f
 #define STY_SIGNS_TAP { 0.2800f, 0.1700f, 0.0500f }

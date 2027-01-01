@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.634",
+   "board": "big",
+   "file": "jonemo-big-v1.1.634.bin",
+   "sha256": "9848e1dabc162766cbdadcb1f9f97a3eac00bb631fb87e57519b6f6be9cf27d0",
+   "date": "2027-01-01",
+   "what": "Setting a PIN is quick again, new words aren't lost by going back, Software update lines up at the middle"
+ },
+ {
    "version": "1.1.633",
    "board": "big",
    "file": "jonemo-big-v1.1.633.bin",
    "sha256": "348abaea4a02f4ca7efa0184501001cf5685b7656561463b75e4017a1a7dfb43",
    "date": "2027-01-01",
+   "signed": "2027-01-01T04:40:11Z",
    "what": "A swipe that starts on a button goes to the page, the setup asks where a copy is kept with switches and a lock, and the wheel of Spin a seed phrase always shows"
  },
  {

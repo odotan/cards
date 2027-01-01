@@ -26,6 +26,7 @@ typedef struct {
     void *(*take)(size_t); void (*give)(void *); uint32_t (*ms)(void);
     void (*round)(int done, int of);                        /* NULL, or called after each of the p rounds: for the ring that fills, and so that the rest of the program gets its turn */
     bool (*chip)(uint8_t x[32]);                            /* NULL, or x goes through the chip's own secret, in place */
+    size_t spare;                                           /* for pin_work_fit. 0 where that memory is kept aside for it anyway */
 } pin_host;
 pin_work pin_work_fit(const pin_host *h, uint32_t for_ms, size_t spare);   /* spare: so much has to stay free beside it, since the same memory is needed at every PIN from now on */
 

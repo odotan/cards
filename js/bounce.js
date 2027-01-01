@@ -8,7 +8,7 @@
     const q = { x: 0, y: mid, a: 0, k: 1, vx: 0, vy: 0, va: 0 }, over = [], some = (a, b) => mix(a, b, dice()), way = some(-Math.PI, Math.PI), far = Math.max(...reach), size = cl(S.small / far, ...S.size); let phase = 0, t = 0, hit = null, after = null, since = 9, held = 0, go = 0, back = null;
     const from = [S.start * Math.cos(way + 2.4), S.start * Math.sin(way + 2.4)]; q.vx = Math.cos(way) * S.speed; q.vy = Math.sin(way) * S.speed;
     function look() {   // which points of his outline are past the edge now, and the one that is most
-      over.length = 0; let most = null; for (let i = 0; i < N; i++) { const b = i / N * TAU + q.a, r = reach[i] * q.k, X = q.x + Math.cos(b) * r, Y = q.y + Math.sin(b) * r, d = Math.hypot(X, Y); if (d <= S.wall) continue; const o = { by: d - S.wall, at: Math.atan2(Y, X), n: [X / d, Y / d], i, r }; over.push(o); if (!most || o.by > most.by) most = o; }
+      over.length = 0; let most = null; for (let i = 0; i < N; i++) { const b = i / N * TAU + q.a, r = reach[i] * q.k, X = q.x + Math.cos(b) * r, Y = q.y + Math.sin(b) * r, e = window.EDGE.past(X, Y, 0, 180); if (!e) continue; const o = { by: e.by, at: Math.atan2(Y, X), n: [e.nx, e.ny], i, r }; over.push(o); if (!most || o.by > most.by) most = o; }
       return most;
     }
     function bump(m, into) {   // the angle and the spin as for a ball there, the distance of the touching point being its radius
@@ -42,8 +42,8 @@
         const src = a.getImageData(0, 0, n, n).data, im = b.createImageData(n, n), d = im.data, T = 360, E = new Float32Array(T + 2), most = over.reduce((p, o) => o.by > p.by ? o : p, { by: 0, at: 0 }); if (most.by) for (let i = 0; i <= T + 1; i++) { let s = 0; for (const o of over) s += (o.by * hill(i / T * TAU - Math.PI - o.at, S.wide)) ** 6; E[i] = s ** (1 / 6); }
         for (let y = 0, o = 0; y < n; y++) for (let x = 0; x < n; x++, o += 4) {
           let X = (x + .5 - n / 2) / z + q.x, Y = (y + .5 - n / 2) / z + q.y, s = Math.hypot(X, Y), rim = 1;
-          if (most.by) { rim = cl((S.wall - s) * z + .5); if (!rim) continue; const w = Math.atan2(Y, X), i = (w + Math.PI) / TAU * T, i0 = i | 0, e = E[i0] + (E[i0 + 1] - E[i0]) * (i - i0);
-            if (e > .05) { const top = S.wall + e, deep = Math.max(S.deep, 2 * e), s1 = s; let u = 0; for (let j = 0; j < 4; j++) { u = cl((s - top + deep) / deep); s = s1 + e * u * u * (3 - 2 * u); } u = cl((s - top + deep) / deep); const t = most.at + near(w - most.at) / (1 + S.side * e / deep * u * 2); X = Math.cos(t) * s; Y = Math.sin(t) * s; } }
+          if (most.by) { rim = cl((window.SHARED_STYLES.glass.edge - s) * z + .5); if (!rim) continue; const w = Math.atan2(Y, X), i = (w + Math.PI) / TAU * T, i0 = i | 0, e = E[i0] + (E[i0 + 1] - E[i0]) * (i - i0);
+            if (e > .05) { const top = window.SHARED_STYLES.glass.edge + e, deep = Math.max(S.deep, 2 * e), s1 = s; let u = 0; for (let j = 0; j < 4; j++) { u = cl((s - top + deep) / deep); s = s1 + e * u * u * (3 - 2 * u); } u = cl((s - top + deep) / deep); const t = most.at + near(w - most.at) / (1 + S.side * e / deep * u * 2); X = Math.cos(t) * s; Y = Math.sin(t) * s; } }
           let u = X - q.x, v = Y - q.y; if (wob) { const r = Math.hypot(u, v), w = hill(Math.atan2(v, u) - q.a - after.i / N * TAU, 1) * cl(r / after.r) ** 2; if (w) { const m = 1 + wob * w / after.r; u *= m; v *= m; } }
           const px = u * z + n / 2 - .5, py = v * z + n / 2 - .5, i = Math.floor(px), j = Math.floor(py); if (i < 0 || j < 0 || i >= n - 1 || j >= n - 1) continue; const p = px - i, h = py - j, c = (j * n + i) * 4, f = [(1 - p) * (1 - h), p * (1 - h), (1 - p) * h, p * h], at = [c, c + 4, c + 4 * n, c + 4 * n + 4]; let r = 0, l = 0, m = 0, A = 0;
           for (let k = 0; k < 4; k++) { const e = at[k], w = src[e + 3] * f[k]; r += src[e] * w; l += src[e + 1] * w; m += src[e + 2] * w; A += w; } if (A < 1) continue; d[o] = r / A; d[o + 1] = l / A; d[o + 2] = m / A; d[o + 3] = A * rim;

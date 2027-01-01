@@ -6,7 +6,6 @@
 #include "memzero.h"
 #define ROOM "seed"                                         /* beside the open seeds, so that whatever erases those erases these */
 #define TIME_MS 2000                                        /* how long one PIN takes to look at */
-#define SPARE (1u << 20)
 static const pin_host *host; static pin_tries tries;
 
 static bool get(const char *name, void *b, size_t n) { nvs_handle_t h; size_t m = n; if (nvs_open(ROOM, NVS_READONLY, &h) != ESP_OK) return false; const bool ok = nvs_get_blob(h, name, b, &m) == ESP_OK && m == n; nvs_close(h); return ok; }
@@ -63,7 +62,7 @@ pin_answer pin_ask(const char *pin, uint8_t key[32]) {
 }
 
 static bool lock_write(const uint8_t key[32], const char *pin, pin_kind kind) {
-    uint8_t l[PIN_LOCK], back[32]; const pin_work w = pin_work_fit(host, TIME_MS, SPARE); if (!w.log2n || pin_lock(host, pin, kind, w, key, l) != PIN_OPEN) return false;
+    uint8_t l[PIN_LOCK], back[32]; const pin_work w = pin_work_fit(host, TIME_MS, host->spare); if (!w.log2n || pin_lock(host, pin, kind, w, key, l) != PIN_OPEN) return false;
     const bool ok = pin_open(host, pin, l, back) == PIN_OPEN && !memcmp(back, key, 32); memzero(back, sizeof back);   /* opened once before anything rests on it */
     return ok && put("lock", l, sizeof l);
 }
@@ -76,11 +75,11 @@ bool pin_read(const uint8_t key[32], int k, char *words, size_t wcap, char *pass
     uint8_t *const s = malloc(PIN_SAFE); words[0] = pass[0] = 0; const bool ok = s && get(safe_of(k), s, PIN_SAFE) && pin_safe_open(key, k, s, words, wcap, pass, pcap); free(s); return ok;
 }
 /* The safes first, then the lock, and only then the open seeds go: until the lock is there a start goes on without a PIN, from then on with it */
-bool pin_turn_on(const char *pin, pin_kind kind) {
+bool pin_turn_on(const char *pin, pin_kind kind, uint8_t out[32]) {
     if (pin_is_on(NULL) || !tidy()) return false; uint8_t key[32]; char *const w = malloc(300), *const p = malloc(260); bool ok = w && p && pin_new_key(key);
     for (int k = 0; k < SEEDS && ok; k++) if (puck_seed_exists(k)) ok = puck_seed_read(k, w, 300, p, 260) && pin_keep(key, k, w, p);
     const pin_count none = { 0, 0 }; ok = ok && count_save(&none) && lock_write(key, pin, kind);
-    if (w) memzero(w, 300); if (p) memzero(p, 260); free(w); free(p); memzero(key, sizeof key); tries_start(&tries, &store); return tidy() && ok;
+    if (w) memzero(w, 300); if (p) memzero(p, 260); free(w); free(p); tries_start(&tries, &store); ok = tidy() && ok; if (ok && out) memcpy(out, key, 32); memzero(key, sizeof key); return ok;
 }
 /* A key that doesn't open what is kept never gets a lock: every safe is opened with it first */
 bool pin_change(const uint8_t key[32], const char *pin, pin_kind kind) {
