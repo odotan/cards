@@ -565,13 +565,14 @@ window.SHARED_MENU = {
   },
   "count": {
    "title": "Mnemonic phrase",
-   "about": "How many words, the most used number first",
+   "about": "How many words: 12 are enough and the quickest to write down, so that circle is the biggest and lies on the right, 24 comes next, and the others are small",
+   "leads": true,
    "items": [
-    { "id": "twelve", "label": "12 words", "look": ["Citrus", false], "r": 86, "on": ["web", "puck"] },
-    { "id": "twentyfour", "label": "24 words", "look": ["Burgundy", true], "r": 64, "on": ["web", "puck"] },
-    { "id": "eighteen", "label": "18 words", "look": ["Sage", false], "on": ["puck"] },
-    { "id": "fifteen", "label": "15 words", "look": ["Indigo", true], "on": ["puck"] },
-    { "id": "twentyone", "label": "21 words", "look": ["Lavender", false], "on": ["puck"] }
+    { "id": "twelve", "label": "12 words", "look": ["Citrus", false], "r": 86, "puck_r": 54, "on": ["web", "puck"] },
+    { "id": "twentyfour", "label": "24 words", "look": ["Burgundy", true], "r": 64, "puck_r": 49, "on": ["web", "puck"] },
+    { "id": "eighteen", "label": "18 words", "look": ["Sage", false], "puck_r": 32, "on": ["puck"] },
+    { "id": "fifteen", "label": "15 words", "look": ["Indigo", true], "puck_r": 32, "on": ["puck"] },
+    { "id": "twentyone", "label": "21 words", "look": ["Lavender", false], "puck_r": 32, "on": ["puck"] }
    ]
   },
   "have": {
@@ -1023,6 +1024,7 @@ window.SHARED_MENU = {
   },
   "update": {
    "title": "Software update",
+   "leads": true,
    "inside": 0.17,
    "about": "Jonemo only (it joins Wi-Fi, loads a new version, installs it and restarts by itself, with as little to do as possible). One page does it all, whether somebody pressed Check now or he found it himself (main/ui.c nv); install, cancel: its two bars where it asks, closes: what is said there with a wallet open; words: wherever a new version is offered, on Jonemo, on jonemo.com/install and in the web app, it says both",
    "words": { "have": "You have", "can_get": "You can get", "newest": "the latest", "checked": "Last checked", "put_off": "Put off until", "offer": "New update", "version": "Version", "loading": "Downloading", "writes": "Writing", "loaded": "Downloaded", "installs": "Updating in", "restarts": "Restarting", "of": "of", "mb": "MB", "speed_kb": "@ %d KB/s", "speed_b": "@ %d B/s", "time_left": "about %s remaining", "minute": "minute", "minutes": "minutes", "seconds": "seconds", "soon": "%s is almost ready", "again": "Jonemo looks again by himself in a minute", "swipe": "Swipe up to cancel", "plugged": "Keep it plugged in", "stop": "Cancel the update?", "stop_offer": "Update later?", "keep": "Keep updating", "now": "Update now", "cancel": "Cancel update", "later": "Later", "skip": "Skip this version", "install": "Update", "closes": "It closes your open wallet" },
@@ -1076,11 +1078,12 @@ window.SHARED_MENU = {
       "Glacier",
       false
      ],
-     "r": 68,
+     "puck_r": 54, "r": 68,
      "on": [
       "puck"
      ]
     },
+    { "id": "whats_new", "label": "What's new", "look": ["Sage", false], "puck_r": 40, "r": 48, "on": ["puck"], "about": "What the version that is here brought, as the page after an update has it" },
     {
      "id": "from_file",
      "label": "From a file",
@@ -1088,7 +1091,7 @@ window.SHARED_MENU = {
       "Lavender",
       true
      ],
-     "r": 48,
+     "puck_r": 38, "r": 48,
      "on": [
       "puck"
      ],

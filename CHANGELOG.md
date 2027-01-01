@@ -2,6 +2,15 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.637 (2027-01-01)
+
+The clock is there together with him on the screensaver, and the stripes at the top and the bottom leave the same way
+- Screensaver: the clock is on from the start, together with Jonemo, who plays his whole show over it and crosses the glass over it too; the clock is quieter than he is. He used to stand still in it. An avatar stands in the clock as before. What was switched on or off stays so. The same in the app.
+- The stripe at the bottom and the one at the top of the first page are one part now: they hop twice as the page comes up, stay for three seconds, then flow out over the edge of the glass, getting longer, thicker and softer until nothing is left. The same in the app.
+- Settings: the lock stands open, and a tap shuts it. Then the screensaver comes with the shut lock, and a swipe up asks for the PIN. The lock lies on the page, so a circle that flies by passes over it.
+- Settings > General > Software update: "What's new" shows again what the version that is here brought.
+- "How long should your seed phrase be?": 12 words is the biggest circle and lies on the right, 24 comes next, and the others are small.
+
 ## v1.1.636 (2027-01-01)
 
 Spin a seed has a smaller wheel under a pointer that stands outside it, and Parts shows him in the middle

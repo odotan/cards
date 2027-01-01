@@ -15,3 +15,4 @@ void mark_draw(lv_layer_t *l, float x, float y, float side, float go, lv_color_t
 void sign_bare(lv_obj_t *o, float u);                      /* a flat one: u of its name is gone; its picture stays where it is */
 int sign_choice(lv_obj_t *o, int32_t x);                   /* the choice under a finger at x, or the nearest to it */
 void sign_draw(lv_layer_t *l, sign_icon w, float x, float y, float k, lv_color_t c, lv_opa_t opa);   /* a picture alone, its middle at x, y, k times as big as its square of 24 */
+void lock_sign_draw(lv_layer_t *l, float open, float x, float y, float k, lv_color_t c, lv_opa_t opa);   /* SIGN_LOCK with its bow so far up, 0 to 1 */

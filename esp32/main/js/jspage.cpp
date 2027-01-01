@@ -158,7 +158,7 @@ static void script_task(void *) {
     bool ok = begin(file_, name_) || again(file_, name_, drawn); int64_t was = esp_timer_get_time();
     while (ok && !quit) {
         const int64_t now = esp_timer_get_time(); const float dt = (now - was) / 1e6f; was = now; crash_busy(CRASH_PAGE, true); const bool all = one_picture(dt > .06f ? .06f : dt); crash_busy(CRASH_PAGE, false); if (!all) { ok = again(file_, name_, drawn); continue; }
-        xSemaphoreTake(idle, portMAX_DELAY); ride_now(); job = js_canvas_list(); xSemaphoreGive(work); vTaskDelay(1);
+        xSemaphoreTake(idle, portMAX_DELAY); ride_now(); job = js_canvas_list(); xSemaphoreGive(work); if (!st.behind || !any) vTaskDelay(1); else for (int i = 0; i < 20 && !quit; i++) vTaskDelay(pdMS_TO_TICKS(10));
     }
     if (ok) { if (!setjmp(js_full)) js(page.v, "leave", 0, NULL); } else gone_ = true; js_full_on = false;
     xSemaphoreTake(idle, portMAX_DELAY); job = NULL; xSemaphoreGive(work); on_script = false; vTaskSuspend(NULL);

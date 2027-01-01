@@ -15,11 +15,11 @@ window.CIRCLE_AVATAR = api => {
     if (!window.BOUNCE) return { go: () => api.bounce_go(), on: () => api.bounce_on() > 0, step: dt => api.bounce_step(dt), stop: () => api.bounce_off(), u: () => api.bounce_u(), v: () => api.bounce_v(), since: () => api.bounce_since(), paint: (g, him) => { g.save(); g.translate(api.bounce_x(), api.bounce_y()); g.rotate(api.bounce_a()); g.scale(api.bounce_k(), api.bounce_k()); g.translate(0, -api.bounce_mid()); him(g); g.restore(); } };
     let b = null; return { go: him => { const q = window.BOUNCE.outline(him, api.fresh); b = q ? window.BOUNCE(q.reach, q.mid) : null; }, on: () => !!b, step: dt => { if (b) { b.step(dt); if (b.done) b = null; } }, stop: () => { b = null; }, u: () => b ? b.toward[0] : 0, v: () => b ? b.toward[1] : 0, since: () => b ? b.bumped : 9, paint: (g, him) => { const m = g.getTransform(); if (b) b.paint(g, Math.hypot(m.a, m.b), him, api.fresh); else him(g); } };
   };
-  const stage = () => {
+  const stage = nobody => {   // nobody: only the clock
     const FACE = window.CIRCLE_FACE({ on: q => api.on(q), off: () => false }); let S = null, who = 0, clock = 0;
-    const make = () => { if (S) S.end(); who = api.who(); clock = api.clock(); const own = kept() || window.AVATAR_PARTS.MAN(); api.has(window.AVATAR_HAS(own)); S = window.AVATAR_STAGE({ avatar: own, who, parts: api.parts(), clock, seconds: () => api.seconds(), glide: () => api.glide(), half: api.half(), hour: () => api.hour(), minute: () => api.minute(), second: () => api.second(), FACE, glass: api.glass, ride: across() }); };
+    const make = () => { if (S) S.end(); who = nobody ? -1 : api.who(); clock = api.clock(); const own = kept() || window.AVATAR_PARTS.MAN(); api.has(window.AVATAR_HAS(own)); S = window.AVATAR_STAGE({ avatar: own, who, parts: api.parts(), clock, seconds: () => api.seconds(), glide: () => api.glide(), half: api.half(), hour: () => api.hour(), minute: () => api.minute(), second: () => api.second(), FACE, glass: api.glass, ride: across() }); };
     make();
-    return { tick: dt => { if (who !== api.who() || clock !== api.clock()) make(); S.put(api.parts()); S.step(dt); return true; }, paint: (x, cx, cy, R) => { x.save(); x.translate(cx - R, cy - R); x.scale(R / 180, R / 180); S.paint(x, api.room_x(), api.room_y(), api.room_k()); x.restore(); }, leave: () => {}, dark: () => S.dark() };
+    return { tick: dt => { if (!nobody && who !== api.who() || clock !== api.clock()) make(); S.put(api.parts()); S.step(dt); return true; }, paint: (x, cx, cy, R) => { x.save(); x.translate(cx - R, cy - R); x.scale(R / 180, R / 180); S.paint(x, api.room_x(), api.room_y(), api.room_k()); x.restore(); }, leave: () => {}, dark: () => S.dark() };
   };
   return { screens: { avatar: page, stage }, stage, made: () => !!kept(), code: () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }, has: () => window.AVATAR_HAS(kept() || window.AVATAR_PARTS.MAN()), probe: () => A };
 };

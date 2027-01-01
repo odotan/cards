@@ -1,6 +1,8 @@
 /* news_data.h - made by tools/news_data.mjs from the app's shared/news.js. Do not edit by hand. */
 #pragma once
 static const struct { const char *v, *line[3]; } NEWS[] = {
+    { "1.1.637", { "The clock and Jonemo are on the screensaver together", "The stripes at the top and bottom flow out the same way", "The lock in Settings shuts and shows the screensaver" } },
+    { "1.1.636", { "A smaller wheel in Spin a seed, pointer outside it", "Parts: he's in the middle, with hands and a tie", "The switch for paper shows that it can't be turned off" } },
     { "1.1.635", { "Buttons move with your finger at once again", "A lock in Settings locks the device right away", "He really touches the edge when he bounces" } },
     { "1.1.634", { "Setting a PIN takes seconds, not a quarter minute", "Going back from new words asks before deleting them", "Software update: all lined up at the middle" } },
     { "1.1.633", { "Swipe anywhere, buttons stay: rest on one to move it", "Setup: what keeps a copy, and whether it's locked", "Spin a seed phrase: the wheel always shows" } },
@@ -9,6 +11,4 @@ static const struct { const char *v, *line[3]; } NEWS[] = {
     { "1.1.630", { "Clocks that fill the glass", "Spanish, under General, Language", "Every button falls" } },
     { "1.1.629", { "Create avatar keeps going", "No more memory stops" } },
     { "1.1.628", { "Screensaver on one page", "All switches on Advanced", "Swipe back leaves wheels be" } },
-    { "1.1.627", { "The way back always works", "New in General: Developer", "Clock in the page colors" } },
-    { "1.1.626", { "Advanced: a page for testing", "Date & Time: switches move", "Why is Jonemo safe? A page" } },
 };

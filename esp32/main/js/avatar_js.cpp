@@ -1511,7 +1511,7 @@ static V b599(V *E, V g_3899, V him_3900);
 static V w599(V *E, int n, const V *A);
 static V b583(V *E);
 static V w583(V *E, int n, const V *A);
-static V b601(V *E, V q_3907);
+static V b601(V *E, V q_3908);
 static V w601(V *E, int n, const V *A);
 static bool b602();
 static V w602(V *E, int n, const V *A);
@@ -1527,15 +1527,15 @@ static V b608(V *E);
 static V w608(V *E, int n, const V *A);
 static V b603(V *E);
 static V w603(V *E, int n, const V *A);
-static bool b609(V *E, V dt_3909);
+static bool b609(V *E, V dt_3910);
 static V w609(V *E, int n, const V *A);
-static V b610(V *E, V x_3910, float cx_3911, float cy_3912, float R_3913);
+static V b610(V *E, V x_3911, float cx_3912, float cy_3913, float R_3914);
 static V w610(V *E, int n, const V *A);
 static V b611();
 static V w611(V *E, int n, const V *A);
 static V b612(V *E);
 static V w612(V *E, int n, const V *A);
-static V b600(V *E);
+static V b600(V *E, V nobody_3902);
 static V w600(V *E, int n, const V *A);
 static bool b613(V *E);
 static V w613(V *E, int n, const V *A);
@@ -8195,12 +8195,12 @@ return UNDEF;
 static V w574(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b574(E)); }
 /* open, circle-avatar.js:7 */
 static V b572(V *E) {
-return ({ auto t_3916 = E[0].o->v[0]; tru(t_3916) ? t_3916 : ({ auto t_3917 = js_mcall(js_global("window"), W[1028], M_none, 1, Vs({ js_objlit(KT[358], Vs({ ({ auto t_3918 = js_call(E[1], 0, nullptr); tru(t_3918) ? t_3918 : js_mcall(get(js_global("window"), W[685], &C[2322]), W[678], M_none, 0, nullptr); }), N((float)(3)), B(false), E[2], E[3], js_fn(w573, Vs({ E[4] }), 1), js_fn(w574, Vs({ E[5], E[4] }), 2) }), 7) })); bset(E[0].o, t_3917); t_3917; }); });
+return ({ auto t_3917 = E[0].o->v[0]; tru(t_3917) ? t_3917 : ({ auto t_3918 = js_mcall(js_global("window"), W[1028], M_none, 1, Vs({ js_objlit(KT[358], Vs({ ({ auto t_3919 = js_call(E[1], 0, nullptr); tru(t_3919) ? t_3919 : js_mcall(get(js_global("window"), W[685], &C[2322]), W[678], M_none, 0, nullptr); }), N((float)(3)), B(false), E[2], E[3], js_fn(w573, Vs({ E[4] }), 1), js_fn(w574, Vs({ E[5], E[4] }), 2) }), 7) })); bset(E[0].o, t_3918); t_3918; }); });
 }
 static V w572(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b572(E)); }
 /* at, circle-avatar.js:7 */
 static V b575(V *E, float x_3878, float y_3879) {
-V t_3919 = js_mcall(E[0], W[1032], M_none, 0, nullptr); V cx_3880 = get(t_3919, W[1033], &C[2323]); (void)cx_3880; V cy_3881 = get(t_3919, W[1034], &C[2324]); (void)cy_3881; V R_3882 = get(t_3919, W[688], &C[2325]); (void)R_3882;
+V t_3920 = js_mcall(E[0], W[1032], M_none, 0, nullptr); V cx_3880 = get(t_3920, W[1033], &C[2323]); (void)cx_3880; V cy_3881 = get(t_3920, W[1034], &C[2324]); (void)cy_3881; V R_3882 = get(t_3920, W[688], &C[2325]); (void)R_3882;
 return js_arr(Vs({ N((((x_3878 - num(cx_3880)) / num(R_3882)) * (float)(180))), N((((y_3879 - num(cy_3881)) / num(R_3882)) * (float)(180))) }), 2);
 return UNDEF;
 }
@@ -8229,7 +8229,7 @@ return UNDEF;
 static V w580(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b580(E)); }
 /* a function, circle-avatar.js:10 */
 static V b578(V *E, V x_3887, V y_3888) {
-(void)({ V t_3923 = js_call(E[0], 0, nullptr); js_mcall(t_3923, W[1025], M_none, 1, Vs({ js_call(E[1], 2, Vs({ x_3887, y_3888 })) })); });
+(void)({ V t_3924 = js_call(E[0], 0, nullptr); js_mcall(t_3924, W[1025], M_none, 1, Vs({ js_call(E[1], 2, Vs({ x_3887, y_3888 })) })); });
 return js_objlit(KT[359], Vs({ js_fn(w579, Vs({ O(E[2].o), E[1] }), 2), js_fn(w580, Vs({ O(E[2].o), E[3] }), 2) }), 2);
 return UNDEF;
 }
@@ -8356,8 +8356,8 @@ return UNDEF;
 }
 static V w583(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b583(E)); }
 /* a function, circle-avatar.js:19 */
-static V b601(V *E, V q_3907) {
-return js_mcall(E[0], W[297], M_none, 1, Vs({ q_3907 }));
+static V b601(V *E, V q_3908) {
+return js_mcall(E[0], W[297], M_none, 1, Vs({ q_3908 }));
 }
 static V w601(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b601(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, circle-avatar.js:19 */
@@ -8393,30 +8393,30 @@ static V w608(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b
 /* make, circle-avatar.js:20 */
 static V b603(V *E) {
 if (tru(E[0].o->v[0])) { (void)js_mcall(E[0].o->v[0], W[225], M_none, 0, nullptr); }
-bset(E[1].o, js_mcall(E[2], W[42], M_none, 0, nullptr));
-bset(E[3].o, js_mcall(E[2], W[988], M_none, 0, nullptr));
-V own_3908 = ({ auto t_3924 = js_call(E[4], 0, nullptr); tru(t_3924) ? t_3924 : js_mcall(get(js_global("window"), W[685], &C[2338]), W[678], M_none, 0, nullptr); }); (void)own_3908;
-(void)js_mcall(E[2], W[316], M_none, 1, Vs({ js_mcall(js_global("window"), W[986], M_none, 1, Vs({ own_3908 })) }));
-bset(E[0].o, js_mcall(js_global("window"), W[994], M_none, 1, Vs({ js_objlit(KT[363], Vs({ own_3908, E[1].o->v[0], js_mcall(E[2], W[192], M_none, 0, nullptr), E[3].o->v[0], js_fn(w604, Vs({ E[2] }), 1), js_fn(w605, Vs({ E[2] }), 1), js_mcall(E[2], W[191], M_none, 0, nullptr), js_fn(w606, Vs({ E[2] }), 1), js_fn(w607, Vs({ E[2] }), 1), js_fn(w608, Vs({ E[2] }), 1), E[5], get(E[2], W[992], &C[2339]), js_call(E[6], 0, nullptr) }), 13) })));
+bset(E[1].o, (tru(E[2]) ? N((float)((-1))) : js_mcall(E[3], W[42], M_none, 0, nullptr)));
+bset(E[4].o, js_mcall(E[3], W[988], M_none, 0, nullptr));
+V own_3909 = ({ auto t_3925 = js_call(E[5], 0, nullptr); tru(t_3925) ? t_3925 : js_mcall(get(js_global("window"), W[685], &C[2338]), W[678], M_none, 0, nullptr); }); (void)own_3909;
+(void)js_mcall(E[3], W[316], M_none, 1, Vs({ js_mcall(js_global("window"), W[986], M_none, 1, Vs({ own_3909 })) }));
+bset(E[0].o, js_mcall(js_global("window"), W[994], M_none, 1, Vs({ js_objlit(KT[363], Vs({ own_3909, E[1].o->v[0], js_mcall(E[3], W[192], M_none, 0, nullptr), E[4].o->v[0], js_fn(w604, Vs({ E[3] }), 1), js_fn(w605, Vs({ E[3] }), 1), js_mcall(E[3], W[191], M_none, 0, nullptr), js_fn(w606, Vs({ E[3] }), 1), js_fn(w607, Vs({ E[3] }), 1), js_fn(w608, Vs({ E[3] }), 1), E[6], get(E[3], W[992], &C[2339]), js_call(E[7], 0, nullptr) }), 13) })));
 return UNDEF;
 }
 static V w603(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b603(E)); }
 /* a function, circle-avatar.js:22 */
-static bool b609(V *E, V dt_3909) {
-if (((!eq(E[0].o->v[0], js_mcall(E[1], W[42], M_none, 0, nullptr))) || (!eq(E[2].o->v[0], js_mcall(E[1], W[988], M_none, 0, nullptr))))) { (void)js_call(E[3], 0, nullptr); }
-(void)js_mcall(E[4].o->v[0], W[880], M_none, 1, Vs({ js_mcall(E[1], W[192], M_none, 0, nullptr) }));
-(void)js_mcall(E[4].o->v[0], W[174], M_none, 1, Vs({ dt_3909 }));
+static bool b609(V *E, V dt_3910) {
+if (((!tru(E[0]) && (!eq(E[1].o->v[0], js_mcall(E[2], W[42], M_none, 0, nullptr)))) || (!eq(E[3].o->v[0], js_mcall(E[2], W[988], M_none, 0, nullptr))))) { (void)js_call(E[4], 0, nullptr); }
+(void)js_mcall(E[5].o->v[0], W[880], M_none, 1, Vs({ js_mcall(E[2], W[192], M_none, 0, nullptr) }));
+(void)js_mcall(E[5].o->v[0], W[174], M_none, 1, Vs({ dt_3910 }));
 return (true);
 return 0;
 }
 static V w609(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b609(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, circle-avatar.js:22 */
-static V b610(V *E, V x_3910, float cx_3911, float cy_3912, float R_3913) {
-(void)js_mcall(x_3910, W[256], M_save, 0, nullptr);
-(void)js_mcall(x_3910, W[325], M_translate, 2, Vs({ N((cx_3911 - R_3913)), N((cy_3912 - R_3913)) }));
-(void)js_mcall(x_3910, W[327], M_scale, 2, Vs({ N((R_3913 / (float)(180))), N((R_3913 / (float)(180))) }));
-(void)js_mcall(E[0].o->v[0], W[351], M_none, 4, Vs({ x_3910, js_mcall(E[1], W[1058], M_none, 0, nullptr), js_mcall(E[1], W[1059], M_none, 0, nullptr), js_mcall(E[1], W[1060], M_none, 0, nullptr) }));
-(void)js_mcall(x_3910, W[265], M_restore, 0, nullptr);
+static V b610(V *E, V x_3911, float cx_3912, float cy_3913, float R_3914) {
+(void)js_mcall(x_3911, W[256], M_save, 0, nullptr);
+(void)js_mcall(x_3911, W[325], M_translate, 2, Vs({ N((cx_3912 - R_3914)), N((cy_3913 - R_3914)) }));
+(void)js_mcall(x_3911, W[327], M_scale, 2, Vs({ N((R_3914 / (float)(180))), N((R_3914 / (float)(180))) }));
+(void)js_mcall(E[0].o->v[0], W[351], M_none, 4, Vs({ x_3911, js_mcall(E[1], W[1058], M_none, 0, nullptr), js_mcall(E[1], W[1059], M_none, 0, nullptr), js_mcall(E[1], W[1060], M_none, 0, nullptr) }));
+(void)js_mcall(x_3911, W[265], M_restore, 0, nullptr);
 return UNDEF;
 }
 static V w610(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b610(E, (n > 0 ? A[0] : UNDEF), (n > 1 ? num(A[1]) : NAN), (n > 2 ? num(A[2]) : NAN), (n > 3 ? num(A[3]) : NAN))); }
@@ -8432,17 +8432,17 @@ return js_mcall(E[0].o->v[0], W[938], M_none, 0, nullptr);
 }
 static V w612(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b612(E)); }
 /* stage, circle-avatar.js:18 */
-static V b600(V *E) {
-V FACE_3902 = js_mcall(js_global("window"), W[320], M_none, 1, Vs({ js_objlit(KT[362], Vs({ js_fn(w601, Vs({ E[0] }), 1), js_fn(w602, nullptr, 0) }), 2) })); (void)FACE_3902;
-Obj *S_3903 = box(NUL_());
-Obj *who_3904 = box(val(0));
-Obj *clock_3905 = box(val(0));
-V make_3906 = js_fn(w603, Vs({ O(S_3903), O(who_3904), E[0], O(clock_3905), E[1], FACE_3902, E[2] }), 7); (void)make_3906;
-(void)js_call(make_3906, 0, nullptr);
-return js_objlit(KT[364], Vs({ js_fn(w609, Vs({ O(who_3904), E[0], O(clock_3905), make_3906, O(S_3903) }), 5), js_fn(w610, Vs({ O(S_3903), E[0] }), 2), js_fn(w611, nullptr, 0), js_fn(w612, Vs({ O(S_3903) }), 1) }), 4);
+static V b600(V *E, V nobody_3902) {
+V FACE_3903 = js_mcall(js_global("window"), W[320], M_none, 1, Vs({ js_objlit(KT[362], Vs({ js_fn(w601, Vs({ E[0] }), 1), js_fn(w602, nullptr, 0) }), 2) })); (void)FACE_3903;
+Obj *S_3904 = box(NUL_());
+Obj *who_3905 = box(val(0));
+Obj *clock_3906 = box(val(0));
+V make_3907 = js_fn(w603, Vs({ O(S_3904), O(who_3905), nobody_3902, E[0], O(clock_3906), E[1], FACE_3903, E[2] }), 8); (void)make_3907;
+(void)js_call(make_3907, 0, nullptr);
+return js_objlit(KT[364], Vs({ js_fn(w609, Vs({ nobody_3902, O(who_3905), E[0], O(clock_3906), make_3907, O(S_3904) }), 6), js_fn(w610, Vs({ O(S_3904), E[0] }), 2), js_fn(w611, nullptr, 0), js_fn(w612, Vs({ O(S_3904) }), 1) }), 4);
 return UNDEF;
 }
-static V w600(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b600(E)); }
+static V w600(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b600(E, (n > 0 ? A[0] : UNDEF))); }
 /* a function, circle-avatar.js:24 */
 static bool b613(V *E) {
 return !!tru(js_call(E[0], 0, nullptr));
@@ -8450,13 +8450,13 @@ return !!tru(js_call(E[0], 0, nullptr));
 static V w613(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b613(E)); }
 /* a function, circle-avatar.js:24 */
 static V b614(V *E) {
-{ return ({ auto t_3925 = js_mcall(js_global("localStorage"), W[1030], M_getItem, 1, Vs({ E[0] })); tru(t_3925) ? t_3925 : S(W[437]); }); }
+{ return ({ auto t_3926 = js_mcall(js_global("localStorage"), W[1030], M_getItem, 1, Vs({ E[0] })); tru(t_3926) ? t_3926 : S(W[437]); }); }
 return UNDEF;
 }
 static V w614(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b614(E)); }
 /* a function, circle-avatar.js:24 */
 static V b615(V *E) {
-return js_mcall(js_global("window"), W[986], M_none, 1, Vs({ ({ auto t_3926 = js_call(E[0], 0, nullptr); tru(t_3926) ? t_3926 : js_mcall(get(js_global("window"), W[685], &C[2340]), W[678], M_none, 0, nullptr); }) }));
+return js_mcall(js_global("window"), W[986], M_none, 1, Vs({ ({ auto t_3927 = js_call(E[0], 0, nullptr); tru(t_3927) ? t_3927 : js_mcall(get(js_global("window"), W[685], &C[2340]), W[678], M_none, 0, nullptr); }) }));
 }
 static V w615(V *E, int n, const V *A) { (void)E; (void)n; (void)A; return val(b615(E)); }
 /* a function, circle-avatar.js:24 */
@@ -8471,8 +8471,8 @@ V KEY_3867 = S(W[1029]); (void)KEY_3867;
 V T_3868 = get(get(get(get(js_global("window"), W[56], &C[2307]), W[55], &C[2308]), W[54], &C[2309]), W[53], &C[2310]); (void)T_3868;
 V L_3869 = get(get(js_global("window"), W[249], &C[2311]), W[54], &C[2312]); (void)L_3869;
 Obj *A_3870 = box(NUL_());
-(void)({ V t_3914 = get(get(js_global("window"), W[685], &C[2313]), W[673], &C[2314]); js_assign(t_3914, get(T_3868, W[49], &C[2315])); t_3914; });
-(void)({ V t_3915 = get(get(js_global("window"), W[685], &C[2316]), W[674], &C[2317]); js_assign(t_3915, get(T_3868, W[50], &C[2318])); t_3915; });
+(void)({ V t_3915 = get(get(js_global("window"), W[685], &C[2313]), W[673], &C[2314]); js_assign(t_3915, get(T_3868, W[49], &C[2315])); t_3915; });
+(void)({ V t_3916 = get(get(js_global("window"), W[685], &C[2316]), W[674], &C[2317]); js_assign(t_3916, get(T_3868, W[50], &C[2318])); t_3916; });
 V kept_3871 = js_fn(w570, Vs({ KEY_3867 }), 1); (void)kept_3871;
 V keep_3872 = js_fn(w571, Vs({ KEY_3867, O(A_3870) }), 2); (void)keep_3872;
 V open_3873 = js_fn(w572, Vs({ O(A_3870), kept_3871, T_3868, L_3869, api_3866, keep_3872 }), 6); (void)open_3873;

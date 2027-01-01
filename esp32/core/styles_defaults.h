@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 1843d2987de36dd9411b3fe4fd9370c2808db14bdf881ec59b897961f8a4e9b5 */
+/* SHA-256 of shared/styles.js: c9a82d057bb3f46e91bf19d9409445d1e9c57c7324df7dc7edb30eeef275c045 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -799,6 +799,8 @@
 #define STY_PIN_NOW_R 0.2000f
 #define STY_PIN_NOW_SIGN 1.5000f
 #define STY_PIN_NOW_CLEAR 0.1700f
+#define STY_PIN_SHUTS_S 0.1800f
+#define STY_PIN_SHUT_S 0.3500f
 #define STY_PIN_WORDS 3
 #define STY_PIN_WORD_R 0.3100f
 #define STY_PIN_SKIP_R 0.2200f
@@ -1067,6 +1069,7 @@
 #define STY_SHOW_FADE_MS 1100
 #define STY_SHOW_MOVE_MS 2600
 #define STY_SHOW_BACK_MS 800
+#define STY_SHOW_BEHIND 0.50f
 #define STY_SHOW_SURE_S 1.00f   /* for so long after its start any touch ends it */
 /* he goes across the glass and bounces off its edge, main/bounce.c */
 #define STY_BOUNCE_SMALL 62.0000f
@@ -1118,12 +1121,17 @@
 #define STY_BAR_TOUCH_HALF 0.6000f
 #define STY_BAR_TOUCH_TOP 0.8450f
 #define STY_BAR_DROP_FROM 1.0200f
-#define STY_BAR_SHOW_S 1.3500f
-#define STY_BAR_TOP_S 3.0000f
-#define STY_BAR_FADE_S 0.6200f
+#define STY_BAR_SHOW_S 3.0000f
+#define STY_BAR_LEAVE_S 1.0000f
 #define STY_BAR_BACK_S 0.1200f
-#define STY_BAR_OUT_S 0.4000f
 #define STY_BAR_SEEN 0.8000f
+#define STY_BAR_LONG 2.1000f
+#define STY_BAR_THICK 3.2000f
+#define STY_BAR_SOFT 1.3000f
+#define STY_BAR_LIFT 8.0000f
+#define STY_BAR_FOLLOWS 0.3500f
+#define STY_BAR_HOP 10.0000f
+#define STY_BAR_HOP_AT_S 0.3500f
 #define STY_BAR_SINKS 0.1300f
 #define STY_BAR_RISE_MS 420.0000f
 #define STY_BAR_DROP 0.0120f
@@ -1155,11 +1163,7 @@
 #define STY_TOP_ARROW_HEAD2 7.0000f
 #define STY_TOP_ARROW_LINE 6.0000f
 #define STY_TOP_ARROW_S 1.3000f
-#define STY_BAR_HOP_HIGH { 10.000f, 5.000f }
-#define STY_BAR_HOP_TAKES_S { 0.420f, 0.320f }
-#define STY_BAR_HOP_AT_S 0.350f
-#define STY_BAR_HOP_LIFT 8.000f
-#define STY_BAR_HOP_FOLLOWS 0.350f
+#define STY_BAR_HOPS_S { 0.420f, 0.320f }
 #define STY_BAR_OWN { 0.0500f, 0.0500f }
 /* the first screen after the opening, main/first.c */
 #define STY_FIRST_AT { { 0.0000f, 550.0000f }, { 420.0000f, 800.0000f }, { 800.0000f, 1050.0000f } }   /* ms, from and to: the balls gather, the light one splits into his eyes, his pupils */

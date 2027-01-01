@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.637",
+   "board": "big",
+   "file": "jonemo-big-v1.1.637.bin",
+   "sha256": "bef08a3727373e49b8cb58f7172eeca72048081812f912d6bb93afdfbf21b3ae",
+   "date": "2027-01-01",
+   "what": "The clock and Jonemo are on the screensaver together, and the stripes at the top and bottom flow out the same way"
+ },
+ {
    "version": "1.1.636",
    "board": "big",
    "file": "jonemo-big-v1.1.636.bin",
    "sha256": "06e15819ae542672a3cac70537d92287df3d4fa4b5be1d2889aa055ac763aaf1",
    "date": "2027-01-01",
+   "signed": "2027-01-01T05:40:07Z",
    "what": "Spin a seed has a smaller wheel with its pointer outside, and Parts shows him in the middle"
  },
  {

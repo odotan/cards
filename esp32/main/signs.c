@@ -33,15 +33,17 @@ static void words(lv_layer_t *l, const char *t, const lv_font_t *f, float x, flo
     const lv_area_t a = { (int)lrintf(x) - wide / 2, (int)lrintf(y - h / 2.0f), (int)lrintf(x) + wide / 2, (int)lrintf(y + h / 2.0f) }; lv_draw_label(l, &d, &a);
 }
 /* The lines are drawn by how far each pixel is from the nearest one, so that a curve of short lines is as smooth as the glass allows: LVGL's own lines begin and end on whole pixels only */
+static float bow_up;                                        /* how far the lines after the first one stand higher, on a square of 24 */
 void sign_draw(lv_layer_t *l, sign_icon w, float x, float y, float k, lv_color_t c, lv_opa_t opa) {   /* lines on a square of 24, as the web app's */
     if (l->color_format != LV_COLOR_FORMAT_RGB565) return; static float s[64][5]; int n = 0; float x1 = 1e4f, y1 = 1e4f, x2 = -1e4f, y2 = -1e4f; const float half = LV_MAX(2.0f, STY_SIGNS_LINE * k) / 2;
-    for (const uint8_t *q = SIGN_AT[w]; *q != 255; q++) for (; q[2] != 255 || (q += 2, false); q += 2) if (n < 64) { float *const t = s[n++]; for (int i = 0; i < 4; i++) t[i] = (i & 1 ? y : x) + (q[i] / 10.0f - 12) * k; const float a = t[2] - t[0], b = t[3] - t[1]; t[4] = a * a + b * b; for (int i = 0; i < 4; i += 2) { x1 = LV_MIN(x1, t[i]); x2 = LV_MAX(x2, t[i]); y1 = LV_MIN(y1, t[i + 1]); y2 = LV_MAX(y2, t[i + 1]); } }
+    int part = 0; for (const uint8_t *q = SIGN_AT[w]; *q != 255; q++, part++) for (; q[2] != 255 || (q += 2, false); q += 2) if (n < 64) { float *const t = s[n++]; for (int i = 0; i < 4; i++) t[i] = (i & 1 ? y : x) + (q[i] / 10.0f - 12 - (i & 1 && part ? bow_up : 0)) * k; const float a = t[2] - t[0], b = t[3] - t[1]; t[4] = a * a + b * b; for (int i = 0; i < 4; i += 2) { x1 = LV_MIN(x1, t[i]); x2 = LV_MAX(x2, t[i]); y1 = LV_MIN(y1, t[i + 1]); y2 = LV_MAX(y2, t[i + 1]); } }
     const lv_area_t *const cl = &l->_clip_area, *const b = &l->buf_area; const int st = l->draw_buf->header.stride / 2; const uint16_t in = lv_color_to_u16(c);
     for (int py = LV_MAX(cl->y1, (int)floorf(y1 - half - 1)), ye = LV_MIN(cl->y2, (int)ceilf(y2 + half + 1)); py <= ye; py++) for (int px = LV_MAX(cl->x1, (int)floorf(x1 - half - 1)), xe = LV_MIN(cl->x2, (int)ceilf(x2 + half + 1)); px <= xe; px++) {
         const float X = px + .5f, Y = py + .5f; float d = 1e6f; for (int i = 0; i < n; i++) { const float *const t = s[i], a = t[2] - t[0], h = t[3] - t[1], u = t[4] > 0 ? LV_CLAMP(0.0f, ((X - t[0]) * a + (Y - t[1]) * h) / t[4], 1.0f) : 0, e = X - t[0] - u * a, f = Y - t[1] - u * h; d = LV_MIN(d, e * e + f * f); }
         const float m = LV_MIN(1.0f, half + .5f - sqrtf(d)); if (m <= 0) continue; uint16_t *const p = (uint16_t *)l->draw_buf->data + (py - b->y1) * st + px - b->x1; *p = lv_color_16_16_mix(in, *p, (uint8_t)(m * opa));
     }
 }
+void lock_sign_draw(lv_layer_t *l, float open, float x, float y, float k, lv_color_t c, lv_opa_t opa) { bow_up = open * STY_BULB_LOCK_UP; sign_draw(l, SIGN_LOCK, x, y, k, c, opa); bow_up = 0; }
 void switch_draw(lv_layer_t *l, float x, float y, float k, float go, lv_color_t ink, lv_color_t paper, lv_opa_t opa) {   /* drawSwitch in js/circle.js */
     const float w = K(STY_SIGNS_SWITCH_W) * k, h = K(STY_SIGNS_SWITCH_H) * k, r = h / 2 - 3; go = LV_CLAMP(0.0f, go, 1.0f); const float lng = 1 + .35f * sinf((float)M_PI * go);
     round_box(l, x, y, w, h, ink, (lv_opa_t)(opa * (.25f + .75f * go))); round_box(l, x - w / 2 + 3 + r + (w - 6 - 2 * r) * go, y, 2 * r * lng, 2 * r, go > .5f ? paper : ink, opa);
