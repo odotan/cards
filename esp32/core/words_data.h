@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: dbc0c9101b76037dd9c14311d69eef0329db86375f1168f60a1927094b8fee23 */
+/* SHA-256 of shared/words.js: 3f7c61f06813d0da1cf200cd3578d26c3d6ccabfe708830ec78fd6c7643f470d */
 #pragma once
 #define W_COMMON_BACK "Back"
 #define W_COMMON_NEXT "Next"
@@ -75,7 +75,7 @@
 #define W_PAGES_MENUS "Menus"
 #define W_PAGES_GAME "Game"
 #define W_PAGES_SING "Sing"
-#define W_PAGES_RESTART_PUCK_TRY_AGAIN "Restart the device and try again."
+#define W_PAGES_NEEDS_MOMENT "Jonemo needs a moment.\nTry again."
 #define W_PAGES_SEED_COULD_NOT_DELETED_FROM "The seed phrase could not be deleted from the device. Try again."
 #define W_PAGES_KEYS_ARE_GONE_FROM_PUCK "The keys are gone from the device."
 #define W_PAGES_BACK_TO_PAGE "Back to %s"

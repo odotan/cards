@@ -2,6 +2,13 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.629 (2027-01-01)
+
+Create avatar no longer runs out of memory
+- Fixed: after some swipes and changes, Create avatar could stop with "Not enough memory, restart the device". The page put away what it no longer needed too late, and words it had used up, like the colors between two colors, it kept until it was closed. Both go now as soon as memory gets short.
+- The avatar and the clocks take 320 KB less memory while they move.
+- Should memory still run short, the page lets go of all it has and starts over by itself. Its last picture stays on the glass meanwhile and the avatar is kept as it was. Nobody has to restart the device.
+
 ## v1.1.628 (2027-01-01)
 
 Screensaver and Advanced on one page each

@@ -80,7 +80,7 @@ window.TEXT = {
     menus: "Menus",
     game: "Game",
     sing: "Sing",
-    restart_puck_try_again: "Restart the device and try again.",
+    needs_moment: "Jonemo needs a moment.\nTry again.",
     seed_could_not_deleted_from: "The seed phrase could not be deleted from the device. Try again.",
     keys_are_gone_from_puck: "The keys are gone from the device.",
     back_to_page: "Back to {page}",

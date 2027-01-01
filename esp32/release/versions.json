@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.629",
+   "board": "big",
+   "file": "jonemo-big-v1.1.629.bin",
+   "sha256": "43b5441aad1eab8c5bce360975520362d42477f64c1e99ab63351162739eb0e3",
+   "date": "2027-01-01",
+   "what": "Create avatar no longer runs out of memory after some changes"
+ },
+ {
    "version": "1.1.628",
    "board": "big",
    "file": "jonemo-big-v1.1.628.bin",
    "sha256": "19e28a4e04c0b7c0dd339154a09f608d5bc4953658d2aa8d4884bb7c32687249",
    "date": "2027-01-01",
+   "signed": "2027-01-01T01:19:58Z",
    "what": "the Screensaver page and the Advanced page, each on one glass"
  },
  {

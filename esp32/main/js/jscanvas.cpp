@@ -209,6 +209,7 @@ void js_canvas_spoiled(const uint16_t *p) { for (Marks &q : marks) if (q.of == p
 static void marks_free(void) { for (Marks &q : marks) { free(q.m); q = {}; } free(fresh_marks); free(wanted); free(at_path); free(at_cut); at_cut = NULL; fresh_marks = NULL; wanted = NULL; at_path = NULL; }
 static bool marks_made(void) { if (fresh_marks) return true; fresh_marks = (Mark *)BIG(SHAPES * sizeof(Mark)); wanted = (uint8_t *)BIG(SHAPES + 2); at_path = (int16_t *)BIG(SHAPES * 2); at_cut = (int16_t *)BIG(SHAPES * 2); bool ok = fresh_marks && wanted && at_path && at_cut; for (Marks &q : marks) { q = {}; q.n = -1; q.m = (Mark *)BIG(SHAPES * sizeof(Mark)); ok = ok && q.m; } if (!ok) marks_free(); return ok; }
 template <class F> static void each_line(const JsList *l, F f) { for (int i = 0; i < l->n;) { const uint32_t q = l->w[i++]; const int op = q & 255, n = q >> 8; const char *t = NULL; float a[8] = { 0 }; if (op == M_fillText) { const Str *s; memcpy(&s, &l->w[i + 2], sizeof s); t = s->c; memcpy(a + 1, &l->w[i], 8); } else memcpy(a, &l->w[i], (n < 8 ? n : 8) * 4); f(op, n, a, t); i += n; } }
+void js_canvas_words(void (*f)(const Str *)) { for (const JsList &l : lists) for (int i = 0; i < l.n;) { const uint32_t q = l.w[i++]; if ((q & 255) == M_fillText) { const Str *s; memcpy(&s, &l.w[i + 2], sizeof s); f(s); } i += q >> 8; } }
 bool js_canvas_all;
 static void play_all(int w, int h) { for (int y = 0; y < h; y++) { from_[y] = 0; to_[y] = (int16_t)w; } first_ = 0; last_row = h; }
 void js_canvas_play(const JsList *l, uint16_t *p, int w, int h) {

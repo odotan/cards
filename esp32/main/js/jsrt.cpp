@@ -1,5 +1,6 @@
 /* jsrt.cpp: the values, lists, objects and words of the web app's scripts on a puck, and the memory they live in (jsrt.h says how) */
 #include "jsrt.h"
+#include "jscanvas.h"
 #include "js_methods.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -14,16 +15,18 @@ int js_fail_at; static void *host_big(size_t n) { return js_fail_at && !--js_fai
 #define BIG(n) host_big(n)
 static uint32_t dice32(void) { static uint32_t s = 7; s ^= s << 13; s ^= s >> 17; s ^= s << 5; return s; }
 #endif
-#define YOUNG (640 * 1024)
-#define MORE (256 * 1024)                                                  /* a picture that makes more things than usual takes this much at a time, and gives it back at its end */
+#define YOUNG (320 * 1024)                                                 /* an avatar's picture makes about 200 KB of things, its first one 800 */
+#define MORE (128 * 1024)                                                  /* a picture that makes more things than usual takes this much at a time, and gives it back at its end */
 #define MORES 12
 #define ROOMY_FROM (1024 * 1024)                                            /* with less free than this, what is no longer in use is looked for four times as often */
+#define TIGHT (320 * 1024)                                                  /* and with no more than this over what it has to leave, as soon as there is a little of it */
+#define TIGHT_STEP (40 * 1024)
 jmp_buf js_full; bool js_full_on;
 size_t js_leaves; static unsigned looked;                    /* so much of the outside memory it leaves to the page it is on */
 static void *big(size_t n) { const bool less = js_leaves && js_full_on && (n >= 1024 || !(++looked & 63)) && heap_caps_get_free_size(MALLOC_CAP_SPIRAM) < n + js_leaves; void *p = less ? NULL : BIG(n); if (!p) { printf("js: no memory for %u more\n", (unsigned)n); if (js_full_on) longjmp(js_full, 1); abort(); } return p; }   /* the script stops where it stands: jspage.cpp starts it again */
 
 int js_bads; void js_bad(const char *w) { if (js_bads++ < 5) printf("js: %s\n", w); }
-static uint8_t *young, *here, *mores[MORES]; static int nmores; static uint32_t used, room, before, ymost, oldn, oldlimit, oldwas, ylast, things; static bool opened;
+static uint8_t *young, *here, *mores[MORES]; static int nmores; static uint32_t used, room, before, ymost, oldn, oldlimit, oldafter, oldwas, ylast, things; static bool opened;
 static Obj *chain, **seen; static int nseen, cseen; static Str **table; static int ntable; static JsHold **holds; static int nholds;
 static const JsPart *parts[8]; static int nparts; static V WINDOW, NAVIGATOR, STORE, BOOLEAN, CANVAS;
 static const Str *K_length;
@@ -34,7 +37,7 @@ const Str *js_str(const char *s, int len) {
     if (len < 0) len = (int)strlen(s);
     uint32_t h = 2166136261u; for (int i = 0; i < len; i++) h = (h ^ (uint8_t)s[i]) * 16777619u;
     Str **b = &table[h & (TAB - 1)]; for (Str *p = *b; p; p = p->next) if (p->hash == h && p->len == len && !memcmp(p->c, s, len)) return p;
-    Str *p = (Str *)big(sizeof(Str) + len + 1); p->hash = h; p->rgb = 0; p->asked = 0; p->len = (uint16_t)len; memcpy(p->c, s, len); p->c[len] = 0; p->next = *b; *b = p; ntable++; return p;
+    Str *p = (Str *)big(sizeof(Str) + len + 1); p->hash = h; p->rgb = 0; p->asked = p->used = 0; p->len = (uint16_t)len; memcpy(p->c, s, len); p->c[len] = 0; p->next = *b; *b = p; ntable++; return p;
 }
 uint32_t js_rgb(const Str *cs) {
     Str *s = (Str *)cs; if (s->asked) return s->rgb;
@@ -172,14 +175,19 @@ static void moved(V *v) {   /* a young one that is still in use goes to the big 
 }
 static void drain(void) { while (ntodo) { Obj *o = todo[--ntodo]; for (int i = 0; i < o->n; i++) moved(&o->v[i]); } }
 static void each_root(void (*f)(V *)) { for (int p = 0; p < nparts; p++) for (int i = 0; i < parts[p]->nvals; i++) f(&parts[p]->vals[i]); for (int i = 0; i < nholds; i++) f(&holds[i]->v); f(&WINDOW); f(&NAVIGATOR); f(&STORE); f(&BOOLEAN); f(&CANVAS); }
-static void marked(V *v) { if (v->t >= T_OBJ && !v->o->mark) { v->o->mark = 1; later(v->o); } }
+static void marked(V *v) { if (v->t == T_STR) ((Str *)v->s)->used = 1; else if (v->t >= T_OBJ && !v->o->mark) { v->o->mark = 1; later(v->o); } }
+static void worded(const Str *s) { ((Str *)s)->used = 1; }
+static void words_sweep(void) {                                             /* a word that nobody has any more goes too: colors between two colors, numbers written out */
+    worded(K_length); for (int p = 0; p < nparts; p++) for (int i = 0; i < parts[p]->nwords; i++) worded(parts[p]->k[i]); js_canvas_words(worded);
+    for (int i = 0; i < TAB; i++) for (Str **p = &table[i]; *p;) { Str *s = *p; if (s->used) { s->used = 0; p = &s->next; } else { *p = s->next; free(s); ntable--; } }
+}
 void js_frame(void) {
     if (!opened) return; const uint32_t made = before + used + oldn - oldwas; ylast = made; if (made > ymost) ymost = made;
     each_root(moved); for (int i = 0; i < nseen; i++) { Obj *o = seen[i]; o->dirty = 0; for (int j = 0; j < o->n; j++) moved(&o->v[j]); } nseen = 0; drain(); while (nmores) free(mores[--nmores]); here = young; room = YOUNG; used = before = 0; for (int i = 0; i < nloose; i++) free(loose[i]); nloose = 0; oldwas = oldn;
-    if (oldn < oldlimit) return;
-    each_root(marked); while (ntodo) { Obj *o = todo[--ntodo]; for (int i = 0; i < o->n; i++) marked(&o->v[i]); }
+    if (oldn < oldlimit && (!js_leaves || oldn < oldafter + TIGHT_STEP || heap_caps_get_free_size(MALLOC_CAP_SPIRAM) > js_leaves + TIGHT)) return;
+    each_root(marked); while (ntodo) { Obj *o = todo[--ntodo]; for (int i = 0; i < o->n; i++) { marked(&o->v[i]); if (o->k) worded(o->k[i]); } } words_sweep();
     oldn = 0; things = 0; for (Obj **p = &chain; *p;) { Obj *o = *p; if (o->mark) { o->mark = 0; oldn += sizeof(Obj) + o->cap * (sizeof(V) + (o->own ? sizeof(Str *) : 0)); things++; p = &o->next; } else { *p = o->next; if (o->apart) free(o->v); free(o); } }
-    oldlimit = oldn + (heap_caps_get_free_size(MALLOC_CAP_SPIRAM) < ROOMY_FROM ? 96 : 384) * 1024; oldwas = oldn;
+    oldlimit = oldn + (heap_caps_get_free_size(MALLOC_CAP_SPIRAM) < ROOMY_FROM ? 96 : 384) * 1024; oldwas = oldafter = oldn;
 }
 js_mem_t js_mem(void) { js_mem_t m = { ylast, oldn, ymost, things, (uint32_t)ntable }; return m; }
 void js_hold(JsHold *h) { holds = (JsHold **)realloc(holds, (nholds + 1) * sizeof *holds); holds[nholds++] = h; }
@@ -187,7 +195,7 @@ bool js_is_open(void) { return opened; }
 V js_global(const char *n) { return n[0] == 'w' ? WINDOW : n[0] == 'n' ? NAVIGATOR : n[0] == 'l' ? STORE : n[0] == 'B' ? BOOLEAN : UNDEF; }
 bool js_open(const JsPart *const *p, int n) {
     if (opened) return true; young = (uint8_t *)BIG(YOUNG); table = (Str **)BIG(TAB * sizeof *table); here = young; room = YOUNG; nmores = 0; if (!young || !table) { free(young); free(table); young = NULL; table = NULL; return false; }
-    memset(table, 0, TAB * sizeof *table); ntable = 0; used = before = ymost = oldn = oldwas = things = 0; oldlimit = 512 * 1024; opened = true; K_length = js_str("length");
+    memset(table, 0, TAB * sizeof *table); ntable = 0; used = before = ymost = oldn = oldwas = oldafter = things = 0; oldlimit = 512 * 1024; opened = true; K_length = js_str("length");
     WINDOW = js_objlit(NULL, NULL, 0); NAVIGATOR = js_objlit(NULL, NULL, 0); STORE = O(js_new(K_NATIVE, 0)); BOOLEAN = O(js_new(K_NATIVE, 0)); CANVAS = O(js_new(K_CTX, 0)); nparts = 0;
     for (int i = 0; i < n; i++) { for (int k = 0; k < p[i]->nwords; k++) p[i]->k[k] = js_str(p[i]->words[k]); for (int k = 0; k < p[i]->nvals; k++) p[i]->vals[k] = UNDEF; parts[nparts++] = p[i]; p[i]->start(); js_frame(); }
     return true;

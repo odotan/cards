@@ -5811,7 +5811,7 @@ static void ls_tap(lv_event_t *e) { ls.alone = 0; click_play(); ls_start(); }
 static void ls_leave(lv_event_t *e) { if (ls.t) { lv_timer_delete(ls.t); ls.t = NULL; } game_exit(); }
 static void screen_line(lv_event_t *e) {
     swp_page(false); lv_obj_t *s = new_screen(); sheet_none(s); if (ls.scr) { if (ls.t) lv_timer_delete(ls.t); memset(&ls, 0, sizeof ls); line_close(); }
-    if (!line_open(!ROOMY)) { screen_note(MOOD_CARE, W_COMMON_NOT_ENOUGH_MEMORY, W_PAGES_RESTART_PUCK_TRY_AGAIN, screen_testing); return; }
+    if (!line_open(!ROOMY)) { screen_note(MOOD_CARE, W_COMMON_NOT_ENOUGH_MEMORY, W_PAGES_NEEDS_MOMENT, screen_testing); return; }
     ls.scr = s; no_back(s, "line"); lv_obj_add_event_cb(s, ls_gone, LV_EVENT_DELETE, NULL); hv_none = s; lv_obj_add_event_cb(s, hv_none_gone, LV_EVENT_DELETE, NULL);   /* he has eyes of his own */
     lv_obj_add_flag(s, LV_OBJ_FLAG_CLICKABLE); lv_obj_remove_flag(s, LV_OBJ_FLAG_GESTURE_BUBBLE); lv_obj_add_event_cb(s, ls_leave, LV_EVENT_LONG_PRESSED, NULL); lv_obj_add_event_cb(s, ls_tap, LV_EVENT_SHORT_CLICKED, NULL);
     lv_obj_t *o = ls.o = lv_obj_create(s); lv_obj_remove_style_all(o); lv_obj_set_size(o, 2 * LCD_R, 2 * LCD_R); lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE); lv_obj_add_event_cb(o, ls_draw, LV_EVENT_DRAW_MAIN, NULL);
@@ -5830,7 +5830,7 @@ static void jp_draw(lv_event_t *e) {
 static bool jp_look(void) { bool fresh; const uint16_t *p = jspage_picture(&fresh); if (fresh) jp.pic = p; return fresh; }
 static void jp_tick(lv_timer_t *t) {
     if (display_sleeping() || jp.rests) return; static uint32_t film_t; if (fm.on || pull.on) film_t = lv_tick_get(); int b[4]; if (jp_look() && jspage_new(b)) { if (lv_tick_elaps(film_t) < 500) lv_obj_invalidate(jp.o); else lv_obj_invalidate_area(jp.o, &(lv_area_t){ b[0], b[1], b[2], b[3] }); } if (lv_tick_elaps(jp.saved) > 1000) { jp.saved = lv_tick_get(); jspage_keep(); }
-    if (!jp.under && ((!jp.pic && lv_tick_elaps(jp.since) > 5000) || jspage_full())) { jp.since = lv_tick_get(); screen_note(MOOD_CARE, W_COMMON_NOT_ENOUGH_MEMORY, W_PAGES_RESTART_PUCK_TRY_AGAIN, jp.back); }
+    if (!jp.under && ((!jp.pic && lv_tick_elaps(jp.since) > 5000) || jspage_full())) { jp.since = lv_tick_get(); screen_note(MOOD_CARE, W_COMMON_NOT_ENOUGH_MEMORY, W_PAGES_NEEDS_MOMENT, jp.back); }
 }
 static void jp_finger(lv_event_t *e) {
     const lv_event_code_t c = lv_event_get_code(e); lv_point_t p = { 0 }; lv_indev_t *d = lv_indev_active(); if (d) lv_indev_get_point(d, &p); static lv_point_t was; if (c == LV_EVENT_PRESSING && p.x == was.x && p.y == was.y) return; was = p;
@@ -5854,7 +5854,7 @@ static void jp_again(void) { if (!jp.under || !jp.rests) return; jp.rests = fals
 static void jp_shows(void (*back)(lv_event_t *)) { add_back(jp.scr, back); show(jp.scr); scr_bg = jp_was[0]; scr_ink = jp_was[1]; }   /* the page it came from keeps its colors */
 static void jp_open(const char *file, const char *page, bool light, void (*back)(lv_event_t *)) {
     lv_obj_t *const s = jp_new(file, page, light); sheet_none(s); jp.back = back; static const lv_event_code_t when[4] = { LV_EVENT_PRESSED, LV_EVENT_PRESSING, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }; for (int i = 0; i < 4; i++) lv_obj_add_event_cb(jp.o, jp_finger, when[i], NULL);
-    if (jp_starts()) { jp_shows(back); return; } scr_bg = jp_was[0]; scr_ink = jp_was[1]; lv_obj_delete(s); screen_note(MOOD_CARE, W_COMMON_NOT_ENOUGH_MEMORY, W_PAGES_RESTART_PUCK_TRY_AGAIN, back);
+    if (jp_starts()) { jp_shows(back); return; } scr_bg = jp_was[0]; scr_ink = jp_was[1]; lv_obj_delete(s); screen_note(MOOD_CARE, W_COMMON_NOT_ENOUGH_MEMORY, W_PAGES_NEEDS_MOMENT, back);
 }
 static lv_event_cb_t avatar_back;                           /* the page that Create avatar was opened from */
 static void screen_avatar(lv_event_t *e) { jp_open("CIRCLE_AVATAR", "avatar", true, avatar_back); }

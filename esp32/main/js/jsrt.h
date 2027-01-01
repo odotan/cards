@@ -17,7 +17,7 @@
 #define JS_OUT
 #endif
 
-struct Str { uint32_t hash, rgb; Str *next; uint16_t len; uint8_t asked; char c[]; };   /* rgb: 0xAARRGGBB, if the word is a colour's (asked: 1; 2: it is none; 0: nobody has asked) */
+struct Str { uint32_t hash, rgb; Str *next; uint16_t len; uint8_t asked, used; char c[]; };   /* used: somebody has it, as the sweep finds; rgb: 0xAARRGGBB, if the word is a colour's (asked: 1; 2: it is none; 0: nobody has asked) */
 struct Obj;
 enum { T_UNDEF, T_NULL, T_BOOL, T_NUM, T_STR, T_OBJ, T_GET };
 struct V { uint32_t t; union { float f; int32_t b; const Str *s; Obj *o; }; };

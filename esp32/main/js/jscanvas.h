@@ -20,6 +20,7 @@ extern int js_canvas_shapes;                                               /* ho
 /* the words, from whoever has the letters: x and y as the canvas means them; align: 0 left, 1 middle, 2 right */
 typedef void (*js_canvas_text_t)(uint16_t *pic, int w, int h, const char *s, float x, float y, float px, int weight, int align, int middle, uint32_t argb, float alpha); extern js_canvas_text_t js_canvas_text;
 typedef float (*js_canvas_width_t)(const char *s, float px, int weight); extern js_canvas_width_t js_canvas_width;
+void js_canvas_words(void (*f)(const Str *));                               /* every word that is written down for a picture, drawn or about to be */
 #ifdef JS_LOG
 void js_log(int m, int n, const V *v); void js_logset(const Str *k, V v);
 #endif
