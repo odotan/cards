@@ -402,16 +402,28 @@ static void other_eye(him_pic *p, int m, float cx, float cy, float e, float shut
     }
     him_pop(p);
 }
-static int clock_h = -1, clock_m; static bool clock_two;
-void him_clock(int hour, int minute, bool two) { clock_h = hour; clock_m = minute; clock_two = two; }
-static void clock_digit(him_pic *p, int n, float x, float y, float h) { const int a = CLOCK_PEN_FROM[n], c = CLOCK_PEN_FROM[n + 1] - a; float o[40][2]; for (int i = 0; i < c && i < 40; i++) { o[i][0] = x + CLOCK_PEN[a + i][0] * h; o[i][1] = y + CLOCK_PEN[a + i][1] * h; } him_line(p, o, LV_MIN(c, 40), STY_LIVE_SMALL_PEN * h, HIM_INK); }
+static int clock_h = -1, clock_m, clock_size = 1; static bool clock_two, clock_hands, clock_under, clock_away;
+void him_clock(int hour, int minute, bool two, bool hands, int size, bool under) { clock_h = hour; clock_m = minute; clock_two = two; clock_hands = hands; clock_size = LV_CLAMP(0, size, 2); clock_under = under; }
+void him_clock_away(bool on) { clock_away = on; }
+int him_clock_is(void) { return clock_h < 0 ? 0 : clock_under ? 2 : 1; }
+static float small_high(float e) { static const float z[3] = STY_LIVE_SMALL_SIZES; return STY_LIVE_SMALL_HIGH * z[clock_size] * e; }
+void him_clock_box(float e, float *w, float *h) { const float H = small_high(e); if (clock_hands) *w = *h = STY_LIVE_DIAL_R * H; else { *w = (2.4f + 2 * STY_LIVE_SMALL_GAP + STY_LIVE_SMALL_COLON) / 2 * H; *h = H / 2; } }
+float him_clock_low(float e, him_has h) { if (clock_h < 0 || !clock_under) return 0; const float c = LV_MIN(e, (float)STY_LIVE_SMALL_UNIT); float w, hh; him_clock_box(c, &w, &hh); return him_bottom(h) * e + STY_LIVE_SMALL_UNDER * c + 2 * hh; }
+static void clock_digit(him_pic *p, int n, float x, float y, float h) { const int a = CLOCK_PEN_FROM[n], c = CLOCK_PEN_FROM[n + 1] - a; float o[56][2]; for (int i = 0; i < c && i < 56; i++) { o[i][0] = x + CLOCK_PEN[a + i][0] * h; o[i][1] = y + CLOCK_PEN[a + i][1] * h; } him_line(p, o, LV_MIN(c, 56), STY_LIVE_SMALL_PEN * h, HIM_INK); }   /* the 8 has the most points, 50 */
 static void clock_small(him_pic *p, float x, float y, float e) {   /* CLOCK_SMALL in js/clock-faces.js */
-    const float h = STY_LIVE_SMALL_HIGH * e, w = .6f * h, gap = STY_LIVE_SMALL_GAP * h, mid = STY_LIVE_SMALL_COLON * h; const int n = clock_two || clock_h > 9 ? 2 : 1; const float left = x - ((n + 2) * w + n * gap + mid) / 2, edge = left + n * w + (n - 1) * gap;
+    const float h = small_high(e);
+    if (clock_hands) {                                      /* a ring with two hands */
+        const float r = STY_LIVE_DIAL_R * h, pen = STY_LIVE_DIAL_PEN * r, R = r - pen / 2, a[2] = { (clock_h % 12 + clock_m / 60.0f) / 12 * 2 * PI, clock_m / 60.0f * 2 * PI }, len[2] = { STY_LIVE_DIAL_HOUR * r, STY_LIVE_DIAL_MINUTE * r };
+        float o[33][2]; for (int i = 0; i < 33; i++) { o[i][0] = x + R * cosf(i / 32.0f * 2 * PI); o[i][1] = y + R * sinf(i / 32.0f * 2 * PI); } him_line(p, o, 33, pen, HIM_INK);
+        for (int i = 0; i < 2; i++) { const float l[2][2] = { { x, y }, { x + sinf(a[i]) * len[i], y - cosf(a[i]) * len[i] } }; him_line(p, l, 2, pen, HIM_INK); } him_disc(p, x, y, STY_LIVE_DIAL_HUB * r, HIM_INK); return;
+    }
+    const float w = .6f * h, gap = STY_LIVE_SMALL_GAP * h, mid = STY_LIVE_SMALL_COLON * h; const int n = clock_two || clock_h > 9 ? 2 : 1; const float left = x - ((n + 2) * w + n * gap + mid) / 2, edge = left + n * w + (n - 1) * gap;
     if (n > 1) clock_digit(p, clock_h / 10, left + w / 2, y, h); clock_digit(p, clock_h % 10, edge - w / 2, y, h); for (int s = -1; s <= 1; s += 2) him_disc(p, edge + mid / 2, y + s * .2f * h, STY_LIVE_SMALL_DOT * h, HIM_INK);
     clock_digit(p, clock_m / 10, edge + mid + w / 2, y, h); clock_digit(p, clock_m % 10, edge + mid + w * 1.5f + gap, y, h);
 }
 void him_face(him_pic *p, float cx, float cy, float e, const him_pose *q, him_has h, bool edge) {
-    if (clock_h >= 0) { clock_small(p, cx, cy, e); return; }
+    if (clock_h >= 0 && !clock_under) { clock_small(p, cx, cy, e); return; }
+    if (clock_h >= 0 && !clock_away) { const float c = LV_MIN(e, (float)STY_LIVE_SMALL_UNIT); float w, hh; him_clock_box(c, &w, &hh); clock_small(p, cx, cy + him_bottom(h) * e + STY_LIVE_SMALL_UNDER * c + hh, c); }   /* the time right under him: one piece */
     for (int u = -1; u <= 1; u += 2) {
         const float t = one(u < 0 ? q->lid : q->lidR), shut = t * t * (3 - 2 * t), side = mixf(STY_LID_OPEN_Y, STY_LID_SIDE_Y, shut), mid = mixf(STY_LID_OPEN_Y, STY_LID_MIDDLE_Y, shut), ex = cx + u * STY_FACE_APART * e;
         if (edge && !h.brow && !h.lash && !h.nose && !h.mouth) him_disc(p, ex, cy, e * (1 + STY_FACE_EDGE), HIM_PAGE);

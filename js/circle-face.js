@@ -19,6 +19,10 @@ window.CIRCLE_FACE = api => {
   const clock = () => !!(api.time && api.time());   // Settings > Display > On every page > Clock: the time stands where his eyes would
   const has = () => { const on = !off() && !clock(); return { brow: on && api.on('brow'), lash: on && api.on('lash'), nose: on && api.on('nose'), mouth: on && api.on('mouth') }; };
   const hands = () => !off() && !clock() && api.on('hands');
+  /* Settings > Display > On every page, Eyes and Clock both: the time right under him, as one piece. e: an eye's radius; h: what he has on his face; the time is as large as beside eyes of live.small.unit at the most */
+  const SM = window.SHARED_STYLES.live.small, below = e => { const T = !off() && api.under ? api.under() : null; return T ? { T, e: Math.min(e, api.unit()) } : null; };
+  const low = (e, h) => { const q = below(e); return q ? bottom(h) * e + SM.under * q.e + 2 * window.CLOCK_SMALL.box(q.T, q.e)[1] : 0; };   // how far under the middle of his eyes it ends; 0 without it
+  const under = (x, cx, cy, e, h, ink) => { const q = below(e); if (q) window.CLOCK_SMALL(x, q.T, cx, cy + bottom(h) * e + SM.under * q.e + window.CLOCK_SMALL.box(q.T, q.e)[1], q.e, ink); };
   const wears = () => off() || clock() ? [] : CL.parts.filter(q => api.on(q));
   // How far his head goes up from his eyes with what he has on it, where a hat's brim rests, where his neck is, how far down and how far out he goes: all in radii of an eye
   const seat = (h, on) => CL.hat[on.includes('hair') ? 'hair' : h.brow ? 'brow' : h.lash ? 'lash' : 'eye'];
@@ -128,5 +132,5 @@ window.CIRCLE_FACE = api => {
   // the two small eyes that stand for Home, in the bottom arc
   const NONE = {}; function small(x, cx, cy, h, ink, dark) { const r = h * F.small.r; draw(x, cx, cy, r, { ...REST, px: F.small.look[0] / F.look, py: F.small.look[1] / F.look }, NONE, ink, dark, null); return 2 * (F.apart + 1) * r; }
   const smallWide = h => 2 * (F.apart + 1) * h * F.small.r;
-  return { off, draw, mouth, smile, seat, place, wears, hands, dress, dressed, up, down, out, CL, bar, barFits, meter, meterHigh, self, ease: SELF.ease, mood, top, bottom, MOODS, BAR,  has, small, smallWide, REST, sleepy: F.asleep, follow: F.follow, title_gap: F.title_gap };
+  return { off, draw, under, low, mouth, smile, seat, place, wears, hands, dress, dressed, up, down, out, CL, bar, barFits, meter, meterHigh, self, ease: SELF.ease, mood, top, bottom, MOODS, BAR,  has, small, smallWide, REST, sleepy: F.asleep, follow: F.follow, title_gap: F.title_gap };
 };

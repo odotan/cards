@@ -515,7 +515,7 @@ static eyes_t hv_at; static lv_obj_t *hv_worn;              /* where he was last
 static void eyes_leave(lv_obj_t *s), eyes_out_of(lv_obj_t *s, uint16_t *px, const eyes_t *e), eyes_come(lv_obj_t *s), eyes_move(void), eyes_land(void), eyes_paint(uint16_t *px, int stride, int x1, int y1, int x2, int y2), him_stays(void), him_glides(eyes_t from), him_goes(lv_obj_t *s, eyes_t from); static bool is_home(lv_obj_t *s); static eyes_t eyes_here(void), eyes_away(eyes_t e); static const eyes_t *eyes_from(void); static bool eyes_seen(lv_obj_t *s); static lv_obj_t *him_hides(lv_obj_t *s, int k);
 static bool film_goes(lv_obj_t *s); static void arrive(lv_obj_t *s); static float mt_had, mt_dim[4];   /* mt_had: how much of a pad shows in the arc that Back comes out of */
 static int set_guide = SET_DEF_GUIDE;                      /* Settings > Display > Show tips */
-static int page_who = SET_DEF_PAGE_WHO; static bool face_off(void) { return page_who == 3; }   /* Settings > Display > On every page: 0 his eyes, 1 those of the avatar he made, 2 the time in their place, 3 nothing, and what he tells stands without him */
+static int page_eyes = SET_DEF_PAGE_EYES, page_av = SET_DEF_PAGE_AV, page_clock = SET_DEF_PAGE_CLOCK, page_hands = SET_DEF_PAGE_HANDS, page_size = SET_DEF_PAGE_SIZE; static bool face_off(void) { return !page_eyes && !page_clock; }   /* Settings > Display > On every page: his eyes, or with av those of the avatar he made; the time, in digits or with hands, in their place or with both right under them; with neither nothing, and what he tells stands without him */
 static lv_obj_t *body_made, *foot_l, *foot_scr;            /* the page of text, and the line under a name, made last */
 static void body_gone(lv_event_t *e) { if (lv_event_get_target(e) == body_made) body_made = NULL; }   /* it went with its screen: show() must not read it again */
 static void guide_waits(lv_obj_t *s); static void guide_here(int id); static void guide_shut(void); static bool guide_on(void); static void guide_flip(lv_event_t *e); static bool gd_event(int line);
@@ -5175,7 +5175,7 @@ static void saver_carry(void) {                              /* until 1.1.624 sh
     const int c = setting_int("clock_secs", -1); if (c >= 0) { setting_save_int("secs", (int[]){ 0, 1, 1, 2, 3 }[LV_MIN(c, 4)]); setting_save_int("glide", c != 1 && c != 4); setting_erase("clock_secs"); }
     const int ck = setting_int("clock_kind", -1); if (ck >= 0) { setting_save_int("clock_face", ck == 2 ? 5 : ck ? 3 : 1); setting_erase("clock_kind"); }   /* until 1.1.628: any with hands, any with digits, any */
     const int w = setting_int("secs", -1); if (w >= 0 && setting_int("show_secs", -1) < 0) { setting_save_int("show_secs", w > 0); if (!w) setting_erase("secs"); }
-    if (setting_int("page_who", -1) < 0) setting_save_int("page_who", !setting_int("show_face", 1) ? 3 : setting_int("av_who", 0) == 1);
+    if (setting_int("page_eyes", -1) < 0) { const int was = setting_int("page_who", -1), w = was >= 0 ? was : !setting_int("show_face", 1) ? 3 : setting_int("av_who", 0) == 1; setting_save_int("page_eyes", w < 2); setting_save_int("page_av", w == 1); setting_save_int("page_clock", w == 2); }
 }
 static void timing_carry(void) {                            /* times saved by an older version, once: shared/settings.js sleep_v */
     const int v = setting_int("sleep_v", 0); if (v >= SET_DEF_SLEEP_V) return;
@@ -5205,7 +5205,7 @@ static void settings_read(void) {
         for (int i = 0; i < 18; i++) { snprintf(k, sizeof k, "pl%d", i); setting_erase(k); snprintf(k, sizeof k, "pd%d", i); setting_erase(k); }
     }
     token_keep((uint32_t)setting_int("dollar_nets", SET_DEF_DOLLAR_NETS)); addr_pick = (uint32_t)setting_int("coins", 0); if (!addr_pick) addr_pick = SET_DEF_COINS;   /* 0: none was ever chosen */
-    timing_carry(); saver_carry(); page_who = LV_CLAMP(0, setting_int("page_who", SET_DEF_PAGE_WHO), MENU_PAGE_WHO_N - 1);
+    timing_carry(); saver_carry(); page_eyes = setting_int("page_eyes", SET_DEF_PAGE_EYES) != 0; page_av = setting_int("page_av", SET_DEF_PAGE_AV) != 0; page_clock = setting_int("page_clock", SET_DEF_PAGE_CLOCK) != 0; page_hands = setting_int("page_hands", SET_DEF_PAGE_HANDS) != 0; page_size = LV_CLAMP(0, setting_int("page_size", SET_DEF_PAGE_SIZE), MENU_PAGE_SIZES_N - 1);
     face_load(); { const int old = setting_int("circle_size", -1); if (old >= 0) { static const uint8_t was[3] = { 28, 52, 80 }; setting_save_int("edge_size", was[LV_MIN(old, 2)]); setting_erase("circle_size"); } }   /* Small, Medium and Large were before the sliders */
     sim_load(); bar_reads(); set_bar_fades = setting_int("bar_fades", SET_DEF_BAR_FADES) != 0; cs.turned = setting_int("hand", SET_DEF_HAND) != 0; look_now();
      flat = setting_int("flat", SET_DEF_FLAT); set_guide = setting_int("guide", SET_DEF_GUIDE) != 0; set_light = setting_int("light", SET_DEF_LIGHT) != 0; set_dome = board_has(HAS_OUTSIDE) ? STY_DOME_IS : 0; { static const char *const gone[] = { "screen_edge", "coin_edge", "arc_edge", "dome", "shade_light", "shade_dark", "shade_fade", "shade_curve", "sign_now" }; for (size_t i = 0; i < MENU_N(gone); i++) if (setting_int(gone[i], -99) != -99) setting_erase(gone[i]); }   /* settings there were once */ set_caps = setting_int("caps", SET_DEF_CAPS);   /* no sleep sounds */   /* the app's keys */ set_inertia = setting_int("inertia", SET_DEF_INERTIA); set_elastic = LV_CLAMP(0, setting_int("elastic", SET_DEF_ELASTIC), 10); { int was = setting_int("fall", 0); set_fall = LV_CLAMP(10, setting_int("fall_time", was && was != 10 ? was * 10 : SET_DEF_FALL_TIME), 160); }   /* "fall", in tenths, was the key until 1.1.408; 10 was its default */
@@ -6426,8 +6426,9 @@ static int face_key(const char *key) { int k = 0; while (k < F_N && strcmp(FACE_
 static void face_keep(void) { for (int i = 0; i < F_N; i++) setting_save_int(FACE_KEY[i], face_set[i]); }   /* all of them, so that what he didn't touch stays as it was then, whatever a new version starts with */
 static void name_mid(lv_obj_t *s, const char *id, float y) { lv_obj_t *const t = menu_heading_at(s, menu_title(id), 0); lv_obj_align(t, LV_ALIGN_CENTER, 0, (int)lrintf(y)); }   /* a page's name with its middle at y */
 static void no_eyes(lv_obj_t *s) { hv_none = s; lv_obj_add_event_cb(s, hv_none_gone, LV_EVENT_DELETE, NULL); }
+static void him_fits(void);
 static void own_eyes(void) {                                /* what stands where his eyes would, on every page: with no avatar made they are Jonemo's, and so they are while the time isn't known */
-    jspage_look e = { -1 }; if (page_who != 1 || !jspage_eyes(&e)) e.kind = -1; him_eyes(e.kind, e.rgb, e.size); struct tm t; clock_now(&t); him_clock(page_who != 2 || !clock_known() ? -1 : clock_half() ? (t.tm_hour + 11) % 12 + 1 : t.tm_hour, t.tm_min, !clock_half()); him_again();
+    jspage_look e = { -1 }; if (!page_eyes || !page_av || !jspage_eyes(&e)) e.kind = -1; him_eyes(e.kind, e.rgb, e.size); struct tm t; clock_now(&t); him_clock(!page_clock || !clock_known() ? -1 : clock_half() ? (t.tm_hour + 11) % 12 + 1 : t.tm_hour, t.tm_min, !clock_half(), page_hands, page_size, page_eyes); him_again(); him_fits();
 }
 static bool part_is_on(const char *key) { const int k = face_key(key); return k < F_N && face_set[k]; }
 static jspage_who saver_is(void) { return (jspage_who){ .who = saver_who(), .parts = av_parts, .clock = clock_way(), .seconds = set_secs ? clock_secs : 0, .glide = clock_glide, .on = part_is_on }; }
@@ -7142,9 +7143,10 @@ QUICK static void him_into(lv_event_t *e, const him_pic *p, lv_opa_t opa) {
         for (int i = 0; i < w; i++) if (row[i] != out[i]) out[i] = lv_color_16_16_mix(row[i], out[i], opa);
     }
 }
+static float bar_open;                                      /* how far he is stretched out into a bar */
 static void him_draw(lv_event_t *e) {
     if (face_off() || (!him_p && !(him_p = him_new(false)))) return;
-    if (him_new_p) { him_new_p = false; const him_has h = him_face_has(); him_begin(him_p, eye_ink, eye_bg); him_face(him_p, him_x, eye_at, eye_r, &him_was, h, !h.brow && !h.lash && !h.nose && !h.mouth && !him_c); him_finish(him_p); }
+    if (him_new_p) { him_new_p = false; const him_has h = him_face_has(); him_clock_away(bar_open > .02f); him_begin(him_p, eye_ink, eye_bg); him_face(him_p, him_x, eye_at, eye_r, &him_was, h, !h.brow && !h.lash && !h.nose && !h.mouth && !him_c); him_finish(him_p); }
     him_into(e, him_p, LV_OPA_COVER);
 }
 static void him_worn_draw(lv_event_t *e) {
@@ -7159,7 +7161,7 @@ static void him_look_again(void) {                          /* drawn anew when a
 }
 /* The eyes sleep while the screen is dimmed or the screensaver runs: the lids close slowly, and open
    quickly on the waking touch */
-static lv_obj_t *bar_o, *bar_l; static float bar_open; static bool bar_want; static uint32_t home_at;   /* the bar he stretches out into, further down; home_at: when Home opened */
+static lv_obj_t *bar_o, *bar_l; static bool bar_want; static uint32_t home_at;   /* the bar he stretches out into, further down; home_at: when Home opened */
 static int sleep_stage; static uint32_t eye_last; static bool eyes_asleep;   /* eye_blink: when a blink began, 0 for none */    /* eyes_asleep: set by sleep_check */
 static void him_step(uint32_t gone);
 static bool eyes_where(float *x, float *y, const float **own) {
@@ -7256,8 +7258,10 @@ static void him_gone(lv_event_t *e) {
 }
 static void him_box(lv_obj_t *o, float cx, float cy, float r, unsigned on) {   /* the part of the screen he can take there */
     const him_has h = him_face_has(); const int w = (int)ceilf((LV_MAX(him_out(on), 2 * STY_FACE_APART + .6f) + .5f) * r) + 3, up = (int)ceilf((him_up(h, on) + .5f) * r) + 3, low = (int)ceilf((him_down(h, on) + (on ? 1.2f : .5f)) * r) + 3;
-    lv_obj_set_size(o, 2 * w, up + low); lv_obj_set_pos(o, (int)lrintf(cx) - w, (int)lrintf(cy) - up); lv_obj_invalidate(o);
+    int W = w, U = up, L = low; if (him_clock_is()) { float cw, chh; him_clock_box(him_clock_is() > 1 ? LV_MIN(r, (float)STY_LIVE_SMALL_UNIT) : r, &cw, &chh); W = LV_MAX(W, (int)ceilf(cw) + 4); if (him_clock_is() > 1) L = LV_MAX(L, (int)ceilf(him_clock_low(r, h)) + 4); else { U = LV_MAX(U, (int)ceilf(chh) + 4); L = LV_MAX(L, (int)ceilf(chh) + 4); } }   /* the time in his place, or under him */
+    lv_obj_set_size(o, 2 * W, U + L); lv_obj_set_pos(o, (int)lrintf(cx) - W, (int)lrintf(cy) - U); lv_obj_invalidate(o);
 }
+static void him_fits(void) { if (him_o && eye_r > 0 && !hg.on) him_box(him_o, him_x, eye_at, eye_r, 0); }   /* the time has come under him, or gone, or is another size */
 /* Puts him there, at that size: his eyes' middle at cx, cy and an eye r across to its edge. */
 static void him_put(int cx, int cy, int r) {
     if (!gl_puts) him_stays(); if (!him_o || (r == eye_r && cy == eye_at && cx == him_x)) return;
@@ -7451,12 +7455,16 @@ static void hv_look(lv_obj_t *o, const lv_area_t *in, int deep) {
     if (lv_obj_has_flag(o, LV_OBJ_FLAG_SCROLLABLE) && w < 2 * LCD_R - 4 && lv_obj_get_scroll_bottom(o) + lv_obj_get_scroll_top(o) > 4) { hv_add(k.x1, k.y1, k.x2 + 1, k.y2 + 1); return; }   /* its words go by there */
     if (deep < 4 && !falls) for (uint32_t i = 0; i < lv_obj_get_child_count(o); i++) hv_look(lv_obj_get_child(o, (int32_t)i), &k, deep + 1);
 }
-#define HV_W(r) ((STY_FACE_APART + 1) * (r))                 /* half as wide as his two eyes are */
-static float hv_free(float x, float y, float r, bool over, int *on) {   /* how much room there is round them, or less than 0; over: they may stand on a circle, clear of its words */
-    const float w = HV_W(r); float m = hv.rim - hypotf(fabsf(x) + w - r * .3f, fabsf(y) + r * .8f); *on = -1;
-    for (int i = 0; i < hv.n && m > -1; i++) m = LV_MIN(m, LV_MAX(LV_MAX(hv.b[i].x1 - (x + w), x - w - hv.b[i].x2), LV_MAX(hv.b[i].y1 - (y + r), y - r - hv.b[i].y2)) - 2);
+typedef struct { float w, up, down; bool round; } hv_piece;   /* what stands there, round the middle of his eyes: half as wide, how far up, how far down; round: only his two eyes, whose corners are free */
+static hv_piece hv_shape(float r) {                           /* hvShape in js/circle.js */
+    const float two = (STY_FACE_APART + 1) * r; float w, h; if (!him_clock_is()) return (hv_piece){ two, r, r, true };
+    if (him_clock_is() < 2) { him_clock_box(r, &w, &h); return (hv_piece){ w, h, h, false }; } const float e = LV_MIN(r, (float)STY_LIVE_SMALL_UNIT); him_clock_box(e, &w, &h); return (hv_piece){ LV_MAX(two, w), r, r + STY_LIVE_SMALL_UNDER * e + 2 * h, false };
+}
+static float hv_free(float x, float Y, float r, bool over, int *on) {   /* how much room there is round them, or less than 0; over: they may stand on a circle, clear of its words */
+    const hv_piece B = hv_shape(r); const float w = B.w, h = (B.up + B.down) / 2, y = Y + (B.down - B.up) / 2, cw = B.round ? r * .3f : 0, ch = B.round ? r * .2f : 0; float m = hv.rim - hypotf(fabsf(x) + w - cw, fabsf(y) + h - ch); *on = -1;
+    for (int i = 0; i < hv.n && m > -1; i++) m = LV_MIN(m, LV_MAX(LV_MAX(hv.b[i].x1 - (x + w), x - w - hv.b[i].x2), LV_MAX(hv.b[i].y1 - (y + h), y - h - hv.b[i].y2)) - 2);
     for (int i = 0; i < hv.circles && m > -1; i++) {
-        const float dx = hv.c[i].x - x, dy = hv.c[i].y - y, out = hypotf(LV_MAX(0.0f, fabsf(dx) - w), LV_MAX(0.0f, fabsf(dy) - r)) - hv.c[i].r - 2, in = hv.c[i].r - 9 - hypotf(fabsf(dx) + w - r * .3f, fabsf(dy) + r * .8f);
+        const float dx = hv.c[i].x - x, dy = hv.c[i].y - y, out = hypotf(LV_MAX(0.0f, fabsf(dx) - w), LV_MAX(0.0f, fabsf(dy) - h)) - hv.c[i].r - 2, in = hv.c[i].r - 9 - hypotf(fabsf(dx) + w - cw, fabsf(dy) + h - ch);
         if (over && in > 0 && !hv.c[i].full) { *on = i; m = LV_MIN(m, in); } else m = LV_MIN(m, out);
     }
     return m;
@@ -7466,7 +7474,7 @@ static bool hv_line(int g, float *X, float *Y, float *R, int *on) {   /* on the 
     static const struct { uint8_t from, to; bool over; int16_t low; } go[] = STY_HOVER_TRIES;
     for (int r = go[g].from; r >= go[g].to; r--) {
         float best = -1; int at;
-        for (int y = -LCD_R + r + 4; y <= go[g].low; y += 2) {
+        for (int y = -LCD_R + (int)ceilf(hv_shape(r).up) + 4; y <= go[g].low; y += 2) {
             const float m = hv_room(0, y, r, go[g].over, &at); if (m < 0) continue;
             const float v = m - (y + LCD_R) * .1f + 30; if (v > best) { best = v; *X = LCD_R; *Y = LCD_R + y; *R = r; *on = at; }
         }
@@ -7482,7 +7490,7 @@ static bool hv_find(lv_obj_t *s, float *X, float *Y, float *R, int *on) {
     if (hv_line(1, X, Y, R, on)) return true;                /* on a circle */
     static const uint8_t any[2] = STY_HOVER_ANY;             /* no room there: the best place anywhere, near the top and the middle where it can be */
     for (int r = any[0]; r >= any[1]; r--) {
-        float best = -1e9f; int at; for (int y = -LCD_R + r + 4; y < LCD_R - r; y += 3) for (int x = 0; x < LCD_R; x += 4) for (int k = 0; k < (x ? 2 : 1); k++) {
+        float best = -1e9f; int at; for (int y = -LCD_R + (int)ceilf(hv_shape(r).up) + 4; y < LCD_R - (int)ceilf(hv_shape(r).down); y += 3) for (int x = 0; x < LCD_R; x += 4) for (int k = 0; k < (x ? 2 : 1); k++) {
             const int q = k ? -x : x; const float m = hv_room(q, y, r, false, &at); if (m < 0) continue; const float v = m * 6 - x * .5f - (y + LCD_R) * .25f; if (v > best) { best = v; *X = LCD_R + q; *Y = LCD_R + y; *R = r; *on = at; }
         }
         if (best > -1e9f) return true;
@@ -8516,9 +8524,9 @@ static void show_tick(lv_timer_t *t) {
 }
 static bool glance;                                         /* the next one is only looked at */
 static void show_start(int how, bool slept) {               /* slept: he really has, so waking up takes him longer */
-    lv_obj_t *const s = lv_screen_active(); if ((how != SHOW_BEGIN && !glance && page_who > 1) || !show_wants() || fm.on || keep_awake) return; jp_rest(); if (!show_can(how == SHOW_WAKE || how >= 0)) { jp_again(); return; }
+    lv_obj_t *const s = lv_screen_active(); if ((how != SHOW_BEGIN && !glance && !page_eyes) || !show_wants() || fm.on || keep_awake) return; jp_rest(); if (!show_can(how == SHOW_WAKE || how >= 0)) { jp_again(); return; }
     quick_away(); guide_shut(); if (how != SHOW_WAKE) lv_refr_now(NULL); sw.on = true; sw.bare = show_bare; sw.stay = 0; sw.glance = glance; sw.scr = s; sw.page = fm.shot[1].px; sw.under = fm.shot[0].px; sw.net = NULL; sw.waking = how == SHOW_WAKE; sw.rest = how == SHOW_BEGIN; sw.still = sw.waking; sw.out = 0;
-    sw.own = him_on(s) && !him_light && page_who < 2 && !sw.bare; sw.here = sw.waking && sw.own && !sleep_stage; sw.x = sw.own ? him_x - LCD_R : 0; sw.y = (sw.own ? eye_at : STY_FACE_EYE_Y) - LCD_R; sw.e = sw.own ? eye_r : STY_FACE_EYE_PX; sw.mine = sw.own; sw.av = sw.came = sw.plain = false; sw.wait = 0;
+    sw.own = him_on(s) && !him_light && page_eyes && !sw.bare; sw.here = sw.waking && sw.own && !sleep_stage; sw.x = sw.own ? him_x - LCD_R : 0; sw.y = (sw.own ? eye_at : STY_FACE_EYE_Y) - LCD_R; sw.e = sw.own ? eye_r : STY_FACE_EYE_PX; sw.mine = sw.own; sw.av = sw.came = sw.plain = false; sw.wait = 0;
     const bool lit = !sw.waking || !sleep_stage; if (sw.here) show_under(); else if (lit) display_picture(sw.under); sw.later = !sw.here && (sw.waking || mm_timer || arr.timer); sw.t = lit ? 0 : 100; sw.f = sw.u = lit ? 0 : 1; show_page();
     light_init(&sw.light, rests_after(), 0, 0); lights_of(&sw.light); sw.light.sure_s = STY_SHOW_SURE_S; sw.light.stay_s = STY_WAKE_STAY_S; sw.light.idle = sw.waking ? 0 : lv_display_get_inactive_time(NULL) / 1000.0f; if (how == SHOW_BEGIN && sw.light.idle < sw.light.sleep_s + 1) sw.light.idle = sw.light.sleep_s - .01f;   /* he falls asleep now */
     wake_open(); bulb_ends(); sw.on_bulb = sw.locked = false; show_says(SAY_WAKE);
@@ -8528,7 +8536,7 @@ static void show_start(int how, bool slept) {               /* slept: he really 
 #endif
     look.dark = look.day ? sw.ink : sw.paper; look.light = look.day ? sw.paper : sw.ink;
     for (int i = 0; i < 5; i++) { look.marbles[i] = lv_color_to_u16(lv_color_hex(pal_def[i + 1][0])); look.deep[i] = lv_color_to_u16(lv_color_hex(pal_def[i + 1][1])); }   /* Glacier, Burgundy, Lavender, Sage, Citrus */
-    if (!sw.waking) { him_eyes(-1, 0, 0); him_clock(-1, 0, false); } show_open((show_parts){ (him_has){ .brow = face_set[F_BROW] != 0, .lash = face_set[F_LASH] != 0, .nose = face_set[F_NOSE] != 0, .mouth = face_set[F_MOUTH] != 0 }, face_set[F_HANDS] != 0, him_owns() }, &look); him_pose was = him_now(); was.lid = was.lidR = 0; was.pr = STY_FACE_PUPIL;
+    if (!sw.waking) { him_eyes(-1, 0, 0); him_clock(-1, 0, false, false, 1, false); } show_open((show_parts){ (him_has){ .brow = face_set[F_BROW] != 0, .lash = face_set[F_LASH] != 0, .nose = face_set[F_NOSE] != 0, .mouth = face_set[F_MOUTH] != 0 }, face_set[F_HANDS] != 0, him_owns() }, &look); him_pose was = him_now(); was.lid = was.lidR = 0; was.pr = STY_FACE_PUPIL;
     if (sw.waking) { him_has face = sw.here ? him_face_has() : (him_has){ 0 }; show_wake(slept, face, sw.here ? him_wears() : 0); show_settled(); } else { if (how >= 0) { show_goto(how); light_play(&sw.light); } else show_begin(); if (sw.bare) light_play(&sw.light); sw.light.mine = set_kept; sw.light.kept = set_kept || how >= 0; show_settled(); show_step(1 / 60.0f); if (sw.own) show_take(&was); }
 #if ROOMY
     sw.behind = false; if (!sw.waking && !sw.bare && (saver_who() || clock_way())) { show_page_of(); const bool open = jspage_open("CIRCLE_AVATAR", "stage", FILM_W); if (open && clock_behind()) sw.behind = true; else if (open) { sw.av = true; sw.own = false; } }
@@ -8540,7 +8548,7 @@ static void show_start(int how, bool slept) {               /* slept: he really 
 static bool show_start_rests(void) { guide_shut(); show_bare = !he_rests() || (saver_who() < 0 && !clock_way()); show_start(SHOW_BEGIN, false); show_bare = false; return sw.on; }   /* the screensaver, before its time; without one a dark page with the lock */
 static void show_now(void) { guide_shut(); glance = true; show_start(0, false); glance = false; }   /* Preview on Screensaver */
 static bool him_tapped(lv_point_t p) {                      /* a tap on his eyes on Home: he dances right away */
-    if (!on_home() || page_who > 1 || !him_on(mm_scr) || hypotf(p.x - him_x, p.y - eye_at) >= LV_MAX(2.4f * eye_r, 24.0f) || !show_can(true)) return false;
+    if (!on_home() || !page_eyes || !him_on(mm_scr) || hypotf(p.x - him_x, p.y - eye_at) >= LV_MAX(2.4f * eye_r, 24.0f) || !show_can(true)) return false;
     show_start(show_stage("headphones"), false); return sw.on;
 }
 /* The light goes down and he falls asleep at one time, and the screen goes off at another, both counted from the last touch; with a code on the screen neither comes before QR's seconds. sleep_stage is
@@ -8574,7 +8582,7 @@ static void sleep_check(void) {
     const uint32_t idle = lv_display_get_inactive_time(NULL); const bool nap = sleep_due(true, rests_after(), idle);
     const int target = set_kept ? 0 : sleep_due(set_off_on, off_after(), idle) ? 2 : sleep_due(set_dim_on, set_sleep_s, idle) ? 1 : 0;
     if (wake_due && idle < 100 && lv_indev_get_next(NULL) && lv_indev_get_state(lv_indev_get_next(NULL)) == LV_INDEV_STATE_PRESSED) wake_due = false;   /* a finger is there before he has woken up: his eyes are open at once */
-    if (wake_due && page_who > 1) wake_due = false;
+    if (wake_due && !page_eyes) wake_due = false;
     if (wake_due && on_home()) { if (mm_timer || !show_can(false)) return; wake_due = false; show_start(SHOW_WAKE, true); if (sw.on) return; }   /* once the opening's balls have come to rest as Home's circles */
     if (sleep_stage >= 2 && target < 2 && on_home() && he_rests()) { show_start(SHOW_WAKE, lv_tick_elaps(dark_t) >= 60000); if (sw.on) return; }
     eyes_asleep = nap; if (nap && target < 2) { if (gd.open && show_wants()) guide_shut(); show_start(SHOW_BEGIN, false); if (sw.on) return; }   /* a tip that still talks to nobody gives way */
@@ -8585,7 +8593,7 @@ static void sleep_check(void) {
 }
 
 #include "tour.inc"
-static void time_moves(void) { static int was = -1; if (page_who != 2 || sw.on || display_sleeping()) return; struct tm t; clock_now(&t); const int now = clock_known() ? t.tm_hour * 60 + t.tm_min : -1; if (now != was) { was = now; own_eyes(); } }   /* On every page > Clock: the next minute */
+static void time_moves(void) { static int was = -1; if (!page_clock || sw.on || display_sleeping()) return; struct tm t; clock_now(&t); const int now = clock_known() ? t.tm_hour * 60 + t.tm_min : -1; if (now != was) { was = now; own_eyes(); } }   /* On every page > Clock: the next minute */
 void ui_poll(void) {
     sound_event e; clock_keep(false);
     sleep_check(); pin_watch(); time_moves(); tour_l_step(); if (tour_due()) tour_opens(NULL);

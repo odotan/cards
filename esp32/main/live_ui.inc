@@ -124,14 +124,15 @@ static void screen_parts(lv_event_t *e) {
 }
 /* Settings > Display > Screensaver: four rows. Each name ends at the middle line, its check mark stands on that, and what belongs to it begins on the other side: a wheel, or for the seconds a choice of two. What is off is small and faint; switched on, it grows in */
 enum { SV_AFTER, SV_WHO, SV_KIND, SV_SECS, SV_ROWS };
-static struct { lv_obj_t *s, *wheel[SV_ROWS], *sign[SV_ROWS], *ways, *arrow[SV_ROWS], *unset; float on[SV_ROWS], at; int side; lv_timer_t *t; uint32_t last; } sr;   /* on: how far each has grown in; ways: Jump or Glide; arrow: after the names that open a page; at: where the avatars' wheel stands; side: -1 from right to left */
+enum { EV_EYES, EV_CLOCK, EV_SIZE, EV_ROWS };              /* the rows of On every page, which is laid out the same way */
+static struct { lv_obj_t *s, *wheel[SV_ROWS], *sign[SV_ROWS], *ways, *arrow[SV_ROWS], *unset; float on[SV_ROWS], at; int side; lv_timer_t *t; uint32_t last; lv_obj_t *name; bool every; } sr;   /* on: how far each has grown in; ways: Jump or Glide; arrow: after the names that open a page; at: where the avatars' wheel stands; side: -1 from right to left */
 static const char *const glide_names[MENU_FACE_GLIDES_N] = MENU_FACE_GLIDES;
 static bool saver_him_on(void) { return saver_him; }
 static bool show_clock_on(void) { return set_clock; }
 static bool show_secs_on(void) { return set_secs; }
 static bool secs_shown(void) { return set_clock && set_secs; }
 static int glide_at(void) { return clock_glide; }
-static bool row_on(int k) { return k == SV_AFTER ? saver_him || set_clock : k == SV_WHO ? saver_him : k == SV_KIND ? set_clock : secs_shown(); }
+static bool row_on(int k) { return sr.every ? k == EV_EYES ? page_eyes : k < EV_ROWS && page_clock : k == SV_AFTER ? saver_him || set_clock : k == SV_WHO ? saver_him : k == SV_KIND ? set_clock : secs_shown(); }   /* every: the page is On every page */
 static float row_x(float u) { return LCD_R * (1 + sr.side * u); }
 static float word_wide(const char *t) { lv_point_t z; lv_text_get_size(&z, LT(t), &lv_font_montserrat_20, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE); return z.x; }
 static void arrow_at(int k) {                               /* right after the word in front, and between two words on its way from one's end to the other's */
@@ -143,13 +144,13 @@ static void arrow_draw(lv_event_t *e) {
     for (int q = -1; q < 2; q += 2) { l.p1.x = x - w; l.p1.y = y + q * h; l.p2.x = x + w; l.p2.y = y; lv_draw_line(lv_event_get_layer(e), &l); }
 }
 static void row_look(int k) {
-    if (k == SV_SECS) { sign_again(sr.ways, false); return; } const float u = ease_soft(sr.on[k]); carousel_look(sr.wheel[k], mixf(STY_SAVER_SMALL, 1, u), u); carousel_ink(sr.wheel[k], lv_color_mix(LIGHT, NAVY, (uint8_t)lrintf(255 * mixf(STY_SAVER_OFF, 1, u)))); arrow_at(k); lv_obj_update_flag(sr.wheel[k], LV_OBJ_FLAG_CLICKABLE, row_on(k));
+    if (k == SV_SECS) { if (sr.ways) sign_again(sr.ways, false); return; } const float u = ease_soft(sr.on[k]); if (sr.every && k == EV_SIZE && sr.name) lv_obj_set_style_text_color(sr.name, lv_color_mix(LIGHT, NAVY, (uint8_t)lrintf(255 * mixf(STY_SAVER_OFF, 1, u))), 0); carousel_look(sr.wheel[k], mixf(STY_SAVER_SMALL, 1, u), u); carousel_ink(sr.wheel[k], lv_color_mix(LIGHT, NAVY, (uint8_t)lrintf(255 * mixf(STY_SAVER_OFF, 1, u)))); arrow_at(k); lv_obj_update_flag(sr.wheel[k], LV_OBJ_FLAG_CLICKABLE, row_on(k));
 }
 static void rows_step(lv_timer_t *t) {
     const float dt = LV_MIN(lv_tick_elaps(sr.last), 60u) / (float)STY_CHANGE_MS; sr.last = lv_tick_get(); bool more = false;
     for (int k = 0; k < SV_ROWS; k++) { const float to = row_on(k); if (sr.on[k] == to) continue; sr.on[k] = to > sr.on[k] ? LV_MIN(to, sr.on[k] + dt) : LV_MAX(to, sr.on[k] - dt); row_look(k); more = true; } if (!more) { lv_timer_delete(t); sr.t = NULL; }
 }
-static void rows_unset(void) { const bool un = set_clock && !clock_known(); lv_obj_update_flag(sr.unset, LV_OBJ_FLAG_HIDDEN, !un); lv_obj_update_flag(sr.wheel[SV_KIND], LV_OBJ_FLAG_HIDDEN, un); lv_obj_update_flag(sr.arrow[SV_KIND], LV_OBJ_FLAG_HIDDEN, un); }   /* no clock while the time isn't known */
+static void rows_unset(void) { if (sr.every) return; const bool un = set_clock && !clock_known(); lv_obj_update_flag(sr.unset, LV_OBJ_FLAG_HIDDEN, !un); lv_obj_update_flag(sr.wheel[SV_KIND], LV_OBJ_FLAG_HIDDEN, un); lv_obj_update_flag(sr.arrow[SV_KIND], LV_OBJ_FLAG_HIDDEN, un); }   /* no clock while the time isn't known */
 static void rows_change(void) { rows_unset(); for (int k = 0; k < SV_ROWS; k++) if (sr.sign[k]) sign_again(sr.sign[k], set_caps != 0); if (!sr.t) { sr.last = lv_tick_get(); sr.t = lv_timer_create(rows_step, 16, NULL); } }
 static void rows_gone(lv_event_t *e) { if (lv_event_get_target(e) != sr.s) return; if (sr.t) lv_timer_delete(sr.t); memset(&sr, 0, sizeof sr); }
 static void saver_him_flip(lv_event_t *e) { click_play(); saver_him = !saver_him; carousel_set(sr.wheel[SV_KIND], 0); setting_save_int("show_face", saver_him); rows_change(); arrow_at(SV_KIND); }
@@ -189,13 +190,30 @@ static void screen_face(lv_event_t *e) {
     sr.unset = text(s, MENU_FACE_UNSET, &lv_font_montserrat_16, (int)lrintf(STY_SAVER_WIDE * LCD_R)); lv_obj_set_style_text_align(sr.unset, sr.side < 0 ? LV_TEXT_ALIGN_RIGHT : LV_TEXT_ALIGN_LEFT, 0); lv_obj_set_style_text_color(sr.unset, LIGHT, 0); lv_obj_align(sr.unset, LV_ALIGN_CENTER, (int)lrintf(x1) - LCD_R, (int)lrintf(LCD_R * y[SV_KIND])); rows_unset();
     low_next(s, MENU_FACE_PREVIEW, saver_now, screen_screen); show_here(s, screen_face); show(s);
 }
-/* Settings > Display > On every page: what stands on the pages. This one has it too, so the choice shows on it */
-static void page_who_item(void *ctx, int i, char *b, size_t n, const lv_image_dsc_t **pic) { static const char *const w[MENU_PAGE_WHO_N] = MENU_PAGE_WHO; strlcpy(b, LT(w[i]), n); }
+/* Settings > Display > On every page: three rows as on Screensaver. Eyes, and whose; Clock, and which; how large the time is. His eyes and the time stand at this page's top as on every other, so each choice shows at once */
+static bool page_eyes_on(void) { return page_eyes; }
+static bool page_clock_on(void) { return page_clock; }
 static void screen_page_face(lv_event_t *e);
-static void page_who_turned(void *ctx, int i, bool done) {
-    if (!done || i == page_who) return; page_who = i; setting_save_int("page_who", i); own_eyes(); if (i == 1 && !jspage_kept("CIRCLE_AVATAR")) { lv_async_call(avatar_first, (void *)screen_page_face); return; } him_off(); hv_put(lv_screen_active());
+static void every_again(void) { own_eyes(); him_off(); hv_put(lv_screen_active()); }
+static void page_eyes_flip(lv_event_t *e) { click_play(); page_eyes = !page_eyes; setting_save_int("page_eyes", page_eyes); rows_change(); every_again(); }
+static void page_clock_flip(lv_event_t *e) { click_play(); page_clock = !page_clock; setting_save_int("page_clock", page_clock); rows_change(); every_again(); }
+static void every_item(void *ctx, int i, char *b, size_t n, const lv_image_dsc_t **pic) {
+    static const char *const who[MENU_PAGE_WHO_N] = MENU_PAGE_WHO, *const kinds[MENU_PAGE_KINDS_N] = MENU_PAGE_KINDS, *const sizes[MENU_PAGE_SIZES_N] = MENU_PAGE_SIZES; const int k = (int)(intptr_t)ctx;
+    *b++ = sr.side < 0 ? CAROUSEL_RIGHT : CAROUSEL_LEFT; strlcpy(b, LT((k == EV_EYES ? who : k == EV_CLOCK ? kinds : sizes)[i]), n - 1);
+}
+static void every_turned(void *ctx, int i, bool done) {
+    static const char *const key[EV_ROWS] = { "page_av", "page_hands", "page_size" }; const int k = (int)(intptr_t)ctx; int *const v = k == EV_EYES ? &page_av : k == EV_CLOCK ? &page_hands : &page_size; if (!done || i == *v) return;
+    *v = i; setting_save_int(key[k], i); if (k == EV_EYES && i == 1 && !jspage_kept("CIRCLE_AVATAR")) { own_eyes(); lv_async_call(avatar_first, (void *)screen_page_face); return; } every_again();   /* he has made none yet */
 }
 static void screen_page_face(lv_event_t *e) {
-    static const float w[4] = STY_LIVE_PAGE_WHEEL; lv_obj_t *const s = new_screen(); menu_heading(s, menu_title("page_face"));
-    carousel_make(s, (int)lrintf(LCD_R * (1 + w[0])), (int)lrintf(LCD_R * (1 + w[1])), &(carousel){ .n = MENU_PAGE_WHO_N, .up = true, .five = true, .wide = (int)lrintf(w[2] * LCD_R), .px = (int)w[3], .item = page_who_item, .turned = page_who_turned, .ink = LIGHT }, page_who); add_back(s, screen_screen); show_here(s, screen_page_face); show(s);
+    static const menu_do does[] = { { "page_eyes", page_eyes_flip, 0, page_eyes_on }, { "page_clock", page_clock_flip, 0, page_clock_on } }; static EXT_RAM_BSS_ATTR menu_item it[2]; menu_from("page_face", does, MENU_N(does), it, 2);
+    static const float y[EV_ROWS] = STY_EVERY_ROWS, wh[3] = STY_SAVER_WHEEL; lv_obj_t *const s = new_screen(); if (sr.t) lv_timer_delete(sr.t); memset(&sr, 0, sizeof sr); sr.s = s; sr.every = true; sr.side = cs.turned ? -1 : 1; lv_obj_add_event_cb(s, rows_gone, LV_EVENT_DELETE, NULL); name_mid(s, "page_face", STY_EVERY_TITLE_Y);
+    const int n[EV_ROWS] = { MENU_PAGE_WHO_N, MENU_PAGE_KINDS_N, MENU_PAGE_SIZES_N }, at[EV_ROWS] = { page_av, page_hands, page_size }; const float x1 = row_x(STY_SAVER_GAP + STY_SAVER_WIDE / 2);
+    for (int k = 0; k < EV_ROWS; k++) {
+        const float Y = LCD_R * (1 + y[k]); sr.on[k] = row_on(k);
+        if (k == EV_SIZE) { lv_obj_t *const l = sr.name = text(s, MENU_PAGE_SIZE, STY_SAVER_NAME_FONT, 0); lv_label_set_long_mode(l, LV_LABEL_LONG_CLIP); lv_obj_set_width(l, LV_SIZE_CONTENT); lv_obj_set_style_text_color(l, LIGHT, 0); lv_obj_update_layout(l); lv_obj_align(l, LV_ALIGN_CENTER, (int)lrintf(row_x(-STY_SAVER_GAP) - sr.side * lv_obj_get_width(l) / 2.0f) - LCD_R, (int)lrintf(Y) - LCD_R); }
+        else { const menu_item *const m = &it[k]; const sign_what w = { .label = m->label, .caps = set_caps != 0, .on = m->on, .box = true, .row = ROW_MIDDLE, .turned = sr.side < 0 }; lv_obj_t *const g = sr.sign[k] = sign_make(s, &w, LCD_R, Y, LIGHT, NAVY); lv_obj_add_event_cb(g, m->go, LV_EVENT_CLICKED, NULL); }
+        sr.wheel[k] = carousel_make(s, (int)lrintf(x1), (int)lrintf(Y), &(carousel){ .n = n[k], .up = true, .high = (int)lrintf(wh[0] * LCD_R), .step_deg = wh[1], .beside = wh[2], .wide = (int)lrintf(STY_SAVER_WIDE * LCD_R), .px = STY_SAVER_PX, .item = every_item, .turned = every_turned, .ctx = (void *)(intptr_t)k, .ink = LIGHT }, at[k]); row_look(k);
+    }
+    add_back(s, screen_screen); show_here(s, screen_page_face); show(s);
 }

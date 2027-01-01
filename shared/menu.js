@@ -950,9 +950,14 @@ window.SHARED_MENU = {
   },
   "page_face": {
    "title": "On every page",
-   "who": ["Jonemo", "My avatar", "Clock", "Off"],
-   "about": "Settings > Display > On every page: a wheel says what stands on the pages, and this page has it too",
-   "items": []
+   "who": ["Jonemo", "My avatar"],
+   "kinds": ["Digital", "Analog"],
+   "size": { "label": "Size", "names": ["Small", "Medium", "Large"] },
+   "about": "Settings > Display > On every page: three rows as on the page face, shared/styles.js live.every. Eyes: whose (who), Jonemo's or those of the avatar made in Create another avatar, which opens by itself when there is none yet. Clock: the time, small, in digits or as a tiny clock with two hands (kinds). Size: how large that time is, pale while there is no clock. Both may be on: then the eyes stand above and the time right under them, as one piece, in the place the eyes have on each page; where that is tight both get smaller together. While Jonemo doesn't know the time there is none. This page has them too, at its top, so every choice shows on it at once",
+   "items": [
+    { "id": "page_eyes", "label": "Eyes", "look": ["Sage", true], "on": ["web", "puck"], "toggle": { "key": "page_eyes", "names": ["Off", "On"], "box": true } },
+    { "id": "page_clock", "label": "Clock", "look": ["Sage", true], "on": ["web", "puck"], "toggle": { "key": "page_clock", "names": ["Off", "On"], "box": true } }
+   ]
   },
   "parts": {
    "title": "Parts",

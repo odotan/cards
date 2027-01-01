@@ -1,5 +1,5 @@
 /* settings_defaults.h - made by tools/settings_data.mjs from the app's shared/settings.js. Do not edit by hand. */
-/* SHA-256 of shared/settings.js: c64190cd5bd979ec98575a7cbd8a90d8083a1da2e3ac2fed6212a99414801f48 */
+/* SHA-256 of shared/settings.js: f9201fcffa1539ff47b657c05a5e384ba250523808f18b2a338a427e7e9ff2bd */
 #pragma once
 #define SET_DEF_BRIGHTNESS 50
 #define SET_LO_BRIGHTNESS 1
@@ -56,7 +56,11 @@
 #define SET_DEF_SHOW_SECS 0
 #define SET_DEF_SECS 1
 #define SET_DEF_GLIDE 1
-#define SET_DEF_PAGE_WHO 0
+#define SET_DEF_PAGE_EYES 1
+#define SET_DEF_PAGE_AV 0
+#define SET_DEF_PAGE_CLOCK 0
+#define SET_DEF_PAGE_HANDS 0
+#define SET_DEF_PAGE_SIZE 1
 #define SET_DEF_INERTIA 1
 #define SET_INERTIA_DRAG { 7.00f, 5.00f, 3.20f, 2.10f, 1.30f }
 #define SET_DEF_FALL_TIME 50
@@ -89,7 +93,7 @@
 #define SET_SLEEP_V_WAS { 30.00f, 30.00f, 60.00f, 60.00f }
 #define SET_SLEEP_V_WAS_5 { 5.00f, 10.00f, 20.00f, 30.00f }
 #define SET_SLEEP_V_WAS_6 { 20.00f, 30.00f, 60.00f, 60.00f }
-#define SET_RESETS "brightness", "bulb", "caps", "crash_send", "show_tests", "keys_move", "bar_on", "bar_look", "bar_fades", "flat", "guide", "light", "edge_size", "hand", "edge_gap", "glass", "edge_deep", "gap", "size", "attract", "reach", "circle_size", "brow", "lash", "nose", "mouth", "tie", "hair", "hat", "headphones", "ears", "hands", "av_who", "show_face", "av_parts", "show_clock", "clock_face", "show_secs", "secs", "glide", "page_who", "inertia", "fall_time", "elastic", "tapzoom", "dim_on", "sleep_s", "upd_no_pin", "saver_on", "saver_s", "off_on", "off_s", "qr_s", "qr_ends"
+#define SET_RESETS "brightness", "bulb", "caps", "crash_send", "show_tests", "keys_move", "bar_on", "bar_look", "bar_fades", "flat", "guide", "light", "edge_size", "hand", "edge_gap", "glass", "edge_deep", "gap", "size", "attract", "reach", "circle_size", "brow", "lash", "nose", "mouth", "tie", "hair", "hat", "headphones", "ears", "hands", "av_who", "show_face", "av_parts", "show_clock", "clock_face", "show_secs", "secs", "glide", "page_eyes", "page_av", "page_clock", "page_hands", "page_size", "inertia", "fall_time", "elastic", "tapzoom", "dim_on", "sleep_s", "upd_no_pin", "saver_on", "saver_s", "off_on", "off_s", "qr_s", "qr_ends"
 #define SET_TESTING 1   /* whether what is only there while Jonemo is made is there */
 #define SET_BASE_DARK 0x1C2840
 #define SET_BASE_LIGHT 0xC8D3EA

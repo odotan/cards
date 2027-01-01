@@ -34,12 +34,17 @@
   const ring = (g, x, y, r, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke(); };
   const part = (g, a, f) => { const was = g.globalAlpha; g.globalAlpha = was * a; f(); g.globalAlpha = was; };
 
-  // Hours and minutes in a row, h to w, in place of two eyes of radius e with their middle at x, y: shared/styles.js live.small
-  window.CLOCK_SMALL = (g, t, x, y, e, ink) => {
-    const Z = window.SHARED_STYLES.live.small, h = Z.high * e, w = .6 * h, D = t[0] > 9 || t[2] ? [Math.floor(t[0] / 10), t[0] % 10] : [t[0]], gap = Z.gap * h, mid = Z.colon * h, step = w + gap, all = (D.length + 2) * w + D.length * gap + mid; let at = x - all / 2 + w / 2;
+  /* The time, small, in place of two eyes of radius e with their middle at x, y, or right under them: shared/styles.js live.small. T: t: hours, minutes, and whether one digit has a 0 before it;
+     hands: a ring with two hands in place of the digits; size: which of sizes */
+  const SMALL = () => window.SHARED_STYLES.live.small, smallHigh = (T, e) => SMALL().high * SMALL().sizes[T.size] * e;
+  window.CLOCK_SMALL = (g, T, x, y, e, ink) => {
+    const Z = SMALL(), t = T.t, h = smallHigh(T, e);
+    if (T.hands) { const d = Z.dial, r = d.r * h, pen = d.pen * r; g.save(); g.translate(x, y); ring(g, 0, 0, r - pen / 2, pen, ink); bar(g, (t[0] % 12 + t[1] / 60) / 12 * TAU, 0, d.hour * r, pen, ink); bar(g, t[1] / 60 * TAU, 0, d.minute * r, pen, ink); disc(g, 0, 0, d.hub * r, ink); g.restore(); return; }
+    const w = .6 * h, D = t[0] > 9 || t[2] ? [Math.floor(t[0] / 10), t[0] % 10] : [t[0]], gap = Z.gap * h, mid = Z.colon * h, step = w + gap, all = (D.length + 2) * w + D.length * gap + mid; let at = x - all / 2 + w / 2;
     for (const n of D) { digit(g, n, at, y, h, Z.pen * h, ink, 0, 1, false); at += step; } const edge = at - gap - w / 2; for (const s of [-1, 1]) disc(g, edge + mid / 2, y + s * .2 * h, Z.dot * h, ink);
     for (const [n, i] of [[Math.floor(t[1] / 10), 0], [t[1] % 10, 1]]) digit(g, n, edge + mid + w / 2 + i * step, y, h, Z.pen * h, ink, 0, 1, false);
   };
+  window.CLOCK_SMALL.box = (T, e) => { const Z = SMALL(), h = smallHigh(T, e); return T.hands ? [Z.dial.r * h, Z.dial.r * h] : [(2.4 + 2 * Z.gap + Z.colon) / 2 * h, h / 2]; };   // half as wide and half as high as it can be
 
   /* The seconds, one way for all five: 1 a ball, 2 a ring that fills up, 3 a thin line from the middle, which begins at from. glide: they go evenly, or else they jump. s: with its fraction */
   const EDGE = 172.5, BALL = 5.5, ball = (g, a, r) => { if (r > 0) { disc(g, px(a, EDGE), py(a, EDGE), r + 3.5, DARK); disc(g, px(a, EDGE), py(a, EDGE), r, LIGHT); } };

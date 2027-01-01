@@ -1,6 +1,7 @@
 /* news.js: what is new, in the words of somebody who uses it: one to three sentences for each version, each one something that is different now for whoever holds it, never a fact about the program, the newest first, the ten last ones. After an update Jonemo shows of those of every version that came since the one before as many as have room, the first ones of each first,
    so each is a sentence of its own, whole and short: what goes on in the next one would be lost. Up to 28 letters go in one row, and then three have room; a longer one goes on in a second row on the page, which measures it (main/ui.c list_fits; tools/news_data.mjs makes core/news_data.h of them). CHANGELOG.md has all of it. */
 window.NEWS = [
+  { v: "1.1.662", lines: ["Display > On every page: Eyes and Clock, or both", "Clock: Digital or Analog, in three sizes"] },
   { v: "1.1.661", lines: ["PIN: the digit you typed shows for a second", "First wrong PIN: try again without a wait", "The bulb has three steps: off, low, high"] },
   { v: "1.1.660", lines: ["About: What is Jonemo? plays the guide", "The lit bulb has all five rays at once"] },
   { v: "1.1.659", lines: ["Screensaver settings in clear rows", "Seconds: on or off, Jump or Glide", "Avatar page: swipe for the next one"] },
@@ -9,6 +10,5 @@ window.NEWS = [
   { v: "1.1.656", lines: ["Web app: signs what another phone made", "Web app: opens without internet"] },
   { v: "1.1.655", lines: ["Hebrew and Arabic: the dots come after the last word"] },
   { v: "1.1.654", lines: ["Hebrew and Arabic, from right to left", "Settings > General > Language"] },
-  { v: "1.1.653", lines: ["German, French, Portuguese and Russian", "Settings > General > Language"] },
-  { v: "1.1.652", lines: ["USDT on Base and Linea too", "Both say (bridged): a copy, not the issuer's own"] }
+  { v: "1.1.653", lines: ["German, French, Portuguese and Russian", "Settings > General > Language"] }
 ];

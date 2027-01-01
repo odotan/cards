@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: ed0b98c1c4c3ae88215c1ed100e40374bd8b75f178bf4080246a87088b830c24 */
+/* SHA-256 of shared/styles.js: 634f26b40d17fbdf784c4b893643965be5f97889dca4d998f726bc3575213255 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -790,6 +790,16 @@
 #define STY_LIVE_SMALL_GAP 0.1700f
 #define STY_LIVE_SMALL_COLON 0.3400f
 #define STY_LIVE_SMALL_DOT 0.0900f
+#define STY_LIVE_SMALL_UNDER 0.3000f
+#define STY_LIVE_SMALL_UNIT 14.0000f
+#define STY_LIVE_SMALL_SIZES { 0.7500f, 1.0000f, 1.3500f }
+#define STY_LIVE_DIAL_R 0.8000f
+#define STY_LIVE_DIAL_HOUR 0.4800f
+#define STY_LIVE_DIAL_MINUTE 0.7600f
+#define STY_LIVE_DIAL_PEN 0.1300f
+#define STY_LIVE_DIAL_HUB 0.1500f
+#define STY_EVERY_ROWS { 0.0000f, 0.2500f, 0.5000f }
+#define STY_EVERY_TITLE_Y -48.600f
 /* the PIN: parts of the glass from its middle */
 #define STY_PIN_LEAST 0.1850f
 #define STY_PIN_MOST 0.2050f

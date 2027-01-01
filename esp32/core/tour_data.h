@@ -1,9 +1,10 @@
 /* tour_data.h - made by tools/tour_data.mjs from the app's shared/tour.js. Do not edit by hand. */
-/* SHA-256 of shared/tour.js: d16c3908427065536fb53b71f4bb63aea8ac6d5f59aef34c63b88a9e85a7df8b */
+/* SHA-256 of shared/tour.js: 8906c9b49b7d8741f1227781131cadd1075d873439d1bde271a7e3532bd58be6 */
 #pragma once
 #include "tour.h"
 #define TOUR_LINE "What is Jonemo?"
 #define TOUR_LINE_Y 30
+#define TOUR_LINE_CLEAR 16
 #define TOUR_LINE_FONT (&lv_font_montserrat_18)
 #define TOUR_WAIT_MS 10000
 #define TOUR_FADE_S 0.35f
