@@ -46,20 +46,15 @@ void switch_draw(lv_layer_t *l, float x, float y, float k, float go, lv_color_t 
     const float w = K(STY_SIGNS_SWITCH_W) * k, h = K(STY_SIGNS_SWITCH_H) * k, r = h / 2 - 3; go = LV_CLAMP(0.0f, go, 1.0f); const float lng = 1 + .35f * sinf((float)M_PI * go);
     round_box(l, x, y, w, h, ink, (lv_opa_t)(opa * (.25f + .75f * go))); round_box(l, x - w / 2 + 3 + r + (w - 6 - 2 * r) * go, y, 2 * r * lng, 2 * r, go > .5f ? paper : ink, opa);
 }
-/* A check box: a faint ring; chosen, way 3 fills it up with a check mark cut out of it, way 6 lights it with a check mark in it, and in way 4 a check mark breaks out of it. By how far each pixel is from the ring and from the two strokes, as sign_draw. drawMark in js/circle.js */
+/* A check mark: faint, and once it is chosen it draws itself over that in full ink. By how far each pixel is from its two strokes, as sign_draw. drawMark in js/circle.js */
 void mark_draw(lv_layer_t *l, float x, float y, float side, float go, lv_color_t ink, lv_opa_t opa) {
-    if (l->color_format != LV_COLOR_FORMAT_RGB565) return; const bool disc = STY_CHECK_WAY == 3, own = STY_CHECK_WAY != 4; static const float ways[2][3][2] = { STY_CHECK_MARK, STY_CHECK_DISC_MARK }, (*const at)[2] = ways[own], ring[3] = STY_CHECK_RING, open[2] = STY_CHECK_OPEN; go = LV_CLAMP(0.0f, go, 1.0f); const float k = side / STY_CHECK_UNIT, half = LV_MAX(ring[1] + (ring[2] - ring[1]) * go, 1 / k) / 2, gap = (open[1] - open[0]) / 2 * go * 0.0174533f, mid = (open[0] + open[1]) / 2 * 0.0174533f, gx = cosf(mid), gy = sinf(mid), cg = cosf(gap), seen = STY_CHECK_FAINT + (1 - STY_CHECK_FAINT) * go;
-    const float one = hypotf(at[1][0] - at[0][0], at[1][1] - at[0][1]), two = hypotf(at[2][0] - at[1][0], at[2][1] - at[1][1]), fills = LV_MIN(1.0f, go / .6f), way = (disc ? LV_MAX(0.0f, (go - .35f) / .65f) : go) * (one + two), part[2] = { LV_CLAMP(0.0f, way / one, 1.0f), LV_CLAMP(0.0f, (way - one) / two, 1.0f) };
+    if (l->color_format != LV_COLOR_FORMAT_RGB565) return; static const float at[3][2] = STY_CHECK_MARK; go = LV_CLAMP(0.0f, go, 1.0f);
+    const float k = side / STY_CHECK_UNIT, one = hypotf(at[1][0] - at[0][0], at[1][1] - at[0][1]), two = hypotf(at[2][0] - at[1][0], at[2][1] - at[1][1]), way = go * (one + two), part[2] = { LV_CLAMP(0.0f, way / one, 1.0f), LV_CLAMP(0.0f, (way - one) / two, 1.0f) };
     const lv_area_t *const cl = &l->_clip_area, *const b = &l->buf_area; const int st = l->draw_buf->header.stride / 2, x0 = (int)floorf(x - side * .55f) - 1, y0 = (int)floorf(y - side * .55f) - 1, n = (int)ceilf(side * 1.1f) + 3; const uint16_t c = lv_color_to_u16(ink);
     for (int py = LV_MAX(cl->y1, y0); py <= LV_MIN(cl->y2, y0 + n); py++) for (int px = LV_MAX(cl->x1, x0); px <= LV_MIN(cl->x2, x0 + n); px++) {
-        const float X = (px + .5f - x) / k, Y = (py + .5f - y) / k, r = hypotf(X, Y); float m, d = 1e6f;
-        if (way > 0) for (int i = 0; i < 2 && part[i] > 0; i++) { const float a = (at[i + 1][0] - at[i][0]) * part[i], h = (at[i + 1][1] - at[i][1]) * part[i], u = LV_CLAMP(0.0f, ((X - at[i][0]) * a + (Y - at[i][1]) * h) / (a * a + h * h), 1.0f); d = LV_MIN(d, hypotf(X - at[i][0] - a * u, Y - at[i][1] - h * u)); }
-        if (disc) { const float line = LV_MAX(ring[1], 1 / k) / 2, outer = ring[0] + line + (STY_CHECK_DISC_R - ring[0] - line) * fills, inner = (ring[0] - line) * (1 - fills); m = LV_CLAMP(0.0f, (outer - r) * k + .5f, 1.0f) * (inner > 0 ? LV_CLAMP(0.0f, (r - inner) * k + .5f, 1.0f) : 1) * (STY_CHECK_FAINT + (1 - STY_CHECK_FAINT) * fills) * (1 - (fills < 1 ? 0 : LV_CLAMP(0.0f, (STY_CHECK_DISC_PEN / 2 - d) * k + .5f, 1.0f))); }
-        else {
-            m = LV_CLAMP(0.0f, (half - fabsf(r - ring[0])) * k + .5f, 1.0f) * seen;
-            if (m > 0 && go > 0 && !own) m *= LV_CLAMP(0.0f, (cg - (X * gx + Y * gy) / r) * ring[0] * k / LV_MAX(.2f, sinf(gap)) + .5f, 1.0f);
-            m = LV_MAX(m, LV_CLAMP(0.0f, ((own ? STY_CHECK_DISC_PEN : STY_CHECK_PEN) / 2 - d) * k + .5f, 1.0f));
-        }
+        const float X = (px + .5f - x) / k, Y = (py + .5f - y) / k; float all = 1e6f, lit = 1e6f;   /* how far from the whole mark, and from what is drawn of it */
+        for (int i = 0; i < 2; i++) { const float a = at[i + 1][0] - at[i][0], h = at[i + 1][1] - at[i][1], u = ((X - at[i][0]) * a + (Y - at[i][1]) * h) / (a * a + h * h), v = LV_CLAMP(0.0f, u, 1.0f), w = LV_CLAMP(0.0f, u, part[i]); all = LV_MIN(all, hypotf(X - at[i][0] - a * v, Y - at[i][1] - h * v)); if (part[i] > 0) lit = LV_MIN(lit, hypotf(X - at[i][0] - a * w, Y - at[i][1] - h * w)); }
+        const float m = LV_MAX(STY_CHECK_FAINT * LV_CLAMP(0.0f, (STY_CHECK_PEN / 2 - all) * k + .5f, 1.0f), LV_CLAMP(0.0f, (STY_CHECK_PEN / 2 - lit) * k + .5f, 1.0f));
         if (m <= 0) continue; uint16_t *const p = (uint16_t *)l->draw_buf->data + (py - b->y1) * st + px - b->x1; *p = lv_color_16_16_mix(c, *p, (uint8_t)(m * opa));
     }
 }

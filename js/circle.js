@@ -525,7 +525,7 @@
     newer: () => ({ zoom: 1.35, title: LANG(TEXT.pages.update_jonemo), sub: LANG(TEXT.pages.newer_ready_have_mine_updating, { newer: newer.v, mine: mine() }), balls: [{ label: TEXT.pages.update, r: 58, c: 0, act: () => newer.go() }] }),
     replace: () => ({ zoom: 1.35, title: LANG(TEXT.pages.start_another_wallet), mood: 'calm', sub: LANG(TEXT.pages.removes_open_story_bip39_words), balls: [
       { label: TEXT.pages.remove_go, r: 74, c: 1, act: () => { if (window.APP_CLEAR) window.APP_CLEAR(); HW.clear(); stack = ['home', after]; tints = [null, null]; saved = []; show(); } }] }),
-    have: () => ({ map: true, title: menuTitle('have'), sub: LANG(TEXT.pages.phrase_story_or_bip39_words), balls: menuBalls('have', { type_words: { go: 'type', pre: clearBox }, watch: { note: TEXT.pages.or_any_qr_code, go: 'scan', pre: scanPre }, hidden: { go: 'hidtype', pre: () => HW.openOld() } }) }),
+    have: () => ({ map: true, title: menuTitle('have'), sub: LANG(TEXT.pages.phrase_story_or_bip39_words), balls: menuBalls('have', { type_text: { go: 'type', pre: clearBox }, type_words: { go: 'type', pre: clearBox }, watch: { note: TEXT.pages.or_any_qr_code, go: 'scan', pre: scanPre }, hidden: { go: 'hidtype', pre: () => HW.openOld() } }) }),
   };
 
   // v1.1.403: the open wallet's screens, in js/circle-wallet.js: they stay in the circle, not on the old page
@@ -552,6 +552,7 @@
   const theStory = () => { const lines = txt().split('\n'), n = lines.filter(l => l.trim()).length; return { zoom: 2.2, lines, count: WORDS.many(n, TEXT.common.n_line, TEXT.common.n_lines) }; };   // the story as it is shown wherever it is to be read
   const switchAt = (X, Y, size, go, ink, paper) => { const a = x.globalAlpha; x.save(); x.translate(X, Y); x.scale(size, size); drawSwitch(go, ink, paper, a); x.restore(); x.globalAlpha = a; };
   const PART = { newer: () => newer, headEnd: () => headOf().end,
+    busyAt: () => busyAt(),
     story: () => theStory(),
     hx: c => hx(c), mix: (a, b, t) => mix(a, b, t), blend: (a, b, t) => blend(a, b, t), font: (w, p) => font(w, p), k: () => k(), balance: (t, m) => balance(t, m), txt, dt: () => lastDt, theme: () => theme() || { paper: NAVY, ink: BACK_C },
     soft: () => { const t = theme(); return t || day ? mix(hx(t ? t.paper : NAVY), hx(t ? t.ink : BACK_C), .7) : '#a3afc9'; }, circle: () => ({ cx: W / 2, cy: H / 2, R: D / 2 }), screen: () => stack[stack.length - 1], under: () => stack[stack.length - 2], up: () => visible(),
@@ -605,7 +606,7 @@
       attract: part('attract', 'toss'), reach: part('reach', 'toss'), gap: part('gap'), size: part('size'), edge_size: part('edge_size'), edge_deep: part('edge_deep'), edge_gap: part('edge_gap') },
     balls: (names, wide) => { const n = wide() ? 6 : 4; return names.slice(0, n + 2).map((label, i) => ({ label, c: [1, 3, 4, 5, 6, 2, 7, 0][i], inv: i % 2 > 0, r: 60 - 5 * i, ...(i >= n ? { r: 60, edge: .9 } : {}), act: () => {} })); } }); Object.assign(S, SM.screens);
   const lookIn = (screen, id) => { const d = MENU.screens[screen].items.find(i => i.id === id), ci = lookIndex(d.look[0]); return lookOf(pal()[ci % pal().length], !!d.look[1], ci); };
-  const AV = window.CIRCLE_AVATAR({ circle: () => ({ cx: W / 2, cy: H / 2, R: D / 2 }), who: () => shown().who, parts: () => getSet('av_parts'), clock: () => shown().clock, seconds: () => getSet('show_secs') === 1 ? getSet('secs') : 0, glide: () => getSet('glide') === 1, half: () => HALF, hour: () => new Date().getHours(), minute: () => new Date().getMinutes(), second: () => new Date().getSeconds(), on: q => getSet(q) === 1, glass: g => { if (domeOf()) window.CIRCLE_DOME.lay(g, 180, 180, 180, AVATAR_PAIR[1], domeOf()); }, room_x: () => room[0], room_y: () => room[1], room_k: () => room[2], has: () => {}, fresh: freshCanvas }); Object.assign(S, { avatar: () => { const s = AV.screens.avatar(); return { ...s, paint: (g, ...more) => spoken(g, () => s.paint(g, ...more)) }; } });   // the avatar maker (task 27)
+  const AV = window.CIRCLE_AVATAR({ circle: () => ({ cx: W / 2, cy: H / 2, R: D / 2 }), who: () => shown().who, parts: () => getSet('av_parts'), clock: () => shown().clock, seconds: () => getSet('show_secs') === 1 ? getSet('secs') : 0, glide: () => getSet('glide') === 1, half: () => HALF, hour: () => new Date().getHours(), minute: () => new Date().getMinutes(), second: () => new Date().getSeconds(), on: q => getSet(q) === 1, glass: g => { if (domeOf()) window.CIRCLE_DOME.lay(g, 180, 180, 180, AVATAR_PAIR[1], domeOf()); }, room_x: () => room[0], room_y: () => room[1], room_k: () => room[2], has: () => {}, fresh: freshCanvas, used: () => getSet('show_face') === 1 && getSet('av_who') === 1, use: () => { putSet('show_face', 1); putSet('av_who', 1); window.CLICK.play(); say(MENU.screens.avatar.words.used); } }); Object.assign(S, { avatar: () => { const s = AV.screens.avatar(); return { ...s, paint: (g, ...more) => spoken(g, () => s.paint(g, ...more)) }; } });   // the avatar maker (task 27)
   /* Its scripts are the device's too and stay as they are, so what it writes is translated on its way to the canvas. No other page goes through here */
   function spoken(g, f) {
     if (LANG.now === 'en') { f(); return; } const wide = g.measureText.bind(g), write = g.fillText.bind(g), say = t => { const m = /^(\D+) (\d+)$/.exec(t); return m ? LANG(m[1] + ' {n}', { n: +m[2] }) : tr(t); };
@@ -903,7 +904,7 @@
     atWord = 0;
     hits.innerHTML = '';
     for (const b of balls) { const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_hit'; h.textContent = hitName(b); h.onclick = () => press(b); h.onfocus = () => { idle = 0; }; b.el = h; hits.append(h); }
-    if (cur && cur.checks) cur.checks.forEach((c, i) => { const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_word'; h.setAttribute('role', 'checkbox'); h.setAttribute('aria-checked', String(partOn(c, i))); h.disabled = !partThere(c, i); h.dataset.check = i; h.textContent = tr(c.label); h.onclick = () => { checkFlip(i); const q = hits.querySelector('[data-check="' + i + '"]'); if (q) q.focus(); }; h.onfocus = () => { partAt = i; idle = 0; }; hits.append(h); });
+    if (cur && cur.checks) cur.checks.forEach((c, i) => { if (!partThere(c, i)) return; const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_word'; h.setAttribute('role', 'checkbox'); h.setAttribute('aria-checked', String(partOn(c, i))); h.dataset.check = i; h.textContent = tr(c.label); h.onclick = () => { checkFlip(i); const q = hits.querySelector('[data-check="' + i + '"]'); if (q) q.focus(); }; h.onfocus = () => { partAt = i; idle = 0; }; hits.append(h); });
     if (cur && cur.keys) for (const q of cur.keys()) { const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_word'; h.textContent = tr(q.label); h.onclick = () => { if (!film) q.act(); }; hits.append(h); }   // what a finger does on a page with no circles
     if (cur && cur.tapWord) cur.lines.join(' ').split(/\s+/).filter(Boolean).forEach((w, i) => { const h = document.createElement('button'); h.type = 'button'; h.className = 'cz_word'; h.textContent = LANG(TEXT.pages.change_word, { word: w }); h.dataset.word = i; h.onclick = () => cur.tapWord && cur.tapWord(i); h.onfocus = () => { atWord = i + 1; toWord = true; }; h.onblur = () => { atWord = 0; }; hits.append(h); });
   }
@@ -1077,6 +1078,7 @@
     const title = s.eyes || !s.title ? '' : lettered(s.name || tr(MENU.bottom_arc.pages[id])), foot = s.eyes ? '' : s.sub || s.foot || '', dots = s.dots ? s.dots().length : 0, e = em(), h = HE.has(), worn = HE.wears();
     const key = JSON.stringify([id, mapR(), k(), ...['edge_size', 'edge_deep', 'edge_gap', 'gap', 'size', 'attract', 'reach', 'hand', 'bar_look', 'bar_on'].map(getSet), capsOn(), title, foot, dots, s.clear, s.eyes && [h, worn], list.map(q => [q.label, q.acts ? '' : q.note, q.edge, q.size, q.above, q.side, q.acts])]); if (lays.has(key)) return lays.get(key);
     const signs = list.filter(q => q.acts), rests = signs.length ? list.filter(q => !q.acts) : list, coins = list.filter(q => q.coin), items = rests.map(q => q.above ? { above: true } : q.edge ? { edge: q.edge } : q.coin ? { r: coinR(coins.indexOf(q), coins.length), coin: true, least: 1 / 9 } : { r: q.size * e, own: !!q.pick, coin: q.own, need: insideWords(q).least, least: (MENU.screens[id] || {}).least || ST.map.words_least, most: MAX_R * e });
+    const ahead = (MENU.screens[id] || {}).leads && items[0] && items[0].r; if (ahead) items[0].r = Math.max(items[0].r, ...items.slice(1).map(q => (q.r || 0) * ST.map.leads));   // the page's next step: the biggest, and on the right, or on the left for a left hand
     MAP.look({ ...Object.fromEntries(['edge_deep', 'gap', 'size', 'attract', 'reach'].map(q => [q, getSet(q)])), bar_look: barLies() ? 1 : 0 });
     const him = at => {   // in the middle of Home, as big as the circles leave room for, with all of him
       const F = ST.face, up = HE.up(h, worn), low = Math.max(HE.down(h, worn), window.SHARED_GUIDE.how.mouth.low);   // there is room for the small mouth he speaks with
@@ -1100,8 +1102,8 @@
       return null;
     };
     const short = (q, c) => MAP.within(nameOf(q), [ST.texts.name_px.at(-1)], e, boldName, c.x, c.y, c.r).room < -.012;   // a circle that peeks in comes further in where its name has no room beside the shaded edges, as a long one in another language
-    const lie = room => MAP.lay(items, getSet('edge_size'), s.eyes ? him : s.clear ? at => at.every(c => c.y - c.r > s.clear) ? { x: 0, y: s.clear, foot: [], footY: 0, dots: 0, dotsY: 0 } : null : signs.length ? over : at => words(at, room), s.inside || (MENU.screens[id] || {}).inside, getSet('edge_gap') / 100 * ST.edges.gap, getSet('hand') === 1, !!s.eyes);
-    const set = () => { const q = lie(there); return q.fits ? q : lie(MAP.room); };   // no room for the name there: wherever there is
+    const lie = (room, hand = getSet('hand') === 1) => MAP.lay(items, getSet('edge_size'), s.eyes ? him : s.clear ? at => at.every(c => c.y - c.r > s.clear) ? { x: 0, y: s.clear, foot: [], footY: 0, dots: 0, dotsY: 0 } : null : signs.length ? over : at => words(at, room), s.inside || (MENU.screens[id] || {}).inside, getSet('edge_gap') / 100 * ST.edges.gap, hand, !!s.eyes);
+    const turns = room => { const left = getSet('hand') === 1, q = lie(room); return ahead && q.at[0] && q.at[0].x < 0 !== left ? lie(room, !left) : q; }, set = () => { const q = turns(there); return q.fits ? q : turns(MAP.room); };   // no room for the name there: wherever there is
     let out = set(); for (let n = 0; n < 6; n++) { const more = rests.map((q, i) => q.edge && !q.side && short(q, out.at[i]) ? items[i] : null).filter(Boolean); if (!more.length) break; for (const q of more) q.edge *= 1.07; out = set(); }
     if (signs.length) signsIn(out, list, signs.length); list.forEach((q, i) => { if (!q.side) return; for (let peek = ST.side.peek; ; peek += .02) { const c = out.at[i] = { x: (q.side === 'left' ? -1 : 1) * (1 - peek + ST.side.r), y: 0, r: ST.side.r }; if (peek > ST.side.peek + .12 || !short(q, c)) break; } });   // one that has its place beside a page's own things, as the device's side circles
     if (!out.head) out.head = s.eyes ? { x: 0, y: 0, e: .06 } : signs.length ? over([]) : words([]); out.key = key;
@@ -1416,6 +1418,12 @@
   const sayRow = () => ST.texts.say_px * ST.texts.row * k();
   const him_k = () => k();
   const him_at = h => HE.place(h, him_k(), stack.length === 1);   // he wears his things on the first screen
+  /* What stands on a page that isn't made of circles: his eyes, its title and each row under it, as [left, top, right, bottom] in px of the 360 glass from its middle */
+  function busyAt() {
+    const k1 = 360 / D, cx = W / 2, cy = H / 2, out = [], a0 = x.font, hp = cur.mood && HE.place(HE.has(), k()), q = cur.mood && !HE.off() && him_spot(cx, cy - D / 2, HE.has()), box = (y, w, px) => out.push([-w / 2 * k1, (y - cy - px * .6) * k1, w / 2 * k1, (y - cy + px * .6) * k1]);
+    if (q) out.push([(q.x - cx - 2.6 * q.e) * k1, (q.y - cy - 1.2 * q.e) * k1, (q.x - cx + 2.6 * q.e) * k1, (q.y - cy + 1.2 * q.e) * k1]); const HD = headOf(hp ? hp.y + HE.bottom(HE.has()) * hp.e + (HE.title_gap - 44) * k() : 0);
+    if (cur.title) { caps(capsOn()); x.font = font('600', HD.px); box(HD.ty, x.measureText(lettered(cur.title)).width, HD.px * k()); caps(false); } if (cur.sub) { x.font = font('400', HD.sub); HD.rows.forEach((t, i) => box(HD.y + i * HD.lh, x.measureText(t).width, HD.sub * k())); } x.font = a0; return out;
+  }
   function him_spot(cx, top, h) { if (cur.map && lay && lay.head) { const [X, Y, r] = lifted(lay.head.x * 180, lay.head.y * 180, lay.head.e * 180), q = D / 360; return { x: cx + X * q, y: top + D / 2 + Y * q, e: r * q }; } const q = him_at(h); return { x: cx, y: top + q.y, e: q.e }; }   // on Home in the middle of his circles, elsewhere over the title
   function clothes(cx, top) {   // v1.1.416: behind the marbles; put away while the bar is open
     const on = HE.wears(); if (!on.length || him.open > .5 || play && play.own) return; const h = HE.has(), at = him_spot(cx, top, h), [dark, ink] = himPair || pairOf(tints[stack.length - 1]), a0 = x.globalAlpha;
@@ -1469,11 +1477,11 @@
   const CK = window.SHARED_STYLES.checks, partBit = i => Math.floor(getSet('av_parts') / 2 ** i) % 2 === 1;
   const partThere = (c, i) => { const w = getSet('av_who'); return w === 0 ? !!c.key : w === 1 ? Math.floor(AV.has() / 2 ** i) % 2 === 1 : true; }, partOn = (c, i) => partThere(c, i) && (getSet('av_who') ? partBit(i) : getSet(c.key) === 1);
   function checkFlip(i) {
-    const c = PARTS[i]; if (!partThere(c, i)) return; const on = !partOn(c, i); flips[i] = performance.now(); if (getSet('av_who')) putSet('av_parts', getSet('av_parts') + (on ? 1 : -1) * 2 ** i); else { for (const q of [c.key, c.with]) if (q) putSet(q, on ? 1 : 0); faceKeep(); }
+    const c = PARTS[i], on = !partOn(c, i); flips[i] = performance.now(); if (getSet('av_who')) putSet('av_parts', getSet('av_parts') + (on ? 1 : -1) * 2 ** i); else { for (const q of [c.key, c.with]) if (q) putSet(q, on ? 1 : 0); faceKeep(); }
     say(LANG(on ? TEXT.pages.name_on : TEXT.pages.name_off, { name: tr(c.label) }));
   }
   let partAt = LO.parts.first; const flips = {}, partMark = i => { const on = partOn(PARTS[i], i) ? 1 : 0, f = flips[i]; if (!f || calm) return on; const t = (performance.now() - f) / CK.ms; if (t >= 1) { delete flips[i]; return on; } return Math.round(8 * inOut(on ? t : 1 - t)) / 8; };   // how far each one is chosen
-  const PART_ROWS = { up: true, label: [], unit: '', high: LO.parts.high, step_deg: LO.parts.step_deg, runs: true, px: LO.parts.wheel[3], wide: LO.parts.wheel[2], list: PARTS.map((_, i) => i), get: () => partAt, set: v => { partAt = v; }, item: i => ({ text: tr(PARTS[i].label), mark: partMark(i), pale: !partThere(PARTS[i], i) }), tapped: i => checkFlip(i), spot: LO.parts.wheel };
+  const PART_ROWS = { up: true, label: [], unit: '', high: LO.parts.high, step_deg: LO.parts.step_deg, runs: true, px: LO.parts.wheel[3], wide: LO.parts.wheel[2], get list() { return PARTS.map((_, i) => i).filter(i => partThere(PARTS[i], i)); }, get: () => partAt, set: v => { partAt = v; }, item: i => ({ text: tr(PARTS[i].label), mark: partMark(i) }), tapped: i => checkFlip(i), spot: LO.parts.wheel };
   const blinkNow = () => { const all = LID.blink_down_ms + LID.blink_up_ms, gone = (1 - look.blink) * all; return calm || look.blink <= 0 ? 0 : gone < LID.blink_down_ms ? gone / LID.blink_down_ms : look.blink * all / LID.blink_up_ms; };
   const napStep = () => { eyeSleep = Math.max(0, Math.min(1, eyeSleep + lastDt * 1000 / (asleep ? LID.sleep_ms : -LID.wake_ms))); };
   function eyes(cx, top) {   // js/circle-face.js draws him; here is only what he does: he blinks, falls asleep and wakes, and looks about
@@ -1679,21 +1687,11 @@
     const [w, h] = SN.switch, r = h / 2 - 3, long = 1 + .35 * Math.sin(Math.PI * Math.max(0, Math.min(1, go))); x.fillStyle = ink; x.beginPath(); x.roundRect(-w / 2, -h / 2, w, h, h / 2); x.globalAlpha = seen * (.25 + .75 * go); x.fill();
     x.globalAlpha = seen; x.beginPath(); x.ellipse(-w / 2 + 3 + r + (w - 6 - 2 * r) * go, 0, r * long, r, 0, 0, 7); x.fillStyle = go > .5 ? paper : ink; x.fill();
   }
-  // a check box around the middle, shared/styles.js checks: a faint ring that fills up with a check mark cut out of it (way 3), one that lights up with a check mark in it (6), or one that a check mark breaks out of (4). side: how large, go: how far it is chosen. mark_draw in main/signs.c
+  // a check mark around the middle, shared/styles.js checks: faint, and once it is chosen it draws itself over that in full ink. side: how large, go: how far it is chosen. mark_draw in main/signs.c
   function drawMark(go, ink, seen, side) {
-    const u = side / CK.unit, disc = CK.way === 3, own = CK.way !== 4, [r, thin, bold] = CK.ring, [a, b, c] = own ? CK.disc.mark : CK.mark, one = Math.hypot(b[0] - a[0], b[1] - a[1]), all = one + Math.hypot(c[0] - b[0], c[1] - b[1]), at = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
-    x.save(); x.scale(u, u); x.strokeStyle = x.fillStyle = ink; x.lineCap = 'butt'; const line = Math.max(thin, 1 / u);
-    if (disc) {                                             // the ring grows inward to a disc, then the check mark draws itself
-      const f = Math.min(1, go / .6), l = Math.max(0, (go - .35) / .65) * all, R = r + line / 2 + (CK.disc.r - r - line / 2) * f; x.globalAlpha = seen * (CK.faint + (1 - CK.faint) * f); x.beginPath(); x.arc(0, 0, R, 0, 7); const hole = (r - line / 2) * (1 - f); if (hole > 0) { x.moveTo(hole, 0); x.arc(0, 0, hole, 0, 7, true); }
-      if (l > 0 && f >= 1) {                                // its outline, the other way round, so that the page shows through
-        const h = CK.disc.pen / 2, e1 = at(a, b, Math.min(1, l / one)), two = l > one, e2 = two ? at(b, c, (l - one) / (all - one)) : e1, a1 = Math.atan2(b[1] - a[1], b[0] - a[0]), a2 = Math.atan2(c[1] - b[1], c[0] - b[0]), H = Math.PI / 2, off = (p, t) => [p[0] + h * Math.cos(t), p[1] + h * Math.sin(t)];
-        x.moveTo(...off(a, a1 + H)); if (two) { x.lineTo(...off(b, a1 + H)); x.arc(b[0], b[1], h, a1 + H, a2 + H, true); x.lineTo(...off(e2, a2 + H)); x.arc(e2[0], e2[1], h, a2 + H, a2 - H, true); const s = h / Math.tan((Math.PI - (a1 - a2)) / 2), q = [b[0] - s * Math.cos(a1), b[1] - s * Math.sin(a1)]; x.lineTo(...off(q, a1 - H)); }
-        else { x.lineTo(...off(e1, a1 + H)); x.arc(e1[0], e1[1], h, a1 + H, a1 - H, true); } x.lineTo(...off(a, a1 - H)); x.arc(a[0], a[1], h, a1 - H, a1 + H, true); x.closePath();
-      }
-      x.fill('evenodd'); x.restore(); return;
-    }
-    const [g0, g1] = CK.open.map(v => v * Math.PI / 180), mid = (g0 + g1) / 2, half = own ? 0 : (g1 - g0) / 2 * go; x.globalAlpha = seen * (CK.faint + (1 - CK.faint) * go); x.lineWidth = Math.max(thin + (bold - thin) * go, 1 / u); x.beginPath(); x.arc(0, 0, r, mid + half, mid - half + 2 * Math.PI); x.stroke();
-    if (go > 0) { const l = go * all; x.globalAlpha = seen; x.lineWidth = own ? CK.disc.pen : CK.pen; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(...a); x.lineTo(...at(a, b, Math.min(1, l / one))); if (l > one) x.lineTo(...at(b, c, (l - one) / (all - one))); x.stroke(); } x.restore();
+    const u = side / CK.unit, [a, b, c] = CK.mark, one = Math.hypot(b[0] - a[0], b[1] - a[1]), all = one + Math.hypot(c[0] - b[0], c[1] - b[1]), at = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+    const stroke = (l, much) => { x.globalAlpha = seen * much; x.beginPath(); x.moveTo(...a); x.lineTo(...at(a, b, Math.min(1, l / one))); if (l > one) x.lineTo(...at(b, c, (l - one) / (all - one))); x.stroke(); };
+    x.save(); x.scale(u, u); x.strokeStyle = ink; x.lineCap = x.lineJoin = 'round'; x.lineWidth = CK.pen; if (go < 1) stroke(all, CK.faint); if (go > 0) stroke(go * all, 1); x.restore();
   }
   const drawBox = (go, ink, paper, seen) => { drawMark(go, ink, seen, SN.switch[1] * 1.15); };
   // where each choice of a pick stands, from the middle of them all, and how wide its place is: numbers one step apart, whole words each as wide as it is (words: how high their letters are). choice_at in main/signs.c

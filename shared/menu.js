@@ -98,7 +98,7 @@ window.SHARED_MENU = {
   "about": "Where the web app is (he bought jonemo.com, and johnemo.com, which forwards to it). The only place that says it: whatever names or links the app takes it from here. create: opens it at Create a seed phrase",
   "address": "jonemo.com",
   "create": "#create",
-  "phone": { "scan": "Scan this code", "bring": "Write it down, then bring it here", "sound": "Listen for seed phrase", "type": "Type the words" }
+  "phone": { "scan": "Scan this code", "bring": "Write it down, then bring it here", "sound": "Receive by sound", "type": "Type the words" }
  },
  "codes": {
   "about": "Over and under every code: what to scan it with. One for the web app names the circle to press there, by its own name; the others say the phone's camera. in_app: the web app's scanner was shown the code of Jonemo's own Wi-Fi, which only a phone can join",
@@ -106,7 +106,7 @@ window.SHARED_MENU = {
   "in_app": "That is the device's Wi-Fi. Scan it with your phone's camera.",
   "watch": "In the other Jonemo\ntap I have a seed phrase", "watch_low": "then Scan watch key",
   "signed": "In Jonemo on the other device\nselect Scan signed transaction", "signed_low": "Then tap Send it",
-  "listen": "Scan its lock, then play", "listen_seed": "Scan, then play there", "sound_test": "Scan its key, then play"
+  "listen": "Scan its lock, then play", "listen_seed": "Your phone plays the sound:\nscan it, no need to speak", "sound_test": "Scan its key, then play"
  },
  "check": {
   "about": "Before a transaction is signed: what is wrong with it, a line each, over the amount",
@@ -505,7 +505,7 @@ window.SHARED_MENU = {
      "on": [
       "web"
      ],
-     "about": "The words of the wallet that shows, and its passphrase, as sound to the puck's Listen for seed, always sealed with the lock the puck shows"
+     "about": "The words of the wallet that shows, and its passphrase, as sound to the puck's Receive by sound, always sealed with the lock the puck shows"
     },
     {
      "id": "which",
@@ -576,12 +576,13 @@ window.SHARED_MENU = {
   "have": {
    "title": "I have a seed phrase",
    "about": "What is on your paper",
+   "leads": true,
    "items": [
-    { "id": "type_text", "label": "Type my text", "look": ["Deep Blue", false], "on": ["puck"] },
-    { "id": "type_words", "label": "Type my words", "look": ["Lavender", false], "r": 88, "on": ["web", "puck"] },
+    { "id": "type_words", "label": "Type 12 to 24 words", "look": ["Lavender", false], "r": 88, "on": ["web", "puck"] },
+    { "id": "type_text", "label": "Type my own text", "look": ["Deep Blue", false], "on": ["web", "puck"] },
     { "id": "watch", "label": "Scan watch key", "look": ["Burgundy", true], "r": 66, "on": ["web"] },
     { "id": "hidden", "label": "Hidden wallet", "look": ["Silver", false], "r": 50, "on": ["web"] },
-    { "id": "sound", "label": "Listen for seed phrase", "look": ["Citrus", true], "on": ["puck"] },
+    { "id": "sound", "label": "Receive by sound", "look": ["Citrus", true], "on": ["puck"] },
     { "id": "sd", "label": "Load from SD", "look": ["Sage", false], "on": ["puck"] }
    ]
   },
@@ -905,7 +906,7 @@ window.SHARED_MENU = {
    "who": ["Jonemo", "My avatar", "Random"],
    "unset": "Set Date & Time first",
    "preview": "Preview",
-   "about": "Settings > Display > Screensaver: three rows of one shape, a name or a switch at the left and the wheel that belongs to it at the right, shared/styles.js live.saver. After how many seconds it starts (after). Show avatar: who it is (who), Jonemo, the avatar made in Create avatar, which opens by itself when there is none yet, or somebody new each time. Show clock: the name of the chosen one, and a tap on it opens the page clocks; in its place unset, while Jonemo doesn't know the time. With both an avatar and a clock whoever it is stands in the clock; with neither the screensaver never starts. A wheel whose switch is off is small and faint, and grows in when it is switched on. preview: the area at the foot, which starts the screensaver at once; any touch ends it",
+   "about": "Settings > Display > Screensaver: three rows of one shape, a name or a switch at the left and the wheel that belongs to it at the right, shared/styles.js live.saver. After how many seconds it starts (after). Show avatar: who it is (who), Jonemo, the avatar made in Create another avatar, which opens by itself when there is none yet, or somebody new each time. Show clock: the name of the chosen one, and a tap on it opens the page clocks; in its place unset, while Jonemo doesn't know the time. With both an avatar and a clock whoever it is stands in the clock; with neither the screensaver never starts. A wheel whose switch is off is small and faint, and grows in when it is switched on. preview: the area at the foot, which starts the screensaver at once; any touch ends it",
    "items": [
     { "id": "show_face", "label": "Show avatar", "look": ["Citrus", false], "on": ["web", "puck"], "toggle": { "key": "show_face", "names": ["Off", "On"] } },
     { "id": "show_clock", "label": "Show clock", "look": ["Citrus", false], "on": ["web", "puck"], "toggle": { "key": "show_clock", "names": ["Off", "On"] } }
@@ -923,7 +924,7 @@ window.SHARED_MENU = {
    "about": "Settings > Avatar: whoever was chosen on Screensaver stands on it, alive but in his place, over the circles for what he has on and for making one",
    "items": [
     { "id": "parts", "label": "Parts", "look": ["Lavender", false], "on": ["web", "puck"] },
-    { "id": "avatar", "label": "Create avatar", "look": ["Sage", true], "on": ["web", "puck"] }
+    { "id": "avatar", "label": "Create another avatar", "look": ["Sage", true], "on": ["web", "puck"] }
    ]
   },
   "page_face": {
@@ -934,7 +935,7 @@ window.SHARED_MENU = {
   },
   "parts": {
    "title": "Parts",
-   "about": "Settings > Avatar > Parts: a wheel at the left of all of him, with a check mark at each name; a tap on one puts that part on or takes it off. part: which part of an avatar, js/avatar-parts.js, in the order of js/avatar-stage.js BOXES; an avatar's are kept as one number, av_parts, with a bit for each. key: Jonemo's own setting for it, with: another that goes along; one without a key is something he doesn't have, and gray while he is chosen",
+   "about": "Settings > Avatar > Parts: a wheel at the left of all of him, with a check mark at each name; a tap on one puts that part on or takes it off. part: which part of an avatar, js/avatar-parts.js, in the order of js/avatar-stage.js BOXES; an avatar's are kept as one number, av_parts, with a bit for each. key: Jonemo's own setting for it, with: another that goes along; one without a key is something he doesn't have. Only what the chosen one has is on the wheel, and with Random all of it",
    "items": [],
    "checks": [
     { "key": "hair", "label": "Hair", "part": "hair" }, { "key": "brow", "with": "lash", "label": "Eyebrows", "part": "brows" }, { "key": "nose", "label": "Nose", "part": "nose" }, { "key": "mouth", "label": "Mouth", "part": "mouth" },
@@ -1323,11 +1324,11 @@ window.SHARED_MENU = {
    ],
    "about": "General > Developer > Simulator: how the circles move and lie, tried on real ones. In place of Interaction, Edge circles and Sliders" },
   "avatar": {
-   "title": "Create avatar", "items": [], "words": {
-   "who": "Somebody new", "hint": "Swipe for a new one", "person": "Person", "move": "Moves", "random": "Random", "of": "of",
+   "title": "Create another avatar", "items": [], "words": {
+   "who": "Somebody new", "hint": "Swipe for a new one", "person": "Person", "move": "Moves", "random": "Random", "of": "of", "use": "Select", "used": "He's on your screensaver now",
    "attrs": { "style": "Style", "size": "Size", "height": "Height", "build": "Build", "len": "Length", "apart": "Apart", "sleeve": "Sleeves", "color": "Color", "trim": "Trim" },
    "ends": { "size": ["small", "big"], "height": ["short", "tall"], "build": ["slim", "broad"], "len": ["short", "long"], "apart": ["close", "apart"], "sleeve": ["short", "long"] } },
-   "about": "Settings > Avatar > Create avatar (task 27): the words on its screen. The names of the parts, their styles and the moves are data of their own, js/avatar-parts.js and js/avatar-moves.js, which the device's tables come from too"
+   "about": "Settings > Avatar > Create another avatar (task 27): the words on its screen. The names of the parts, their styles and the moves are data of their own, js/avatar-parts.js and js/avatar-moves.js, which the device's tables come from too"
   },
   "swap": {
    "title": "Swap trays",

@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: 49430bfbe08b47ba921f40a63972e4494eeaddb6d5b5322b8f1d8fd74a25961a */
+/* SHA-256 of shared/menu.js: f2922cbd42c19fd3bc024dc5554da65bfdc37ccfb487bb233b727eee599365bb */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -27,7 +27,7 @@ static const menu_look MENU_I_create[] = { { "on_puck", "On this device", 2, 0 }
 static const menu_look MENU_I_ways[] = { { "any", "Any text", 2, 0 }, { "spin", "Spin a seed phrase", 1, 0 }, { "mnem", "Mnemonic phrase", 5, 1 } };
 static const menu_look MENU_I_any[] = { { "story", "Generate a poem or story", 0, 0 }, { "type", "Enter my own", 3, 1 }, { "hidden", "Hidden wallet", 7, 0, .away = true } };
 static const menu_look MENU_I_count[] = { { "twelve", "12 words", 5, 0 }, { "twentyfour", "24 words", 1, 1 }, { "eighteen", "18 words", 4, 0 }, { "fifteen", "15 words", 6, 1 }, { "twentyone", "21 words", 3, 0 } };
-static const menu_look MENU_I_have[] = { { "type_text", "Type my text", 2, 0 }, { "type_words", "Type my words", 3, 0 }, { "watch", "Scan watch key", 1, 1, .away = true }, { "hidden", "Hidden wallet", 7, 0, .away = true }, { "sound", "Listen for seed phrase", 5, 1 }, { "sd", "Load from SD", 4, 0 } };
+static const menu_look MENU_I_have[] = { { "type_words", "Type 12 to 24 words", 3, 0 }, { "type_text", "Type my own text", 2, 0 }, { "watch", "Scan watch key", 1, 1, .away = true }, { "hidden", "Hidden wallet", 7, 0, .away = true }, { "sound", "Receive by sound", 5, 1 }, { "sd", "Load from SD", 4, 0 } };
 static const menu_look MENU_I_wallets[] = { { "copy_now", "Copy it now", 5, 0 }, { "delete_wallet", "Delete the open one", 1, 1 }, { "add_wallet", "Add another wallet", 0, 1 } };
 static const menu_look MENU_I_another[] = { { "create", "Create a seed phrase", 1, 0, .edge = 1.14f }, { "have", "I have a seed phrase", 1, 1, .edge = 1.14f } };
 static const menu_look MENU_I_address[] = { { "send", "Send", 0, 0 }, { "copy", "Copy", 5, 0, .away = true, .acts = true }, { "share", "Share", 4, 0, .away = true, .acts = true }, { "key", "Other side", 1, 0 } };
@@ -41,8 +41,8 @@ static const menu_look MENU_I_card_wallets[] = { { "card_add", "Add this wallet"
 static const menu_look MENU_I_card_wallet[] = { { "card_open", "Open it", 1, 0 }, { "card_erase", "Erase it", 6, 0 } };
 static const menu_look MENU_I_card_lock[] = { { "lock_password", "Password", 1, 0 }, { "lock_pin", "PIN", 3, 0 }, { "lock_open", "Not locked", 5, 0 } };
 static const menu_look MENU_I_face[] = { { "show_face", "Show avatar", 5, 0, { "Off", "On" }, .acts = true }, { "show_clock", "Show clock", 5, 0, { "Off", "On" }, .acts = true } };
-static const menu_look MENU_I_avatars[] = { { "parts", "Parts", 3, 0 }, { "avatar", "Create avatar", 4, 1 } };
-#define MENU_CHECKS_PARTS { { "hair", "", "Hair" }, { "brow", "lash", "Eyebrows" }, { "nose", "", "Nose" }, { "mouth", "", "Mouth" }, { "", "", "Beard" }, { "", "", "Cheeks" }, { "ears", "", "Ears" }, { "", "", "Glasses" }, { "headphones", "", "Headphones" }, { "hat", "", "Hat" }, { "", "", "Shirt" }, { "tie", "", "Neck" }, { "hands", "", "Hands" }, { "", "", "Pants" }, { "", "", "Shoes" }, { "", "", "Holding" } }   /* a page of check boxes: each box's setting and its words */
+static const menu_look MENU_I_avatars[] = { { "parts", "Parts", 3, 0 }, { "avatar", "Create another avatar", 4, 1 } };
+#define MENU_CHECKS_PARTS { { "hair", "", "Hair" }, { "brow", "lash", "Eyebrows" }, { "nose", "", "Nose" }, { "mouth", "", "Mouth" }, { "", "", "Beard" }, { "", "", "Cheeks" }, { "ears", "", "Ears" }, { "", "", "Glasses" }, { "headphones", "", "Headphones" }, { "hat", "", "Hat" }, { "", "", "Shirt" }, { "tie", "", "Neck" }, { "hands", "", "Hands" }, { "", "", "Pants" }, { "", "", "Shoes" }, { "", "", "Holding" } }   /* a page of check marks: each box's setting and its words */
 #define MENU_CHECKS_PARTS_N 16
 static const menu_look MENU_I_sound[] = { { "microphone", "Microphone", 0, 0 }, { "sound_test_puck", "Sound test", 4, 1 }, { "setup_again", "Set up again", 5, 0 }, { "speech", "Speech", 7, 1 } };
 static const menu_look MENU_I_security[] = { { "pin", "PIN code", 0, 0 }, { "backup", "Backup", 0, 1 }, { "forget", "Save seed phrase\nto device memory", 5, 0, { "Off", "On" }, .acts = true }, { "keep_card", "Save seed phrase\nto SD card", 5, 1, { "Off", "On" }, .acts = true }, { "add_wallet", "Add another wallet", 3, 0 } };
@@ -52,7 +52,7 @@ static const menu_look MENU_I_advanced[] = { { "bar_on", "Bottom bar", 7, 1, { "
 static const menu_look MENU_I_testing[] = { { "swap", "Swap tray", 0, 0, .r = 46 }, { "recorder", "Voice recorder", 1, 1, .r = 50 }, { "line", "Line stories", 2, 0, .r = 45 }, { "simulator", "Simulator", 3, 1, .r = 51 }, { "load_times", "Update times", 5, 1, .r = 46 }, { "sound", "Sound", 4, 1, .r = 42 }, { "game", "Game", 1, 0, .r = 40 }, { "ipod", "Music", 3, 0, .r = 40 }, { "video", "Video", 0, 1, .away = true }, { "sing", "Sing", 5, 0, .r = 36 } };
 static const menu_look MENU_I_speech[] = { { "speak", "Speak", 7, 1 }, { "speech_check", "Speed check", 0, 1 } };
 static const menu_look MENU_I_recorder[] = { { "record", "Record", 1, 1 }, { "recordings", "Recordings", 0, 1, .edge = 1.22f } };
-static const menu_screen MENU_SCREENS[] = { { "home", "Jonemo", 3, MENU_I_home, true, 0.205f, false }, { "create", "Create a seed phrase", 2, MENU_I_create }, { "ways", "Create a seed phrase", 3, MENU_I_ways }, { "any", "Any text", 3, MENU_I_any }, { "count", "Mnemonic phrase", 5, MENU_I_count }, { "have", "I have a seed phrase", 6, MENU_I_have }, { "wallets", "Wallets", 3, MENU_I_wallets }, { "wallet_name", "Name", 0, NULL }, { "another", "Another wallet", 2, MENU_I_another }, { "address", "", 4, MENU_I_address }, { "home_kept", "Jonemo", 5, MENU_I_home_kept, false, 0.000f, true }, { "settings", "Settings", 5, MENU_I_settings, false, 0.420f, false }, { "general", "General", 8, MENU_I_general }, { "screen", "Display", 9, MENU_I_screen }, { "pin", "PIN code", 3, MENU_I_pin }, { "pin_copy", "Your copy", 4, MENU_I_pin_copy }, { "card_wallets", "On this card", 1, MENU_I_card_wallets }, { "card_wallet", "Copy", 2, MENU_I_card_wallet }, { "card_lock", "Lock this copy?", 3, MENU_I_card_lock }, { "reset", "Reset", 0, NULL }, { "face", "Screensaver", 2, MENU_I_face }, { "clocks", "Clock", 0, NULL }, { "avatars", "Avatar", 2, MENU_I_avatars }, { "page_face", "On every page", 0, NULL }, { "parts", "Parts", 0, NULL }, { "clock", "Date & Time", 0, NULL }, { "timing", "Brightness", 0, NULL }, { "sound", "Sound", 4, MENU_I_sound }, { "security", "Security", 5, MENU_I_security }, { "update", "Software update", 4, MENU_I_update, false, 0.170f, false }, { "palettes", "Colors", 2, MENU_I_palettes }, { "advanced", "Advanced", 11, MENU_I_advanced }, { "testing", "Developer", 10, MENU_I_testing }, { "speech", "Speech", 2, MENU_I_speech }, { "recorder", "Voice recorder", 2, MENU_I_recorder }, { "keyboard", "Keyboard", 0, NULL }, { "sim", "Simulator", 0, NULL }, { "avatar", "Create avatar", 0, NULL }, { "swap", "Swap trays", 0, NULL } };
+static const menu_screen MENU_SCREENS[] = { { "home", "Jonemo", 3, MENU_I_home, true, 0.205f, false }, { "create", "Create a seed phrase", 2, MENU_I_create }, { "ways", "Create a seed phrase", 3, MENU_I_ways }, { "any", "Any text", 3, MENU_I_any }, { "count", "Mnemonic phrase", 5, MENU_I_count }, { "have", "I have a seed phrase", 6, MENU_I_have, false, 0.000f, true }, { "wallets", "Wallets", 3, MENU_I_wallets }, { "wallet_name", "Name", 0, NULL }, { "another", "Another wallet", 2, MENU_I_another }, { "address", "", 4, MENU_I_address }, { "home_kept", "Jonemo", 5, MENU_I_home_kept, false, 0.000f, true }, { "settings", "Settings", 5, MENU_I_settings, false, 0.420f, false }, { "general", "General", 8, MENU_I_general }, { "screen", "Display", 9, MENU_I_screen }, { "pin", "PIN code", 3, MENU_I_pin }, { "pin_copy", "Your copy", 4, MENU_I_pin_copy }, { "card_wallets", "On this card", 1, MENU_I_card_wallets }, { "card_wallet", "Copy", 2, MENU_I_card_wallet }, { "card_lock", "Lock this copy?", 3, MENU_I_card_lock }, { "reset", "Reset", 0, NULL }, { "face", "Screensaver", 2, MENU_I_face }, { "clocks", "Clock", 0, NULL }, { "avatars", "Avatar", 2, MENU_I_avatars }, { "page_face", "On every page", 0, NULL }, { "parts", "Parts", 0, NULL }, { "clock", "Date & Time", 0, NULL }, { "timing", "Brightness", 0, NULL }, { "sound", "Sound", 4, MENU_I_sound }, { "security", "Security", 5, MENU_I_security }, { "update", "Software update", 4, MENU_I_update, false, 0.170f, false }, { "palettes", "Colors", 2, MENU_I_palettes }, { "advanced", "Advanced", 11, MENU_I_advanced }, { "testing", "Developer", 10, MENU_I_testing }, { "speech", "Speech", 2, MENU_I_speech }, { "recorder", "Voice recorder", 2, MENU_I_recorder }, { "keyboard", "Keyboard", 0, NULL }, { "sim", "Simulator", 0, NULL }, { "avatar", "Create another avatar", 0, NULL }, { "swap", "Swap trays", 0, NULL } };
 #define MENU_SCREENS_N 39
 /* the screens without Back in the bottom arc and why: */
 /*   setup_language: The first setup's language: the page before it found out how the screen is wired */
@@ -195,7 +195,7 @@ static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a seed phrase", 
 #define MENU_APP_CREATE "https://jonemo.com/#create"
 #define MENU_PHONE_SCAN LT("Scan this code")
 #define MENU_PHONE_BRING LT("Write it down, then bring it here")
-#define MENU_PHONE_SOUND LT("Listen for seed phrase")
+#define MENU_PHONE_SOUND LT("Receive by sound")
 #define MENU_PHONE_TYPE LT("Type the words")
 /* Settings > General > Reset, and a wallet's own Delete */
 #define MENU_RESET_MEMORY_LABEL LT("The device's memory")
@@ -405,7 +405,7 @@ static const struct { uint16_t s; const char *name; } MENU_PIN_WAITS[] = { { 0, 
 #define MENU_CODE_SIGNED LT("In Jonemo on the other device\nselect Scan signed transaction")
 #define MENU_CODE_SIGNED_LOW LT("Then tap Send it")
 #define MENU_CODE_LISTEN LT("Scan its lock, then play")
-#define MENU_CODE_LISTEN_SEED LT("Scan, then play there")
+#define MENU_CODE_LISTEN_SEED LT("Your phone plays the sound:\nscan it, no need to speak")
 #define MENU_CODE_SOUND_TEST LT("Scan its key, then play")
 #define MENU_CHECK_OPEN LT("It came unlocked: others may have heard it")
 #define MENU_CHECK_BIG_FEE LT("The fee is over a tenth of the amount")

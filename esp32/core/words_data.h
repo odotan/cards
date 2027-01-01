@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: 731d27b1b0bc032bd7971aa221dcab50efbbb6ba4c9f5603d68724ed0aba9bba */
+/* SHA-256 of shared/words.js: b9d4a89808a9c244645f99d7f5907d1990b958662ed19a7b7fc4e01352d2da71 */
 #pragma once
 #include "lang.h"
 #define W_COMMON_BACK LT("Back")
@@ -162,6 +162,7 @@
 #define W_SEED_WORDS_ONE_WAY LT("Your text makes your seed phrase. The phrase can't bring your text back.")
 #define W_SEED_CHECK_PAPER LT("Compare it with your paper. A different number means a typo.")
 #define W_SEED_PASS_NOW LT("Do you use a passphrase? Then add it now.")
+#define W_SEED_PASS_LOSE LT("Lose it, and your coins are lost too.")
 #define W_SEED_NEVER_SAVED LT("Never saved")
 #define W_SEED_NOT_A_TRANSACTION LT("Not a transaction")
 #define W_SEED_SOUND_WASNT_TRANSACTION_SIGN LT("That sound wasn't a transaction to sign.")
@@ -249,7 +250,7 @@
 #define W_HIDDEN_NUMBERS_FROM_OTHER_PAPER_12_24 LT("The numbers from the other paper, 12 to 24 of them")
 #define W_HIDDEN_PASSPHRASE LT("Passphrase")
 #define W_HIDDEN_EXTRA_WORD_OR_SENTENCE_ALSO LT("An extra word or sentence, also called the 25th word. Each one opens a different wallet, and none opens the usual one.")
-#define W_HIDDEN_WRITE_PAPER_EXACTLY_AS_TYPED LT("Write it on paper exactly as typed: capitals, spaces and punctuation all count. Without it, this wallet can't be opened, and this page doesn't keep it.")
+#define W_HIDDEN_WRITE_PAPER_EXACTLY_AS_TYPED LT("Write it on paper exactly as typed: capitals, spaces and punctuation all count. This page doesn't keep it. Lose it, and your coins are lost too.")
 #define W_HIDDEN_USE_THIS_PASSPHRASE LT("Use this passphrase")
 #define W_HIDDEN_ADD_PASSPHRASE LT("Add passphrase")
 #define W_HIDDEN_REMOVE_PASSPHRASE LT("Remove passphrase")
@@ -325,7 +326,7 @@
 #define W_WALLET_QR_ISNT_PUCKS_LOCK LT("That QR isn't the device's lock.")
 #define W_WALLET_THIS_WALLET LT("This wallet")
 #define W_WALLET_N_WORDS_PASSPHRASE LT("%d words and your passphrase")
-#define W_WALLET_PUCK_TAP_I_HAVE_WALLET_THEN LT("On the device, tap I have a seed phrase, then Listen for seed phrase. It shows a lock code. Scan it, and only your device can read the sound.")
+#define W_WALLET_PUCK_TAP_I_HAVE_WALLET_THEN LT("On the device, tap I have a seed phrase, then Receive by sound. It shows a lock code. Scan it, and only your device can read the sound.")
 #define W_WALLET_GOT_LOCK_HOLD_PUCK_NEAR LT("Got the lock. Hold the two close together and play it.")
 #define W_WALLET_PUCK_NOW_SHOWS_EIGHT_LETTERS LT("The device now shows eight letters and digits. They have to be the same as these:")
 #define W_WALLET_SLOW LT("Slow")
@@ -682,10 +683,9 @@
 #define W_UPDATE_ALMOST_READY_TRY_AGAIN_MINUTE LT("It is almost ready. Try again in a minute.")
 #define W_UPDATE_NEW_VERSION_NOT_SIGNED_BY_US LT("The new version is not signed by us, so Jonemo left it.")
 #define W_KEEP_WHAT LT("What is a seed phrase?")
-#define W_KEEP_WHAT_IS LT("12 to 24 words that open your wallet, on any device.")
-#define W_KEEP_WHAT_LOSE LT("Whoever has them can spend your coins. If you lose them, your coins are lost too.")
-#define W_KEEP_MORE LT("Tell me more")
-#define W_KEEP_WHERE LT("Where will you keep it?")
+#define W_KEEP_WHAT_IS LT("12 to 24 words that give you access to your coins on any device.")
+#define W_KEEP_WHAT_LOSE LT("Anyone who has these words can spend your coins. If you lose your words, your coins are lost too.")
+#define W_KEEP_WHERE LT("Where will you keep a copy?")
 #define W_KEEP_ON_PAPER LT("On paper, always")
 #define W_KEEP_ON_DEVICE LT("On this device")
 #define W_KEEP_ON_CARD LT("On an SD card")

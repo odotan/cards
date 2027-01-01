@@ -106,7 +106,7 @@ Optional, FAT32, up to 32 GB. The puck writes to it only when you tap Export to 
 and reads it only when you tap Load from the SD card on Home. Seeds come in by:
 - **New seed** on the puck: it makes the words from the chip's hardware noise and shows them four at a time
   to write on paper.
-- **Type your words**, or **Listen for seed**: the app plays the seed. Sound carries the seed through the
+- **Type 12 to 24 words**, or **Receive by sound**: the app plays the seed. Sound carries the seed through the
   air, so only in a quiet room with nobody else around.
 
 An exported card holds the words as plain text, as does a kept seed in the puck's flash without a PIN code

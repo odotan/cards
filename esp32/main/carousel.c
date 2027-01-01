@@ -24,7 +24,7 @@ typedef struct { char t[40]; bool big; const void *pic; int w, h; float full; ui
 #endif
 } face;   /* an item, flat: how much of each pixel it covers; full: its size in front, against that */
 static face faces[FACES]; static uint32_t face_n;
-typedef struct { carousel c; float said, z, like, mag, others; int r, finger; float step; int at, off, last, moved, side; float rest; uint8_t *px; int w, h; lv_obj_t *cv; float pos, v; uint32_t t; bool held, lost, soft_old; uint8_t *half_px, *quarter_px; /* soft: px at half and at a quarter of its size, blurred; soft_old: px changed since */ lv_timer_t *run, *nudge; uint32_t n0; bool nudged;
+typedef struct { carousel c; float said, z, like, mag, others; int r, finger; float step; int at, off, last, moved, first, side; float rest; uint8_t *px; int w, h; lv_obj_t *cv; float pos, v; uint32_t t; bool held, lost, soft_old; uint8_t *half_px, *quarter_px; /* soft: px at half and at a quarter of its size, blurred; soft_old: px changed since */ lv_timer_t *run, *nudge; uint32_t n0; bool nudged;
 #if WHOLE
     uint16_t *row; uint8_t *half; uint32_t room;            /* up: where each row starts in px, and half of how wide it is; room: how much there is */
 #endif
@@ -46,7 +46,7 @@ static face *face_room(int w, int h) {                      /* the one longest u
     if (WHOLE || !f->px || f->w * f->h != w * h) { heap_caps_free(f->px); f->px = WHOLE ? NULL : ui_room(w * h); }
     f->w = w; f->h = h; f->t[0] = 0; f->pic = NULL; f->used = 0; return WHOLE || f->px ? f : NULL;
 }
-static int box_wide;                                        /* how wide an item with a check box is, flat */
+static int box_wide;                                        /* how wide an item with a check mark is, flat */
 static const face *face_of(const char *t, const lv_image_dsc_t *pic, bool big) {   /* big: its letters are of 40 px, not of 28 */
     for (int i = 0; i < FACES; i++) if (faces[i].px && faces[i].used && (pic ? faces[i].pic == pic : !faces[i].pic && faces[i].big == big && !strcmp(faces[i].t, t))) { faces[i].used = ++face_n; return &faces[i]; }
     if (pic) {
@@ -58,15 +58,15 @@ static const face *face_of(const char *t, const lv_image_dsc_t *pic, bool big) {
         for (int y = 0; y < f->h; y++) memcpy(f->px + y * f->w, pic->data + y * pic->header.stride, f->w);
         f->pic = pic; f->full = STY_CAR_PIC / (float)f->h; f->used = ++face_n; return f;
     }
-    const char *const key = t; const int box = t[0] >= CAROUSEL_BOX && t[0] <= CAROUSEL_BOX + 8 ? t[0] - CAROUSEL_BOX : t[0] == CAROUSEL_BOX_OFF ? 9 : -1; if (box >= 0) { t++; big = false; }
+    const char *const key = t; const int box = t[0] >= CAROUSEL_BOX && t[0] <= CAROUSEL_BOX + 8 ? t[0] - CAROUSEL_BOX : -1; if (box >= 0) { t++; big = false; }
     lv_point_t sz; const lv_font_t *font = big ? &lv_font_montserrat_40 : &lv_font_montserrat_28; const int H = big ? BIG_H : FACE_H; const bool asked = big; lv_text_get_size(&sz, t, font, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE); if (big && sz.x > 340) { big = false; lv_text_get_size(&sz, t, font = &lv_font_montserrat_28, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE); } const bool lengthy = !big && sz.x > 340; if (lengthy) lv_text_get_size(&sz, t, font = &lv_font_montserrat_20, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
     const float side = 28 * STY_LIVE_PARTS_MARK; const int in = box < 0 ? 0 : (int)(side * 1.35f), w = LV_CLAMP(1, box < 0 ? sz.x : box_wide, 340); face *f = face_room(w, H); if (!f) return NULL;
     uint16_t *b = ui_room(w * H * 2); if (!b) return NULL; memset(b, 0, w * H * 2);
     static lv_draw_buf_t db; lv_draw_buf_init(&db, w, H, LV_COLOR_FORMAT_RGB565, w * 2, b, w * H * 2);
     lv_obj_t *cv = lv_canvas_create(lv_layer_top()); lv_obj_add_flag(cv, LV_OBJ_FLAG_HIDDEN); lv_canvas_set_draw_buf(cv, &db);
     lv_layer_t la; lv_canvas_init_layer(cv, &la); lv_draw_label_dsc_t d; lv_draw_label_dsc_init(&d); d.color = lv_color_white(); d.font = font; d.text = t;
-    lv_area_t ar = { in, (H - sz.y) / 2, w - 1, (H - sz.y) / 2 + sz.y - 1 }; if (box >= 0) d.opa = (lv_opa_t)(255 * (box == 9 ? STY_CHECK_OFF : STY_CHECK_NAME + (1 - STY_CHECK_NAME) * box / 8));
-    lv_draw_label(&la, &d, &ar); lv_canvas_finish_layer(cv, &la); if (box >= 0) { lv_canvas_init_layer(cv, &la); mark_draw(&la, side * .52f, H / 2.0f, side, box == 9 ? 0 : box / 8.0f, lv_color_white(), box == 9 ? d.opa : 255); lv_canvas_finish_layer(cv, &la); } lv_obj_delete(cv);
+    lv_area_t ar = { in, (H - sz.y) / 2, w - 1, (H - sz.y) / 2 + sz.y - 1 }; if (box >= 0) d.opa = (lv_opa_t)(255 * (STY_CHECK_NAME + (1 - STY_CHECK_NAME) * box / 8));
+    lv_draw_label(&la, &d, &ar); lv_canvas_finish_layer(cv, &la); if (box >= 0) { lv_canvas_init_layer(cv, &la); mark_draw(&la, side * .52f, H / 2.0f, side, box / 8.0f, lv_color_white(), 255); lv_canvas_finish_layer(cv, &la); } lv_obj_delete(cv);
     #if WHOLE
     const bool kept = face_pack(f, b); heap_caps_free(b); if (!kept) return NULL;
     #else
@@ -185,6 +185,7 @@ static void pull(wheel *q, int by) {                        /* by pixels: each w
     while (q->off <= -q->finger / 2) { int n = step(q, q->at, 1); if (n == q->at) { q->off = -q->finger / 2 + 1; q->v = 0; break; } q->at = n; q->off += q->finger; if (q->c.turned) q->c.turned(q->c.ctx, n, false); }
     while (q->off >= q->finger / 2) { int n = step(q, q->at, -1); if (n == q->at) { q->off = q->finger / 2 - 1; q->v = 0; break; } q->at = n; q->off -= q->finger; if (q->c.turned) q->c.turned(q->c.ctx, n, false); }
 }
+static int tap_of(const wheel *q) { return q->c.tapped ? STY_CAR_TAP_ON : STY_CAR_TAP; }   /* a finger that got no further than that is a tap; on a wheel whose items are there to be tapped it may shift more */
 static void stop(wheel *q) { if (q->run) { lv_timer_delete(q->run); q->run = NULL; } if (q->nudge) { lv_timer_delete(q->nudge); q->nudge = NULL; q->off = 0; } q->v = 0; }
 static void nudges(lv_timer_t *t) {                         /* once, a while after its page came, it turns a little to the side and back, so that one sees that it turns. As nudged() in js/carousel.js */
     wheel *q = lv_timer_get_user_data(t); if (!q->cv || lv_obj_get_screen(q->cv) != lv_screen_active() || q->c.n < 2 || !q->others) { q->n0 = lv_tick_get(); return; }   /* a list that is filled later waits until it has something to turn */ const float u = (lv_tick_elaps(q->n0) / 1000.0f - STY_CAR_NUDGE_WAIT_S) / STY_CAR_NUDGE_S; if (u <= 0) return;
@@ -205,24 +206,24 @@ static void touched(lv_obj_t *o, wheel *q, lv_event_code_t c, lv_point_t p) {
     if (low_hold && c == LV_EVENT_PRESSED) { low_has = true; low_at = p; }
     const int at = q->c.along ? (int)lrintf(q->c.along(q->c.ctx, c == LV_EVENT_PRESSED)) : q->c.up ? p.y : p.x;
     q->held = c == LV_EVENT_PRESSED || c == LV_EVENT_PRESSING;
-    if (c == LV_EVENT_PRESSED) { q->nudged = true; q->lost = q->run && fabsf(q->v) > STY_CAR_SNAP_SPEED; stop(q); q->last = at; q->side = p.x; q->moved = 0; q->t = lv_tick_get(); return; }   /* lost: this touch stopped it as it ran on, so it is no tap */
+    if (c == LV_EVENT_PRESSED) { q->nudged = true; q->lost = q->run && fabsf(q->v) > STY_CAR_SNAP_SPEED; stop(q); q->last = q->first = at; q->side = p.x; q->moved = 0; q->t = lv_tick_get(); return; }   /* lost: this touch stopped it as it ran on, so it is no tap */
     if (low_hold && c != LV_EVENT_PRESSED) { if (hypotf(p.x - low_at.x, p.y - low_at.y) >= STY_CAR_TAP) q->lost = true; if (c == LV_EVENT_PRESSING) return; }   /* nothing of it but a tap is the wheel's */
     if (c == LV_EVENT_PRESSING) {
-        int by = at - q->last; if (q->c.up && q->moved < STY_CAR_TAP && LV_ABS(p.x - q->side) > STY_CAR_TAP && LV_ABS(by) < LV_ABS(p.x - q->side)) { q->lost = true; return; }   /* a word's list is also swiped sideways, by its screen: that finger is no tap when it lifts */
-        q->last = at; q->moved += LV_ABS(by);
+        int by = at - q->last; if (q->c.up && q->moved < tap_of(q) && LV_ABS(p.x - q->side) > STY_CAR_TAP && LV_ABS(by) < LV_ABS(p.x - q->side)) { q->lost = true; return; }   /* a word's list is also swiped sideways, by its screen: that finger is no tap when it lifts */
+        q->last = at; q->moved = LV_MAX(q->moved, LV_ABS(at - q->first));
         const uint32_t ms = lv_tick_elaps(q->t); if (q->c.runs && ms >= 8) { q->v = 0.5f * q->v + 0.5f * by * 1000.0f / ms / q->finger; q->t = lv_tick_get(); }
         if (by && tight(q, by)) { q->rest += by * STY_CAR_SEAM_PULL; by = (int)q->rest; q->rest -= by; } else q->rest = 0;
         pull(q, by); paint(q); return;
     }
-    if (q->moved < STY_CAR_TAP && !q->lost && !q->c.along && c == LV_EVENT_RELEASED) {   /* a tap on one at the side brings it in front */
+    if (q->moved < tap_of(q) && !q->lost && !q->c.along && c == LV_EVENT_RELEASED) {   /* a tap on one at the side brings it in front */
         lv_area_t a; lv_obj_get_coords(o, &a); const int x = q->c.up ? p.y - (a.y1 + a.y2) / 2 : p.x - (a.x1 + a.x2) / 2, was = q->at;
-        q->at = step(q, q->at, q->c.bare ? (LV_ABS(x) > q->c.side(q->c.ctx) ? x > 0 ? 1 : -1 : 0) : q->c.high ? (int)lrintf(asinf(LV_CLAMP(-.99f, x / (float)q->r, .99f)) / .0174533f / q->c.step_deg) : LV_CLAMP(q->c.five || q->c.tall ? -2 : -1, (int)lrintf(x / (float)q->finger), q->c.five || q->c.tall ? 2 : 1));   /* on a high one the nearest, wherever it stands */
+        q->at = step(q, q->at, q->c.bare ? (LV_ABS(x) > q->c.side(q->c.ctx) ? x > 0 ? 1 : -1 : 0) : q->c.high ? (int)lrintf(asinf(LV_CLAMP(-.99f, (x - q->off) / (float)q->r, .99f)) / .0174533f / q->c.step_deg) : LV_CLAMP(q->c.five || q->c.tall ? -2 : -1, (int)lrintf(x / (float)q->finger), q->c.five || q->c.tall ? 2 : 1));   /* on a high one the nearest, wherever it stands */
         if (q->at == was && q->c.taps && LV_ABS(x) < q->finger / 2) q->at = step(q, was, 1);
         if (q->at != was) { int by = q->at - was; if (q->c.loop && LV_ABS(by) > q->c.n / 2) by += by < 0 ? q->c.n : -q->c.n; q->off = LV_CLAMP(-2, by, 2) * q->finger; }   /* which it glides to */
         if (q->at != was && q->c.turned) q->c.turned(q->c.ctx, q->at, false); if (q->c.tapped) q->c.tapped(q->c.ctx, q->at);
     }
     if (q->c.runs) {
-        if (lv_tick_elaps(q->t) > 80 || q->moved < STY_CAR_TAP) q->v = 0;
+        if (lv_tick_elaps(q->t) > 80 || q->moved < tap_of(q)) q->v = 0;
         q->v = LV_CLAMP(-STY_CAR_FASTEST, q->v, STY_CAR_FASTEST); q->pos = 0; q->t = lv_tick_get(); if (!q->run) q->run = lv_timer_create(run, 16, q);
         return;
     }

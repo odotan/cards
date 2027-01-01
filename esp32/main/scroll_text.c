@@ -29,6 +29,7 @@ bool scroll_text_at(const scroll_text *q, int r, scroll_at *at) {
     const float R = q->half * STY_SCROLL_TEXT_ROUND, a = (r - q->roll) * q->step / R; if (fabsf(a) >= 1.5f) return false; const float c = cosf(a), y = R * sinf(a); if (fabsf(y) > q->half) return false;
     *at = (scroll_at){ q->mid + y, 1 - STY_SCROLL_TEXT_SHRINK * (1 - c), powf(c, STY_SCROLL_TEXT_FADE) * (R > q->half ? LV_MIN(1.0f, (q->half - fabsf(y)) / (q->step / 2)) : 1) }; return at->opa > .02f;
 }
+float scroll_text_wide(float mid, float step) { const float y = fabsf(mid) + step / 2; return 2 * sqrtf(STY_SCROLL_TEXT_READ_RIM * STY_SCROLL_TEXT_READ_RIM - y * y); }
 float scroll_text_clear(const scroll_text *q) { return acosf(STY_SCROLL_TEXT_CLEAR) * q->half * STY_SCROLL_TEXT_ROUND / q->step; }
 float scroll_text_x(const scroll_text *q, int r, int i) { const spread s = spread_of(q, r); float x = s.x; for (int k = q->row[r]; k < i && k < s.end; k++) x += step_of(q, &s, k, s.end); return x; }
 int scroll_text_row(const scroll_text *q, float y) { int got = 0; float least = 1e6f; for (int r = 0; r < q->rows; r++) { scroll_at a; if (scroll_text_at(q, r, &a) && fabsf(y - a.y) < least) { least = fabsf(y - a.y); got = r; } } return got; }

@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.632",
+   "board": "big",
+   "file": "jonemo-big-v1.1.632.bin",
+   "sha256": "43c7c7a5bbc8d7a13d2fb1abb027da9cb58f6118059b830522c69a16f110902c",
+   "date": "2027-01-01",
+   "what": "A held circle counts down on its own page, Create another avatar goes one part a swipe, and the seed phrase is explained anew"
+ },
+ {
    "version": "1.1.631",
    "board": "big",
    "file": "jonemo-big-v1.1.631.bin",
    "sha256": "0dd47d95cabca60e518cfe2684b154bc5b450e8eef9010cc9af9034ecc95b4dd",
    "date": "2027-01-01",
+   "signed": "2027-01-01T03:47:59Z",
    "what": "A stripe at the bottom that hops to show the way back, Spanish on the device, and a clearer text about offline"
  },
  {

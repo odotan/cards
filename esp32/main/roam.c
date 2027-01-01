@@ -25,3 +25,9 @@ void roam_away(roam_ball *b, float top, float low) {
     const float x = b->x, y = b->y; for (int i = 0; i < 40; i++) { b->y = rnd(top + b->r, low - b->r); const float w = sqrtf(fmaxf(0, (STY_ROAM_RIM - b->r) * (STY_ROAM_RIM - b->r) - b->y * b->y)); b->x = rnd(-w, w); if (hypotf(b->x - x, b->y - y) > STY_ROAM_AWAY) break; }
     goes(b, rnd(0, 6.2832f));
 }
+float roam_beside(float x, float y, float out, float r, float edge, const roam_box *b, int n) {
+    float best = 1e9f, got = -1.5708f; for (int i = 0; i < 48; i++) {
+        const float u = (i + 1) / 2 * (i & 1 ? 1 : -1) * 6.2832f / 48, a = -1.5708f + u, X = x + out * cosf(a), Y = y + out * sinf(a); float bad = .1f * fabsf(u) / 3.1416f + .6f * fmaxf(0, sinf(a)) + 20 * fmaxf(0, hypotf(X, Y) + r - edge) / r;
+        for (int k = 0; k < n; k++) { const float dx = fmaxf(0, fmaxf(b[k].x0 - X, X - b[k].x1)), dy = fmaxf(0, fmaxf(b[k].y0 - Y, Y - b[k].y1)); bad += 2 * fmaxf(0, r + 2 - hypotf(dx, dy)) / r; } if (bad < best) { best = bad; got = a; }
+    } return got;
+}

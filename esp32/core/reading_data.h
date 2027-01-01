@@ -1,5 +1,5 @@
 /* reading_data.h - made by tools/reading_data.mjs from the app's shared/reading.js. Do not edit by hand. */
-/* SHA-256 of shared/reading.js: e0278932504fcd2406a30091de9d60d0871492dba7232f832741f3df13b199e2 */
+/* SHA-256 of shared/reading.js: 630b8b1f135d755c19db3d60c7d8d38f05abc810422c6e772305fc447273c2c5 */
 #pragma once
 #include <stdbool.h>
 typedef struct { const char *p; int needs; bool lead; } reading_part; /* needs: what the board must have for it (main/boards.h), 0 for any; lead: in larger letters, only the first */
@@ -12,19 +12,19 @@ static const reading_part READING_WHY_SAFE[] = {
     { "The code is open source, and every library is fixed to one published version, so anyone can check it.", 0, false },
 };
 static const reading_part READING_SEED_WORDS[] = {
-    { "Your words make\na seed.\nThe seed makes your private keys.\nThe keys make your addresses.\nChange one word, and everything changes.", 0, true },
-    { "Your seed phrase is 12 to 24 words. They are picked at random, or made from your own text, a story or a poem.", 0, false },
-    { "The words make your seed: 128 characters, 0 to 9 and a to f. A passphrase changes it. A text of your own can make a seed too, without the words. You never have to see it or write it down.", 0, false },
-    { "The seed makes your private keys. They sign when you send coins.", 0, false },
-    { "Each private key makes its public key. With that one, anyone can check that you signed.", 0, false },
-    { "The public keys make your addresses. That's where your coins come in.", 0, false },
-    { "It only works downwards. Nobody gets from an address to your private keys, or from a key to your seed.", 0, false },
-    { "The same words always make the same seed, so your paper brings everything back.", 0, false },
+    { "Your words are\nyour \"seed phrase\".\nThe seed phrase is turned into your seed, a string of 128 characters.\nThe seed makes your private keys, which let you send coins.\nEach private key makes its public address, which lets you receive coins.\nAny mistake or change in your words changes everything.", 0, true },
+    { "Standard seed phrases are 12 to 24 random words. Jonemo can also make them from your own text, or from a story or a poem that it generates for you.", 0, false },
+    { "You can add a passphrase, so found words alone aren't enough.", 0, false },
+    { "It only goes one way. Nobody can get from your public address to your private key, or from a key to your seed.", 0, false },
+    { "The same words always make the same seed. A copy of your words on paper is the best backup of your coins.", 0, false },
 };
-static const reading_part READING_ONLINE_OFFLINE[] = {
-    { "Online is easier.\nOffline is safer.", 0, true },
+static const reading_part READING_ONLINE[] = {
+    { "Online is easier.", 0, true },
     { "Online, this device shows your amounts, makes a payment, signs it and sends it, all by itself.", 0, false },
     { "The risk: your private keys are on a device that is on the internet. Through a fault in the software, somebody far away could get at them.", 0, false },
+};
+static const reading_part READING_OFFLINE[] = {
+    { "Offline is safer.", 0, true },
     { "Offline, this device never joins a Wi-Fi. Another one, a phone or a computer, goes online for it.", 0, false },
     { "That one only ever gets your watch key. With it, it sees your coins and prepares a payment, but it can't spend anything.", 0, false },
     { "This device shows you the payment and signs it once you agree. Your words and your private keys never leave it.", 0, false },

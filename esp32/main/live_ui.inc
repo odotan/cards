@@ -1,6 +1,6 @@
 /* live_ui.inc: the pages that lay themselves out round the screensaver and the avatar, a part of ui.c. shared/styles.js live.
    Three of them, Settings > Avatar, its Parts, and the screensaver's Clock, are live: behind what stands on them somebody is drawn, alive, by js/avatar-stage.js through js/jspage.h. He stays in his place */
-static struct { lv_obj_t *scr, *wheel; lv_timer_t *t; int side; const float *stand; uint32_t flip, last; int flipped; bool clock, held; float dx; lv_obj_t *name, *secs, *dots, *side_dots, *veil; uint32_t since; int seen; } lp;   /* flip, flipped: when which part went on or off; clock: the page is the clock's; dx: how far the one on it is beside its place, held: under a finger; veil: the page's color under what is written on the clock's; since: when that was last asked for, seen: how much of it shows, 0 to 16 */
+static struct { lv_obj_t *scr, *wheel; lv_timer_t *t; int side; const float *stand; uint32_t flip, last; int flipped; bool clock, held, parts; float dx; lv_obj_t *name, *secs, *dots, *side_dots, *veil; uint32_t since; int seen; } lp;   /* flip, flipped: when which part went on or off; clock: the page is the clock's, parts: it is Parts; dx: how far the one on it is beside its place, held: under a finger; veil: the page's color under what is written on the clock's; since: when that was last asked for, seen: how much of it shows, 0 to 16 */
 static void live_gone(lv_event_t *e) { if (lv_event_get_target(e) != lp.scr) return; lv_timer_delete(lp.t); memset(&lp, 0, sizeof lp); }
 static void live_stage(void) { jspage_who w = saver_is(); w.who = lp.clock ? saver_who() : av_who; w.clock = lp.clock ? clock_face + 1 : 0; jspage_stage(&w); }
 static void live_room(void) { jspage_room(180 * (lp.side * lp.stand[0] + lp.dx), 180 * lp.stand[1], lp.stand[2]); }
@@ -8,9 +8,10 @@ static void clocks_seen(int to) {                            /* the name, the do
     if (to == lp.seen) return; lp.seen = to; lv_obj_t *const o[] = { lp.name, lp.secs, lp.dots, lp.side_dots }; for (int i = 0; i < 4; i++) { lv_obj_set_style_opa(o[i], (lv_opa_t)(255 * to / 16), 0); lv_obj_invalidate(o[i]); } lv_obj_invalidate(lp.veil);
 }
 static int clocks_left(void) { return lp.held ? 16 : (int)lrintf(16 * LV_CLAMP(0.0f, 1 - (lv_tick_elaps(lp.since) / 1000.0f - STY_LIVE_CLOCKS_STAYS_S) / STY_LIVE_CLOCKS_FADES_S, 1.0f)); }
+static uint8_t part_of[MENU_CHECKS_PARTS_N]; static int part_n; static bool part_list(void);   /* what the wheel of Parts has on it, from the top down */
 static void live_tick(lv_timer_t *t) {
     if (lp.clock) { const float dt = LV_MIN(lv_tick_elaps(lp.last), 60u) / 1000.0f; lp.last = lv_tick_get(); clocks_seen(clocks_left()); if (!lp.dx || lp.held) return; lp.dx *= expf(-STY_LIVE_CLOCKS_PACE * dt); if (fabsf(lp.dx) < .004f) lp.dx = 0; live_room(); return; }
-    if (!lp.flip || lp.scr != lv_screen_active() || show_on() || fm.on) return; if (lv_tick_elaps(lp.flip) > STY_CHECK_MS) lp.flip = 0; carousel_set(lp.wheel, carousel_at(lp.wheel));
+    if (lp.parts && part_list()) carousel_count(lp.wheel, part_n, carousel_at(lp.wheel)); if (!lp.flip || lp.scr != lv_screen_active() || show_on() || fm.on) return; if (lv_tick_elaps(lp.flip) > STY_CHECK_MS) lp.flip = 0; carousel_set(lp.wheel, carousel_at(lp.wheel));
 }
 static lv_obj_t *live_page(const char *id, const float *stand) {   /* an avatar has a light page of his own, Jonemo and a clock the dark one */
     const bool clock = !strcmp(id, "clocks");
@@ -78,19 +79,20 @@ static void screen_avatars(lv_event_t *e) {
     lv_obj_t *b[2]; for (int i = 0; i < n; i++) b[i] = round_ball(s, it[i].label, lp.side * ball[i][0], ball[i][1], ball[i][2], lv_color_mix(LIGHT, NAVY, (uint8_t)lrintf(255 * shade[i])), shade[i] < .45f ? LIGHT : NAVY, it[i].go);
     live_shows(settings_back, screen_avatars); for (int i = 0; i < n; i++) round_falls(b[i], lp.side * ball[i][0] * LCD_R, 140 * i);
 }
-/* What he has on, a wheel with a check box at each name: shared/menu.js parts. A tap on one puts it on him or takes it off */
+/* What he has on, a wheel with a check mark at each name: shared/menu.js parts. A tap on one puts it on him or takes it off */
 static bool part_there(int i) { return av_who == 0 ? face_key(parts_box[i].key) < F_N : av_who == 1 ? jspage_has() >> i & 1 : true; }   /* the one chosen has something for that box */
 static bool part_on(int i) { if (av_who) return part_there(i) && av_parts >> i & 1; const int k = face_key(parts_box[i].key); return k < F_N && face_set[k]; }
-static void part_item(void *ctx, int i, char *b, size_t n, const lv_image_dsc_t **pic) {
-    const bool on = part_on(i); float go = on; if (lp.flip && lp.flipped == i) { const float t = ease_soft(LV_MIN(1.0f, lv_tick_elaps(lp.flip) / (float)STY_CHECK_MS)); go = on ? t : 1 - t; } snprintf(b, n, "%c%s", part_there(i) ? CAROUSEL_BOX + (int)lrintf(8 * go) : CAROUSEL_BOX_OFF, LT(parts_box[i].label));
+static bool part_list(void) { int n = 0; bool news = false; for (int i = 0; i < MENU_CHECKS_PARTS_N; i++) if (part_there(i)) { news |= n >= part_n || part_of[n] != i; part_of[n++] = (uint8_t)i; } news |= n != part_n; part_n = n; return news; }
+static void part_item(void *ctx, int k, char *b, size_t n, const lv_image_dsc_t **pic) {
+    const int i = part_of[k]; const bool on = part_on(i); float go = on; if (lp.flip && lp.flipped == i) { const float t = ease_soft(LV_MIN(1.0f, lv_tick_elaps(lp.flip) / (float)STY_CHECK_MS)); go = on ? t : 1 - t; } snprintf(b, n, "%c%s", CAROUSEL_BOX + (int)lrintf(8 * go), LT(parts_box[i].label));
 }
-static void part_tapped(void *ctx, int i) {
-    if (!part_there(i)) return; const int k = face_key(parts_box[i].key), w = face_key(parts_box[i].with); click_play();
+static void part_tapped(void *ctx, int at) {
+    const int i = part_of[at], k = face_key(parts_box[i].key), w = face_key(parts_box[i].with); click_play();
     if (av_who) { av_parts ^= 1 << i; setting_save_int("av_parts", av_parts); } else { face_set[k] = !face_set[k]; if (w < F_N) face_set[w] = face_set[k]; face_keep(); } lp.flipped = i; lp.flip = LV_MAX(lv_tick_get(), 1u); live_stage();
 }
 static void screen_parts(lv_event_t *e) {
-    static const float stand[3] = STY_LIVE_PARTS_STAND, w[4] = STY_LIVE_PARTS_WHEEL; static int at = STY_LIVE_PARTS_FIRST; lv_obj_t *const s = live_page("parts", stand);
-    lp.wheel = carousel_make(s, (int)lrintf(LCD_R * (1 + lp.side * w[0])), (int)lrintf(LCD_R * (1 + w[1])), &(carousel){ .n = MENU_CHECKS_PARTS_N, .up = true, .high = (int)lrintf(STY_LIVE_PARTS_HIGH * LCD_R), .step_deg = STY_LIVE_PARTS_STEP, .runs = true, .wide = (int)lrintf(w[2] * LCD_R), .px = (int)w[3], .item = part_item, .tapped = part_tapped, .ink = LIGHT }, at); live_shows(screen_avatars, screen_parts);
+    static const float stand[3] = STY_LIVE_PARTS_STAND, w[4] = STY_LIVE_PARTS_WHEEL; lv_obj_t *const s = live_page("parts", stand); lp.parts = true; part_list();
+    lp.wheel = carousel_make(s, (int)lrintf(LCD_R * (1 + lp.side * w[0])), (int)lrintf(LCD_R * (1 + w[1])), &(carousel){ .n = part_n, .up = true, .high = (int)lrintf(STY_LIVE_PARTS_HIGH * LCD_R), .step_deg = STY_LIVE_PARTS_STEP, .runs = true, .wide = (int)lrintf(w[2] * LCD_R), .px = (int)w[3], .item = part_item, .tapped = part_tapped, .ink = LIGHT }, LV_MIN(STY_LIVE_PARTS_FIRST, part_n - 1)); live_shows(screen_avatars, screen_parts);
 }
 /* Settings > Display > Screensaver: three rows, a name or a switch at the left and its wheel at the right. A wheel whose switch is off is small and faint; switched on, it grows in */
 enum { SV_AFTER, SV_WHO, SV_KIND, SV_ROWS };

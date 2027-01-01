@@ -9,6 +9,8 @@ extern "C" {
 bool jspage_open(const char *file, const char *page, int side);  /* file: what the script puts on window, "CIRCLE_AVATAR"; page: which of its screens; side: the glass, in points. false: no memory for it */
 typedef struct { int kind; uint32_t rgb; float size; } jspage_look;
 bool jspage_eyes(jspage_look *e);                            /* the eyes of the avatar he made, read from what the page "avatar" has kept: which kind of js/avatar-parts.js, their colour, 0 to 1. false: he has made none */
+void jspage_used(bool yes);                                  /* any time: the avatar he made is the one on the screensaver, and the page "avatar" shows its check mark pale */
+bool jspage_uses(void);                                      /* once after a tap on that check mark: he is to be the one from now on */
 bool jspage_kept(const char *file);                          /* a page of that file has written something down */
 typedef struct {                                             /* the page "stage", js/avatar-stage.js: who: 0 Jonemo, 1 the avatar he made, 2 somebody new, under 0 nobody; parts: a bit for each that those two have on, shared/menu.js parts; on: does Jonemo have that one */
     int who, parts, clock, seconds; bool glide; bool (*on)(const char *part); const uint16_t *ground; uint32_t ink[2];   /* clock: 0 none, 1 with hands, 2 with digits, 3 any; seconds: how, 0 none, and whether they glide or jump; ground: the page under a clock and Jonemo, side by side points, or NULL for a plain one; ink: with a ground, the color of what is written on it, and the quieter one */

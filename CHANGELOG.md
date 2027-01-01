@@ -2,6 +2,22 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.632 (2027-01-01)
+
+A held circle counts down on its own page, and the seed phrase is explained anew
+- Two circles that are to be held: while one is held, the page stays as it is, with its words and the eyes. A ring fills up round the finger and a small disc on it has the seconds left, where it covers least. The other circle goes on moving and bounces off the ring. Before a reset, before deleting a wallet and for the lighter questions, in the app too.
+- The first page after a reset: the circles 1 to 4 are larger, of one color, fall in, bounce and come to rest at the bottom like every other button. Each tap starts the ten seconds again.
+- I have a seed phrase: the circles say what they do, "Type 12 to 24 words", the largest and on the right, "Type my own text" and "Receive by sound", and so do the lines that come beside them. The app has Type my own text there too. The page behind Receive by sound says that the phone plays the sound and nobody has to speak.
+- "Create avatar" is named "Create another avatar". A swipe sideways goes one part further, never more, and takes the same way as a swipe up or down; a tap on a name still goes straight there. A check mark on the left puts this avatar on the screensaver, and is pale once he is there.
+- Settings > Avatar > Parts shows only what the chosen avatar has; with Random, all of them. A tap on a name counts from a little further off.
+- What is a seed phrase?, in the first setup: an arrow before the heading unfolds the long text, in place of the line Tell me more; a tap on the heading or a swipe up folds it. On the page about going online each of the two headings has its own arrow and its own text.
+- The texts on that page are new: what the words open and who can spend with them, then how the words become a seed, the seed the private keys and each of them its public address, and that it only goes one way.
+- The setup asks "Where will you keep a copy?".
+- A check mark has no circle round it any more. One that isn't chosen is there as a trace, and a tap draws it in full ink, on every page that has them, in the app too.
+- Text that scrolls in the curved view is wider: three to four words a row, in the middle nearly from edge to edge, at the same size.
+- Date & Time: AM and PM are larger, and the time and the time zone stand with even room around them, with 24-hour and without.
+- Passphrase: where one is added, the page says that the coins are lost with it, in the app in all its languages.
+
 ## v1.1.631 (2027-01-01)
 
 A stripe that hops shows the way back, and Spanish is on the device

@@ -17,10 +17,10 @@ tapped marble's colour.
   - Any text: Generate a poem or story (core/story.c and core/poem.c, as the app's), or Enter my own (keyboard or speech). Gives a 12-word seed, the same as the app.
   - Spin a seed: swipe to throw a wheel of 64 numbers, 22 spins for 12 words, 43 for 24.
   - Mnemonic phrase: new BIP-39 words from the puck's own randomness.
-- On my phone ("Make it in the app, write it down, then bring it here"): Listen for seed, Type the words.
+- On my phone ("Make it in the app, write it down, then bring it here"): Receive by sound, Type the words.
 
 ## I have a seed phrase ("Bring its seed from your paper")
-- Type my text, Type my words (count 12/24, then words), Listen for seed, Load from SD (only on the user's tap), Back.
+- Type my own text, Type 12 to 24 words (count 12/24, then words), Receive by sound, Load from SD (only on the user's tap), Back.
 
 ## After a seed is made or brought
 - Words screen (screen_words), story screen with word editing (screen_story), a check of the written words, then
@@ -45,7 +45,7 @@ The menu is written once, in shared/menu.js, for the web app and Jonemo alike.
 
 - General: About (version, memory, storage, and frame times while Frame rate is on), Software update, Reset.
 - Security (with a wallet open on the web): PIN code and, with one on, Number grid (big puck only), Backup, Add another wallet, Forget seed on restart.
-- Face: Show avatar, Show tips, what he wears, Create avatar.
+- Face: Show avatar, Show tips, what he wears, Create another avatar.
 - Screen: Colors, Brightness (Dim, Screen off, QR off), Rotation, Flat look, Invert colors, Mirror.
 - Extras: Swap tray, Voice recorder, Line stories, Game, Music, Clock, Word list, Sing, Sound, Advanced (Capitals,
   Frame rate, Simulator, Keyboard).

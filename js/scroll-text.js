@@ -2,6 +2,7 @@
    little more room between its letters and words alike, but on a page that only explains; the last row of a line that ends there, and one that would need too much, stay as they are. The text itself never changes. Jonemo has the same in main/scroll_text.c; the numbers are
    shared/styles.js scroll_text.
    SCROLL_TEXT.at(d, step, half)  a row that is d rows from the middle: { y, s, opa }, or null where it is out of sight
+   SCROLL_TEXT.wide(mid, step)    how wide the rows of a page that is only read may be: the one in the middle, at mid, goes nearly to the glass's edge
    SCROLL_TEXT.reader(RO)         a text that is only read, its parts an empty row apart: draw(x, parts, box) once a frame; RO: one area of js/circle-scroll.js, which a finger, the wheel and the bottom arc turn. y, what is beyond, max: RO's.
    SCROLL_TEXT.field(el, api)     draws what is typed in the textarea el this way, in its place: the field itself stays, unseen, for the keyboard, the clipboard and screen readers. draw(x, box) once a frame. Plain script, no library. */
 window.SCROLL_TEXT = (() => {
@@ -68,5 +69,6 @@ window.SCROLL_TEXT = (() => {
       },
     };
   }
-  return { at, field, reader };
+  const wide = (mid, step) => 2 * Math.sqrt(S.read.rim ** 2 - (Math.abs(mid) + step / 2) ** 2);   // px of the 360 glass
+  return { at, field, reader, wide };
 })();

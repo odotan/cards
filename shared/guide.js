@@ -37,7 +37,7 @@ window.SHARED_GUIDE = {
   "words":    { "say": ["Write these words", "on paper, in order."], "look": ["page", "you"], "then": "page", "stay": 1.6, "before": true },
   "number":   { "say": ["Write this number", "down too."], "look": ["page", "you"], "then": "page", "stay": 1.6, "before": true },
   "letters":  { "say": ["Type the first letters,", "then tap your word."], "look": ["page", "page"], "then": "page", "stay": 1.6, "before": true },
-  "play_seed":{ "say": ["Scan the code, then", "press Play over there."], "look": ["you", "you"], "then": "you", "stay": 1.6, "before": true },
+  "play_seed":{ "say": ["No need to speak. Scan,", "and your phone plays it."], "look": ["you", "you"], "then": "you", "stay": 1.6, "before": true },
   "wallet":   { "say": ["This is your wallet.", "Pick any circle."], "look": ["you", "circles"], "then": "circles" },
   "addresses":{ "say": ["Pick a coin to see", "its address."], "look": ["circles", "you"], "then": "circles" },
   "address":  { "say": ["Show this code", "to get paid."], "look": ["you", "you"], "then": "you", "stay": 1.6, "before": true },
@@ -81,8 +81,8 @@ window.SHARED_GUIDE = {
   "create": { "on_puck": ["Tap here to make", "them on this device."], "on_phone": ["Tap here to make", "them on another device."] },
   "on_puck": { "any": ["Tap here for a story,", "or a text of your own."], "spin": ["Tap here to spin one,", "by swiping."], "mnem": ["Tap here for a mnemonic", "phrase, a list of words."] },
   "ways": { "any": ["Tap here for a story,", "or a text of your own."], "mnem": ["Tap here for a mnemonic", "phrase, a list of words."] },
-  "on_phone": { "sound": ["Tap here to listen", "for a seed phrase."], "type": ["Tap here to type", "the words."] },
-  "have": { "type_text": ["Tap here to type text,", "if you have a story."], "type_words": ["Tap here to type words,", "if they're on your paper."], "sound": ["Tap here to listen", "for a seed phrase."] }
+  "on_phone": { "sound": ["Your phone plays it,", "this device picks it up."], "type": ["Tap here to type", "the words."] },
+  "have": { "type_text": ["Wrote your own text", "or story? Tap here."], "type_words": ["12 to 24 words", "on your paper? Tap here."], "sound": ["Your phone plays it,", "this device picks it up."] }
  },
  "quiet_tips": {
   "wallet": { "which": "it is there only while a hidden wallet is open, and he doesn't speak of a hidden wallet unasked" },

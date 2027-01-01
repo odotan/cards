@@ -2,7 +2,7 @@
    SHARED-READING-JSON lines (puck-firmware/tools/reading_data.mjs). */
 /* SHARED-READING-JSON */
 window.SHARED_READING = {
- "about": "What the row Why is Jonemo safe? on About opens, for the web app and Jonemo: each part a few short sentences. On Jonemo the opened row scrolls, and only then. seed_words, online_offline: what Tell me more unfolds on the setup's pages about the seed phrase and about going online. lead: a first part that says it all in short, in larger letters. on: where it stands",
+ "about": "What the row Why is Jonemo safe? on About opens, for the web app and Jonemo: each part a few short sentences. On Jonemo the opened row scrolls, and only then. seed_words, online, offline: what the arrow before a heading unfolds on the setup's pages about the seed phrase and about going online. lead: a first part that says it all in short, in larger letters. on: where it stands",
  "why_safe": [
   {"p": "Your phrase and your keys are worked out in this page, on this device. The page never sends them anywhere.", "on": ["web"]},
   {"p": "The page goes online to look for a new version, to see what is on your addresses, and to send a payment. The sites it asks see your addresses, never your phrase or your keys.", "on": ["web"]},
@@ -16,19 +16,19 @@ window.SHARED_READING = {
   {"p": "The code is open source, and every library is fixed to one published version, so anyone can check it.", "on": ["web", "puck"]}
  ],
  "seed_words": [
-  {"p": "Your words make\na seed.\nThe seed makes your private keys.\nThe keys make your addresses.\nChange one word, and everything changes.", "on": ["puck"], "lead": true},
-  {"p": "Your seed phrase is 12 to 24 words. They are picked at random, or made from your own text, a story or a poem.", "on": ["puck"]},
-  {"p": "The words make your seed: 128 characters, 0 to 9 and a to f. A passphrase changes it. A text of your own can make a seed too, without the words. You never have to see it or write it down.", "on": ["puck"]},
-  {"p": "The seed makes your private keys. They sign when you send coins.", "on": ["puck"]},
-  {"p": "Each private key makes its public key. With that one, anyone can check that you signed.", "on": ["puck"]},
-  {"p": "The public keys make your addresses. That’s where your coins come in.", "on": ["puck"]},
-  {"p": "It only works downwards. Nobody gets from an address to your private keys, or from a key to your seed.", "on": ["puck"]},
-  {"p": "The same words always make the same seed, so your paper brings everything back.", "on": ["puck"]}
+  {"p": "Your words are\nyour \"seed phrase\".\nThe seed phrase is turned into your seed, a string of 128 characters.\nThe seed makes your private keys, which let you send coins.\nEach private key makes its public address, which lets you receive coins.\nAny mistake or change in your words changes everything.", "on": ["puck"], "lead": true},
+  {"p": "Standard seed phrases are 12 to 24 random words. Jonemo can also make them from your own text, or from a story or a poem that it generates for you.", "on": ["puck"]},
+  {"p": "You can add a passphrase, so found words alone aren’t enough.", "on": ["puck"]},
+  {"p": "It only goes one way. Nobody can get from your public address to your private key, or from a key to your seed.", "on": ["puck"]},
+  {"p": "The same words always make the same seed. A copy of your words on paper is the best backup of your coins.", "on": ["puck"]}
  ],
- "online_offline": [
-  {"p": "Online is easier.\nOffline is safer.", "on": ["puck"], "lead": true},
+ "online": [
+  {"p": "Online is easier.", "on": ["puck"], "lead": true},
   {"p": "Online, this device shows your amounts, makes a payment, signs it and sends it, all by itself.", "on": ["puck"]},
-  {"p": "The risk: your private keys are on a device that is on the internet. Through a fault in the software, somebody far away could get at them.", "on": ["puck"]},
+  {"p": "The risk: your private keys are on a device that is on the internet. Through a fault in the software, somebody far away could get at them.", "on": ["puck"]}
+ ],
+ "offline": [
+  {"p": "Offline is safer.", "on": ["puck"], "lead": true},
   {"p": "Offline, this device never joins a Wi-Fi. Another one, a phone or a computer, goes online for it.", "on": ["puck"]},
   {"p": "That one only ever gets your watch key. With it, it sees your coins and prepares a payment, but it can't spend anything.", "on": ["puck"]},
   {"p": "This device shows you the payment and signs it once you agree. Your words and your private keys never leave it.", "on": ["puck"]},

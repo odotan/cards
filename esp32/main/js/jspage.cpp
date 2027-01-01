@@ -68,6 +68,8 @@ bool jspage_eyes(jspage_look *e) {
 static jspage_who st = { 0, 0xFFFF }; static int has_ = 0xFFFF; static volatile float room_x, room_y, room_k = 1; static struct tm now_;   /* what the page asks of the device: jspage_stage, jspage_room, the time */
 #define ASKS(name, v) static V a_##name(V *, int, const V *) { return N(v); }
 ASKS(who, st.who) ASKS(parts, st.parts) ASKS(clock, st.clock) ASKS(seconds, st.seconds) ASKS(glide, st.glide) ASKS(half, clock_half())  ASKS(hour, now_.tm_hour) ASKS(minute, now_.tm_min) ASKS(second, LV_MIN(now_.tm_sec, 59))
+static volatile bool used_, uses_; ASKS(used, used_) static V a_use(V *, int, const V *) { used_ = uses_ = true; return UNDEF; }
+void jspage_used(bool yes) { if (!uses_) used_ = yes; } bool jspage_uses(void) { const bool u = uses_; uses_ = false; return u; }
 static V a_has(V *, int n, const V *a) { if (n) has_ = (int)num(a[0]); return UNDEF; }
 static V a_on(V *, int n, const V *a) { return N(n && a[0].t == T_STR && st.on && st.on(a[0].s->c)); }
 /* An avatar on his way across the glass (js/avatar-stage.js, bounce.c). measure: the next picture has only his head, as it stands in the middle, and his outline is taken from it; bent, x, y, k: does the picture that is drawn now need its dent, and where its middle is and how big it is */
@@ -107,7 +109,7 @@ static void ride_bend(uint16_t *p) {                                       /* he
         uint32_t c = between(between(apart(q[0]), apart(q[1]), a), between(apart(q[BOX]), apart(q[BOX + 1]), a), b); if (rim < 1) c = between(apart(flat), c, (uint32_t)(rim * 32)); p[y * side + x] = (uint16_t)(c | c >> 16);
     }
 }
-static const struct { const char *name; V (*f)(V *, int, const V *); } ASKED[] = { { "who", a_who }, { "parts", a_parts }, { "clock", a_clock }, { "seconds", a_seconds }, { "glide", a_glide }, { "half", a_half }, { "room_x", a_room_x }, { "room_y", a_room_y }, { "room_k", a_room_k }, { "hour", a_hour }, { "minute", a_minute }, { "second", a_second }, { "has", a_has }, { "on", a_on }, { "bounce_go", a_bounce_go }, { "bounce_off", a_bounce_off }, { "bounce_step", a_bounce_step }, { "bounce_end", a_bounce_end }, { "bounce_on", a_bounce_on }, { "bounce_x", a_bounce_x }, { "bounce_y", a_bounce_y }, { "bounce_a", a_bounce_a }, { "bounce_k", a_bounce_k }, { "bounce_mid", a_bounce_mid }, { "bounce_u", a_bounce_u }, { "bounce_v", a_bounce_v }, { "bounce_since", a_bounce_since } };
+static const struct { const char *name; V (*f)(V *, int, const V *); } ASKED[] = { { "who", a_who }, { "parts", a_parts }, { "clock", a_clock }, { "seconds", a_seconds }, { "glide", a_glide }, { "half", a_half }, { "room_x", a_room_x }, { "room_y", a_room_y }, { "room_k", a_room_k }, { "hour", a_hour }, { "minute", a_minute }, { "second", a_second }, { "has", a_has }, { "used", a_used }, { "use", a_use }, { "on", a_on }, { "bounce_go", a_bounce_go }, { "bounce_off", a_bounce_off }, { "bounce_step", a_bounce_step }, { "bounce_end", a_bounce_end }, { "bounce_on", a_bounce_on }, { "bounce_x", a_bounce_x }, { "bounce_y", a_bounce_y }, { "bounce_a", a_bounce_a }, { "bounce_k", a_bounce_k }, { "bounce_mid", a_bounce_mid }, { "bounce_u", a_bounce_u }, { "bounce_v", a_bounce_v }, { "bounce_since", a_bounce_since } };
 void jspage_stage(const jspage_who *w) { st = *w; }
 void jspage_room(float x, float y, float k) { room_x = x; room_y = y; room_k = k; }
 int jspage_has(void) { return has_; }
