@@ -11,10 +11,10 @@ typedef struct { int kind; uint32_t rgb; float size; } jspage_look;
 bool jspage_eyes(jspage_look *e);                            /* the eyes of the avatar he made, read from what the page "avatar" has kept: which kind of js/avatar-parts.js, their colour, 0 to 1. false: he has made none */
 bool jspage_kept(const char *file);                          /* a page of that file has written something down */
 typedef struct {                                             /* the page "stage", js/avatar-stage.js: who: 0 Jonemo, 1 the avatar he made, 2 somebody new, under 0 nobody; parts: a bit for each that those two have on, shared/menu.js parts; on: does Jonemo have that one */
-    int who, parts, clock, seconds; bool head; bool (*on)(const char *part); const uint16_t *ground;   /* clock: 0 none, 1 with hands, 2 with digits, 3 any; seconds: how, 0 none; head: only his head, small; ground: the page under the clock, side by side points, or NULL for a plain one */
+    int who, parts, clock, seconds; bool glide; bool (*on)(const char *part); const uint16_t *ground;   /* clock: 0 none, 1 with hands, 2 with digits, 3 any; seconds: how, 0 none, and whether they glide or jump; ground: the page under a clock and Jonemo, side by side points, or NULL for a plain one */
 } jspage_who;
-void jspage_stage(const jspage_who *w);                      /* before it opens */
-void jspage_room(float y, float k);                          /* and any time: how far under the middle he stands, in points of 360, and how big */
+void jspage_stage(const jspage_who *w);                      /* before it opens, and any time after that: it shows the new one from then on */
+void jspage_room(float x, float y, float k);                 /* any time: how far beside and under the middle he stands, in points of 360, and how big */
 int jspage_has(void);                                        /* a bit for each part the avatar he made has at all, as the last "stage" saw it */
 void jspage_finger(int what, float x, float y);              /* 0 down, 1 on its way, 2 up; in points */
 const uint16_t *jspage_picture(bool *fresh);                 /* the newest one, whole until the next call; NULL: none yet. fresh: it wasn't there the last time */

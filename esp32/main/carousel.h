@@ -5,7 +5,7 @@
 typedef struct {
     int n;                                                  /* how many items */
     bool up, loop, runs;                                    /* one above another; after the last comes the first; a flick runs on (long lists) */
-    bool seam;                                              /* a round one with an end: a line between its last and its first, more room there, harder to pull past, and a flick stops */
+    bool seam;                                              /* a round one with an end: harder to pull past it, and a flick stops there. One that isn't round stops at its first and its last, gives a little and springs back */
     bool bare;                                              /* only its turning: its screen draws the items, where rolls says it stands */
     float (*side)(void *ctx);                               /* bare: how far from the middle a tap has to be to bring the one beside it, pixels */
     int high; float step_deg, beside, mag; bool band;       /* one of its own height: so high, so many degrees from one to the next, beside: the ink of those next to the one in front, which is mag times as big and, with band, has a shade behind it */
@@ -18,11 +18,15 @@ typedef struct {
     const char *lines;                                      /* the items, one a line, which must stay in place; or */
     void (*item)(void *ctx, int i, char *b, size_t size, const lv_image_dsc_t **pic);   /* each one's writing in b, or its picture (A8) */
     void (*turned)(void *ctx, int i, bool done);            /* item i came to the front under a finger; done: it was let go there */
+    void (*tapped)(void *ctx, int i);                       /* a tap on item i, which comes to the front with it */
     void (*rolls)(void *ctx, float at);                     /* where it stands, between two items as well, each time it moves */
     float (*along)(void *ctx, bool down);                   /* where the finger is along it, for a screen that turns under it; NULL: x, or y for up; down: it just touched */
     void *ctx;
     lv_color_t ink;
 } carousel;
+/* An item whose text begins with CAROUSEL_BOX has a check box before it and is as wide as the wheel, so that they stand one under the other: plus 0 to 8, how far it is chosen, or CAROUSEL_BOX_OFF, one that can't be, all of it pale */
+#define CAROUSEL_BOX 1
+#define CAROUSEL_BOX_OFF 14
 lv_obj_t *carousel_make(lv_obj_t *parent, int cx, int cy, const carousel *c, int at);   /* its middle at cx, cy; item at in front */
 void carousel_same(bool yes);                               /* wheels made while this is on stand still: their page is the one that was up, drawn anew, and a wheel shows that it turns only once */
 void carousel_set(lv_obj_t *o, int at);                      /* another item in front, or its items changed: drawn again */

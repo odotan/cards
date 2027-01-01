@@ -885,7 +885,7 @@ LANG.words({
 "Flippers": "Aletas",
 "Ballet shoes": "De ballet",
 "Bunny slippers": "De conejito",
-"Show clock": "Mostrar el reloj", "Seconds": "Segundos", "Jumping ball": "Bola que salta", "Gliding ball": "Bola que se desliza", "Filling circle": "Círculo que se llena", "Line": "Línea", "Analog": "Analógico", "Digital": "Digital",
+"Show clock": "Mostrar el reloj", "Seconds": "Segundos", "Ball": "Bola", "On every page": "En cada página", "Filling circle": "Círculo que se llena", "Line": "Línea", "Analog": "Analógico", "Digital": "Digital",
 "of": "de", "Holding": "En la mano", "Parts": "Partes", "My avatar": "Mi avatar",
 "Balloon": "Globo",
 "Microphone": "Micrófono",

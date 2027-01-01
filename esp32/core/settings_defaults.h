@@ -1,5 +1,5 @@
 /* settings_defaults.h - made by tools/settings_data.mjs from the app's shared/settings.js. Do not edit by hand. */
-/* SHA-256 of shared/settings.js: 5ea0c94ffaa8dd573f110c0619eb7f47bca6d337bd1b9b9ca8c3087636ce788f */
+/* SHA-256 of shared/settings.js: c46ef0c6a5892f02b17b4e85bf4ecc6c1362398a7971f0f92687a32988c1582a */
 #pragma once
 #define SET_DEF_BRIGHTNESS 50
 #define SET_LO_BRIGHTNESS 1
@@ -46,11 +46,13 @@
 #define SET_DEF_EARS 0
 #define SET_DEF_HANDS 1
 #define SET_DEF_AV_WHO 0
+#define SET_DEF_SHOW_FACE 1
 #define SET_DEF_AV_PARTS 65535
 #define SET_DEF_SHOW_CLOCK 0
 #define SET_DEF_CLOCK_KIND 0
-#define SET_DEF_CLOCK_SECS 0
-#define SET_DEF_SHOW_FACE 1
+#define SET_DEF_SECS 0
+#define SET_DEF_GLIDE 1
+#define SET_DEF_PAGE_WHO 0
 #define SET_DEF_INERTIA 1
 #define SET_INERTIA_DRAG { 7.00f, 5.00f, 3.20f, 2.10f, 1.30f }
 #define SET_DEF_FALL_TIME 50
@@ -76,10 +78,11 @@
 #define SET_DEF_QR_S 60
 #define SET_LO_QR_S 30
 #define SET_QR_S_STEPS { 30.00f, 60.00f, 90.00f, 120.00f }
+#define SET_DEF_QR_ENDS 1
 #define SET_DEF_SLEEP_V 7
 #define SET_SLEEP_V_WAS { 30.00f, 30.00f, 60.00f, 60.00f }
 #define SET_SLEEP_V_WAS_5 { 5.00f, 10.00f, 20.00f, 30.00f }
 #define SET_SLEEP_V_WAS_6 { 20.00f, 30.00f, 60.00f, 60.00f }
-#define SET_RESETS "brightness", "bulb", "caps", "keys_move", "bar_on", "bar_look", "bar_fades", "bar_glow", "flat", "guide", "light", "edge_size", "hand", "edge_gap", "edge_deep", "gap", "size", "attract", "reach", "circle_size", "brow", "lash", "nose", "mouth", "tie", "hair", "hat", "headphones", "ears", "hands", "av_who", "av_parts", "show_clock", "clock_kind", "clock_secs", "show_face", "inertia", "fall_time", "elastic", "tapzoom", "dim_on", "sleep_s", "saver_on", "saver_s", "off_on", "off_s", "qr_s"
+#define SET_RESETS "brightness", "bulb", "caps", "keys_move", "bar_on", "bar_look", "bar_fades", "bar_glow", "flat", "guide", "light", "edge_size", "hand", "edge_gap", "edge_deep", "gap", "size", "attract", "reach", "circle_size", "brow", "lash", "nose", "mouth", "tie", "hair", "hat", "headphones", "ears", "hands", "av_who", "show_face", "av_parts", "show_clock", "clock_kind", "secs", "glide", "page_who", "inertia", "fall_time", "elastic", "tapzoom", "dim_on", "sleep_s", "saver_on", "saver_s", "off_on", "off_s", "qr_s", "qr_ends"
 #define SET_BASE_DARK 0x1C2840
 #define SET_BASE_LIGHT 0xC8D3EA

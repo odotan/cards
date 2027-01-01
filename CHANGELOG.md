@@ -2,6 +2,18 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.625 (2027-01-01)
+
+The screensaver's page shows the screensaver itself, wheels stop at their ends, and the bulb gives way to a turn
+- Settings > Display > Screensaver is a live page: what the screensaver will show goes on it all the time, and three seconds after the last touch the name, the wheels and the circles slide out and it has the whole glass. The next touch brings them back and presses nothing. Two rows, each a switch with its own settings beside it: Show avatar, who it is and after how many seconds the screensaver starts, which stays with the switch off, and Show clock with which clocks. A wheel whose switch is off is gray
+- With both on whoever it is stands in the clock all the time; they took turns before. With both off the screensaver never starts
+- Seconds is such a page too: off, a ball, a filling circle or a line, and Glide, whether it goes evenly or jumps. So is Parts, a wheel with a check box at each name beside the whole avatar
+- New, Settings > Display > On every page: Jonemo's eyes, those of My avatar, the time in small digits, or nothing. Show avatar did this too until now; what was chosen is carried over
+- Brightness: with the bulb on the three times are wheels that stand on Never. Turning one puts the bulb out, and the other two roll back to what they were. Turn off QR after has Never as well, and all three on Never is the bulb. The line under them says what the light does: it dims, goes off or stays on
+- A wheel with a first and a last value stops there, gives a little and springs back, and the upright line between the two is gone. Hours, minutes, days and months still go round
+- Check boxes: a faint ring with a pale name; chosen, the ring is lit and a check mark draws itself in it
+- An avatar in the clock on the device is its head again, cut out in a circle: the device had stopped cutting
+
 ## v1.1.624 (2026-12-31)
 
 The screensaver has a time of its own, and brightness is a wheel that goes down to 1%

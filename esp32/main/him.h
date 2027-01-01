@@ -25,6 +25,7 @@ int  him_curve(float (*out)[2], int most, const float a[2], const float b[2], co
 /* he: cx, cy between his eyes, e an eye's radius; edge: the thin line that keeps the edge of his eyes in sight over a circle, when he is only eyes */
 void him_face(him_pic *p, float cx, float cy, float e, const him_pose *q, him_has h, bool edge);
 void him_eyes(int kind, uint32_t rgb, float size);          /* from now on those of the avatar he made stand there instead (js/avatar-eyes.js): which of the kinds of js/avatar-parts.js, their colour, 0 to 1; kind under 0: his own again */
+void him_clock(int hour, int minute, bool two);             /* from now on the time stands where his eyes would, small; two: a 0 before one digit; hour under 0: his eyes again */
 void him_mouth(him_pic *p, float cx, float cy, float e, const him_pose *q, float w);   /* his mouth alone, its middle at cx, cy; w: its line, in radii of an eye */
 void him_dress(him_pic *p, float cx, float y, float c, unsigned on, float ey, float e, him_has h, float raise, float grow);   /* dress() there: y his neck, c a unit of his bow tie, ey the middle of his eyes; raise: how far his brows push hair and hat up; grow: how much of his hair is there, 1 all */
 void him_dressed(him_pic *p, float cx, float ey, float e, unsigned on, him_has h, const him_pose *q);

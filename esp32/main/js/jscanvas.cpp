@@ -172,7 +172,7 @@ static void draw(int m, int n, const float *a, const char *t) {
     case M_roundRect: box(a[0], a[1], a[2], a[3], a[4]); break; case M_rect: box(a[0], a[1], a[2], a[3], 0); break;
     case M_fill: if (own_shape()) { fill_edges(); paint(st.fill, NULL); } break; case M_stroke: if (own_shape()) { stroke_edges(); paint(st.line, NULL); } break;
     case M_save: save(); break; case M_restore: restore(); break; case M_translate: times(1, 0, 0, 1, a[0], a[1]); break; case M_scale: times(a[0], 0, 0, a[1], 0, 0); break; case M_rotate: { float c = cosf(a[0]), s = sinf(a[0]); times(c, s, -s, c, 0, 0); break; }
-    case M_setTransform: for (int i = 0; i < 6; i++) st.m[i] = a[i]; break; case M_clearRect: break;
+    case M_setTransform: for (int i = 0; i < 6; i++) st.m[i] = a[i]; break; case M_clip: clip(); break; case M_clearRect: break;
     case M_fillRect: if (own_shape()) { P2 *p = pt; int k = npt, q = nsub, c = cpt; P2 l = last; auto s0 = sub[0]; pt = NULL; npt = nsub = cpt = 0; box(a[0], a[1], a[2], a[3], 0); fill_edges(); paint(st.fill, NULL); free(pt); pt = p; npt = k; nsub = q; cpt = c; last = l; sub[0] = s0; break; }
     case M_fillText: if (js_canvas_text && t && own_shape()) { P2 p = on(a[1], a[2]); js_canvas_text(pic, W, H, t, p.x, p.y, st.px * size(), st.weight, st.align, st.middle, st.fill, st.alpha); } break;
     case SET_FILL: case SET_LINE: { uint32_t c; memcpy(&c, a, 4); *(m == SET_FILL ? &st.fill : &st.line) = c; break; } case SET_ALPHA: st.alpha = a[0]; break; case SET_WIDTH: st.w = a[0]; break; case SET_CAP: st.cap = (int)a[0]; break;

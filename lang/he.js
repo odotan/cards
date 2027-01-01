@@ -885,7 +885,7 @@ LANG.words({
 "Flippers": "סנפירים",
 "Ballet shoes": "נעלי בלט",
 "Bunny slippers": "נעלי ארנב",
-"Show clock": "הצגת שעון", "Seconds": "שניות", "Jumping ball": "כדור קופץ", "Gliding ball": "כדור מחליק", "Filling circle": "עיגול שמתמלא", "Line": "קו", "Analog": "אנלוגי", "Digital": "דיגיטלי",
+"Show clock": "הצגת שעון", "Seconds": "שניות", "Ball": "כדור", "On every page": "בכל עמוד", "Filling circle": "עיגול שמתמלא", "Line": "קו", "Analog": "אנלוגי", "Digital": "דיגיטלי",
 "of": "מתוך", "Holding": "ביד", "Parts": "חלקים", "My avatar": "האווטאר שלי",
 "Balloon": "בלון",
 "Microphone": "מיקרופון",

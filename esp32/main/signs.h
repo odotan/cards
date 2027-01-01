@@ -10,6 +10,6 @@ lv_obj_t *sign_make(lv_obj_t *parent, const sign_what *what, float x, float y, l
 void sign_again(lv_obj_t *o, bool caps);                   /* its setting may have changed, or how it is written */
 void sign_face(lv_obj_t *o, const char *label, sign_icon icon);   /* it does another thing now: Play is Pause. The words have to stay */
 void switch_draw(lv_layer_t *l, float x, float y, float k, float go, lv_color_t ink, lv_color_t paper, lv_opa_t opa);   /* a switch alone, its middle at x, y, k times its size; go: how far its knob is over, 0 to 1 */
-void mark_draw(lv_layer_t *l, float x, float y, float side, float go, lv_color_t ink, lv_opa_t opa);   /* a check mark alone, its middle at x, y; go: how far it is filled, 0 to 1. shared/styles.js checks */
+void mark_draw(lv_layer_t *l, float x, float y, float side, float go, lv_color_t ink, lv_opa_t opa);   /* a check box, its middle at x, y; go: how far it is chosen, 0 to 1. shared/styles.js checks */
 int sign_choice(lv_obj_t *o, int32_t x);                   /* the choice under a finger at x, or the nearest to it */
 void sign_draw(lv_layer_t *l, sign_icon w, float x, float y, float k, lv_color_t c, lv_opa_t opa);   /* a picture alone, its middle at x, y, k times as big as its square of 24 */

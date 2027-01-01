@@ -10,32 +10,36 @@ window.CAROUSEL = function (api) {
   const out = D => D.like || 1;   // five and tall: an item turned so far is as big and as dark as one of the three turned so much less
   const kind = s => s.tall ? C.tall : s.five ? C.five : C, big = s => (s.px || 28) / 28, radius = s => kind(s).radius * big(s) * 195 * k();
 
-  const LINE = { ratio: C.seam.w / C.pic, pic: (g, w, h, pen) => { g.fillStyle = pen; g.globalAlpha = C.seam.ink; g.fillRect(0, (h - h * C.seam.h / C.pic) / 2, w, h * C.seam.h / C.pic); } };   // where a round one starts again
   // ---------- one item, flat, drawn once at the screen's own pixels ----------
   const faces = new Map(); let marks = 0; const markOf = new WeakMap();
-  function faceOf(q, wt, pen, z = 1) {                            // q: { text } or { pic: (g, w, h, pen) => draws it, ratio: width by height }
+  function faceOf(q, wt, pen, z = 1, wide = 0) {                  // q: { text }, with mark: a check box before it, 0 to 1 how far it is chosen, pale: one that can't be, and then the item is wide long, so that the marks stand one under the other, or { pic: (g, w, h, pen) => draws it, ratio: width by height }
     const dpr = api.dpr(); if (q.pic && !markOf.has(q.pic)) markOf.set(q.pic, ++marks);
-    const key = [q.pic ? 'pic ' + markOf.get(q.pic) : q.text, wt, pen, z, dpr, k()].join(), had = faces.get(key); if (had) return had; if (faces.size > 80) faces.clear();
+    const key = [q.pic ? 'pic ' + markOf.get(q.pic) : q.text, q.mark === undefined ? '' : [q.mark, q.pale, Math.round(wide)], wt, pen, z, dpr, k()].join(), had = faces.get(key); if (had) return had; if (faces.size > 80) faces.clear();
     const c = document.createElement('canvas'), g = c.getContext('2d');
     if (q.pic) { const h = C.pic * z * 195 * k() * dpr; c.height = Math.ceil(h); c.width = Math.ceil(h * (q.ratio || 1)); q.pic(g, c.width, c.height, pen); c.pic = true; faces.set(key, c); return c; }
-    const px = C.px * z * k() * dpr, f = wt + ' ' + px + 'px Inter, -apple-system, system-ui, sans-serif'; g.font = f; const w = g.measureText(q.text).width;
+    const px = C.px * z * k() * dpr, f = wt + ' ' + px + 'px Inter, -apple-system, system-ui, sans-serif'; g.font = f; if (q.mark !== undefined) return marked(q, c, g, f, px, wide, pen, key); const w = g.measureText(q.text).width;
     c.width = Math.max(1, Math.ceil(w) + 4); c.wide = w; c.height = Math.ceil(px * 1.3); g.font = f; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = pen; g.fillText(q.text, c.width / 2, c.height / 2 + px * .04); faces.set(key, c); return c;
   }
 
-  /* spec: n() how many items; item(i) one of them, { text } or { pic, ratio }, small: a word among numbers, so big against them; at() the one in front; turned(i, done) another came to the front, done when a
-     finger let go of it there; up: one above another; swipe: only a swipe turns it, not a tap on one at the side; side(): how far from its middle such a tap has to be; loop: after the last comes the first; seam: a line stands between the two, a flick stops there, and a finger has to pull harder to go past it; runs: a flick runs on (long lists); wide(): the room for a
+  function marked(q, c, g, f, px, wide, pen, key) {
+    const K = window.SHARED_STYLES.checks, b = px * window.SHARED_STYLES.live.parts.mark / window.SHARED_STYLES.live.parts.wheel[3], rtl = document.documentElement.dir === 'rtl', room = wide - b * 1.5, w = g.measureText(q.text).width; c.width = Math.ceil(wide); c.wide = wide; c.height = Math.ceil(px * 1.3); g.font = w > room ? f.replace(/[\d.]+px/, px * room / w + 'px') : f;
+    g.globalAlpha = q.pale ? K.off : K.name + (1 - K.name) * q.mark; g.fillStyle = pen; g.textAlign = rtl ? 'right' : 'left'; g.textBaseline = 'middle'; g.fillText(q.text, rtl ? wide - b * 1.4 : b * 1.4, c.height / 2 + px * .04); g.translate(rtl ? wide - b / 2 : b / 2, c.height / 2); api.mark(g, q.mark, pen, q.pale ? K.off : 1, b); faces.set(key, c); return c;
+  }
+
+  /* spec: n() how many items; tapped(i): a tap on item i, which comes to the front with it; item(i) one of them, { text } or { pic, ratio }, small: a word among numbers, so big against them; at() the one in front; turned(i, done) another came to the front, done when a
+     finger let go of it there; up: one above another; swipe: only a swipe turns it, not a tap on one at the side; side(): how far from its middle such a tap has to be; loop: after the last comes the first; one that doesn't stops at its first and its last, gives a little and springs back; seam: a round one that is harder to pull past its last, where a flick stops; runs: a flick runs on (long lists); wide(): the room for a
      word, up; five: five in view, for a long list of words to look through; tall: five or six on a much bigger drum, on a screen that has the room; three otherwise; px: the writing's height on the puck's 360, and all of the wheel with it, 28 where it says nothing; wt: the writing's weight;
      ink(): its colour, where that isn't the screen's. at() of what it answers: where it stands, between two items too; lean(v): moved by something else, v items */
   function make(spec) {
     const cv = document.createElement('canvas'), wt = spec.wt || '500', up = !!spec.up, D = kind(spec), Z = big(spec), finger = () => D.finger * Z * k(); let off = 0, v = 0, held = false, drawn = '', seen = 0, last = 0;   // off: how far the one in front is past its place, in items
     const step = (i, d) => { const n = spec.n(); i += d; return spec.loop ? (i % n + n) % n : Math.max(0, Math.min(n - 1, i)); };
-    const goes = () => !!spec.seam && spec.loop, long = i => { const q = spec.item(step(i, 0)), f = faceOf(q, wt, spec.ink ? spec.ink() : api.theme().ink, Z * (q.small || 1)); return Math.min(C.room * Z, (f.wide || f.width) / k() / api.dpr()); };   // how long an item in front is, px of 390
-    function apart(i) {                                    // beside each other, two that would touch stand further apart, and so do the last and the first of a round one: how far that moves item i, in degrees
+    const long = i => { const q = spec.item(step(i, 0)), f = faceOf(q, wt, spec.ink ? spec.ink() : api.theme().ink, Z * (q.small || 1)); return Math.min(C.room * Z, (f.wide || f.width) / k() / api.dpr()); };   // how long an item in front is, px of 390
+    function apart(i) {                                    // beside each other, two that would touch stand further apart: how far that moves item i, in degrees
       if (up) return 0; const n = spec.n(), p = spec.at() - off, wide = r => 180 / Math.PI / (D.radius * Z * 195) * r; let a = 0;
-      const more = b => !spec.loop && (b < 0 || b >= n - 1) ? 0 : Math.max(0, wide((long(b) + long(b + 1)) / 2 + C.gap * Z) - D.step_deg) + (goes() && step(b, 1) === 0 ? C.seam.deg : 0);   // between b and the next
+      const more = b => !spec.loop && (b < 0 || b >= n - 1) ? 0 : Math.max(0, wide((long(b) + long(b + 1)) / 2 + C.gap * Z) - D.step_deg);   // between b and the next
       for (let b = Math.floor(Math.min(i, p)); b < Math.max(i, p); b++) a += more(b) * Math.max(0, Math.min(b + 1, Math.max(i, p)) - Math.max(b, Math.min(i, p))); return i < p ? -a : a;
     }
-    const atSeam = way => goes() && spec.at() === (way > 0 ? 0 : spec.n() - 1);   // way: 1 back over the first, -1 on past the last
+    const atSeam = way => (spec.seam || !spec.loop) && spec.at() === (way > 0 ? 0 : spec.n() - 1);   // way: 1 back over the first, -1 on past the last: there it gives only a little, or a round one with a seam is harder to pull
     function pull(by) {                                    // by a part of an item: each whole one it passes comes to the front
       if (atSeam(Math.sign(off + by)) && Math.abs(off + by) > Math.abs(off)) { if (!held) { v = 0; return; } by *= C.seam.pull; }
       off += by; for (let q; off <= -.5 && (q = step(spec.at(), 1)) !== spec.at();) { spec.turned(q, false); off += 1; } for (let q; off >= .5 && (q = step(spec.at(), -1)) !== spec.at();) { spec.turned(q, false); off -= 1; }
@@ -56,12 +60,10 @@ window.CAROUSEL = function (api) {
     }
     function drawAt(x, cx, cy) {
       const pen = spec.ink ? spec.ink() : api.theme().ink, dpr = api.dpr(), r = radius(spec), rr = Math.round(r * dpr), wide = up ? spec.wide() : 0, hh = Math.round((up ? wide / 2 : C.px * Z * .7 * k()) * dpr), like = out(D), room = C.room * Z * k() * dpr, items = [];
-      let had = null;                                      // the end of the one before, in degrees
       for (let d = -3; d <= 3; d++) {
-        const i = spec.at() + d, n = spec.n(); if (!spec.loop && (i < 0 || i >= n)) continue; const q = spec.item(step(i, 0)), f = faceOf(q, wt, pen, Z * (q.small || 1)), fit = Math.min(1, up ? wide * dpr / f.width : room / (f.wide || f.width));   // one too long for its place is a little smaller
-        const deg = (d + off) * D.step_deg + apart(i) - nearer(f, fit, d + off, rr), half = (f.wide || (up ? f.height : f.width)) * fit * size(deg * RAD * like) / 2 / rr / RAD;
-        if (goes() && step(i, 0) === 0 && had !== null) { const m = (deg - half + had) / 2; if (Math.abs(m) < C.seen_deg) items.push([faceOf(LINE, wt, pen, Z), m, 1]); }   // before the first one, midway
-        had = deg + half; if (Math.abs(deg) <= C.seen_deg) items.push([f, deg, fit]);
+        const i = spec.at() + d, n = spec.n(); if (!spec.loop && (i < 0 || i >= n)) continue; const q = spec.item(step(i, 0)), f = faceOf(q, wt, pen, Z * (q.small || 1), up ? spec.wide() * dpr * C.px * Z * k() / (Z * C.px * k()) : 0), fit = Math.min(1, up ? wide * dpr / f.width : room / (f.wide || f.width));   // one too long for its place is a little smaller
+        const deg = (d + off) * D.step_deg + apart(i) - nearer(f, fit, d + off, rr);
+        if (Math.abs(deg) <= C.seen_deg) items.push([f, deg, fit]);
       }
       const key = [rr, hh, pen, ...items.map(q => q[1].toFixed(2) + ':' + q[2])].join('|');
       if (key !== drawn || items.some((q, i) => q[0] !== was[i])) {
@@ -86,7 +88,7 @@ window.CAROUSEL = function (api) {
         move(qx, qy) { const p = up ? qy : qx, n = performance.now(); h.push([n, p]); while (h.length > 2 && n - h[0][0] > 90) h.shift(); moved = Math.max(moved, Math.abs(p - p0)); pull((p - last) / finger()); last = p; },
         up(lost) {
           held = false; if (lost) return; const n = performance.now();
-          if (moved < C.tap * k() && !ran) { if (!spec.swipe && Math.abs(p0) > (spec.side ? spec.side() : finger() * .5)) turn(up ? Math.sign(p0) * Math.max(1, Math.round(Math.asin(Math.min(1, Math.abs(p0) / radius(spec))) / RAD / D.step_deg)) : Math.sign(p0)); return; }   // a tap on one at the side brings that one in front
+          if (moved < C.tap * k() && !ran) { const by = Math.abs(p0) > finger() * .5 ? Math.sign(p0) * Math.max(1, Math.round(Math.asin(Math.min(1, Math.abs(p0) / radius(spec))) / RAD / D.step_deg)) : 0; if (spec.tapped) { const i = step(spec.at(), by); if (by) turn(by); spec.tapped(i); return; } if (!spec.swipe && Math.abs(p0) > (spec.side ? spec.side() : finger() * .5)) turn(up ? Math.sign(p0) * Math.max(1, Math.round(Math.asin(Math.min(1, Math.abs(p0) / radius(spec))) / RAD / D.step_deg)) : Math.sign(p0)); return; }   // a tap on one at the side brings that one in front
           if (spec.runs && n - h[h.length - 1][0] <= 80) v = Math.max(-C.runs.fastest, Math.min(C.runs.fastest, (last - h[0][1]) / finger() / Math.max(.016, (n - h[0][0]) / 1000)));
           spec.turned(spec.at(), true);
         },

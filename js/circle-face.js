@@ -15,9 +15,10 @@ window.CIRCLE_FACE = api => {
     if (by.ms && by.at < 0) { let r = Math.random(); by.at = 0; while (by.at < SELF.faces.length - 1 && r >= SELF.faces[by.at][0]) r -= SELF.faces[by.at++][0]; } else by.at = -1;
     by.t = 0; by.ms = some(by.at < 0 ? SELF.every_ms : SELF.for_ms);
   }
-  const off = () => !!(api.off && api.off());   // Settings > Display > Screensaver > Show avatar: with it off he is nowhere, and his bars have only their words
-  const has = () => { const on = !off(); return { brow: on && api.on('brow'), lash: on && api.on('lash'), nose: on && api.on('nose'), mouth: on && api.on('mouth') }; };
-  const wears = () => off() ? [] : CL.parts.filter(q => api.on(q));
+  const off = () => !!(api.off && api.off());   // Settings > Display > On every page: with it off he is nowhere, and his bars have only their words
+  const clock = () => !!(api.time && api.time());   // Settings > Display > On every page > Clock: the time stands where his eyes would
+  const has = () => { const on = !off() && !clock(); return { brow: on && api.on('brow'), lash: on && api.on('lash'), nose: on && api.on('nose'), mouth: on && api.on('mouth') }; };
+  const wears = () => off() || clock() ? [] : CL.parts.filter(q => api.on(q));
   // How far his head goes up from his eyes with what he has on it, where a hat's brim rests, where his neck is, how far down and how far out he goes: all in radii of an eye
   const seat = (h, on) => CL.hat[on.includes('hair') ? 'hair' : h.brow ? 'brow' : h.lash ? 'lash' : 'eye'];
   const up = (h, on) => on.includes('hat') ? seat(h, on) + CL.hat.high : Math.max(top(h), on.includes('headphones') ? CL.band : 0, on.includes('hair') ? CL.hair : 0);
@@ -26,8 +27,6 @@ window.CIRCLE_FACE = api => {
   const top = h => h.brow ? F.tops.brow : h.lash ? F.tops.lash : F.tops.eye, bottom = h => h.mouth ? F.bottoms.mouth : h.nose ? F.bottoms.nose : F.bottoms.eye;
   // an eye's radius and its middle under the circle's top, so that all of him fits. worn: he wears his things here, on the Face page, where he has more room
   function place(h, k, worn) { const on = worn ? wears() : [], a = up(h, on), b = down(h, on), e = Math.min(F.eye_px, (on.length ? CL.room : F.room) / (a + b)); return { e: e * k, y: Math.max(F.eye_y, F.top_gap + a * e) * k }; }
-  // on the Face page, between the two switches there: y: from where to where he has room, in parts of the circle's radius (shared/styles.js checks.him)
-  function between(h, k, C) { const on = wears(), a = up(h, on), b = down(h, on), e = Math.min(C.eye_px, (C.y[1] - C.y[0]) * 180 / (a + b), C.wide_px / out(on)); return { e: e * k, y: (180 * (1 + (C.y[0] + C.y[1]) / 2) + (a - b) / 2 * e) * k }; }
   /* His eyes are never flipped, and always in the page's own two colors: the ball is the light one, the pupil the dark one, and on a light page a line in the dark one goes round the ball and stops where the lid is */
   const light = c => { const v = parseInt(c.slice(1), 16); return (v >> 16) * .3 + (v >> 8 & 255) * .59 + (v & 255) * .11; };
   /* His lashes, as asked. A lash is a round brush along a
@@ -56,7 +55,7 @@ window.CIRCLE_FACE = api => {
   /* cx, cy: between the eyes; e: an eye's radius; ink: the page's ink, dark: the page's own colour; back: the page's own fill there, for the lids and for the thin
      line that keeps his edge in sight over a marble of a like colour */
   function draw(x, cx, cy, e, p, h, ink, dark, back) {
-    if (off()) return;
+    if (off()) return; if (clock()) { window.CLOCK_SMALL(x, api.time(), cx, cy, e, ink); return; }
     x.save(); x.lineCap = x.lineJoin = 'round'; const day = light(dark) > light(ink), eye = day ? dark : ink, pupil = day ? ink : dark;
     const at = (ex, u, v) => [ex + u * e, cy + v * e], line = (w, path) => { x.beginPath(); path(); x.lineWidth = w * e; x.strokeStyle = ink; x.stroke(); };
     const its = api.eyes ? api.eyes() : null;   // the eyes of the avatar he made stand there instead of his own
@@ -128,5 +127,5 @@ window.CIRCLE_FACE = api => {
   // the two small eyes that stand for Home, in the bottom arc
   const NONE = {}; function small(x, cx, cy, h, ink, dark) { const r = h * F.small.r; draw(x, cx, cy, r, { ...REST, px: F.small.look[0] / F.look, py: F.small.look[1] / F.look }, NONE, ink, dark, null); return 2 * (F.apart + 1) * r; }
   const smallWide = h => 2 * (F.apart + 1) * h * F.small.r;
-  return { off, draw, mouth, smile, seat, place, between, wears, dress, dressed, up, down, out, CL, bar, barFits, meter, meterHigh, self, ease: SELF.ease, mood, top, bottom, MOODS, BAR,  has, small, smallWide, REST, sleepy: F.asleep, follow: F.follow, title_gap: F.title_gap };
+  return { off, draw, mouth, smile, seat, place, wears, dress, dressed, up, down, out, CL, bar, barFits, meter, meterHigh, self, ease: SELF.ease, mood, top, bottom, MOODS, BAR,  has, small, smallWide, REST, sleepy: F.asleep, follow: F.follow, title_gap: F.title_gap };
 };

@@ -130,11 +130,11 @@ window.SHARED_MENU = {
   "circles": "Circles open\na new screen", "tap": "Tap one to go on", "down": "Swipe down from the top\nfor Settings", "try": "Try it", "here": "These are your settings", "on": "Swipe up to go back"
  },
  "show": {
-  "about": "The words that a touch brings up over his show (js/circle-wake.js; on the puck main/wake.c). wake: how he wakes up, with a finger, once a tap has brought that line. It never comes without a finger. Nothing is said before the light goes down. rests and keeps stand under the bulb on Settings > Display > Brightness: unlit, and lit, or the light never goes down. The web app has only wake: the phone has its own light",
+  "about": "The words that a touch brings up over his show (js/circle-wake.js; on the puck main/wake.c). wake: how he wakes up, with a finger, once a tap has brought that line. It never comes without a finger. Nothing is said before the light goes down. rests, goes and keeps stand under the bulb on Settings > Display > Brightness: it dims, it only goes off, and it does neither, or the bulb is lit. The web app has only wake: the phone has its own light",
   "wake": "Swipe up to unlock",
   "bulb_kept": "Screen stays on",
   "bulb_sleeps": "Screen will sleep",
-  "rests": "The light goes down by itself", "keeps": "Keeping the lights on"
+  "rests": "The light dims by itself", "goes": "The light goes off by itself", "keeps": "The light stays on"
  },
  "bottom_arc": {
   "about": "The bottom arc (named by it was called the dome) at the bottom of every screen: every Back is in it, never a small circle. It slides up from below when a screen opens and shows where Back leads: that page's name, with no arrow. Home says Home in letters since 1.1.467. Before that: it was his two eyes, but he is on every screen himself, and there is never a second pair. On Home there is no arc. Coming back to a screen, it is already up.",
@@ -255,6 +255,8 @@ window.SHARED_MENU = {
    "wallet_name": "Name",
    "watch_key": "Watch key",
    "face": "Screensaver",
+   "clocks": "Clock",
+   "page_face": "On every page",
    "palettes": "Colors",
    "mycol": "My colors",
    "globe": "Color globe",
@@ -771,6 +773,7 @@ window.SHARED_MENU = {
     {"id": "colors", "label": "Colors", "look": ["Citrus", false], "r": 62, "on": ["web", "puck"]},
     {"id": "face", "label": "Screensaver", "look": ["Burgundy", false], "r": 64, "on": ["web", "puck"]},
     {"id": "timing", "label": "Brightness", "look": ["Glacier", false], "r": 60, "on": ["web", "puck"]},
+    {"id": "page_face", "label": "On every page", "look": ["Sage", true], "r": 58, "on": ["web", "puck"]},
     {"id": "rotation", "label": "Rotation", "look": ["Lavender", true], "r": 56, "on": ["puck"]},
     {"id": "guide", "label": "Show tips", "look": ["Indigo", false], "on": ["web", "puck"], "toggle": { "key": "guide", "names": ["Off", "On"] }, "about": "He comes up and says what to do on each screen"}
    ]
@@ -886,26 +889,34 @@ window.SHARED_MENU = {
    "title": "Screensaver",
    "after": { "label": ["Start after"], "key": "saver_s", "on_key": "saver_on" },
    "who": ["Jonemo", "My avatar", "Random"],
-   "kinds": ["Analog", "Digital", "Random"],
    "unset": "Set Date & Time first",
-   "about": "Settings > Display > Screensaver: unset: with Show clock on while Jonemo doesn't know the time. who comes with the screensaver, and after how many seconds (after), with the unit and Never of Brightness. With Show avatar on he stands in the middle, small, and beside him a wheel says who he is: Jonemo; the one made in Create avatar, which opens by itself when there is none yet; or somebody new each time the screensaver starts. With it off nobody comes, and what was chosen is kept. With Show clock on the time comes too, and a wheel on the other side says which clocks; the time stands under him, or alone in the middle. With both on they take turns. Seconds is there only with the clock. Where each stands: shared/styles.js checks",
+   "about": "Settings > Display > Screensaver, a live page (shared/styles.js live): behind everything on it goes what the screensaver will show. Two rows, each a switch with what belongs to it. Show avatar: who it is, Jonemo, the avatar made in Create avatar, which opens by itself when there is none yet, or somebody new each time; and after how many seconds the screensaver starts (after), which stays with the switch off, since the clock needs it. Show clock: which clocks; in their place unset, while Jonemo doesn't know the time. With both on whoever it is stands in the clock; with both off the screensaver never starts. A wheel whose switch is off is grayed. Seconds is there only with a clock, Parts and Create avatar only with somebody they are about",
    "items": [
     { "id": "show_face", "label": "Show avatar", "look": ["Citrus", false], "on": ["web", "puck"], "toggle": { "key": "show_face", "names": ["Off", "On"] } },
     { "id": "show_clock", "label": "Show clock", "look": ["Citrus", false], "on": ["web", "puck"], "toggle": { "key": "show_clock", "names": ["Off", "On"] } },
+    { "id": "clocks", "label": "Seconds", "look": ["Indigo", false], "on": ["web", "puck"] },
     { "id": "parts", "label": "Parts", "look": ["Lavender", false], "on": ["web", "puck"] },
-    { "id": "avatar", "label": "Create avatar", "look": ["Sage", true], "on": ["web", "puck"] },
-    { "id": "seconds", "label": "Seconds", "look": ["Indigo", false], "on": ["web", "puck"] }
+    { "id": "avatar", "label": "Create avatar", "look": ["Sage", true], "on": ["web", "puck"] }
    ]
   },
-  "seconds": {
+  "clocks": {
    "title": "Seconds",
-   "ways": [{ "label": "None" }, { "label": "Jumping ball" }, { "label": "Gliding ball" }, { "label": "Filling circle" }, { "label": "Line" }],
-   "about": "Settings > Display > Screensaver > Seconds: how the clocks show the seconds, on a wheel beside a clock that goes",
+   "kinds": ["Analog", "Digital", "Random"],
+   "ways": ["Off", "Ball", "Filling circle", "Line"],
+   "about": "Settings > Display > Screensaver > Seconds, a live page as that one: how the clocks show the seconds (ways), and the switch that lets them glide. kinds: which clocks, a wheel on Screensaver",
+   "items": [
+    { "id": "glide", "label": "Glide", "look": ["Citrus", false], "on": ["web", "puck"], "toggle": { "key": "glide", "names": ["Off", "On"] } }
+   ]
+  },
+  "page_face": {
+   "title": "On every page",
+   "who": ["Jonemo", "My avatar", "Clock", "Off"],
+   "about": "Settings > Display > On every page: a wheel says what stands on the pages, and this page has it too",
    "items": []
   },
   "parts": {
    "title": "Parts",
-   "about": "Settings > Display > Screensaver > Parts: check boxes, row by row in two columns, for the one chosen on Screensaver. part: which part of an avatar, js/avatar-parts.js, in the order of js/avatar-stage.js BOXES; an avatar's are kept as one number, av_parts, with a bit for each. key: Jonemo's own setting for it, with: another that goes along; one without a key is something he doesn't have, and gray while he is chosen",
+   "about": "Settings > Display > Screensaver > Parts, a live page: a wheel at the left of all of him, with a check mark at each name; a tap on one puts that part on or takes it off. part: which part of an avatar, js/avatar-parts.js, in the order of js/avatar-stage.js BOXES; an avatar's are kept as one number, av_parts, with a bit for each. key: Jonemo's own setting for it, with: another that goes along; one without a key is something he doesn't have, and gray while he is chosen",
    "items": [],
    "checks": [
     { "key": "hair", "label": "Hair", "part": "hair" }, { "key": "brow", "with": "lash", "label": "Eyebrows", "part": "brows" }, { "key": "nose", "label": "Nose", "part": "nose" }, { "key": "mouth", "label": "Mouth", "part": "mouth" },
@@ -933,7 +944,7 @@ window.SHARED_MENU = {
    "rows": [
     { "id": "sleep", "label": ["Dim screen", "after"], "key": "sleep_s", "on_key": "dim_on", "on": ["puck"] },
     { "id": "off", "label": ["Turn off", "screen after"], "key": "off_s", "on_key": "off_on", "on": ["puck"] },
-    { "id": "qr", "label": ["Turn off", "QR after"], "key": "qr_s" }
+    { "id": "qr", "label": ["Turn off", "QR after"], "key": "qr_s", "on_key": "qr_ends" }
    ],
    "unit": "seconds",
    "never": "Never"

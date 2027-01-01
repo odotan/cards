@@ -63,50 +63,51 @@ bool jspage_eyes(jspage_look *e) {
 }
 
 /* ---- the script ---- */
-static jspage_who st = { 0, 0xFFFF }; static int has_ = 0xFFFF; static volatile float room_y, room_k = 1; static struct tm now_;   /* what the page asks of the device: jspage_stage, jspage_room, the time */
+static jspage_who st = { 0, 0xFFFF }; static int has_ = 0xFFFF; static volatile float room_x, room_y, room_k = 1; static struct tm now_;   /* what the page asks of the device: jspage_stage, jspage_room, the time */
 #define ASKS(name, v) static V a_##name(V *, int, const V *) { return N(v); }
-ASKS(who, st.who) ASKS(parts, st.parts) ASKS(head, st.head) ASKS(clock, st.clock) ASKS(seconds, st.seconds) ASKS(half, clock_half())  ASKS(hour, now_.tm_hour) ASKS(minute, now_.tm_min) ASKS(second, LV_MIN(now_.tm_sec, 59))
+ASKS(who, st.who) ASKS(parts, st.parts) ASKS(clock, st.clock) ASKS(seconds, st.seconds) ASKS(glide, st.glide) ASKS(half, clock_half())  ASKS(hour, now_.tm_hour) ASKS(minute, now_.tm_min) ASKS(second, LV_MIN(now_.tm_sec, 59))
 static V a_has(V *, int n, const V *a) { if (n) has_ = (int)num(a[0]); return UNDEF; }
 static V a_on(V *, int n, const V *a) { return N(n && a[0].t == T_STR && st.on && st.on(a[0].s->c)); }
-/* An avatar on his way across the glass (js/avatar-stage.js, bounce.c). measure: the next picture has only his head, as it stands in the middle, and his outline is taken from it; bent, y, k: does the picture that is drawn now need its dent, and where its middle is and how big it is */
+/* An avatar on his way across the glass (js/avatar-stage.js, bounce.c). measure: the next picture has only his head, as it stands in the middle, and his outline is taken from it; bent, x, y, k: does the picture that is drawn now need its dent, and where its middle is and how big it is */
 #define BOX 240
-static struct { volatile int phase; volatile bool known; float reach[BOUNCE_N], mid; uint16_t *box; float y, k; struct { bool measure, bent; float y, k, in[2]; bounce_place at; float far; } now; } rd;   /* phase: 0 none, 1 to be measured, 2 on his way */
+static struct { volatile int phase; volatile bool known; float reach[BOUNCE_N], mid; uint16_t *box; float x, y, k; struct { bool measure, bent; float x, y, k, in[2]; bounce_place at; float far; } now; } rd;   /* phase: 0 none, 1 to be measured, 2 on his way */
 static float dice(void) { return esp_random() / 4294967296.0f; }
 static V a_bounce_go(V *, int, const V *) { bounce_off(); rd.known = false; rd.phase = 1; return UNDEF; }
 static V a_bounce_step(V *, int n, const V *a) { if (rd.phase == 1 && rd.known) { rd.known = false; rd.phase = bounce_start(rd.reach, rd.mid, dice) ? 2 : 0; } if (rd.phase == 2 && n) { const float dt = num(a[0]); for (int i = 0; i < 6; i++) bounce_step(dt / 6); if (!bounce_on()) rd.phase = 0; } return UNDEF; }
+static V a_bounce_off(V *, int, const V *) { bounce_off(); rd.phase = 0; rd.known = false; return UNDEF; }
 static V a_bounce_end(V *, int, const V *) { if (rd.phase == 2) bounce_end(); return UNDEF; }
 static float ride_in(int i) { float o[2] = { 0, 0 }; if (rd.phase == 2 && bounce_far() * room_k < BOX / 2 - 3) bounce_in(o); return o[i]; }
 static float ride_to(int i) { float o[2] = { 0, 0 }; if (rd.phase == 2) bounce_toward(o); return o[i]; }
 static const bounce_place *ride_at(void) { static const bounce_place none = { 0, 0, 0, 1 }; return rd.phase == 2 ? bounce_at() : &none; }
 ASKS(bounce_on, rd.phase > 0) ASKS(bounce_x, ride_at()->x + ride_in(0)) ASKS(bounce_y, ride_at()->y + ride_in(1)) ASKS(bounce_a, ride_at()->a) ASKS(bounce_k, ride_at()->k) ASKS(bounce_mid, rd.phase == 2 ? bounce_mid() : 0) ASKS(bounce_u, ride_to(0)) ASKS(bounce_v, ride_to(1)) ASKS(bounce_since, rd.phase == 2 ? bounce_since() : 9)
 static float room_put(float *o, float v) { *o = v; return v; }
-ASKS(room_y, room_put(&rd.y, room_y)) ASKS(room_k, room_put(&rd.k, room_k))
+ASKS(room_x, room_put(&rd.x, room_x)) ASKS(room_y, room_put(&rd.y, room_y)) ASKS(room_k, room_put(&rd.k, room_k))
 static void ride_off(void) { if (rd.phase == 2) bounce_off(); rd.phase = 0; rd.known = false; rd.now.measure = rd.now.bent = false; heap_caps_free(rd.box); rd.box = NULL; }
 static void ride_now(void) {                                               /* what the picture that was just made needs; while nobody draws */
-    rd.now.measure = rd.phase == 1 && !rd.known; rd.now.y = rd.y; rd.now.k = rd.k; rd.now.bent = rd.phase == 2 && bounce_ready(); if (!rd.now.bent) return;
+    rd.now.measure = rd.phase == 1 && !rd.known; rd.now.x = rd.x; rd.now.y = rd.y; rd.now.k = rd.k; rd.now.bent = rd.phase == 2 && bounce_ready(); if (!rd.now.bent) return;
     bounce_in(rd.now.in); rd.now.at = *bounce_at(); rd.now.far = bounce_far(); if (rd.now.far * rd.now.k >= BOX / 2 - 3 || !(rd.box || (rd.box = (uint16_t *)BIG(BOX * BOX * 2)))) rd.now.bent = false;
 }
 static inline uint32_t apart(uint16_t c) { return (c | (uint32_t)c << 16) & 0x07E0F81Fu; }
 static inline uint32_t between(uint32_t a, uint32_t b, uint32_t m) { return (a + ((b - a) * m >> 5)) & 0x07E0F81Fu; }   // m: how much of b, 0 to 32
 static void ride_measure(const uint16_t *p) {
     const uint16_t flat = p[side / 2 * side + 5]; const float cy = side / 2.f + rd.now.y; float top = 1e6f, low = -1e6f; for (float &r : rd.reach) r = 4;
-    for (int pass = 0; pass < 2; pass++) { for (int y = 0; y < side; y++) for (int x = 0; x < side; x++) { const float X = (x + .5f - side / 2.f) / rd.now.k, Y = (y + .5f - cy) / rd.now.k; if (X * X + Y * Y > 160 * 160) continue; const uint16_t c = p[y * side + x]; if (abs((c >> 5 & 63) - (flat >> 5 & 63)) < 4 && abs((c >> 11) - (flat >> 11)) < 3 && abs((c & 31) - (flat & 31)) < 3) continue;
+    for (int pass = 0; pass < 2; pass++) { for (int y = 0; y < side; y++) for (int x = 0; x < side; x++) { const float X = (x + .5f - side / 2.f - rd.now.x) / rd.now.k, Y = (y + .5f - cy) / rd.now.k; if (X * X + Y * Y > 160 * 160) continue; const uint16_t c = p[y * side + x]; if (abs((c >> 5 & 63) - (flat >> 5 & 63)) < 4 && abs((c >> 11) - (flat >> 11)) < 3 && abs((c & 31) - (flat & 31)) < 3) continue;
             if (!pass) { top = LV_MIN(top, Y); low = LV_MAX(low, Y); continue; } const float v = Y - rd.mid; const int i = ((int)lroundf(atan2f(v, X) / 6.2831853f * BOUNCE_N) + BOUNCE_N) % BOUNCE_N; rd.reach[i] = LV_MAX(rd.reach[i], sqrtf(X * X + v * v)); }
         if (low < top) { rd.mid = 0; break; } if (!pass) rd.mid = (top + low) / 2; }
     __sync_synchronize(); rd.known = true;
 }
 static void ride_bend(uint16_t *p) {                                       /* he was drawn a little further in, without the dent: every point round him asks where on him it comes from */
-    const float k = rd.now.k, h = side / 2.f, cx = h + rd.now.at.x * k, cy = h + rd.now.y + rd.now.at.y * k, sx = cx + rd.now.in[0] * k, sy = cy + rd.now.in[1] * k, far = rd.now.far * k + 4, more = LV_MAX(fabsf(rd.now.in[0]), fabsf(rd.now.in[1])) * k; const int bx = (int)lroundf(sx) - BOX / 2, by = (int)lroundf(sy) - BOX / 2; const uint16_t flat = p[(int)(h - (cy > h ? h - 6 : 6 - h)) * side + side / 2];
+    const float k = rd.now.k, h = side / 2.f, cx = h + rd.now.x + rd.now.at.x * k, cy = h + rd.now.y + rd.now.at.y * k, sx = cx + rd.now.in[0] * k, sy = cy + rd.now.in[1] * k, far = rd.now.far * k + 4, more = LV_MAX(fabsf(rd.now.in[0]), fabsf(rd.now.in[1])) * k; const int bx = (int)lroundf(sx) - BOX / 2, by = (int)lroundf(sy) - BOX / 2; const uint16_t flat = p[(int)(h - (cy > h ? h - 6 : 6 - h)) * side + side / 2];
     for (int y = 0; y < BOX; y++) for (int x = 0; x < BOX; x++) { const int X = x + bx, Y = y + by; rd.box[y * BOX + x] = X >= 0 && Y >= 0 && X < side && Y < side ? p[Y * side + X] : flat; }
     for (int y = LV_MAX(0, (int)(cy - far - more)); y <= LV_MIN(side - 1, (int)(cy + far + more)); y++) for (int x = LV_MAX(0, (int)(cx - far - more)); x <= LV_MIN(side - 1, (int)(cx + far + more)); x++) {
-        const float X = x + .5f - h, Y = y + .5f - h; if (X * X + Y * Y > (h - 1) * (h - 1)) continue; float o[2]; const float rim = bounce_from(X / k, (Y - rd.now.y) / k, o); if (rim <= 0) { p[y * side + x] = flat; continue; }
+        const float X = x + .5f - h, Y = y + .5f - h; if (X * X + Y * Y > (h - 1) * (h - 1)) continue; float o[2]; const float rim = bounce_from((X - rd.now.x) / k, (Y - rd.now.y) / k, o); if (rim <= 0) { p[y * side + x] = flat; continue; }
         const float u = o[0] * k + sx - bx - .5f, v = o[1] * k + sy - by - .5f; if (u < 0 || v < 0 || u >= BOX - 1 || v >= BOX - 1) { p[y * side + x] = flat; continue; } const int i = (int)u, j = (int)v; const uint32_t a = (uint32_t)((u - i) * 32), b = (uint32_t)((v - j) * 32); const uint16_t *const q = rd.box + j * BOX + i;
         uint32_t c = between(between(apart(q[0]), apart(q[1]), a), between(apart(q[BOX]), apart(q[BOX + 1]), a), b); if (rim < 1) c = between(apart(flat), c, (uint32_t)(rim * 32)); p[y * side + x] = (uint16_t)(c | c >> 16);
     }
 }
-static const struct { const char *name; V (*f)(V *, int, const V *); } ASKED[] = { { "who", a_who }, { "parts", a_parts }, { "head", a_head }, { "clock", a_clock }, { "seconds", a_seconds }, { "half", a_half }, { "room_y", a_room_y }, { "room_k", a_room_k }, { "hour", a_hour }, { "minute", a_minute }, { "second", a_second }, { "has", a_has }, { "on", a_on }, { "bounce_go", a_bounce_go }, { "bounce_step", a_bounce_step }, { "bounce_end", a_bounce_end }, { "bounce_on", a_bounce_on }, { "bounce_x", a_bounce_x }, { "bounce_y", a_bounce_y }, { "bounce_a", a_bounce_a }, { "bounce_k", a_bounce_k }, { "bounce_mid", a_bounce_mid }, { "bounce_u", a_bounce_u }, { "bounce_v", a_bounce_v }, { "bounce_since", a_bounce_since } };
-void jspage_stage(const jspage_who *w) { st = *w; room_y = 0; room_k = 1; }
-void jspage_room(float y, float k) { room_y = y; room_k = k; }
+static const struct { const char *name; V (*f)(V *, int, const V *); } ASKED[] = { { "who", a_who }, { "parts", a_parts }, { "clock", a_clock }, { "seconds", a_seconds }, { "glide", a_glide }, { "half", a_half }, { "room_x", a_room_x }, { "room_y", a_room_y }, { "room_k", a_room_k }, { "hour", a_hour }, { "minute", a_minute }, { "second", a_second }, { "has", a_has }, { "on", a_on }, { "bounce_go", a_bounce_go }, { "bounce_off", a_bounce_off }, { "bounce_step", a_bounce_step }, { "bounce_end", a_bounce_end }, { "bounce_on", a_bounce_on }, { "bounce_x", a_bounce_x }, { "bounce_y", a_bounce_y }, { "bounce_a", a_bounce_a }, { "bounce_k", a_bounce_k }, { "bounce_mid", a_bounce_mid }, { "bounce_u", a_bounce_u }, { "bounce_v", a_bounce_v }, { "bounce_since", a_bounce_since } };
+void jspage_stage(const jspage_who *w) { st = *w; }
+void jspage_room(float x, float y, float k) { room_x = x; room_y = y; room_k = k; }
 int jspage_has(void) { return has_; }
 static struct { float x, y; int what; } hand[16]; static volatile unsigned h_in, h_out; static JsHold grip;
 static V js(V o, const char *k, int n, const V *a) { uint8_t c = 255; return js_call(js_get_slow(o, js_str(k), &c), n, a); }
@@ -133,7 +134,7 @@ static inline int64_t us_(void) { return esp_timer_get_time(); }
 #include <time.h>
 static inline int64_t us_(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec * 1000000LL + t.tv_nsec / 1000; }
 #endif
-static jspage_pace pace_; static void smooth_(float *o, int64_t us) { if (stage_ && st.head) return; const float ms = us / 1000.f; *o += (ms - *o) * (*o ? .05f : 1); }
+static jspage_pace pace_; static void smooth_(float *o, int64_t us) { const float ms = us / 1000.f; *o += (ms - *o) * (*o ? .05f : 1); }
 static int64_t came_; static void came(void) { const int64_t now = us_(); if (came_ && now - came_ < 500000) smooth_(&pace_.every, now - came_); came_ = now; }
 void jspage_took(jspage_pace *p) { *p = pace_; }
 static bool one_picture(float dt) { js_full_on = true; if (setjmp(js_full)) return false; const int64_t t = us_(); picture(dt); smooth_(&pace_.script, us_() - t); return true; }
@@ -163,7 +164,7 @@ static void memory_free(void) { ride_off(); js_close(); js_canvas_free(); words_
 bool jspage_open(const char *file, const char *name, int s) {
     if (on) jspage_close(); side = s; stage_ = !strcmp(name, "stage"); js_canvas_ground = stage_ ? st.ground : NULL; js_leaves = LEAVES;
     if (heap_caps_get_free_size(MALLOC_CAP_SPIRAM) < ROOM_) ui_spare();     /* pictures that are only kept to be quick */
-    back_ = 0; ready_ = 1; front_ = 2; fresh_ = any = false; h_in = h_out = 0; news = gone_ = false; full_ = 0; came_ = 0; if (!(stage_ && st.head)) pace_ = {}; for (auto &p : pics) if (!(p = (uint16_t *)BIG(s * s * 2))) { memory_free(); return false; } on = true; { char k[16]; store_key(file, k, sizeof k); store_find(k, kept, sizeof kept); }
+    back_ = 0; ready_ = 1; front_ = 2; fresh_ = any = false; h_in = h_out = 0; news = gone_ = false; full_ = 0; came_ = 0; pace_ = {}; for (auto &p : pics) if (!(p = (uint16_t *)BIG(s * s * 2))) { memory_free(); return false; } on = true; { char k[16]; store_key(file, k, sizeof k); store_find(k, kept, sizeof kept); }
 #ifdef ESP_PLATFORM
     if (!idle) { idle = xSemaphoreCreateBinary(); work = xSemaphoreCreateBinary(); } xSemaphoreTake(idle, 0); xSemaphoreTake(work, 0); xSemaphoreGive(idle); quit = false; job = NULL; file_ = file; name_ = name; on_script = on_draw = true; const uint32_t where = MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT;
     if (xTaskCreatePinnedToCoreWithCaps(draw_task, "page draws", 8192, NULL, 1, &t_draw, 0, where) != pdPASS) { memory_free(); return false; }
