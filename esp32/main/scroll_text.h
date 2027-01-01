@@ -7,6 +7,7 @@ typedef struct {
     const char *t; const uint16_t *row; int rows;            /* where each row begins, and behind them where the last one ends */
     const lv_font_t *f; float x, w, step, mid, half;         /* how far it is moved to the side, every row's width, from one row to the next, the middle of their room and half its height */
     float roll; bool turns, kept;                            /* the row in the middle, also between two. turns false: they stand flat, the first one at mid. kept: letters and spaces keep their own room, and every row stands in the middle */
+    const lv_font_t *lead_f; int lead;                       /* so many letters at the start, whole rows of them, are in this font; 0: none */
     bool (*dot)(const void *ctx, int i); const void *ctx; float dot_r, dot_w;   /* a letter that is only a dot, or NULL: none is */
 } scroll_text;
 typedef struct { float y, s, opa; } scroll_at;               /* a row's middle, its size beside the one in the middle, and how much of it shows */

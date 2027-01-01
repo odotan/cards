@@ -7,7 +7,7 @@ typedef struct {
     volatile int got, total;          /* bytes of the new version received so far, and in all */
     char ssid[24], pass[16];          /* the puck's own Wi-Fi network, made new each time */
     char new_version[33];
-    char msg[96];                     /* why it failed */
+    char msg[180];                    /* why it failed */
     char net[33];                     /* the network picked on the phone */
 } update_status_t;
 #include <stdbool.h>

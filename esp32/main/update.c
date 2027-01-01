@@ -126,10 +126,11 @@ static esp_err_t fail(httpd_req_t *r, esp_ota_handle_t h, const char *why) {
    away. Nothing switches over unless the whole file arrived, passed its check and nobody cancelled. */
 static volatile bool cancelling;
 #if UPDATER
-#define KEPT W_WIFI_SEND_AGAIN   /* the version before is gone (newer.h) */
+#define KEPT_SAYS W_WIFI_SEND_AGAIN   /* the version before is gone (newer.h) */
 #else
-#define KEPT W_WIFI_NOTHING_CHANGED
+#define KEPT_SAYS W_WIFI_NOTHING_CHANGED
 #endif
+static const char *kept(const char *why) { static char b[160]; snprintf(b, sizeof b, "%s%s", why, KEPT_SAYS); return b; }
 
 /* "0.0.11" -> 11 + 0 * 1000 + 0 * 1000000; anything unreadable counts as 0 */
 static long version_number(const char *v) {
@@ -149,11 +150,11 @@ static esp_err_t update_post(httpd_req_t *r) {
     bool first = true;
     cancelling = false;
     while (left > 0) {
-        if (cancelling) return fail(r, h, W_WIFI_CANCELLED_ON_PUCK KEPT);
+        if (cancelling) return fail(r, h, kept(W_WIFI_CANCELLED_ON_PUCK));
         int n = httpd_req_recv(r, buf, left < (int)sizeof buf ? left : (int)sizeof buf);
-        if (n == HTTPD_SOCK_ERR_TIMEOUT) { if (++waits >= 3) return fail(r, h, W_WIFI_UPLOAD_STOPPED_PART_WAY KEPT); continue; }
+        if (n == HTTPD_SOCK_ERR_TIMEOUT) { if (++waits >= 3) return fail(r, h, kept(W_WIFI_UPLOAD_STOPPED_PART_WAY)); continue; }
         waits = 0;
-        if (n <= 0) return fail(r, h, W_WIFI_UPLOAD_STOPPED_PART_WAY KEPT);
+        if (n <= 0) return fail(r, h, kept(W_WIFI_UPLOAD_STOPPED_PART_WAY));
         if (first) {
             /* image header (24) + first segment header (8), then the app description */
             const esp_app_desc_t *d = (const esp_app_desc_t *)(buf + 32);
@@ -161,7 +162,7 @@ static esp_err_t update_post(httpd_req_t *r) {
                 return fail(r, 0, W_WIFI_NOT_FILE_PUCK);
             snprintf(st.new_version, sizeof st.new_version, "%.32s", d->version);
             if (version_number(st.new_version) < version_number(newer_have())) {   /* the wrong file, most likely */
-                char why[96];
+                char why[180];
                 snprintf(why, sizeof why, W_WIFI_FILE_VERSION_OLDER_THAN, st.new_version, newer_have());
                 return fail(r, 0, why);
             }
@@ -174,12 +175,12 @@ static esp_err_t update_post(httpd_req_t *r) {
         if (esp_ota_write(h, buf, n) != ESP_OK) return fail(r, h, W_WIFI_COULD_NOT_WRITE_NEW_VERSION);
         left -= n; st.got += n;
     }
-    if (cancelling) return fail(r, h, W_WIFI_CANCELLED_ON_PUCK KEPT);
-    if (esp_ota_end(h) != ESP_OK) return fail(r, 0, W_WIFI_FILE_FAILED_CHECK KEPT);
+    if (cancelling) return fail(r, h, kept(W_WIFI_CANCELLED_ON_PUCK));
+    if (esp_ota_end(h) != ESP_OK) return fail(r, 0, kept(W_WIFI_FILE_FAILED_CHECK));
 #if UPDATER
     newer_dirt(false);
 #endif
-    if (cancelling) return fail(r, 0, W_WIFI_CANCELLED_ON_PUCK KEPT);
+    if (cancelling) return fail(r, 0, kept(W_WIFI_CANCELLED_ON_PUCK));
     if (esp_ota_set_boot_partition(slot) != ESP_OK) return fail(r, 0, W_WIFI_COULD_NOT_SWITCH_NEW_VERSION);
     httpd_resp_sendstr(r, "ok");
     st.state = UPD_DONE;                                  /* the screen shows it and restarts the puck */

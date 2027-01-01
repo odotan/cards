@@ -3,7 +3,7 @@
 #include "guide_data.h"
 #include <math.h>
 #include <string.h>
-#define WORDS_MAX 12
+#define WORDS_MAX 24
 #define CIRCLES 18
 #define GLASS 180
 #define EDGE 173.7f                                          /* the words stay inside this, from the middle */
@@ -27,7 +27,7 @@ static float room_for(const int half2[2], float h, int dy, int gap, int dx) {   
 static void place(void) {
     static const int8_t HIGHER[] = GD_HIGHER, ASIDE[] = GD_ASIDE; uint8_t id[24]; const int n = guide_lines(id, sizeof id); float best = -999; int size[24][2];
     for (unsigned f = 0; f < sizeof FONT / sizeof *FONT && best < 6; f++) {
-        const float h = FONT[f]->line_height * 0.38f; const int gaps[2] = { LINE_Y1 - LINE_Y0, (int)lrintf(FONT[f]->line_height * 0.88f * GD_CLOSE) }; for (int i = 0; i < n; i++) for (int k = 0; k < 2; k++) size[i][k] = wide(GD_LINE[id[i]].say[k], FONT[f]);
+        const float h = FONT[f]->line_height * 0.38f; const int gaps[2] = { LINE_Y1 - LINE_Y0, (int)lrintf(FONT[f]->line_height * 0.88f * GD_CLOSE) }; for (int i = 0; i < n; i++) { guide_rows r; guide_say(id[i], &r); for (int k = 0; k < 2; k++) size[i][k] = wide(r.say[k], FONT[f]); }
         for (int g = 0; g < 2; g++) for (unsigned y = 0; y < sizeof HIGHER; y++) for (unsigned x = 0; x < sizeof ASIDE && best < 6; x++) {
             float m = 99; for (int i = 0; i < n && m > best; i++) m = fminf(m, room_for(size[i], h, HIGHER[y], gaps[g], ASIDE[x]));
             if (m > best + 0.5f) { best = m; w.font = FONT[f]; w.dy = HIGHER[y]; w.dx = ASIDE[x]; w.gap = gaps[g]; }
@@ -52,11 +52,11 @@ void guide_lv_open(lv_obj_t *scr, lv_color_t ink, lv_color_t page, const guide_c
 static void words(void) {                                   /* the labels of a new line, unseen yet */
     for (int i = 0; i < WORDS_MAX; i++) if (w.word[i]) lv_obj_delete(w.word[i]);
     w.shown = 0; w.ink = 1; if (w.line < 0) return; if (!w.font || GD_IS_EVENT(w.line) || w.other) place(); w.other = GD_IS_EVENT(w.line); if (w.m < 0) return;
-    const int first = GD_LINE[w.line].word, n = LV_MIN(GD_LINE[w.line].words, WORDS_MAX), gap = wide("a a", w.font) - 2 * wide("a", w.font); int x = 0;
+    const guide_word *said; const int n = LV_MIN(guide_said(&said), WORDS_MAX), gap = wide("a a", w.font) - 2 * wide("a", w.font); int x = 0;
     for (int i = 0; i < n; i++) {
-        const int row = GD_WORD[first + i].line; if (!i || row != GD_WORD[first + i - 1].line) { x = 0; for (int k = i; k < n && GD_WORD[first + k].line == row; k++) x += wide(GD_WORD[first + k].text, w.font) + (k > i ? gap : 0); x = GLASS + w.dx - x / 2; }
-        lv_obj_t *l = w.word[i] = lv_label_create(w.scr); lv_obj_add_event_cb(l, gone, LV_EVENT_DELETE, NULL); lv_label_set_text_static(l, GD_WORD[first + i].text); lv_obj_set_style_text_font(l, w.font, 0); lv_obj_set_style_text_color(l, w.on, 0);
-        lv_obj_set_pos(l, x, GLASS + LINE_Y0 + w.dy + row * w.gap - w.font->line_height / 2); lv_obj_add_flag(l, LV_OBJ_FLAG_HIDDEN); x += wide(GD_WORD[first + i].text, w.font) + gap;
+        const int row = said[i].line; if (!i || row != said[i - 1].line) { x = 0; for (int k = i; k < n && said[k].line == row; k++) x += wide(said[k].text, w.font) + (k > i ? gap : 0); x = GLASS + w.dx - x / 2; }
+        lv_obj_t *l = w.word[i] = lv_label_create(w.scr); lv_obj_add_event_cb(l, gone, LV_EVENT_DELETE, NULL); lv_label_set_text(l, said[i].text); lv_obj_set_style_text_font(l, w.font, 0); lv_obj_set_style_text_color(l, w.on, 0);
+        lv_obj_set_pos(l, x, GLASS + LINE_Y0 + w.dy + row * w.gap - w.font->line_height / 2); lv_obj_add_flag(l, LV_OBJ_FLAG_HIDDEN); x += wide(said[i].text, w.font) + gap;
     }
 }
 bool guide_lv_draw(void) {
@@ -114,7 +114,7 @@ void guide_lv_hand(uint32_t ms, const guide_hand *by) {
     if (hd.home) { if (hypotf(hd.x.x - hd.x.to, hd.y.x - hd.y.to) < GD_HAND_NEAR) hd.k.to = 0; if (hd.more && hd.k.x < .05f) { hd.k = (hand_spring){ 0 }; hand_out(); } }
     if (hd.k.to == 0 && hd.k.x < .03f) { if (hd.o) lv_obj_delete(hd.o); hd.k = (hand_spring){ 0 }; return; }
     static const float MOVE[2] = { GD_HAND_MOVE }, GROW[2] = { GD_HAND_GROW }; const int n = LV_MAX(1, (int)(ms * 120 + 999) / 1000); for (int i = 0; i < n; i++) { const float d = ms / 1000.0f / n; hand_go(&hd.x, MOVE, d); hand_go(&hd.y, MOVE, d); hand_go(&hd.r, MOVE, d); hand_go(&hd.k, GROW, d); }
-    const float push = hd.line < 0 || hd.home ? 0 : (g->phase == GUIDE_TALK ? hand_tap(g->t, GD_WORD[GD_LINE[g->line].word + 1].at) : g->phase == GUIDE_STAND ? hand_tap(g->t, GD_HAND_AGAIN_MS) : 0) * (GD_HAND_OFF + GD_HAND_IN);
+    const guide_word *said; const int words = guide_said(&said); const float push = hd.line < 0 || hd.home ? 0 : (g->phase == GUIDE_TALK ? hand_tap(g->t, said[words > 1].at) : g->phase == GUIDE_STAND ? hand_tap(g->t, GD_HAND_AGAIN_MS) : 0) * (GD_HAND_OFF + GD_HAND_IN);
     const float now[4] = { hd.x.x - hd.ox * push, hd.y.x - hd.oy * push, hd.r.x, hd.k.x }; if (hd.k.x < .03f) return;
     if (hd.o && fabsf(now[0] - hd.drawn[0]) < .3f && fabsf(now[1] - hd.drawn[1]) < .3f && fabsf(now[2] - hd.drawn[2]) < .01f && fabsf(now[3] - hd.drawn[3]) < .01f) return;   /* drawn again only when it is seen to have moved */
     memcpy(hd.drawn, now, sizeof now); const int R = (int)ceilf(1.35f * hd.U * fmaxf(hd.k.x, .1f)) + 2;

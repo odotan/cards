@@ -33,10 +33,17 @@ static void abo_put(void) {                                  /* everything where
     abo_at(abo.more, y + STY_ABOUT_ROW_GAP);
     lv_obj_update_layout(abo.box); abo_fade();
 }
+#if NEWER_ON
+static void about_update(lv_event_t *e) { click_play(); upd_of_about = true; screen_upd(NULL); }   /* the version leads to Software update, whose way back leads here then */
+#endif
 static int abo_tabs(void) {                                  /* the names and what is said of each, in columns; they lie before all the other lines */
-    tab_row r[6]; int n = 0; r[n++] = says_row(MENU_ABOUT_VERSION, PUCK_VERSION ON_OR_OFF); n += whens(r + n); const size_t room = heap_caps_get_total_size(MALLOC_CAP_DEFAULT), free_ = heap_caps_get_free_size(MALLOC_CAP_DEFAULT); r[n++] = size_row(MENU_ABOUT_MEMORY, room > free_ ? room - free_ : 0, room);
+    tab_row r[6]; char ver[40]; snprintf(ver, sizeof ver, "%s%s", PUCK_VERSION, ON_OR_OFF); int n = 0; r[n++] = says_row(MENU_ABOUT_VERSION, ver); n += whens(r + n); const size_t room = heap_caps_get_total_size(MALLOC_CAP_DEFAULT), free_ = heap_caps_get_free_size(MALLOC_CAP_DEFAULT); r[n++] = size_row(MENU_ABOUT_MEMORY, room > free_ ? room - free_ : 0, room);
     uint64_t all; const uint64_t left = flash_unused(&all); r[n++] = size_row(MENU_ABOUT_STORAGE, all - left, all); if (abo.has_card) r[n++] = abo.card = about_card();   /* storage: what the chip's parts take, the two places for Jonemo and its settings */
-    tabs_make(abo.box, r, n, STY_ABOUT_FACT_FONT, lv_obj_get_style_text_color(abo.title, 0), STY_ABOUT_SOFT, abo.fact); for (int i = 0; i < n; i++) lv_obj_move_to_index(abo.fact[i], i); return abo.tabs = n;
+    tabs_make(abo.box, r, n, STY_ABOUT_FACT_FONT, lv_obj_get_style_text_color(abo.title, 0), STY_ABOUT_SOFT, abo.fact); for (int i = 0; i < n; i++) lv_obj_move_to_index(abo.fact[i], i);
+#if NEWER_ON
+    { lv_obj_t *const o = abo.fact[0]; lv_obj_set_style_text_decor(lv_obj_get_child(o, 1), LV_TEXT_DECOR_UNDERLINE, 0); lv_obj_add_flag(o, LV_OBJ_FLAG_CLICKABLE); lv_obj_set_ext_click_area(o, 14); lv_obj_add_event_cb(o, about_update, LV_EVENT_CLICKED, NULL); }
+#endif
+    return abo.tabs = n;
 }
 static void abo_look(lv_timer_t *t) {                        /* a card is put in or taken out */
     if (!abo.has_card) return; const tab_row now = about_card(); if (!memcmp(&now, &abo.card, sizeof now)) return; for (int i = 0; i < abo.tabs; i++) lv_obj_delete(abo.fact[i]); abo_tabs(); abo_put(); hv_again(abo.s);
@@ -48,17 +55,17 @@ static void abo_fact(const char *t) {
     abo.fact[abo.facts++] = abo_label(b, STY_ABOUT_FACT_FONT, STY_ABOUT_SOFT); abo.row_y += STY_ABOUT_FACT_GAP + (n - 1) * lh;
 }
 static void screen_about(lv_event_t *e);
-static void about_why(lv_event_t *e) { long_page(MENU_ABOUT_WHY, READING_WHY_SAFE, MENU_N(READING_WHY_SAFE), screen_about, NULL); }
+static void about_why(lv_event_t *e) { long_page(MENU_ABOUT_WHY, READING_WHY_SAFE, MENU_N(READING_WHY_SAFE), screen_about); }
 static void screen_about(lv_event_t *e) {
     lv_obj_t *s = new_screen(); page_is(s, screen_about); abo_ends(); abo.s = s; lv_obj_add_event_cb(s, abo_gone, LV_EVENT_DELETE, NULL);
     lv_obj_t *o = abo.box = lv_obj_create(s); lv_obj_remove_style_all(o); lv_obj_set_size(o, 2 * LCD_R, ABO_HIGH); lv_obj_align(o, LV_ALIGN_TOP_MID, 0, (int)lrintf(LCD_R + STY_ABOUT_TOP * LCD_R) - 8); lv_obj_set_scroll_dir(o, LV_DIR_VER); lv_obj_set_scrollbar_mode(o, LV_SCROLLBAR_MODE_OFF); lv_obj_add_event_cb(o, abo_scroll, LV_EVENT_SCROLL, NULL);
     abo.title = abo_label(lettered(PAGE_ABOUT), STY_ABOUT_TITLE_FONT, 1); abo.row_y = 8 + STY_ABOUT_TITLE_GAP; char b[300]; const char *w;
     if ((abo.has_card = board_has(HAS_CARD))) { sd_room_watch(true); abo.t = lv_timer_create(abo_look, 300, NULL); } abo.facts = abo_tabs(); abo.row_y += abo.facts * STY_ABOUT_FACT_GAP;
     if (board_asks()) abo_fact(board_about(b, sizeof b));
-    static const char *const kind[MOTION_KINDS] = { NULL, W_PAGES_MENUS, W_PAGES_GAME, W_PAGES_SING };   /* how smooth the newest motion was, while the frame rate shows */
+    const char *const kind[MOTION_KINDS] = { NULL, W_PAGES_MENUS, W_PAGES_GAME, W_PAGES_SING };   /* how smooth the newest motion was, while the frame rate shows */
     for (int k = 1; fps_on() && k < MOTION_KINDS; k++) { frame_times m; if (display_motion_times(k, &m) && m.frame_us) { snprintf(b, sizeof b, W_ABOUT_KIND_FPS_MS_MOST, kind[k], (int)(1000000 / m.frame_us), (int)((m.frame_us + 500) / 1000), (int)((m.worst_us + 500) / 1000)); abo_fact(b); } }
 #if ROOMY
-    { jspage_pace p; jspage_took(&p); if (p.every > 0) { snprintf(b, sizeof b, "%s: " W_ABOUT_FPS_MS, menu_title("face"), (int)lrintf(1000 / p.every), (int)lrintf(p.script + p.draw)); abo_fact(b); } }   /* the avatar or the clock that was on the glass last */
+    { jspage_pace p; jspage_took(&p); if (p.every > 0) { const int m = snprintf(b, sizeof b, "%s: ", W_ABOUT_AVATAR); snprintf(b + m, sizeof b - m, W_ABOUT_FPS_MS, (int)lrintf(1000 / p.every), (int)lrintf(p.script + p.draw)); abo_fact(b); } }   /* the avatar or the clock that was on the glass last */
 #endif
     if ((w = crash_last())) abo_fact(w);
 #if CONFIG_PUCK_DEV_UPDATE

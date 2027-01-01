@@ -30,4 +30,8 @@ bool guide_step(uint32_t ms);          /* once a frame; true: something changed,
 const guide_now *guide_is(void);
 int guide_look(int *circle);           /* where his eyes go: GD_LOOK_..., -1 when that is not his to say; circle: GD_C_... with GD_LOOK_CIRCLE */
 int guide_mood(void);                  /* GD_MOOD_... */
+typedef struct { char at[200]; const char *say[2]; } guide_rows;
+void guide_say(int line, guide_rows *r);   /* its two rows in the language that was chosen; the first can be empty */
+typedef struct { const char *text; uint8_t line; uint16_t at; } guide_word;
+int guide_said(const guide_word **w);  /* the words of the line that he is at, and how many; they stay until his next one */
 int guide_lines(uint8_t *id, int most);   /* every line he may say on this screen, the one he is at included: how many. For one place for them all */

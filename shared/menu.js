@@ -145,6 +145,13 @@ window.SHARED_MENU = {
   "rule": "Every screen has Back in its bottom arc, one screen back. The only screens without one are in no_back, each with its reason. The device adds a Back to any screen that has neither, and its walk test (tests/host/render11/walk12.c) fails on one.",
   "no_back": [
    {
+    "id": "setup_language",
+    "on": [
+     "puck"
+    ],
+    "why": "The first setup's language: the page before it found out how the screen is wired"
+   },
+   {
     "id": "setup_clock",
     "on": [
      "puck"
@@ -257,6 +264,7 @@ window.SHARED_MENU = {
    "watch_key": "Watch key",
    "face": "Screensaver",
    "avatars": "Avatar",
+   "clocks": "Clock",
    "page_face": "On every page",
    "palettes": "Colors",
    "mycol": "My colors",
@@ -285,6 +293,8 @@ window.SHARED_MENU = {
    "reset": "Reset",
    "reset_ask": "Reset",
    "home_screen": "Add to Home Screen",
+   "language": "Language",
+   "newlanguage": "Language",
    "offline": "Offline copy",
    "sound_test": "Sound test",
    "verify": "Verify it",
@@ -761,6 +771,7 @@ window.SHARED_MENU = {
     {"id": "update", "label": "Software update", "look": ["Deep Blue", true], "r": 64, "puck_r": 54, "on": ["puck"]},
     {"id": "clock", "label": "Date & Time", "look": ["Lavender", true], "r": 60, "puck_r": 48, "on": ["puck"]},
     {"id": "reset", "label": "Reset", "look": ["Burgundy", true], "r": 56, "puck_r": 46, "on": ["web", "puck"]},
+    {"id": "language", "label": "Language", "look": ["Citrus", false], "r": 54, "puck_r": 44, "on": ["web", "puck"], "about": "Left out as long as there is only one"},
     {"id": "home_screen", "label": "Add to Home Screen", "look": ["Lavender", false], "r": 52, "on": ["web"], "when": "can_add", "about": "Only where it can be done, and not once the app runs from there (js/circle-add.js)"},
     {"id": "advanced", "label": "Advanced", "look": ["Starlight", false], "r": 50, "on": ["web", "puck"], "when": "testing", "about": "All the switches that aren't the user's"},
     {"id": "testing", "label": "Developer", "look": ["Sage", true], "r": 46, "on": ["web", "puck"], "when": "show_tests", "about": "The last and the smallest: experiments that most likely go"}
@@ -892,16 +903,20 @@ window.SHARED_MENU = {
    "title": "Screensaver",
    "after": { "label": ["Start after"], "key": "saver_s", "on_key": "saver_on" },
    "who": ["Jonemo", "My avatar", "Random"],
-   "kinds": ["Analog", "Digital", "Random"],
-   "ways": ["Ball", "Fill", "Hand"],
    "unset": "Set Date & Time first",
    "preview": "Preview",
-   "about": "Settings > Display > Screensaver: four rows of one shape, a name or a switch at the left and the wheel that belongs to it at the right, shared/styles.js live.saver. After how many seconds it starts (after). Show avatar: who it is (who), Jonemo, the avatar made in Create avatar, which opens by itself when there is none yet, or somebody new each time. Show clock: which clocks (kinds); in their place unset, while Jonemo doesn't know the time. With seconds: how those show them (ways); only with a clock. With both an avatar and a clock whoever it is stands in the clock; with neither the screensaver never starts. A wheel whose switch is off is small and faint, and grows in when it is switched on. preview: the area at the foot, which starts the screensaver at once; any touch ends it",
+   "about": "Settings > Display > Screensaver: three rows of one shape, a name or a switch at the left and the wheel that belongs to it at the right, shared/styles.js live.saver. After how many seconds it starts (after). Show avatar: who it is (who), Jonemo, the avatar made in Create avatar, which opens by itself when there is none yet, or somebody new each time. Show clock: the name of the chosen one, and a tap on it opens the page clocks; in its place unset, while Jonemo doesn't know the time. With both an avatar and a clock whoever it is stands in the clock; with neither the screensaver never starts. A wheel whose switch is off is small and faint, and grows in when it is switched on. preview: the area at the foot, which starts the screensaver at once; any touch ends it",
    "items": [
     { "id": "show_face", "label": "Show avatar", "look": ["Citrus", false], "on": ["web", "puck"], "toggle": { "key": "show_face", "names": ["Off", "On"] } },
-    { "id": "show_clock", "label": "Show clock", "look": ["Citrus", false], "on": ["web", "puck"], "toggle": { "key": "show_clock", "names": ["Off", "On"] } },
-    { "id": "show_secs", "label": "With seconds", "look": ["Citrus", false], "on": ["web", "puck"], "toggle": { "key": "show_secs", "names": ["Off", "On"] }, "under": "show_clock" }
+    { "id": "show_clock", "label": "Show clock", "look": ["Citrus", false], "on": ["web", "puck"], "toggle": { "key": "show_clock", "names": ["Off", "On"] } }
    ]
+  },
+  "clocks": {
+   "title": "Clock",
+   "names": ["Hands", "Classic", "Orbit", "Digits", "Juggler", "Random"],
+   "secs": ["No seconds", "Ball", "Fill", "Hand"],
+   "about": "Settings > Display > Screensaver, a tap on the clock's name: one clock at a time, alive and nearly as big as the glass, its name and a dot for each under it. A finger sideways brings the next one, and the one that shows is the one chosen. A finger up or down changes how it shows the seconds (secs, the ways of js/clock-faces.js), at once and for every clock, Random too; no list goes round. names: in the order of js/clock-faces.js, and Random, another one every minute, last. Juggler needs somebody who juggles, and is left out while Show avatar is off",
+   "items": []
   },
   "avatars": {
    "title": "Avatar",
@@ -1115,15 +1130,15 @@ window.SHARED_MENU = {
    "about": "Settings > General > Advanced: every switch that isn't the user's, on one page with no circles. Like Developer beside it, it is there only as long as testing (under the screens) is true. row: the switch stands in a list, one over the other, with its name at the left. Those without it on such a page stand side by side, under the row before them. under: it is about that switch, and is pale while that one is off",
    "items": [
     {"id": "bar_on", "label": "Bottom bar", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "bar_on", "names": ["Off", "On"]}, "row": true, "about": "The home bar at the foot of a page. Off: nothing is drawn there, and a swipe up goes back all the same"},
-    {"id": "bar_look", "label": "Solid", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "bar_look", "names": ["On", "Off"], "turned": true}, "under": "bar_on", "about": "On: the circles rest on the home bar. Off: it is a light, and they lie behind it. turned: its setting is 0 where this is on"},
+    {"id": "bar_look", "label": "Solid", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "bar_look", "names": ["On", "Off"], "turned": true}, "under": "bar_on", "about": "On: the circles rest on the home bar. Off: it is see-through, and they lie behind it. turned: its setting is 0 where this is on"},
     {"id": "bar_fades", "label": "Fades", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "bar_fades", "names": ["Off", "On"], "box": true}, "under": "bar_on", "about": "The home bar goes a while after a page came up. box: a check box, since it is only about the switch over it"},
-    {"id": "bar_glow", "label": "Glow", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "bar_glow", "names": ["Off", "On"], "box": true}, "under": "bar_on", "about": "On: a line of light with a halo. Off: a plain line. So is the bar at the top of the first screen"},
     {"id": "letters", "label": "Capitals", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "caps", "names": ["Off", "On"]}, "row": true},
     {"id": "tapzoom", "kind": "step", "label": "Double-tap zoom", "look": ["Citrus", true], "on": ["web"], "row": true},
-    {"id": "keys_move", "label": "Growing keys", "look": ["Silver", true], "on": ["puck"], "toggle": {"key": "keys_move", "names": ["Off", "On"]}, "row": true, "about": "On the keyboard the letters that are likelier next get larger, and none of them moves. Off: only the places where they can be pressed grow"},
+    {"id": "keys_move", "label": "Growing keys", "look": ["Silver", true], "on": ["puck"], "toggle": {"key": "keys_move", "names": ["Off", "On"]}, "row": true, "about": "Where the words of a seed phrase are typed, the letters that can come next get larger and the others a little smaller, and none of them moves. Off: the others are only paler"},
     {"id": "glide", "label": "Gliding seconds", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "glide", "names": ["Off", "On"]}, "row": true, "about": "On the clocks of the screensaver. Off: they jump from one second to the next"},
     {"id": "fps", "label": "Frame rate", "look": ["Silver", false], "on": ["puck"], "toggle": {"names": ["Off", "On"]}, "row": true},
     {"id": "view_size", "kind": "step", "label": "Size on screen", "look": ["Glacier", true], "on": ["web"], "row": true, "about": "Opens the slider for it"},
+    {"id": "crash_send", "label": "Send crash reports", "look": ["Silver", true], "on": ["puck"], "toggle": {"key": "crash_send", "names": ["Off", "On"]}, "row": true, "when": "testing", "about": "After a crash or a freeze one report goes out the next time the device is on Wi-Fi anyway (main/crash.h says what is in it); what the last one said stands under the switches"},
     {"id": "show_tests", "label": "Developer options", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "show_tests", "names": ["Off", "On"]}, "row": true, "when": "testing", "about": "Off: the circle Developer is gone from General, and what was chosen there goes on working"}
    ]
   },

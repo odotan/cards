@@ -24,7 +24,7 @@ static bool card_has_name(const char *n) { static EXT_RAM_BSS_ATTR card_copy c[C
 static void cc_load(void) {                                 /* cc.words and cc.pass are the copy's: on to its number and Next, as with a phrase that was typed */
     uint8_t seed[64]; hd_node m; bool same = false; if (seed_from_words(cc.words, cc.pass, seed)) { hd_from_seed(&m, seed, 64); same = have_seed && hd_fingerprint(&m) == fingerprint; hd_wipe(&m); } memzero(seed, sizeof seed);
     if (same) { cc_note(MOOD_GOOD, MENU_CARD_IN_SAME, MENU_CARD_IN_SAME_SAYS, cc_list_again); return; }
-    char *const w = malloc(600); if (!w) return; snprintf(w, 600, cc.pass[0] ? "%s\n%s" : "%s", cc.words, cc.pass); card_was_locked = cc.c[cc.at].lock != COPY_OPEN; if (cc.adds) wal_adding = have_seed; snprintf(wal_next, WAL_NAME, "%s", cc.c[cc.at].name); if (!strncmp(wal_next, MENU_MANY_WALLET " ", sizeof MENU_MANY_WALLET) || wal_has_name(wal_next, -1)) wal_next[0] = 0; cc_wipe(); confirm_seed(w, W_CARD_FROM_SD_CARD);
+    char *const w = malloc(600); if (!w) return; snprintf(w, 600, cc.pass[0] ? "%s\n%s" : "%s", cc.words, cc.pass); card_was_locked = cc.c[cc.at].lock != COPY_OPEN; if (cc.adds) wal_adding = have_seed; snprintf(wal_next, WAL_NAME, "%s", cc.c[cc.at].name); if (wal_unnamed(wal_next) || wal_has_name(wal_next, -1)) wal_next[0] = 0; cc_wipe(); confirm_seed(w, W_CARD_FROM_SD_CARD);
 }
 static void cc_ask(const char *title);
 static void cc_open(lv_event_t *e) {
@@ -36,7 +36,7 @@ static void cc_tap(lv_event_t *e) { cc.at = menu_arg; if (cc.adds) cc_one(NULL);
 static void cc_add(lv_event_t *e);
 static void cc_list(void) {
     if (!sd_check()) { card_in_page(MENU_COPY_CARD_NONE_SAYS, cc_in, cc_leave); return; } cc.n = card_copies(cc.c, CARD_COPIES + 1);
-    static const char *const is[] = { MENU_CARD_IS_OPEN, MENU_CARD_IS_PIN, MENU_CARD_IS_PASSWORD, MENU_CARD_IS_BROKEN }; static EXT_RAM_BSS_ATTR menu_item it[CARD_COPIES + 3]; int n = 0;
+    const char *const is[] = { MENU_CARD_IS_OPEN, MENU_CARD_IS_PIN, MENU_CARD_IS_PASSWORD, MENU_CARD_IS_BROKEN }; static EXT_RAM_BSS_ATTR menu_item it[CARD_COPIES + 3]; int n = 0;
     for (int k = 0; k < cc.n; k++) { snprintf(cc.label[k], sizeof cc.label[k], "%s, %s", cc_name(&cc.c[k]), is[cc.c[k].lock]); it[n++] = (menu_item){ cc.label[k], cc_tap, k, .look = (uint8_t)(1 + MENU_MANY_LOOKS[k % MENU_N(MENU_MANY_LOOKS)]), .r = 58 }; }
     if (cc.adds && cc.n < CARD_COPIES) { const menu_do does[] = { { "card_add", cc_add } }; n += menu_from("card_wallets", does, 1, it + n, 1); } it[n++] = menu_back(cc_leave);
     if (cc.n == 1) snprintf(cc.sub, sizeof cc.sub, "%s", MENU_CARD_ONE); else snprintf(cc.sub, sizeof cc.sub, MENU_CARD_MANY, cc.n);
@@ -54,7 +54,7 @@ static void load_from_card(lv_event_t *e) { cc_then = NULL; cc.adds = false; cc_
 static void cc_erased(void) { if (!sd_check() || !card_copy_wipe(&cc.c[cc.at])) { cc_note(MOOD_CARE, MENU_CARD_IN_ERASED_NOT, MENU_CARD_IN_ERASED_NOT_SAYS, cc_list_again); return; } cc_list_again(NULL); }
 static void cc_erase(lv_event_t *e) { char t[60]; snprintf(t, sizeof t, MENU_CARD_IN_ERASE_ASK, cc_name(&cc.c[cc.at])); sure_page(t, MENU_CARD_IN_ERASE_SAYS, cc_erased, cc_one_again); }
 static void cc_one(lv_event_t *e) {
-    static const char *const is[] = { MENU_CARD_SUB_OPEN, MENU_CARD_SUB_PIN, MENU_CARD_SUB_PASSWORD, MENU_CARD_SUB_BROKEN }; const card_copy *const c = &cc.c[cc.at]; char day[40]; cc_day(day, sizeof day, c->day); snprintf(cc.sub, sizeof cc.sub, "%s%s%s", is[c->lock], day[0] ? ", " : "", day);
+    const char *const is[] = { MENU_CARD_SUB_OPEN, MENU_CARD_SUB_PIN, MENU_CARD_SUB_PASSWORD, MENU_CARD_SUB_BROKEN }; const card_copy *const c = &cc.c[cc.at]; char day[40]; cc_day(day, sizeof day, c->day); snprintf(cc.sub, sizeof cc.sub, "%s%s%s", is[c->lock], day[0] ? ", " : "", day);
     const menu_do does[] = { { "card_open", c->lock == COPY_BROKEN ? NULL : cc_open }, { "card_erase", cc_erase } }; static EXT_RAM_BSS_ATTR menu_item it[3]; int n = menu_from("card_wallet", does, 2, it, 2); it[n++] = menu_back(cc_list_again);
     lv_obj_t *s = new_screen(); page_is(s, cc_one_again); marble_menu(s, cc_name(c), it, n, cc.sub); show(s);
 }

@@ -79,6 +79,7 @@ See `port/device.md`.
 - It counts installs, not devices or people. "Install again" counts again.
 - **Made-up reports:** anyone can write a program that claims to be the page, and since nothing about the sender is kept, the counter can't always tell. Against that: only our page's origin for cable and no page at all for Wi-Fi (stops other web pages, not programs), only exactly those two values, only one of the five newest versions really out for that board (read from jonemo.com's own versions.json), and at most 300 a day for each version, board and way. So a flood can spoil a day's number by at most that, and fill nothing up. It is a good guess, not proof.
 - Over the free plan's 100,000 requests a day, Cloudflare stops answering until midnight UTC. Installs go on, uncounted.
+- While Jonemo is being made it can also send a crash report, where that was switched on (Settings > General > Advanced). `/crashed` takes only that form: version, page id, cause, places in the code, task, seconds run, KB free; 320 bytes at most, 100 a day, only for a version that is out, and never from a page. The newest 200 stand at `/crashes.json`, for anyone to read.
 - Anyone can read the count and the last installs (`/counts.json`): a version, big or small, and a minute, nothing else.
 - The list says what was installed, not on which Jonemo. While only one is in use, its newest line for that board is the version on it, apart from the cases below.
 - Installs from before counter version 8 are in the count but not in the list: their time was never kept.

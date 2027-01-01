@@ -216,7 +216,7 @@ static void touched(lv_obj_t *o, wheel *q, lv_event_code_t c, lv_point_t p) {
     }
     if (q->moved < STY_CAR_TAP && !q->lost && !q->c.along && c == LV_EVENT_RELEASED) {   /* a tap on one at the side brings it in front */
         lv_area_t a; lv_obj_get_coords(o, &a); const int x = q->c.up ? p.y - (a.y1 + a.y2) / 2 : p.x - (a.x1 + a.x2) / 2, was = q->at;
-        q->at = step(q, q->at, q->c.bare ? (LV_ABS(x) > q->c.side(q->c.ctx) ? x > 0 ? 1 : -1 : 0) : LV_CLAMP(q->c.five || q->c.tall ? -2 : -1, (int)lrintf(x / (float)q->finger), q->c.five || q->c.tall ? 2 : 1));
+        q->at = step(q, q->at, q->c.bare ? (LV_ABS(x) > q->c.side(q->c.ctx) ? x > 0 ? 1 : -1 : 0) : q->c.high ? (int)lrintf(asinf(LV_CLAMP(-.99f, x / (float)q->r, .99f)) / .0174533f / q->c.step_deg) : LV_CLAMP(q->c.five || q->c.tall ? -2 : -1, (int)lrintf(x / (float)q->finger), q->c.five || q->c.tall ? 2 : 1));   /* on a high one the nearest, wherever it stands */
         if (q->at == was && q->c.taps && LV_ABS(x) < q->finger / 2) q->at = step(q, was, 1);
         if (q->at != was) { int by = q->at - was; if (q->c.loop && LV_ABS(by) > q->c.n / 2) by += by < 0 ? q->c.n : -q->c.n; q->off = LV_CLAMP(-2, by, 2) * q->finger; }   /* which it glides to */
         if (q->at != was && q->c.turned) q->c.turned(q->c.ctx, q->at, false); if (q->c.tapped) q->c.tapped(q->c.ctx, q->at);

@@ -68,6 +68,8 @@ window.addEventListener('DOMContentLoaded', function () {
       return t.replace(/\s+/g, ' ').trim();
     }
 
+    window.APP_PHRASE_READ = text => normalisePhrase(text, $('case').checked, $('punct').checked);   // what of a text counts
+
     // Rough entropy guess: each distinct word is worth up to 14.3 bits.
     function estimateBits(phrase) {
       const distinct = new Set(phrase.split(' ').filter(Boolean));

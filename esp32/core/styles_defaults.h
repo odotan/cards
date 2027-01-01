@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 9d9b5574933c55e4b50c13c7da018bb004f70cc9e2e7544e8839e3cdcf88e5b6 */
+/* SHA-256 of shared/styles.js: c025734050a7d6cc5e257770919fb9f30cad7266e76fe9941dbed214ead254c8 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -316,6 +316,8 @@
 #define STY_CAR_SEAM_INK 0.700f
 #define STY_CAR_SEAM_PULL 0.450f
 #define STY_CAR_SEAM_FROM 4
+#define STY_CAR_LANGUAGE_Y -0.040f
+#define STY_CAR_LANGUAGE_WIDE 0.874f
 #define STY_CAR_FINGER 50
 #define STY_CAR_TAP 8
 #define STY_CAR_TALL_STEP_DEG 22.500f
@@ -573,9 +575,17 @@
 #define STY_STORY_OWN 1
 #define STY_STORY_PAIR { 0x3FD6C8, 0x06332F }   /* the story's own two colors: the page, its writing */
 #define STY_STORY_OTHER { 0xF0EDC2, 0x494612 }
-#define STY_STORY_HINT_X 214
-#define STY_STORY_HINT_Y 249
-#define STY_STORY_HINT_W 200
+#define STY_STORY_BARE 24
+#define STY_STORY_ROW_Y 0.4100f
+#define STY_STORY_ROW_AIR 0.0850f
+#define STY_STORY_ROW_APART 0.0450f
+#define STY_STORY_ROW_TIMES 3
+#define STY_STORY_ROW_WAIT_MS 700
+#define STY_STORY_ROW_SLIDE_MS 320
+#define STY_STORY_ROW_STAY_MS 4000
+#define STY_SIGNS_FLAT_SIZE 0.7200f
+#define STY_SIGNS_FLAT_GAP 7.0000f
+#define STY_SIGNS_FLAT_HIGH 0.2000f
 #define STY_STORY_GAP_EM 0.500f   /* between two real lines of the story, a part of the writing's size */
 /* his face: shared/styles.js face says what each is */
 #define STY_FACE_EYE_PX 15.0000f
@@ -722,7 +732,7 @@
 /* shared/styles.js live: parts of the glass from its middle */
 #define STY_LIVE_TITLE_Y -136.800f
 #define STY_LIVE_PAGE_WHEEL { 0.0000f, 0.1200f, 0.7000f, 24.0000f }
-#define STY_SAVER_ROWS { -0.5000f, -0.1850f, 0.1300f, 0.4450f }
+#define STY_SAVER_ROWS { -0.4600f, -0.1000f, 0.2600f }
 #define STY_SAVER_LEFT -0.3800f
 #define STY_SAVER_RIGHT 0.3800f
 #define STY_SAVER_WIDE 0.7400f
@@ -730,12 +740,38 @@
 #define STY_SAVER_OFF 0.3200f
 #define STY_SAVER_SMALL 0.7200f
 #define STY_SAVER_PX 20
+#define STY_LIVE_CLOCKS_STAND { 0.0000f, 0.0000f, 1.0000f }
+#define STY_LIVE_CLOCKS_DOT { 0.0160f, 0.0700f }
+#define STY_LIVE_CLOCKS_FONT (&lv_font_montserrat_18)
+#define STY_LIVE_VEIL_LOW { 0.3800f, 0.5800f }
+#define STY_LIVE_VEIL_SIDE { 0.6200f, 0.8200f }
+#define STY_LIVE_VEIL_TALL { 0.4400f, 0.2400f }
+#define STY_LIVE_VEIL_MUCH 1.0000f
+#define STY_LIVE_CLOCKS_NAME_Y 0.7200f
+#define STY_LIVE_CLOCKS_DOTS_Y 0.6100f
+#define STY_LIVE_CLOCKS_OFF 0.3500f
+#define STY_LIVE_CLOCKS_GO 0.1600f
+#define STY_LIVE_CLOCKS_END 0.3000f
+#define STY_LIVE_CLOCKS_FROM 1.3000f
+#define STY_LIVE_CLOCKS_PACE 11.0000f
+#define STY_LIVE_CLOCKS_STAYS_S 2.0000f
+#define STY_LIVE_CLOCKS_FADES_S 0.4000f
+#define STY_LIVE_SECS_X 0.8700f
+#define STY_LIVE_SECS_STEP 0.2000f
+#define STY_LIVE_SECS_INK 0.6200f
+#define STY_LIVE_SECS_GAP 0.0550f
+#define STY_LIVE_SECS_SIGN_GAP 0.0750f
+#define STY_LIVE_SECS_SIGN { 0.0360f, 0.0180f, 0.0120f }
+#define STY_LIVE_SECS_FONT (&lv_font_montserrat_14)
 #define STY_LIVE_AVATARS_STAND { 0.0000f, -0.1300f, 0.6200f }
 #define STY_LIVE_AVATARS_CIRCLES { { -0.3300f, 0.6600f, 0.2000f }, { 0.2400f, 0.6300f, 0.2600f } }
 #define STY_LIVE_AVATARS_SHADES { 0.4000f, 1.0000f }
-#define STY_LIVE_PARTS_STAND { 0.3000f, 0.0600f, 0.8000f }
-#define STY_LIVE_PARTS_WHEEL { -0.4200f, 0.0600f, 0.8400f, 20.0000f }
-#define STY_LIVE_PARTS_MARK 1.1000f   /* against its words */
+#define STY_LIVE_PARTS_STAND { 0.4500f, 0.0600f, 0.7200f }
+#define STY_LIVE_PARTS_WHEEL { -0.3900f, 0.0500f, 1.0000f, 22.0000f }
+#define STY_LIVE_PARTS_MARK 1.1500f   /* against its words */
+#define STY_LIVE_PARTS_HIGH 1.4200f
+#define STY_LIVE_PARTS_FIRST 3
+#define STY_LIVE_PARTS_STEP 20.0f
 #define STY_LIVE_SMALL_HIGH 1.5000f
 #define STY_LIVE_SMALL_PEN 0.1500f
 #define STY_LIVE_SMALL_GAP 0.1700f
@@ -789,15 +825,15 @@
 /* Connect to Wi-Fi, the page after it, and the page of a new version */
 #define STY_JOIN_FONT (&lv_font_montserrat_18)
 #define STY_JOIN_TITLE_Y -0.5870f
-#define STY_JOIN_Y 0.0110f
+#define STY_JOIN_Y -0.0700f
 #define STY_JOIN_AGAIN_X 0.8100f
-#define STY_JOIN_HIGH 1.2000f
+#define STY_JOIN_HIGH 1.0200f
 #define STY_JOIN_STEP 18.0000f
 #define STY_JOIN_BESIDE 0.5000f
 #define STY_JOIN_MAG 1.3000f
 #define STY_JOIN_WIDE 1.5000f
 #define STY_JOIN_BAND 0.4890f
-#define STY_JOIN_AGAIN_Y 0.0110f
+#define STY_JOIN_AGAIN_Y -0.0700f
 #define STY_JOIN_AGAIN_R 0.1560f
 #define STY_JOIN_AGAIN_PX 26.0000f
 #define STY_ITSELF_SIGN_Y -0.6700f
@@ -809,8 +845,13 @@
 #define STY_LOW_R 1.1100f
 #define STY_LOW_TOP 0.5900f
 #define STY_LOW_WORD_Y 0.7500f
-#define STY_LOW_BUTTON_TOP 0.6700f
-#define STY_LOW_BUTTON_WORD_Y 0.8000f
+#define STY_UNFOLD_MS 420
+#define STY_UNFOLD_OVER 0.60f
+#define STY_UNFOLD_UP 18.0f
+#define STY_UNFOLD_FROM 26.0f
+#define STY_UNFOLD_GAP 6
+#define STY_ONE_R 40   /* the one button of a page */
+#define STY_ONE_AIR 5
 #define STY_LOW_OFF_WORD 0.5000f
 #define STY_LOW_EDGE_PX 15.0f
 #define STY_LOW_EDGE { { 0.12f, 0.55f }, { 0.1f, 0.5f } }
@@ -825,11 +866,10 @@
 #define STY_CHANGE_ANEW 0.9000f
 #define STY_CHANGE_COMES 0.5000f
 #define STY_KEEP_X 88
-#define STY_KEEP_Y 128
-#define STY_KEEP_ROW 33
+#define STY_KEEP_Y 126
+#define STY_KEEP_ROW 32
 #define STY_KEEP_WIDE 230
-#define STY_KEEP_SAYS_Y 236
-#define STY_KEEP_MORE_Y 274
+#define STY_KEEP_SAYS_Y 230
 #define STY_KEEP_WIGGLE_PX 7
 #define STY_KEEP_WIGGLE_MS 380
 #define STY_KEEP_PALE_BOX 0.350f
@@ -861,11 +901,12 @@
 #define STY_CLOCK_WHEEL_WIDE 0.3400f
 #define STY_CLOCK_SWITCH 0.2400f
 #define STY_CLOCK_DATE_Y 0.0000f
+#define STY_CLOCK_PAIR_OUT 0.0900f
 #define STY_CLOCK_WHEEL_PX 28
 #define STY_CLOCK_TIME_FONT (&lv_font_montserrat_40)
 #define STY_CLOCK_WORDS_FONT (&lv_font_montserrat_16)
 #define STY_CLOCK_TIME_PX 40
-#define STY_CLOCK_ROWS { -0.3550f, 0.4300f, 0.1000f, -0.2000f }
+#define STY_CLOCK_ROWS { -0.3550f, 0.3900f, 0.0850f, -0.2000f }
 #define STY_CLOCK_PAIR_X { -0.3700f, 0.3700f }
 #define STY_CLOCK_WHEELS_X { -0.5300f, -0.1900f, 0.5700f }
 #define STY_CLOCK_DATE_X { -0.4500f, -0.0200f, 0.4500f }
@@ -944,14 +985,15 @@
 #define STY_ABOUT_FACT_FONT (&lv_font_montserrat_18)
 /* the screen test, main/ui.c screen_setup: seconds, and px of the 360 glass */
 #define STY_TRY_SHOW_S 10
-#define STY_TRY_HOLD_S 3
-#define STY_TRY_R 46
-#define STY_TRY_RING_OUT 5
-#define STY_TRY_RING_W 6
-#define STY_TRY_AT_X 70
-#define STY_TRY_AT_Y 50
-#define STY_TRY_SAYS_Y -76
-#define STY_TRY_LOW 160
+#define STY_TRY_R { 27, 24, 21, 18 }
+#define STY_TRY_INK { 1.000f, 0.860f, 0.720f, 0.580f }
+#define STY_TRY_FONT (&lv_font_montserrat_14)
+#define STY_TRY_AGAIN_MS 1500
+#define STY_TRY_NAME_Y -42
+#define STY_TRY_SAYS_Y -12
+#define STY_TRY_SAYS_W 200
+#define STY_TRY_RIM 160
+#define STY_TRY_ASIDE 0.4200f
 /* circles that bounce across the glass, main/roam.c: px of the 360 glass, seconds, radians */
 #define STY_ROAM_SPEED0 150.0000f
 #define STY_ROAM_SPEED1 260.0000f
@@ -966,9 +1008,17 @@
 #define STY_ROAM_BOTH_CHECK 1.2000f
 #define STY_ROAM_BOTH_HOLD_S 5.0000f
 #define STY_ROAM_BOTH_SOON_S 2.0000f
-#define STY_ROAM_BOTH_RING_IN 4.0000f
-#define STY_ROAM_BOTH_RING_W 3.0000f
-#define STY_ROAM_BOTH_COUNT_FONT (&lv_font_montserrat_24)
+#define STY_ROAM_OUT_R0 62.0000f
+#define STY_ROAM_OUT_R1 80.0000f
+#define STY_ROAM_OUT_W 10.0000f
+#define STY_ROAM_OUT_TRACK 0.2500f
+#define STY_ROAM_OUT_GAP 8.0000f
+#define STY_ROAM_OUT_HIGH 76.0000f
+#define STY_ROAM_OUT_MOST 112.0000f
+#define STY_ROAM_OUT_KEEP_Y -24.0000f
+#define STY_ROAM_OUT_COUNT_Y 12.0000f
+#define STY_ROAM_OUT_KEEP_FONT (&lv_font_montserrat_24)
+#define STY_ROAM_OUT_COUNT_FONT (&percent_48)
 #define STY_ROAM_BOTH_R { 38, 30 }
 #define STY_ROAM_BOTH_AT { { 62, 84 }, { -66, 96 } }
 /* Settings > General > Reset: seconds, and parts of the glass from its middle */
@@ -1045,7 +1095,7 @@
 /* the page with the words, and the end of the setup */
 #define STY_WORDS_SECRET_X 70
 #define STY_WORDS_SECRET_W 116
-#define STY_WORDS_SECRET_DOWN 0
+#define STY_WORDS_SECRET_MOST 18
 #define STY_SET_SHOWS_MS 2600
 /* the home bar, main/plain.h home_bar_rows */
 #define STY_BAR_R 0.9300f
@@ -1055,10 +1105,6 @@
 #define STY_BAR_TOUCH_HALF 0.6000f
 #define STY_BAR_TOUCH_TOP 0.8450f
 #define STY_BAR_DROP_FROM 1.0200f
-#define STY_BAR_LIGHT_LINE 0.0140f
-#define STY_BAR_LIGHT_HALO 0.0650f
-#define STY_BAR_LIGHT_GLOW 0.4500f
-#define STY_BAR_LIGHT_INK 0.9500f
 #define STY_BAR_SHOW_S 1.0000f
 #define STY_BAR_TOP_S 3.0000f
 #define STY_BAR_FADE_S 0.6200f
@@ -1267,13 +1313,13 @@
 #define STY_TYPING_ROWS { 10, 9, 7 }
 #define STY_TYPING_AIM_SURE 8.00f
 #define STY_TYPING_AIM_LEAN 1.40f
-#define STY_TYPING_GROW_WORDS 1.50f
-#define STY_TYPING_GROW_TEXT 1.25f
-#define STY_TYPING_GROW_LESS 0.40f
+#define STY_TYPING_GROW_WORDS 1.85f
+#define STY_TYPING_GROW_OFF 0.84f
+#define STY_TYPING_GROW_INK 0.42f
 #define STY_TYPING_GROW_AIR 5.00f
-#define STY_TYPING_GROW_FEW 4
-#define STY_TYPING_GROW_MOST 20
-#define STY_TYPING_GROW_MS 140
+#define STY_TYPING_GROW_BESIDE 2.00f
+#define STY_TYPING_GROW_MOST 21
+#define STY_TYPING_GROW_MS 220
 #define STY_TYPING_PX 24.00f
 #define STY_TYPING_LIT_PX 28.00f
 #define STY_TYPING_H 46.00f
@@ -1403,3 +1449,4 @@
 #define STY_SCROLL_TEXT_READ_STEP 26.0000f
 #define STY_SCROLL_TEXT_READ_AIR 6.0000f
 #define STY_SCROLL_TEXT_READ_FONT (&lv_font_montserrat_22)
+#define STY_SCROLL_TEXT_LEAD_FONT (&lv_font_montserrat_24)

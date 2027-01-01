@@ -1,10 +1,11 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: d575c2085663ea6db6e5efbc0f4d1bec515bb0175ce8c207cff8d107e0dae125 */
+/* SHA-256 of shared/menu.js: 49430bfbe08b47ba921f40a63972e4494eeaddb6d5b5322b8f1d8fd74a25961a */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
 #include <stdbool.h>
 #include "sign_icons.h"
+#include "lang.h"
 #define MENU_PAL_N 9
 /* the default palette as the puck keeps it, base first: Deep Blue, Glacier, Burgundy, Lavender, Sage, Citrus, Indigo, Silver, Starlight */
 #define MENU_PAL_INIT { { 0xC8D3EA, 0x1C2840 }, { 0xC8DDEA, 0x1C3340 }, { 0xEAC8CF, 0x411A23 }, { 0xD7C8EA, 0x2C1C40 }, { 0xDBEAC8, 0x31401C }, { 0xF0EDC2, 0x494612 }, { 0xC8CCEA, 0x1C2040 }, { 0xE3E4E5, 0x2E2C2E }, { 0xF0E4D3, 0x2E3642 } }
@@ -32,14 +33,14 @@ static const menu_look MENU_I_another[] = { { "create", "Create a seed phrase", 
 static const menu_look MENU_I_address[] = { { "send", "Send", 0, 0 }, { "copy", "Copy", 5, 0, .away = true, .acts = true }, { "share", "Share", 4, 0, .away = true, .acts = true }, { "key", "Other side", 1, 0 } };
 static const menu_look MENU_I_home_kept[] = { { "watch_key", "Show my watch key to another device", 4, 0 }, { "sign", "Sign a transaction from another device", 0, 0 }, { "wipe", "Wipe the device", 1, 0 }, { "addresses", "My coins", 5, 0 }, { "settings", "Settings", 2, 0, .arc = true } };
 static const menu_look MENU_I_settings[] = { { "general", "General", 8, 0 }, { "security", "Security", 7, 1 }, { "screen", "Display", 0, 1 }, { "avatars", "Avatar", 1, 1 }, { "wifi", "Wi-Fi", 5, 0 } };
-static const menu_look MENU_I_general[] = { { "about", "About", 0, 0, .r = 48 }, { "update", "Software update", 2, 1, .r = 54 }, { "clock", "Date & Time", 3, 1, .r = 48 }, { "reset", "Reset", 1, 1, .r = 46 }, { "home_screen", "Add to Home Screen", 3, 0, .away = true }, { "advanced", "Advanced", 8, 0 }, { "testing", "Developer", 4, 1 } };
+static const menu_look MENU_I_general[] = { { "about", "About", 0, 0, .r = 48 }, { "update", "Software update", 2, 1, .r = 54 }, { "clock", "Date & Time", 3, 1, .r = 48 }, { "reset", "Reset", 1, 1, .r = 46 }, { "language", "Language", 5, 0, .r = 44 }, { "home_screen", "Add to Home Screen", 3, 0, .away = true }, { "advanced", "Advanced", 8, 0 }, { "testing", "Developer", 4, 1 } };
 static const menu_look MENU_I_screen[] = { { "flat", "Flat look", 7, 1, { "Off", "On" }, .acts = true }, { "light", "Invert colors", 7, 1, { "Off", "On" }, .acts = true }, { "hand", "Mirror", 7, 1, { "Off", "On" }, .acts = true }, { "colors", "Colors", 5, 0, .r = 42 }, { "face", "Screensaver", 1, 0, .r = 54 }, { "timing", "Brightness", 0, 0, .r = 50 }, { "page_face", "On every page", 4, 1, .r = 42 }, { "rotation", "Rotation", 3, 1, .r = 42 }, { "guide", "Show tips", 6, 0, { "Off", "On" }, .acts = true } };
 static const menu_look MENU_I_pin[] = { { "pin_wait", "Require PIN", 0, 0 }, { "pin_change", "Change it", 3, 1 }, { "pin_off", "Turn it off", 1, 0 } };
 static const menu_look MENU_I_pin_copy[] = { { "copy_paper", "On paper", 0, 0 }, { "copy_card", "SD card", 4, 0 }, { "copy_show", "Show my words", 1, 1 }, { "copy_skip", "Skip for now", 6, 1 } };
 static const menu_look MENU_I_card_wallets[] = { { "card_add", "Add this wallet", 4, 0 } };
 static const menu_look MENU_I_card_wallet[] = { { "card_open", "Open it", 1, 0 }, { "card_erase", "Erase it", 6, 0 } };
 static const menu_look MENU_I_card_lock[] = { { "lock_password", "Password", 1, 0 }, { "lock_pin", "PIN", 3, 0 }, { "lock_open", "Not locked", 5, 0 } };
-static const menu_look MENU_I_face[] = { { "show_face", "Show avatar", 5, 0, { "Off", "On" }, .acts = true }, { "show_clock", "Show clock", 5, 0, { "Off", "On" }, .acts = true }, { "show_secs", "With seconds", 5, 0, { "Off", "On" }, .acts = true, .under = "show_clock" } };
+static const menu_look MENU_I_face[] = { { "show_face", "Show avatar", 5, 0, { "Off", "On" }, .acts = true }, { "show_clock", "Show clock", 5, 0, { "Off", "On" }, .acts = true } };
 static const menu_look MENU_I_avatars[] = { { "parts", "Parts", 3, 0 }, { "avatar", "Create avatar", 4, 1 } };
 #define MENU_CHECKS_PARTS { { "hair", "", "Hair" }, { "brow", "lash", "Eyebrows" }, { "nose", "", "Nose" }, { "mouth", "", "Mouth" }, { "", "", "Beard" }, { "", "", "Cheeks" }, { "ears", "", "Ears" }, { "", "", "Glasses" }, { "headphones", "", "Headphones" }, { "hat", "", "Hat" }, { "", "", "Shirt" }, { "tie", "", "Neck" }, { "hands", "", "Hands" }, { "", "", "Pants" }, { "", "", "Shoes" }, { "", "", "Holding" } }   /* a page of check boxes: each box's setting and its words */
 #define MENU_CHECKS_PARTS_N 16
@@ -47,13 +48,14 @@ static const menu_look MENU_I_sound[] = { { "microphone", "Microphone", 0, 0 }, 
 static const menu_look MENU_I_security[] = { { "pin", "PIN code", 0, 0 }, { "backup", "Backup", 0, 1 }, { "forget", "Save seed phrase\nto device memory", 5, 0, { "Off", "On" }, .acts = true }, { "keep_card", "Save seed phrase\nto SD card", 5, 1, { "Off", "On" }, .acts = true }, { "add_wallet", "Add another wallet", 3, 0 } };
 static const menu_look MENU_I_update[] = { { "upd_look", "Check for updates", 0, 0, { "Off", "On" }, .acts = true }, { "upd_auto", "Auto update", 5, 1, { "Off", "On" }, .acts = true }, { "look_now", "Check now", 0, 0 }, { "from_file", "From a file", 3, 1 } };
 static const menu_look MENU_I_palettes[] = { { "random", "Random", 0, 0, .sign = SIGN_AGAIN, .acts = true }, { "mine", "My own", 1, 1 } };
-static const menu_look MENU_I_advanced[] = { { "bar_on", "Bottom bar", 7, 1, { "Off", "On" }, .acts = true, .row = true }, { "bar_look", "Solid", 7, 1, { "On", "Off" }, .acts = true, .under = "bar_on" }, { "bar_fades", "Fades", 7, 1, { "Off", "On" }, .acts = true, .box = true, .under = "bar_on" }, { "bar_glow", "Glow", 7, 1, { "Off", "On" }, .acts = true, .box = true, .under = "bar_on" }, { "letters", "Capitals", 7, 1, { "Off", "On" }, .acts = true, .row = true }, { "tapzoom", "Double-tap zoom", 5, 1, .away = true, .acts = true, .row = true }, { "keys_move", "Growing keys", 7, 1, { "Off", "On" }, .acts = true, .row = true }, { "glide", "Gliding seconds", 7, 1, { "Off", "On" }, .acts = true, .row = true }, { "fps", "Frame rate", 7, 0, { "Off", "On" }, .acts = true, .row = true }, { "view_size", "Size on screen", 0, 1, .away = true, .acts = true, .row = true }, { "show_tests", "Developer options", 7, 1, { "Off", "On" }, .acts = true, .row = true } };
+static const menu_look MENU_I_advanced[] = { { "bar_on", "Bottom bar", 7, 1, { "Off", "On" }, .acts = true, .row = true }, { "bar_look", "Solid", 7, 1, { "On", "Off" }, .acts = true, .under = "bar_on" }, { "bar_fades", "Fades", 7, 1, { "Off", "On" }, .acts = true, .box = true, .under = "bar_on" }, { "letters", "Capitals", 7, 1, { "Off", "On" }, .acts = true, .row = true }, { "tapzoom", "Double-tap zoom", 5, 1, .away = true, .acts = true, .row = true }, { "keys_move", "Growing keys", 7, 1, { "Off", "On" }, .acts = true, .row = true }, { "glide", "Gliding seconds", 7, 1, { "Off", "On" }, .acts = true, .row = true }, { "fps", "Frame rate", 7, 0, { "Off", "On" }, .acts = true, .row = true }, { "view_size", "Size on screen", 0, 1, .away = true, .acts = true, .row = true }, { "crash_send", "Send crash reports", 7, 1, { "Off", "On" }, .acts = true, .row = true }, { "show_tests", "Developer options", 7, 1, { "Off", "On" }, .acts = true, .row = true } };
 static const menu_look MENU_I_testing[] = { { "swap", "Swap tray", 0, 0, .r = 46 }, { "recorder", "Voice recorder", 1, 1, .r = 50 }, { "line", "Line stories", 2, 0, .r = 45 }, { "simulator", "Simulator", 3, 1, .r = 51 }, { "load_times", "Update times", 5, 1, .r = 46 }, { "sound", "Sound", 4, 1, .r = 42 }, { "game", "Game", 1, 0, .r = 40 }, { "ipod", "Music", 3, 0, .r = 40 }, { "video", "Video", 0, 1, .away = true }, { "sing", "Sing", 5, 0, .r = 36 } };
 static const menu_look MENU_I_speech[] = { { "speak", "Speak", 7, 1 }, { "speech_check", "Speed check", 0, 1 } };
 static const menu_look MENU_I_recorder[] = { { "record", "Record", 1, 1 }, { "recordings", "Recordings", 0, 1, .edge = 1.22f } };
-static const menu_screen MENU_SCREENS[] = { { "home", "Jonemo", 3, MENU_I_home, true, 0.205f, false }, { "create", "Create a seed phrase", 2, MENU_I_create }, { "ways", "Create a seed phrase", 3, MENU_I_ways }, { "any", "Any text", 3, MENU_I_any }, { "count", "Mnemonic phrase", 5, MENU_I_count }, { "have", "I have a seed phrase", 6, MENU_I_have }, { "wallets", "Wallets", 3, MENU_I_wallets }, { "wallet_name", "Name", 0, NULL }, { "another", "Another wallet", 2, MENU_I_another }, { "address", "", 4, MENU_I_address }, { "home_kept", "Jonemo", 5, MENU_I_home_kept, false, 0.000f, true }, { "settings", "Settings", 5, MENU_I_settings, false, 0.420f, false }, { "general", "General", 7, MENU_I_general }, { "screen", "Display", 9, MENU_I_screen }, { "pin", "PIN code", 3, MENU_I_pin }, { "pin_copy", "Your copy", 4, MENU_I_pin_copy }, { "card_wallets", "On this card", 1, MENU_I_card_wallets }, { "card_wallet", "Copy", 2, MENU_I_card_wallet }, { "card_lock", "Lock this copy?", 3, MENU_I_card_lock }, { "reset", "Reset", 0, NULL }, { "face", "Screensaver", 3, MENU_I_face }, { "avatars", "Avatar", 2, MENU_I_avatars }, { "page_face", "On every page", 0, NULL }, { "parts", "Parts", 0, NULL }, { "clock", "Date & Time", 0, NULL }, { "timing", "Brightness", 0, NULL }, { "sound", "Sound", 4, MENU_I_sound }, { "security", "Security", 5, MENU_I_security }, { "update", "Software update", 4, MENU_I_update, false, 0.170f, false }, { "palettes", "Colors", 2, MENU_I_palettes }, { "advanced", "Advanced", 11, MENU_I_advanced }, { "testing", "Developer", 10, MENU_I_testing }, { "speech", "Speech", 2, MENU_I_speech }, { "recorder", "Voice recorder", 2, MENU_I_recorder }, { "keyboard", "Keyboard", 0, NULL }, { "sim", "Simulator", 0, NULL }, { "avatar", "Create avatar", 0, NULL }, { "swap", "Swap trays", 0, NULL } };
-#define MENU_SCREENS_N 38
+static const menu_screen MENU_SCREENS[] = { { "home", "Jonemo", 3, MENU_I_home, true, 0.205f, false }, { "create", "Create a seed phrase", 2, MENU_I_create }, { "ways", "Create a seed phrase", 3, MENU_I_ways }, { "any", "Any text", 3, MENU_I_any }, { "count", "Mnemonic phrase", 5, MENU_I_count }, { "have", "I have a seed phrase", 6, MENU_I_have }, { "wallets", "Wallets", 3, MENU_I_wallets }, { "wallet_name", "Name", 0, NULL }, { "another", "Another wallet", 2, MENU_I_another }, { "address", "", 4, MENU_I_address }, { "home_kept", "Jonemo", 5, MENU_I_home_kept, false, 0.000f, true }, { "settings", "Settings", 5, MENU_I_settings, false, 0.420f, false }, { "general", "General", 8, MENU_I_general }, { "screen", "Display", 9, MENU_I_screen }, { "pin", "PIN code", 3, MENU_I_pin }, { "pin_copy", "Your copy", 4, MENU_I_pin_copy }, { "card_wallets", "On this card", 1, MENU_I_card_wallets }, { "card_wallet", "Copy", 2, MENU_I_card_wallet }, { "card_lock", "Lock this copy?", 3, MENU_I_card_lock }, { "reset", "Reset", 0, NULL }, { "face", "Screensaver", 2, MENU_I_face }, { "clocks", "Clock", 0, NULL }, { "avatars", "Avatar", 2, MENU_I_avatars }, { "page_face", "On every page", 0, NULL }, { "parts", "Parts", 0, NULL }, { "clock", "Date & Time", 0, NULL }, { "timing", "Brightness", 0, NULL }, { "sound", "Sound", 4, MENU_I_sound }, { "security", "Security", 5, MENU_I_security }, { "update", "Software update", 4, MENU_I_update, false, 0.170f, false }, { "palettes", "Colors", 2, MENU_I_palettes }, { "advanced", "Advanced", 11, MENU_I_advanced }, { "testing", "Developer", 10, MENU_I_testing }, { "speech", "Speech", 2, MENU_I_speech }, { "recorder", "Voice recorder", 2, MENU_I_recorder }, { "keyboard", "Keyboard", 0, NULL }, { "sim", "Simulator", 0, NULL }, { "avatar", "Create avatar", 0, NULL }, { "swap", "Swap trays", 0, NULL } };
+#define MENU_SCREENS_N 39
 /* the screens without Back in the bottom arc and why: */
+/*   setup_language: The first setup's language: the page before it found out how the screen is wired */
 /*   setup_clock: The first setup's clock: what is before it found out how the screen and the microphone are wired, and nobody goes back into that */
 /*   setup_mic: The first setup's microphone: the page before it found out how the screen is wired */
 /*   home: Home: nothing is behind it. It said Welcome there until 1.1.421;  */
@@ -66,474 +68,477 @@ static const menu_screen MENU_SCREENS[] = { { "home", "Jonemo", 3, MENU_I_home, 
 /*   sing: The game needs the whole glass: a long press goes back to Developer, as its pop-up says */
 /*   ipod: The wheel needs the whole glass:  A long press goes back to Developer, as its pop-up says; MENU goes back too */
 /*   line: His line runs from rim to rim and the words of the poem stand under it: a long press goes back to Developer, as its pop-up says */
-#define MENU_NO_BACK_N 12
-static const char *const MENU_NO_BACK[MENU_NO_BACK_N] = { "setup_clock", "setup_mic", "home", "splash", "screen_setup", "steps", "lock", "restarting", "game", "sing", "ipod", "line" };
+#define MENU_NO_BACK_N 13
+static const char *const MENU_NO_BACK[MENU_NO_BACK_N] = { "setup_language", "setup_clock", "setup_mic", "home", "splash", "screen_setup", "steps", "lock", "restarting", "game", "sing", "ipod", "line" };
 #define MENU_TESTING 1   /* whether Advanced has the page Testing */
-#define MENU_GAME_POPUP "Long press to exit"
-#define MENU_KEYBOARD_SPACE "space"
+#define MENU_GAME_POPUP LT("Long press to exit")
+#define MENU_KEYBOARD_SPACE LT("space")
 enum { MENU_SIM_GRAVITY, MENU_SIM_BOUNCE, MENU_SIM_GLIDE, MENU_SIM_ATTRACT, MENU_SIM_REACH, MENU_SIM_GAP, MENU_SIM_SIZE, MENU_SIM_EDGE_SIZE, MENU_SIM_EDGE_DEEP, MENU_SIM_EDGE_GAP, MENU_SIM_N };
 static const char *const MENU_SIM_NAMES[] = { "Gravity", "Bounce", "Glide", "Attraction", "Pull reach", "Gap", "Size", "Edge size", "Edge depth", "Edge gap" };
 #define MENU_SIM_DEMO { "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight" }
 #define MENU_SIM_LEAST 0.120f
-#define MENU_SIM_RESET "Defaults"
-#define MENU_SWIPES_CIRCLES "Circles open\na new screen"
-#define MENU_SWIPES_TAP "Tap one to go on"
-#define MENU_SWIPES_DOWN "Swipe down from the top\nfor Settings"
-#define MENU_SWIPES_TRY "Try it"
-#define MENU_SWIPES_HERE "These are your settings"
-#define MENU_SWIPES_ON "Swipe up to go back"
-#define MENU_FACE_UNSET "Set Date & Time first"
-#define MENU_FACE_PREVIEW "Preview"
-#define MENU_FACE_AFTER "Start after"
-#define MENU_TIMING_LIGHT "Screen\nbrightness"
-#define MENU_TIMING_LIGHT_UNIT "%"
-#define MENU_TIMING_UNIT "seconds"
-#define MENU_TIMING_NEVER "Never"
-#define MENU_SHOW_WAKE "Swipe up to unlock"
+#define MENU_SIM_RESET LT("Defaults")
+#define MENU_SWIPES_CIRCLES LT("Circles open\na new screen")
+#define MENU_SWIPES_TAP LT("Tap one to go on")
+#define MENU_SWIPES_DOWN LT("Swipe down from the top\nfor Settings")
+#define MENU_SWIPES_TRY LT("Try it")
+#define MENU_SWIPES_HERE LT("These are your settings")
+#define MENU_SWIPES_ON LT("Swipe up to go back")
+#define MENU_FACE_UNSET LT("Set Date & Time first")
+#define MENU_FACE_PREVIEW LT("Preview")
+#define MENU_FACE_AFTER LT("Start after")
+#define MENU_TIMING_LIGHT LT("Screen\nbrightness")
+#define MENU_TIMING_LIGHT_UNIT LT("%")
+#define MENU_TIMING_UNIT LT("seconds")
+#define MENU_TIMING_NEVER LT("Never")
+#define MENU_SHOW_WAKE LT("Swipe up to unlock")
 #define MENU_FACE_WHO { "Jonemo", "My avatar", "Random" }
 #define MENU_FACE_WHO_N 3
-#define MENU_FACE_KINDS { "Analog", "Digital", "Random" }
-#define MENU_FACE_KINDS_N 3
-#define MENU_FACE_WAYS { "Ball", "Fill", "Hand" }
-#define MENU_FACE_WAYS_N 3
+#define MENU_CLOCKS { "Hands", "Classic", "Orbit", "Digits", "Juggler", "Random" }
+#define MENU_CLOCKS_N 6
+#define MENU_CLOCK_SECS { "No seconds", "Ball", "Fill", "Hand" }
+#define MENU_CLOCK_SECS_N 4
 #define MENU_PAGE_WHO { "Jonemo", "My avatar", "Clock", "Off" }
 #define MENU_PAGE_WHO_N 4
-#define MENU_SHOW_BULB_KEPT "Screen stays on"
-#define MENU_SHOW_BULB_SLEEPS "Screen will sleep"
-#define MENU_SHOW_RESTS "The light dims by itself"
-#define MENU_SHOW_GOES "The light goes off by itself"
-#define MENU_SHOW_KEEPS "The light stays on"
+#define MENU_SHOW_BULB_KEPT LT("Screen stays on")
+#define MENU_SHOW_BULB_SLEEPS LT("Screen will sleep")
+#define MENU_SHOW_RESTS LT("The light dims by itself")
+#define MENU_SHOW_GOES LT("The light goes off by itself")
+#define MENU_SHOW_KEEPS LT("The light stays on")
 /* what the bottom arc calls the page Back leads to */
-#define PAGE_HOME "Home"
-#define PAGE_CREATE "Create a seed phrase"
-#define PAGE_HAVE "I have a seed phrase"
-#define PAGE_SETTINGS "Settings"
-#define PAGE_WALLET "Your wallet"
-#define PAGE_ADDRESSES "My coins"
-#define PAGE_KEYASK "Private key"
-#define PAGE_SEND "Send"
-#define PAGE_HIDDEN "Hidden wallet"
-#define PAGE_PASSPHRASE "Passphrase"
-#define PAGE_MYWORDS "Your words"
-#define PAGE_REMOVE "Remove"
-#define PAGE_ANOTHER "Another wallet"
-#define PAGE_WALLETS "Wallets"
-#define PAGE_ADVANCED "Advanced"
-#define PAGE_TESTING "Developer"
-#define PAGE_WALLET_NAME "Name"
-#define PAGE_WATCH_KEY "Watch key"
-#define PAGE_FACE "Screensaver"
-#define PAGE_AVATARS "Avatar"
-#define PAGE_PAGE_FACE "On every page"
-#define PAGE_PALETTES "Colors"
-#define PAGE_MYCOL "My colors"
-#define PAGE_GLOBE "Color globe"
-#define PAGE_SWAPS "Trays"
-#define PAGE_SWAP "Swap tray"
-#define PAGE_SWAP_PEOPLE "People"
-#define PAGE_SWAP_SLOTS "Slots"
-#define PAGE_SWAP_CLICKS "Clicks"
-#define PAGE_SWAP_SLOT "Slot"
-#define PAGE_SIM "Simulator"
-#define PAGE_KEYBOARD "Keyboard"
-#define PAGE_SOUND "Sound"
-#define PAGE_SECURITY "Security"
-#define PAGE_PIN "PIN code"
-#define PAGE_PIN_WAIT "Require PIN"
-#define PAGE_PIN_COPY "Your copy"
-#define PAGE_CARD_WALLETS "On this card"
-#define PAGE_CARD_WALLET "Copy"
-#define PAGE_CARD_LOCK "Lock this copy?"
-#define PAGE_PIN_NEW "New PIN"
-#define PAGE_GENERAL "General"
-#define PAGE_SCREEN "Display"
-#define PAGE_ABOUT "About"
-#define PAGE_UPDATE "Software update"
-#define PAGE_RESET "Reset"
-#define PAGE_RESET_ASK "Reset"
-#define PAGE_HOME_SCREEN "Add to Home Screen"
-#define PAGE_OFFLINE "Offline copy"
-#define PAGE_SOUND_TEST "Sound test"
-#define PAGE_VERIFY "Verify it"
-#define PAGE_RECORDER "Voice recorder"
-#define PAGE_VIDEO "Video"
-#define PAGE_RECORDINGS "Recordings"
-#define PAGE_RECORDING "Recording"
-#define PAGE_ANY "Any text"
-#define PAGE_STORY "Story"
-#define PAGE_POEM "Poem"
-#define PAGE_TYPE "Your own text"
-#define PAGE_COUNT "How many words?"
-#define PAGE_WORDS "Your words"
-#define PAGE_MNEM "Mnemonic phrase"
-#define PAGE_ADDRESS "Address"
-#define PAGE_ADDRESS_BACK "Whole address"
-#define PAGE_HIDORDER "Your order"
-#define PAGE_HIDSTORY "The story"
-#define PAGE_HIDKEEP "The order"
-#define PAGE_HIDTYPE "The story"
-#define PAGE_HIDOPEN "The order"
-#define PAGE_SENDCHECK "Check it"
-#define PAGE_PUCKPAY "Sign on the device"
-#define PAGE_PUCKSEED "Play to my device"
-#define PAGE_REPLACE "Start another"
-#define PAGE_ON_PUCK "On this device"
-#define PAGE_ON_PHONE "On another device"
-#define PAGE_LETTERS "Letters"
-#define PAGE_READY "Sign a transaction"
-#define PAGE_PAPER "Write on paper"
+#define PAGE_HOME LT("Home")
+#define PAGE_CREATE LT("Create a seed phrase")
+#define PAGE_HAVE LT("I have a seed phrase")
+#define PAGE_SETTINGS LT("Settings")
+#define PAGE_WALLET LT("Your wallet")
+#define PAGE_ADDRESSES LT("My coins")
+#define PAGE_KEYASK LT("Private key")
+#define PAGE_SEND LT("Send")
+#define PAGE_HIDDEN LT("Hidden wallet")
+#define PAGE_PASSPHRASE LT("Passphrase")
+#define PAGE_MYWORDS LT("Your words")
+#define PAGE_REMOVE LT("Remove")
+#define PAGE_ANOTHER LT("Another wallet")
+#define PAGE_WALLETS LT("Wallets")
+#define PAGE_ADVANCED LT("Advanced")
+#define PAGE_TESTING LT("Developer")
+#define PAGE_WALLET_NAME LT("Name")
+#define PAGE_WATCH_KEY LT("Watch key")
+#define PAGE_FACE LT("Screensaver")
+#define PAGE_AVATARS LT("Avatar")
+#define PAGE_CLOCKS LT("Clock")
+#define PAGE_PAGE_FACE LT("On every page")
+#define PAGE_PALETTES LT("Colors")
+#define PAGE_MYCOL LT("My colors")
+#define PAGE_GLOBE LT("Color globe")
+#define PAGE_SWAPS LT("Trays")
+#define PAGE_SWAP LT("Swap tray")
+#define PAGE_SWAP_PEOPLE LT("People")
+#define PAGE_SWAP_SLOTS LT("Slots")
+#define PAGE_SWAP_CLICKS LT("Clicks")
+#define PAGE_SWAP_SLOT LT("Slot")
+#define PAGE_SIM LT("Simulator")
+#define PAGE_KEYBOARD LT("Keyboard")
+#define PAGE_SOUND LT("Sound")
+#define PAGE_SECURITY LT("Security")
+#define PAGE_PIN LT("PIN code")
+#define PAGE_PIN_WAIT LT("Require PIN")
+#define PAGE_PIN_COPY LT("Your copy")
+#define PAGE_CARD_WALLETS LT("On this card")
+#define PAGE_CARD_WALLET LT("Copy")
+#define PAGE_CARD_LOCK LT("Lock this copy?")
+#define PAGE_PIN_NEW LT("New PIN")
+#define PAGE_GENERAL LT("General")
+#define PAGE_SCREEN LT("Display")
+#define PAGE_ABOUT LT("About")
+#define PAGE_UPDATE LT("Software update")
+#define PAGE_RESET LT("Reset")
+#define PAGE_RESET_ASK LT("Reset")
+#define PAGE_HOME_SCREEN LT("Add to Home Screen")
+#define PAGE_LANGUAGE LT("Language")
+#define PAGE_NEWLANGUAGE LT("Language")
+#define PAGE_OFFLINE LT("Offline copy")
+#define PAGE_SOUND_TEST LT("Sound test")
+#define PAGE_VERIFY LT("Verify it")
+#define PAGE_RECORDER LT("Voice recorder")
+#define PAGE_VIDEO LT("Video")
+#define PAGE_RECORDINGS LT("Recordings")
+#define PAGE_RECORDING LT("Recording")
+#define PAGE_ANY LT("Any text")
+#define PAGE_STORY LT("Story")
+#define PAGE_POEM LT("Poem")
+#define PAGE_TYPE LT("Your own text")
+#define PAGE_COUNT LT("How many words?")
+#define PAGE_WORDS LT("Your words")
+#define PAGE_MNEM LT("Mnemonic phrase")
+#define PAGE_ADDRESS LT("Address")
+#define PAGE_ADDRESS_BACK LT("Whole address")
+#define PAGE_HIDORDER LT("Your order")
+#define PAGE_HIDSTORY LT("The story")
+#define PAGE_HIDKEEP LT("The order")
+#define PAGE_HIDTYPE LT("The story")
+#define PAGE_HIDOPEN LT("The order")
+#define PAGE_SENDCHECK LT("Check it")
+#define PAGE_PUCKPAY LT("Sign on the device")
+#define PAGE_PUCKSEED LT("Play to my device")
+#define PAGE_REPLACE LT("Start another")
+#define PAGE_ON_PUCK LT("On this device")
+#define PAGE_ON_PHONE LT("On another device")
+#define PAGE_LETTERS LT("Letters")
+#define PAGE_READY LT("Sign a transaction")
+#define PAGE_PAPER LT("Write on paper")
 /* in the middle of something: the screensaver never moves their circles */
 #define MENU_MIDDLE_N 33
 static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a seed phrase", "I have a seed phrase", "On this device", "On another device", "Any text", "Story", "Poem", "Your own text", "How many words?", "Your words", "Mnemonic phrase", "Letters", "Write on paper", "Hidden wallet", "Your order", "The story", "The order", "The story", "The order", "Passphrase", "Send", "Check it", "Sign on the device", "Play to my device", "Sign a transaction", "Start another", "Remove", "Private key", "Your copy", "Lock this copy?", "New PIN", "Reset", "Reset" };
 #define MENU_SETTINGS_INSIDE 0.42f
 #define MENU_APP_ADDRESS "jonemo.com"
 #define MENU_APP_CREATE "https://jonemo.com/#create"
-#define MENU_PHONE_SCAN "Scan this code"
-#define MENU_PHONE_BRING "Write it down, then bring it here"
-#define MENU_PHONE_SOUND "Listen for seed phrase"
-#define MENU_PHONE_TYPE "Type the words"
+#define MENU_PHONE_SCAN LT("Scan this code")
+#define MENU_PHONE_BRING LT("Write it down, then bring it here")
+#define MENU_PHONE_SOUND LT("Listen for seed phrase")
+#define MENU_PHONE_TYPE LT("Type the words")
 /* Settings > General > Reset, and a wallet's own Delete */
-#define MENU_RESET_MEMORY_LABEL "The device's memory"
-#define MENU_RESET_MEMORY_ASK "Erase the memory?"
-#define MENU_RESET_MEMORY_SAYS "Your settings and seed phrase will be deleted. Only your paper or a copy on a card brings it back."
-#define MENU_RESET_MEMORY_MORE "Your settings and every seed phrase will be deleted. Only your paper or copies on a card bring them back."
-#define MENU_RESET_MEMORY_BARE "Your settings will be deleted. No seed phrase is on the device."
-#define MENU_RESET_CARD_LABEL "The SD card"
-#define MENU_RESET_CARD_NONE "No SD card in"
-#define MENU_RESET_CARD_ASK "Erase the SD card?"
-#define MENU_RESET_CARD_SAYS "Everything on it will be deleted: recordings%s and every copy of a wallet."
-#define MENU_RESET_BOTH_ASK "Erase the device's memory and the SD card?"
-#define MENU_RESET_BOTH_SAYS "Everything on both will be deleted, your seed phrase too. Only your paper brings it back."
-#define MENU_RESET_BOTH_MORE "Everything on both will be deleted, every seed phrase too. Only your paper brings them back."
-#define MENU_RESET_BOTH_BARE "Everything on both will be deleted, even a seed phrase on the card."
-#define MENU_RESET_SEED_ASK "Delete %s?"
-#define MENU_RESET_SEED_SAYS "Its seed phrase will be deleted from the device. Only your paper or a copy on a card brings it back."
-#define MENU_RESET_BUTTON "Reset"
-#define MENU_RESET_HOLD "Hold for %d sec"
-#define MENU_RESET_KEEP "Hold"
-#define MENU_RESET_BOTH "Hold one circle for %d seconds,\nthen the other."
-#define MENU_RESET_IN "Resetting in"
-#define MENU_RESET_NOW "Resetting"
-#define MENU_RESET_CANCEL "Press to cancel reset"
-#define MENU_RESET_LOSE "You will need your original words, or you will not be able to restore your coins."
-#define MENU_RESET_LOSE_MORE "You will need the original words of every wallet, or you will not be able to restore your coins."
-#define MENU_RESET_LOSE_CARD "The backup on the card will be deleted too. Without another copy of your words, you will not be able to restore your coins."
-#define MENU_RESET_DONE "Erased"
-#define MENU_RESET_RESTARTS "Restarting"
-#define MENU_RESET_FAILED "Not erased"
-#define MENU_RESET_FAILED_CARD "The SD card could not be erased. Check it is in properly and try again."
-#define MENU_RESET_FAILED_MEMORY "The device's memory could not be erased. Try again."
-#define MENU_RESET_CARD_DONE "The SD card is empty now."
+#define MENU_RESET_MEMORY_LABEL LT("The device's memory")
+#define MENU_RESET_MEMORY_ASK LT("Erase the memory?")
+#define MENU_RESET_MEMORY_SAYS LT("Your settings and seed phrase will be deleted. Only your paper or a copy on a card brings it back.")
+#define MENU_RESET_MEMORY_MORE LT("Your settings and every seed phrase will be deleted. Only your paper or copies on a card bring them back.")
+#define MENU_RESET_MEMORY_BARE LT("Your settings will be deleted. No seed phrase is on the device.")
+#define MENU_RESET_CARD_LABEL LT("The SD card")
+#define MENU_RESET_CARD_NONE LT("No SD card in")
+#define MENU_RESET_CARD_ASK LT("Erase the SD card?")
+#define MENU_RESET_CARD_SAYS LT("Everything on it will be deleted: recordings%s and every copy of a wallet.")
+#define MENU_RESET_BOTH_ASK LT("Erase the device's memory and the SD card?")
+#define MENU_RESET_BOTH_SAYS LT("Everything on both will be deleted, your seed phrase too. Only your paper brings it back.")
+#define MENU_RESET_BOTH_MORE LT("Everything on both will be deleted, every seed phrase too. Only your paper brings them back.")
+#define MENU_RESET_BOTH_BARE LT("Everything on both will be deleted, even a seed phrase on the card.")
+#define MENU_RESET_SEED_ASK LT("Delete %s?")
+#define MENU_RESET_SEED_SAYS LT("Its seed phrase will be deleted from the device. Only your paper or a copy on a card brings it back.")
+#define MENU_RESET_BUTTON LT("Reset")
+#define MENU_RESET_HOLD LT("Hold for %d sec")
+#define MENU_RESET_KEEP LT("Hold")
+#define MENU_RESET_BOTH LT("Hold one circle for %d seconds,\nthen the other.")
+#define MENU_RESET_IN LT("Resetting in")
+#define MENU_RESET_NOW LT("Resetting")
+#define MENU_RESET_CANCEL LT("Press to cancel reset")
+#define MENU_RESET_LOSE LT("You will need your original words, or you will not be able to restore your coins.")
+#define MENU_RESET_LOSE_MORE LT("You will need the original words of every wallet, or you will not be able to restore your coins.")
+#define MENU_RESET_LOSE_CARD LT("The backup on the card will be deleted too. Without another copy of your words, you will not be able to restore your coins.")
+#define MENU_RESET_DONE LT("Erased")
+#define MENU_RESET_RESTARTS LT("Restarting")
+#define MENU_RESET_FAILED LT("Not erased")
+#define MENU_RESET_FAILED_CARD LT("The SD card could not be erased. Check it is in properly and try again.")
+#define MENU_RESET_FAILED_MEMORY LT("The device's memory could not be erased. Try again.")
+#define MENU_RESET_CARD_DONE LT("The SD card is empty now.")
 /* Settings > Security > PIN code, and the pages that ask for it */
-#define MENU_PIN_ON "On"
-#define MENU_PIN_OFF "Off"
-#define MENU_PIN_WAIT "after it goes to sleep"
-#define MENU_PIN_WAIT_DARK "after the screen goes dark"
-#define MENU_PIN_ALWAYS "The PIN is always asked for before signing"
-#define MENU_PIN_LONGER "A longer time needs your PIN"
-#define MENU_PIN_WHY "It keeps out whoever picks the device up. Someone with a computer can still get in."
-#define MENU_PIN_SET "Set a PIN"
-#define MENU_PIN_NONE_KEPT "Save seed phrase to device memory is off, so none is kept here and there is nothing to lock."
-#define MENU_PIN_FIRST "Would you like to set up a PIN code?"
-#define MENU_PIN_FIRST_NO "Not now"
-#define MENU_PIN_YOURS "Your PIN"
-#define MENU_PIN_LOCKED "Locked"
-#define MENU_PIN_NEW "New PIN"
-#define MENU_PIN_AGAIN "Confirm your PIN"
-#define MENU_PIN_AGAIN_SAYS "Enter the same PIN again"
-#define MENU_PIN_DIFFER "Not the same.\nNew PIN"
-#define MENU_PIN_FORGOT "Forgot your PIN?"
+#define MENU_PIN_ON LT("On")
+#define MENU_PIN_OFF LT("Off")
+#define MENU_PIN_WAIT LT("after it goes to sleep")
+#define MENU_PIN_WAIT_DARK LT("after the screen goes dark")
+#define MENU_PIN_ALWAYS LT("The PIN is always asked for before signing")
+#define MENU_PIN_LONGER LT("A longer time needs your PIN")
+#define MENU_PIN_WHY LT("It keeps out whoever picks the device up. Someone with a computer can still get in.")
+#define MENU_PIN_SET LT("Set a PIN")
+#define MENU_PIN_NONE_KEPT LT("Save seed phrase to device memory is off, so none is kept here and there is nothing to lock.")
+#define MENU_PIN_FIRST LT("Would you like to set up a PIN code?")
+#define MENU_PIN_FIRST_NO LT("Not now")
+#define MENU_PIN_YOURS LT("Your PIN")
+#define MENU_PIN_LOCKED LT("Locked")
+#define MENU_PIN_NEW LT("New PIN")
+#define MENU_PIN_AGAIN LT("Confirm your PIN")
+#define MENU_PIN_AGAIN_SAYS LT("Enter the same PIN again")
+#define MENU_PIN_DIFFER LT("Not the same.\nNew PIN")
+#define MENU_PIN_FORGOT LT("Forgot your PIN?")
 #define MENU_PIN_OK "OK"
-#define MENU_PIN_LEAST "Type at least %d digits"
-#define MENU_PIN_SOME "%d of at least %d"
-#define MENU_PIN_HAVE "%d digits.\nTap OK, or add more"
-#define MENU_PIN_MOST_THERE "%d digits, that's the most"
-#define MENU_PIN_HARDENS "Hardening your PIN"
-#define MENU_PIN_CHECKS "Checking your PIN"
-#define MENU_PIN_EASY "Easy to guess"
-#define MENU_PIN_EASY_SAYS "This is one of the first that anyone tries."
-#define MENU_PIN_EASY_NO "Pick another"
-#define MENU_PIN_EASY_YES "Use it"
-#define MENU_PIN_DONE "Your PIN is on"
-#define MENU_PIN_DONE_SAYS "If you forget it, you have to reset the device. Then only your backup can restore your coins."
-#define MENU_PIN_CHANGED "New PIN set"
-#define MENU_PIN_CHANGED_SAYS "If you forget it, you have to reset the device. Then only your backup can restore your coins."
-#define MENU_PIN_FAILED "Not changed"
-#define MENU_PIN_FAILED_SAYS "Jonemo could not write it down. Everything is as it was. Try again."
-#define MENU_PIN_WRONG "Not that one"
-#define MENU_PIN_NEXT "Next try in %s"
-#define MENU_PIN_LEFT "%d tries left"
-#define MENU_PIN_LEFT_ONE "1 try left"
-#define MENU_PIN_LAST "After that, the seed phrase kept here is erased."
-#define MENU_PIN_PLUGGED "Keep it plugged in"
-#define MENU_PIN_SAME "Same one again"
-#define MENU_PIN_FORGOT_LONG "Forgot PIN"
-#define MENU_PIN_RESTART "Restart first"
-#define MENU_PIN_RESTART_SAYS "There is not enough memory free to check it now. After a restart there is. This did not count as a try."
-#define MENU_PIN_RESTART_BUTTON "Restart"
-#define MENU_PIN_FAULT "Not checked"
-#define MENU_PIN_FAULT_SAYS "Jonemo could not write the try down, so it did not look. This did not count."
-#define MENU_PIN_GONE "Erased"
-#define MENU_PIN_GONE_SAYS "That was the tenth wrong PIN. The seed phrase is gone from the device. Only your written words bring it back."
-#define MENU_PIN_UNREAD "The lock can't be read"
-#define MENU_PIN_UNREAD_SAYS "Nothing was erased. Get the newest version, or reset the device in Settings, General."
-#define MENU_PIN_TURN_OFF "Turn the PIN off?"
-#define MENU_PIN_TURN_OFF_SAYS "The seed phrase then lies on the device unlocked, as before."
-#define MENU_PIN_TURN_OFF_BUTTON "Turn off"
-#define MENU_PIN_TURNED_OFF "The PIN is off"
-#define MENU_PIN_FORGET_TOO "This turns the PIN off too."
-#define MENU_COPY_SUB "10 wrong PINs erase the seed phrase from this device. Where would you like to keep a copy?"
-#define MENU_COPY_SUB_OF "10 wrong PINs erase the wallets from this device. Where would you like to keep a copy of %s?"
-#define MENU_COPY_ASKS "Then what is word %d?"
-#define MENU_COPY_ASKS_TEXT "Fill in the blank:\n\"%s _____\""
-#define MENU_COPY_TEST "Written down?"
-#define MENU_COPY_SKIPS "Skip the check"
-#define MENU_COPY_ACTS " skip continue ok okay cancel ignore next back done yes no enter exit close open save send start stop delete remove erase reset confirm accept agree approve return select undo retry repeat update finish forget hold wait tap swipe press push pull go "
-#define MENU_COPY_TEST_SKIP "Go on without the check?"
-#define MENU_COPY_TEST_SKIP_SAYS "One wrong word on your paper, and your coins are gone."
-#define MENU_COPY_TEXT "Your text"
-#define MENU_COPY_TEXT_SAYS "Write it exactly like this"
-#define MENU_COPY_WITH_PASS "Its passphrase has to be there too."
-#define MENU_COPY_WRONG "Not that word"
-#define MENU_COPY_WRONG_SAYS "Compare your paper once more. Then there are three new questions."
-#define MENU_COPY_RIGHT "Your copy is good"
-#define MENU_COPY_RIGHT_SAYS "It brings %s back if anything happens to the device."
-#define MENU_COPY_SKIP "Go on without a copy?"
-#define MENU_COPY_SKIP_SAYS "If the device gets lost, breaks or is erased, your coins are gone for good."
-#define MENU_COPY_SKIP_SAYS_OF "If the device gets lost, breaks or is erased, the coins in %s are gone for good."
-#define MENU_COPY_NONE "%s has no copy yet"
-#define MENU_COPY_NONE_SHORT "No copy yet"
-#define MENU_COPY_CARD_NONE "No SD card"
-#define MENU_COPY_CARD_PUT "Put in an SD card"
-#define MENU_COPY_CARD_NONE_SAYS "Put one in, and it goes on by itself."
-#define MENU_COPY_CARD_WAIT_IN "Waiting for an SD card"
-#define MENU_COPY_CARD_WAIT_OTHER "Waiting for another card"
-#define MENU_COPY_CARD_WAIT_OUT "Waiting for the card"
-#define MENU_COPY_CARD_OTHER "This card is full"
-#define MENU_COPY_CARD_OTHER_SAYS "It already holds %d wallets. Use another one."
-#define MENU_COPY_CARD_FAILED "Not written"
-#define MENU_COPY_CARD_FAILED_SAYS "The copy on the SD card could not be read back. Try another card."
-#define MENU_COPY_CARD_OUT "Now take the card out"
-#define MENU_COPY_CARD_OUT_SAYS "The words on it can be read by anyone. Keep it as safe as paper."
-#define MENU_CARD_ONE "1 wallet"
-#define MENU_CARD_MANY "%d wallets"
-#define MENU_CARD_OLDER "Older copy"
-#define MENU_CARD_IS_OPEN "not locked"
-#define MENU_CARD_IS_PIN "locked"
-#define MENU_CARD_IS_PASSWORD "locked"
-#define MENU_CARD_IS_BROKEN "can't be read"
-#define MENU_CARD_SUB_OPEN "not locked"
-#define MENU_CARD_SUB_PIN "locked with a PIN"
-#define MENU_CARD_SUB_PASSWORD "locked with a password"
-#define MENU_CARD_SUB_BROKEN "can't be read"
-#define MENU_CARD_SAVED "saved %s"
-#define MENU_CARD_IN_PASSWORD "Its password"
-#define MENU_CARD_IN_PASSWORD_WRONG "Not that password"
-#define MENU_CARD_IN_PIN "Its PIN"
-#define MENU_CARD_IN_PIN_WRONG "Not that PIN"
-#define MENU_CARD_IN_OPENING "Opening the copy"
-#define MENU_CARD_IN_SAME "This copy is good"
-#define MENU_CARD_IN_SAME_SAYS "It holds the wallet that is open now."
-#define MENU_CARD_IN_BROKEN "Can't open it"
-#define MENU_CARD_IN_BROKEN_SAYS "This copy is damaged, or a newer Jonemo wrote it."
-#define MENU_CARD_IN_ERASE_ASK "Erase %s?"
-#define MENU_CARD_IN_ERASE_SAYS "Only this copy on the card goes. The device and your paper stay as they are."
-#define MENU_CARD_IN_ERASED_NOT "Not erased"
-#define MENU_CARD_IN_ERASED_NOT_SAYS "The card may be locked. Look at the small switch on its side."
-#define MENU_LOCK_PASSWORD "With a password"
-#define MENU_LOCK_PASSWORD_SAYS "Safe if you lose the card. If you forget the password, only your paper helps."
-#define MENU_LOCK_PIN "With a PIN"
-#define MENU_LOCK_PIN_SAYS "A computer can guess it fast, so don't use your device's own PIN. If you forget it, only your paper helps."
-#define MENU_LOCK_OPEN "Not locked"
-#define MENU_LOCK_OPEN_SAYS "Whoever has this card has your coins. It works even if you forget your PIN."
-#define MENU_LOCK_USE_PIN "Use a PIN"
-#define MENU_LOCK_USE_PASSWORD "Use a password"
-#define MENU_LOCK_DONT "Don't lock"
-#define MENU_LOCK_LOCK "Lock it"
-#define MENU_LOCK_TYPE "Password"
-#define MENU_LOCK_LEAST "At least %d letters"
-#define MENU_LOCK_AGAIN "The same once more"
-#define MENU_LOCK_DIFFER "Not the same. Again"
-#define MENU_LOCK_PIN_NEW "PIN for this card"
-#define MENU_LOCK_PIN_AGAIN "The same PIN again"
-#define MENU_LOCK_PIN_DIFFER "Not the same.\nPIN for this card"
-#define MENU_LOCK_PIN_EASY "Too easy to guess.\nAnother PIN"
-#define MENU_LOCK_LOCKING "Locking the copy"
-#define MENU_LOCK_DONE "It's on the card"
-#define MENU_LOCK_DONE_PASSWORD "Write its password on paper too. Without it, this copy can't be opened."
-#define MENU_LOCK_DONE_PIN "Write its PIN on paper too. Without it, this copy can't be opened."
-#define MENU_LOCK_DONE_OPEN "Take the card out and keep it as safe as your paper."
-#define MENU_LOCK_THERE "It's there already"
-#define MENU_LOCK_THERE_SAYS "This card has a copy of this wallet that isn't locked."
-#define MENU_LOCK_NOT_DONE "Not written"
-#define MENU_LOCK_NOT_DONE_SAYS "The card could not be written. Check that it is in properly and try again."
-#define MENU_LOCK_NO_ROOM "Not enough memory"
-#define MENU_LOCK_NO_ROOM_SAYS "Turn the device off and on, then try again."
-#define MENU_LOCK_IS_LOCKED "This copy is locked"
-#define MENU_LOCK_IS_LOCKED_SAYS "If you forget its password, it can't bring your coins back."
-#define MENU_LOCK_PAPER "My paper"
-#define MENU_LOCK_ADD_OPEN "Add one not locked"
-#define MENU_LOCK_SUB "With a password it's safe even if someone finds the card"
+#define MENU_PIN_LEAST LT("Type at least %d digits")
+#define MENU_PIN_SOME LT("%d of at least %d")
+#define MENU_PIN_HAVE LT("%d digits.\nTap OK, or add more")
+#define MENU_PIN_MOST_THERE LT("%d digits, that's the most")
+#define MENU_PIN_HARDENS LT("Hardening your PIN")
+#define MENU_PIN_CHECKS LT("Checking your PIN")
+#define MENU_PIN_EASY LT("Easy to guess")
+#define MENU_PIN_EASY_SAYS LT("This is one of the first that anyone tries.")
+#define MENU_PIN_EASY_NO LT("Pick another")
+#define MENU_PIN_EASY_YES LT("Use it")
+#define MENU_PIN_DONE LT("Your PIN is on")
+#define MENU_PIN_DONE_SAYS LT("If you forget it, you have to reset the device. Then only your backup can restore your coins.")
+#define MENU_PIN_CHANGED LT("New PIN set")
+#define MENU_PIN_CHANGED_SAYS LT("If you forget it, you have to reset the device. Then only your backup can restore your coins.")
+#define MENU_PIN_FAILED LT("Not changed")
+#define MENU_PIN_FAILED_SAYS LT("Jonemo could not write it down. Everything is as it was. Try again.")
+#define MENU_PIN_WRONG LT("Not that one")
+#define MENU_PIN_NEXT LT("Next try in %s")
+#define MENU_PIN_LEFT LT("%d tries left")
+#define MENU_PIN_LEFT_ONE LT("1 try left")
+#define MENU_PIN_LAST LT("After that, the seed phrase kept here is erased.")
+#define MENU_PIN_PLUGGED LT("Keep it plugged in")
+#define MENU_PIN_SAME LT("Same one again")
+#define MENU_PIN_FORGOT_LONG LT("Forgot PIN")
+#define MENU_PIN_RESTART LT("Restart first")
+#define MENU_PIN_RESTART_SAYS LT("There is not enough memory free to check it now. After a restart there is. This did not count as a try.")
+#define MENU_PIN_RESTART_BUTTON LT("Restart")
+#define MENU_PIN_FAULT LT("Not checked")
+#define MENU_PIN_FAULT_SAYS LT("Jonemo could not write the try down, so it did not look. This did not count.")
+#define MENU_PIN_GONE LT("Erased")
+#define MENU_PIN_GONE_SAYS LT("That was the tenth wrong PIN. The seed phrase is gone from the device. Only your written words bring it back.")
+#define MENU_PIN_UNREAD LT("The lock can't be read")
+#define MENU_PIN_UNREAD_SAYS LT("Nothing was erased. Get the newest version, or reset the device in Settings, General.")
+#define MENU_PIN_TURN_OFF LT("Turn the PIN off?")
+#define MENU_PIN_TURN_OFF_SAYS LT("The seed phrase then lies on the device unlocked, as before.")
+#define MENU_PIN_TURN_OFF_BUTTON LT("Turn off")
+#define MENU_PIN_TURNED_OFF LT("The PIN is off")
+#define MENU_PIN_FORGET_TOO LT("This turns the PIN off too.")
+#define MENU_COPY_SUB LT("10 wrong PINs erase the seed phrase from this device. Where would you like to keep a copy?")
+#define MENU_COPY_SUB_OF LT("10 wrong PINs erase the wallets from this device. Where would you like to keep a copy of %s?")
+#define MENU_COPY_ASKS LT("Then what is word %d?")
+#define MENU_COPY_ASKS_TEXT LT("Fill in the blank:\n\"%s _____\"")
+#define MENU_COPY_TEST LT("Written down?")
+#define MENU_COPY_SKIPS LT("Skip the check")
+#define MENU_COPY_ACTS LT(" skip continue ok okay cancel ignore next back done yes no enter exit close open save send start stop delete remove erase reset confirm accept agree approve return select undo retry repeat update finish forget hold wait tap swipe press push pull go ")
+#define MENU_COPY_TEST_SKIP LT("Go on without the check?")
+#define MENU_COPY_TEST_SKIP_SAYS LT("One wrong word on your paper, and your coins are gone.")
+#define MENU_COPY_TEXT LT("Your text")
+#define MENU_COPY_TEXT_SAYS LT("Write it exactly like this")
+#define MENU_COPY_WITH_PASS LT("Its passphrase has to be there too.")
+#define MENU_COPY_WRONG LT("Not that word")
+#define MENU_COPY_WRONG_SAYS LT("Compare your paper once more. Then there are three new questions.")
+#define MENU_COPY_RIGHT LT("Your copy is good")
+#define MENU_COPY_RIGHT_SAYS LT("It brings %s back if anything happens to the device.")
+#define MENU_COPY_SKIP LT("Go on without a copy?")
+#define MENU_COPY_SKIP_SAYS LT("If the device gets lost, breaks or is erased, your coins are gone for good.")
+#define MENU_COPY_SKIP_SAYS_OF LT("If the device gets lost, breaks or is erased, the coins in %s are gone for good.")
+#define MENU_COPY_NONE LT("%s has no copy yet")
+#define MENU_COPY_NONE_SHORT LT("No copy yet")
+#define MENU_COPY_CARD_NONE LT("No SD card")
+#define MENU_COPY_CARD_PUT LT("Put in an SD card")
+#define MENU_COPY_CARD_NONE_SAYS LT("Put one in, and it goes on by itself.")
+#define MENU_COPY_CARD_WAIT_IN LT("Waiting for an SD card")
+#define MENU_COPY_CARD_WAIT_OTHER LT("Waiting for another card")
+#define MENU_COPY_CARD_WAIT_OUT LT("Waiting for the card")
+#define MENU_COPY_CARD_OTHER LT("This card is full")
+#define MENU_COPY_CARD_OTHER_SAYS LT("It already holds %d wallets. Use another one.")
+#define MENU_COPY_CARD_FAILED LT("Not written")
+#define MENU_COPY_CARD_FAILED_SAYS LT("The copy on the SD card could not be read back. Try another card.")
+#define MENU_COPY_CARD_OUT LT("Now take the card out")
+#define MENU_COPY_CARD_OUT_SAYS LT("The words on it can be read by anyone. Keep it as safe as paper.")
+#define MENU_CARD_ONE LT("1 wallet")
+#define MENU_CARD_MANY LT("%d wallets")
+#define MENU_CARD_OLDER LT("Older copy")
+#define MENU_CARD_IS_OPEN LT("not locked")
+#define MENU_CARD_IS_PIN LT("locked")
+#define MENU_CARD_IS_PASSWORD LT("locked")
+#define MENU_CARD_IS_BROKEN LT("can't be read")
+#define MENU_CARD_SUB_OPEN LT("not locked")
+#define MENU_CARD_SUB_PIN LT("locked with a PIN")
+#define MENU_CARD_SUB_PASSWORD LT("locked with a password")
+#define MENU_CARD_SUB_BROKEN LT("can't be read")
+#define MENU_CARD_SAVED LT("saved %s")
+#define MENU_CARD_IN_PASSWORD LT("Its password")
+#define MENU_CARD_IN_PASSWORD_WRONG LT("Not that password")
+#define MENU_CARD_IN_PIN LT("Its PIN")
+#define MENU_CARD_IN_PIN_WRONG LT("Not that PIN")
+#define MENU_CARD_IN_OPENING LT("Opening the copy")
+#define MENU_CARD_IN_SAME LT("This copy is good")
+#define MENU_CARD_IN_SAME_SAYS LT("It holds the wallet that is open now.")
+#define MENU_CARD_IN_BROKEN LT("Can't open it")
+#define MENU_CARD_IN_BROKEN_SAYS LT("This copy is damaged, or a newer Jonemo wrote it.")
+#define MENU_CARD_IN_ERASE_ASK LT("Erase %s?")
+#define MENU_CARD_IN_ERASE_SAYS LT("Only this copy on the card goes. The device and your paper stay as they are.")
+#define MENU_CARD_IN_ERASED_NOT LT("Not erased")
+#define MENU_CARD_IN_ERASED_NOT_SAYS LT("The card may be locked. Look at the small switch on its side.")
+#define MENU_LOCK_PASSWORD LT("With a password")
+#define MENU_LOCK_PASSWORD_SAYS LT("Safe if you lose the card. If you forget the password, only your paper helps.")
+#define MENU_LOCK_PIN LT("With a PIN")
+#define MENU_LOCK_PIN_SAYS LT("A computer can guess it fast, so don't use your device's own PIN. If you forget it, only your paper helps.")
+#define MENU_LOCK_OPEN LT("Not locked")
+#define MENU_LOCK_OPEN_SAYS LT("Whoever has this card has your coins. It works even if you forget your PIN.")
+#define MENU_LOCK_USE_PIN LT("Use a PIN")
+#define MENU_LOCK_USE_PASSWORD LT("Use a password")
+#define MENU_LOCK_DONT LT("Don't lock")
+#define MENU_LOCK_LOCK LT("Lock it")
+#define MENU_LOCK_TYPE LT("Password")
+#define MENU_LOCK_LEAST LT("At least %d letters")
+#define MENU_LOCK_AGAIN LT("The same once more")
+#define MENU_LOCK_DIFFER LT("Not the same. Again")
+#define MENU_LOCK_PIN_NEW LT("PIN for this card")
+#define MENU_LOCK_PIN_AGAIN LT("The same PIN again")
+#define MENU_LOCK_PIN_DIFFER LT("Not the same.\nPIN for this card")
+#define MENU_LOCK_PIN_EASY LT("Too easy to guess.\nAnother PIN")
+#define MENU_LOCK_LOCKING LT("Locking the copy")
+#define MENU_LOCK_DONE LT("It's on the card")
+#define MENU_LOCK_DONE_PASSWORD LT("Write its password on paper too. Without it, this copy can't be opened.")
+#define MENU_LOCK_DONE_PIN LT("Write its PIN on paper too. Without it, this copy can't be opened.")
+#define MENU_LOCK_DONE_OPEN LT("Take the card out and keep it as safe as your paper.")
+#define MENU_LOCK_THERE LT("It's there already")
+#define MENU_LOCK_THERE_SAYS LT("This card has a copy of this wallet that isn't locked.")
+#define MENU_LOCK_NOT_DONE LT("Not written")
+#define MENU_LOCK_NOT_DONE_SAYS LT("The card could not be written. Check that it is in properly and try again.")
+#define MENU_LOCK_NO_ROOM LT("Not enough memory")
+#define MENU_LOCK_NO_ROOM_SAYS LT("Turn the device off and on, then try again.")
+#define MENU_LOCK_IS_LOCKED LT("This copy is locked")
+#define MENU_LOCK_IS_LOCKED_SAYS LT("If you forget its password, it can't bring your coins back.")
+#define MENU_LOCK_PAPER LT("My paper")
+#define MENU_LOCK_ADD_OPEN LT("Add one not locked")
+#define MENU_LOCK_SUB LT("With a password it's safe even if someone finds the card")
 #define MENU_PIN_WAITS_N 5
 static const struct { uint16_t s; const char *name; } MENU_PIN_WAITS[] = { { 0, "Immediately" }, { 30, "30 seconds" }, { 60, "1 minute" }, { 120, "2 minutes" }, { 300, "5 minutes" } };
-#define MENU_ABOUT_VERSION "Version"
-#define MENU_ABOUT_SIGNED "Signed"
-#define MENU_ABOUT_RELEASED "Released"
-#define MENU_ABOUT_WHY "Why is Jonemo safe?"
-#define MENU_ABOUT_MEMORY "Memory"
-#define MENU_ABOUT_STORAGE "Storage"
-#define MENU_ABOUT_USED "used of"
-#define MENU_ABOUT_CARD "SD card"
-#define MENU_ABOUT_NONE "None"
-#define MENU_ABOUT_STRANGE "Can't be read"
-#define MENU_CODE_WIFI "Scan with your phone's camera\nand join. Then its page opens"
-#define MENU_CODE_WIFI_BIG "Scan with your phone's camera\nto join Jonemo"
-#define MENU_CODE_PAGE "Pick your Wi-Fi on the phone"
-#define MENU_CODE_PAGE_LOW "No page there? Scan with the camera"
-#define MENU_CODE_PAGE_BIG "Now scan this with the camera"
-#define MENU_CODE_PAGE_BIG_LOW "or type 192.168.4.1"
-#define MENU_CODE_AGAIN "Scan with the camera to try again"
-#define MENU_CODE_WIFI_AGAIN "Try again there, or scan with the camera"
-#define MENU_CODE_IN_APP "That is the device's Wi-Fi. Scan it with your phone's camera."
-#define MENU_CODE_WATCH "In the other Jonemo\ntap I have a seed phrase"
-#define MENU_CODE_WATCH_LOW "then Scan watch key"
-#define MENU_CODE_SIGNED "In Jonemo on the other device\nselect Scan signed transaction"
-#define MENU_CODE_SIGNED_LOW "Then tap Send it"
-#define MENU_CODE_LISTEN "Scan its lock, then play"
-#define MENU_CODE_LISTEN_SEED "Scan, then play there"
-#define MENU_CODE_SOUND_TEST "Scan its key, then play"
-#define MENU_CHECK_OPEN "It came unlocked: others may have heard it"
-#define MENU_CHECK_BIG_FEE "The fee is over a tenth of the amount"
-#define MENU_CHECK_ALL_BACK "All of it comes back to you"
-#define MENU_CHECK_UNKNOWN "It also pays an address I can't read"
-#define MENU_WIPE_FORGET_MORE "This deletes every seed phrase kept on the device. They work until it restarts or is unplugged. After that, your paper is the only copy."
-#define MENU_WIPE_REC " (%d of them)"
-#define MENU_WIPE_REC_ONE " (1)"
-#define MENU_MANY_WALLET "Wallet"
-#define MENU_MANY_ADDED "is open"
-#define MENU_MANY_OPEN "Open"
-#define MENU_MANY_DELETE "Delete %s?"
-#define MENU_MANY_WIPED "Deleted"
-#define MENU_MANY_NOW "%s is open now."
-#define MENU_MANY_NAME "Name"
-#define MENU_MANY_SUB "The one you have stays open too"
+#define MENU_ABOUT_VERSION LT("Version")
+#define MENU_ABOUT_SIGNED LT("Signed")
+#define MENU_ABOUT_RELEASED LT("Released")
+#define MENU_ABOUT_WHY LT("Why is Jonemo safe?")
+#define MENU_ABOUT_MEMORY LT("Memory")
+#define MENU_ABOUT_STORAGE LT("Storage")
+#define MENU_ABOUT_USED LT("used of")
+#define MENU_ABOUT_CARD LT("SD card")
+#define MENU_ABOUT_NONE LT("None")
+#define MENU_ABOUT_STRANGE LT("Can't be read")
+#define MENU_CODE_WIFI LT("Scan with your phone's camera\nand join. Then its page opens")
+#define MENU_CODE_WIFI_BIG LT("Scan with your phone's camera\nto join Jonemo")
+#define MENU_CODE_PAGE LT("Pick your Wi-Fi on the phone")
+#define MENU_CODE_PAGE_LOW LT("No page there? Scan with the camera")
+#define MENU_CODE_PAGE_BIG LT("Now scan this with the camera")
+#define MENU_CODE_PAGE_BIG_LOW LT("or type 192.168.4.1")
+#define MENU_CODE_AGAIN LT("Scan with the camera to try again")
+#define MENU_CODE_WIFI_AGAIN LT("Try again there, or scan with the camera")
+#define MENU_CODE_IN_APP LT("That is the device's Wi-Fi. Scan it with your phone's camera.")
+#define MENU_CODE_WATCH LT("In the other Jonemo\ntap I have a seed phrase")
+#define MENU_CODE_WATCH_LOW LT("then Scan watch key")
+#define MENU_CODE_SIGNED LT("In Jonemo on the other device\nselect Scan signed transaction")
+#define MENU_CODE_SIGNED_LOW LT("Then tap Send it")
+#define MENU_CODE_LISTEN LT("Scan its lock, then play")
+#define MENU_CODE_LISTEN_SEED LT("Scan, then play there")
+#define MENU_CODE_SOUND_TEST LT("Scan its key, then play")
+#define MENU_CHECK_OPEN LT("It came unlocked: others may have heard it")
+#define MENU_CHECK_BIG_FEE LT("The fee is over a tenth of the amount")
+#define MENU_CHECK_ALL_BACK LT("All of it comes back to you")
+#define MENU_CHECK_UNKNOWN LT("It also pays an address I can't read")
+#define MENU_WIPE_FORGET_MORE LT("This deletes every seed phrase kept on the device. They work until it restarts or is unplugged. After that, your paper is the only copy.")
+#define MENU_WIPE_REC LT(" (%d of them)")
+#define MENU_WIPE_REC_ONE LT(" (1)")
+#define MENU_MANY_WALLET LT("Wallet")
+#define MENU_MANY_ADDED LT("is open")
+#define MENU_MANY_OPEN LT("Open")
+#define MENU_MANY_DELETE LT("Delete %s?")
+#define MENU_MANY_WIPED LT("Deleted")
+#define MENU_MANY_NOW LT("%s is open now.")
+#define MENU_MANY_NAME LT("Name")
+#define MENU_MANY_SUB LT("The one you have stays open too")
 static const uint8_t MENU_MANY_LOOKS[] = { 1, 4, 3, 0, 7, 5 };
-#define MENU_SWAP_SAMPLES "Sample coins only. Nothing real moves."
-#define MENU_SWAP_NEW_WHEEL "New tray"
-#define MENU_SWAP_ADD_PEOPLE "Add people"
-#define MENU_SWAP_PEOPLE "People"
-#define MENU_SWAP_REMOVE "Drop to remove"
-#define MENU_SWAP_SPIN "Spin"
-#define MENU_SWAP_SPIN_NOTE "samples"
-#define MENU_SWAP_TAP "Tap to add"
-#define MENU_SWAP_ALL_ON "Everyone is on the tray"
-#define MENU_SWAP_SLOTS "slots"
-#define MENU_SWAP_CLICK "click"
-#define MENU_SWAP_CLICKS "clicks"
-#define MENU_SWAP_ANY "Any"
-#define MENU_SWAP_ANY_NOTE "clicks"
-#define MENU_SWAP_ASK_SLOTS "How many slots?"
-#define MENU_SWAP_ASK_CLICKS "Spin moves it by"
-#define MENU_SWAP_PUSH "Or swipe the tray yourself"
-#define MENU_SWAP_CHANCE "It lands where it lands"
-#define MENU_SWAP_PUT_IN "Put in"
-#define MENU_SWAP_EMPTY "Nobody here yet"
-#define MENU_SWAP_ALONE "Gets all that lands here"
-#define MENU_SWAP_SPLIT "split what lands here"
-#define MENU_SWAP_NONE "None"
-#define MENU_SWAP_EACH "each"
-#define MENU_SWAP_PERSON "person"
-#define MENU_SWAP_COIN "Coin"
-#define MENU_SWAP_AMOUNT "Amount"
-#define MENU_SWAP_ASK "Spin?"
-#define MENU_SWAP_ANY_CLICKS "any number"
-#define MENU_SWAP_YES "Yes"
-#define MENU_SWAP_NO "Not yet"
-#define MENU_SWAP_DONE "Done"
-#define MENU_SWAP_DELETE_TRAY "Drop to delete"
-#define MENU_SWAP_FULL "Six is the most"
-#define MENU_SWAP_HELP_1 "Drag people to any slot. Two in one slot split what lands there"
-#define MENU_SWAP_HELP_2 "Tap a slot to choose its coin"
-#define MENU_SWAP_HELP_3 "Swipe up or down for more slots or clicks"
-#define MENU_SWAP_HELP_4 "Swipe it around, or press Spin. It asks first"
+#define MENU_SWAP_SAMPLES LT("Sample coins only. Nothing real moves.")
+#define MENU_SWAP_NEW_WHEEL LT("New tray")
+#define MENU_SWAP_ADD_PEOPLE LT("Add people")
+#define MENU_SWAP_PEOPLE LT("People")
+#define MENU_SWAP_REMOVE LT("Drop to remove")
+#define MENU_SWAP_SPIN LT("Spin")
+#define MENU_SWAP_SPIN_NOTE LT("samples")
+#define MENU_SWAP_TAP LT("Tap to add")
+#define MENU_SWAP_ALL_ON LT("Everyone is on the tray")
+#define MENU_SWAP_SLOTS LT("slots")
+#define MENU_SWAP_CLICK LT("click")
+#define MENU_SWAP_CLICKS LT("clicks")
+#define MENU_SWAP_ANY LT("Any")
+#define MENU_SWAP_ANY_NOTE LT("clicks")
+#define MENU_SWAP_ASK_SLOTS LT("How many slots?")
+#define MENU_SWAP_ASK_CLICKS LT("Spin moves it by")
+#define MENU_SWAP_PUSH LT("Or swipe the tray yourself")
+#define MENU_SWAP_CHANCE LT("It lands where it lands")
+#define MENU_SWAP_PUT_IN LT("Put in")
+#define MENU_SWAP_EMPTY LT("Nobody here yet")
+#define MENU_SWAP_ALONE LT("Gets all that lands here")
+#define MENU_SWAP_SPLIT LT("split what lands here")
+#define MENU_SWAP_NONE LT("None")
+#define MENU_SWAP_EACH LT("each")
+#define MENU_SWAP_PERSON LT("person")
+#define MENU_SWAP_COIN LT("Coin")
+#define MENU_SWAP_AMOUNT LT("Amount")
+#define MENU_SWAP_ASK LT("Spin?")
+#define MENU_SWAP_ANY_CLICKS LT("any number")
+#define MENU_SWAP_YES LT("Yes")
+#define MENU_SWAP_NO LT("Not yet")
+#define MENU_SWAP_DONE LT("Done")
+#define MENU_SWAP_DELETE_TRAY LT("Drop to delete")
+#define MENU_SWAP_FULL LT("Six is the most")
+#define MENU_SWAP_HELP_1 LT("Drag people to any slot. Two in one slot split what lands there")
+#define MENU_SWAP_HELP_2 LT("Tap a slot to choose its coin")
+#define MENU_SWAP_HELP_3 LT("Swipe up or down for more slots or clicks")
+#define MENU_SWAP_HELP_4 LT("Swipe it around, or press Spin. It asks first")
 /* the voice recorder: its words, and the colors of its recordings, by their place in the shared order */
 static const uint8_t MENU_REC_TINTS[8] = { 5, 3, 4, 0, 8, 7, 6, 1 };
-#define MENU_REC_RECORDING "Recording"
-#define MENU_REC_STOP "Stop"
-#define MENU_REC_SAVED "Saved"
-#define MENU_REC_LIST "Recordings"
-#define MENU_REC_OLDER "Older"
-#define MENU_REC_TODAY "Today"
-#define MENU_REC_PLAY "Play"
-#define MENU_REC_PAUSE "Pause"
-#define MENU_REC_DELETE "Delete"
-#define MENU_REC_ASK "Set the time?"
-#define MENU_REC_NOT_NOW "Not now"
-#define MENU_REC_SET_TIME "Set time"
-#define MENU_REC_SET "Set"
-#define MENU_REC_IT_IS "It's"
-#define MENU_REC_SURE "Delete this?"
-#define MENU_REC_GONE "You can't get it back"
-#define MENU_REC_PLAYS "Plays in the headphones"
-#define MENU_REC_UNSURE "The time may be off"
-#define MENU_REC_FULL "The SD card is full"
-#define MENU_REC_CUT "A piece is missing"
-#define MENU_REC_LONG "It stopped at 12 hours"
-#define MENU_REC_NEARLY "SD card nearly full"
-#define MENU_REC_NO_CARD "No SD card"
-#define MENU_REC_NO_CARD_SAY "Put one in, then press Record."
-#define MENU_REC_STRANGE "Can't read the SD card"
-#define MENU_REC_STRANGE_SAY "It has to be FAT32. A computer can format it."
-#define MENU_REC_NO_ROOM "The SD card is full"
-#define MENU_REC_NO_ROOM_SAY "Delete some recordings, or put another card in."
-#define MENU_REC_OUT "The SD card is out"
-#define MENU_REC_OUT_SAY "What was recorded before that is on it."
-#define MENU_REC_NO_MIC "No microphone"
-#define MENU_REC_NO_MIC_SAY "The microphone did not start. Try again."
-#define MENU_REC_NOT_MADE "It can't record"
-#define MENU_REC_NOT_MADE_SAY "The SD card takes no new file."
-#define MENU_REC_EMPTY "Nothing here yet"
-#define MENU_REC_EMPTY_SAY "Press Record to make one."
-#define MENU_REC_NOT_DELETED "Not deleted"
-#define MENU_REC_NOT_DELETED_SAY "The SD card may be locked. Try again."
-#define MENU_UPD_HAVE "You have"
-#define MENU_UPD_CAN_GET "You can get"
-#define MENU_UPD_NEWEST "the latest"
-#define MENU_UPD_CHECKED "Last checked"
-#define MENU_UPD_OFFER "New update"
-#define MENU_UPD_VERSION "Version"
-#define MENU_UPD_LOADING "Downloading"
-#define MENU_UPD_WRITES "Writing"
-#define MENU_UPD_LOADED "Downloaded"
-#define MENU_UPD_INSTALLS "Updating in"
-#define MENU_UPD_RESTARTS "Restarting"
-#define MENU_UPD_OF "of"
+#define MENU_REC_RECORDING LT("Recording")
+#define MENU_REC_STOP LT("Stop")
+#define MENU_REC_SAVED LT("Saved")
+#define MENU_REC_LIST LT("Recordings")
+#define MENU_REC_OLDER LT("Older")
+#define MENU_REC_TODAY LT("Today")
+#define MENU_REC_PLAY LT("Play")
+#define MENU_REC_PAUSE LT("Pause")
+#define MENU_REC_DELETE LT("Delete")
+#define MENU_REC_ASK LT("Set the time?")
+#define MENU_REC_NOT_NOW LT("Not now")
+#define MENU_REC_SET_TIME LT("Set time")
+#define MENU_REC_SET LT("Set")
+#define MENU_REC_IT_IS LT("It's")
+#define MENU_REC_SURE LT("Delete this?")
+#define MENU_REC_GONE LT("You can't get it back")
+#define MENU_REC_PLAYS LT("Plays in the headphones")
+#define MENU_REC_UNSURE LT("The time may be off")
+#define MENU_REC_FULL LT("The SD card is full")
+#define MENU_REC_CUT LT("A piece is missing")
+#define MENU_REC_LONG LT("It stopped at 12 hours")
+#define MENU_REC_NEARLY LT("SD card nearly full")
+#define MENU_REC_NO_CARD LT("No SD card")
+#define MENU_REC_NO_CARD_SAY LT("Put one in, then press Record.")
+#define MENU_REC_STRANGE LT("Can't read the SD card")
+#define MENU_REC_STRANGE_SAY LT("It has to be FAT32. A computer can format it.")
+#define MENU_REC_NO_ROOM LT("The SD card is full")
+#define MENU_REC_NO_ROOM_SAY LT("Delete some recordings, or put another card in.")
+#define MENU_REC_OUT LT("The SD card is out")
+#define MENU_REC_OUT_SAY LT("What was recorded before that is on it.")
+#define MENU_REC_NO_MIC LT("No microphone")
+#define MENU_REC_NO_MIC_SAY LT("The microphone did not start. Try again.")
+#define MENU_REC_NOT_MADE LT("It can't record")
+#define MENU_REC_NOT_MADE_SAY LT("The SD card takes no new file.")
+#define MENU_REC_EMPTY LT("Nothing here yet")
+#define MENU_REC_EMPTY_SAY LT("Press Record to make one.")
+#define MENU_REC_NOT_DELETED LT("Not deleted")
+#define MENU_REC_NOT_DELETED_SAY LT("The SD card may be locked. Try again.")
+#define MENU_UPD_HAVE LT("You have")
+#define MENU_UPD_CAN_GET LT("You can get")
+#define MENU_UPD_NEWEST LT("the latest")
+#define MENU_UPD_CHECKED LT("Last checked")
+#define MENU_UPD_OFFER LT("New update")
+#define MENU_UPD_VERSION LT("Version")
+#define MENU_UPD_LOADING LT("Downloading")
+#define MENU_UPD_WRITES LT("Writing")
+#define MENU_UPD_LOADED LT("Downloaded")
+#define MENU_UPD_INSTALLS LT("Updating in")
+#define MENU_UPD_RESTARTS LT("Restarting")
+#define MENU_UPD_OF LT("of")
 #define MENU_UPD_MB "MB"
-#define MENU_UPD_SPEED_KB "@ %d KB/s"
-#define MENU_UPD_SPEED_B "@ %d B/s"
-#define MENU_UPD_TIME_LEFT "about %s remaining"
-#define MENU_UPD_MINUTE "minute"
-#define MENU_UPD_MINUTES "minutes"
-#define MENU_UPD_SECONDS "seconds"
-#define MENU_UPD_SOON "%s is almost ready"
-#define MENU_UPD_AGAIN "Jonemo looks again by himself in a minute"
-#define MENU_UPD_SWIPE "Swipe up to cancel"
-#define MENU_UPD_PLUGGED "Keep it plugged in"
-#define MENU_UPD_STOP "Cancel the update?"
-#define MENU_UPD_STOP_OFFER "Update later?"
-#define MENU_UPD_KEEP "Keep updating"
-#define MENU_UPD_NOW "Update now"
-#define MENU_UPD_CANCEL "Cancel update"
-#define MENU_UPD_LATER "Later"
-#define MENU_UPD_SKIP "Skip this version"
-#define MENU_UPD_INSTALL "Update"
-#define MENU_UPD_CLOSES "It closes your open wallet"
-#define MENU_UPD_ITSELF "Auto update"
-#define MENU_LINE_NEXT "Tap for another story"
-#define MENU_SING_HOW "Hum high to rise, low to sink"
-#define MENU_POD_MENU "MENU"
-#define MENU_POD_HOW "Tap to choose"
-#define MENU_POD_ONLY "%s is just a menu here"
+#define MENU_UPD_SPEED_KB LT("@ %d KB/s")
+#define MENU_UPD_SPEED_B LT("@ %d B/s")
+#define MENU_UPD_TIME_LEFT LT("about %s remaining")
+#define MENU_UPD_MINUTE LT("minute")
+#define MENU_UPD_MINUTES LT("minutes")
+#define MENU_UPD_SECONDS LT("seconds")
+#define MENU_UPD_SOON LT("%s is almost ready")
+#define MENU_UPD_AGAIN LT("Jonemo looks again by himself in a minute")
+#define MENU_UPD_SWIPE LT("Swipe up to cancel")
+#define MENU_UPD_PLUGGED LT("Keep it plugged in")
+#define MENU_UPD_STOP LT("Cancel the update?")
+#define MENU_UPD_STOP_OFFER LT("Update later?")
+#define MENU_UPD_KEEP LT("Keep updating")
+#define MENU_UPD_NOW LT("Update now")
+#define MENU_UPD_CANCEL LT("Cancel update")
+#define MENU_UPD_LATER LT("Later")
+#define MENU_UPD_SKIP LT("Skip this version")
+#define MENU_UPD_INSTALL LT("Update")
+#define MENU_UPD_CLOSES LT("It closes your open wallet")
+#define MENU_UPD_ITSELF LT("Auto update")
+#define MENU_LINE_NEXT LT("Tap for another story")
+#define MENU_SING_HOW LT("Hum high to rise, low to sink")
+#define MENU_POD_MENU LT("MENU")
+#define MENU_POD_HOW LT("Tap to choose")
+#define MENU_POD_ONLY LT("%s is just a menu here")
 typedef struct { const char *name; int8_t opens; } pod_row;   /* opens: the list behind it, or -1 */
 typedef struct { const char *title; uint8_t n; const pod_row *rows; const char *each; } pod_list;   /* no rows: each with its number, 1 to n */
 static const pod_row POD_TOP[] = { { "Music", 1 }, { "Photos", -1 }, { "Extras", 3 }, { "Settings", 4 }, { "Shuffle", -1 }, { "Now playing", -1 } };
@@ -545,8 +550,8 @@ static const char *const MENU_CLOCK_WORDS[5] = { "Year", "Month", "Day", "Hour",
 static const char *const MENU_MONTHS[12] = { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" };
 static const char *const MENU_MONTHS_WHOLE[12] = { "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" };
 #define MENU_CLOCK_GMT "GMT"
-#define MENU_CLOCK_SUMMER "Summer time"
-#define MENU_CLOCK_FULL "24-hour"
-#define MENU_CLOCK_AUTO "Set Automatically"
-#define MENU_CLOCK_DATE "Date"
+#define MENU_CLOCK_SUMMER LT("Summer time")
+#define MENU_CLOCK_FULL LT("24-hour")
+#define MENU_CLOCK_AUTO LT("Set Automatically")
+#define MENU_CLOCK_DATE LT("Date")
 static const char *const MENU_TIMING_WORDS[3] = { "Dim screen\nafter", "Turn off\nscreen after", "Turn off\nQR after" };

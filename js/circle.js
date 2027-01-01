@@ -51,7 +51,7 @@
   const capsOn = () => getSet('caps') === 1;
   // v1.1.403: a marble marked toggle in
   // shared/menu.js flips on a tap and shows its state under its name; here is only what a change does besides being saved
-  const TOGGLED = { show_face: () => sync(), show_clock: () => sync(), show_secs: () => sync(), flat: on => { setFlat(on); anew(); }, light: on => setLight(on), bar_on: on => { barAnew(!on); sync(); }, show_tests: () => sync(), bar_look: () => barAnew(), bar_fades: () => barAnew(), bar_glow: () => barAnew(), caps: () => { sync(); anew(); }, guide: on => { if (on) { top1.said = false; try { localStorage.removeItem('phraseToSeed.pulled'); } catch (e) {} } } };
+  const TOGGLED = { show_face: () => sync(), show_clock: () => sync(), flat: on => { setFlat(on); anew(); }, light: on => setLight(on), bar_on: on => { barAnew(!on); sync(); }, show_tests: () => sync(), bar_look: () => barAnew(), bar_fades: () => barAnew(), caps: () => { sync(); anew(); }, guide: on => { if (on) { top1.said = false; try { localStorage.removeItem('phraseToSeed.pulled'); } catch (e) {} } } };
   const pageHas = w => getSet('page_who') === w && !(play && !play.av), HALF = !!new Intl.DateTimeFormat([], { hour: 'numeric' }).resolvedOptions().hour12;   // Settings > Display > On every page; his show has his own eyes all the same. HALF: the hours go to 12, as where this browser is
   let himWhole = () => false, ownEyes = () => null; const HE = window.CIRCLE_FACE({ eyes: () => ownEyes(), eye: window.AVATAR_EYE, on: key => getSet(key) === 1 && himWhole(), off: () => pageHas(3), time: () => { if (!pageHas(2)) return null; const d = new Date(), h = d.getHours(); return [HALF ? h % 12 || 12 : h, d.getMinutes(), !HALF]; } });   // on the pages his two eyes, or the time there, small; all of him is for the screensaver
   // v1.1.424: he starts with eyebrows and a mouth. Until then only what changed was saved and all the rest was off: someone who has been on
@@ -95,7 +95,7 @@
      headphones on, so he dances right away. Never over a screen in the middle of something (shared/menu.js middle), a code, the camera, or words being typed */
   let play = null;
   const canvas = () => document.createElement('canvas'), stage = canvas(), MIDDLE = new Set(MENU.middle.pages), IN = window.SHARED_STYLES.show, inOut = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
-  const saver = () => { const who = getSet('show_face') === 1, clock = getSet('show_clock') === 1; return { who: who ? getSet('av_who') : -1, clock: clock ? getSet('clock_kind') + 1 : 0, off: !who && !clock }; }, shown = id => LV.is(id || !play && cur && stack[stack.length - 1]) ? { who: getSet('av_who'), clock: 0 } : saver();   // what the screensaver shows: js/avatar-stage.js; shown: and the live pages, whoever was chosen, without a clock
+  const saver = () => { const who = getSet('show_face') === 1, clock = getSet('show_clock') === 1; return { who: who ? getSet('av_who') : -1, clock: clock ? getSet('clock_face') + 1 : 0, off: !who && !clock }; }, shown = id => { const at = id || !play && cur && stack[stack.length - 1]; return at === 'clocks' ? { ...saver(), clock: getSet('clock_face') + 1 } : LV.is(at) ? { who: getSet('av_who'), clock: 0 } : saver(); };   // what the screensaver shows: js/avatar-stage.js; shown: and the live pages, whoever was chosen, without a clock
   const showCan = () => window.CIRCLE_SHOW && !saver().off && !film && !arr && !drag && !custom && zt >= 1 && him.open < .01 && cur && !cur.fields && !cur.editor && !cur.size && !onCode() && !MIDDLE.has(stack[stack.length - 1]) && !balls.some(b => b.g);
   /* The web app never dims or darkens the screen itself, and asks the phone not to either while it is in front, but for his show, when the phone goes by its own time. A phone may take that back, as when the page was hidden, so it is asked again when the page comes back and on a touch */
   let lock = null, asking = false;
@@ -198,7 +198,7 @@
     }
     putSet('sleep_v', V.default);
   }
-  timingCarry(); try { const K = 'phraseToSeed.set.', had = k => localStorage.getItem(K + k), c = had('clock_secs'), f = had('show_face') === '0'; if (c !== null) { putSet('secs', [0, 1, 1, 2, 3][+c] || 0); putSet('glide', +c === 1 || +c === 4 ? 0 : 1); } if (had('secs') !== null && had('show_secs') === null) { const on = +had('secs') > 0; putSet('show_secs', on ? 1 : 0); if (!on) localStorage.removeItem(K + 'secs'); } if (had('page_who') === null) putSet('page_who', f ? 3 : had('av_who') === '1' ? 1 : 0); for (const k of ['clock_secs']) localStorage.removeItem(K + k); } catch (e) {} try { const K = 'phraseToSeed.set.', on = localStorage.getItem(K + 'dim_on'), s = localStorage.getItem(K + 'sleep_s'); if (on !== null) putSet('saver_on', on === '0' ? 0 : 1); if (s !== null) putSet('saver_s', fitting('saver_s', +s)); for (const k of ['dim_on', 'sleep_s']) localStorage.removeItem(K + k); } catch (e) {} try { const K = 'phraseToSeed.set.', q = localStorage.getItem(K + 'qr_on'); if (q === '0') putSet('qr_s', setDef('qr_s')); if (q !== null) localStorage.removeItem(K + 'qr_on'); } catch (e) {} for (const r of TM_ROWS) if (fitting(r.key, getSet(r.key)) !== getSet(r.key)) putSet(r.key, fitting(r.key, getSet(r.key)));
+  timingCarry(); try { const K = 'phraseToSeed.set.', q = localStorage.getItem(K + 'clock_kind'); if (q !== null) { putSet('clock_face', q === '2' ? 5 : q === '1' ? 3 : 1); localStorage.removeItem(K + 'clock_kind'); } } catch (e) {} try { const K = 'phraseToSeed.set.', had = k => localStorage.getItem(K + k), c = had('clock_secs'), f = had('show_face') === '0'; if (c !== null) { putSet('secs', [0, 1, 1, 2, 3][+c] || 0); putSet('glide', +c === 1 || +c === 4 ? 0 : 1); } if (had('secs') !== null && had('show_secs') === null) { const on = +had('secs') > 0; putSet('show_secs', on ? 1 : 0); if (!on) localStorage.removeItem(K + 'secs'); } if (had('page_who') === null) putSet('page_who', f ? 3 : had('av_who') === '1' ? 1 : 0); for (const k of ['clock_secs']) localStorage.removeItem(K + k); } catch (e) {} try { const K = 'phraseToSeed.set.', on = localStorage.getItem(K + 'dim_on'), s = localStorage.getItem(K + 'sleep_s'); if (on !== null) putSet('saver_on', on === '0' ? 0 : 1); if (s !== null) putSet('saver_s', fitting('saver_s', +s)); for (const k of ['dim_on', 'sleep_s']) localStorage.removeItem(K + k); } catch (e) {} try { const K = 'phraseToSeed.set.', q = localStorage.getItem(K + 'qr_on'); if (q === '0') putSet('qr_s', setDef('qr_s')); if (q !== null) localStorage.removeItem(K + 'qr_on'); } catch (e) {} for (const r of TM_ROWS) if (fitting(r.key, getSet(r.key)) !== getSet(r.key)) putSet(r.key, fitting(r.key, getSet(r.key)));
   // Gravity is saved as the time a fall takes, in hundredths of a second, and shown as the pull that means: 1 is the default
   const pullText = v => { const g = (50 / v) ** 2; return g < .995 ? g.toFixed(2) : g < 9.95 ? g.toFixed(1) : String(Math.round(g)); };
   try { const K = 'phraseToSeed.set.', was = +localStorage.getItem(K + 'fall'); if (was && was !== 10 && localStorage.getItem(K + 'fall_time') === null) putSet('fall_time', Math.max(10, Math.min(160, was * 10))); localStorage.removeItem(K + 'fall'); } catch (e) {}
@@ -207,7 +207,7 @@
   const wList = w => w.list, wIndex = w => { const l = wList(w), v = w.get(); let i = l.indexOf(v); if (i < 0) i = Math.max(0, l.findIndex(q => q > v) - 1); if (i < 0) i = l.length - 1; return i; };
   const wheelY = (top, i, w) => w.spot ? H / 2 + w.spot[1] * D / 2 : w.big ? H / 2 + (w.big.y + w.big.step * i) * 195 * k() : top + (WH.top + i * WH.row) * k();
   const wheelX = w => W / 2 + (w.spot ? SIDE * w.spot[0] * D / 2 : w.label.length ? SIDE * (w.big || WE.rows).wheel_x * 195 * k() : 0), SIDE = LANG.rtl ? -1 : 1;   // beside its words, or in the middle
-  const wheelOf = w => w.car = w.car || CAR.make({ n: () => wList(w).length, at: () => wIndex(w), turned: (i, done) => { const v = wList(w)[i]; if (v !== w.get()) { w.set(v); idle = 0; } if (done && w.done) w.done(v); }, swipe: w.swipe, up: w.up, five: w.five, tapped: w.tapped, wide: () => w.wide * D / 2, px: w.px || w.big && w.big.px, loop: !!w.loop, runs: w.runs, item: i => { const v = wList(w)[i]; return w.item ? w.item(v) : { text: tr(w.show ? w.show(v) : v ? String(v) : TM.never), small: w.big && !v ? ST.carousel.word : 1 }; } });
+  const wheelOf = w => w.car = w.car || CAR.make({ n: () => wList(w).length, at: () => wIndex(w), turned: (i, done) => { const v = wList(w)[i]; if (v !== w.get()) { w.set(v); idle = 0; } if (done && w.done) w.done(v); }, swipe: w.swipe, up: w.up, five: w.five, high: w.high, step_deg: w.step_deg, tapped: w.tapped, wide: () => w.wide * D / 2, px: w.px || w.big && w.big.px, loop: !!w.loop, runs: w.runs, item: i => { const v = wList(w)[i]; return w.item ? w.item(v) : { text: tr(w.show ? w.show(v) : v ? String(v) : TM.never), small: w.big && !v ? ST.carousel.word : 1 }; } });
   const wheelWords = (w, y) => LANG.now === 'en' || !w.label.length ? w.label : (x.font = font('500', WH.label_px), balance(tr(w.label.join(' ')), Math.max(60 * k(), ROWS.half(y - H / 2, WH.label_lh * k(), D / 2) + (WE.rows.words_x * 195 - 6) * k())));   // its words, on as many rows as they need there
   function wheelAt(wx, wy) {                               // a finger there takes hold of one
     if (!cur || !cur.wheels) return null; const top = H / 2 - Dto / 2;
@@ -315,16 +315,9 @@
   }
   /* The home bar: shared/styles.js home_bar. A screen reader still has Back, and says where it goes */
   const HB = ST.home_bar;
-  // with Glow it is no thing but a light: a thin line and its soft halo
-  function barLight(cx, cy, R, ink, off, way) {
-    const L = HB.light, up = (way > 0 ? 1 : hb.up) * (1 - off), seen = way > 0 ? MAP.soft(film || arr ? 1 : hb.much) * MAP.lerp(RB.seen, 1, hb.lit) : 1; if (up <= 0 || seen <= 0) return; const r = (HB.r + (1 - up) * HB.sinks) * R, a0 = x.globalAlpha, n = 7;
-    x.save(); x.lineCap = 'round'; x.strokeStyle = ink; x.beginPath(); x.arc(cx, cy, r, Math.PI / 2 - HB.half, Math.PI / 2 + HB.half); let had = 0;
-    for (let i = 1; i <= n; i++) { const a = L.glow * (i / n) ** 2; x.globalAlpha = a0 * seen * (a - had) / (1 - had); had = a; x.lineWidth = 2 * L.halo * R * (1 - (i - .5) / n); x.stroke(); }
-    x.globalAlpha = a0 * seen * L.ink; x.lineWidth = L.line * R; x.stroke(); x.restore(); x.globalAlpha = a0;
-  }
   // a thing that lies there, as solid as a circle: the light on its upper edge, its own shade on the lower one, and its shadow on the page. off: how far out it is besides; way: -1 upside down, at the top
   function homeBar(cx, cy, R, [page, ink], off = 0, way = 1) {
-    if (way > 0 && getSet('bar_on') !== 1 && !hb.goes) return; if (getSet('bar_glow')) { barLight(cx, cy, R, ink, off, way); return; } const up = (way > 0 ? 1 : hb.up) * (1 - off), seen = way > 0 ? MAP.soft(film || arr ? 1 : hb.much) * (getSet('bar_look') ? MAP.lerp(RB.seen, 1, hb.lit) : 1) : 1; if (up <= 0 || seen <= 0) return; const w = HB.line * R, r = (HB.r + (1 - up) * HB.sinks) * R, c = blend(page, ink, HB.ink + hb.lit * (1 - HB.ink)), arc = (at, wide, color, a) => { x.globalAlpha = a0 * a; x.strokeStyle = color; x.lineWidth = wide; x.beginPath(); x.arc(cx, cy, at, Math.PI / 2 - HB.half, Math.PI / 2 + HB.half); x.stroke(); }, was = x.globalAlpha, a0 = was * seen, S = HB.solid;
+    if (way > 0 && getSet('bar_on') !== 1 && !hb.goes) return; const up = (way > 0 ? 1 : hb.up) * (1 - off), seen = way > 0 ? MAP.soft(film || arr ? 1 : hb.much) * (getSet('bar_look') ? MAP.lerp(RB.seen, 1, hb.lit) : 1) : 1; if (up <= 0 || seen <= 0) return; const w = HB.line * R, r = (HB.r + (1 - up) * HB.sinks) * R, c = blend(page, ink, HB.ink + hb.lit * (1 - HB.ink)), arc = (at, wide, color, a) => { x.globalAlpha = a0 * a; x.strokeStyle = color; x.lineWidth = wide; x.beginPath(); x.arc(cx, cy, at, Math.PI / 2 - HB.half, Math.PI / 2 + HB.half); x.stroke(); }, was = x.globalAlpha, a0 = was * seen, S = HB.solid;
     x.save(); x.lineCap = 'round'; if (GLOSS) { x.translate(0, way * S.drop * R); arc(r, w * S.wide, '#0a101e', S.dark / 2); arc(r, w, '#0a101e', S.dark); x.translate(0, -way * S.drop * R); } arc(r, w, c, 1);
     if (GLOSS) { x.beginPath(); arc(r + way * w * S.at, w * S.line, blend(c, '#000000', S.low), 1); arc(r - way * w * S.at, w * S.line, blend(c, '#ffffff', S.high), 1); arc(r, w * S.line, c, .55); } x.restore(); x.globalAlpha = was;
   }
@@ -502,6 +495,7 @@
     size: () => ({ zoom: 1.25, title: tr(MENU.screens.advanced.items.find(i => i.id === 'view_size').label), size: true, paint: paintSize, balls: [] }),
     face: () => saverPage(),
     avatars: () => LV.page('avatars', { balls: LV.balls('avatars', { parts: { go: 'parts' }, avatar: { go: 'avatar' } }) }),
+    clocks: () => clockPage(),
     parts: () => LV.page('parts', { wheels: [PART_ROWS], checks: PARTS, balls: [] }),
     page_face: () => ({ zoom: 1.25, map: true, title: menuTitle('page_face'), wheels: [PAGE_WHO], wheelBox: [LO.page_wheel[1], .34], balls: [] }),
     // v1.1.401: how the marbles move under a finger has its own place, out of Display
@@ -511,11 +505,11 @@
     why: () => AB.screens.why(),
     create: () => ({ map: true, title: menuTitle('ways'), sub: LANG(TEXT.pages.on_this_phone), balls: menuBalls('ways', { any: { note: TEXT.pages.story_or_own_words, go: 'any' }, mnem: { go: 'mnem' } }) }),
     any: () => ({ map: true, title: menuTitle('any'), sub: LANG(TEXT.pages.poem_story_or_own_words), balls: menuBalls('any', { story: { go: 'story', pre: () => { CP.swap.free(); clearBox(); gen(); } }, type: { go: 'type', pre: clearBox }, hidden: { go: 'hidden', pre: () => HW.open() } }) }),
-    story: () => ({ ...theStory(), title: tr(MENU.bottom_arc.pages[window.APP_STORY.poem() ? 'poem' : 'story']), tapWord: n => CP.swap.tap(n), get count() { return CP.swap.hint(); }, set count(v) {}, balls: [
-      { ...lowArea(TEXT.pages.use_this_text), look: storyBalls.use, go: 'wallet' },
-      act(TEXT.making.another, 'again', ST.sign_at.over_area[0], () => { CP.swap.free(); gen(); RO.reset(); redraw(); }), copyWords(txt, ST.sign_at.over_area[1])] }),
-    type: () => ({ zoom: 2, title: LANG(TEXT.common.your_words), sub: LANG(TEXT.pages.any_text_works_each_change), editor: true, balls: [
-      { label: TEXT.pages.use_these_words, r: 68, c: 0, act: useTyped }] }),
+    story: () => ({ ...theStory(), tapWord: n => CP.swap.tap(n), count: '', balls: [
+      { ...oneBall(TEXT.pages.use_this_text), look: storyBalls.use, go: 'wallet' },
+      act(TEXT.making.another, 'again', [PM.row.pair[0], PM.row.y], () => { CP.swap.free(); gen(); toStart(); redraw(); }, { flat: -1 }), copyWords(txt, [PM.row.pair[1], PM.row.y], { flat: 1 })] }),
+    type: () => ({ zoom: 2, title: LANG(TEXT.common.your_words), get sub() { return typedNote().says || LANG(TEXT.pages.any_text_works_each_change); }, get sub_ink() { return !!typedNote().says; }, editor: true, ...(making() ? {} : choiceOn(oldWords)), balls: [
+      { label: TEXT.pages.use_these_words, r: 68, c: 0, act: useTyped, dim: () => typedNote().stops ? .4 : 1 }] }),
     mnem: () => ({ map: true, title: menuTitle('count'), sub: LANG(TEXT.pages.standard_bip39_words), balls: menuBalls('count', { twelve: { go: 'words', pre: () => newWords(128) }, twentyfour: { go: 'words', pre: () => newWords(256) } }) }),
     words: () => ({ zoom: 1.75, title: LANG(TEXT.common.n_words, { n: words.split(' ').length }), grid: words.split(' '), foot: LANG(TEXT.pages.write_words_down_order), balls: [
       act(TEXT.pages.new_words, 'again', ST.sign_at.words[0], () => { newWords(words.split(' ').length === 24 ? 256 : 128); redraw(); }),
@@ -548,10 +542,10 @@
   function say(t) { if (!sayer) { sayer = document.createElement('div'); sayer.setAttribute('aria-live', 'polite'); sayer.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none'; root.append(sayer); } sayer.textContent = t; }
   let sayer = null; if (CW) Object.assign(S, CW.screens);
   // v1.1.405: changing a word of the story, in js/circle-story.js
-  // the arc at the foot of a page as its one button, as on Jonemo: low where it is only that (shared/styles.js low_circle)
-  const LA = ST.low_circle, lowArea = label => ({ label, area: true, c: 0, rf: LA.r, fix: [0, LA.button_top + LA.r] });
+  const oneBall = label => ({ label, c: 0, rf: ST.one_button.r });   // the only button of a page: a circle as all the others are
   const theStory = () => { const lines = txt().split('\n'), n = lines.filter(l => l.trim()).length; return { zoom: 2.2, lines, count: WORDS.many(n, TEXT.common.n_line, TEXT.common.n_lines) }; };   // the story as it is shown wherever it is to be read
-  const PART = { headEnd: () => headOf().end,
+  const switchAt = (X, Y, size, go, ink, paper) => { const a = x.globalAlpha; x.save(); x.translate(X, Y); x.scale(size, size); drawSwitch(go, ink, paper, a); x.restore(); x.globalAlpha = a; };
+  const PART = { newer: () => newer, headEnd: () => headOf().end,
     story: () => theStory(),
     hx: c => hx(c), mix: (a, b, t) => mix(a, b, t), blend: (a, b, t) => blend(a, b, t), font: (w, p) => font(w, p), k: () => k(), balance: (t, m) => balance(t, m), txt, dt: () => lastDt, theme: () => theme() || { paper: NAVY, ink: BACK_C },
     soft: () => { const t = theme(); return t || day ? mix(hx(t ? t.paper : NAVY), hx(t ? t.ink : BACK_C), .7) : '#a3afc9'; }, circle: () => ({ cx: W / 2, cy: H / 2, R: D / 2 }), screen: () => stack[stack.length - 1], under: () => stack[stack.length - 2], up: () => visible(),
@@ -573,7 +567,7 @@
     return null;
   }
   const arcName = o => ({ y: (1 + ARC.top) / 2, px: p => MAP.lerp(p, Math.min(p, AWS.name_px), MAP.soft(o)) });   // between the arrows the name of the page before is a little smaller
-  const arcRest = () => AW.shows(ofArc()) ? AW.base() : AW.rest(ofArc(), !!cur.turns), fixAt = b => b.fix[1] + (b.plain && cur.lines ? arcRest() - AW.LOW : 0) - (b.plain ? 0 : AWS.room * AW.big), floored = () => balls.some(b => b.back && !b.go), fixY = b => { const y = fixAt(b); return b.acts || b.plain || b.bare || b.area || !(b.r > 0) || !floored() ? y : Math.min(y, Math.max(y - .2, MAP.restAt(b.fix[0], 2 * b.r / D, barUp()))); };   // what has a place of its own over the arc makes room for it
+  const arcRest = () => AW.shows(ofArc()) ? AW.base() : AW.rest(ofArc(), !!cur.turns), fixAt = b => b.fix[1] + (b.plain && cur.lines ? arcRest() - AW.LOW : 0) - (b.plain ? 0 : AWS.room * AW.big), floored = () => balls.some(b => b.back && !b.go), fixY = b => { const y = fixAt(b); return b.acts || b.plain || b.bare || !(b.r > 0) || !floored() ? y : Math.min(y, Math.max(y - .2, MAP.restAt(b.fix[0], 2 * b.r / D, barUp()))); };   // what has a place of its own over the arc makes room for it
   const arcRestAt = () => cur.bare ? ARC.gone : AW.rest(ofArc(), !!cur.turns);   // bare: a page with no arc, which needs the whole glass; the arc goes out past the edge
   const arcAt = () => { ARC.top = arcRestAt(); };   // a screen's arc has its height from the start
   const TIP = window.SHARED_GUIDE.lines.pad, padTip = { t: 0, much: 0, told: false };   // the first pad ever seen says what it is for, in place of the page's name
@@ -583,7 +577,10 @@
   }
   let arcWas = ARC.top; function arcTall() { ARC.top = AW.shows(ofArc()) ? AW.top() : arcRestAt(); if (Math.abs(ARC.top - arcWas) > 1e-4) { arcWas = ARC.top; for (const b of balls) b.sleep = false; } }
   const MW = window.CIRCLE_MANY({ ...PART, redraw: all => { if (all) sync(); else redraw(); }, depth: () => stack.length, lookIndex: n => lookIndex(n), menuBalls: (id, d) => menuBalls(id, d), free: () => !film && !arr && !touches.size && zt >= 1 }); Object.assign(S, MW.screens);   // more than one wallet
-  const HW = window.CIRCLE_HIDDEN(PART); Object.assign(S, HW.screens);   // v1.1.414: the hidden wallet and the passphrase
+  const TS = window.TYPED_SIGNS({ ...PART, toggle: switchAt, calm: () => calm, wake: () => { idle = 0; } }), readAs = t => window.APP_PHRASE_READ ? window.APP_PHRASE_READ(t) : t, making = () => stack.includes('any');
+  const typedNow = { text: null, making: null, note: { says: '', stops: false } }, oldWords = TS.choice({ text: () => ed ? ed.value : '', read: readAs, y: TS.S.y });
+  const choiceOn = c => ({ paint: c.paint, grab: c.grab, keys: c.keys, choice: c }), choiceSeen = () => !!(cur && cur.choice && cur.choice.shows()); let laidFor = ''; const afterTyping = () => { idle = 0; const now = [stack.join(), cur.sub, choiceSeen()].join('|'); if (laidFor === now) return; laidFor = now; layoutEditor(); paintHits(); };   // the words over the field and the switch under it come and go with what is typed
+  const HW = window.CIRCLE_HIDDEN({ ...PART, signs: TS, read: readAs, choiceOn }); Object.assign(S, HW.screens);   // v1.1.414: the hidden wallet and the passphrase
   const CP = window.CIRCLE_STORY(PART), PG = window.CIRCLE_PAGES(PART), SO = window.CIRCLE_SOUND(PART), AB = window.CIRCLE_ABOUT(PART), AD = window.CIRCLE_ADD(PART), EX = window.CIRCLE_EXTRAS({ ...PART, ball: (X, Y, r, c) => { x.beginPath(); x.arc(X, Y, r, 0, Math.PI * 2); fillBall(X, Y, r, c); }, looks: () => { const b = curBase(); return [b, ...rawPal().filter(q => !samePairs([q], [b]))].map(turned); },
     alike: looksSame, far: apart, gravity, elastic, fall, awake: () => { idle = 0; }, dark: () => asleep > 0 || !!play });   // changing a word, the pages to read, the Sound test, Word list, the home screen, and what Developer has
   Object.assign(S, PG.screens, SO.screens, AD.screens, EX.screens);
@@ -611,8 +608,8 @@
   const SW = window.CIRCLE_SWAP({ theme: () => { const t = theme(); return t ? [t.paper, t.ink] : [NAVY, BACK_C]; }, pal: () => pal(), turned: q => turned(q), dome: () => domeOf(), title: id => menuTitle(id), circle: () => ({ cx: W / 2, cy: H / 2, R: D / 2 }), coinPair: id => CW.coinPair(id),   // the swap tray (task 20), samples only
     logo: (g, id, a, c, px, ink) => CW.drawIcon(g, CW.icon(id), a, c, px, ink), open: (n, pair) => goFrom(n, pair), sync: () => { if (cur && !film) sync(); }, later: f => setTimeout(f, 0), awake: () => { idle = 0; }, calm: () => calm, coinOut: b => coinOut(b), said: t => say(t),
     carousel: CAR, gravity, elastic, eased: v => eased(v), rest_drag: ST.motion.rest_drag }); Object.assign(S, SW.screens);
-  const LG = window.CIRCLE_LANGUAGE({ ...PART, lowArea, holds: () => !!txt() && !/^CARDS:VIEW1:/i.test(txt()) || MW.probe.L.length > 1, from: () => goFrom('language', lookIn('general', 'language')) }); Object.assign(S, LG.screens);   // which language
-  const RS = window.CIRCLE_RESET({ ...PART, sign: n => CW.sign(n), pairNow: () => { const t = theme(); return t ? [t.paper, t.ink] : [NAVY, BACK_C]; }, calm: () => calm, erase: eraseAll, also: () => VR.too(), toggle: (X, Y, size, go, ink, paper) => { const a = x.globalAlpha; x.save(); x.translate(X, Y); x.scale(size, size); drawSwitch(go, ink, paper, a); x.restore(); x.globalAlpha = a; } }); Object.assign(S, RS.screens);   // what goes, held, and the countdown
+  const LG = window.CIRCLE_LANGUAGE({ ...PART, oneBall, holds: () => !!txt() && !/^CARDS:VIEW1:/i.test(txt()) || MW.probe.L.length > 1, from: () => goFrom('language', lookIn('general', 'language')) }); Object.assign(S, LG.screens);   // which language
+  const RS = window.CIRCLE_RESET({ ...PART, sign: n => CW.sign(n), pairNow: () => { const t = theme(); return t ? [t.paper, t.ink] : [NAVY, BACK_C]; }, calm: () => calm, erase: eraseAll, also: () => VR.too(), toggle: switchAt }); Object.assign(S, RS.screens);   // what goes, held, and the countdown
   const VR = window.CIRCLE_RECORDER(PART); Object.assign(S, VR.screens);   // the voice recorder
   const FM = window.CIRCLE_FILM(PART), STUDIO = window.FILM_STUDIO; Object.assign(S, FM.screens);   // Make a video (task 33)
   if (STUDIO) STUDIO.pages(S, () => ({ zoom: 1.35, title: tr(MENU.screens.video.words.not_here), sub: tr(MENU.screens.video.words.not_here_say), mood: 'good', balls: [] }));   // this is the Jonemo that is filmed: it has no page with words, keys or addresses on it
@@ -658,7 +655,8 @@
     camBox.style.width = camBox.style.height = d + 'px'; camBox.style.left = (cx - d / 2) + 'px'; camBox.style.top = (cy - d / 2) + 'px';
     camBox.hidden = !!film || zt < 1;   // v1.1.384: the camera stays on while you pinch
   }
-  function useTyped() { const v = ed.value.trim(); if (!v) { ed.focus(); return; } if (v !== txt()) setBox(v); into('wallet', TEXT.pages.use_these_words); }
+  function typedNote() { const t = ed ? ed.value : '', m = making(); if (typedNow.text === t && typedNow.making === m) return typedNow.note; const had = typedNow.note.says; Object.assign(typedNow, { text: t, making: m, note: m ? TS.note(t, readAs, { fresh: true }) : { says: '', stops: false } }); if (typedNow.note.says && typedNow.note.says !== had) say(typedNow.note.says); return typedNow.note; }
+  function useTyped() { if (typedNote().stops) { say(typedNote().says); ed.focus(); return; } const v = (making() ? ed.value : oldWords.out()).trim(); if (!v) { ed.focus(); return; } if (v !== txt()) setBox(v); into('wallet', TEXT.pages.use_these_words); }
 
   /* ---------- the stage ---------- */
   let root, cv, x, pen, ed, ET, hits, below, W = 0, H = 0, high = 0, DPR = 1, unit = 390;   // H: twice as far as the circle's middle is from the top of the window; high: how high the window is
@@ -679,7 +677,7 @@
     root = document.createElement('div'); root.id = 'cz_app'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Jonemo');
     cv = document.createElement('canvas'); x = pen = cv.getContext('2d');
     hits = document.createElement('div'); hits.id = 'cz_hits';
-    ed = document.createElement('textarea'); ed.id = 'cz_ed'; ed.hidden = true; ed.spellcheck = false; ed.autocapitalize = 'none';
+    ed = document.createElement('textarea'); ed.id = 'cz_ed'; ed.addEventListener('input', e => { if (!e.isComposing && making() && stack[stack.length - 1] === 'type') TS.straighten(ed); afterTyping(); }); ed.hidden = true; ed.spellcheck = false; ed.autocapitalize = 'none';
     ed.placeholder = LANG(TEXT.pages.type_phrase_story_or_bip39); ed.setAttribute('aria-label', LANG(TEXT.common.your_words)); ed.translate = false; ET = window.SCROLL_TEXT.field(ed, { dt: () => lastDt, calm: () => calm }); root.dir = 'ltr'; if (LANG.rtl) ed.dir = 'auto';
     below = document.createElement('div'); below.id = 'cz_below'; below.hidden = true;
     // v1.0.363: the version is a small label of its own in the screen's bottom right corner, inside the
@@ -789,7 +787,7 @@
     g.fillText = (t, X, Y) => { if (!String(t).trim() || g.globalAlpha < .05) return; const m = g.measureText(t), T = g.getTransform(); L.push([T.a * (X - m.actualBoundingBoxLeft) + T.e, T.d * (Y - m.actualBoundingBoxAscent) + T.f, T.a * (X + m.actualBoundingBoxRight) + T.e, T.d * (Y + m.actualBoundingBoxDescent) + T.f]); };
     x = g; try { drawInside(W / 2, H / 2, R, 1, []); } finally { x = was; circGrad = wasG; }
     for (const f of cur.fields || []) { const w = Math.min(W - 32, f.w * R) / 2, t = fieldTop(f); L.push([W / 2 - w, t, W / 2 + w, t + f.h * R]); }
-    if (cur.editor) { const t = editTop(R), w = Math.min(W - 32, R * 1.34) / 2; L.push([W / 2 - w, t, W / 2 + w, t + .78 * R]); }
+    if (cur.editor) { const t = editTop(R), w = Math.min(W - 32, R * 1.34) / 2; L.push([W / 2 - w, t, W / 2 + w, t + editHigh(R)]); }
     return L;
   }
   const onText = L => balls.some(b => !b.back && !b.fix && !b.bounce && L.some(([l, t, r, d]) => Math.hypot(Math.max(l - b.x, 0, b.x - r), Math.max(t - b.y, 0, b.y - d)) < b.r + CL.gap * k() - 1));
@@ -803,7 +801,7 @@
     // v1.1.397: every Back is the bottom arc, on every screen but the few shared/menu.js lists (Home alone on the web); a screen may give its Back something to do first
     if (!MENU.bottom_arc.no_back.some(q => q.id === id && q.on.includes('web'))) list.push({ label: MENU.bottom_arc.default.label, back: true, act: cur.backAct || goBack, r: 0 });
     if (on) list.push({ ...on, back: true, pair: cur.eyes ? baseTurned() : lookOf(pal()[on.c % pal().length], on.inv, on.c) });   // what a menu puts in the arc, in its own pair; what his smile opens is in the smile's color
-    balls = list.map((b, i) => ({ ...b, r: (b.rf ? b.rf * R : Math.min(b.r, MAX_R) * k()) * less, x: cx + (b.from === undefined ? (((i * 37) % 7) / 7 - .45) * Math.min(W, Dto) * .55 : b.from * R), y: H / 2 - R - b.r * k() - 10 - i * 42 * k(), vx: b.from === undefined ? (((i * 53) % 9) - 4) * 8 : 0, vy: 0 }));   // from: over which side it comes down
+    balls = list.map((b, i) => ({ ...b, r: (b.rf ? b.rf * R : Math.min(b.r, MAX_R) * k()) * less, x: cx + (b.from === undefined ? (((i * 37) % 7) / 7 - .45) * Math.min(W, Dto) * .55 : b.from * R), y: H / 2 - R - (b.rf ? b.rf * R : b.r * k()) - 10 - i * 42 * k(), vx: b.from === undefined ? (((i * 53) % 9) - 4) * 8 : 0, vy: 0 }));   // from: over which side it comes down
     for (const b of balls) if (b.back) { b.rise = 1; arcPlace(b, cx, H / 2, R); } else if (b.fix) { b.x = cx + b.fix[0] * R; b.y = H / 2 + fixY(b) * R; b.vx = b.vy = 0; }
     if (keep) for (const b of balls) { const o = keep.find(q => q.label === b.label); if (o && !b.back) { b.x = o.x; b.y = o.y; b.vx = b.vy = 0; b.inv = o.inv; } }
     if (looks && looks.id === id) for (const b of balls) if (b.inv === undefined) b.inv = looks.inv[b.label];
@@ -817,7 +815,7 @@
     moved = false;
     if (cur && cur.leave) cur.leave();
     if (!restore && stack[stack.length - 1] === 'wallet' && stack.length > 2) { const n = stack.length - 2; stack.splice(1, n); tints.splice(1, n); saved.splice(1, n); }   // v1.1.440: an open wallet is the end of making or bringing one: from there Back goes Home, never into the making
-    cur = S[stack[stack.length - 1]](); arcAt(); age = 0; custom = null; if (!restore) RO.reset(); seenLive = cur.live ? cur.live() : null; layFields(true);
+    cur = S[stack[stack.length - 1]](); arcAt(); age = 0; custom = null; if (!restore) toStart(); seenLive = cur.live ? cur.live() : null; layFields(true);
     if (stack[stack.length - 1] === 'scan') setTimeout(camStart, calm ? 0 : 320); else camStop();
     Dto = sizeOf(cur); Dfrom = film || !D ? Dto : D; if (film) D = Dto; zt = film ? 1 : 0; lastEntry = restore ? 'keep' : how !== 'intro' && !calm ? 'pop' : 'drop'; arr = null; putBalls(restore);
     // v1.1.426: with no way there, as when the app opens, the circles at the edge push in, each from its own side, and the ones inside drop in and settle
@@ -857,7 +855,7 @@
     if (!root) return; const want = (cur && cur.fields) || [];
     if (fresh || fields.length !== want.length) { fields.forEach(f => f.el.remove()); fields = want.map(f => { const e = document.createElement(f.rows ? 'textarea' : 'input'); e.className = 'cz_field'; if (!f.rows) e.type = 'text'; else e.rows = f.rows; if (f.mode) e.inputMode = f.mode;
       e.placeholder = f.raw ? f.hint : tr(f.hint); e.setAttribute('aria-label', e.placeholder); if (LANG.rtl && !f.cols) e.dir = 'auto'; e.autocomplete = 'off'; e.spellcheck = false; e.autocapitalize = 'off'; e.value = f.get(); if (f.cols) e.classList.add('cz_cols');
-      e.oninput = () => { const q = fields.find(o => o.el === e); if (!q) return; if (q.f.tidy) { const [t, i] = q.f.tidy(e.value, e.selectionStart); if (t !== e.value) { e.value = t; e.setSelectionRange(i, i); } } q.f.set(e.value); };
+      e.oninput = () => { const q = fields.find(o => o.el === e); if (!q) return; if (q.f.tidy) { const [t, i] = q.f.tidy(e.value, e.selectionStart); if (t !== e.value) { e.value = t; e.setSelectionRange(i, i); } } q.f.set(e.value); afterTyping(); };
       if (f.tidy) e.addEventListener('beforeinput', v => { const i = e.selectionStart; if (v.inputType !== 'deleteContentBackward' || i !== e.selectionEnd || i >= e.value.length || !/\s/.test(e.value[i - 1] || '')) return; let j = i; while (j > 0 && /\s/.test(e.value[j - 1])) j--; v.preventDefault(); e.setSelectionRange(j, j); });   // what keeps the numbers in line is not something to delete
       e.onkeydown = v => { const q = fields.find(o => o.el === e); if (v.key === 'Enter' && q && q.f.enter) { v.preventDefault(); q.f.enter(); } }; root.append(e); return { el: e, f }; }); }
     const R = Dto / 2, cx = W / 2, cy = H / 2, th = theme();
@@ -882,7 +880,7 @@
     if (fields.length) layFields();
     if (!ed || !cur || !cur.editor) return;
     const R = Dto / 2, cx = W / 2, cy = H / 2, w = Math.min(W - 32, R * 1.34);
-    ed.style.left = (cx - w / 2) + 'px'; ed.style.width = w + 'px'; ed.style.top = editTop(R) + 'px'; ed.style.height = (R * .78) + 'px';
+    ed.style.left = (cx - w / 2) + 'px'; ed.style.width = w + 'px'; ed.style.top = editTop(R) + 'px'; ed.style.height = editHigh(R) + 'px';
     ed.style.fontSize = edPx() + 'px';
     ed.style.transformOrigin = (cx - parseFloat(ed.style.left)) + 'px ' + (cy - parseFloat(ed.style.top)) + 'px'; ed.style.transform = uz === 1 && !panX && !panY ? '' : 'translate(' + panX + 'px,' + panY + 'px) scale(' + uz + ')';
   }
@@ -892,7 +890,7 @@
   const spans = (l, cx) => { const all = x.measureText(l).width, out = []; for (const m of l.matchAll(/\S+/g)) { const a = cx - all / 2 + x.measureText(l.slice(0, m.index)).width; out.push([a, a + x.measureText(m[0]).width]); } return out; };
   function wordAt(a, c) {
     if (!cur.rows) return -1; x.save(); x.font = font('600', cur.px); const lh = cur.px * PM.line_height * k(), room = 5 * k(); let n = 0, got = -1;
-    for (const [l, y] of cur.rows) { const s = spans(l, W / 2); if (got < 0 && Math.abs(c - y) <= lh * .62 && RO.seen(y) > .3) { const i = s.findIndex(q => a >= q[0] - room && a <= q[1] + room); if (i >= 0) got = n + i; } n += s.length; } x.restore(); return got;
+    for (const [l, y, z, seen] of cur.rows) { const s = spans(l, W / 2), b = W / 2 + (a - W / 2) / z; if (got < 0 && Math.abs(c - y) <= lh * .62 * z && seen > .3) { const i = s.findIndex(q => b >= q[0] - room && b <= q[1] + room); if (i >= 0) got = n + i; } n += s.length; } x.restore(); return got;
   }
   function underline(l, cx, y, ink) { let n = 0; for (const r of cur.rows) { if (r[0] === l && r[1] === y) break; n += r[0].split(/\s+/).filter(Boolean).length; } const s = spans(l, cx)[atWord - 1 - n]; if (s) { x.fillRect(s[0], y + 11 * k(), s[1] - s[0], 2 * k()); } }
   function paintHits() {
@@ -1038,7 +1036,7 @@
       const a = L[i], c = L[j], dx = c.x - a.x, dy = c.y - a.y, m = a.r + c.r + gap, d2 = dx * dx + dy * dy;
       if (d2 >= m * m || (a.out || c.out) && (!loose(a) || !loose(c))) continue;
       if (swallow(a, c) || swallow(c, a)) continue;
-      const fa = dragged(a) || !loose(a), fc = dragged(c) || !loose(c); if (fa && fc) continue;
+      const fa = dragged(a) || !loose(a), fc = dragged(c) || !loose(c); if (fa && fc || a.flat || c.flat) continue;   // flat: a sign in the row over the next step, which a circle falls past
       const d = Math.sqrt(d2) || .001, nx = dx / d, ny = dy / d, ma = fa || a.out && !c.out ? 1e9 : a.r * a.r, mc = fc || c.out && !a.out ? 1e9 : c.r * c.r, tot = ma + mc;   // one on its way in from past the edge pushes the others aside: nothing can keep it out
       const rv = (c.vx - a.vx) * nx + (c.vy - a.vy) * ny, rest = -rv <= slow; if (rest) a.touch = c.touch = a.lay = c.lay = true;
       let o = m - d; if (!fa && !fc) o = Math.max(0, o - .3 * k()) * .8;   // a hair of overlap is left, and the rest let out softly: no trembling
@@ -1287,9 +1285,9 @@
   // One up, from anywhere on a page, pushes that page up: Back. One down from the upper half of Home pulls Settings in. Past a part of the way, or with a flick, it goes on by itself; else it goes back
   /* A swipe up that starts in the lower part of the circle, or under it, is Back wherever it starts there: on the arc, on a circle or on what the page shows. It may be as slanted as a thumb makes
      it, and a short one is enough. shared/styles.js map.finger low, low_page, slant */
-  /* A finger low on a page that has a use for fingers of its own (the avatar maker, the swap tray, a game): up from there is Back, as everywhere, and anything else, a tap too, is the page's */
+  /* A finger low on a page that has a use for fingers of its own (the avatar maker, the swap tray, a game): up from there is Back, as everywhere, and anything else, a tap too, is the page's. upright: a finger up from further up is the page's as well */
   const fromLow = (x0, y0) => { let g = null; const own = () => g || (g = cur.grab(x0, y0)); return {
-    move: (a, c) => { if (g) { g.move(a, c); return; } if (Math.hypot(a - x0, c - y0) < FG.start * D / 2) return; if (pullFrom(null, x0, y0, a, c)) { custom = null; return; } if (own()) g.move(a, c); },
+    move: (a, c) => { if (g) { g.move(a, c); return; } if (Math.hypot(a - x0, c - y0) < FG.start * D / 2) return; if ((!cur.upright || lowAt(y0, true) || overPage() && topAt(y0)) && pullFrom(null, x0, y0, a, c)) { custom = null; return; } if (own()) g.move(a, c); },
     up: (a, c, lost, ...more) => { if (g || !lost && own()) g.up(a, c, lost, ...more); } }; };
   /* A finger that comes down that low on a wheel is Back's from its start to its end, on a page that has a way back: until it goes up, and when it is let go too early, the wheel has nothing of it but a tap */
   const lowWheel = (x0, y0, w) => { if (!lowAt(y0, true) || !balls.some(isBack)) return w; let far = false; return {
@@ -1358,7 +1356,7 @@
     caps(capsOn()); if (cur.title) for (px of cur.head && cur.head.title_px ? [cur.head.title_px * Dto / 360 / k()] : RS.title_px) { x.font = font('600', px); const w = x.measureText(lettered(cur.title)).width / 2, r = RS.edge * R; ty = Math.max(usual, cy - Math.sqrt(Math.max(0, r * r - w * w)) + highOf(px)); if (ty <= usual + 6 * k()) break; } caps(false);
     const q = { ty, px, push: ty - was, rows: [], y: ty + 26 * k(), lh: 0, sub: RS.sub_px[0] }; if (cur.sub) for (const [n, p] of RS.sub_px.entries()) { q.sub = p; q.lh = p * 1.4 * k(); x.font = font('400', p); q.rows = rowsAt(cur.sub, q.y, q.lh, p, Math.min(W - 40, R * 1.4)); if (q.rows.length <= RS.sub_rows[n]) break; } q.end = q.rows.length ? q.y + (q.rows.length - .4) * q.lh : ty + 12 * k(); x.font = a0; heads.set(key, q); return q;
   }
-  const editTop = R => Math.max(H / 2 - R + 126 * k() + headOf().push, headOf().end + 9 * k());   // the big field for a text
+  const editHigh = R => R * (choiceSeen() ? TS.S.field : .78), editTop = R => Math.max(H / 2 - R + 126 * k() + headOf().push, headOf().end + 9 * k());   // the big field for a text
   const fieldTop = f => { const y = H / 2 + f.y * Dto / 2; return f.y < 0 ? Math.max(y, headOf().end + 9 * k()) : y; };   // a box to type in stands under the text over it
   function balance(t, max) {
     if (x.measureText(t).width <= max) return [t];
@@ -1417,25 +1415,44 @@
     const on = HE.wears(); if (!on.length || him.open > .5 || play && play.own) return; const h = HE.has(), at = him_spot(cx, top, h), [dark, ink] = himPair || pairOf(tints[stack.length - 1]), a0 = x.globalAlpha;
     x.globalAlpha = a0 * (1 - him.open * 2); HE.dressed(x, at.x, at.y, at.e, on, ink, dark, circGrad, h, him.p); x.globalAlpha = a0;
   }
-  /* The pages that lay themselves out, shared/styles.js live. Two of them, Settings > Avatar and its Parts, are live: behind what stands on them somebody is drawn, alive, and he stays in his place */
-  const LO = ST.live, PARTS = MENU.screens.parts.checks, SCR = MENU.screens.face, LV = { is: id => id === 'avatars' || id === 'parts', one: null, id: null };
+  /* The pages that lay themselves out, shared/styles.js live. Three of them, Settings > Avatar, its Parts, and the screensaver's Clock, are live: behind what stands on them somebody is drawn, alive, and he stays in his place */
+  const LO = ST.live, PARTS = MENU.screens.parts.checks, SCR = MENU.screens.face, LV = { is: id => id === 'avatars' || id === 'parts' || id === 'clocks', one: null, id: null };
   LV.page = (id, more) => {
     const P = LO[id], stand = [SIDE * P.stand[0] * 180, P.stand[1] * 180, P.stand[2]], has = () => { if (!LV.one || LV.id !== id) { LV.one = stageBy(); LV.id = id; } return LV.one; };
-    return { zoom: 1.25, title: menuTitle(id), no_eyes: true, head: LO, tick: dt => has().step(dt), under: (g, cx, cy, R) => has().draw(g, cx, cy, R, ...stand), ...more };
+    return { zoom: 1.25, title: menuTitle(id), no_eyes: true, head: LO, tick: dt => has().step(dt), under: (g, cx, cy, R) => has().draw(g, cx, cy, R, stand[0] + 180 * (more.beside ? more.beside() : 0), stand[1], stand[2]), ...more };
   };
-  LV.balls = (id, does) => menuBalls(id, does).map((b, i) => { const [a, c, r] = LO[id].circles[i], q = LO[id].shades[i]; return { ...b, fix: [SIDE * a, c], rf: r, still: true, get pair() { const [page, ink] = stagePair(); return [blend(page, ink, q), q < .45 ? ink : page]; } }; });
-  /* Settings > Display > Screensaver: four rows, a name or a switch at the left and its wheel at the right. A wheel whose switch is off is small and faint; switched on, it grows in */
+  LV.balls = (id, does) => menuBalls(id, does).map((b, i) => { const r = LO[id].circles[i][2], q = LO[id].shades[i]; return { ...b, rf: r, get pair() { const [page, ink] = stagePair(); return [blend(page, ink, q), q < .45 ? ink : page]; } }; });
+  /* Settings > Display > Screensaver: three rows, a name or a switch at the left and its wheel at the right. A wheel whose switch is off is small and faint; switched on, it grows in */
   const SV = LO.saver, rowOn = (key, n, w) => Object.defineProperty({ up: true, label: [], unit: '', px: SV.px, wide: SV.wide, get: () => getSet(key), set: v => putSet(key, v), ...w }, 'spot', { get: () => [SV.right, SV.rows[n]] }), whoDone = names => v => { say(tr(names[v])); if (v === 1 && !AV.made()) into('avatar'); };   // My avatar with none made yet: he makes one now
   const SAVER = [
     rowOn('saver_s', 0, { ...(({ list, get, set }) => ({ list, get, set }))(secsRow(SCR.after)), item: v => ({ text: v ? v + ' ' + tr(TM.unit) : tr(TM.never) }), on: () => !saver().off }),
     rowOn('av_who', 1, { list: SCR.who.map((_, i) => i), show: v => SCR.who[v], done: whoDone(SCR.who), on: () => saver().who >= 0 }),
-    rowOn('clock_kind', 2, { list: SCR.kinds.map((_, i) => i), show: v => SCR.kinds[v], done: v => say(tr(SCR.kinds[v])), on: () => !!saver().clock }),
-    rowOn('secs', 3, { list: SCR.ways.map((_, i) => i + 1), show: v => SCR.ways[v - 1], done: v => say(tr(SCR.ways[v - 1])), on: () => !!saver().clock && getSet('show_secs') === 1 }),
+    rowOn('clock_face', 2, { list: [0], get: () => 0, set: () => {}, item: () => ({ text: tr(CLOCKS[clockIs()]) + (SIDE < 0 ? ' ‹' : ' ›'), small: 1 }), tapped: () => into('clocks'), on: () => !!saver().clock }),
   ];
+  /* The screensaver's clock: one at a time, as it is. A finger sideways brings the next, and one up or down changes how it shows the seconds, at once */
+  const CLOCKS = MENU.screens.clocks.names, OC = LO.clocks, clockThere = i => i !== 4 || saver().who >= 0, clockIs = () => { const i = getSet('clock_face'); return clockThere(i) ? i : 3; };   // nobody there, nobody juggles
+  const clockBy = (i, by) => { do i += by; while (CLOCKS[i] && !clockThere(i)); return CLOCKS[i] ? i : -1; }, clock = { dx: 0, held: false };
+  const clockGo = (to, side) => { putSet('clock_face', to); window.CLICK.play(); say(tr(CLOCKS[to])); idle = 0; clock.dx = calm ? 0 : side * OC.from; };
+  const WAYS_S = MENU.screens.clocks.secs, OS = OC.secs, secsIs = () => getSet('show_secs') === 1 ? getSet('secs') : 0, secsGo = to => { putSet('show_secs', to ? 1 : 0); if (to) putSet('secs', to); window.CLICK.play(); say(tr(WAYS_S[to])); idle = 0; };
+  function clockVeil(g, cx, cy, R, a) {   // the page's own color, softly over the clock where something is written on it
+    const V = OC.veil, c = theme().paper, soft = t => inOut(Math.max(0, Math.min(1, t))), stops = (f, from, to) => { for (let i = 0; i <= 8; i++) f.addColorStop(i / 8, c + hex2(Math.round(255 * V.much * soft(((from + (to - from) * i / 8)) )))); return f; }; g.globalAlpha = a; x.save(); toRim(cx, cy, R);
+    g.fillStyle = stops(g.createLinearGradient(0, cy + V.low[0] * R, 0, cy + V.low[1] * R), 0, 1); g.fillRect(cx - R, cy + V.low[0] * R, 2 * R, R); const n = 24, h = 2 * V.tall[0] * R / n, side = SIDE; for (let i = 0; i < n; i++) { const Y = -V.tall[0] * R + i * h; g.globalAlpha = a * soft((V.tall[0] - Math.abs(Y + h / 2) / R) / (V.tall[0] - V.tall[1])); g.fillStyle = stops(g.createLinearGradient(cx + side * V.side[0] * R, 0, cx + side * V.side[1] * R, 0), 0, 1); g.fillRect(side > 0 ? cx + V.side[0] * R : cx - R, cy + Y, (1 - V.side[0]) * R, h + .5); } x.restore();
+  }
+  const clockPage = () => { clock.dx = 0; clock.held = false; clock.since = performance.now(); return LV.page('clocks', { title: '', balls: [], upright: true, beside: () => clock.dx,
+    keys: () => CLOCKS.map((l, i) => ({ label: l, act: () => clockGo(i, 1) })).filter((_, i) => clockThere(i)).concat(WAYS_S.map((l, i) => ({ label: l, act: () => secsGo(i) }))),
+    grab: (a, c) => { const t0 = performance.now(), x0 = a - clock.dx * D / 2; let d = 0, way = clock.dx ? 'x' : '', y0 = c, went = false; clock.held = true; clock.since = performance.now(); const to = () => clockBy(clockIs(), d * SIDE < 0 ? 1 : -1); return {
+      move(X, Y) { if (!way) { if (Math.hypot(X - a, Y - c) < FG.start * D / 2) return; way = Math.abs(X - a) >= Math.abs(Y - c) ? 'x' : 'y'; }
+        if (way === 'y') { const n = (y0 - Y) / (D / 2), by = Math.sign(n); if (Math.abs(n) < (went ? OS.step : OC.go)) return; y0 = Y; went = true; const i = secsIs() + by; if (WAYS_S[i]) secsGo(i); return; }
+        d = (X - x0) / (D / 2); clock.dx = to() < 0 ? d * OC.end : d; }, up(X, Y, lost) { clock.held = false; clock.since = performance.now(); if (way === 'y') { const n = (y0 - Y) / (D / 2), i = secsIs() + Math.sign(n); if (!lost && !went && Math.abs(n) > OC.go / 2 && performance.now() - t0 < 250 && WAYS_S[i]) secsGo(i); return; } const i = to(); if (!lost && i >= 0 && Math.abs(d) >= OC.go * (performance.now() - t0 < 250 ? .5 : 1)) clockGo(i, d < 0 ? 1 : -1); } }; },
+    paint: (g, cx, cy, R) => { if (clock.dx && !clock.held) { clock.dx *= Math.exp(-OC.pace * lastDt); if (Math.abs(clock.dx) < .004) clock.dx = 0; } const L = CLOCKS.map((_, i) => i).filter(clockThere), ink = theme().ink, a0 = g.globalAlpha, a = a0 * (clock.held ? 1 : Math.max(0, Math.min(1, 1 - ((performance.now() - clock.since) / 1000 - OC.stays_s) / OC.fades_s))); if (a <= 0) return; idle = 0; clockVeil(g, cx, cy, R, a); g.fillStyle = ink;
+      L.forEach((i, k) => { g.globalAlpha = a * (i === clockIs() ? 1 : OC.off); g.beginPath(); g.arc(cx + SIDE * (k - (L.length - 1) / 2) * OC.dot[1] * R, cy + OC.dots_y * R, OC.dot[0] * R, 0, 7); g.fill(); }); 
+      const X = cx + SIDE * OS.x * R, Y = cy + OC.stand[1] * R, n = WAYS_S.length, edge = ((n - 1) / 2 * OC.dot[1] + OS.sign_gap) * R, [w, h, pen] = OS.sign; WAYS_S.forEach((_, i) => { g.globalAlpha = a * (i === secsIs() ? 1 : OC.off); g.beginPath(); g.arc(X, Y + (i - (n - 1) / 2) * OC.dot[1] * R, OC.dot[0] * R, 0, 7); g.fill(); });
+      { g.globalAlpha = a; g.strokeStyle = ink; g.lineWidth = pen * R; g.lineCap = g.lineJoin = 'round'; for (const q of [-1, 1]) { g.beginPath(); g.moveTo(X - w * R, Y + q * (edge - h * R)); g.lineTo(X, Y + q * (edge + h * R)); g.lineTo(X + w * R, Y + q * (edge - h * R)); g.stroke(); } }
+      const name = tr(CLOCKS[clockIs()]), sec = tr(WAYS_S[secsIs()]), y = cy + OC.name_y * R; g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = font('500', OS.px); const s = g.measureText(sec).width; g.font = font('600', OC.name_px); const m = g.measureText(name).width, x0 = cx - (m + OS.gap * R + s) / 2, [p0, p1] = LANG.rtl ? [x0 + s + OS.gap * R, x0] : [x0, x0 + m + OS.gap * R]; g.globalAlpha = a; g.fillText(name, p0, y); g.globalAlpha = a * OS.ink; g.font = font('500', OS.px); g.fillText(sec, p1, y); g.globalAlpha = a0; } }); };
   const wheelIn = w => { if (!w.on) return 1; const to = w.on() ? 1 : 0, now = performance.now(), dt = now - (w.at || 0); w.at = now; if (calm || w.in === undefined || dt > 400) w.in = to; else w.in = to > w.in ? Math.min(to, w.in + dt / ST.change.ms) : Math.max(to, w.in - dt / ST.change.ms); return inOut(w.in); };   // how far it has grown in
   const saverPage = () => ({
     zoom: 1.25, title: menuTitle('face'), no_eyes: true, head: LO, wheels: SAVER,
-    balls: [...menuBalls('face', {}).map((b, i) => ({ ...b, fix: [SIDE * SV.left, SV.rows[i + 1] - SV.up], rf: SN.r, still: true })), { ...lowArea(SCR.preview), act: () => { if (showCan()) showStart('eyes', true); } }],
+    balls: [...menuBalls('face', {}).map((b, i) => ({ ...b, fix: [SIDE * SV.left, SV.rows[i + 1] - SV.up], rf: SN.r, still: true })), { ...oneBall(SCR.preview), act: () => { if (showCan()) showStart('eyes', true); } }],
     paint: (g, cx, cy, R) => { let px = SN.name_px * R / 188 / k(); const t = tr(SCR.after.label.join(' ')), room = SV.wide * R; g.fillStyle = theme().ink; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = font('600', px); const w = g.measureText(t).width; if (w > room) g.font = font('600', px * room / w); g.fillText(t, cx + SIDE * SV.left * R, cy + SV.rows[0] * R); },
   });
   const PAGE_WHO = { up: true, five: true, unit: '', label: [], px: LO.page_wheel[3], wide: LO.page_wheel[2], spot: LO.page_wheel, list: MENU.screens.page_face.who.map((_, i) => i), get: () => getSet('page_who'), set: v => { putSet('page_who', v); hv.id = null; }, show: v => MENU.screens.page_face.who[v], done: whoDone(MENU.screens.page_face.who) };
@@ -1449,8 +1466,8 @@
     const c = PARTS[i]; if (!partThere(c, i)) return; const on = !partOn(c, i); flips[i] = performance.now(); if (getSet('av_who')) putSet('av_parts', getSet('av_parts') + (on ? 1 : -1) * 2 ** i); else { for (const q of [c.key, c.with]) if (q) putSet(q, on ? 1 : 0); faceKeep(); }
     say(LANG(on ? TEXT.pages.name_on : TEXT.pages.name_off, { name: tr(c.label) }));
   }
-  let partAt = 0; const flips = {}, partMark = i => { const on = partOn(PARTS[i], i) ? 1 : 0, f = flips[i]; if (!f || calm) return on; const t = (performance.now() - f) / CK.ms; if (t >= 1) { delete flips[i]; return on; } return Math.round(8 * inOut(on ? t : 1 - t)) / 8; };   // how far each one is chosen
-  const PART_ROWS = { up: true, label: [], unit: '', five: true, px: LO.parts.wheel[3], wide: LO.parts.wheel[2], list: PARTS.map((_, i) => i), get: () => partAt, set: v => { partAt = v; }, item: i => ({ text: tr(PARTS[i].label), mark: partMark(i), pale: !partThere(PARTS[i], i) }), tapped: i => checkFlip(i), spot: LO.parts.wheel };
+  let partAt = LO.parts.first; const flips = {}, partMark = i => { const on = partOn(PARTS[i], i) ? 1 : 0, f = flips[i]; if (!f || calm) return on; const t = (performance.now() - f) / CK.ms; if (t >= 1) { delete flips[i]; return on; } return Math.round(8 * inOut(on ? t : 1 - t)) / 8; };   // how far each one is chosen
+  const PART_ROWS = { up: true, label: [], unit: '', high: LO.parts.high, step_deg: LO.parts.step_deg, runs: true, px: LO.parts.wheel[3], wide: LO.parts.wheel[2], list: PARTS.map((_, i) => i), get: () => partAt, set: v => { partAt = v; }, item: i => ({ text: tr(PARTS[i].label), mark: partMark(i), pale: !partThere(PARTS[i], i) }), tapped: i => checkFlip(i), spot: LO.parts.wheel };
   const blinkNow = () => { const all = LID.blink_down_ms + LID.blink_up_ms, gone = (1 - look.blink) * all; return calm || look.blink <= 0 ? 0 : gone < LID.blink_down_ms ? gone / LID.blink_down_ms : look.blink * all / LID.blink_up_ms; };
   const napStep = () => { eyeSleep = Math.max(0, Math.min(1, eyeSleep + lastDt * 1000 / (asleep ? LID.sleep_ms : -LID.wake_ms))); };
   function eyes(cx, top) {   // js/circle-face.js draws him; here is only what he does: he blinks, falls asleep and wakes, and looks about
@@ -1473,7 +1490,7 @@
       g.setTransform(n / D, 0, 0, n / D, (R - cx) * n / D, (R - cy) * n / D); if (cur.codeBox) { const [mid, , half] = cur.codeBox; g.fillRect(cx - half * R, cy + (mid - half) * R, 2 * half * R, 2 * half * R); } if (cur.wheelBox) { const [y, h] = cur.wheelBox; g.fillRect(cx - .3 * R, cy + (y - h) * R, .6 * R, 2 * h * R); } drawInside(cx, cy, R, 1, []);
       const S = L.filter(b => b.acts), top = Math.min(...S.map(b => b.sy)), low = Math.max(...S.map(b => b.sy)); if (S.length) { g.fillStyle = '#000'; g.fillRect(0, top - SN.tap[1] * R, W, low - top + (SN.under + SN.tap[1]) * R); }   // among the signs his eyes would look like one of them
       for (const b of L) { if (b.acts) continue; const q = [b.x, b.y, b.r]; [b.x, b.y, b.r] = at(b); if (b.icon) face(b, b.r, '#000000'); else label(b, b.r, '#000000'); [b.x, b.y, b.r] = q; }
-      g.globalAlpha = 1; g.fillStyle = '#000'; for (const { f } of fields) { const w = Math.min(W - 32, f.w * R); g.fillRect(cx - w / 2, fieldTop(f), w, f.h * R); } if (cur.lines && RO.max) g.fillRect(cx - .8 * R, cy - R + PM.top * k(), 1.6 * R, (1 + PM.low) * R - PM.top * k()); if (cur.editor) g.fillRect(cx - .72 * R, editTop(R), 1.45 * R, .78 * R); if (stack[stack.length - 1] === 'scan') { const d = Math.min(R * 1.25, high * .5); g.beginPath(); g.arc(cx, cy, d / 2, 0, Math.PI * 2); g.fill(); }
+      g.globalAlpha = 1; g.fillStyle = '#000'; for (const { f } of fields) { const w = Math.min(W - 32, f.w * R); g.fillRect(cx - w / 2, fieldTop(f), w, f.h * R); } if (cur.lines && RO.max) g.fillRect(cx - .8 * R, cy - R + PM.top * k(), 1.6 * R, (1 + PM.low) * R - PM.top * k()); if (cur.editor) g.fillRect(cx - .72 * R, editTop(R), 1.45 * R, editHigh(R)); if (stack[stack.length - 1] === 'scan') { const d = Math.min(R * 1.25, high * .5); g.beginPath(); g.arc(cx, cy, d / 2, 0, Math.PI * 2); g.fill(); }
     } finally { looking = false; x = was; lastDt = dt; circGrad = g0; GLASS = glass; } });
     const C = [...L.filter(b => !b.acts), { arc: true }].map(b => { const [X, Y, r] = b.arc ? (q => [cx, cy + q.y * R, q.r * R])(MAP.bar()) : at(b); return { x: (X - cx) * u, y: (Y - cy) * u, r: r * u, b }; }), q = HOVER.find(seen, C, now); if (q && q !== now) q.pair = q.on < 0 ? null : (b => b.arc ? arcPair() : b.pair || b.shown)(C[q.on].b); return q;
   }
@@ -1582,15 +1599,15 @@
       if (L.dots) { const all = cur.dots(), per = Math.ceil(all.length / L.dots), d = 24 * k(), step = 30 * k(); all.forEach((q, i) => { const row = Math.floor(i / per), n = Math.min(per, all.length - row * per); const U = X(L.x) + (i % per - (n - 1) / 2) * step, V = Y(L.dotsY) + row * step; [0, 1].forEach(h => { x.beginPath(); x.arc(U, V, d / 2, (h - 1.5) * Math.PI, (h - .5) * Math.PI); x.closePath(); x.fillStyle = q[h]; x.fill(); }); x.beginPath(); x.arc(U, V, d / 2, 0, Math.PI * 2); x.lineWidth = 1.2 * k(); x.strokeStyle = INK; x.stroke(); }); }   // both colors of a pair, half and half (the small circles did not show the real colors of the page)
       x.globalAlpha = a;
     }
-    if (HD) { caps(capsOn()); x.fillStyle = INK; x.font = font('600', HD.px); x.fillText(lettered(cur.title), cx, ty); caps(false); }
+    if (HD && cur.title) { caps(capsOn()); x.fillStyle = INK; x.font = font('600', HD.px); x.fillText(lettered(cur.title), cx, ty); caps(false); }
     let y = ty + 26 * k();
-    if (cur.sub && !above) { x.fillStyle = SOFT; x.font = font('400', HD.sub); for (const l of HD.rows) { x.fillText(l, cx, y); y += HD.lh; } }
+    if (cur.sub && !above) { x.fillStyle = cur.sub_ink ? INK : SOFT; x.font = font('400', HD.sub); for (const l of HD.rows) { x.fillText(l, cx, y); y += HD.lh; } }
     if (cur.dots && !cur.map) {   // v1.0.370: the palette as a row of small round swatches, as on the puck
       const L2 = cur.dots(), d = (L2.length > 8 ? 22 : 26) * k(), gap = 6 * k(), w2 = L2.length * d + (L2.length - 1) * gap, yy = cy + (cur.dotsY || -.5) * R;
       L2.forEach((q, i) => { const xx = cx - w2 / 2 + d / 2 + i * (d + gap); x.beginPath(); x.arc(xx, yy, d / 2, 0, Math.PI * 2); x.fillStyle = q[0]; x.fill(); x.lineWidth = 3 * k(); x.strokeStyle = q[1]; x.stroke(); });
     }
-    if (cur.lines) drawLines(cx, cy, R, top, INK, SOFT);
-    if (cur.editor) { const px = edPx(); ET.draw(x, { cx, y: editTop(R), w: Math.min(W - 32, R * 1.34), h: R * .78, px, font: '600 ' + px + 'px ' + getComputedStyle(ed).fontFamily, ink: INK, paper: th2 ? th2.paper : NAVY }); }
+    if (cur.lines) drawLines(cx, cy, R, top, INK, SOFT); if (cur.tapWord) drawTip(cx, cy, R, INK);
+    if (cur.editor) { const px = edPx(); ET.draw(x, { cx, y: editTop(R), w: Math.min(W - 32, R * 1.34), h: editHigh(R), px, font: '600 ' + px + 'px ' + getComputedStyle(ed).fontFamily, ink: INK, paper: th2 ? th2.paper : NAVY }); }
     if (cur.grid) { y = drawWords(cur.grid, cx, cy, R, top + ST.words.top[cur.grid.length > ST.words.many ? 1 : 0] * k(), INK) + 24 * k(); y += 10 * k(); }
     if (cur.foot && !cur.map && !cur.lines) { x.fillStyle = SOFT; x.font = font('500', ST.texts.say_px); y += 4 * k(); if (cur.footLow) y = cy + Math.min(R * 1.25, W - 24, H * .5) / 2 + 26 * k(); for (const l of rowsAt(cur.foot, y, sayRow(), ST.texts.say_px, Math.min(W - 48, R * 1.35))) { x.fillText(l, cx, y); y += sayRow(); } }
     if (cur.wheels) drawWheels(cx, top, INK, SOFT);
@@ -1613,24 +1630,32 @@
   }
   /* The story, in an area of its own between its name and the circles: as big as fits, and longer than that it scrolls (js/circle-scroll.js). Under the name
      how many lines it has on paper, a wrapped one counted once, or, where a word can be changed, how. Nothing stands under the last one that could be read as a part of it. Rows of a wrapped line tight, a gap between real lines. */
+  function toStart() { RO.reset(); storyAt = false; markWas = -1; }
+  let storyAt = false, markWas = -1;   // storyAt: where it begins is set; markWas: the word that was marked last
   function drawLines(cx, cy, R, top, ink, soft) {
     x.fillStyle = soft; x.font = font('500', ST.texts.say_px); if (cur.count) x.fillText(cur.count, cx, top + PM.count_y * k() + headOf().push);
-    const T = top + PM.top * k() + headOf().push, low = cy + PM.low * R, wide = Math.min(W - 40, R * 1.6, 2 * ROWS.half(T + PM.px[0] * .7 * k() - cy, highOf(PM.px[0]), R)); let rows, h, px, split; const SW = cur.tapWord && CP.swap;   // no wider than the round screen is at its first row
+    const T = top + PM.top * k() + headOf().push, low = cy + (cur.tapWord ? PM.row.y - PM.row.air : PM.low) * R, wide = Math.min(W - 40, R * 1.6, 2 * ROWS.half(T + PM.px[0] * .7 * k() - cy, highOf(PM.px[0]), R)); let rows, h, px, split; const SW = cur.tapWord && CP.swap;   // no wider than the round screen is at its first row
    
     const laid = p => { px = p; x.font = font('600', px); rows = []; h = px * .7 * k(); split = []; for (const line of cur.lines) { if (!line.trim()) { h += px * PM.gap * k(); split.push([]); continue; } const own = SW && SW.kept(split.length, line) || balance(line, wide); split.push(own.map(l => l.split(/\s+/).filter(Boolean).length)); for (const l of own) { rows.push([l, h]); h += px * PM.line_height * k(); } h += px * PM.gap * k(); }
       h += 4 * k(); };
     let B = low; const from = SW && SW.px() || PM.px[0], fits = ok => { for (let p = from; p >= PM.px[1] - .01; p -= .5) { laid(p); if (ok()) return true; } return false; };   // as big as leaves room for all of it; if not, as big as shows all its rows, with only the lines about it further down
     if (!fits(() => h <= B - T) && !fits(() => rows[rows.length - 1][1] <= B - T - ST.scroll.fade * k())) { laid(PM.px[0]); if (AWS.on) B += (AWS.top - AW.LOW) * R; }   // too long for its room: it scrolls under a finger; with a pad in the arc, the arc is taller
-    const at = RO.lay(cx, T, B, h), a0 = x.globalAlpha; cur.px = px; cur.split = split; cur.rows = []; if (SW) SW.step(); let nth = 0, live = null; if (toWord && atWord) { let n = 0; for (const [l, q] of rows) { n += l.split(/\s+/).filter(Boolean).length; if (n >= atWord) { RO.show(q - px * 1.4 * k(), q + px * 1.4 * k()); break; } } toWord = false; }
-    const mk = SW && SW.marked(); x.font = font('600', px); for (const [l, q] of rows) { const Y = at + q, a = RO.seen(Y); cur.rows.push([l, Y]); const m = SW ? l.split(/\s+/).filter(Boolean).length : 0, mine = SW && SW.inRow(nth, m), before = nth; nth += m; if (a < .02 || Y < T - 2 || Y > B + 2) continue; if (mk) { x.globalAlpha = a0 * a; pickMark(l, before, m, mk, cx, Y, px, ink, mine); } if (mine) { live = [l, before, Y, a]; continue; } x.globalAlpha = a0 * a * (SW ? SW.dim() : 1); x.fillStyle = ink; x.fillText(l, cx, Y, 1.04 * wide); if (atWord) underline(l, cx, Y, ink); }
-    if (live) { x.globalAlpha = a0 * live[3]; SW.drawRow(x, live[0], live[1], cx, live[2], px, ink, 1.04 * wide); }
+    const turns = h > B - T && rows[rows.length - 1][1] > B - T - ST.scroll.fade * k(), lh = px * PM.line_height * k(), half = (B - T) / 2, mid = (T + B) / 2; let first = 0; if (turns) { const S = ST.scroll_text, own = rows[0][1]; first = Math.acos(S.clear) * half * S.round; for (const q of rows) q[1] += half - own; h = rows[rows.length - 1][1] + half; }   // as every long text does (js/scroll-text.js): any row of it can come to the middle; at first the first one stands as far over that as can be read well
+    if (turns && !storyAt) { RO.lay(cx, T, B, h); RO.at(first); } storyAt = true; const at = RO.lay(cx, T, B, h), a0 = x.globalAlpha; cur.px = px; cur.split = split; cur.rows = []; if (SW) SW.step(); let nth = 0, live = null; const goes = q => turns ? RO.show(q - half, q + half) : RO.show(q - px * 1.4 * k(), q + px * 1.4 * k()); if (toWord && atWord) { let n = 0; for (const [l, q] of rows) { n += l.split(/\s+/).filter(Boolean).length; if (n >= atWord) { goes(q); break; } } toWord = false; }
+    const mk = SW && SW.marked(), now = mk ? mk.first : -1; if (now !== markWas) { markWas = now; let n = 0; if (mk && turns) for (const [l, q] of rows) { n += l.split(/\s+/).filter(Boolean).length; if (n > now) { goes(q); break; } } }   // a marked word comes to the middle
+    const put = (Y, s, f) => { if (s === 1) { f(); return; } x.save(); x.translate(cx, Y); x.scale(s, s); x.translate(-cx, -Y); f(); x.restore(); };
+    x.font = font('600', px); for (const [l, q] of rows) {
+      const flat = at + q, on = turns ? window.SCROLL_TEXT.at((flat - mid) / lh, lh, half) : { y: flat - mid, s: 1, opa: RO.seen(flat) }, Y = on ? mid + on.y : -1e6, a = on ? on.opa : 0, s = on ? on.s : 1; cur.rows.push([l, Y, s, a]); const m = SW ? l.split(/\s+/).filter(Boolean).length : 0, mine = SW && SW.inRow(nth, m), before = nth; nth += m; if (a < .02 || Y < T - 2 || Y > B + 2) continue;
+      if (mk) { x.globalAlpha = a0 * a; put(Y, s, () => pickMark(l, before, m, mk, cx, Y, px, ink, mine)); } if (mine) { live = [l, before, Y, a, s]; continue; } x.globalAlpha = a0 * a * (SW ? SW.dim() : 1); x.fillStyle = ink; put(Y, s, () => { x.fillText(l, cx, Y, 1.04 * wide); if (atWord) underline(l, cx, Y, ink); });
+    }
+    if (live) { x.globalAlpha = a0 * live[3]; put(live[2], live[4], () => SW.drawRow(x, live[0], live[1], cx, live[2], px, ink, 1.04 * wide)); }
     x.globalAlpha = a0;
   }
   // v1.1.432: the words alone, one space between them, wherever they are listed
   // v1.1.440: the icon alone, in the page's own ink, straight on the page; it doesn't move, and the finger's room round it is wider than it
   // what does its one thing where it stands: a sign, or a switch where on says how it is. at: its place on the page, none where the page lays its signs in rows itself
   const act = (label, icon, at, f, more) => ({ label, acts: more && more.on ? 'switch' : 'sign', ...(icon ? { icon: CW.sign(icon) } : {}), ...(at ? { fix: at, rf: SN.r } : { r: 0 }), act: f, ...more });
-  const copyWords = (list, at = ST.sign_at.words[1]) => act(TEXT.common.copy, 'copy', at, async () => { await window.WALLET_UI.copyText(typeof list === 'function' ? list() : list); say(LANG(TEXT.common.copied)); tick(TEXT.common.copy, CW.sign('check')); });
+  const copyWords = (list, at = ST.sign_at.words[1], more) => act(TEXT.common.copy, 'copy', at, async () => { await window.WALLET_UI.copyText(typeof list === 'function' ? list() : list); say(LANG(TEXT.common.copied)); tick(TEXT.common.copy, CW.sign('check')); }, more);
   function drawWords(list, cx, cy, R, y, ink) {   // the words of a phrase, numbered and tabbed: shared/styles.js words. y: the first row's middle; answers the last one's
     const WD = ST.words, big = list.length > WD.many ? 1 : 0, C = WD.cols, rows = Math.ceil(list.length / C), num = i => String(i + 1); let px = WD.px[big], col, wide, at;
     for (;; px -= .5) {   // as big as fits: every column as wide as its longest word, and the corners inside the circle
@@ -1670,10 +1695,19 @@
     const l = p.names.map(q => tr(q)), out = []; if (!p.names.some(q => q.length > 4)) { const wide = PK.in_marble.step * k() / u; l.forEach((q, i) => out.push({ x: (i - (l.length - 1) / 2) * wide, wide })); return out; }
     const was = x.font; let px = SN.word_px, wide; do { x.font = '600 ' + px + SANS; wide = l.map(q => x.measureText(q).width + 2 * SN.word_pad); out.all = wide.reduce((a, b) => a + b, 0); } while (out.all > SN.words_most && (px -= .5) > 8); x.font = was; out.words = px; let at = -out.all / 2; for (const w of wide) { out.push({ x: at + w / 2, wide: w }); at += w; } return out;
   }
+  /* One in a row of its own over the next step: its name right beside it. A hint between the two takes the names away and sends the signs to the ends. shared/styles.js signs.flat, story.row */
+  let rowTip = null; function drawFlat(b, u, ink, press, seen) {
+    const F = SN.flat, W = PM.row, go = rowTip ? rowTip.u : 0, px = SN.icon * F.size, name = lettered(nameOf(b)), half = px / 2 + F.gap / 2; x.font = '600 ' + SN.name_px + SANS; const most = (W.pair[1] - W.pair[0]) * 188 - px - F.gap - 10, w = Math.min(most, x.measureText(name).width), all = px + F.gap + w, to = (b.flat * W.ends - b.fix[0]) * 188;
+    x.scale(u, u); x.globalAlpha = seen; const at = MAP.lerp(-all / 2 + px / 2, to, go); x.save(); x.translate(at, 0); x.scale(press, press); x.fillStyle = x.strokeStyle = ink; CW.drawIcon(x, b.icon, 0, 0, px, ink); x.restore();
+    x.globalAlpha = seen * Math.max(0, 1 - 2 * go); x.fillStyle = ink; x.textAlign = 'left'; x.fillText(name, at + px / 2 + F.gap, .5, w + 1); x.textAlign = 'center';
+  }
+  function drawTip(cx, cy, R, ink) {
+    rowTip = CP.swap.tip(lastDt, !film && !arr && !upNow() && intro >= 1); if (!rowTip) return; const W = PM.row; x.save(); x.globalAlpha *= Math.max(0, 2 * rowTip.u - 1); x.fillStyle = ink; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = font('500', W.hint_px); x.fillText(rowTip.says, cx, cy + W.y * R, W.hint_w * R); x.restore();
+  }
   function drawSign(b, seen) {
     const [paper, ink] = pairOf(tints[stack.length - 1]), u = b.r / SN.r / 188, press = givesWay(b), on = b.on ? +!!b.on() : b.acts === 'switch' || b.acts === 'pick' ? b.toggle ? +toggleOn(b.toggle) : getSet(b.pick.key) : 0;
     if (b.seen === undefined || calm) b.seen = on; else b.seen += (on - b.seen) * Math.min(1, lastDt * 14); if (Math.abs(b.seen - on) < .004) b.seen = on; const lit = b.over ? +b.over() : 1; b.lit = b.lit === undefined || calm ? lit : Math.abs(b.lit - lit) < .01 ? lit : b.lit + (lit - b.lit) * Math.min(1, lastDt * 10); seen *= SN.off + (1 - SN.off) * b.lit;   // about a switch that is off: pale
-    x.save(); x.globalAlpha = seen; x.translate(b.x, b.y); x.textAlign = 'center'; x.textBaseline = 'middle'; if (b.row) { drawRow(b, u, ink); x.translate((SNL.wide * 188 - SN.switch[0] * SNL.size / 2) * u, 0); x.scale(SNL.size, SNL.size); } x.save(); x.scale(press * u, press * u); x.fillStyle = x.strokeStyle = ink;
+    x.save(); x.globalAlpha = seen; x.translate(b.x, b.y); x.textAlign = 'center'; x.textBaseline = 'middle'; if (b.flat) { drawFlat(b, u, ink, press, seen); x.restore(); return; } if (b.row) { drawRow(b, u, ink); x.translate((SNL.wide * 188 - SN.switch[0] * SNL.size / 2) * u, 0); x.scale(SNL.size, SNL.size); } x.save(); x.scale(press * u, press * u); x.fillStyle = x.strokeStyle = ink;
     if (b.acts === 'switch') (b.toggle && b.toggle.box ? drawBox : drawSwitch)(b.seen, ink, paper, seen);
     else if (b.acts === 'pick') {
       if (pickOff(b.pick)) x.globalAlpha = seen * SN.off; const n = b.pick.names, S = pickSpots(b.pick, u), i = Math.min(Math.floor(b.seen), n.length - 1), q = S[i], p = S[Math.min(i + 1, n.length - 1)], t = b.seen - i, W = S.words ? MAP.lerp(q.wide, p.wide, t) : 2 * SN.pick_r; b.half = S.words ? S.all / 2 * u : 0;
@@ -1695,6 +1729,7 @@
     const P = pal(), dropping = arr && arr.falling && !film; if (!film) pullSign(cx, cy, R);
     if (dropping) { x.save(); toRim(cx, cy, R); }   // they come in at the top: outside the circle they don't show yet
     for (const b of barLies() ? [...list.filter(q => !q.back), ...list.filter(q => q.back)] : list) {   // a see-through home bar lies over them
+      if (b.dim && !b.dim()) continue;
       x.globalAlpha = seen * (b.dim ? b.dim() : 1) * (top1.first && !b.back && stack[stack.length - 1] === 'settings' ? ST.swipes.quiet : 1);   // quiet under the first steps' words
       const pp = b.pop === undefined ? 1 : b.pop <= 0 ? 0 : 1 + 2.7 * Math.pow(b.pop - 1, 3) + 1.7 * Math.pow(b.pop - 1, 2);   // ease out with a small overshoot
       if (pp <= 0) continue;
@@ -1703,7 +1738,6 @@
       if (b.back) { drawArc(b, cx, cy, R); x.globalAlpha = 1; if (popT) x.restore(); continue; }
       if (b.acts) { drawSign(b, seen); x.globalAlpha = 1; if (popT) x.restore(); continue; }
       if (b.plain || b.bare) { x.globalAlpha = seen * (b.bare && cur.signs ? cur.signs() : 1); CW.drawIcon(x, b.icon, b.x, b.y, ST.plain_icon.px * unit / 390 * givesWay(b), cur.live_color ? theme().ink : pairOf(tints[stack.length - 1])[1]); x.globalAlpha = 1; if (popT) x.restore(); continue; }
-      if (b.area) { drawArea(b, cx, cy, R); if (popT) x.restore(); continue; }
       const rim = b.rim && b.tells === undefined, ci = b.ci !== undefined ? b.ci % P.length : (b.c || 0) % P.length;   // v1.0.370: set once per screen by tintBalls, never a repeat
       if (b.eaten) { if (!b.away) continue; x.save(); toRim(cx, cy, R); }
       const [paper0, ink0] = b.pair || b.shown || P[ci], paper = b.g && b.g.born && b.g.born !== paper0 ? blend(b.g.born, paper0, MAP.soft(b.g.t * 1.6)) : paper0, ink = b.quiet ? mix(hx(paper), hx(ink0), QUIET_INK) : ink0;   // v1.1.401: of a choice, the ones not on have their writing grayed; no ring round the one on
@@ -1715,19 +1749,13 @@
       if (b.dot && b.fix) { x.fillStyle = ballFill(x, b.x, b.y, r, paper); x.fill(); } else fillBall(b.x, b.y, r, paper); x.restore();
       if (b.dot) { x.globalAlpha = 1; if (popT) x.restore(); continue; }
       if (b.tells !== undefined) x.globalAlpha = seen * b.tells; if (b.icon) face(b, r, ink); else { if (rim) { x.save(); toRim(cx, cy, R); } label(b, r, ink); if (rim) x.restore(); }
-      if (b.ring) { const [d, w] = ST.roam.both.ring.map(v => v * R / 180); x.globalAlpha = seen; x.beginPath(); x.arc(b.x, b.y, r - d, -Math.PI / 2, (2 * b.ring - .5) * Math.PI); x.strokeStyle = ink; x.lineWidth = w; x.lineCap = 'round'; x.stroke(); }   // it is being held: how far
       if (b.eaten) x.restore(); if (popT) x.restore();
     }
     if (list.some(b => b.back && !b.go)) barOver(cx, cy, R, seen);
     if (dropping) x.restore();
   }
-  function drawArea(b, cx, cy, R) {   // b.says: a word of its own that changes while the page is open
-    const [paper, ink] = b.pair || b.shown || pal()[(b.ci !== undefined ? b.ci : b.c || 0) % pal().length], v = domeOf(), edge = LA.edge_px / 180 * R; x.save(); toRim(cx, cy, R); x.beginPath(); x.arc(b.x, b.y, b.r, 0, Math.PI * 2); x.fillStyle = b === down ? blend(paper, ink, .16) : paper; x.fill();
-    if (v) { const g = x.createRadialGradient(b.x, b.y, b.r - edge, b.x, b.y, b.r), deep = hx(paper)[1] > hx(ink)[1] ? ink : '#000000'; g.addColorStop(0, deep + '00'); g.addColorStop(.5, deep + hex2(255 * LA.edge[0])); g.addColorStop(1, deep + hex2(255 * LA.edge[1])); x.fillStyle = g; x.beginPath(); x.arc(b.x, b.y, b.r + .5, 0, Math.PI * 2); x.fill(); }
-    caps(false); x.font = font('600', LA.px); x.fillStyle = ink; x.textAlign = 'center'; x.textBaseline = 'middle'; const t = b.says ? b.says() : nameIs(b); snug(t, LA.px, 1.05 * R); x.fillText(t, b.x, b.y - b.r + (LA.button_word_y - LA.button_top) * R); x.restore(); x.globalAlpha = 1;
-  }
   function barOver(cx, cy, R, seen) {   // it lies in front of a circle that is still on its way off it
-    const back = balls.find(b => b.back), a0 = x.globalAlpha; x.save(); toRim(cx, cy, R); x.globalAlpha = a0 * seen; homeBar(cx, cy, R, cur.live_color ? [theme().paper, theme().ink] : balls.some(b => b.area) ? [...pairOf(tints[stack.length - 1])].reverse() : pairOf(tints[stack.length - 1]), back && back.near || 0); x.restore(); x.globalAlpha = a0;
+    const back = balls.find(b => b.back), a0 = x.globalAlpha; x.save(); toRim(cx, cy, R); x.globalAlpha = a0 * seen; homeBar(cx, cy, R, cur.live_color ? [theme().paper, theme().ink] : pairOf(tints[stack.length - 1]), back && back.near || 0); x.restore(); x.globalAlpha = a0;
   }
   function drawLast(cx, cy, R, a) {
     const top = cy - R; if (upNow() || GD.busy) { const p = pairOf(tints[stack.length - 1]); if (gdHere()) { GD.drawWords(x, cx, cy, R / 180, p[1], n => '600 ' + n + SANS, gdCircles()); const h = GD.hand(); if (h) { x.save(); x.translate(cx, cy); x.scale(R / 180, R / 180); window.HIS_HAND.pointing(x, h, p[1], p[0]); x.restore(); } } }

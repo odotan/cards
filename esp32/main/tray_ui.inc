@@ -148,7 +148,7 @@ static void swp_draw(lv_event_t *e) {
 #define SWP_HELPS 4
 static float swp_ease(float v) { return ease_soft(LV_CLAMP(0.0f, v, 1.0f)); }
 static void swp_help(lv_event_t *e, const glass_pic *q) {
-    lv_layer_t *const la = lv_event_get_layer(e); static const char *const say[SWP_HELPS] = { MENU_SWAP_HELP_1, MENU_SWAP_HELP_2, MENU_SWAP_HELP_3, MENU_SWAP_HELP_4 }; const uint32_t paper = lv_color_to_u32(NAVY) & 0xFFFFFF, ink = lv_color_to_u32(LIGHT) & 0xFFFFFF;
+    lv_layer_t *const la = lv_event_get_layer(e); const char *const say[SWP_HELPS] = { MENU_SWAP_HELP_1, MENU_SWAP_HELP_2, MENU_SWAP_HELP_3, MENU_SWAP_HELP_4 }; const uint32_t paper = lv_color_to_u32(NAVY) & 0xFFFFFF, ink = lv_color_to_u32(LIGHT) & 0xFFFFFF;
     const float u = swp->demo_t / STY_TRAY_HELP_S, k2 = fmodf(u * 2, 1), px = STY_TRAY_HELP_PX, most = 2 * SWP_RING * .82f * LCD_F * 12 / (px * LCD_F); swp_ball(q, la, 0, 0, SWP_RING - STY_TRAY_GAP, paper);
     char row[6][36]; int rows = 0; row[0][0] = 0; for (const char *s = say[swp->demo_i]; *s && rows < 6;) { const int n = (int)strcspn(s, " "); char b[36]; snprintf(b, sizeof b, "%s%s%.*s", row[rows], row[rows][0] ? " " : "", n, s); if (row[rows][0] && text_w(b, &lv_font_montserrat_12) > most) { if (++rows == 6) break; snprintf(row[rows], sizeof *row, "%.*s", n, s); } else snprintf(row[rows], sizeof *row, "%s", b); s += n; while (*s == ' ') s++; } rows = LV_MIN(6, rows + 1);
     for (int i = 0; i < rows; i++) swp_word(q, row[i], 0, (i - (rows - 1) / 2.0f) * px * 1.35f - .03f, px, 2, ink, 1); for (int i = 0; i < SWP_HELPS; i++) swp_ball(q, la, (i - (SWP_HELPS - 1) / 2.0f) * .05f, SWP_RING - .075f, .012f, i == swp->demo_i ? ink : swp_mix(paper, ink, .3f));
@@ -297,11 +297,11 @@ static void swp_open(lv_event_t *e) {
 static bool swp_away(int id) { for (int i = 0; i < swp_n; i++) if (swp_w[i].id == id) { memmove(&swp_w[i], &swp_w[i + 1], (size_t)(--swp_n - i) * sizeof *swp_w); swp_n = swp_n ? swp_n : -1; click_play(); return true; } return false; }
 static void swp_none(lv_event_t *e) {}
 static void screen_swaps(lv_event_t *e) {
-    static EXT_RAM_BSS_ATTR char name[STY_TRAY_WHEELS_N][12]; if (swp_n < 0) swp_n = 0; else swp_now(); swp_page(false); int n = 0; const uint32_t bg = scr_ink, ink = scr_bg;
+    static EXT_RAM_BSS_ATTR char name[STY_TRAY_WHEELS_N][24]; if (swp_n < 0) swp_n = 0; else swp_now(); swp_page(false); int n = 0; const uint32_t bg = scr_ink, ink = scr_bg;
     for (int i = 0; i < swp_n; i++) { snprintf(name[i], sizeof name[i], W_TRAY_TRAY_N, swp_w[i].id); swp_items[n++] = (menu_item){ name[i], swp_open, swp_w[i].id, .bg = bg, .ink = ink, .r = 62, .drops = true }; }
     const bool full = swp_n >= STY_TRAY_WHEELS_N; swp_items[n++] = (menu_item){ full ? MENU_SWAP_FULL : MENU_SWAP_NEW_WHEEL, full ? swp_none : swp_open, -1, .bg = bg, .ink = ink, .arc = 2, .here = full }; swp_items[n++] = menu_back(screen_testing);
     lv_obj_t *s = new_screen(); marble_menu(s, PAGE_SWAPS, swp_items, n, MENU_SWAP_SAMPLES); mm_tunnel = mm[n - 2].b; mm_tunnel_takes = swp_away; mm_drop_word = MENU_SWAP_DELETE_TRAY; lv_obj_move_background(mm_tunnel);
-    for (int i = 0; i < swp_n; i++) { const int k = swp_seated(&swp_w[i]); char b[40]; snprintf(b, sizeof b, "%d %s,\n%d %s", swp_w[i].n, MENU_SWAP_SLOTS, k, k == 1 ? MENU_SWAP_PERSON : "people"); mm_note(i, b); }   /* under its name, how many slots and people */
+    for (int i = 0; i < swp_n; i++) { const int k = swp_seated(&swp_w[i]); char b[40]; snprintf(b, sizeof b, "%d %s,\n%d %s", swp_w[i].n, MENU_SWAP_SLOTS, k, k == 1 ? MENU_SWAP_PERSON : LT("people")); mm_note(i, b); }   /* under its name, how many slots and people */
     show(s);
 }
 /* People: who isn't on the tray. A tap puts one into the slot with the fewest, and so does a drop into the arc: the same as Other coins */

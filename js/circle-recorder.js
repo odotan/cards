@@ -12,7 +12,7 @@ window.CIRCLE_RECORDER = function (api) {
   const at = { saved: '', open: null, line: '', lineT: 0, room: 0, note: ['', '', ''], shown: false };   // open: the recording whose page is up; line: what is said for a moment in place of what stands there
   const tint = r => SC.tints[r.tint % SC.tints.length], pageOf = r => () => api.look(tint(r), false), red = r => tint(r) === 'Burgundy' ? 'Glacier' : 'Burgundy';
   const A0 = window.SHARED_STYLES.sign_at;
-  const main = (label, r, look, act, more) => ({ label, rf: r, fix: [0, window.CIRCLE_MAP.restAt(0, r)], px: px(r < .25 ? 16 : 20), look, act, ...more });   // the page's one round button, at the foot
+  const main = (label, r, look, act, more) => ({ label, rf: r, px: px(r < .25 ? 16 : 20), look, act, ...more });   // the page's one round button, at the foot
   // A wave is a string from side to side, shared/styles.js wave. As string_follow and string_draw in esp32/main/ui.c
   const WV = window.SHARED_STYLES.wave, between = (a, v, b) => Math.max(a, Math.min(b, v)), quiet = () => ({ floor: 0, amp: 0, s: Array(WV.points).fill(0), at: 0, heard: 0, steps: 0 });
   function follow(g, v, steps) {   // v: the newest piece of sound

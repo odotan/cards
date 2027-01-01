@@ -1,9 +1,10 @@
-const VERSION = 13;                                          /* of this counter: one more with each change; /version says it */
+const VERSION = 14;                                          /* of this counter: one more with each change; /version says it */
 /* How many times Jonemo's software was installed, all versions on the big and the small puck together. Never who installed it. Two ways lead here:
    by cable, from the install page, once it runs the new version (POST /installed); over Wi-Fi, from the Jonemo itself, right before it restarts into the new version (POST /updated).
    It answers at install.jonemo.com, which is the install page with the count on it: the page and its files are jonemo.com's own (install/ in the web app's folder), passed on as they are, the numbers come
    from /counts.json here, and both the page and the puck report here. Opened at any other address it sends on to install.jonemo.com.
    A Cloudflare Worker with one D1 database, bound as DB. No library. What it is told: { version, board }. What it keeps: a number for each version, board, way and day, and of the newest 50 installs the version, board, way and minute (UTC).
+   Beside that it takes crash reports (POST /crashed), from a Jonemo on which that was switched on: where in the code it stopped, never what was on it. The newest 200 stand at /crashes.json.
    It never looks at who is asking: no address, no browser, no cookie is read, kept or logged here. */
 
 const SITE = 'https://jonemo.com', HOME = 'https://install.jonemo.com';   /* the install page at either address is the only page that may report; a puck is no page, and says so by naming none */
@@ -24,9 +25,9 @@ export function report(text) {
   if (!r || typeof r !== 'object' || Object.keys(r).sort().join() !== 'board,version') return null;
   return typeof r.version === 'string' && /^\d{1,3}\.\d{1,3}\.\d{1,5}$/.test(r.version) && BOARDS.includes(r.board) ? r : null;
 }
-async function read(request) {                               /* no more than a report can be */
+async function read(request, longest = LONGEST) {                               /* no more than a report can be */
   const parts = []; let n = 0; if (!request.body) return '';
-  for (const reader = request.body.getReader(); ;) { const { value, done } = await reader.read(); if (done) break; n += value.length; if (n > LONGEST) { reader.cancel().catch(() => {}); return ''; } parts.push(...value); }
+  for (const reader = request.body.getReader(); ;) { const { value, done } = await reader.read(); if (done) break; n += value.length; if (n > longest) { reader.cancel().catch(() => {}); return ''; } parts.push(...value); }
   return new TextDecoder().decode(new Uint8Array(parts));
 }
 async function ours(at) {                                    /* a list of our own, as jonemo.com has it now */
@@ -56,6 +57,27 @@ async function count(request, env, url, way) {
 
 const read_all = env => env.DB.batch([...Object.values(WAYS).map(w => env.DB.prepare(table(w.table))), env.DB.prepare(LATEST), env.DB.prepare('SELECT COALESCE(SUM(n), 0) AS n, MAX(day) AS last FROM (SELECT day, n FROM installs UNION ALL SELECT day, n FROM updates)'), env.DB.prepare('SELECT at, version, board, way FROM latest ORDER BY id DESC LIMIT ' + KEPT)]).then(all => all.slice(-2).map(r => r.results));
 
+/* A crash report (esp32/main/crash.c) is exactly these, each in its own form, and the version one of our newest: page and why are words of the code's own, kind and at what the chip says, code and place where in the code, task whose, secs how long
+   it had run, ram and out the KB that were free. What is kept is that and the minute it came, UTC */
+const HEX = /^[0-9A-F]{8}$/, NUMBER = top => v => Number.isInteger(v) && v >= 0 && v <= top, FORM = form => v => typeof v === 'string' && form.test(v);
+const CRASH = { version: FORM(/^\d{1,3}\.\d{1,3}\.\d{1,5}$/), page: FORM(/^[a-z0-9_]{0,13}$/), why: FORM(/^[a-z0-9 _]{1,23}$/), kind: NUMBER(999), at: FORM(HEX), code: FORM(HEX), place: FORM(HEX), task: FORM(/^[a-z0-9 _]{0,11}$/), secs: NUMBER(4294967295), ram: NUMBER(65535), out: NUMBER(65535) };
+const CRASH_LONGEST = 320, CRASH_KEPT = 200, CRASH_DAY = 100, KEYS = Object.keys(CRASH), COLUMN = k => '"' + k + '"';
+const CRASHES = 'CREATE TABLE IF NOT EXISTS crashes (id INTEGER PRIMARY KEY, sent TEXT NOT NULL, ' + KEYS.map(k => COLUMN(k) + ' NOT NULL').join(', ') + ')';
+export function crash(text) {
+  let r; try { r = JSON.parse(text); } catch (e) { return null; } if (!r || typeof r !== 'object' || Object.keys(r).sort().join() !== [...KEYS].sort().join()) return null; return KEYS.every(k => CRASH[k](r[k])) ? r : null;
+}
+async function crashed(request, env) {
+  const say = status => new Response(null, { status, headers: { 'cache-control': 'no-store' } }); if (request.headers.get('origin') !== null) return say(403); const r = crash(await read(request, CRASH_LONGEST)); if (!r) return say(400);
+  try {
+    if (!await isOut({ version: r.version, board: 'big' })) return say(422); const at = now();
+    const done = await env.DB.batch([env.DB.prepare(CRASHES), env.DB.prepare('INSERT INTO crashes (sent, ' + KEYS.map(COLUMN).join(', ') + ') SELECT ?1, ' + KEYS.map((_, i) => '?' + (i + 2)).join(', ') + ' WHERE (SELECT COUNT(*) FROM crashes WHERE substr(sent, 1, 10) = ?' + (KEYS.length + 2) + ') < ' + CRASH_DAY).bind(at, ...KEYS.map(k => r[k]), at.slice(0, 10)), env.DB.prepare('DELETE FROM crashes WHERE id NOT IN (SELECT id FROM crashes ORDER BY id DESC LIMIT ' + CRASH_KEPT + ')')]);
+    return say(done[1].meta.changes ? 204 : 429);
+  } catch (e) { return say(503); }
+}
+async function crashes(env) {
+  try { const all = await env.DB.batch([env.DB.prepare(CRASHES), env.DB.prepare('SELECT sent, ' + KEYS.map(COLUMN).join(', ') + ' FROM crashes ORDER BY id DESC')]); return new Response(JSON.stringify({ counter: VERSION, crashes: all[1].results }), { headers: { ...OPEN, 'content-type': 'application/json' } }); } catch (e) { return new Response(null, { status: 503, headers: OPEN }); }
+}
+
 /* The same numbers for the install page, which shows them itself: how many, and of the last ones the version, big or small, and the minute, newest first. Any page may read them; they say nothing about anyone */
 const OPEN = { 'access-control-allow-origin': '*', 'x-content-type-options': 'nosniff', 'cache-control': 'no-store' };
 async function numbers(env, url, ctx) {
@@ -77,6 +99,8 @@ export default {
     const url = new URL(request.url), get = request.method === 'GET' || request.method === 'HEAD';
     if (url.pathname === '/version') return new Response('Counter version ' + VERSION + '.', { headers: { ...OPEN, 'content-type': 'text/plain; charset=utf-8' } });
     if (url.pathname === '/counts.json') return get ? numbers(env, url, ctx) : new Response(null, { status: 405, headers: { allow: 'GET' } });
+    if (url.pathname === '/crashed') return request.method === 'POST' ? crashed(request, env) : new Response(null, { status: 405, headers: { allow: 'POST' } });
+    if (url.pathname === '/crashes.json') return get ? crashes(env) : new Response(null, { status: 405, headers: { allow: 'GET' } });
     const way = Object.hasOwn(WAYS, url.pathname) && WAYS[url.pathname]; if (way) return request.method === 'POST' ? count(request, env, url, way) : new Response(null, { status: 405, headers: { allow: 'POST' } });
     if (url.origin === HOME) return get ? passed(request, url) : new Response(null, { status: 405, headers: { allow: 'GET' } });
     if (url.pathname !== '/') return new Response(null, { status: 404 });

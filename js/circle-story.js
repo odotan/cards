@@ -51,6 +51,13 @@ window.CIRCLE_STORY = function (api) {
     const z = px / CPX, mid = x0 + wl + o.w / 2; if (o.seq) { x.beginPath(); x.rect(x0 - 200, -px * .66 * k(), all + 400, px * 1.32 * k()); x.clip(); } x.translate(mid, -px * .04 * k()); x.scale(z, z); drum.draw(x, 0, 0); x.restore();
   }
   const hint = () => LANG(picked ? TEXT.pages.tap_again_or_roll : TEXT.typing.tap_change);
+  /* The hint between the signs: over the first few texts, and once a word of one is marked. ready: the page lies still and nobody speaks. shared/styles.js story.row */
+  const RW = window.SHARED_STYLES.story.row, KEY = 'phraseToSeed.poem_tips', tips = { text: '', due: 0, told: false, t: -1, says: '' }, shown = () => { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return RW.times; } };
+  function tip(dt, ready) {
+    const t = api.txt(); if (tips.text !== t && !picked) Object.assign(tips, { text: t, due: shown() < RW.times ? RW.wait_ms : 0, told: false, t: -1 });
+    if (picked && !tips.told) { Object.assign(tips, { told: true, due: 0, t: 0, says: hint() }); } else if (tips.due > 0 && ready && (tips.due -= dt * 1000) <= 0) { tips.due = 0; tips.t = 0; tips.says = hint(); try { localStorage.setItem(KEY, shown() + 1); } catch (e) {} }
+    if (tips.t < 0) return null; tips.t += dt * 1000; const all = 2 * RW.slide_ms + RW.stay_ms; if (tips.t >= all) { tips.t = -1; return null; } const u = api.calm() ? 1 : soft(Math.min(tips.t, all - tips.t) / RW.slide_ms); return { u, says: tips.says };
+  }
   function grab(a, c) {                                    // a finger on the marked word, if it can be another one; null: it isn't on it, and scrolls
     const n = api.wordAt(a, c); if (n < 0 || !isMarked(n) || P().slotAt(api.txt(), n) < 0) return null; settle(); let g = null, dead = false; const again = on && !on.seq && n >= on.first && n < on.first + on.tok, y0 = c;
     if (again) { g = drum.grab(0, 0); on.held = true; }
@@ -64,5 +71,5 @@ window.CIRCLE_STORY = function (api) {
     settle(); const o = start(n); if (!o || at.list.length < 2) { on = null; return; } drum.turn(d); settle();
   }, true);
 
-  return { at, swap: { tap, grab, step, kept, inRow, drawRow, dim, settle, px: () => hold && hold.px, free: () => { on = hold = picked = null; }, on: () => on, marked, hint, mid: () => on ? on.mid || 0 : 0, wide: () => on ? on.wide || 0 : 0 } };
+  return { at, swap: { tap, grab, step, kept, inRow, drawRow, dim, settle, px: () => hold && hold.px, free: () => { on = hold = picked = null; }, on: () => on, marked, hint, tip, mid: () => on ? on.mid || 0 : 0, wide: () => on ? on.wide || 0 : 0 } };
 };

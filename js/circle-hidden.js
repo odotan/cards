@@ -27,6 +27,8 @@ window.CIRCLE_HIDDEN = api => {
     if (at.busy && at.bar && api.says(T.tried * R, at.bar.text, 'work', at.bar.part)) return;
     if (at.note) say(x, at.note, cx, cy + T.note * R, R, api.theme().ink);
   }
+  const nfkd = t => t.normalize('NFKD'), G = api.signs, oldText = G.choice({ text: () => api.typed(), read: api.read, y: G.S.y }), passText = G.choice({ text: () => at.pass, read: nfkd, y: G.S.pass_y });
+  const passNote = () => G.note(at.pass, nfkd, { covered: !at.seen }).says;
   const field = off => ({ id: 'order', y: T.y, h: T.h, w: T.w, rows: 3, cols: T.cols, mode: 'text', hint: TEXT.hidden.each_number_once, off, tidy: (t, i) => H().tidy(t, i), get: () => at.text, set: v => { at.text = v; at.note = ''; } });
   const S = {
     hidden: () => ({ zoom: 1.6, title: LANG(TEXT.hidden.hidden_wallet), sub: H().about(), paint: (x, cx, cy, R) => { if (H().note()) say(x, tr(H().note()), cx, cy + .06 * R, R, api.theme().ink); }, live: () => H().on(),
@@ -44,17 +46,17 @@ window.CIRCLE_HIDDEN = api => {
     hidleave: () => ({ zoom: 1.35, title: LANG(TEXT.hidden.leave_this_wallet), mood: 'calm', sub: LANG(TEXT.hidden.lost_unless_both_story_order), balls: [
       { label: TEXT.hidden.leave_it, r: 64, c: 1, act: () => { api.clear(); api.home(); } }] }),
     // one that somebody already has: the story, then the order
-    hidtype: () => ({ zoom: 2, title: LANG(TEXT.hidden.the_story), sub: LANG(TEXT.hidden.story_or_poem_hidden_wallet_or), editor: true, text: at.phrase, balls: [
-      { label: TEXT.hidden.next_the_order, r: 58, c: 0, act: () => { const v = api.typed().trim(); if (v) { at.phrase = v; at.note = ''; api.into('hidopen', TEXT.hidden.next_the_order); } } }] }),
+    hidtype: () => ({ zoom: 2, title: LANG(TEXT.hidden.the_story), sub: LANG(TEXT.hidden.story_or_poem_hidden_wallet_or), editor: true, text: at.phrase, ...api.choiceOn(oldText), balls: [
+      { label: TEXT.hidden.next_the_order, r: 58, c: 0, act: () => { const v = oldText.out().trim(); if (v) { at.phrase = v; at.note = ''; api.into('hidopen', TEXT.hidden.next_the_order); } } }] }),
     hidopen: () => ({ zoom: 1.6, title: LANG(TEXT.hidden.the_order), sub: LANG(TEXT.hidden.numbers_from_other_paper_12_24), focus: true, paint: under, fields: [field(false)], balls: [
       { label: TEXT.hidden.open_the_wallet, r: 58, c: 0, act: openIt }] }),
-    passphrase: () => { const had = P().get(); return { zoom: 1.6, title: LANG(TEXT.hidden.passphrase), sub: LANG(TEXT.hidden.extra_word_or_sentence_also), focus: true,
-      paint: (x, cx, cy, R) => say(x, LANG(TEXT.hidden.write_paper_exactly_as_typed), cx, Math.max(cy + .02 * R, api.headEnd() + .18 * R + 21 * k()), R, api.soft()),
+    passphrase: () => { const had = P().get(); return { zoom: 1.6, title: LANG(TEXT.hidden.passphrase), get sub() { return passText.shows() ? LANG(TEXT.hidden.extra_word_or_sentence_also) : passNote() || LANG(TEXT.hidden.extra_word_or_sentence_also); }, get sub_ink() { return !passText.shows() && !!passNote(); }, focus: true, ...api.choiceOn(passText),
+      paint: (x, cx, cy, R) => passText.shows() ? passText.paint(x, cx, cy, R) : say(x, LANG(TEXT.hidden.write_paper_exactly_as_typed), cx, Math.max(cy + .02 * R, api.headEnd() + .18 * R + 21 * k()), R, api.soft()),
       fields: [{ id: 'pass', y: -.24, h: .18, w: 1.24, hint: TEXT.hidden.passphrase, hides: () => !at.seen, get: () => at.pass, set: v => { at.pass = v; }, enter: () => usePass() }],
       balls: [api.act(at.seen ? TEXT.hidden.hide_letters : TEXT.hidden.show_letters, at.seen ? 'look' : 'hide', at0.eye, eye, { bare: true }), { label: had ? TEXT.hidden.use_this_passphrase : TEXT.hidden.add_passphrase, r: 64, c: 0, act: usePass }].concat(had ? [{ label: TEXT.hidden.remove_passphrase, r: 52, c: 1, act: () => { P().set(''); api.back(); } }] : []) }; },
   };
   function eye() { at.seen = !at.seen; api.rename(at.seen ? TEXT.hidden.show_letters : TEXT.hidden.hide_letters, at.seen ? TEXT.hidden.hide_letters : TEXT.hidden.show_letters); api.face(at.seen ? TEXT.hidden.hide_letters : TEXT.hidden.show_letters, at.seen ? 'look' : 'hide'); api.redraw(); }   // what is typed there is dots until its eye is tapped
-  function usePass() { P().set(at.pass); api.back(); }
+  function usePass() { P().set(passText.out()); api.back(); }
   return { screens: S, clear: () => { H().drop(); P().set(''); at.text = at.pass = at.phrase = ''; }, open, openOld, openPass: () => { at.pass = P().get(); at.seen = false; }, at,
     // what the wallet that is open needs besides its words: said wherever the words are shown, so that nobody thinks they are enough
     also: () => { const order = H().on() && H().showing() === 'hidden'; return order && P().get() ? TEXT.hidden.word_order_passphrase : order ? TEXT.hidden.your_word_order : P().get() ? TEXT.hidden.your_passphrase : ''; },

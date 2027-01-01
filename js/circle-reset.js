@@ -24,7 +24,7 @@ window.CIRCLE_RESET = api => {
   const start = () => { st = { part: 0, two: B.both.r.map((r, i) => window.ROAM.ball(...B.both.at[i], r, B.calm)), got: [false, false], wait: 0, on: -1, held: 0, left: null, pressed: false, over: false, shown: 0 }; };
   function cancel() { api.said(LANG(T.cancel)); window.CLICK.play(); api.back(); }
   const off = { grab: () => { st.pressed = true; return { move() {}, up(a, c, lost) { const { cx, cy, R } = api.circle(), on = !lost && st.pressed && H.on(a, c, cx, cy + E.hold.y * R, R); st.pressed = false; if (on) cancel(); } }; } };
-  const names = [T.keep, T.keep + ' 2'], HOLD = B.both.hold_s[0], signs = () => names.forEach((l, i) => { const b = api.balls().find(q => q.label === l); if (!b) return; const on = st.on === i; b.icon = st.got[i] ? api.sign('check') : undefined; b.name = st.got[i] ? ' ' : on ? String(Math.max(1, Math.ceil(HOLD - st.held))) : LANG(T.keep); b.ring = on ? Math.min(1, st.held / HOLD) : 0; });
+  const names = [T.keep, T.keep + ' 2'], HOLD = B.both.hold_s[0], signs = () => names.forEach((l, i) => { const b = api.balls().find(q => q.label === l); if (!b) return; b.icon = st.got[i] ? api.sign('check') : undefined; b.name = st.got[i] ? ' ' : LANG(T.keep); });
   function got(i) {
     if (st.got[i] || st.left !== null) return; st.got[i] = st.two[i].still = true; st.on = -1; st.wait = B.both.stays_s; window.CLICK.play(); signs(); if (!st.got.every(Boolean)) return;
     st.left = E.count_s; api.redraw();
@@ -42,8 +42,15 @@ window.CIRCLE_RESET = api => {
     st.left = Math.max(0, st.left - dt); st.part = st.left / E.count_s; const n = Math.ceil(st.left); if (n && n !== st.shown) { st.shown = n; api.said(LANG(T.in) + ' ' + n); }
     if (!st.left) { st.over = true; api.erase(); }
   }
+  // while one is held: a ring round the finger that fills up, and the seconds left on the side where the finger isn't; nothing else shows
+  function held(x, cx, cy, R, ink) {
+    const O = B.both.out, k = R / 180, b = st.two[st.on], side = b.y < 0 ? 1 : -1, off = O.w / 2 + O.gap + O.high / 2, at = side * Math.min(side * b.y + O.r[1] + off, O.most), r = Math.max(O.r[0], Math.min(O.r[1], side * (at - b.y) - off)), a = x.globalAlpha, X = cx + b.x * k, Y = cy + b.y * k;
+    const ring = part => { x.beginPath(); if (part < 1) x.arc(X, Y, r * k, -Math.PI / 2, (2 * part - .5) * Math.PI); else x.arc(X, Y, r * k, 0, 7); x.stroke(); }; x.save(); x.strokeStyle = x.fillStyle = ink; x.lineWidth = O.w * k; x.lineCap = 'round'; x.globalAlpha = a * O.track; ring(1); x.globalAlpha = a; ring(Math.min(1, st.held / HOLD));
+    x.textAlign = 'center'; x.textBaseline = 'middle'; for (const [t, px, y] of [[LANG(TEXT.common.keep_holding), O.keep_px, O.keep_y], [String(Math.max(1, Math.ceil(HOLD - st.held))), O.count_px, O.count_y]]) { x.font = api.font('600', px); x.fillText(t, cx, cy + (at + y) * k); } x.restore();
+  }
   function ask(x, cx, cy, R) {
     step(cy, R); if (!st) return; const { ink } = api.theme(), a = x.globalAlpha;
+    if (st.on >= 0) { held(x, cx, cy, R, ink); return; }
     if (st.left === null) { x.fillStyle = ink; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = api.font('600', B.both.says_px); const L = LANG(T.both, { n: HOLD }).split('\n').flatMap(t => api.even(t, 1.5 * R)), y = cy + says(cy, R) * R / 180, row = B.both.says_px * 1.25 * api.k(); L.forEach((t, i) => x.fillText(t, cx, y + i * row)); return; }
     H.ring(x, cx, cy + E.hold.y * R, R, st.part, ink); x.save(); { x.globalAlpha = a; x.fillStyle = ink; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = api.font('600', E.count.px); x.fillText(LANG(T.in) + ' ' + Math.max(1, Math.ceil(st.left)), cx, cy + E.count.y * R);
       const px = E.count.lose_px, lh = 1.3 * px * R / 188; x.font = api.font('600', px); window.CIRCLE_ROWS.of(x, LANG(T.lose), { y: E.count.lose_y * R, lh, R, high: .38 * px * R / 188, most: E.count.lose_w * R }).forEach((t, i) => x.fillText(t, cx, cy + E.count.lose_y * R + i * lh)); }
@@ -51,12 +58,12 @@ window.CIRCLE_RESET = api => {
   }
   const S = {
     reset: () => ({ zoom: 1.3, title: tr(M.title), paint: rows, grab, keys: () => ROWS.map(q => ({ label: q.label, act: () => flip(q) })),
-      balls: [{ label: T.button, rf: E.button.r, fix: [0, E.button.y], still: true, pair: api.pairNow().slice().reverse(), into: api.pairNow(), dim: () => E.button.off + (1 - E.button.off) * dim, act: () => { if (some()) pinFirst(() => { start(); api.open('reset_ask'); }); } }] }),
+      balls: [{ label: T.button, rf: E.button.r, pair: api.pairNow().slice().reverse(), into: api.pairNow(), dim: () => E.button.off + (1 - E.button.off) * dim, act: () => { if (some()) pinFirst(() => { start(); api.open('reset_ask'); }); } }] }),
     reset_ask: () => {
-      if (!st) start(); const q = ROWS.find(q => on[q.id]) || ROWS[0], [paper, ink] = api.pairNow(), counts = st.left !== null; place();
-      return { zoom: 1.3, get title() { return st && st.left !== null ? '' : tr(q.ask); }, get sub() { return st && st.left !== null ? '' : tr(q.says) + api.also(); }, mood: 'calm', paint: ask, leave: () => { st = null; },
+      if (!st) start(); const q = ROWS.find(q => on[q.id]) || ROWS[0], [paper, ink] = api.pairNow(), counts = st.left !== null, busy = () => st && (st.left !== null || st.on >= 0); place();
+      return { zoom: 1.3, get title() { return busy() ? '' : tr(q.ask); }, get sub() { return busy() ? '' : tr(q.says) + api.also(); }, get mood() { return st && st.on >= 0 ? undefined : 'calm'; }, get no_eyes() { return !!st && st.on >= 0; }, paint: ask, leave: () => { st = null; },
         balls: counts ? [{ label: T.cancel, rf: E.hold.r, fix: [0, E.hold.y], still: true, pair: [ink, paper], dial: off, act: cancel }]
-          : names.map((label, i) => ({ label, name: LANG(T.keep), rf: B.both.r[i] / 180, fix: at[i], still: true, pair: i ? [api.blend(paper, ink, .22), ink] : [ink, paper], dial: keep(i), act: () => got(i) })) };
+          : names.map((label, i) => ({ label, name: LANG(T.keep), rf: B.both.r[i] / 180, fix: at[i], still: true, pair: i ? [api.blend(paper, ink, .22), ink] : [ink, paper], dim: () => st && st.on >= 0 && st.on !== i ? 0 : 1, dial: keep(i), act: () => got(i) })) };
     },
   };
   return { screens: S, fresh: () => { for (const q of ROWS) { on[q.id] = false; seen[q.id] = 0; } dim = 0; }, probe: { at: () => st, on } };

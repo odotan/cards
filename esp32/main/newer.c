@@ -6,6 +6,7 @@
 #include "clock.h"
 #include "version.h"
 #include "boardver.h"
+#include "crash.h"
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -35,6 +36,7 @@
 #define NEWER_AT "https://raw.githubusercontent.com/ODOTAN/cards/main/esp32/release/"   /* straight from main: the signature is there at once, and not only once the site is built again */
 #endif
 #ifndef COUNT_AT
+#define CRASH_AT "https://install.jonemo.com/crashed"
 #define COUNT_AT "https://install.jonemo.com/updated"        /* install-counter/worker.js in the web app's folder */
 #endif
 #define COUNT_TRIES 10
@@ -235,6 +237,16 @@ static void count(void) {                                   /* after the restart
     const int n = (int)release_number(newer_have()); if (!n || setting_int("upd_count", 0) != n) return; const int tries = setting_int("upd_counts", 0) + 1; setting_save_int("upd_counts", tries);
     setting_save_int("upd_count", 0); if (!told(newer_have(), 5000) && tries < COUNT_TRIES) setting_save_int("upd_count", n);
 }
+#if SET_TESTING
+/* What a crash left to tell, if that was chosen (crash.h). Gone once it has arrived, or is not taken; tried again the next time otherwise */
+static void tell_crash(void) {
+    static char b[320]; if (!crash_waits(b, sizeof b)) return; const int len = (int)strlen(b); int code = 0;
+    const esp_http_client_config_t c = { .url = CRASH_AT, .method = HTTP_METHOD_POST, .crt_bundle_attach = esp_crt_bundle_attach, .timeout_ms = 5000, .user_agent = "Jonemo", .disable_auto_redirect = true };
+    esp_http_client_handle_t h = esp_http_client_init(&c); if (!h) return; esp_http_client_set_header(h, "Content-Type", "application/json");
+    if (esp_http_client_open(h, len) == ESP_OK && esp_http_client_write(h, b, len) == len && esp_http_client_fetch_headers(h) >= 0) code = esp_http_client_get_status_code(h);
+    end(h); ESP_LOGI(TAG, "crash report: %d", code); if (code == 204 || code == 400 || code == 422) crash_went();
+}
+#endif
 /* The Wi-Fi stays on for a little while a version that is ready waits for its start, so that the count can go out with it */
 static volatile enum { LINE_OFF, LINE_KEPT, LINE_TELL } line;
 static void keep_line(const char *version) {
@@ -251,7 +263,11 @@ static void look_up(newer_how how) {
         else if (!release_ours(&r)) { if (release_key_there() && r.no_sig) { to = NEWER_SOON; strlcpy(st.msg, W_UPDATE_ALMOST_READY_TRY_AGAIN_MINUTE, sizeof st.msg); } else if (release_key_there()) bad = W_UPDATE_NEW_VERSION_NOT_SIGNED_BY_US; else to = NEWER_FOUND; }
         else if (how == NEWER_LOOK) to = NEWER_FOUND; else { st.state = NEWER_LOADING; if (!(bad = load(&r))) { to = NEWER_READY; signed_note(&r, false); } }
     }
-    if (j == NET_JOINED && !stop && to != NEWER_READY) amounts_ask(&stop, 0); if (!bad && !stop) { count(); if (to == NEWER_READY) keep_line(r.version); } net_off(); if (bad && dg.opens) say_why(bad, 0); else if (bad) strlcpy(st.msg, bad, sizeof st.msg); ESP_LOGI(TAG, "%s %s, %d of %d", st.version, bad ? bad : "ok", st.got, st.total); st.state = stop && to != NEWER_READY ? NEWER_IDLE : to;
+    if (j == NET_JOINED && !stop && to != NEWER_READY) amounts_ask(&stop, 0);
+#if SET_TESTING
+    if (j == NET_JOINED && !stop) tell_crash();
+#endif
+    if (!bad && !stop) { count(); if (to == NEWER_READY) keep_line(r.version); } net_off(); if (bad && dg.opens) say_why(bad, 0); else if (bad) strlcpy(st.msg, bad, sizeof st.msg); ESP_LOGI(TAG, "%s %s, %d of %d", st.version, bad ? bad : "ok", st.got, st.total); st.state = stop && to != NEWER_READY ? NEWER_IDLE : to;
 }
 static void task(void *arg) {
     newer_how how = (newer_how)(intptr_t)arg; if (how == NEWER_SUMS) { if (net_join(NULL, NULL, 20000) == NET_JOINED) amounts_ask(&stop, SUMS_WAIT_MS); else amounts_drop(); net_off(); }

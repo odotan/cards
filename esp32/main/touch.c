@@ -7,6 +7,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "driver/i2c_master.h"
+#include "crash.h"
 #include "driver/gpio.h"
 #include "esp_log.h"
 #include "lvgl.h"
@@ -28,10 +29,11 @@ static touch_path path;
 static bool stay_awake(void) { const uint8_t on[2] = { 0xFE, 0xFE }; return i2c_master_transmit(dev, on, 2, 20) == ESP_OK; }
 static void touch_task(void *arg) {
     for (bool was = false, told = false; ; ) {
-        uint8_t reg = 0x02, b[5]; uint32_t v = 0; const bool there = i2c_master_transmit_receive(dev, &reg, 1, b, 5, 20) == ESP_OK;
+        uint8_t reg = 0x02, b[5]; uint32_t v = 0; crash_busy(CRASH_TOUCH, true); const bool there = i2c_master_transmit_receive(dev, &reg, 1, b, 5, 20) == ESP_OK;
         if (there) v = touch_read(b, board->w, board->h);
         touch_path_put(&path, touch_sure(&path, v, display_sleeping()));
         if (!there) told = false; else if (!told || (was && !v)) told = stay_awake();   /* one that did not answer has slept, or was reset */
+        crash_busy(CRASH_TOUCH, false);
         was = v != 0;
         vTaskDelay(pdMS_TO_TICKS(8));
     }

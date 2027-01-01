@@ -209,7 +209,7 @@ static void sure_tick(lv_timer_t *t) {
     const float dt = LV_MIN(.05f, lv_tick_elaps(sk.last) / 1000.0f); sk.last = lv_tick_get(); if (fm.on || pull.on || lv_screen_active() != sk.s) return; if (both_runs(&sk.two, dt)) { lv_timer_pause(t); sk.then(); }
 }
 static void sure_page(const char *title, const char *says, void (*then)(void), lv_event_cb_t back) {
-    lv_obj_t *s = new_screen(), *c = body_with(s, HOLD_BODY, MOOD_CALM); keep_awake = true; lv_obj_set_style_pad_row(c, 5, 0); text(c, title, &lv_font_montserrat_20, 270); text(c, says, &lv_font_montserrat_18, 250); text(c, both_says(true), &lv_font_montserrat_18, 270);
+    lv_obj_t *s = new_screen(), *c = body_with(s, HOLD_BODY, MOOD_CALM); lv_obj_add_flag(c, BODY_WHOLE); keep_awake = true; lv_obj_set_style_pad_row(c, 5, 0); text(c, title, &lv_font_montserrat_20, 270); text(c, says, &lv_font_montserrat_18, 250); text(c, both_says(true), &lv_font_montserrat_18, 270);
     if (sk.t) lv_timer_delete(sk.t); both_make(s, &sk.two, c, true); sk.s = s; sk.then = then; sk.last = lv_tick_get(); sk.t = lv_timer_create(sure_tick, 16, NULL); lv_obj_add_event_cb(s, sure_gone, LV_EVENT_DELETE, NULL); add_back(s, back); show(s);
 }
 /* The test of what was written down: three words out of it, each to be picked from three that all stand in it. One part for a text and for the words of a mnemonic. In a text only a word that stands there once is asked about, so that one answer is right */
@@ -274,7 +274,7 @@ static void copy_paper(lv_event_t *e) {
     memzero(new_words, sizeof new_words); words_back = NULL; const char *const t = cp.text ? made_text : cp.words; if (paper_is && paper_is == text_is(t, strlen(t))) { copy_good(); return; } quiz(t, !cp.text, copy_good, NULL, copy_shows);
 }
 static void copy_show(lv_event_t *e) {                      /* what has to be on the paper: the text, if the seed was made from one */
-    if (cp.text) { lv_obj_t *l, *s = typed_page(MENU_COPY_TEXT, MENU_COPY_TEXT_SAYS, copy_back, copy_paper, &l); typed_text(l, made_text, NULL, false); show(s); return; }
+    if (cp.text) { lv_obj_t *l, *s = typed_page(MENU_COPY_TEXT, MENU_COPY_TEXT_SAYS, copy_back, copy_paper, &l); typed_text(l, made_text, NULL, false, 0); show(s); return; }
     snprintf(new_words, sizeof new_words, "%s", cp.words); words_pass = cp.pass; words_back = copy_back; words_on = copy_paper; screen_words();
 }
 /* On a card: written, unless this very copy is there already, then read anew from the card itself. The words lie open on it, so it has to come out before there is a PIN. One that is locked is no copy to rest on: what opens it can be forgotten like the PIN */
@@ -359,7 +359,7 @@ static void pin_turns_off(lv_event_t *e) {
 
 /* ---- Settings > Security > PIN code ---- */
 static int pin_wait_at(void) { const int s = setting_int("pin_wait", SET_DEF_PIN_WAIT); int at = 0; for (int i = 0; i < MENU_PIN_WAITS_N; i++) if (MENU_PIN_WAITS[i].s <= s) at = i; return at; }
-static void pin_wait_item(void *ctx, int i, char *b, size_t n, const lv_image_dsc_t **pic) { snprintf(b, n, "%s", MENU_PIN_WAITS[i].name); }
+static void pin_wait_item(void *ctx, int i, char *b, size_t n, const lv_image_dsc_t **pic) { snprintf(b, n, "%s", LT(MENU_PIN_WAITS[i].name)); }
 static struct { lv_obj_t *s, *ok, *says; int to; } waits;      /* ok: there only while it stands on a longer time than the one that counts; to: that longer one */
 static void pin_wait_gone(lv_event_t *e) { if (lv_event_get_target(e) == waits.s) waits.s = waits.ok = waits.says = NULL; }
 static void screen_pin_wait(lv_event_t *e);
@@ -380,7 +380,7 @@ static void screen_pin(lv_event_t *e) {
         lv_obj_t *s = new_screen(), *c = body_with(s, BODY_MAIN, MOOD_REST); page_is(s, screen_pin); text(c, menu_title("pin"), &lv_font_montserrat_24, 240); text(c, MENU_PIN_WHY, &lv_font_montserrat_18, 250); round_main(s, MENU_PIN_SET, pin_set, LV_EVENT_CLICKED); add_back(s, screen_set_seed); show(s); return;
     }
     static const menu_do does[] = { { "pin_wait", screen_pin_wait, 0 }, { "pin_change", pin_changes, 0 }, { "pin_off", pin_turns_off, 0 } }; static EXT_RAM_BSS_ATTR menu_item it[4]; int n = menu_from("pin", does, MENU_N(does), it, 3); it[n++] = menu_back(screen_set_seed);
-    lv_obj_t *s = new_screen(); page_is(s, screen_pin); marble_menu(s, menu_title("pin"), it, n, NULL); mm_note(0, MENU_PIN_WAITS[pin_wait_at()].name); show(s);
+    lv_obj_t *s = new_screen(); page_is(s, screen_pin); marble_menu(s, menu_title("pin"), it, n, NULL); mm_note(0, LT(MENU_PIN_WAITS[pin_wait_at()].name)); show(s);
 }
 static void first_before(lv_event_t *e);                    /* the first steps again, at the one before Settings */
 static void first_no(lv_event_t *e) { np.first = false; screen_splash(); }

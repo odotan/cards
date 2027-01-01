@@ -1,555 +1,561 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: 3f7c61f06813d0da1cf200cd3578d26c3d6ccabfe708830ec78fd6c7643f470d */
+/* SHA-256 of shared/words.js: dd14c4cb555cfbe20b5db2b41eac60d6c42aa4a058d8b9fdf3268ca6a6e57031 */
 #pragma once
-#define W_COMMON_BACK "Back"
-#define W_COMMON_NEXT "Next"
-#define W_COMMON_NOT_ENOUGH_MEMORY "Not enough memory"
-#define W_COMMON_TO "To"
-#define W_COMMON_STORY_SEED "Seed phrase from a story"
-#define W_COMMON_POEM_SEED "Seed phrase from a poem"
-#define W_COMMON_WATCH_KEY "Watch key"
-#define W_COMMON_COULD_NOT_MAKE_WATCH_KEY "Could not make the watch key."
+#include "lang.h"
+#define W_COMMON_BACK LT("Back")
+#define W_COMMON_NEXT LT("Next")
+#define W_COMMON_NOT_ENOUGH_MEMORY LT("Not enough memory")
+#define W_COMMON_TO LT("To")
+#define W_COMMON_STORY_SEED LT("Seed phrase from a story")
+#define W_COMMON_POEM_SEED LT("Seed phrase from a poem")
+#define W_COMMON_WATCH_KEY LT("Watch key")
+#define W_COMMON_COULD_NOT_MAKE_WATCH_KEY LT("Could not make the watch key.")
 #define W_COMMON_WI_FI "Wi-Fi"
-#define W_COMMON_USE "Use"
-#define W_COMMON_N_WORDS "%d words"
-#define W_COMMON_SHOW_PRIVATE_KEY "Show the private key?"
-#define W_COMMON_ANYONE_WHO_SEES_KEY_CAN_TAKE "Whoever sees it can take all coins at this address. Be alone, no camera."
-#define W_COMMON_SHOW_KEY "Show key"
-#define W_COMMON_KEEP_HOLDING "Keep holding"
-#define W_COMMON_LET_GO_NOW "Let go now"
-#define W_COMMON_OTHER_COINS "Other coins"
-#define W_COMMON_ADDRESSES "My coins"
-#define W_COMMON_DROP_TO_REMOVE "Drop to remove"
-#define W_COMMON_DRAG_HERE_TO_REMOVE "Drag here to remove"
-#define W_COMMON_TAP_COIN_ADD "Tap a coin to add it"
-#define W_COMMON_DROP_TO_ADD "Drop to add"
-#define W_COMMON_COLOR_N_ALL "Color %d of %d"
-#define W_COMMON_ADD "Add"
-#define W_COMMON_TAKE_AWAY "Take away"
-#define W_COMMON_ON_PUCK "On this device"
-#define W_COMMON_PART_N_ALL "Part %d of %d"
-#define W_COMMON_PLAY_IT_AGAIN "Play it again"
-#define W_COMMON_CHOOSE "Choose"
-#define W_COMMON_STOP "Stop"
-#define W_COMMON_TYPE_MY_OWN "Type my own"
-#define W_COMMON_COPY "Copy"
-#define W_COMMON_COPIED "Copied"
-#define W_COMMON_WORDS_N_MORE "%s and %d more"
-#define W_COMMON_PLAY_TO_PUCK "Play to the device"
-#define W_COMMON_CANT_PLAY_SOUND_HERE_WHY "Can't play sound here: %s"
-#define W_COMMON_YOUR_WORDS "Your words"
-#define W_COMMON_N_LINE "%d line"
-#define W_COMMON_N_LINES "%d lines"
-#define W_SPEECH_SPEECH "Speech test"
-#define W_SPEECH_LISTENING "Listening"
-#define W_SPEECH_SPEAK_NOW "Speak now"
-#define W_SPEECH_DONE "Done"
-#define W_SPEECH_TYPE_OR_SPEAK "Type or speak"
-#define W_SPEECH_TAP_MIC "Tap the microphone"
-#define W_SPEECH_TAP_WORD "Tap a word to change it"
-#define W_SPEECH_NEEDS_WI_FI "Needs Wi-Fi first"
-#define W_SPEECH_NOTHING_HEARD "No words heard"
-#define W_SPEECH_IS_AWAY "You speak, Jonemo writes. It needs %d MB from your Wi-Fi, once."
-#define W_SPEECH_GET_IT "Get it"
-#define W_SPEECH_GETTING_IT "Getting the speech files"
-#define W_SPEECH_GETS_READY "Getting ready to listen"
-#define W_SPEECH_NOT_WHOLE "The speech files did not arrive whole. Try again."
-#define W_SPEECH_NOT_THERE "The speech files are not there yet. Try again later."
-#define W_SPEECH_CHECK "Speed check"
-#define W_SPEECH_TIME_LOOK "Look %d.%d s, most %d.%d s"
-#define W_SPEECH_TIME_BEHIND "Behind %d.%d s, most %d.%d s"
-#define W_SPEECH_TIME_PARTS "Parts %d, %d, %d, %d ms for 80 ms"
-#define W_SPEECH_TIME_HELPED "Core %d, fast %d, left %d"
-#define W_SPEECH_TIME_NEAR "Quick %d.%d MB, read %d"
-#define W_SPEECH_TIME_NONE "Nothing measured yet"
-#define W_SPEECH_CHECK_GOES "Measuring how fast speech is read"
-#define W_SPEECH_CHECK_ONE "One core %d, %d"
-#define W_SPEECH_CHECK_BOTH "Both %d, %d"
-#define W_SPEECH_CHECK_DRAWS "Drawing %d, %d, %d wires"
-#define W_SPEECH_CHECK_STEP "%d of %d"
-#define W_SPEECH_VERSION_WAITS "An update of Jonemo is ready. Take that first."
-#define W_PAGES_NEW_COLORS "New colors"
-#define W_PAGES_ROTATION "Rotation"
-#define W_PAGES_ONLINE ", online"
-#define W_PAGES_OFFLINE ", offline"
-#define W_PAGES_MENUS "Menus"
-#define W_PAGES_GAME "Game"
-#define W_PAGES_SING "Sing"
-#define W_PAGES_NEEDS_MOMENT "Jonemo needs a moment.\nTry again."
-#define W_PAGES_SEED_COULD_NOT_DELETED_FROM "The seed phrase could not be deleted from the device. Try again."
-#define W_PAGES_KEYS_ARE_GONE_FROM_PUCK "The keys are gone from the device."
-#define W_PAGES_BACK_TO_PAGE "Back to %s"
-#define W_PAGES_NAME_IS_OPEN "%s is open"
-#define W_PAGES_N_OF_ALL "%d of %d"
-#define W_PAGES_DOWNLOAD_FROM_GITHUB "Download from GitHub"
-#define W_PAGES_WHERE_CIRCLE_STANDS "Where the circle stands"
-#define W_PAGES_NAME_ON "%s on"
-#define W_PAGES_NAME_OFF "%s off"
-#define W_PAGES_DOUBLE_TAP_ZOOM "Double-tap zoom"
-#define W_PAGES_BASE_COLOR_N_ALL "Base color, %d of %d"
-#define W_PAGES_WALLET_OPEN "A wallet is open"
-#define W_PAGES_WORDS_MAKE_WALLET "Your words make the wallet"
-#define W_PAGES_COLORS "Colors"
-#define W_PAGES_SCAN "Scan"
-#define W_PAGES_ON_THIS_PHONE "On this device"
-#define W_PAGES_STORY_OR_OWN_WORDS "a story or your own words"
-#define W_PAGES_POEM_STORY_OR_OWN_WORDS "A poem, a story or your own words"
-#define W_PAGES_TAP_AGAIN_OR_ROLL "Tap it again for another one, or swipe on it"
-#define W_PAGES_USE_THIS_TEXT "Use this text"
-#define W_PAGES_ANY_TEXT_WORKS_EACH_CHANGE "Any text works. Each change makes a different seed phrase."
-#define W_PAGES_USE_THESE_WORDS "Use these words"
-#define W_PAGES_STANDARD_BIP39_WORDS "Standard BIP39 words"
-#define W_PAGES_WRITE_WORDS_DOWN_ORDER "Write the words down in this order."
-#define W_PAGES_NEW_WORDS "New words"
-#define W_PAGES_UPDATE_JONEMO "Update Jonemo?"
-#define W_PAGES_NEWER_READY_HAVE_MINE_UPDATING "%s is ready, and you have %s. Updating closes the wallet that is open, so have your words on paper."
-#define W_PAGES_UPDATE "Update"
-#define W_PAGES_START_ANOTHER_WALLET "Start another wallet?"
-#define W_PAGES_REMOVES_OPEN_STORY_BIP39_WORDS "This removes the open story, its BIP39 words and its addresses from this page. Make sure you have written down anything you need."
-#define W_PAGES_REMOVE_GO "Remove and go on"
-#define W_PAGES_PHRASE_STORY_OR_BIP39_WORDS "Your phrase, story or BIP39 words"
-#define W_PAGES_OR_ANY_QR_CODE "or any QR code"
-#define W_PAGES_NEWER_IS_READY "%s is ready"
-#define W_PAGES_TYPE_PHRASE_STORY_OR_BIP39 "Type a phrase, a story or your BIP39 words"
-#define W_PAGES_SIZE_SCREEN_PERCENT "Size on screen, percent"
-#define W_PAGES_SHORTER_SIDE_WINDOW_OPENS_AT "of the shorter side of the window. It opens at this size"
-#define W_PAGES_CHANGE_WORD "Change %s"
-#define W_PAGES_JONEMO_COULD_NOT_START_WHY "Jonemo could not start (%s). Reload to try again."
-#define W_HOME_SCREEN_TAP_THREE_DOTS_BY_ADDRESS "Tap the three dots by the address."
-#define W_HOME_SCREEN_TAP_SHARE_NO_DOTS_SIGN_THERE "Tap Share. With no dots, this sign is there itself."
-#define W_HOME_SCREEN_SCROLL_DOWN_TAP_ADD_HOME "Scroll down and tap Add to Home Screen."
-#define W_HOME_SCREEN_LEAVE_OPEN_AS_WEB_APP_TAP_ADD "Leave Open as Web App on, and tap Add."
-#define W_HOME_SCREEN_TAP_SIGN_ADDRESS_BAR "Tap this sign in the address bar."
-#define W_HOME_SCREEN_TAP_ADD "Tap Add."
-#define W_HOME_SCREEN_OPEN_JONEMO_COM_SAFARI_APP "Open jonemo.com in Safari: this app can't put it on the home screen."
-#define W_HOME_SCREEN_THERE_TAP_SHARE "There, tap Share."
-#define W_HOME_SCREEN_THEN_ADD_HOME_SCREEN "Then Add to Home Screen."
-#define W_HOME_SCREEN_OPEN_BROWSERS_MENU "Open your browser's menu."
-#define W_HOME_SCREEN_TAP_ADD_HOME_SCREEN_OR_INSTALL "Tap Add to Home screen, or Install app."
-#define W_HOME_SCREEN_JONEMO_HOME_SCREEN "Jonemo is on your home screen"
-#define W_LANGUAGE_LANGUAGE "Language"
-#define W_LANGUAGE_CHANGE_THE_LANGUAGE "Change the language?"
-#define W_LANGUAGE_PAGE_OPENS_AGAIN_LANGUAGE "The page opens again in %s. That closes the wallet that is open, so have your words on paper."
-#define W_LANGUAGE_CHANGE_IT "Change it"
-#define W_MAKING_MADE_FROM_CHIPS_OWN_NOISE "Made from the chip's own noise"
-#define W_MAKING_WHEEL "22 spins for 12 words,\n43 for 24"
-#define W_MAKING_SEED_FROM_TEXT "Seed phrase from your text"
-#define W_MAKING_MAKING_THE_SEED "Making your seed phrase"
-#define W_MAKING_SLOW_PURPOSE_EVERY_GUESS_AT "Slow on purpose, so every guess at your text is slow too"
-#define W_MAKING_ANOTHER "Another"
-#define W_MAKING_ITS_WRITTEN "It's written"
-#define W_MAKING_TAP_WORD_CHANGE "Tap a word\nto change it"
-#define W_MAKING_TAP_AGAIN_OR_ROLL "Tap again for a random\none, or swipe on it"
-#define W_MAKING_GIVES_12_WORD_SEED_SAME_AS_APP "Gives a 12-word seed phrase, the same as the app"
-#define W_MAKING_NO_TEXT "No text"
-#define W_MAKING_TEXT_DID_NOT_FIT_TRY_AGAIN "The text did not fit. Try again."
-#define W_MAKING_HOW_MANY_WORDS_ARE_SEED "How many words are in your seed phrase?"
-#define W_MAKING_WHERE_SHOULD_SEED_MADE "Where should the seed phrase be made?"
-#define W_MAKING_HOW_SHOULD_MADE_WRITE_PAPER "How should it be made? You write it on paper"
-#define W_MAKING_BRING_SEED_FROM_PAPER "Enter the seed phrase from your paper"
-#define W_SEED_NOT_SAVED "Not saved"
-#define W_SEED_NOT_A_SEED "Not a seed phrase"
-#define W_SEED_SEED_COULD_NOT_KEPT_INSIDE "The seed phrase could not be kept on the device. It is in memory for now."
-#define W_SEED_THOSE_WORDS_ARE_NOT_VALID_BIP "Those words are not a valid seed phrase."
-#define W_SEED_NEW_SEED "New seed phrase"
-#define W_SEED_WRITE_BY_WORDS "Write this number down too. A different one next time means a typo."
-#define W_SEED_WORDS_ONE_WAY "Your text makes your seed phrase. The phrase can't bring your text back."
-#define W_SEED_CHECK_PAPER "Compare it with your paper. A different number means a typo."
-#define W_SEED_PASS_NOW "Do you use a passphrase? Then add it now."
-#define W_SEED_NEVER_SAVED "Never saved"
-#define W_SEED_NOT_A_TRANSACTION "Not a transaction"
-#define W_SEED_SOUND_WASNT_TRANSACTION_SIGN "That sound wasn't a transaction to sign."
-#define W_SEED_CANT_SIGN_THIS "Can't sign this"
-#define W_SEED_SOUND_WASNT_SEED "That sound wasn't a seed phrase."
-#define W_SEED_SEED_SOUND_WAS_DAMAGED "The sound was damaged."
-#define W_SEED_SEED_HEARD "Seed phrase heard"
-#define W_SEED_WRITE_ON_PAPER "Write on paper"
-#define W_SEED_KEEP_SECRET "Keep these words secret."
-#define W_SEED_ALL_SET "All set"
-#define W_SEED_ALL_SET_SAYS "Your seed phrase is ready to use."
-#define W_SEED_NOT_CHANGED "Not changed"
-#define W_SEED_KEPT_SEED_COULD_NOT_DELETED "The kept seed phrase could not be deleted from the device."
-#define W_SEED_SEED_COULD_NOT_KEPT_INSIDE_2 "The seed phrase could not be kept on the device."
-#define W_SEED_FORGET_ON_RESTART "Stop saving the seed phrase?"
-#define W_SEED_TURN_OFF "Turn off"
-#define W_SEED_DELETES_SEED_KEPT_PUCK_WORKS "This deletes the seed phrase kept on the device. It works until the device restarts or is unplugged. After that, your paper is the only copy."
-#define W_SEED_TURN_ON "Turn on"
-#define W_SEED_NOT_OPENED "Not opened"
-#define W_SEED_WALLET_COULD_NOT_READ_ONE "That wallet could not be read. The one before is still open."
-#define W_SEED_KEPT_SEED "Kept seed phrase"
-#define W_SEED_SEED_KEPT_INSIDE_PUCK_NOT "The seed phrase kept on the device is not a valid one. Reset the device in Settings, General."
-#define W_SEED_H_H_MIN_MIN "%d h %d min"
-#define W_SEED_DAYS_DAYS_H_H "%d days %d h"
-#define W_SEED_DAYS_DAYS "%d days"
-#define W_SEED_WALLET_COULD_NOT_READ "That wallet could not be read."
-#define W_SEED_KEPT_SEED_COULD_NOT_READ "A kept seed phrase could not be read."
-#define W_TYPING_WORD_N_ALL "Word %d of %d"
-#define W_TYPING_FIRST_LETTERS "Its first letters"
-#define W_TYPING_ALL_WORDS "All words"
-#define W_TYPING_N_WORDS_FIT "%d words fit"
-#define W_TYPING_COMPARE "Same on paper?"
-#define W_TYPING_TAP_CHANGE "Tap a word to change it"
-#define W_TYPING_WORD_WRONG "A word isn't right"
-#define W_TYPING_CHECK_WORDS "Check words"
-#define W_TYPING_GO_BACK "Go back?"
-#define W_TYPING_N_WORDS_DELETED "You entered %d of %d words. They will be deleted."
-#define W_TYPING_ONE_WORD_DELETED "You entered 1 of %d words. It will be deleted."
-#define W_TYPING_ALL_WORDS_DELETED "You entered all %d words. They will be deleted."
-#define W_TYPING_LETTERS_DELETED "The letters you entered will be deleted."
-#define W_TYPING_TEXT_DELETED "The text you entered will be deleted."
-#define W_TYPING_KEEP_TYPING "Keep typing"
-#define W_TYPING_DELETE "Delete"
-#define W_TYPING_TAP_WRONG_ONE "Tap the one that differs from your paper"
-#define W_TYPING_WRITE_EXACTLY "Write it down exactly like this"
-#define W_TYPING_YOUR_TEXT "Your text"
-#define W_TYPING_TYPE_YOUR_TEXT "Type your text"
-#define W_TYPING_TYPE_PASSPHRASE "Exactly as you wrote it"
-#define W_TYPING_CHANGE_PASSPHRASE "Change passphrase"
-#define W_TYPING_FULL "Full: %s characters"
-#define W_TYPING_SLIDE_TO_MOVE "Hold space to move in the text"
-#define W_TYPING_PAD_TO_MOVE "Swipe under the keys to move"
-#define W_TYPING_SEED_TYPED "Seed phrase typed"
-#define W_SPIN_SPIN_N_ALL "Spin %d of %d"
-#define W_SPIN_SWIPE_AGAIN "Swipe again"
-#define W_SPIN_SPIN_A_SEED "Spin a seed phrase"
-#define W_SPIN_SWIPE_AROUND_SPIN "Swipe around to spin it"
-#define W_SPIN_HOLD_STILL_STOP_EACH_STOP_ADDS "Touch it to stop it"
-#define W_SPIN_REAL_SWIPE "Give it a real swipe"
-#define W_HIDDEN_SHOW_LETTERS "Show the letters"
-#define W_HIDDEN_HIDE_LETTERS "Hide the letters"
-#define W_HIDDEN_TRIED_N_STORY "Tried %d story"
-#define W_HIDDEN_TRIED_N_STORIES "Tried %d stories"
-#define W_HIDDEN_OPEN_THE_WALLET "Open the wallet"
-#define W_HIDDEN_EACH_NUMBER_ONCE "Each number once"
-#define W_HIDDEN_HIDDEN_WALLET "Hidden wallet"
-#define W_HIDDEN_YOUR_ORDER "Your order"
-#define W_HIDDEN_REMOVE_THE_ORDER "Remove the order"
-#define W_HIDDEN_REMOVED "Removed"
-#define W_HIDDEN_TRIES_STORIES_UNTIL_ONE_FITS "Tries stories until one fits your order, about %d on average"
-#define W_HIDDEN_WHICH_WORD_COMES_FIRST_SECOND "Which word comes first, second and so on. A random order is much harder to guess than a pattern."
-#define W_HIDDEN_ANOTHER_ORDER "Another order"
-#define W_HIDDEN_GENERATE_HIDDEN_WALLET "Generate a hidden wallet"
-#define W_HIDDEN_WRITE_DOWN_STORY "Write down the story"
-#define W_HIDDEN_ORDER_FITS_STORY_AS_DONT "Your order fits this story as it is, so don't change a word. Next comes the order, for a paper of its own."
-#define W_HIDDEN_NEXT_THE_ORDER "Next, the order"
-#define W_HIDDEN_WRITE_DOWN_ORDER "Write down the order"
-#define W_HIDDEN_OWN_PAPER_KEPT_APART_FROM "On its own paper, kept apart from the story. Without it, the actual wallet can't be found or opened, and this page doesn't keep it."
-#define W_HIDDEN_LEAVE_THIS_WALLET "Leave this wallet?"
-#define W_HIDDEN_LOST_UNLESS_BOTH_STORY_ORDER "It is lost unless both the story and the order are written down."
-#define W_HIDDEN_LEAVE_IT "Leave it"
-#define W_HIDDEN_THE_STORY "The story"
-#define W_HIDDEN_STORY_OR_POEM_HIDDEN_WALLET_OR "The story or poem of the hidden wallet, or its words, as written on the paper"
-#define W_HIDDEN_THE_ORDER "The order"
-#define W_HIDDEN_NUMBERS_FROM_OTHER_PAPER_12_24 "The numbers from the other paper, 12 to 24 of them"
-#define W_HIDDEN_PASSPHRASE "Passphrase"
-#define W_HIDDEN_EXTRA_WORD_OR_SENTENCE_ALSO "An extra word or sentence, also called the 25th word. Each one opens a different wallet, and none opens the usual one."
-#define W_HIDDEN_WRITE_PAPER_EXACTLY_AS_TYPED "Write it on paper exactly as typed: capitals, spaces and punctuation all count. Without it, this wallet can't be opened, and this page doesn't keep it."
-#define W_HIDDEN_USE_THIS_PASSPHRASE "Use this passphrase"
-#define W_HIDDEN_ADD_PASSPHRASE "Add passphrase"
-#define W_HIDDEN_REMOVE_PASSPHRASE "Remove passphrase"
-#define W_HIDDEN_WORD_ORDER_PASSPHRASE "your word order and your passphrase"
-#define W_HIDDEN_YOUR_WORD_ORDER "your word order"
-#define W_HIDDEN_YOUR_PASSPHRASE "your passphrase"
-#define W_HIDDEN_ACTUAL_WALLET "Actual wallet"
-#define W_HIDDEN_APPARENT_WALLET "Apparent wallet"
-#define W_CODE_TOO_LONG "Too long"
-#define W_CODE_TEXT_TOO_LONG_SHOW_AS_QR_CODES "This text is too long to show as QR codes."
-#define W_SOUND_TYPE_LIVE "Type live"
-#define W_SOUND_CANT_WORK_OUT_SOUND_HERE_WHY "Can't work out the sound here: %s"
-#define W_SOUND_ENCRYPTED_PUCKS_KEY "Encrypted with the device's key."
-#define W_SOUND_NOT_ENCRYPTED "Not encrypted."
-#define W_SOUND_STARTING "Starting..."
-#define W_SOUND_PLAYING_N_ALL "Playing %d of %d"
-#define W_SOUND_TAP_ONCE_MORE_START_SOUND "Tap it once more to start the sound."
-#define W_SOUND_PLAYED_N_TIMES_IF_PUCK_DIDNT "Played %d times. If the device didn't show it, play again."
-#define W_SOUND_PUCK_OPEN_SOUND_TEST_TOO "On the device, open its Sound test too."
-#define W_SOUND_TYPE_ANYTHING "Type anything"
-#define W_SOUND_SCAN_ITS_KEY "Scan its key"
-#define W_SOUND_GOT_IT "Got it"
-#define W_SOUND_TO_ENCRYPT "to encrypt"
-#define W_SOUND_GOT_PUCKS_KEY_WHAT_PLAY_NOW "Got the device's key. What you play now is encrypted."
-#define W_SOUND_QR_ISNT_PUCK_KEY "That QR isn't a device's key."
-#define W_SOUND_BROWSER_CANT_ENCRYPT_HERE "This browser can't encrypt here (it needs a secure https page)."
-#define W_SOUND_SOUND_LIBRARY_COULD_NOT_LOAD "The sound library could not load."
-#define W_SOUND_PHONE_HELD_SOUND_BACK "the browser held the sound back"
-#define W_LISTEN_N_CHARACTERS "%d characters"
-#define W_LISTEN_N_A_SECOND ", %d a second"
-#define W_LISTEN_ONE_WAS_DAMAGED_KEEP_PLAYING "That one was damaged, keep playing"
-#define W_LISTEN_N_HEARD_HOW "%d heard, %s"
-#define W_LISTEN_LOCKED "locked"
-#define W_LISTEN_UNLOCKED "unlocked"
-#define W_LISTEN_SOME_UNLOCKED "some unlocked"
-#define W_LISTEN_JONEMO_COULD_NOT_START "Jonemo could not start listening. Restart the device and try again."
-#define W_LISTEN_NO_MICROPHONE "No microphone"
-#define W_LISTEN_MICROPHONE_DID_NOT_START_HOLD "The microphone did not start. Hold BOOT for 3 seconds to set it up again."
-#define W_LISTEN_N_ALL_NOT_CHECKED "%d of %d, not checked"
-#define W_LISTEN_PART_WAS_MISSED_KEEP_PLAYING "A part was missed, keep playing"
-#define W_LISTEN_LOCKED_ANOTHER_KEY_SCAN_AGAIN "Locked with another key: scan again"
-#define W_LISTEN_CANT_OPEN_IT "Can't open it"
-#define W_LISTEN_SOUND_WAS_LOCKED_ANOTHER_KEY "That sound was locked with another key. Scan the lock on the device again, then play it."
-#define W_ADDRESSES_COIN_N_PRIVATE_KEY "%s %d, private key"
-#define W_ADDRESSES_PULL_DOWN_ADD_COINS "Pull down from the top\nto add coins"
-#define W_ADDRESSES_YOUVE_ADDED_ALL_COINS "You've added\nall the coins"
-#define W_WALLET_COPYING_IS_DANGEROUS "Copying it is dangerous"
-#define W_WALLET_COPYING_WHY "Other apps can read your private key. Are you sure?"
-#define W_WALLET_SHARING_IS_DANGEROUS "Sharing it is dangerous"
-#define W_WALLET_SHARING_WHY "Whoever gets your private key can take all the coins. Are you sure?"
-#define W_WALLET_HOLD_TO_COPY "Hold to copy"
-#define W_WALLET_NOW_TAP_COPY "Now tap it to copy"
-#define W_WALLET_NOW_TAP_SHARE "Now tap it to share"
-#define W_WALLET_HOLD_TO_SHARE "Hold to share"
-#define W_WALLET_DELETE_AFTER_USE "Delete it after use"
-#define W_WALLET_SHARED "Shared"
-#define W_WALLET_NOT_DONE "That didn't work"
-#define W_WALLET_ONLY_RECEIVING "Only receiving for now"
-#define W_WALLET_ADDRESS_N "address %d"
-#define W_WALLET_COIN_ADDRESS_N "%s address %d"
-#define W_WALLET_WORKING_IT_OUT "Working it out"
-#define W_WALLET_CHECK_IT "Check it"
-#define W_WALLET_SENDING_IT "Sending it"
-#define W_WALLET_SEND_IT "Send it"
-#define W_WALLET_NOT_SENT_WHY "Not sent: %s"
-#define W_WALLET_PUCK_OPEN_SIGN_TRANSACTION "On the device, open Sign a transaction and tap Listen. It shows a lock code: scan it, and the transaction goes to it encrypted."
-#define W_WALLET_GOT_LOCK_HOLD_PUCK_NEAR_PLAY "Got the lock. Hold the device near and play the transaction."
-#define W_WALLET_CHECK_TRANSACTION_PUCK_HOLD "Check the transaction on the device and hold to sign. Then scan the code it shows."
-#define W_WALLET_PUCK_SIGNED_SAME_TRANSACTION "The device signed it, and it is the same transaction. Once it is sent it can't be taken back."
-#define W_WALLET_PLAY_WITHOUT_IT "Play without it"
-#define W_WALLET_N_5_TIMES "5 times"
-#define W_WALLET_PASSPHRASE_TOO_LONG_PUCK "This passphrase is too long for the device. It takes up to about 180 letters."
-#define W_WALLET_QR_ISNT_PUCKS_LOCK "That QR isn't the device's lock."
-#define W_WALLET_THIS_WALLET "This wallet"
-#define W_WALLET_N_WORDS_PASSPHRASE "%d words and your passphrase"
-#define W_WALLET_PUCK_TAP_I_HAVE_WALLET_THEN "On the device, tap I have a seed phrase, then Listen for seed phrase. It shows a lock code. Scan it, and only your device can read the sound."
-#define W_WALLET_GOT_LOCK_HOLD_PUCK_NEAR "Got the lock. Hold the two close together and play it."
-#define W_WALLET_PUCK_NOW_SHOWS_EIGHT_LETTERS "The device now shows eight letters and digits. They have to be the same as these:"
-#define W_WALLET_SLOW "Slow"
-#define W_WALLET_NORMAL "Normal"
-#define W_WALLET_FAST "Fast"
-#define W_WALLET_FEE "Fee"
-#define W_WALLET_ONCE_SENT_CANT_TAKEN_BACK "Once it is sent it can't be taken back."
-#define W_WALLET_WORKING_OUT_ADDRESSES "Working out your addresses"
-#define W_WALLET_WITH_YOUR_PASSPHRASE "With your passphrase"
-#define W_WALLET_SCAN_ONLINE_DEVICE_CAN_NEVER "Scan it on your online device. It can never spend."
-#define W_WALLET_OPENS_WITH_ALSO "Opens this wallet with %s"
-#define W_WALLET_ITS_N_WORDS "Its %d words"
-#define W_WALLET_MADE_FROM_YOURS "Your text makes these %d words. They can't bring your text back."
-#define W_WALLET_THESE_WORDS_PASSPHRASE_OPEN "These words and your passphrase open this wallet in other apps too."
-#define W_WALLET_THESE_WORDS_OPEN_WALLET_OTHER "These words open this wallet in other apps too."
-#define W_WALLET_FORGET_WATCH_KEY "Forget this watch key?"
-#define W_WALLET_REMOVE_NAME "Remove %s?"
-#define W_WALLET_REMOVE_THIS_WALLET "Remove this wallet?"
-#define W_WALLET_PAGE_STOPS_SHOWING_ADDRESSES "This page stops showing its addresses. Your coins stay where they are, and you can scan it again."
-#define W_WALLET_GOES_FROM_PAGE_PHRASE_WORDS "It goes from this page: the phrase, its words and its addresses. Make sure you have written down anything you need."
-#define W_WALLET_FORGET_IT "Forget it"
-#define W_WALLET_REMOVE_IT "Remove it"
-#define W_WALLET_WATCH_KEY_FORGOTTEN "Watch key forgotten"
-#define W_WALLET_WALLET_REMOVED "Wallet removed"
-#define W_WALLET_SEND_COIN "Send %s"
-#define W_WALLET_FROM_N "From #%d"
-#define W_WALLET_ADDRESS_TO_PAY "Address to pay"
-#define W_WALLET_AMOUNT_IN_COIN "Amount in %s"
-#define W_WALLET_EVERYTHING_LESS_FEE "Everything, less the fee"
-#define W_WALLET_SCAN_ADDRESS "Scan address"
-#define W_WALLET_ALL_OF_IT "All of it"
-#define W_WALLET_CHECK_BEFORE_SEND "Check before you send"
-#define W_WALLET_AS_QR_CODE "As a QR code"
-#define W_WALLET_FOR_A_PHONE "for another device"
-#define W_WALLET_READY_TO_SEND "Ready to send"
-#define W_WALLET_SIGN_PUCK "Sign it on the device"
-#define W_WALLET_SCAN_ITS_LOCK "Scan its lock"
-#define W_WALLET_SCAN_SIGNED_TRANSACTION "Scan signed transaction"
-#define W_WALLET_PLAY_MY_PUCK "Play to my device"
-#define W_WALLET_SCAN_SIGN "Scan it to sign"
-#define W_WALLET_SENT "Sent"
-#define W_WALLET_PAYMENT_WAY_TAKES_FEW_MINUTES "The payment is on its way. It takes a few minutes to confirm."
-#define W_WALLET_IF_CHOSE_USE_ONCE_PUCK_WIPE "If you chose Use once on the device, wipe it now."
-#define W_WALLET_SEE_IT_ONLINE "See it online"
-#define W_WALLET_SAVED_AS_PICTURE "Saved as a picture"
-#define W_PANEL_QR_READER_COULD_NOT_LOAD "The QR reader could not load."
-#define W_PANEL_FRONT_CAMERA "Front camera"
-#define W_PANEL_CAMERA_NOT_AVAILABLE_HERE "The camera is not available here. Allow the camera for this page."
-#define W_PANEL_BROWSER_CANT_USE_CAMERA_HERE "This browser can't use the camera here."
-#define W_PANEL_CANT_REACH_NETWORK_DEVICE "Can't reach the network. This device is offline, or something here blocks this page from the network."
-#define W_PANEL_ADDRESS_HAS_NO_COIN_SEND_YET "This address has no %s to send yet."
-#define W_PANEL_PAY "Pay"
-#define W_PANEL_TO_N "To (%d)"
-#define W_PANEL_BACK_ADDRESS "Back to this address"
-#define W_PANEL_NETWORK_FEE_AT_MOST "Network fee, at most"
-#define W_PANEL_NETWORK_FEE "Network fee"
-#define W_PANEL_TOTAL_LEAVING "Total leaving"
-#define W_PANEL_ISNT_WHOLE_SIGNED_PAYMENT_SCAN "That isn't a whole signed payment. Scan it again."
-#define W_PANEL_SIGNED_PAYMENT_COIN_NOT_OTHER "This signed payment is for %s, not %s."
-#define W_PANEL_A_PHRASE "A phrase"
-#define W_PANEL_STANDARD_BIP39_TEST_MNEMONIC "The standard BIP39 test mnemonic"
-#define W_PANEL_APPARENT_ACTUAL_WALLETS_24 "Apparent and actual wallets (24 words)"
-#define W_PANEL_N_1_SAME_ANSWERS_AS_OTHER_TOOLS "1. Same answers as other tools"
-#define W_PANEL_TYPE_THESE_INTO_PAGE_OR_INTO "Type these into this page, or into any other BIP39 tool or wallet, and you should get exactly these words and first addresses. A page that changed how keys are made would give different ones. This page checks itself when you open this section:"
-#define W_PANEL_PHRASE_STEP_PYTHON "The phrase step in Python"
-#define W_PANEL_CHECK_PHRASE_STEP_WITHOUT_PAGE "To check the phrase step without this page, run this Python (it needs the mnemonic package, the BIP39 reference code: pip install mnemonic):"
-#define W_PANEL_THE_ADDRESSES "The addresses"
-#define W_PANEL_ADDRESSES_PASTE_12_WORDS_INTO "For the addresses, paste the 12 words into Electrum or any BIP39 tool and look at the first receive address of a native segwit Bitcoin wallet and an Ethereum wallet."
-#define W_PANEL_N_2_HONEST_RANDOMNESS "2. Honest randomness"
-#define W_PANEL_NEW_PHRASES_COME_ONLY_FROM "New phrases come only from your browser's own secure random source, crypto.getRandomValues, the one browsers use for encryption. Each word is picked with no bias, in the function randInt in js/page.js:"
-#define W_PANEL_N_3_KEYS_STAY_PAGE "3. Your keys stay on this page"
-#define W_PANEL_PAGE_GOES_ONLINE_ONLY_LOOK_UP "The page goes online only to look up the amount on an address you are looking at, or to send a payment, and then only to these block explorers: mempool.space, litecoinspace.org, insight.dash.org, api.blockcypher.com and ethereum-rpc.publicnode.com. What it sends is an address, a payment or a signed payment, never a phrase or a key. For full certainty, sign on a device that stays offline, and reset it afterwards."
-#define W_PANEL_N_4_CHECK_FILES_ARE_PUBLISHED "4. Check that the files are the published ones"
-#define W_PANEL_EVERY_RELEASE_LISTS_SHA_256 "Every release lists the SHA-256 of each file in RELEASE.sha256, and every outside library is pinned to its exact published version, with its hash and source in external/SOURCES.md. Download the repository from GitHub, then run:"
-#define W_PANEL_THEN_RUN_OWN_COPY "Then run your own copy"
-#define W_PANEL_EVERY_LINE_SHOULD_SAY_OK_THEN "Every line should say OK. Then turn the internet off and open http://localhost:8000 in your browser. (Browsers won't run the page straight from a file, so the second line serves the folder on your own computer only.)"
-#define W_PANEL_PHRASE "Phrase"
-#define W_PANEL_APPARENT_24_WORDS_AS_WRITTEN "Apparent, 24 words as written"
-#define W_PANEL_APPARENT_BITCOIN "Apparent Bitcoin"
-#define W_PANEL_ORDER "Order"
-#define W_PANEL_ACTUAL_SAME_WORDS_ORDER "Actual, the same words in that order"
-#define W_PANEL_ACTUAL_BITCOIN "Actual Bitcoin"
-#define W_PANEL_N_12_WORDS "12 words"
-#define W_PANEL_CHECKING "checking..."
-#define W_PANEL_PAGE_GETS_SAME_WORDS_ADDRESSES "✓ This page gets the same words and addresses."
-#define W_PANEL_PAGE_GETS_SOMETHING_DIFFERENT "✗ This page gets something different. Don't use it."
-#define W_PANEL_COULDNT_CHECK_WHY "Couldn't check: %s"
-#define W_PANEL_ONLY_NUMBERS_GO_HERE_TYPED "Only numbers go here, and \"%s\" isn't one."
-#define W_PANEL_THERE_NO_NUMBER_NUMBERS_GO "There is no %s: the numbers go from 1 to %d."
-#define W_PANEL_NUMBERS_ARE_THERE_TWICE "%s are there twice"
-#define W_PANEL_NUMBERS_THERE_TWICE "%s is there twice"
-#define W_PANEL_NUMBERS_ARE_MISSING "%s are missing"
-#define W_PANEL_NUMBERS_IS_MISSING "%s is missing"
-#define W_PANEL_ONE_OTHER_EACH_NUMBER_FROM_1_N "%s, and %s. Each number from 1 to %d goes in once."
-#define W_PANEL_ONE_EACH_NUMBER_FROM_1_N_GOES "%s. Each number from 1 to %d goes in once."
-#define W_PANEL_ORDER_WORDS_AS_WRITTEN_ACTUAL "This order is the words as written, so the actual wallet would be the apparent one. Pick another order."
-#define W_PANEL_ONE_STORY_TWO_WALLETS_WORDS_AS "One story, two wallets. Its words as written open the apparent wallet. The same words in your own order open the actual wallet. Someone who finds the story sees only the apparent wallet. To keep this secure, a hidden wallet always has %d words."
-#define W_PANEL_MAKES_NEW_WALLET_PLACE_OPEN "This makes a new wallet in place of the open one, so make sure that one is written down."
-#define W_PANEL_THERE_ARE_WORDS_WORDS_N "There are %s words and %d numbers. Each word needs its number."
-#define W_PANEL_STORY_ORDER_DONT_BELONG "This story and this order don't belong together. Check the spelling of the story first, then each number."
-#define W_PANEL_PHRASE_HAS_N_WORDS_NEW_HIDDEN "Your phrase has %d words, and a new hidden wallet always has %d. To open one you already have, type its %d numbers here."
-#define W_PANEL_WORDS_PHRASE_DONT_MAKE_VALID "The words of this phrase don't make a valid mnemonic in this order. Check the order on your paper."
-#define W_PANEL_WORDS_PHRASE_DONT_MAKE_VALID_2 "The words of this phrase don't make a valid mnemonic in this order. About one phrase in %d fits; change a word, or tap Generate a hidden wallet."
-#define W_PANEL_NO_STORY_FITTED_AFTER_N_TRIES "No story fitted after %d tries. Try again, or try another order."
-#define W_PANEL_SENT_TEXT_N_BYTES_S_S "Sent \"%s\" in %d bytes, %s s, encrypted with the device's key."
-#define W_PANEL_SENT_TEXT_N_BYTES_S_S_NOT "Sent \"%s\" in %d bytes, %s s, not encrypted."
-#define W_PANEL_MORE_WAITING "More waiting..."
-#define W_PANEL_TAP_TYPE_LIVE_AGAIN_LET_SOUND "Tap Type live again to let the sound out."
-#define W_PANEL_PUCK_OPEN_SOUND_TEST_THEN "On the device, open its Sound test. Then type here; each pause sends the new letters."
-#define W_PANEL_TEXT_N_BYTES_SOUND_LABEL_CHECK "%s, %d bytes in sound with the label, check and encryption, in 1 part. One round plays in %s s."
-#define W_PANEL_TEXT_N_BYTES_SOUND_LABEL_CHECK_2 "%s, %d bytes in sound with the label, check and encryption, in %s parts. One round plays in %s s."
-#define W_PANEL_N_BYTE_TEXT "%d byte of text"
-#define W_PANEL_N_BYTES_TEXT "%d bytes of text"
-#define W_PANEL_KEEP_OWN_COPY_PAGE_WORKS_EVEN "Keep your own copy of this page, so it works even if this website is ever gone. It is the same files as on GitHub, and it runs with the internet off."
-#define W_PANEL_DOWNLOAD_ZIP_FROM_GITHUB_UNZIP "Download the zip from GitHub and unzip it on a computer."
-#define W_PANEL_CHECK_FILES_FOLDER_RUN "Check the files: in the folder, run sha256sum -c RELEASE.sha256. Every line should say OK."
-#define W_PANEL_RUN_PYTHON3_M_HTTP_SERVER_8000 "Run python3 -m http.server 8000 in the folder, turn the internet off, and open http://localhost:8000."
-#define W_PANEL_KEEP_ZIP_PAPER_USB_STICK_OR "Keep the zip with your paper, on a USB stick or a second computer."
-#define W_PANEL_BROWSERS_WONT_RUN_PAGE "Browsers won't run the page straight from a file, so step 3 serves the folder on your own computer only."
-#define W_PANEL_YOUR_OWN_COPY "Your own copy"
-#define W_PANEL_STEP_N_ALL "Step %d of %d"
-#define W_PANEL_WHY_A_SERVER "Why a server"
-#define W_PAY_TYPE_AMOUNT_LIKE_0_0015 "Type an amount like 0.0015"
-#define W_PAY_TOO_MANY_DIGITS_AFTER_POINT_AT "Too many digits after the point (at most %d)"
-#define W_PAY_NOT_VIEW_ONLY_KEY_FROM_CARDS "This is not a view-only key from Cards"
-#define W_PAY_KEY_CAN_SPEND_ONLY_VIEW_ONLY "This key can spend. Only a view-only key belongs on an online device."
-#define W_PAY_COIN_KEY_NOT_ACCOUNT_KEY "The %s key is not an account key"
-#define W_PAY_NO_COINS_FOUND_VIEW_ONLY_KEY "No coins found in this view-only key"
-#define W_PAY_ETHEREUM_NETWORK_ERROR "Ethereum network error"
-#define W_PAY_NOT_ETHEREUM_ADDRESS "This is not an Ethereum address"
-#define W_PAY_ETHEREUM_ADDRESS_HAS_TYPO "This Ethereum address has a typo (its checksum is wrong)"
-#define W_PAY_NOT_COIN_ADDRESS "This is not a %s address"
-#define W_PAY_NOT_ENOUGH_COIN_PAY_NETWORK "Not enough %s to pay the network fee"
-#define W_PAY_AMOUNT_TOO_SMALL_SEND_COIN "That amount is too small to send on %s"
-#define W_PAY_NOT_ENOUGH_COIN_HAVE_HAD_NEEDS "Not enough %s: you have %s, and this needs %s with the fee"
-#define W_PAY_NOT_ENOUGH_ETH_NEEDS_NEEDED_AT "Not enough ETH: this needs %s at most, with the fee"
-#define W_PAY_NOT_PAYMENT_SIGN_FROM_CARDS "This is not a payment to sign from Cards"
-#define W_PAY_PAGE_CANNOT_SIGN_COIN_YET "This page cannot sign %s yet"
-#define W_PAY_PAYMENT_ANOTHER_ETHEREUM "This payment is for another Ethereum network (chain %d)"
-#define W_PAY_COIN_N_PAYMENT_DOES_NOT_BELONG "Coin %d in this payment does not belong to this wallet"
-#define W_PAY_COIN_N_DOES_NOT_MATCH_EARLIER "Coin %d does not match the earlier transaction it comes from"
-#define W_PAY_COIN_N_HAS_NO_AMOUNT "Coin %d has no amount"
-#define W_PAY_ONE_OUTPUT_GOES_KIND_ADDRESS "One output goes to a kind of address this page cannot read."
-#define W_PAY_PAYMENT_SENDS_OUT_MORE_THAN "This payment sends out more than it spends"
-#define W_PAY_NETWORK_FEE_MORE_THAN_TENTH "The network fee is more than a tenth of the amount sent."
-#define W_PAY_EVERYTHING_GOES_BACK_OWN "Everything goes back to your own change address."
-#define W_PAY_NOT_SIGNED_PAYMENT_FROM_CARDS "This is not a signed payment from Cards"
-#define W_PAY_UNKNOWN_COIN_COIN "Unknown coin %s"
-#define W_PAY_SIGNED_PAYMENT_DIFFERENT_COIN "The signed payment is for a different coin"
-#define W_PAY_SIGNED_PAYMENT_NOT_ONE_PHONE "The signed payment is not the one that was made here"
-#define W_SIGN_NOT_SIGNED "Not signed"
-#define W_SIGN_TRANSACTION_SIGNED "Transaction signed"
-#define W_SIGN_SIGNING "Signing"
-#define W_SIGN_CHECK_BEFORE_SIGN "Check before you sign"
-#define W_SIGN_AMOUNT_ETH "%s eth"
-#define W_SIGN_FEE_AT_MOST_FEE_ETH "Fee at most %s ETH"
-#define W_SIGN_FROM_ADDRESS_N "From your address %d to"
-#define W_SIGN_FEE_FEE_UNIT "Fee %s %s"
-#define W_SIGN_HOLD_TO_SIGN "Hold to sign"
-#define W_SIGN_DONT_SIGN "Don't sign"
-#define W_SIGNING_ON_THE_PHONE "On the other device"
-#define W_SIGNING_SIGN_A_TRANSACTION "Sign a transaction"
-#define W_SIGNING_JONEMO_PHONE_CREATE_TAP_PLAY "Create it there in Jonemo and tap Play to the device. Then tap Listen here."
-#define W_SIGNING_WIPE_PUCK "Wipe the device"
-#define W_SIGNING_LISTEN "Listen"
-#define W_SIGNING_PUCK_IS_EMPTY "The device is empty"
-#define W_SIGNING_SEED_WIPED_FROM_PUCK_CAN "The seed phrase is wiped from the device. You can turn it off, or enter it again for another transaction."
-#define W_SIGNING_WIPE_PUCK_2 "Wipe the device?"
-#define W_SIGNING_WIPES_SEED_FROM_PUCKS_MEMORY "This wipes the seed phrase from the device. Your words on paper bring it back."
-#define W_SIGNING_SENT "Sent?"
-#define W_SIGNING_ONCE_APP_HAS_SENT_TRANSACTION "Once the app has sent the transaction, wipe the device, or sign another transaction first."
-#define W_SIGNING_ANOTHER_TRANSACTION "Sign another"
-#define W_PAYMENT_ANOTHER_NETWORK "This transaction is for another Ethereum network (chain %d)."
-#define W_PAYMENT_NOT_TRANSACTION_SIGN_FROM "This is not a transaction to sign from Jonemo."
-#define W_PAYMENT_TRANSACTION_HAS_NO_COIN "This transaction has no coin."
-#define W_PAYMENT_JONEMO_CANNOT_SIGN_COIN_YET "Jonemo cannot sign %s yet."
-#define W_PAYMENT_NOT_ENOUGH_MEMORY_TRANSACTION "Not enough memory for this transaction."
-#define W_PAYMENT_TRANSACTION_DAMAGED_DOES_NOT "This transaction is damaged (it does not decode)."
-#define W_PAYMENT_ETHEREUM_TRANSACTION_TOO_LONG "This Ethereum transaction is too long."
-#define W_PAYMENT_ETHEREUM_TRANSACTION_HAS_NO "This Ethereum transaction has no address number."
-#define W_PAYMENT_ETHEREUM_TRANSACTION_HAS_NO_2 "This Ethereum transaction has no network."
-#define W_PAYMENT_ETHEREUM_TRANSACTION_HAS_NO_3 "This Ethereum transaction has no nonce."
-#define W_PAYMENT_ETHEREUM_TRANSACTION_HAS_NO_4 "This Ethereum transaction has no tip."
-#define W_PAYMENT_ETHEREUM_TRANSACTION_HAS_NO_5 "This Ethereum transaction has no fee."
-#define W_PAYMENT_ETHEREUM_TRANSACTION_HAS_NO_6 "This Ethereum transaction has no gas."
-#define W_PAYMENT_ETHEREUM_TRANSACTION_HAS_NO_7 "This Ethereum transaction has no amount."
-#define W_PAYMENT_NOT_ETHEREUM_ADDRESS "This is not an Ethereum address."
-#define W_PAYMENT_ETHEREUM_ADDRESS_HAS_TYPO "The Ethereum address has a typo (its capital letters don't check out)."
-#define W_PAYMENT_TRANSACTION_USES_ADDRESS "This transaction uses an address number Jonemo doesn't know."
-#define W_PAYMENT_COULD_NOT_MAKE_KEY_TRANSACTION "Could not make the key for this transaction."
-#define W_PAYMENT_TRANSACTIONS_FEE_TOO_BIG_REAL "This transaction's fee is too big to be real."
-#define W_PAYMENT_TRANSACTION_DAMAGED_OR_KIND "This transaction is damaged or of a kind Jonemo doesn't read (it needs a PSBT version 0, up to %d coins and outputs)."
-#define W_PAYMENT_COIN_N_TRANSACTION_DOES_NOT "Coin %d in this transaction does not belong to this wallet."
-#define W_PAYMENT_COIN_N_HAS_NO_AMOUNT "Coin %d has no amount."
-#define W_PAYMENT_COIN_N_NOT_AT_SEEDS_ADDRESS "Coin %d is not at this wallet's address."
-#define W_PAYMENT_COIN_N_HAS_NO_EARLIER "Coin %d has no earlier transaction attached."
-#define W_PAYMENT_COIN_N_S_EARLIER_TRANSACTION "Coin %d's earlier transaction is damaged."
-#define W_PAYMENT_COIN_N_DOES_NOT_MATCH_EARLIER "Coin %d does not match the earlier transaction it comes from."
-#define W_PAYMENT_CAME_BEFORE_WITH_OTHER_AMOUNTS "This payment came before with other amounts, so it isn't signed. Whoever made it may be hiding a high fee."
-#define W_PAYMENT_THESE_AMOUNTS_DONT_ADD_UP "These amounts don't add up."
-#define W_PAYMENT_UNKNOWN_KIND_ADDRESS "unknown kind of address"
-#define W_PAYMENT_TRANSACTION_SENDS_OUT_MORE "This transaction sends out more than it spends."
-#define W_PAYMENT_NOT_ENOUGH_MEMORY_SIGN "Not enough memory to sign."
-#define W_PAYMENT_COIN_N_DOES_NOT_BELONG_SEED "Coin %d does not belong to this wallet."
-#define W_PAYMENT_TRANSACTION_TOO_BIG_SIGN "This transaction is too big to sign."
-#define W_PAYMENT_SIGNING_FAILED "Signing failed."
-#define W_PAYMENT_SIGNED_TRANSACTION_TOO_LONG "The signed transaction is too long for the device's screen buffer."
-#define W_PAYMENT_ETHEREUM_TRANSACTION_TOO_BIG "This Ethereum transaction is too big."
-#define W_PAYMENT_SIGNED_TRANSACTION_TOO_LONG_2 "The signed transaction is too long."
-#define W_PAYMENT_KEYS_ARE_LOCKED "The keys are locked."
-#define W_CARD_NO_SEED "No seed phrase"
-#define W_CARD_BRING_SEED_PUCK_FIRST "Enter your seed phrase on the device first."
-#define W_CARD_FROM_SD_CARD "From the SD card"
-#define W_RECORDER_WHAT_N_MIN_LEFT "%s: %d min left"
-#define W_RECORDER_WHAT_N_S_LEFT "%s: %d s left"
-#define W_RECORDER_N_MIN_LEFT "%d min left"
-#define W_RECORDER_N_S_LEFT "%d s left"
-#define W_TRAY_TRAY_N "Tray %d"
-#define W_TRAY_N_PEOPLE_WHAT "%d people %s"
-#define W_TRAY_AND " and "
-#define W_TRAY_YOU "You"
-#define W_TRAY_DAD "Dad"
-#define W_TRAY_MOM "Mom"
-#define W_TRAY_N_CLICK "%d click"
-#define W_TRAY_N_CLICKS "%d clicks"
-#define W_TRAY_N_PEOPLE "%d people"
-#define W_TRAY_SLOTS_SLOTS_N_PERSON "%s slots, %d person"
-#define W_TRAY_SLOTS_SLOTS_N_PEOPLE "%s slots, %d people"
-#define W_TRAY_NAME_GETS_ALL_LANDS_HERE "%s gets all that lands here"
-#define W_TRAY_NAMES_SPLIT_WHAT_LANDS_HERE "%s split what lands here"
+#define W_COMMON_USE LT("Use")
+#define W_COMMON_N_WORDS LT("%d words")
+#define W_COMMON_SHOW_PRIVATE_KEY LT("Show the private key?")
+#define W_COMMON_ANYONE_WHO_SEES_KEY_CAN_TAKE LT("Whoever sees it can take all coins at this address. Be alone, no camera.")
+#define W_COMMON_SHOW_KEY LT("Show key")
+#define W_COMMON_KEEP_HOLDING LT("Keep holding")
+#define W_COMMON_LET_GO_NOW LT("Let go now")
+#define W_COMMON_OTHER_COINS LT("Other coins")
+#define W_COMMON_ADDRESSES LT("My coins")
+#define W_COMMON_DROP_TO_REMOVE LT("Drop to remove")
+#define W_COMMON_DRAG_HERE_TO_REMOVE LT("Drag here to remove")
+#define W_COMMON_TAP_COIN_ADD LT("Tap a coin to add it")
+#define W_COMMON_DROP_TO_ADD LT("Drop to add")
+#define W_COMMON_COLOR_N_ALL LT("Color %d of %d")
+#define W_COMMON_ADD LT("Add")
+#define W_COMMON_TAKE_AWAY LT("Take away")
+#define W_COMMON_ON_PUCK LT("On this device")
+#define W_COMMON_PART_N_ALL LT("Part %d of %d")
+#define W_COMMON_PLAY_IT_AGAIN LT("Play it again")
+#define W_COMMON_CHOOSE LT("Choose")
+#define W_COMMON_STOP LT("Stop")
+#define W_COMMON_TYPE_MY_OWN LT("Type my own")
+#define W_COMMON_COPY LT("Copy")
+#define W_COMMON_COPIED LT("Copied")
+#define W_COMMON_WORDS_N_MORE LT("%s and %d more")
+#define W_COMMON_PLAY_TO_PUCK LT("Play to the device")
+#define W_COMMON_CANT_PLAY_SOUND_HERE_WHY LT("Can't play sound here: %s")
+#define W_COMMON_YOUR_WORDS LT("Your words")
+#define W_COMMON_N_LINE LT("%d line")
+#define W_COMMON_N_LINES LT("%d lines")
+#define W_SPEECH_SPEECH LT("Speech test")
+#define W_SPEECH_LISTENING LT("Listening")
+#define W_SPEECH_SPEAK_NOW LT("Speak now")
+#define W_SPEECH_DONE LT("Done")
+#define W_SPEECH_TYPE_OR_SPEAK LT("Type or speak")
+#define W_SPEECH_TAP_MIC LT("Tap the microphone")
+#define W_SPEECH_TAP_WORD LT("Tap a word to change it")
+#define W_SPEECH_NEEDS_WI_FI LT("Needs Wi-Fi first")
+#define W_SPEECH_NOTHING_HEARD LT("No words heard")
+#define W_SPEECH_IS_AWAY LT("You speak, Jonemo writes. It needs %d MB from your Wi-Fi, once.")
+#define W_SPEECH_GET_IT LT("Get it")
+#define W_SPEECH_GETTING_IT LT("Getting the speech files")
+#define W_SPEECH_GETS_READY LT("Getting ready to listen")
+#define W_SPEECH_NOT_WHOLE LT("The speech files did not arrive whole. Try again.")
+#define W_SPEECH_NOT_THERE LT("The speech files are not there yet. Try again later.")
+#define W_SPEECH_CHECK LT("Speed check")
+#define W_SPEECH_TIME_LOOK LT("Look %d.%d s, most %d.%d s")
+#define W_SPEECH_TIME_BEHIND LT("Behind %d.%d s, most %d.%d s")
+#define W_SPEECH_TIME_PARTS LT("Parts %d, %d, %d, %d ms for 80 ms")
+#define W_SPEECH_TIME_HELPED LT("Core %d, fast %d, left %d")
+#define W_SPEECH_TIME_NEAR LT("Quick %d.%d MB, read %d")
+#define W_SPEECH_TIME_NONE LT("Nothing measured yet")
+#define W_SPEECH_CHECK_GOES LT("Measuring how fast speech is read")
+#define W_SPEECH_CHECK_ONE LT("One core %d, %d")
+#define W_SPEECH_CHECK_BOTH LT("Both %d, %d")
+#define W_SPEECH_CHECK_DRAWS LT("Drawing %d, %d, %d wires")
+#define W_SPEECH_CHECK_STEP LT("%d of %d")
+#define W_SPEECH_VERSION_WAITS LT("An update of Jonemo is ready. Take that first.")
+#define W_PAGES_NEW_COLORS LT("New colors")
+#define W_PAGES_ROTATION LT("Rotation")
+#define W_PAGES_ONLINE LT(", online")
+#define W_PAGES_OFFLINE LT(", offline")
+#define W_PAGES_MENUS LT("Menus")
+#define W_PAGES_GAME LT("Game")
+#define W_PAGES_SING LT("Sing")
+#define W_PAGES_NEEDS_MOMENT LT("Jonemo needs a moment.\nTry again.")
+#define W_PAGES_SEED_COULD_NOT_DELETED_FROM LT("The seed phrase could not be deleted from the device. Try again.")
+#define W_PAGES_KEYS_ARE_GONE_FROM_PUCK LT("The keys are gone from the device.")
+#define W_PAGES_BACK_TO_PAGE LT("Back to %s")
+#define W_PAGES_NAME_IS_OPEN LT("%s is open")
+#define W_PAGES_N_OF_ALL LT("%d of %d")
+#define W_PAGES_DOWNLOAD_FROM_GITHUB LT("Download from GitHub")
+#define W_PAGES_WHERE_CIRCLE_STANDS LT("Where the circle stands")
+#define W_PAGES_NAME_ON LT("%s on")
+#define W_PAGES_NAME_OFF LT("%s off")
+#define W_PAGES_DOUBLE_TAP_ZOOM LT("Double-tap zoom")
+#define W_PAGES_BASE_COLOR_N_ALL LT("Base color, %d of %d")
+#define W_PAGES_WALLET_OPEN LT("A wallet is open")
+#define W_PAGES_WORDS_MAKE_WALLET LT("Your words make the wallet")
+#define W_PAGES_COLORS LT("Colors")
+#define W_PAGES_SCAN LT("Scan")
+#define W_PAGES_ON_THIS_PHONE LT("On this device")
+#define W_PAGES_STORY_OR_OWN_WORDS LT("a story or your own words")
+#define W_PAGES_POEM_STORY_OR_OWN_WORDS LT("A poem, a story or your own words")
+#define W_PAGES_TAP_AGAIN_OR_ROLL LT("Tap again, or swipe on it")
+#define W_PAGES_USE_THIS_TEXT LT("Use this text")
+#define W_PAGES_ANY_TEXT_WORKS_EACH_CHANGE LT("Any text works. Each change makes a different seed phrase.")
+#define W_PAGES_WORDS_INSTEAD_OF LT("Use words instead of %s, so you can type it on any Jonemo.")
+#define W_PAGES_DEVICE_CANT_TYPE_YET LT("The device can't type %s yet, only this app can.")
+#define W_PAGES_DEVICE_CANT_TYPE_ALL_YET LT("The device can't type all of it yet, only this app can.")
+#define W_PAGES_PHONE_TYPED_CURLY LT("Your phone typed a curly %s. Use the plain %s instead")
+#define W_PAGES_PHONE_TYPED_LONG LT("Your phone typed a long —. Use -- instead")
+#define W_PAGES_USE_THESE_WORDS LT("Use these words")
+#define W_PAGES_STANDARD_BIP39_WORDS LT("Standard BIP39 words")
+#define W_PAGES_WRITE_WORDS_DOWN_ORDER LT("Write the words down in this order.")
+#define W_PAGES_NEW_WORDS LT("New words")
+#define W_PAGES_UPDATE_JONEMO LT("Update Jonemo?")
+#define W_PAGES_NEWER_READY_HAVE_MINE_UPDATING LT("%s is ready, and you have %s. Updating closes the wallet that is open, so have your words on paper.")
+#define W_PAGES_UPDATE LT("Update")
+#define W_PAGES_START_ANOTHER_WALLET LT("Start another wallet?")
+#define W_PAGES_REMOVES_OPEN_STORY_BIP39_WORDS LT("This removes the open story, its BIP39 words and its addresses from this page. Make sure you have written down anything you need.")
+#define W_PAGES_REMOVE_GO LT("Remove and go on")
+#define W_PAGES_PHRASE_STORY_OR_BIP39_WORDS LT("Your phrase, story or BIP39 words")
+#define W_PAGES_OR_ANY_QR_CODE LT("or any QR code")
+#define W_PAGES_NEWER_IS_READY LT("%s is ready")
+#define W_PAGES_TYPE_PHRASE_STORY_OR_BIP39 LT("Type a phrase, a story or your BIP39 words")
+#define W_PAGES_SIZE_SCREEN_PERCENT LT("Size on screen, percent")
+#define W_PAGES_SHORTER_SIDE_WINDOW_OPENS_AT LT("of the shorter side of the window. It opens at this size")
+#define W_PAGES_CHANGE_WORD LT("Change %s")
+#define W_PAGES_JONEMO_COULD_NOT_START_WHY LT("Jonemo could not start (%s). Reload to try again.")
+#define W_HOME_SCREEN_TAP_THREE_DOTS_BY_ADDRESS LT("Tap the three dots by the address.")
+#define W_HOME_SCREEN_TAP_SHARE_NO_DOTS_SIGN_THERE LT("Tap Share. With no dots, this sign is there itself.")
+#define W_HOME_SCREEN_SCROLL_DOWN_TAP_ADD_HOME LT("Scroll down and tap Add to Home Screen.")
+#define W_HOME_SCREEN_LEAVE_OPEN_AS_WEB_APP_TAP_ADD LT("Leave Open as Web App on, and tap Add.")
+#define W_HOME_SCREEN_TAP_SIGN_ADDRESS_BAR LT("Tap this sign in the address bar.")
+#define W_HOME_SCREEN_TAP_ADD LT("Tap Add.")
+#define W_HOME_SCREEN_OPEN_JONEMO_COM_SAFARI_APP LT("Open jonemo.com in Safari: this app can't put it on the home screen.")
+#define W_HOME_SCREEN_THERE_TAP_SHARE LT("There, tap Share.")
+#define W_HOME_SCREEN_THEN_ADD_HOME_SCREEN LT("Then Add to Home Screen.")
+#define W_HOME_SCREEN_OPEN_BROWSERS_MENU LT("Open your browser's menu.")
+#define W_HOME_SCREEN_TAP_ADD_HOME_SCREEN_OR_INSTALL LT("Tap Add to Home screen, or Install app.")
+#define W_HOME_SCREEN_JONEMO_HOME_SCREEN LT("Jonemo is on your home screen")
+#define W_LANGUAGE_LANGUAGE LT("Language")
+#define W_LANGUAGE_CHANGE_THE_LANGUAGE LT("Change the language?")
+#define W_LANGUAGE_PAGE_OPENS_AGAIN_LANGUAGE LT("The page opens again in %s. That closes the wallet that is open, so have your words on paper.")
+#define W_LANGUAGE_CHANGE_IT LT("Change it")
+#define W_MAKING_MADE_FROM_CHIPS_OWN_NOISE LT("Made from the chip's own noise")
+#define W_MAKING_WHEEL LT("22 spins for 12 words,\n43 for 24")
+#define W_MAKING_SEED_FROM_TEXT LT("Seed phrase from your text")
+#define W_MAKING_MAKING_THE_SEED LT("Making your seed phrase")
+#define W_MAKING_SLOW_PURPOSE_EVERY_GUESS_AT LT("Slow on purpose, so every guess at your text is slow too")
+#define W_MAKING_ANOTHER LT("Another")
+#define W_MAKING_ITS_WRITTEN LT("It's written")
+#define W_MAKING_TAP_WORD_CHANGE LT("Tap a word to change it")
+#define W_MAKING_TAP_AGAIN_OR_ROLL LT("Tap again, or swipe on it")
+#define W_MAKING_GIVES_12_WORD_SEED_SAME_AS_APP LT("Gives a 12-word seed phrase, the same as the app")
+#define W_MAKING_NO_TEXT LT("No text")
+#define W_MAKING_TEXT_DID_NOT_FIT_TRY_AGAIN LT("The text did not fit. Try again.")
+#define W_MAKING_HOW_MANY_WORDS_ARE_SEED LT("How many words are in your seed phrase?")
+#define W_MAKING_WHERE_SHOULD_SEED_MADE LT("Where should the seed phrase be made?")
+#define W_MAKING_HOW_SHOULD_MADE_WRITE_PAPER LT("How should it be made? You write it on paper")
+#define W_MAKING_BRING_SEED_FROM_PAPER LT("Enter the seed phrase from your paper")
+#define W_SEED_NOT_SAVED LT("Not saved")
+#define W_SEED_NOT_A_SEED LT("Not a seed phrase")
+#define W_SEED_SEED_COULD_NOT_KEPT_INSIDE LT("The seed phrase could not be kept on the device. It is in memory for now.")
+#define W_SEED_THOSE_WORDS_ARE_NOT_VALID_BIP LT("Those words are not a valid seed phrase.")
+#define W_SEED_NEW_SEED LT("New seed phrase")
+#define W_SEED_WRITE_BY_WORDS LT("Write this number down too. A different one next time means a typo.")
+#define W_SEED_WORDS_ONE_WAY LT("Your text makes your seed phrase. The phrase can't bring your text back.")
+#define W_SEED_CHECK_PAPER LT("Compare it with your paper. A different number means a typo.")
+#define W_SEED_PASS_NOW LT("Do you use a passphrase? Then add it now.")
+#define W_SEED_NEVER_SAVED LT("Never saved")
+#define W_SEED_NOT_A_TRANSACTION LT("Not a transaction")
+#define W_SEED_SOUND_WASNT_TRANSACTION_SIGN LT("That sound wasn't a transaction to sign.")
+#define W_SEED_CANT_SIGN_THIS LT("Can't sign this")
+#define W_SEED_SOUND_WASNT_SEED LT("That sound wasn't a seed phrase.")
+#define W_SEED_SEED_SOUND_WAS_DAMAGED LT("The sound was damaged.")
+#define W_SEED_SEED_HEARD LT("Seed phrase heard")
+#define W_SEED_WRITE_ON_PAPER LT("Write on paper")
+#define W_SEED_KEEP_SECRET LT("Keep these words secret.")
+#define W_SEED_ALL_SET LT("All set")
+#define W_SEED_ALL_SET_SAYS LT("Your seed phrase is ready to use.")
+#define W_SEED_NOT_CHANGED LT("Not changed")
+#define W_SEED_KEPT_SEED_COULD_NOT_DELETED LT("The kept seed phrase could not be deleted from the device.")
+#define W_SEED_SEED_COULD_NOT_KEPT_INSIDE_2 LT("The seed phrase could not be kept on the device.")
+#define W_SEED_FORGET_ON_RESTART LT("Stop saving the seed phrase?")
+#define W_SEED_TURN_OFF LT("Turn off")
+#define W_SEED_DELETES_SEED_KEPT_PUCK_WORKS LT("This deletes the seed phrase kept on the device. It works until the device restarts or is unplugged. After that, your paper is the only copy.")
+#define W_SEED_TURN_ON LT("Turn on")
+#define W_SEED_NOT_OPENED LT("Not opened")
+#define W_SEED_WALLET_COULD_NOT_READ_ONE LT("That wallet could not be read. The one before is still open.")
+#define W_SEED_KEPT_SEED LT("Kept seed phrase")
+#define W_SEED_SEED_KEPT_INSIDE_PUCK_NOT LT("The seed phrase kept on the device is not a valid one. Reset the device in Settings, General.")
+#define W_SEED_H_H_MIN_MIN LT("%d h %d min")
+#define W_SEED_DAYS_DAYS_H_H LT("%d days %d h")
+#define W_SEED_DAYS_DAYS LT("%d days")
+#define W_SEED_WALLET_COULD_NOT_READ LT("That wallet could not be read.")
+#define W_SEED_KEPT_SEED_COULD_NOT_READ LT("A kept seed phrase could not be read.")
+#define W_TYPING_WORD_N_ALL LT("Word %d of %d")
+#define W_TYPING_FIRST_LETTERS LT("Its first letters")
+#define W_TYPING_ALL_WORDS LT("All words")
+#define W_TYPING_N_WORDS_FIT LT("%d words fit")
+#define W_TYPING_COMPARE LT("Same on paper?")
+#define W_TYPING_TAP_CHANGE LT("Tap a word to change it")
+#define W_TYPING_WORD_WRONG LT("A word isn't right")
+#define W_TYPING_CHECK_WORDS LT("Check words")
+#define W_TYPING_GO_BACK LT("Go back?")
+#define W_TYPING_N_WORDS_DELETED LT("You entered %d of %d words. They will be deleted.")
+#define W_TYPING_ONE_WORD_DELETED LT("You entered 1 of %d words. It will be deleted.")
+#define W_TYPING_ALL_WORDS_DELETED LT("You entered all %d words. They will be deleted.")
+#define W_TYPING_LETTERS_DELETED LT("The letters you entered will be deleted.")
+#define W_TYPING_TEXT_DELETED LT("The text you entered will be deleted.")
+#define W_TYPING_KEEP_TYPING LT("Keep typing")
+#define W_TYPING_DELETE LT("Delete")
+#define W_TYPING_TAP_WRONG_ONE LT("Tap the one that differs from your paper")
+#define W_TYPING_WRITE_EXACTLY LT("Write it down exactly like this")
+#define W_TYPING_YOUR_TEXT LT("Your text")
+#define W_TYPING_TYPE_YOUR_TEXT LT("Type your text")
+#define W_TYPING_TYPE_PASSPHRASE LT("Exactly as you wrote it")
+#define W_TYPING_CHANGE_PASSPHRASE LT("Change passphrase")
+#define W_TYPING_FULL LT("Full: %s characters")
+#define W_TYPING_SLIDE_TO_MOVE LT("Hold space to move in the text")
+#define W_TYPING_PAD_TO_MOVE LT("Swipe under the keys to move")
+#define W_TYPING_SEED_TYPED LT("Seed phrase typed")
+#define W_SPIN_SPIN_N_ALL LT("Spin %d of %d")
+#define W_SPIN_SWIPE_AGAIN LT("Swipe again")
+#define W_SPIN_SPIN_A_SEED LT("Spin a seed phrase")
+#define W_SPIN_SWIPE_AROUND_SPIN LT("Swipe around to spin it")
+#define W_SPIN_HOLD_STILL_STOP_EACH_STOP_ADDS LT("Touch it to stop it")
+#define W_SPIN_REAL_SWIPE LT("Give it a real swipe")
+#define W_HIDDEN_SHOW_LETTERS LT("Show the letters")
+#define W_HIDDEN_HIDE_LETTERS LT("Hide the letters")
+#define W_HIDDEN_TRIED_N_STORY LT("Tried %d story")
+#define W_HIDDEN_TRIED_N_STORIES LT("Tried %d stories")
+#define W_HIDDEN_OPEN_THE_WALLET LT("Open the wallet")
+#define W_HIDDEN_EACH_NUMBER_ONCE LT("Each number once")
+#define W_HIDDEN_HIDDEN_WALLET LT("Hidden wallet")
+#define W_HIDDEN_YOUR_ORDER LT("Your order")
+#define W_HIDDEN_REMOVE_THE_ORDER LT("Remove the order")
+#define W_HIDDEN_REMOVED LT("Removed")
+#define W_HIDDEN_TRIES_STORIES_UNTIL_ONE_FITS LT("Tries stories until one fits your order, about %d on average")
+#define W_HIDDEN_WHICH_WORD_COMES_FIRST_SECOND LT("Which word comes first, second and so on. A random order is much harder to guess than a pattern.")
+#define W_HIDDEN_ANOTHER_ORDER LT("Another order")
+#define W_HIDDEN_GENERATE_HIDDEN_WALLET LT("Generate a hidden wallet")
+#define W_HIDDEN_WRITE_DOWN_STORY LT("Write down the story")
+#define W_HIDDEN_ORDER_FITS_STORY_AS_DONT LT("Your order fits this story as it is, so don't change a word. Next comes the order, for a paper of its own.")
+#define W_HIDDEN_NEXT_THE_ORDER LT("Next, the order")
+#define W_HIDDEN_WRITE_DOWN_ORDER LT("Write down the order")
+#define W_HIDDEN_OWN_PAPER_KEPT_APART_FROM LT("On its own paper, kept apart from the story. Without it, the actual wallet can't be found or opened, and this page doesn't keep it.")
+#define W_HIDDEN_LEAVE_THIS_WALLET LT("Leave this wallet?")
+#define W_HIDDEN_LOST_UNLESS_BOTH_STORY_ORDER LT("It is lost unless both the story and the order are written down.")
+#define W_HIDDEN_LEAVE_IT LT("Leave it")
+#define W_HIDDEN_THE_STORY LT("The story")
+#define W_HIDDEN_STORY_OR_POEM_HIDDEN_WALLET_OR LT("The story or poem of the hidden wallet, or its words, as written on the paper")
+#define W_HIDDEN_THE_ORDER LT("The order")
+#define W_HIDDEN_NUMBERS_FROM_OTHER_PAPER_12_24 LT("The numbers from the other paper, 12 to 24 of them")
+#define W_HIDDEN_PASSPHRASE LT("Passphrase")
+#define W_HIDDEN_EXTRA_WORD_OR_SENTENCE_ALSO LT("An extra word or sentence, also called the 25th word. Each one opens a different wallet, and none opens the usual one.")
+#define W_HIDDEN_WRITE_PAPER_EXACTLY_AS_TYPED LT("Write it on paper exactly as typed: capitals, spaces and punctuation all count. Without it, this wallet can't be opened, and this page doesn't keep it.")
+#define W_HIDDEN_USE_THIS_PASSPHRASE LT("Use this passphrase")
+#define W_HIDDEN_ADD_PASSPHRASE LT("Add passphrase")
+#define W_HIDDEN_REMOVE_PASSPHRASE LT("Remove passphrase")
+#define W_HIDDEN_WORD_ORDER_PASSPHRASE LT("your word order and your passphrase")
+#define W_HIDDEN_YOUR_WORD_ORDER LT("your word order")
+#define W_HIDDEN_YOUR_PASSPHRASE LT("your passphrase")
+#define W_HIDDEN_ACTUAL_WALLET LT("Actual wallet")
+#define W_HIDDEN_APPARENT_WALLET LT("Apparent wallet")
+#define W_CODE_TOO_LONG LT("Too long")
+#define W_CODE_TEXT_TOO_LONG_SHOW_AS_QR_CODES LT("This text is too long to show as QR codes.")
+#define W_SOUND_TYPE_LIVE LT("Type live")
+#define W_SOUND_CANT_WORK_OUT_SOUND_HERE_WHY LT("Can't work out the sound here: %s")
+#define W_SOUND_ENCRYPTED_PUCKS_KEY LT("Encrypted with the device's key.")
+#define W_SOUND_NOT_ENCRYPTED LT("Not encrypted.")
+#define W_SOUND_STARTING LT("Starting...")
+#define W_SOUND_PLAYING_N_ALL LT("Playing %d of %d")
+#define W_SOUND_TAP_ONCE_MORE_START_SOUND LT("Tap it once more to start the sound.")
+#define W_SOUND_PLAYED_N_TIMES_IF_PUCK_DIDNT LT("Played %d times. If the device didn't show it, play again.")
+#define W_SOUND_PUCK_OPEN_SOUND_TEST_TOO LT("On the device, open its Sound test too.")
+#define W_SOUND_TYPE_ANYTHING LT("Type anything")
+#define W_SOUND_SCAN_ITS_KEY LT("Scan its key")
+#define W_SOUND_GOT_IT LT("Got it")
+#define W_SOUND_TO_ENCRYPT LT("to encrypt")
+#define W_SOUND_GOT_PUCKS_KEY_WHAT_PLAY_NOW LT("Got the device's key. What you play now is encrypted.")
+#define W_SOUND_QR_ISNT_PUCK_KEY LT("That QR isn't a device's key.")
+#define W_SOUND_BROWSER_CANT_ENCRYPT_HERE LT("This browser can't encrypt here (it needs a secure https page).")
+#define W_SOUND_SOUND_LIBRARY_COULD_NOT_LOAD LT("The sound library could not load.")
+#define W_SOUND_PHONE_HELD_SOUND_BACK LT("the browser held the sound back")
+#define W_LISTEN_N_CHARACTERS LT("%d characters")
+#define W_LISTEN_N_A_SECOND LT(", %d a second")
+#define W_LISTEN_ONE_WAS_DAMAGED_KEEP_PLAYING LT("That one was damaged, keep playing")
+#define W_LISTEN_N_HEARD_HOW LT("%d heard, %s")
+#define W_LISTEN_LOCKED LT("locked")
+#define W_LISTEN_UNLOCKED LT("unlocked")
+#define W_LISTEN_SOME_UNLOCKED LT("some unlocked")
+#define W_LISTEN_JONEMO_COULD_NOT_START LT("Jonemo could not start listening. Restart the device and try again.")
+#define W_LISTEN_NO_MICROPHONE LT("No microphone")
+#define W_LISTEN_MICROPHONE_DID_NOT_START_HOLD LT("The microphone did not start. Hold BOOT for 3 seconds to set it up again.")
+#define W_LISTEN_N_ALL_NOT_CHECKED LT("%d of %d, not checked")
+#define W_LISTEN_PART_WAS_MISSED_KEEP_PLAYING LT("A part was missed, keep playing")
+#define W_LISTEN_LOCKED_ANOTHER_KEY_SCAN_AGAIN LT("Locked with another key: scan again")
+#define W_LISTEN_CANT_OPEN_IT LT("Can't open it")
+#define W_LISTEN_SOUND_WAS_LOCKED_ANOTHER_KEY LT("That sound was locked with another key. Scan the lock on the device again, then play it.")
+#define W_ADDRESSES_COIN_N_PRIVATE_KEY LT("%s %d, private key")
+#define W_ADDRESSES_PULL_DOWN_ADD_COINS LT("Pull down from the top\nto add coins")
+#define W_ADDRESSES_YOUVE_ADDED_ALL_COINS LT("You've added\nall the coins")
+#define W_WALLET_COPYING_IS_DANGEROUS LT("Copying it is dangerous")
+#define W_WALLET_COPYING_WHY LT("Other apps can read your private key. Are you sure?")
+#define W_WALLET_SHARING_IS_DANGEROUS LT("Sharing it is dangerous")
+#define W_WALLET_SHARING_WHY LT("Whoever gets your private key can take all the coins. Are you sure?")
+#define W_WALLET_HOLD_TO_COPY LT("Hold to copy")
+#define W_WALLET_NOW_TAP_COPY LT("Now tap it to copy")
+#define W_WALLET_NOW_TAP_SHARE LT("Now tap it to share")
+#define W_WALLET_HOLD_TO_SHARE LT("Hold to share")
+#define W_WALLET_DELETE_AFTER_USE LT("Delete it after use")
+#define W_WALLET_SHARED LT("Shared")
+#define W_WALLET_NOT_DONE LT("That didn't work")
+#define W_WALLET_ONLY_RECEIVING LT("Only receiving for now")
+#define W_WALLET_ADDRESS_N LT("address %d")
+#define W_WALLET_COIN_ADDRESS_N LT("%s address %d")
+#define W_WALLET_WORKING_IT_OUT LT("Working it out")
+#define W_WALLET_CHECK_IT LT("Check it")
+#define W_WALLET_SENDING_IT LT("Sending it")
+#define W_WALLET_SEND_IT LT("Send it")
+#define W_WALLET_NOT_SENT_WHY LT("Not sent: %s")
+#define W_WALLET_PUCK_OPEN_SIGN_TRANSACTION LT("On the device, open Sign a transaction and tap Listen. It shows a lock code: scan it, and the transaction goes to it encrypted.")
+#define W_WALLET_GOT_LOCK_HOLD_PUCK_NEAR_PLAY LT("Got the lock. Hold the device near and play the transaction.")
+#define W_WALLET_CHECK_TRANSACTION_PUCK_HOLD LT("Check the transaction on the device and hold to sign. Then scan the code it shows.")
+#define W_WALLET_PUCK_SIGNED_SAME_TRANSACTION LT("The device signed it, and it is the same transaction. Once it is sent it can't be taken back.")
+#define W_WALLET_PLAY_WITHOUT_IT LT("Play without it")
+#define W_WALLET_N_5_TIMES LT("5 times")
+#define W_WALLET_PASSPHRASE_TOO_LONG_PUCK LT("This passphrase is too long for the device. It takes up to about 180 letters.")
+#define W_WALLET_QR_ISNT_PUCKS_LOCK LT("That QR isn't the device's lock.")
+#define W_WALLET_THIS_WALLET LT("This wallet")
+#define W_WALLET_N_WORDS_PASSPHRASE LT("%d words and your passphrase")
+#define W_WALLET_PUCK_TAP_I_HAVE_WALLET_THEN LT("On the device, tap I have a seed phrase, then Listen for seed phrase. It shows a lock code. Scan it, and only your device can read the sound.")
+#define W_WALLET_GOT_LOCK_HOLD_PUCK_NEAR LT("Got the lock. Hold the two close together and play it.")
+#define W_WALLET_PUCK_NOW_SHOWS_EIGHT_LETTERS LT("The device now shows eight letters and digits. They have to be the same as these:")
+#define W_WALLET_SLOW LT("Slow")
+#define W_WALLET_NORMAL LT("Normal")
+#define W_WALLET_FAST LT("Fast")
+#define W_WALLET_FEE LT("Fee")
+#define W_WALLET_ONCE_SENT_CANT_TAKEN_BACK LT("Once it is sent it can't be taken back.")
+#define W_WALLET_WORKING_OUT_ADDRESSES LT("Working out your addresses")
+#define W_WALLET_WITH_YOUR_PASSPHRASE LT("With your passphrase")
+#define W_WALLET_SCAN_ONLINE_DEVICE_CAN_NEVER LT("Scan it on your online device. It can never spend.")
+#define W_WALLET_OPENS_WITH_ALSO LT("Opens this wallet with %s")
+#define W_WALLET_ITS_N_WORDS LT("Its %d words")
+#define W_WALLET_MADE_FROM_YOURS LT("Your text makes these %d words. They can't bring your text back.")
+#define W_WALLET_THESE_WORDS_PASSPHRASE_OPEN LT("These words and your passphrase open this wallet in other apps too.")
+#define W_WALLET_THESE_WORDS_OPEN_WALLET_OTHER LT("These words open this wallet in other apps too.")
+#define W_WALLET_FORGET_WATCH_KEY LT("Forget this watch key?")
+#define W_WALLET_REMOVE_NAME LT("Remove %s?")
+#define W_WALLET_REMOVE_THIS_WALLET LT("Remove this wallet?")
+#define W_WALLET_PAGE_STOPS_SHOWING_ADDRESSES LT("This page stops showing its addresses. Your coins stay where they are, and you can scan it again.")
+#define W_WALLET_GOES_FROM_PAGE_PHRASE_WORDS LT("It goes from this page: the phrase, its words and its addresses. Make sure you have written down anything you need.")
+#define W_WALLET_FORGET_IT LT("Forget it")
+#define W_WALLET_REMOVE_IT LT("Remove it")
+#define W_WALLET_WATCH_KEY_FORGOTTEN LT("Watch key forgotten")
+#define W_WALLET_WALLET_REMOVED LT("Wallet removed")
+#define W_WALLET_SEND_COIN LT("Send %s")
+#define W_WALLET_FROM_N LT("From #%d")
+#define W_WALLET_ADDRESS_TO_PAY LT("Address to pay")
+#define W_WALLET_AMOUNT_IN_COIN LT("Amount in %s")
+#define W_WALLET_EVERYTHING_LESS_FEE LT("Everything, less the fee")
+#define W_WALLET_SCAN_ADDRESS LT("Scan address")
+#define W_WALLET_ALL_OF_IT LT("All of it")
+#define W_WALLET_CHECK_BEFORE_SEND LT("Check before you send")
+#define W_WALLET_AS_QR_CODE LT("As a QR code")
+#define W_WALLET_FOR_A_PHONE LT("for another device")
+#define W_WALLET_READY_TO_SEND LT("Ready to send")
+#define W_WALLET_SIGN_PUCK LT("Sign it on the device")
+#define W_WALLET_SCAN_ITS_LOCK LT("Scan its lock")
+#define W_WALLET_SCAN_SIGNED_TRANSACTION LT("Scan signed transaction")
+#define W_WALLET_PLAY_MY_PUCK LT("Play to my device")
+#define W_WALLET_SCAN_SIGN LT("Scan it to sign")
+#define W_WALLET_SENT LT("Sent")
+#define W_WALLET_PAYMENT_WAY_TAKES_FEW_MINUTES LT("The payment is on its way. It takes a few minutes to confirm.")
+#define W_WALLET_IF_CHOSE_USE_ONCE_PUCK_WIPE LT("If you chose Use once on the device, wipe it now.")
+#define W_WALLET_SEE_IT_ONLINE LT("See it online")
+#define W_WALLET_SAVED_AS_PICTURE LT("Saved as a picture")
+#define W_PANEL_QR_READER_COULD_NOT_LOAD LT("The QR reader could not load.")
+#define W_PANEL_FRONT_CAMERA LT("Front camera")
+#define W_PANEL_CAMERA_NOT_AVAILABLE_HERE LT("The camera is not available here. Allow the camera for this page.")
+#define W_PANEL_BROWSER_CANT_USE_CAMERA_HERE LT("This browser can't use the camera here.")
+#define W_PANEL_CANT_REACH_NETWORK_DEVICE LT("Can't reach the network. This device is offline, or something here blocks this page from the network.")
+#define W_PANEL_ADDRESS_HAS_NO_COIN_SEND_YET LT("This address has no %s to send yet.")
+#define W_PANEL_PAY LT("Pay")
+#define W_PANEL_TO_N LT("To (%d)")
+#define W_PANEL_BACK_ADDRESS LT("Back to this address")
+#define W_PANEL_NETWORK_FEE_AT_MOST LT("Network fee, at most")
+#define W_PANEL_NETWORK_FEE LT("Network fee")
+#define W_PANEL_TOTAL_LEAVING LT("Total leaving")
+#define W_PANEL_ISNT_WHOLE_SIGNED_PAYMENT_SCAN LT("That isn't a whole signed payment. Scan it again.")
+#define W_PANEL_SIGNED_PAYMENT_COIN_NOT_OTHER LT("This signed payment is for %s, not %s.")
+#define W_PANEL_A_PHRASE LT("A phrase")
+#define W_PANEL_STANDARD_BIP39_TEST_MNEMONIC LT("The standard BIP39 test mnemonic")
+#define W_PANEL_APPARENT_ACTUAL_WALLETS_24 LT("Apparent and actual wallets (24 words)")
+#define W_PANEL_N_1_SAME_ANSWERS_AS_OTHER_TOOLS LT("1. Same answers as other tools")
+#define W_PANEL_TYPE_THESE_INTO_PAGE_OR_INTO LT("Type these into this page, or into any other BIP39 tool or wallet, and you should get exactly these words and first addresses. A page that changed how keys are made would give different ones. This page checks itself when you open this section:")
+#define W_PANEL_PHRASE_STEP_PYTHON LT("The phrase step in Python")
+#define W_PANEL_CHECK_PHRASE_STEP_WITHOUT_PAGE LT("To check the phrase step without this page, run this Python (it needs the mnemonic package, the BIP39 reference code: pip install mnemonic):")
+#define W_PANEL_THE_ADDRESSES LT("The addresses")
+#define W_PANEL_ADDRESSES_PASTE_12_WORDS_INTO LT("For the addresses, paste the 12 words into Electrum or any BIP39 tool and look at the first receive address of a native segwit Bitcoin wallet and an Ethereum wallet.")
+#define W_PANEL_N_2_HONEST_RANDOMNESS LT("2. Honest randomness")
+#define W_PANEL_NEW_PHRASES_COME_ONLY_FROM LT("New phrases come only from your browser's own secure random source, crypto.getRandomValues, the one browsers use for encryption. Each word is picked with no bias, in the function randInt in js/page.js:")
+#define W_PANEL_N_3_KEYS_STAY_PAGE LT("3. Your keys stay on this page")
+#define W_PANEL_PAGE_GOES_ONLINE_ONLY_LOOK_UP LT("The page goes online only to look up the amount on an address you are looking at, or to send a payment, and then only to these block explorers: mempool.space, litecoinspace.org, insight.dash.org, api.blockcypher.com and ethereum-rpc.publicnode.com. What it sends is an address, a payment or a signed payment, never a phrase or a key. For full certainty, sign on a device that stays offline, and reset it afterwards.")
+#define W_PANEL_N_4_CHECK_FILES_ARE_PUBLISHED LT("4. Check that the files are the published ones")
+#define W_PANEL_EVERY_RELEASE_LISTS_SHA_256 LT("Every release lists the SHA-256 of each file in RELEASE.sha256, and every outside library is pinned to its exact published version, with its hash and source in external/SOURCES.md. Download the repository from GitHub, then run:")
+#define W_PANEL_THEN_RUN_OWN_COPY LT("Then run your own copy")
+#define W_PANEL_EVERY_LINE_SHOULD_SAY_OK_THEN LT("Every line should say OK. Then turn the internet off and open http://localhost:8000 in your browser. (Browsers won't run the page straight from a file, so the second line serves the folder on your own computer only.)")
+#define W_PANEL_PHRASE LT("Phrase")
+#define W_PANEL_APPARENT_24_WORDS_AS_WRITTEN LT("Apparent, 24 words as written")
+#define W_PANEL_APPARENT_BITCOIN LT("Apparent Bitcoin")
+#define W_PANEL_ORDER LT("Order")
+#define W_PANEL_ACTUAL_SAME_WORDS_ORDER LT("Actual, the same words in that order")
+#define W_PANEL_ACTUAL_BITCOIN LT("Actual Bitcoin")
+#define W_PANEL_N_12_WORDS LT("12 words")
+#define W_PANEL_CHECKING LT("checking...")
+#define W_PANEL_PAGE_GETS_SAME_WORDS_ADDRESSES LT("✓ This page gets the same words and addresses.")
+#define W_PANEL_PAGE_GETS_SOMETHING_DIFFERENT LT("✗ This page gets something different. Don't use it.")
+#define W_PANEL_COULDNT_CHECK_WHY LT("Couldn't check: %s")
+#define W_PANEL_ONLY_NUMBERS_GO_HERE_TYPED LT("Only numbers go here, and \"%s\" isn't one.")
+#define W_PANEL_THERE_NO_NUMBER_NUMBERS_GO LT("There is no %s: the numbers go from 1 to %d.")
+#define W_PANEL_NUMBERS_ARE_THERE_TWICE LT("%s are there twice")
+#define W_PANEL_NUMBERS_THERE_TWICE LT("%s is there twice")
+#define W_PANEL_NUMBERS_ARE_MISSING LT("%s are missing")
+#define W_PANEL_NUMBERS_IS_MISSING LT("%s is missing")
+#define W_PANEL_ONE_OTHER_EACH_NUMBER_FROM_1_N LT("%s, and %s. Each number from 1 to %d goes in once.")
+#define W_PANEL_ONE_EACH_NUMBER_FROM_1_N_GOES LT("%s. Each number from 1 to %d goes in once.")
+#define W_PANEL_ORDER_WORDS_AS_WRITTEN_ACTUAL LT("This order is the words as written, so the actual wallet would be the apparent one. Pick another order.")
+#define W_PANEL_ONE_STORY_TWO_WALLETS_WORDS_AS LT("One story, two wallets. Its words as written open the apparent wallet. The same words in your own order open the actual wallet. Someone who finds the story sees only the apparent wallet. To keep this secure, a hidden wallet always has %d words.")
+#define W_PANEL_MAKES_NEW_WALLET_PLACE_OPEN LT("This makes a new wallet in place of the open one, so make sure that one is written down.")
+#define W_PANEL_THERE_ARE_WORDS_WORDS_N LT("There are %s words and %d numbers. Each word needs its number.")
+#define W_PANEL_STORY_ORDER_DONT_BELONG LT("This story and this order don't belong together. Check the spelling of the story first, then each number.")
+#define W_PANEL_PHRASE_HAS_N_WORDS_NEW_HIDDEN LT("Your phrase has %d words, and a new hidden wallet always has %d. To open one you already have, type its %d numbers here.")
+#define W_PANEL_WORDS_PHRASE_DONT_MAKE_VALID LT("The words of this phrase don't make a valid mnemonic in this order. Check the order on your paper.")
+#define W_PANEL_WORDS_PHRASE_DONT_MAKE_VALID_2 LT("The words of this phrase don't make a valid mnemonic in this order. About one phrase in %d fits; change a word, or tap Generate a hidden wallet.")
+#define W_PANEL_NO_STORY_FITTED_AFTER_N_TRIES LT("No story fitted after %d tries. Try again, or try another order.")
+#define W_PANEL_SENT_TEXT_N_BYTES_S_S LT("Sent \"%s\" in %d bytes, %s s, encrypted with the device's key.")
+#define W_PANEL_SENT_TEXT_N_BYTES_S_S_NOT LT("Sent \"%s\" in %d bytes, %s s, not encrypted.")
+#define W_PANEL_MORE_WAITING LT("More waiting...")
+#define W_PANEL_TAP_TYPE_LIVE_AGAIN_LET_SOUND LT("Tap Type live again to let the sound out.")
+#define W_PANEL_PUCK_OPEN_SOUND_TEST_THEN LT("On the device, open its Sound test. Then type here; each pause sends the new letters.")
+#define W_PANEL_TEXT_N_BYTES_SOUND_LABEL_CHECK LT("%s, %d bytes in sound with the label, check and encryption, in 1 part. One round plays in %s s.")
+#define W_PANEL_TEXT_N_BYTES_SOUND_LABEL_CHECK_2 LT("%s, %d bytes in sound with the label, check and encryption, in %s parts. One round plays in %s s.")
+#define W_PANEL_N_BYTE_TEXT LT("%d byte of text")
+#define W_PANEL_N_BYTES_TEXT LT("%d bytes of text")
+#define W_PANEL_KEEP_OWN_COPY_PAGE_WORKS_EVEN LT("Keep your own copy of this page, so it works even if this website is ever gone. It is the same files as on GitHub, and it runs with the internet off.")
+#define W_PANEL_DOWNLOAD_ZIP_FROM_GITHUB_UNZIP LT("Download the zip from GitHub and unzip it on a computer.")
+#define W_PANEL_CHECK_FILES_FOLDER_RUN LT("Check the files: in the folder, run sha256sum -c RELEASE.sha256. Every line should say OK.")
+#define W_PANEL_RUN_PYTHON3_M_HTTP_SERVER_8000 LT("Run python3 -m http.server 8000 in the folder, turn the internet off, and open http://localhost:8000.")
+#define W_PANEL_KEEP_ZIP_PAPER_USB_STICK_OR LT("Keep the zip with your paper, on a USB stick or a second computer.")
+#define W_PANEL_BROWSERS_WONT_RUN_PAGE LT("Browsers won't run the page straight from a file, so step 3 serves the folder on your own computer only.")
+#define W_PANEL_YOUR_OWN_COPY LT("Your own copy")
+#define W_PANEL_STEP_N_ALL LT("Step %d of %d")
+#define W_PANEL_WHY_A_SERVER LT("Why a server")
+#define W_PAY_TYPE_AMOUNT_LIKE_0_0015 LT("Type an amount like 0.0015")
+#define W_PAY_TOO_MANY_DIGITS_AFTER_POINT_AT LT("Too many digits after the point (at most %d)")
+#define W_PAY_NOT_VIEW_ONLY_KEY_FROM_CARDS LT("This is not a view-only key from Cards")
+#define W_PAY_KEY_CAN_SPEND_ONLY_VIEW_ONLY LT("This key can spend. Only a view-only key belongs on an online device.")
+#define W_PAY_COIN_KEY_NOT_ACCOUNT_KEY LT("The %s key is not an account key")
+#define W_PAY_NO_COINS_FOUND_VIEW_ONLY_KEY LT("No coins found in this view-only key")
+#define W_PAY_ETHEREUM_NETWORK_ERROR LT("Ethereum network error")
+#define W_PAY_NOT_ETHEREUM_ADDRESS LT("This is not an Ethereum address")
+#define W_PAY_ETHEREUM_ADDRESS_HAS_TYPO LT("This Ethereum address has a typo (its checksum is wrong)")
+#define W_PAY_NOT_COIN_ADDRESS LT("This is not a %s address")
+#define W_PAY_NOT_ENOUGH_COIN_PAY_NETWORK LT("Not enough %s to pay the network fee")
+#define W_PAY_AMOUNT_TOO_SMALL_SEND_COIN LT("That amount is too small to send on %s")
+#define W_PAY_NOT_ENOUGH_COIN_HAVE_HAD_NEEDS LT("Not enough %s: you have %s, and this needs %s with the fee")
+#define W_PAY_NOT_ENOUGH_ETH_NEEDS_NEEDED_AT LT("Not enough ETH: this needs %s at most, with the fee")
+#define W_PAY_NOT_PAYMENT_SIGN_FROM_CARDS LT("This is not a payment to sign from Cards")
+#define W_PAY_PAGE_CANNOT_SIGN_COIN_YET LT("This page cannot sign %s yet")
+#define W_PAY_PAYMENT_ANOTHER_ETHEREUM LT("This payment is for another Ethereum network (chain %d)")
+#define W_PAY_COIN_N_PAYMENT_DOES_NOT_BELONG LT("Coin %d in this payment does not belong to this wallet")
+#define W_PAY_COIN_N_DOES_NOT_MATCH_EARLIER LT("Coin %d does not match the earlier transaction it comes from")
+#define W_PAY_COIN_N_HAS_NO_AMOUNT LT("Coin %d has no amount")
+#define W_PAY_ONE_OUTPUT_GOES_KIND_ADDRESS LT("One output goes to a kind of address this page cannot read.")
+#define W_PAY_PAYMENT_SENDS_OUT_MORE_THAN LT("This payment sends out more than it spends")
+#define W_PAY_NETWORK_FEE_MORE_THAN_TENTH LT("The network fee is more than a tenth of the amount sent.")
+#define W_PAY_EVERYTHING_GOES_BACK_OWN LT("Everything goes back to your own change address.")
+#define W_PAY_NOT_SIGNED_PAYMENT_FROM_CARDS LT("This is not a signed payment from Cards")
+#define W_PAY_UNKNOWN_COIN_COIN LT("Unknown coin %s")
+#define W_PAY_SIGNED_PAYMENT_DIFFERENT_COIN LT("The signed payment is for a different coin")
+#define W_PAY_SIGNED_PAYMENT_NOT_ONE_PHONE LT("The signed payment is not the one that was made here")
+#define W_SIGN_NOT_SIGNED LT("Not signed")
+#define W_SIGN_TRANSACTION_SIGNED LT("Transaction signed")
+#define W_SIGN_SIGNING LT("Signing")
+#define W_SIGN_CHECK_BEFORE_SIGN LT("Check before you sign")
+#define W_SIGN_AMOUNT_ETH LT("%s eth")
+#define W_SIGN_FEE_AT_MOST_FEE_ETH LT("Fee at most %s ETH")
+#define W_SIGN_FROM_ADDRESS_N LT("From your address %d to")
+#define W_SIGN_FEE_FEE_UNIT LT("Fee %s %s")
+#define W_SIGN_HOLD_TO_SIGN LT("Hold to sign")
+#define W_SIGN_DONT_SIGN LT("Don't sign")
+#define W_SIGNING_ON_THE_PHONE LT("On the other device")
+#define W_SIGNING_SIGN_A_TRANSACTION LT("Sign a transaction")
+#define W_SIGNING_JONEMO_PHONE_CREATE_TAP_PLAY LT("Create it there in Jonemo and tap Play to the device. Then tap Listen here.")
+#define W_SIGNING_WIPE_PUCK LT("Wipe the device")
+#define W_SIGNING_LISTEN LT("Listen")
+#define W_SIGNING_PUCK_IS_EMPTY LT("The device is empty")
+#define W_SIGNING_SEED_WIPED_FROM_PUCK_CAN LT("The seed phrase is wiped from the device. You can turn it off, or enter it again for another transaction.")
+#define W_SIGNING_WIPE_PUCK_2 LT("Wipe the device?")
+#define W_SIGNING_WIPES_SEED_FROM_PUCKS_MEMORY LT("This wipes the seed phrase from the device. Your words on paper bring it back.")
+#define W_SIGNING_SENT LT("Sent?")
+#define W_SIGNING_ONCE_APP_HAS_SENT_TRANSACTION LT("Once the app has sent the transaction, wipe the device, or sign another transaction first.")
+#define W_SIGNING_ANOTHER_TRANSACTION LT("Sign another")
+#define W_PAYMENT_ANOTHER_NETWORK LT("This transaction is for another Ethereum network (chain %d).")
+#define W_PAYMENT_NOT_TRANSACTION_SIGN_FROM LT("This is not a transaction to sign from Jonemo.")
+#define W_PAYMENT_TRANSACTION_HAS_NO_COIN LT("This transaction has no coin.")
+#define W_PAYMENT_JONEMO_CANNOT_SIGN_COIN_YET LT("Jonemo cannot sign %s yet.")
+#define W_PAYMENT_NOT_ENOUGH_MEMORY_TRANSACTION LT("Not enough memory for this transaction.")
+#define W_PAYMENT_TRANSACTION_DAMAGED_DOES_NOT LT("This transaction is damaged (it does not decode).")
+#define W_PAYMENT_ETHEREUM_TRANSACTION_TOO_LONG LT("This Ethereum transaction is too long.")
+#define W_PAYMENT_ETHEREUM_TRANSACTION_HAS_NO LT("This Ethereum transaction has no address number.")
+#define W_PAYMENT_ETHEREUM_TRANSACTION_HAS_NO_2 LT("This Ethereum transaction has no network.")
+#define W_PAYMENT_ETHEREUM_TRANSACTION_HAS_NO_3 LT("This Ethereum transaction has no nonce.")
+#define W_PAYMENT_ETHEREUM_TRANSACTION_HAS_NO_4 LT("This Ethereum transaction has no tip.")
+#define W_PAYMENT_ETHEREUM_TRANSACTION_HAS_NO_5 LT("This Ethereum transaction has no fee.")
+#define W_PAYMENT_ETHEREUM_TRANSACTION_HAS_NO_6 LT("This Ethereum transaction has no gas.")
+#define W_PAYMENT_ETHEREUM_TRANSACTION_HAS_NO_7 LT("This Ethereum transaction has no amount.")
+#define W_PAYMENT_NOT_ETHEREUM_ADDRESS LT("This is not an Ethereum address.")
+#define W_PAYMENT_ETHEREUM_ADDRESS_HAS_TYPO LT("The Ethereum address has a typo (its capital letters don't check out).")
+#define W_PAYMENT_TRANSACTION_USES_ADDRESS LT("This transaction uses an address number Jonemo doesn't know.")
+#define W_PAYMENT_COULD_NOT_MAKE_KEY_TRANSACTION LT("Could not make the key for this transaction.")
+#define W_PAYMENT_TRANSACTIONS_FEE_TOO_BIG_REAL LT("This transaction's fee is too big to be real.")
+#define W_PAYMENT_TRANSACTION_DAMAGED_OR_KIND LT("This transaction is damaged or of a kind Jonemo doesn't read (it needs a PSBT version 0, up to %d coins and outputs).")
+#define W_PAYMENT_COIN_N_TRANSACTION_DOES_NOT LT("Coin %d in this transaction does not belong to this wallet.")
+#define W_PAYMENT_COIN_N_HAS_NO_AMOUNT LT("Coin %d has no amount.")
+#define W_PAYMENT_COIN_N_NOT_AT_SEEDS_ADDRESS LT("Coin %d is not at this wallet's address.")
+#define W_PAYMENT_COIN_N_HAS_NO_EARLIER LT("Coin %d has no earlier transaction attached.")
+#define W_PAYMENT_COIN_N_S_EARLIER_TRANSACTION LT("Coin %d's earlier transaction is damaged.")
+#define W_PAYMENT_COIN_N_DOES_NOT_MATCH_EARLIER LT("Coin %d does not match the earlier transaction it comes from.")
+#define W_PAYMENT_CAME_BEFORE_WITH_OTHER_AMOUNTS LT("This payment came before with other amounts, so it isn't signed. Whoever made it may be hiding a high fee.")
+#define W_PAYMENT_THESE_AMOUNTS_DONT_ADD_UP LT("These amounts don't add up.")
+#define W_PAYMENT_UNKNOWN_KIND_ADDRESS LT("unknown kind of address")
+#define W_PAYMENT_TRANSACTION_SENDS_OUT_MORE LT("This transaction sends out more than it spends.")
+#define W_PAYMENT_NOT_ENOUGH_MEMORY_SIGN LT("Not enough memory to sign.")
+#define W_PAYMENT_COIN_N_DOES_NOT_BELONG_SEED LT("Coin %d does not belong to this wallet.")
+#define W_PAYMENT_TRANSACTION_TOO_BIG_SIGN LT("This transaction is too big to sign.")
+#define W_PAYMENT_SIGNING_FAILED LT("Signing failed.")
+#define W_PAYMENT_SIGNED_TRANSACTION_TOO_LONG LT("The signed transaction is too long for the device's screen buffer.")
+#define W_PAYMENT_ETHEREUM_TRANSACTION_TOO_BIG LT("This Ethereum transaction is too big.")
+#define W_PAYMENT_SIGNED_TRANSACTION_TOO_LONG_2 LT("The signed transaction is too long.")
+#define W_PAYMENT_KEYS_ARE_LOCKED LT("The keys are locked.")
+#define W_CARD_NO_SEED LT("No seed phrase")
+#define W_CARD_BRING_SEED_PUCK_FIRST LT("Enter your seed phrase on the device first.")
+#define W_CARD_FROM_SD_CARD LT("From the SD card")
+#define W_RECORDER_WHAT_N_MIN_LEFT LT("%s: %d min left")
+#define W_RECORDER_WHAT_N_S_LEFT LT("%s: %d s left")
+#define W_RECORDER_N_MIN_LEFT LT("%d min left")
+#define W_RECORDER_N_S_LEFT LT("%d s left")
+#define W_TRAY_TRAY_N LT("Tray %d")
+#define W_TRAY_N_PEOPLE_WHAT LT("%d people %s")
+#define W_TRAY_AND LT(" and ")
+#define W_TRAY_YOU LT("You")
+#define W_TRAY_DAD LT("Dad")
+#define W_TRAY_MOM LT("Mom")
+#define W_TRAY_N_CLICK LT("%d click")
+#define W_TRAY_N_CLICKS LT("%d clicks")
+#define W_TRAY_N_PEOPLE LT("%d people")
+#define W_TRAY_SLOTS_SLOTS_N_PERSON LT("%s slots, %d person")
+#define W_TRAY_SLOTS_SLOTS_N_PEOPLE LT("%s slots, %d people")
+#define W_TRAY_NAME_GETS_ALL_LANDS_HERE LT("%s gets all that lands here")
+#define W_TRAY_NAMES_SPLIT_WHAT_LANDS_HERE LT("%s split what lands here")
 #define W_LINE_ITS_SUNNY "It's sunny"
 #define W_LINE_ITS_RAINING "It's raining"
 #define W_LINE_ITS_SNOWING "It's snowing"
@@ -558,151 +564,154 @@
 #define W_LINE_ITS_CLOUDY "It's cloudy"
 #define W_LINE_ITS_WINDY "It's windy"
 #define W_LINE_ITS_LOVELY "It's lovely"
-#define W_WIFI_NAME_PASSWORD_WORD "%s   password %s"
-#define W_WIFI_SEND_AGAIN ". Send it again: the device needs it to start."
-#define W_WIFI_NOTHING_CHANGED ", so nothing changed."
-#define W_WIFI_FAULT "%s: %s, %d KB free, %d in one piece"
-#define W_WIFI_NETWORK "Network"
-#define W_WIFI_EVENTS "Events"
-#define W_WIFI_STORAGE "Storage"
-#define W_WIFI_MODE "Mode"
-#define W_WIFI_FINISH_WALLET_FIRST_ISNT_KEPT "Finish with your wallet first: it isn't kept on the device, and a restart clears it."
-#define W_WIFI_PUCK_TAKES_FROM_FILE "This device takes it from a file: Settings, General, Software update, From a file."
-#define W_WIFI_FORGOTTEN "Forgotten"
-#define W_WIFI_PUCK_JOINS_NO_WI_FI_ANY_MORE "The device joins no Wi-Fi any more."
-#define W_WIFI_YOUR_WI_FI "Your Wi-Fi"
-#define W_WIFI_UPDATES_OFF "Updates are off"
-#define W_WIFI_UPDATES_NEED_WI_FI "They come over Wi-Fi, and the device isn't on one yet."
-#define W_WIFI_ASK "Use Wi-Fi?"
-#define W_WIFI_ASK_WIFI "With Wi-Fi, it can send coins and get software updates on its own."
-#define W_WIFI_ASK_COLD "Offline is \"cold\": the key never touches the online device that you sync with."
-#define W_WIFI_ASK_USE "Use Wi-Fi"
-#define W_WIFI_ASK_OFFLINE "Stay offline"
-#define W_WIFI_ASK_YES "Yes"
-#define W_WIFI_ASK_NO "No"
-#define W_WIFI_CONNECTED "Connected"
-#define W_WIFI_ASK_ITSELF "Update automatically?"
-#define W_WIFI_FORGET "Forget"
-#define W_WIFI_CHANGE "Change"
-#define W_WIFI_RECEIVING_JONEMO_VERSION_N "Receiving Jonemo %s\n%d%%"
-#define W_WIFI_JOINING_NAME "Joining %s"
-#define W_WIFI_WI_FI_SET "Wi-Fi is set"
-#define W_WIFI_WI_FI "It's on your Wi-Fi"
-#define W_WIFI_UPDATED_JONEMO_VERSION "Updated to Jonemo %s\nRestarting"
-#define W_WIFI_ONE_MOMENT "One moment"
-#define W_WIFI_PUCK_WI_FI_RIGHT_NOW_TRY "The device is on your Wi-Fi right now. Try again in a few seconds."
-#define W_WIFI_STARTING_WI_FI "Starting Wi-Fi"
-#define W_WIFI_WI_FI_DID_NOT_START "Wi-Fi did not start"
-#define W_WIFI_UNPLUG_PUCK_PLUG_AGAIN_TRY "Unplug the device, plug it in again and try once more."
-#define W_WIFI_PUCK_HAS_NO_SECOND_PLACE "This device has no second place for software. Flash it once by USB."
-#define W_WIFI_FILE_WRONG_SIZE "The file is the wrong size."
-#define W_WIFI_CANCELLED_ON_PUCK "Cancelled on the device"
-#define W_WIFI_UPLOAD_STOPPED_PART_WAY "The upload stopped part way"
-#define W_WIFI_NOT_FILE_PUCK "That is not a file for this device."
-#define W_WIFI_FILE_VERSION_OLDER_THAN "That file is %s, older than this device's %s, so nothing changed."
-#define W_WIFI_COULD_NOT_START_WRITING "Could not start writing."
-#define W_WIFI_COULD_NOT_WRITE_NEW_VERSION "Could not write the new version."
-#define W_WIFI_FILE_FAILED_CHECK "The file failed its check"
-#define W_WIFI_COULD_NOT_SWITCH_NEW_VERSION "Could not switch to the new version."
-#define W_WIFI_PASSWORD_WAS_NOT_RIGHT "The password was not right."
-#define W_WIFI_WRONG_PASSWORD "Wrong password"
-#define W_WIFI_NETWORK_NOT_REACH "That network is not in reach."
-#define W_WIFI_NETWORK_DID_NOT_ANSWER "The network did not answer."
-#define W_WIFI_JONEMO_BUSY_TRY_AGAIN "Jonemo is busy. Try again."
-#define W_WIFI_OWN_NETWORK "Own network"
-#define W_WIFI_RADIO "Radio"
-#define W_WIFI_LOOKING_WI_FI "Looking for Wi-Fi"
-#define W_WIFI_ANOTHER_ONE "Another network"
-#define W_WIFI_ON_MY_PHONE "Set it on my phone"
-#define W_WIFI_ITS_NAME "Its name"
-#define W_WIFI_ENTER_PASSWORD "Enter the password"
-#define W_WIFI_CONNECT_TO "Connect to Wi-Fi"
-#define W_WIFI_CONNECT "Connect"
-#define W_UPDATE_UPDATED_TO "Updated to %s"
-#define W_UPDATE_UPDATED_FROM "from %s"
-#define W_UPDATE_UPDATED_WORD "Updated"
-#define W_UPDATE_WHATS_NEW "What's new"
-#define W_UPDATE_WHY_NO_LOOK "Check for updates is off, so none comes by itself"
-#define W_UPDATE_WHY_NO_WIFI "No Wi-Fi yet, so none comes by itself"
-#define W_UPDATE_WHY_SKIPPED "You skipped the newest one"
-#define W_UPDATE_WHY_PUT_OFF "Put off until %s"
-#define W_UPDATE_WHY_NO_COPY "A wallet has no copy yet, so it asks first"
-#define W_UPDATE_WHY_ASKS "Auto update is off, so it asks first"
-#define W_UPDATE_STAY_OFFLINE "Staying offline?"
-#define W_UPDATE_STAY_OFFLINE_STEPS "Reset, go online, update, and reset again. Then enter your words from paper."
-#define W_UPDATE_STAY_OFFLINE_RESET "Reset"
-#define W_UPDATE_GO_ONLINE "Go online"
-#define W_UPDATE_JONEMO_COULD_NOT_CHANGE_OVER "Jonemo could not change over."
-#define W_UPDATE_ALL_UP_DATE "All up to date"
-#define W_UPDATE_NEW_VERSION_DID_NOT_COME "The new version did not come."
-#define W_UPDATE_NOT_THERE_YET "Not there yet"
-#define W_UPDATE_JONEMO_NEEDS_NEW_VERSION_START "Jonemo needs a new version to start. Back tries again."
-#define W_UPDATE_FILE "File"
-#define W_UPDATE_NOT_THIS_TIME "Not this time"
-#define W_UPDATE_NEW_VERSION_ISNT_READY_YET "The new version isn't ready yet. Jonemo looks again later."
-#define W_UPDATE_LOOKING_NEW_VERSION "Looking for a new version"
-#define W_UPDATE_PUT_NEWEST_VERSION_OVER_CABLE "Put the newest version on over the cable once, at install.jonemo.com."
-#define W_UPDATE_NEW_VERSION_DID_NOT_COME_WHOLE "The new version did not come whole."
-#define W_UPDATE_NEW_VERSION_DID_NOT_START "The new version did not start."
-#define W_UPDATE_KEPT_RESTARTING "%s kept restarting"
-#define W_UPDATE_BACK_ON "You're back on %s. The next version comes by itself."
-#define W_UPDATE_BACK_ON_ASKS "You're back on %s."
-#define W_UPDATE_CRASHED_TIMES "Jonemo restarted\n%d times"
-#define W_UPDATE_CRASHED_RESET "Reset the settings?"
-#define W_UPDATE_CRASHED_RESET_SEED "Reset the settings?\nYour seed phrase stays."
-#define W_UPDATE_CRASHED_YES "Reset settings"
-#define W_UPDATE_CRASHED_NO "Not now"
-#define W_UPDATE_GITHUB_DID_NOT_ANSWER "GitHub did not answer."
-#define W_UPDATE_GITHUB_GAVE_ANSWER_JONEMO_DOES "GitHub gave an answer Jonemo does not know."
-#define W_UPDATE_THERE_NO_ROOM_NEW_VERSION "There is no room for a new version."
-#define W_UPDATE_STOPPED "Stopped."
-#define W_UPDATE_CONNECTION_DROPPED_TOO_OFTEN "The connection dropped too often."
-#define W_UPDATE_NEW_VERSION_NOT_THERE_YET "The new version is not there yet."
-#define W_UPDATE_NEW_VERSION_HAS_WRONG_SIZE "The new version has the wrong size."
-#define W_UPDATE_NEW_VERSION_CHANGED_WAY "The new version changed on the way."
-#define W_UPDATE_NOT_VERSION_SAYS "That is not the version it says."
-#define W_UPDATE_LAST "Last download"
-#define W_UPDATE_TIME_FETCHED "Fetched in %d.%d s"
-#define W_UPDATE_TIME_CLEARED "Room made in %d.%d s"
-#define W_UPDATE_TIME_WRITTEN "Written in %d.%d s"
-#define W_UPDATE_TIME_NONE "The next one is measured."
-#define W_UPDATE_JONEMO_COULD_NOT_WRITE "Jonemo could not write it."
-#define W_UPDATE_NEW_VERSION_DID_NOT_ARRIVE "The new version did not arrive whole."
-#define W_UPDATE_NEW_VERSION_FAILED_CHECK "The new version failed its check."
-#define W_UPDATE_WI_FIS_PASSWORD_HAS_CHANGED "Your Wi-Fi's password has changed."
-#define W_UPDATE_WI_FI_NOT_REACH "Your Wi-Fi is not in reach."
-#define W_UPDATE_WI_FI_DID_NOT_ANSWER "Your Wi-Fi did not answer."
-#define W_UPDATE_ALMOST_READY_TRY_AGAIN_MINUTE "It is almost ready. Try again in a minute."
-#define W_UPDATE_NEW_VERSION_NOT_SIGNED_BY_US "The new version is not signed by us, so Jonemo left it."
-#define W_KEEP_WHAT "What is a seed phrase?"
-#define W_KEEP_WHAT_IS "12 to 24 words that open your wallet, on any device."
-#define W_KEEP_WHAT_LOSE "Whoever has them can spend your coins. If you lose them, your coins are lost too."
-#define W_KEEP_MORE "Tell me more"
-#define W_KEEP_WHERE "Where will you keep it?"
-#define W_KEEP_ON_PAPER "On paper, always"
-#define W_KEEP_ON_DEVICE "On this device"
-#define W_KEEP_ON_CARD "On an SD card"
-#define W_KEEP_SAYS_NONE "The device forgets it as soon as\nyou restart or power it off."
-#define W_KEEP_SAYS_DEVICE "It stays after a restart,\nlocked with a PIN."
-#define W_KEEP_SAYS_CARD "A stolen device has nothing on it.\nLock the card, or hide it\nas well as your paper."
-#define W_KEEP_SAYS_BOTH "It stays, locked with a PIN.\nLock the card too, or hide it\nas well as your paper."
-#define W_KEEP_CARD_COPY "Your seed phrase goes on it. No card here? Tap Next, and make the copy later: Settings > Security > Backup."
-#define W_KEEP_CARD_START "Your seed phrase is on it. To enter the words from paper, swipe up."
-#define W_SETUP_CAN_SEE "Can you see this?"
-#define W_SETUP_HOLD_IF_SO "Hold\nif you\ncan"
-#define W_SETUP_CANT_READ "If not, just wait.\nIt switches in %d s."
-#define W_SETUP_TALK_KEEP_ONE_SHOWS_VOICE "Talk, and keep the one that shows your voice"
-#define W_SETUP_ONE_HEARS_ME "This one hears me"
-#define W_ABOUT_MAIN_LOOP "main loop"
-#define W_ABOUT_FPS "%d fps"
-#define W_ABOUT_FPS_MS "%d fps, %d ms"
-#define W_ABOUT_KIND_FPS_MS_MOST "%s %d fps, %d-%d ms"
+#define W_WIFI_NAME_PASSWORD_WORD LT("%s   password %s")
+#define W_WIFI_SEND_AGAIN LT(". Send it again: the device needs it to start.")
+#define W_WIFI_NOTHING_CHANGED LT(", so nothing changed.")
+#define W_WIFI_FAULT LT("%s: %s, %d KB free, %d in one piece")
+#define W_WIFI_NETWORK LT("Network")
+#define W_WIFI_EVENTS LT("Events")
+#define W_WIFI_STORAGE LT("Storage")
+#define W_WIFI_MODE LT("Mode")
+#define W_WIFI_FINISH_WALLET_FIRST_ISNT_KEPT LT("Finish with your wallet first: it isn't kept on the device, and a restart clears it.")
+#define W_WIFI_PUCK_TAKES_FROM_FILE LT("This device takes it from a file: Settings, General, Software update, From a file.")
+#define W_WIFI_FORGOTTEN LT("Forgotten")
+#define W_WIFI_PUCK_JOINS_NO_WI_FI_ANY_MORE LT("The device joins no Wi-Fi any more.")
+#define W_WIFI_YOUR_WI_FI LT("Your Wi-Fi")
+#define W_WIFI_UPDATES_OFF LT("Updates are off")
+#define W_WIFI_UPDATES_NEED_WI_FI LT("They come over Wi-Fi, and the device isn't on one yet.")
+#define W_WIFI_ASK_ONLINE LT("Online?")
+#define W_WIFI_ASK_WIFI LT("Signs and sends by itself. No other device needed.")
+#define W_WIFI_ASK_NO_NET LT("Offline?")
+#define W_WIFI_ASK_ALSO LT("Cold")
+#define W_WIFI_ASK_COLD LT("Another device goes online, this one only signs. The most secure way.")
+#define W_WIFI_ASK_USE LT("Go online")
+#define W_WIFI_ASK_OFFLINE LT("Stay offline")
+#define W_WIFI_ASK_YES LT("Yes")
+#define W_WIFI_ASK_NO LT("No")
+#define W_WIFI_CONNECTED LT("Connected")
+#define W_WIFI_ASK_ITSELF LT("Update automatically?")
+#define W_WIFI_FORGET LT("Forget")
+#define W_WIFI_CHANGE LT("Change")
+#define W_WIFI_RECEIVING_JONEMO_VERSION_N LT("Receiving Jonemo %s\n%d%%")
+#define W_WIFI_JOINING_NAME LT("Joining %s")
+#define W_WIFI_WI_FI_SET LT("Wi-Fi is set")
+#define W_WIFI_WI_FI LT("It's on your Wi-Fi")
+#define W_WIFI_UPDATED_JONEMO_VERSION LT("Updated to Jonemo %s\nRestarting")
+#define W_WIFI_ONE_MOMENT LT("One moment")
+#define W_WIFI_PUCK_WI_FI_RIGHT_NOW_TRY LT("The device is on your Wi-Fi right now. Try again in a few seconds.")
+#define W_WIFI_STARTING_WI_FI LT("Starting Wi-Fi")
+#define W_WIFI_WI_FI_DID_NOT_START LT("Wi-Fi did not start")
+#define W_WIFI_UNPLUG_PUCK_PLUG_AGAIN_TRY LT("Unplug the device, plug it in again and try once more.")
+#define W_WIFI_PUCK_HAS_NO_SECOND_PLACE LT("This device has no second place for software. Flash it once by USB.")
+#define W_WIFI_FILE_WRONG_SIZE LT("The file is the wrong size.")
+#define W_WIFI_CANCELLED_ON_PUCK LT("Cancelled on the device")
+#define W_WIFI_UPLOAD_STOPPED_PART_WAY LT("The upload stopped part way")
+#define W_WIFI_NOT_FILE_PUCK LT("That is not a file for this device.")
+#define W_WIFI_FILE_VERSION_OLDER_THAN LT("That file is %s, older than this device's %s, so nothing changed.")
+#define W_WIFI_COULD_NOT_START_WRITING LT("Could not start writing.")
+#define W_WIFI_COULD_NOT_WRITE_NEW_VERSION LT("Could not write the new version.")
+#define W_WIFI_FILE_FAILED_CHECK LT("The file failed its check")
+#define W_WIFI_COULD_NOT_SWITCH_NEW_VERSION LT("Could not switch to the new version.")
+#define W_WIFI_PASSWORD_WAS_NOT_RIGHT LT("The password was not right.")
+#define W_WIFI_WRONG_PASSWORD LT("Wrong password")
+#define W_WIFI_NETWORK_NOT_REACH LT("That network is not in reach.")
+#define W_WIFI_NETWORK_DID_NOT_ANSWER LT("The network did not answer.")
+#define W_WIFI_JONEMO_BUSY_TRY_AGAIN LT("Jonemo is busy. Try again.")
+#define W_WIFI_OWN_NETWORK LT("Own network")
+#define W_WIFI_RADIO LT("Radio")
+#define W_WIFI_LOOKING_WI_FI LT("Looking for Wi-Fi")
+#define W_WIFI_ANOTHER_ONE LT("Another network")
+#define W_WIFI_ON_MY_PHONE LT("Set it on my phone")
+#define W_WIFI_ITS_NAME LT("Its name")
+#define W_WIFI_ENTER_PASSWORD LT("Enter the password")
+#define W_WIFI_CONNECT_TO LT("Connect to Wi-Fi")
+#define W_WIFI_CONNECT LT("Connect")
+#define W_UPDATE_UPDATED_TO LT("Updated to %s")
+#define W_UPDATE_UPDATED_FROM LT("from %s")
+#define W_UPDATE_UPDATED_WORD LT("Updated")
+#define W_UPDATE_WHATS_NEW LT("What's new")
+#define W_UPDATE_WHY_NO_LOOK LT("Check for updates is off, so none comes by itself")
+#define W_UPDATE_WHY_NO_WIFI LT("No Wi-Fi yet, so none comes by itself")
+#define W_UPDATE_WHY_SKIPPED LT("You skipped the newest one")
+#define W_UPDATE_WHY_PUT_OFF LT("Put off until %s")
+#define W_UPDATE_WHY_NO_COPY LT("A wallet has no copy yet, so it asks first")
+#define W_UPDATE_WHY_ASKS LT("Auto update is off, so it asks first")
+#define W_UPDATE_STAY_OFFLINE LT("Staying offline?")
+#define W_UPDATE_STAY_OFFLINE_STEPS LT("Reset, go online, update, and reset again. Then enter your words from paper.")
+#define W_UPDATE_STAY_OFFLINE_RESET LT("Reset")
+#define W_UPDATE_GO_ONLINE LT("Go online")
+#define W_UPDATE_JONEMO_COULD_NOT_CHANGE_OVER LT("Jonemo could not change over.")
+#define W_UPDATE_ALL_UP_DATE LT("All up to date")
+#define W_UPDATE_NEW_VERSION_DID_NOT_COME LT("The new version did not come.")
+#define W_UPDATE_NOT_THERE_YET LT("Not there yet")
+#define W_UPDATE_JONEMO_NEEDS_NEW_VERSION_START LT("Jonemo needs a new version to start. Back tries again.")
+#define W_UPDATE_FILE LT("File")
+#define W_UPDATE_NOT_THIS_TIME LT("Not this time")
+#define W_UPDATE_NEW_VERSION_ISNT_READY_YET LT("The new version isn't ready yet. Jonemo looks again later.")
+#define W_UPDATE_LOOKING_NEW_VERSION LT("Looking for a new version")
+#define W_UPDATE_PUT_NEWEST_VERSION_OVER_CABLE LT("Put the newest version on over the cable once, at install.jonemo.com.")
+#define W_UPDATE_NEW_VERSION_DID_NOT_COME_WHOLE LT("The new version did not come whole.")
+#define W_UPDATE_NEW_VERSION_DID_NOT_START LT("The new version did not start.")
+#define W_UPDATE_KEPT_RESTARTING LT("%s kept restarting")
+#define W_UPDATE_BACK_ON LT("You're back on %s. The next version comes by itself.")
+#define W_UPDATE_BACK_ON_ASKS LT("You're back on %s.")
+#define W_UPDATE_CRASHED_TIMES LT("Jonemo restarted\n%d times")
+#define W_UPDATE_CRASHED_RESET LT("Reset the settings?")
+#define W_UPDATE_CRASHED_RESET_SEED LT("Reset the settings?\nYour seed phrase stays.")
+#define W_UPDATE_CRASHED_YES LT("Reset settings")
+#define W_UPDATE_CRASHED_NO LT("Not now")
+#define W_UPDATE_GITHUB_DID_NOT_ANSWER LT("GitHub did not answer.")
+#define W_UPDATE_GITHUB_GAVE_ANSWER_JONEMO_DOES LT("GitHub gave an answer Jonemo does not know.")
+#define W_UPDATE_THERE_NO_ROOM_NEW_VERSION LT("There is no room for a new version.")
+#define W_UPDATE_STOPPED LT("Stopped.")
+#define W_UPDATE_CONNECTION_DROPPED_TOO_OFTEN LT("The connection dropped too often.")
+#define W_UPDATE_NEW_VERSION_NOT_THERE_YET LT("The new version is not there yet.")
+#define W_UPDATE_NEW_VERSION_HAS_WRONG_SIZE LT("The new version has the wrong size.")
+#define W_UPDATE_NEW_VERSION_CHANGED_WAY LT("The new version changed on the way.")
+#define W_UPDATE_NOT_VERSION_SAYS LT("That is not the version it says.")
+#define W_UPDATE_LAST LT("Last download")
+#define W_UPDATE_TIME_FETCHED LT("Fetched in %d.%d s")
+#define W_UPDATE_TIME_CLEARED LT("Room made in %d.%d s")
+#define W_UPDATE_TIME_WRITTEN LT("Written in %d.%d s")
+#define W_UPDATE_TIME_NONE LT("The next one is measured.")
+#define W_UPDATE_JONEMO_COULD_NOT_WRITE LT("Jonemo could not write it.")
+#define W_UPDATE_NEW_VERSION_DID_NOT_ARRIVE LT("The new version did not arrive whole.")
+#define W_UPDATE_NEW_VERSION_FAILED_CHECK LT("The new version failed its check.")
+#define W_UPDATE_WI_FIS_PASSWORD_HAS_CHANGED LT("Your Wi-Fi's password has changed.")
+#define W_UPDATE_WI_FI_NOT_REACH LT("Your Wi-Fi is not in reach.")
+#define W_UPDATE_WI_FI_DID_NOT_ANSWER LT("Your Wi-Fi did not answer.")
+#define W_UPDATE_ALMOST_READY_TRY_AGAIN_MINUTE LT("It is almost ready. Try again in a minute.")
+#define W_UPDATE_NEW_VERSION_NOT_SIGNED_BY_US LT("The new version is not signed by us, so Jonemo left it.")
+#define W_KEEP_WHAT LT("What is a seed phrase?")
+#define W_KEEP_WHAT_IS LT("12 to 24 words that open your wallet, on any device.")
+#define W_KEEP_WHAT_LOSE LT("Whoever has them can spend your coins. If you lose them, your coins are lost too.")
+#define W_KEEP_MORE LT("Tell me more")
+#define W_KEEP_WHERE LT("Where will you keep it?")
+#define W_KEEP_ON_PAPER LT("On paper, always")
+#define W_KEEP_ON_DEVICE LT("On this device")
+#define W_KEEP_ON_CARD LT("On an SD card")
+#define W_KEEP_SAYS_NONE LT("The device forgets it as soon as\nyou restart or power it off.")
+#define W_KEEP_SAYS_DEVICE LT("It stays after a restart,\nlocked with a PIN.")
+#define W_KEEP_SAYS_CARD LT("A stolen device has nothing on it.\nLock the card, or hide it.")
+#define W_KEEP_SAYS_BOTH LT("It stays, locked with a PIN.\nLock the card too, or hide it.")
+#define W_KEEP_CARD_COPY LT("Your seed phrase goes on it. No card here? Tap Next, and make the copy later: Settings > Security > Backup.")
+#define W_KEEP_CARD_START LT("Your seed phrase is on it. To enter the words from paper, swipe up.")
+#define W_SETUP_CAN_SEE LT("Can you see this?")
+#define W_SETUP_TAP_IN_ORDER LT("Tap 1, 2, 3, 4\nin order. Can't?\nIt switches in %d s.")
+#define W_SETUP_START_OVER LT("Start again with 1.")
+#define W_SETUP_TALK_KEEP_ONE_SHOWS_VOICE LT("Talk, and keep the one that shows your voice")
+#define W_SETUP_ONE_HEARS_ME LT("This one hears me")
+#define W_ABOUT_MAIN_LOOP LT("main loop")
+#define W_ABOUT_FPS LT("%d fps")
+#define W_ABOUT_AVATAR LT("Avatar")
+#define W_ABOUT_FPS_MS LT("%d fps, %d ms")
+#define W_ABOUT_KIND_FPS_MS_MOST LT("%s %d fps, %d-%d ms")
 #define W_ABOUT_ESP32_2424S012 "Esp32-2424s012"
 #define W_ABOUT_GUITION_JC3636W518 "Guition JC3636W518"
-#define W_ABOUT_MEMORY_ANOTHER_SIZE "\nIts memory is of another size"
-#define W_ABOUT_NO_ANSWER_FROM_TOUCH_CHIP "\nNo answer from the touch chip"
-#define W_ABOUT_POWER_DIPPED "power dipped"
-#define W_ABOUT_STUCK "stuck"
-#define W_ABOUT_ERROR "error"
-#define W_ABOUT_LAST_CRASH_WHY "Last crash: %s"
-#define W_ABOUT_AFTER_N_S ", after %d s\n"
+#define W_ABOUT_MEMORY_ANOTHER_SIZE LT("\nIts memory is of another size")
+#define W_ABOUT_NO_ANSWER_FROM_TOUCH_CHIP LT("\nNo answer from the touch chip")
+#define W_ABOUT_POWER_DIPPED LT("power dipped")
+#define W_ABOUT_STUCK LT("stuck")
+#define W_ABOUT_ERROR LT("error")
+#define W_ABOUT_LAST_CRASH_WHY LT("Last crash: %s")
+#define W_ABOUT_AFTER_N_S LT(", after %d s\n")

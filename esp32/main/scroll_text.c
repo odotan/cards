@@ -3,23 +3,26 @@
 #include <string.h>
 #include "scroll_text.h"
 #include "boards.h"
+#include "lang.h"
 #include "esp_attr.h"
 #include "styles_defaults.h"
 #define LCD_R 180
 #define SCALE (LCD_R / 180.0f)
 static bool dot_at(const scroll_text *q, int i) { return q->dot && q->dot(q->ctx, i); }
+static const lv_font_t *font_at(const scroll_text *q, int i) { return i < q->lead ? q->lead_f : q->f; }
+static bool inside(const scroll_text *q, int i) { return (q->t[i] & 0xC0) == 0x80; }   /* not the first byte of its letter */
 static float adv(const scroll_text *q, int i, int end) {     /* how far on the next letter stands */
-    if (dot_at(q, i)) return q->dot_w; if (q->t[i] == '\n') return 0; return lv_font_get_glyph_width(q->f, (uint8_t)q->t[i], i + 1 < end && !dot_at(q, i + 1) ? (uint8_t)q->t[i + 1] : 0) / SCALE;
+    if (dot_at(q, i)) return q->dot_w; if (q->t[i] == '\n' || inside(q, i)) return 0; const char *t = q->t + i; const uint32_t c = lang_letter(&t); i = (int)(t - q->t); return lv_font_get_glyph_width(font_at(q, i - 1), c, i < end && !dot_at(q, i) ? lang_letter(&t) : 0) / SCALE;
 }
 static bool air(const scroll_text *q, int i) { return !dot_at(q, i) && (q->t[i] == ' ' || q->t[i] == '\n'); }
 static float em(const scroll_text *q) { return lv_font_get_line_height(q->f) / SCALE * .87f; }
 typedef struct { float x, letter, space; int end; } spread;  /* where the row begins, and how much more room is behind each letter and each space; end: of what is drawn */
 static spread spread_of(const scroll_text *q, int r) {
     const int from = q->row[r], to = q->row[r + 1]; int end = to, n = 0; spread s = { .end = to }; const bool last = r == q->rows - 1; if (!last) while (end > from && air(q, end - 1)) end--;
-    float w = 0; for (int i = from; i < end; i++) { w += adv(q, i, end); if (i + 1 < end) n += air(q, i) ? STY_SCROLL_TEXT_SPACE : 1; } s.x = q->rows < 2 || q->kept ? -w / 2 : -q->w / 2; s.end = last ? to : end;
+    float w = 0; for (int i = from; i < end; i++) { w += adv(q, i, end); if (i + 1 < end && !inside(q, i)) n += air(q, i) ? STY_SCROLL_TEXT_SPACE : 1; } s.x = q->rows < 2 || q->kept ? -w / 2 : -q->w / 2; s.end = last ? to : end;
     if (last || q->kept || memchr(q->t + end, '\n', (size_t)(to - end)) || n < 1) return s; const float each = (q->w - w) / n; if (each > 0 && each <= STY_SCROLL_TEXT_MOST * em(q)) { s.letter = each; s.space = each * STY_SCROLL_TEXT_SPACE; } return s;
 }
-static float step_of(const scroll_text *q, const spread *s, int i, int end) { return adv(q, i, end) + (air(q, i) ? s->space : s->letter); }
+static float step_of(const scroll_text *q, const spread *s, int i, int end) { return inside(q, i) ? 0 : adv(q, i, end) + (air(q, i) ? s->space : s->letter); }
 
 bool scroll_text_at(const scroll_text *q, int r, scroll_at *at) {
     if (r < 0 || r >= q->rows) return false; if (!q->turns) { *at = (scroll_at){ q->mid + r * q->step, 1, 1 }; return true; }
@@ -37,8 +40,8 @@ int scroll_text_letter(const scroll_text *q, int r, float x) {
 /* ---------- its letters, in any size ---------- */
 static uint16_t *pixel(lv_layer_t *l, int x, int y) { return (uint16_t *)l->draw_buf->data + (y - l->buf_area.y1) * (int)(l->draw_buf->header.stride / 2) + x - l->buf_area.x1; }
 #define GLYPH 40                                             /* the largest letter, px */
-static void letter(lv_layer_t *l, const lv_font_t *f, char ch, float x, float feet, float s, uint16_t ink, float opa) {   /* x: where it begins, feet: what it stands on, both on the glass */
-    static EXT_RAM_BSS_ATTR _Alignas(64) uint8_t room[GLYPH * GLYPH]; lv_font_glyph_dsc_t g; const lv_area_t *const v = &l->_clip_area; if (!lv_font_get_glyph_dsc(f, &g, (uint8_t)ch, 0) || !g.box_w || !g.box_h || g.box_w > GLYPH || g.box_h > GLYPH) return;
+static void letter(lv_layer_t *l, const lv_font_t *f, uint32_t ch, float x, float feet, float s, uint16_t ink, float opa) {   /* x: where it begins, feet: what it stands on, both on the glass */
+    static EXT_RAM_BSS_ATTR _Alignas(64) uint8_t room[GLYPH * GLYPH]; lv_font_glyph_dsc_t g; const lv_area_t *const v = &l->_clip_area; if (!lv_font_get_glyph_dsc(f, &g, ch, 0) || !g.box_w || !g.box_h || g.box_w > GLYPH || g.box_h > GLYPH) return;
     const bool plain = s > .985f && fabsf(feet - lrintf(feet)) < .02f; if (plain) { s = 1; x = lrintf(x); feet = lrintf(feet); }   /* in the middle and at rest it is the font's own letter, pixel by pixel */
     const float left = x + g.ofs_x * s, top = feet - (g.ofs_y + g.box_h) * s; const int x1 = LV_MAX(v->x1, (int)floorf(left)), x2 = LV_MIN(v->x2, (int)ceilf(left + g.box_w * s) - 1), y1 = LV_MAX(v->y1, (int)floorf(top)), y2 = LV_MIN(v->y2, (int)ceilf(top + g.box_h * s) - 1); if (x1 > x2 || y1 > y2) return;
     lv_draw_buf_t b; if (lv_draw_buf_init(&b, g.box_w, g.box_h, LV_COLOR_FORMAT_A8, LV_STRIDE_AUTO, room, sizeof room) != LV_RESULT_OK) return; const lv_draw_buf_t *const got = lv_font_get_glyph_bitmap(&g, &b); if (!got) return; const int st = got->header.stride;
@@ -49,11 +52,11 @@ static void letter(lv_layer_t *l, const lv_font_t *f, char ch, float x, float fe
     }
 }
 void scroll_text_draw(lv_layer_t *l, const scroll_text *q, int r, int from, int to, lv_color_t c, float opa) {
-    scroll_at a; if (l->color_format != LV_COLOR_FORMAT_RGB565 || !scroll_text_at(q, r, &a)) return; const float lh = lv_font_get_line_height(q->f), y = LCD_R + a.y * SCALE, h = lh * a.s / 2 + 1; if (y + h < l->_clip_area.y1 || y - h > l->_clip_area.y2) return;
-    const spread s = spread_of(q, r); const bool still = a.s > .985f && (!q->turns || q->roll == floorf(q->roll)); const float feet = still ? lrintf(y - lh / 2) + lh - q->f->base_line : y + (lh / 2 - q->f->base_line) * a.s; const uint16_t ink = lv_color_to_u16(c); opa *= a.opa; float x = s.x;
+    scroll_at a; if (l->color_format != LV_COLOR_FORMAT_RGB565 || !scroll_text_at(q, r, &a)) return; const lv_font_t *const f = font_at(q, q->row[r]); const float lh = lv_font_get_line_height(f), y = LCD_R + a.y * SCALE, h = lh * a.s / 2 + 1; if (y + h < l->_clip_area.y1 || y - h > l->_clip_area.y2) return;
+    const spread s = spread_of(q, r); const bool still = a.s > .985f && (!q->turns || q->roll == floorf(q->roll)); const float feet = still ? lrintf(y - lh / 2) + lh - f->base_line : y + (lh / 2 - f->base_line) * a.s; const uint16_t ink = lv_color_to_u16(c); opa *= a.opa; float x = s.x;
     for (int i = q->row[r]; i < s.end && i < to; i++) {
         if (i >= from && dot_at(q, i)) { const float R = q->dot_r * a.s * SCALE, X = LCD_R + (q->x + (x + q->dot_w / 2) * a.s) * SCALE; lv_draw_rect_dsc_t d; lv_draw_rect_dsc_init(&d); d.radius = LV_RADIUS_CIRCLE; d.bg_color = c; d.bg_opa = (lv_opa_t)(255 * opa); const lv_area_t o = { (int)lrintf(X - R), (int)lrintf(y - R), (int)lrintf(X + R) - 1, (int)lrintf(y + R) - 1 }; lv_draw_rect(l, &d, &o); }
-        else if (i >= from && !air(q, i)) letter(l, q->f, q->t[i], LCD_R + (q->x + x * a.s) * SCALE, feet, a.s, ink, opa);
+        else if (i >= from && !air(q, i) && !inside(q, i)) { const char *t = q->t + i; letter(l, f, lang_letter(&t), LCD_R + (q->x + x * a.s) * SCALE, feet, a.s, ink, opa); }
         x += step_of(q, &s, i, s.end);
     }
 }

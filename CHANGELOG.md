@@ -2,6 +2,30 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.630 (2027-01-01)
+
+Every button falls and can be moved, and holding a circle shows how long
+- The device has a second language, Spanish: every text of it, the letters with their accents included. The first setup asks for the language on its second page, and Settings > General > Language changes it at any time. Seed words stay English. In the app the same page is a wheel with the languages it has.
+- Every round button falls in from the top, comes to rest at the bottom and can be carried or thrown, the one on Reset too. So does a page's only button, as Next, Update now, OK, Preview or Choose, which was a fixed area at the bottom edge until now; only under a keyboard that area stays. Those beside a QR code, the PIN's digits and the two circles of a question that are held stay where they are.
+- A text that is too long for its page keeps its size and scrolls in the curved view that fades at both ends, in place of smaller letters. Pages on which something is chosen still show all of it at once.
+- Settings > Display > Screensaver: the clock is chosen on a page of its own, one of five at a time, sideways, Random last. It fills the glass there, exactly as on the screensaver; its name and the marks that say where a finger goes lie softly over it, for two seconds after the page opens and after each touch.
+- On that page a finger up or down changes how the clock shows its seconds, at once: none, a ball, a ring that fills up, a hand. The name at the foot says both. The row With seconds is gone from Screensaver; what was chosen there stays.
+- Settings > Avatar > Parts: the wheel is more than twice as high, with larger marks, and a tap takes the nearest part.
+- Typing a seed phrase one has: Growing keys, on Advanced, is off at first. Every letter keeps its size and its place, and those that can't come next are only a trace. Switched on, the possible ones grow as far as their neighbors leave room, the others stay readable, a little smaller and paler, in one motion. In a text of one's own all letters stay as they are.
+- A poem or a story has the whole page: no name over it, one row under it with Another, and in the app Copy. "Tap a word to change it" comes in that row over the first three, and what another tap does once a word is marked; both go again after a few seconds. A longer one turns in the same curved view, and a marked word comes to its middle.
+- The first page after a reset asks to tap four small digits, 1 to 4, in that order, in place of holding one circle. One stands at each side of the glass; where exactly and which circle has which number changes with each setting of the screen and after each wrong tap.
+- Settings > General > Advanced > Send crash reports, off at first and only while Jonemo is being made: after a crash, the next time the device is on Wi-Fi anyway, it sends its version, the page's name, the cause and the place in the code, the task, how long it had run and how much memory was free. Nothing typed or shown, no Wi-Fi name and no number of the device. install.jonemo.com/crashes.json lists them.
+- The device also starts again, and notes where, when its touch or its picture tasks stand still for ten seconds.
+- Two circles that are to be held, as before a reset: while one is held, a large ring fills up round the finger, and "Keep holding" with the seconds left stands large on the side where the finger isn't. Nothing else shows meanwhile; let go early, the page comes back.
+- Settings > General > About: the version leads to Software update, and a swipe up from there back to About. In the app it is a way to the newer version while one is ready.
+- Settings > General > Advanced: Glow is gone. The bottom bar and the one at the top of the first screen are always plain; Solid and Fades stay.
+- About: the line with the avatar's pace is named Avatar again.
+- The first setup's page about going online has two headings that carry the question, "Online?" and "Offline?" with "Cold" beside it, and under each what it means in a line or two.
+- Tell me more, on that page and on What is a seed phrase?, is a link under the short text: a tap unfolds the whole story in its place, and it scrolls there while the circles at the bottom stay. A swipe up folds it again, the next one goes back. The story about the seed phrase begins with four short sentences in larger letters: "Your words make a seed. The seed makes your private keys. The keys make your addresses. Change one word, and everything changes."
+- First setup, Date & Time: the hour and the minute stand in their places from the start, no longer with the colon through the hour.
+- Web app, a new text of one's own: an emoji in it can't be used, and the page says so; other signs that the device's keyboard lacks can, with a line that the device can't type them yet. Both read the letters from one place, the keyboard's layers in shared/styles.js. An existing text opens with anything in it, and every text gives the same seed phrase as before.
+- Web app: many phones type a curly quote or a long dash in place of the plain one, which gives another seed phrase. In a new text they turn plain as they are typed. Where a text is opened, and under a passphrase, a switch takes the plain ones, on at first; switched off, the text counts exactly as it stands.
+
 ## v1.1.629 (2027-01-01)
 
 Create avatar no longer runs out of memory

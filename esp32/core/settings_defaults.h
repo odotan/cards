@@ -1,5 +1,5 @@
 /* settings_defaults.h - made by tools/settings_data.mjs from the app's shared/settings.js. Do not edit by hand. */
-/* SHA-256 of shared/settings.js: e068d6bc59c9d7be757273962b46c146521aaac643e8b9d085d2d5d1861e4662 */
+/* SHA-256 of shared/settings.js: d49259bf9033755dd0651463fd800015e61b143465d8b0fc41879b4006d9c625 */
 #pragma once
 #define SET_DEF_BRIGHTNESS 50
 #define SET_LO_BRIGHTNESS 1
@@ -7,12 +7,12 @@
 #define SET_BRIGHTNESS_CATCH { 50.00f, 4.00f }
 #define SET_DEF_BULB 0
 #define SET_DEF_CAPS 0
+#define SET_DEF_CRASH_SEND 0
 #define SET_DEF_SHOW_TESTS 1
-#define SET_DEF_KEYS_MOVE 1
+#define SET_DEF_KEYS_MOVE 0
 #define SET_DEF_BAR_ON 1
 #define SET_DEF_BAR_LOOK 1
 #define SET_DEF_BAR_FADES 1
-#define SET_DEF_BAR_GLOW 0
 #define SET_DEF_FLAT 0
 #define SET_DEF_GUIDE 1
 #define SET_DEF_VIEW_DOWN 0
@@ -50,7 +50,7 @@
 #define SET_DEF_SHOW_FACE 1
 #define SET_DEF_AV_PARTS 65535
 #define SET_DEF_SHOW_CLOCK 0
-#define SET_DEF_CLOCK_KIND 0
+#define SET_DEF_CLOCK_FACE 1
 #define SET_DEF_SHOW_SECS 0
 #define SET_DEF_SECS 1
 #define SET_DEF_GLIDE 1
@@ -85,6 +85,7 @@
 #define SET_SLEEP_V_WAS { 30.00f, 30.00f, 60.00f, 60.00f }
 #define SET_SLEEP_V_WAS_5 { 5.00f, 10.00f, 20.00f, 30.00f }
 #define SET_SLEEP_V_WAS_6 { 20.00f, 30.00f, 60.00f, 60.00f }
-#define SET_RESETS "brightness", "bulb", "caps", "show_tests", "keys_move", "bar_on", "bar_look", "bar_fades", "bar_glow", "flat", "guide", "light", "edge_size", "hand", "edge_gap", "edge_deep", "gap", "size", "attract", "reach", "circle_size", "brow", "lash", "nose", "mouth", "tie", "hair", "hat", "headphones", "ears", "hands", "av_who", "show_face", "av_parts", "show_clock", "clock_kind", "show_secs", "secs", "glide", "page_who", "inertia", "fall_time", "elastic", "tapzoom", "dim_on", "sleep_s", "saver_on", "saver_s", "off_on", "off_s", "qr_s", "qr_ends"
+#define SET_RESETS "brightness", "bulb", "caps", "crash_send", "show_tests", "keys_move", "bar_on", "bar_look", "bar_fades", "flat", "guide", "light", "edge_size", "hand", "edge_gap", "edge_deep", "gap", "size", "attract", "reach", "circle_size", "brow", "lash", "nose", "mouth", "tie", "hair", "hat", "headphones", "ears", "hands", "av_who", "show_face", "av_parts", "show_clock", "clock_face", "show_secs", "secs", "glide", "page_who", "inertia", "fall_time", "elastic", "tapzoom", "dim_on", "sleep_s", "saver_on", "saver_s", "off_on", "off_s", "qr_s", "qr_ends"
+#define SET_TESTING 1   /* whether what is only there while Jonemo is made is there */
 #define SET_BASE_DARK 0x1C2840
 #define SET_BASE_LIGHT 0xC8D3EA

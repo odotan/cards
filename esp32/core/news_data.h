@@ -1,6 +1,7 @@
 /* news_data.h - made by tools/news_data.mjs from the app's shared/news.js. Do not edit by hand. */
 #pragma once
 static const struct { const char *v, *line[3]; } NEWS[] = {
+    { "1.1.630", { "Clocks that fill the glass", "Spanish, under General, Language", "Every button falls" } },
     { "1.1.629", { "Create avatar keeps going", "No more memory stops" } },
     { "1.1.628", { "Screensaver on one page", "All switches on Advanced", "Swipe back leaves wheels be" } },
     { "1.1.627", { "The way back always works", "New in General: Developer", "Clock in the page colors" } },
@@ -10,5 +11,4 @@ static const struct { const char *v, *line[3]; } NEWS[] = {
     { "1.1.623", { "Screensaver is under Display", "Spin a seed: larger numbers", "Glow is a switch, off at first" } },
     { "1.1.622", { "Updates download, then write", "Advanced: switches in a list", "Reset: one, then the other" } },
     { "1.1.621", { "Tap a spoken word for others", "Pauses keep your words", "Updating and staying offline" } },
-    { "1.1.620", { "A bad update undoes itself", "Crashes? Reset the settings", "Your seed always stays" } },
 };

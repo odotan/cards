@@ -16,6 +16,7 @@ extern "C" {
 #include "esp_heap_caps.h"
 #ifdef ESP_PLATFORM
 #include "esp_timer.h"
+#include "crash.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/idf_additions.h"
 #include "freertos/semphr.h"
@@ -154,7 +155,7 @@ static void drawn(void) { xSemaphoreTake(idle, portMAX_DELAY); xSemaphoreGive(id
 static void script_task(void *) {
     bool ok = begin(file_, name_) || again(file_, name_, drawn); int64_t was = esp_timer_get_time();
     while (ok && !quit) {
-        const int64_t now = esp_timer_get_time(); const float dt = (now - was) / 1e6f; was = now; if (!one_picture(dt > .06f ? .06f : dt)) { ok = again(file_, name_, drawn); continue; }
+        const int64_t now = esp_timer_get_time(); const float dt = (now - was) / 1e6f; was = now; crash_busy(CRASH_PAGE, true); const bool all = one_picture(dt > .06f ? .06f : dt); crash_busy(CRASH_PAGE, false); if (!all) { ok = again(file_, name_, drawn); continue; }
         xSemaphoreTake(idle, portMAX_DELAY); ride_now(); job = js_canvas_list(); xSemaphoreGive(work); vTaskDelay(1);
     }
     if (ok) { if (!setjmp(js_full)) js(page.v, "leave", 0, NULL); } else gone_ = true; js_full_on = false;
