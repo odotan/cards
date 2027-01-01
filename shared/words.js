@@ -1,5 +1,5 @@
 /* Every sentence and name the screens show that shared/menu.js and shared/guide.js don't have, once for the web app and Jonemo. The web app asks for LANG(TEXT.pages.x), Jonemo for W_PAGES_X, which
-   esp32/tools/words_data.mjs makes of it. {n} and its like are filled in: {n}, {all}, {h}, {min} and {days} are numbers. Ordinary letters only: capitals come from Settings > General > Advanced > Capitals. */
+   esp32/tools/words_data.mjs makes of it. {n} and its like are filled in: {n}, {all}, {h}, {min} and {days} are numbers. Ordinary letters only: capitals come from Settings > General > Advanced > Testing > Capitals. */
 window.TEXT = {
   common: {
     back: "Back",
@@ -98,7 +98,7 @@ window.TEXT = {
     words_make_wallet: "Your words make the wallet",
     colors: "Colors",
     scan: "Scan",
-    on_this_phone: "On this phone",
+    on_this_phone: "On this device",
     story_or_own_words: "a story or your own words",
     poem_story_or_own_words: "A poem, a story or your own words",
     tap_again_or_roll: "Tap it again for another one, or swipe on it",
@@ -308,7 +308,7 @@ window.TEXT = {
     qr_isnt_puck_key: "That QR isn’t a device’s key.",
     browser_cant_encrypt_here: "This browser can’t encrypt here (it needs a secure https page).",
     sound_library_could_not_load: "The sound library could not load.",
-    phone_held_sound_back: "the phone held the sound back"
+    phone_held_sound_back: "the browser held the sound back"
   },
   listen: {
     n_characters: "{n} characters",
@@ -363,7 +363,7 @@ window.TEXT = {
     this_wallet: "This wallet",
     n_words_passphrase: "{n} words and your passphrase",
     puck_tap_i_have_wallet_then: "On the device, tap I have a seed phrase, then Listen for seed. It shows a lock code. Scan it, and only your device can read the sound.",
-    got_lock_hold_puck_near: "Got the lock. Hold the device near the phone and play it.",
+    got_lock_hold_puck_near: "Got the lock. Hold the two close together and play it.",
     puck_now_shows_eight_letters: "The device now shows eight letters and digits. They have to be the same as these:",
     slow: "Slow",
     normal: "Normal",
@@ -396,7 +396,7 @@ window.TEXT = {
     all_of_it: "All of it",
     check_before_send: "Check before you send",
     as_qr_code: "As a QR code",
-    for_a_phone: "for a phone",
+    for_a_phone: "for another device",
     ready_to_send: "Ready to send",
     sign_puck: "Sign it on the device",
     scan_its_lock: "Scan its lock",
@@ -492,7 +492,7 @@ window.TEXT = {
     type_amount_like_0_0015: "Type an amount like 0.0015",
     too_many_digits_after_point_at: "Too many digits after the point (at most {n})",
     not_view_only_key_from_cards: "This is not a view-only key from Cards",
-    key_can_spend_only_view_only: "This key can spend. Only a view-only key belongs on the online phone.",
+    key_can_spend_only_view_only: "This key can spend. Only a view-only key belongs on an online device.",
     coin_key_not_account_key: "The {coin} key is not an account key",
     no_coins_found_view_only_key: "No coins found in this view-only key",
     ethereum_network_error: "Ethereum network error",
@@ -516,7 +516,7 @@ window.TEXT = {
     not_signed_payment_from_cards: "This is not a signed payment from Cards",
     unknown_coin_coin: "Unknown coin {coin}",
     signed_payment_different_coin: "The signed payment is for a different coin",
-    signed_payment_not_one_phone: "The signed payment is not the one this phone made"
+    signed_payment_not_one_phone: "The signed payment is not the one that was made here"
   },
   sign: {
     not_signed: "Not signed",
@@ -531,9 +531,9 @@ window.TEXT = {
     dont_sign: "Don’t sign"
   },
   signing: {
-    on_the_phone: "On the phone",
+    on_the_phone: "On the other device",
     sign_a_transaction: "Sign a transaction",
-    jonemo_phone_create_tap_play: "In Jonemo on your phone, create it and tap Play to the device. Then tap Listen.",
+    jonemo_phone_create_tap_play: "Create it there in Jonemo and tap Play to the device. Then tap Listen here.",
     wipe_puck: "Wipe the device",
     listen: "Listen",
     puck_is_empty: "The device is empty",

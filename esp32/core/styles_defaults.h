@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 24c6ed1f4d0c08f675a6871b9fab3392d912efb616ae0d5d9dbb5f62110faadd */
+/* SHA-256 of shared/styles.js: 7d0396cce2594449a32984ea99b3e508251c4222d0ee287ad2b71c9e58090e2f */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -825,6 +825,7 @@
 /* what a switch changes on its page; the page on where the seed phrase is kept */
 #define STY_CHANGE_MS 300
 #define STY_CHANGE_SLIDE 9
+#define STY_CHANGE_SWELL 0.1000f
 #define STY_KEEP_X 88
 #define STY_KEEP_Y 128
 #define STY_KEEP_ROW 33
@@ -857,16 +858,15 @@
 #define STY_BRIGHT_ROLL_MS 450.0000f
 #define STY_CLOCK_HALF_X 0.2000f
 #define STY_CLOCK_HALF_GAP 0.0350f
-#define STY_CLOCK_WHEEL_WIDE 0.3000f
+#define STY_CLOCK_ROOM 0.0900f
+#define STY_CLOCK_DIGIT 0.6900f
+#define STY_CLOCK_WHEEL_WIDE 0.3400f
 #define STY_CLOCK_SWITCH 0.2400f
-#define STY_CLOCK_PAIR_GAP 0.1200f
 #define STY_CLOCK_DATE_Y 0.0000f
 #define STY_CLOCK_WHEEL_PX 28
 #define STY_CLOCK_TIME_FONT (&lv_font_montserrat_40)
 #define STY_CLOCK_WORDS_FONT (&lv_font_montserrat_16)
-#define STY_CLOCK_PAIR_BESIDE 0
-#define STY_CLOCK_DATE_FOOT 0
-#define STY_CLOCK_DATE_LINE 1
+#define STY_CLOCK_TIME_PX 40
 #define STY_CLOCK_ROWS { -0.3550f, 0.4300f, 0.1000f, -0.2000f }
 #define STY_CLOCK_PAIR_X { -0.3700f, 0.3700f }
 #define STY_CLOCK_WHEELS_X { -0.5300f, -0.1900f, 0.5700f }
@@ -937,24 +937,13 @@
 /* Settings > General > About: parts of the glass from its middle, and px */
 #define STY_ABOUT_TOP -0.5850f
 #define STY_ABOUT_LOW 0.6400f
-#define STY_ABOUT_TEXT_W 1.5500f
 #define STY_ABOUT_TITLE_GAP 32.0000f
 #define STY_ABOUT_FACT_GAP 24.0000f
 #define STY_ABOUT_ROW_GAP 14.0000f
-#define STY_ABOUT_TEXT_GAP 32.0000f
-#define STY_ABOUT_PART_GAP 34.0000f
-#define STY_ABOUT_SIGN 6.0000f
-#define STY_ABOUT_SIGN_GAP 14.0000f
-#define STY_ABOUT_LINE 2.2000f
-#define STY_ABOUT_TOUCH 22.0000f
-#define STY_ABOUT_TEXT_ROW 1.3000f
 #define STY_ABOUT_SOFT 0.8000f
-#define STY_ABOUT_OPEN_S 0.3000f
 #define STY_SCROLL_FADE 31.4f   /* over how much a row fades where there is more */
 #define STY_ABOUT_TITLE_FONT (&lv_font_montserrat_24)
 #define STY_ABOUT_FACT_FONT (&lv_font_montserrat_18)
-#define STY_ABOUT_ROW_FONT (&lv_font_montserrat_20)
-#define STY_ABOUT_TEXT_FONT (&lv_font_montserrat_18)
 /* the screen test, main/ui.c screen_setup: seconds, and px of the 360 glass */
 #define STY_TRY_SHOW_S 10
 #define STY_TRY_HOLD_S 3

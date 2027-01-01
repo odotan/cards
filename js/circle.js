@@ -28,9 +28,9 @@
   /* ---------- the screens ---------- */
   let words = '';                                 // the BIP39 words shown on the Mnemonic phrase screen (never saved)
   const txt = () => ($('a_txt') ? $('a_txt').value.trim() : '');
-  // v1.0.340: marble names are in normal case by default; General > Advanced > Capitals puts them in capitals, saved on this device
+  // v1.0.340: marble names are in normal case by default; General > Advanced > Testing > Capitals puts them in capitals, saved on this device
   // v1.0.352: the settings and their defaults come from shared/settings.js, the same list the puck uses,
-  // and they sit in Settings and General > Advanced with the puck's names. Saved under the puck's keys, so earlier choices start over.
+  // and they sit in Settings and General > Advanced > Testing with the puck's names. Saved under the puck's keys, so earlier choices start over.
   const SH = () => window.SHARED_SETTINGS, ours = k => !SH()[k].on || SH()[k].on.includes('web');   // ours: the web app has it
   // v1.1.395: the menus, palette order and the rows of Brightness, from shared/menu.js (read by the puck's build too)
   const MENU = window.SHARED_MENU || { palette: { order: [] }, screens: {} };
@@ -51,7 +51,7 @@
   const capsOn = () => getSet('caps') === 1;
   // v1.1.403: a marble marked toggle in
   // shared/menu.js flips on a tap and shows its state under its name; here is only what a change does besides being saved
-  const TOGGLED = { show_face: () => LV.turned(), show_clock: () => LV.turned(), flat: setFlat, light: on => setLight(on), bar_on: () => { hb.t = 0; sync(); }, bar_look: () => { hb.t = 0; }, bar_fades: () => { hb.t = 0; }, bar_glow: () => { hb.t = 0; }, guide: on => { if (on) { top1.said = false; try { localStorage.removeItem('phraseToSeed.pulled'); } catch (e) {} } } };
+  const TOGGLED = { show_face: () => LV.turned(), show_clock: () => LV.turned(), flat: setFlat, light: on => setLight(on), bar_on: () => { hb.t = 0; sync(); }, show_tests: () => sync(), bar_look: () => { hb.t = 0; }, bar_fades: () => { hb.t = 0; }, bar_glow: () => { hb.t = 0; }, guide: on => { if (on) { top1.said = false; try { localStorage.removeItem('phraseToSeed.pulled'); } catch (e) {} } } };
   const pageHas = w => getSet('page_who') === w && !(play && !play.av), HALF = !!new Intl.DateTimeFormat([], { hour: 'numeric' }).resolvedOptions().hour12;   // Settings > Display > On every page; his show has his own eyes all the same. HALF: the hours go to 12, as where this browser is
   let himWhole = () => false, ownEyes = () => null; const HE = window.CIRCLE_FACE({ eyes: () => ownEyes(), eye: window.AVATAR_EYE, on: key => getSet(key) === 1 && himWhole(), off: () => pageHas(3), time: () => { if (!pageHas(2)) return null; const d = new Date(), h = d.getHours(); return [HALF ? h % 12 || 12 : h, d.getMinutes(), !HALF]; } });   // on the pages his two eyes, or the time there, small; all of him is for the screensaver
   // v1.1.424: he starts with eyebrows and a mouth. Until then only what changed was saved and all the rest was off: someone who has been on
@@ -469,7 +469,7 @@
     calm: () => calm, awake: () => { idle = 0; }, px: () => DPR * uz, much: () => GLOSS ? ST.dome.strengths[domeOf()] : 0, screen: () => stack[stack.length - 1], up: () => visible() && !film && zt >= 1 });
   // v1.1.395: the menus come from shared/menu.js, the one place the web app and the puck both read: each
   // screen's marbles in order, their words, sizes and looks, and which build shows each. Only what a marble does is here.
-  const WHEN = { bar_on: () => getSet('bar_on') === 1, can_add: () => AD.can(), open: () => !!txt(), alone: () => window.parent === window };   // alone: opened by itself, not inside the site's page                 // a circle that is only there when it can do something
+  const WHEN = { testing: () => MENU.testing, show_tests: () => MENU.testing && getSet('show_tests') === 1, bar_on: () => getSet('bar_on') === 1, can_add: () => AD.can(), open: () => !!txt(), alone: () => window.parent === window };   // alone: opened by itself, not inside the site's page                 // a circle that is only there when it can do something
   const ACTS = i => i.kind && i.kind !== 'screen' ? i.kind : i.pick ? 'pick' : i.toggle ? 'switch' : '';   // what does its one thing right there is no circle but a sign, a switch or a pick (shared/menu.js kind)
   function menuBalls(id, does) {
     const sc = MENU.screens[id]; if (!sc) return [];
@@ -496,9 +496,11 @@
     general: () => ({ map: true, title: menuTitle('general'), balls: menuBalls('general', { about: { go: 'about' }, reset: { go: 'reset', pre: () => RS.fresh() }, home_screen: AD.item, language: { go: 'language' }, advanced: { go: 'advanced' } }) }),
     security: () => ({ map: true, title: menuTitle('security'), balls: menuBalls('security', { add_wallet: MW.several() ? { label: MENU.screens.wallets.title, go: 'wallets' } : { go: 'another' } }) }),
     screen: () => ({ map: true, title: menuTitle('screen'), balls: menuBalls('screen', { face: { go: 'face' }, colors: { go: 'palettes' }, page_face: { go: 'page_face' }, timing: { go: 'timing' } }) }),
-    extras: () => ({ map: true, title: menuTitle('extras'), balls: menuBalls('extras', { swap: { go: 'swaps' }, recorder: { go: 'recorder', pre: VR.load }, practice: { go: 'practice' }, ...Object.fromEntries(['game', 'sing', 'ipod', 'line'].map(id => [id, { go: id, pre: () => EX.enter(id) }])), video: { go: 'video' }, sound: { go: 'sound_test' } }) }),
-    advanced: () => ({ map: true, title: menuTitle('advanced'), balls: menuBalls('advanced', { tapzoom: { note: '+' + tapStep() + '%', act: nextStep }, simulator: { go: 'sim' }, view_size: { go: 'size', note: getSet('view_size') + '%' }, extras: { go: 'extras' } }) }),   // what was only there to try things out
-    size: () => ({ zoom: 1.25, title: tr(MENU.screens.advanced.items.find(i => i.id === 'view_size').label), size: true, paint: paintSize, balls: [] }),
+    extras: () => ({ map: true, title: menuTitle('extras'), balls: menuBalls('extras', { swap: { go: 'swaps' }, recorder: { go: 'recorder', pre: VR.load }, ...Object.fromEntries(['game', 'sing', 'ipod', 'line'].map(id => [id, { go: id, pre: () => EX.enter(id) }])), video: { go: 'video' } }) }),
+    advanced: () => ({ map: true, title: menuTitle('advanced'), balls: menuBalls('advanced', { extras: { go: 'extras' }, testing: { go: 'testing' } }) }),
+    testing: () => ({ map: true, title: menuTitle('testing'), balls: menuBalls('testing', { tapzoom: { note: '+' + tapStep() + '%', act: nextStep }, simulator: { go: 'sim' }, view_size: { go: 'size', note: getSet('view_size') + '%' }, bar: { go: 'bar' }, sound: { go: 'sound_test' }, practice: { go: 'practice' } }) }),
+    bar: () => ({ map: true, title: menuTitle('bar'), balls: menuBalls('bar', {}) }),
+    size: () => ({ zoom: 1.25, title: tr(MENU.screens.testing.items.find(i => i.id === 'view_size').label), size: true, paint: paintSize, balls: [] }),
     face: () => LV.page('face', { stand: LO.rows.stand, wheels: () => [WHO, AFTER, KINDS], does: { parts: { go: 'parts' }, avatar: { go: 'avatar' }, clocks: { go: 'clocks' } }, may: { clocks: () => !!saver().clock, parts: () => saver().who >= 0, avatar: () => saver().who === 1 } }),
     clocks: () => LV.page('clocks', { stand: LO.seconds.stand, wheels: () => [SEC_WAYS], may: { glide: () => getSet('secs') > 0 } }),
     parts: () => LV.page('parts', { wheels: () => [PART_ROWS], stand: LO.parts.stand }),
@@ -507,6 +509,7 @@
     // v1.1.394: Brightness is the puck's wheel screen, and the sleep sounds are gone
     timing: () => ({ zoom: 1.3, title: menuTitle('timing'), head: WE.rows.big, wheels: TIMING, balls: [] }),
     about: () => AB.screens.about(() => menuBalls('about', { verify: { go: 'verify' }, offline: { go: 'offline' }, site: { act: () => { location.href = 'https://aftpeople.net/' + LANG.now + '/jonemo'; } } })),
+    why: () => AB.screens.why(),
     create: () => ({ map: true, title: menuTitle('ways'), sub: LANG(TEXT.pages.on_this_phone), balls: menuBalls('ways', { any: { note: TEXT.pages.story_or_own_words, go: 'any' }, mnem: { go: 'mnem' } }) }),
     any: () => ({ map: true, title: menuTitle('any'), sub: LANG(TEXT.pages.poem_story_or_own_words), balls: menuBalls('any', { story: { go: 'story', pre: () => { CP.swap.free(); clearBox(); gen(); } }, type: { go: 'type', pre: clearBox }, hidden: { go: 'hidden', pre: () => HW.open() } }) }),
     story: () => ({ ...theStory(), title: tr(MENU.bottom_arc.pages[window.APP_STORY.poem() ? 'poem' : 'story']), tapWord: n => CP.swap.tap(n), get count() { return CP.swap.hint(); }, set count(v) {}, balls: [
@@ -586,7 +589,7 @@
     alike: looksSame, far: apart, gravity, elastic, fall, awake: () => { idle = 0; }, dark: () => asleep > 0 || !!play });   // changing a word, the pages to read, the Sound test, Word list, the home screen, and Extras
   Object.assign(S, PG.screens, SO.screens, PR.screens, AD.screens, EX.screens);
   const SD = window.CIRCLE_SLIDER({ circle: () => ({ cx: W / 2, cy: H / 2, R: D / 2 }), pair: () => pairOf(tints[stack.length - 1]), font: (w, p) => font(w, p), k100: R => 100 * k() * R, dt: () => lastDt, awake: () => { idle = 0; } });   // sliders
-  /* General > Advanced > Simulator: every setting of how the circles move and lie, tried on the circles of its own page. moves: it changes how they fly, so they are tossed up; the others say where they lie */
+  /* General > Advanced > Testing > Simulator: every setting of how the circles move and lie, tried on the circles of its own page. moves: it changes how they fly, so they are tossed up; the others say where they lie */
   const pct = v => String(Math.round(v * 100)), simSet = (key, v, moves) => { putSet(key, v); if (moves) toss.due = moves; else { layPut(); glideHome(0); } }, toss = { due: '', last: -1e9 };
   const part = (key, moves, o = {}) => { const d = SH()[key], lo = d.from || 0, wide = (d.to || 100) - lo; return { get: () => (getSet(key) - lo) / wide, set: v => simSet(key, Math.round(lo + v * wide), moves), text: () => String(getSet(key)), steps: wide, back: () => simSet(key, d.default, moves), ...o }; };
   function tossNow() {   // all of them up, as high as there is room under the settings; for Glide sideways too, from the side with the most room
@@ -831,7 +834,7 @@
     if (keys && !cur.editor && !cur.focus && hits.firstChild) hits.firstChild.focus({ preventScroll: true });
   }
   // v1.1.403: a screen's text inputs: words straight on the circle, no rectangle (shared/styles.js text_input)
-  /* General > Advanced > Size on screen: the slider stands in the window and not on the round screen, or it would move
+  /* General > Advanced > Testing > Size on screen: the slider stands in the window and not on the round screen, or it would move
      under the finger. Across the bottom in an upright window, at the right side in a wide one. Its steps are even by ear, not by number: half as big and twice as big are as far from the middle */
   const VS = SH().view_size, SL = ST.sizer; let sizer = null, knob = null;
   const spot = v => Math.log(v / VS.from) / Math.log(VS.to / VS.from), sizeAt = u => { const v = VS.from * Math.pow(VS.to / VS.from, Math.max(0, Math.min(1, u))); return Math.abs(spot(v) - spot(VS.default)) < SL.catch ? VS.default : v < 20 ? Math.round(v) : Math.round(v / 5) * 5; };
@@ -1368,7 +1371,7 @@
   // v1.1.381: free zoom. A pinch zooms round the point between your fingers and moves with them, and when you
   // let go the view stays where you left it. One finger dragged on empty space moves the view. Opening a screen or going
   // Back puts the view straight again.
-  // How big the round screen shows: General > Advanced > Size on screen, shared/settings.js view_size, a part of the window's shorter side. The view rests at rest()
+  // How big the round screen shows: General > Advanced > Testing > Size on screen, shared/settings.js view_size, a part of the window's shorter side. The view rests at rest()
   // and comes back to it with every screen; uz: its size now, 1 being the size that is laid out. big(): it is moved, or too big for the window, so a finger on an empty spot moves it
   const rest = () => Math.max(SH().view_size.from, Math.min(SH().view_size.to, getSet('view_size'))) / SH().view_size.default, toRest = () => { uz = rest(); panX = panY = 0; zAnim = null; };
   const straight = () => uz === rest() && !panX && !panY, big = () => !kb && (!straight() || D * uz > Math.min(W, high) + 1);
@@ -1917,7 +1920,7 @@
     try { build(); open(true); } catch (e) { failed('start', e); }
   }
   // the pages a reload takes nothing from; on every other one something may be half done: a phrase being typed, a payment being checked, a game, a recording
-  const RESTS = new Set(['home', 'home_open', 'create', 'ways', 'any', 'count', 'have', 'settings', 'general', 'screen', 'timing', 'sound', 'security', 'update', 'palettes', 'advanced', 'extras', 'size', 'about']);
+  const RESTS = new Set(['home', 'home_open', 'create', 'ways', 'any', 'count', 'have', 'settings', 'general', 'screen', 'timing', 'sound', 'security', 'update', 'palettes', 'advanced', 'testing', 'bar', 'extras', 'size', 'about', 'why']);
   window.CIRCLE_UI = { holds: () => visible() && !RESTS.has(stack[stack.length - 1]), open, wordAt, newer: offerNewer, probe: { about: AB.probe, extras: EX.probe, globe: GB, tray: SW.probe, avatar: AV.probe, sim: SM.probe, erase: RS.probe, wallet: CW, scroll: RO, wheel: AW, screen: () => stack[stack.length - 1], way: () => film && film.z, opening: () => opening, guide: () => GD, titleAt: () => { const T = lay.head.title; return [W / 2 + T.x * D / 2, H / 2 + T.y * D / 2]; }, swap: () => CP.swap.on(), word: () => CP.at.list[CP.at.k], rows: () => (cur.rows || []).map(q => q[0]), first: () => first, above: () => top1, bar: () => hb, go, still: () => !opening && !first && !ringOut && !film && !arr && zt >= 1 && !balls.some(b => b.g), head: () => cur.map ? lay.head : null, view: () => [uz, panX, panY], hover: () => hv, him: () => { const f = film, u = 360 / (f ? 2 * f.RA : D); return f ? f.him && { x: (f.him.x - W / 2) * u, y: (f.him.y - H / 2) * u, r: f.him.e * u } : hv.a ? hv : null; }, arcAt: () => { const b = balls.find(q => q.back); return b && [W / 2 + panX, H / 2 + panY + (1 + ARC.top) / 2 * D / 2 * uz]; }, arc: () => stack.length > 1 ? { ...leads(), pair: arcPair() } : null, sleep: () => ({ level: asleep, saver: !!play }), show: () => play, tapHim: () => { const q = him_spot(W / 2, H / 2 - D / 2, HE.has()); return [q.x, q.y]; }, balls: () => balls, tight: () => { const R = D / 2, on = b => insideWords(b).least > b.sr / R + .004; return balls.filter(b => b.label && !b.back && !b.above && !b.edge && !b.rim && !b.acts && !b.coin && !b.dial && !b.icon && b.sr && on(b)).map(b => b.label + ' ' + (b.sr / R).toFixed(3) + ' < ' + insideWords(b).least.toFixed(3)).concat(balls.filter(b => b.edge && b.label && lay).map(b => [b, MAP.within(nameOf(b), [17, 15, 13, 12, 11], em(), boldName, (b.sx - W / 2) / R, (b.sy - H / 2) / R, b.sr / R).room]).filter(([, q]) => q < -.014).map(([b, q]) => b.label + ' at the edge ' + q.toFixed(3))); }, R: () => D / 2, cy: () => H / 2, k, throwBall, top: () => ARC.top, reset: () => { settled = 0; E0 = NaN; } }, where: l => { const b = balls.find(q => q.label === l); return b && { x: b.x, y: b.y }; }, colorsNow: () => balls.map(b => [b.label, (b.pair || b.shown || [])[0], b.go || null]), screenNow: () => { const t = theme(); return [stack[stack.length - 1], t ? t.paper : null, lastEntry]; } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(start, 0)); else setTimeout(start, 0);
 })();

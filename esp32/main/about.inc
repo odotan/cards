@@ -1,9 +1,8 @@
-/* about.inc, part of ui.c: Settings > General > About, as in the web app (js/circle-about.js): what is known about this puck, a line each, and under them one row, Why is Jonemo safe?, which opens its text right there and closes it again.
-   Closed, all of it stands in the middle of its room; what is longer scrolls. Words: shared/menu.js about, shared/reading.js; sizes: shared/styles.js about */
+/* about.inc, part of ui.c: Settings > General > About, as in the web app (js/circle-about.js): what is known about this puck, a line each, and under them Why is Jonemo safe?, which opens the page to read (long_page).
+   All of it stands in the middle of its room; what is longer, with the numbers that Frame rate shows, scrolls. Words: shared/menu.js about, shared/reading.js; sizes: shared/styles.js about */
 #define ABO_FACTS 10
-#define ABO_ROWS 60
 static struct {
-    lv_obj_t *s, *box, *title, *fact[ABO_FACTS], *name, *sign, *hit, *line[ABO_ROWS]; lv_timer_t *t; float line_y[ABO_ROWS]; int facts, tabs, lines, row_h; bool open, has_card; float much, row_y, end_y; tab_row card;
+    lv_obj_t *s, *box, *title, *fact[ABO_FACTS], *more; lv_timer_t *t; int facts, tabs; bool has_card; float row_y; tab_row card;
 } abo;
 #define ABO_HIGH ((int)lrintf((STY_ABOUT_LOW - STY_ABOUT_TOP) * LCD_R + 16))   /* the area starts half a letter over the name's middle */
 static tab_row about_card(void) {
@@ -21,32 +20,18 @@ static void abo_at(lv_obj_t *l, float y) { const int h = lv_font_get_line_height
 static void abo_fade(void) {                                 /* a row fades where there is more past that edge */
     const int up = lv_obj_get_scroll_top(abo.box), low = lv_obj_get_scroll_bottom(abo.box); const float f = STY_SCROLL_FADE, u = LV_CLAMP(0.0f, up / f, 1.0f), d = LV_CLAMP(0.0f, low / f, 1.0f); lv_area_t b; lv_obj_get_coords(abo.box, &b);
     for (uint32_t i = 0; i < lv_obj_get_child_count(abo.box); i++) {
-        lv_obj_t *c = lv_obj_get_child(abo.box, (int32_t)i); if (c == abo.hit || lv_obj_has_flag(c, LV_OBJ_FLAG_HIDDEN)) continue; lv_area_t a; lv_obj_get_coords(c, &a); const float y = (a.y1 + a.y2) / 2.0f;
-        float o = LV_MIN(1 - u * (1 - LV_CLAMP(0.0f, (y - b.y1) / f, 1.0f)), 1 - d * (1 - LV_CLAMP(0.0f, (b.y2 - y) / f, 1.0f))); if (i >= (uint32_t)lv_obj_get_index(abo.line[0])) o *= LV_CLAMP(0.0f, abo.much * 1.6f - .6f, 1.0f);
+        lv_obj_t *c = lv_obj_get_child(abo.box, (int32_t)i); lv_area_t a; lv_obj_get_coords(c, &a); const float y = (a.y1 + a.y2) / 2.0f;
+        const float o = LV_MIN(1 - u * (1 - LV_CLAMP(0.0f, (y - b.y1) / f, 1.0f)), 1 - d * (1 - LV_CLAMP(0.0f, (b.y2 - y) / f, 1.0f)));
         const lv_opa_t v = (lv_opa_t)lrintf(255 * o); if (lv_obj_get_style_opa(c, 0) != v) lv_obj_set_style_opa(c, v, 0);
     }
 }
 static void abo_scroll(lv_event_t *e) { abo_fade(); }
-static void abo_put(void) {                                  /* everything where it stands while it is so far open */
-    const float m = abo.much * abo.much * (3 - 2 * abo.much); float y = 8; const bool shows = abo.much > 0;
+static void abo_put(void) {                                  /* everything where it stands */
+    float y = 8;
     abo_at(abo.title, y); y += STY_ABOUT_TITLE_GAP;
     for (int i = 0; i < abo.facts; i++) { abo_at(abo.fact[i], y); lv_obj_update_layout(abo.fact[i]); const int h = lv_font_get_line_height(STY_ABOUT_FACT_FONT); y += STY_ABOUT_FACT_GAP + lv_obj_get_height(abo.fact[i]) - h; }
-    y += STY_ABOUT_ROW_GAP; const int w = lv_obj_get_width(abo.name), g = (int)lrintf(STY_ABOUT_SIGN_GAP), e = (int)lrintf(2 * STY_ABOUT_SIGN); abo_at(abo.name, y); lv_obj_set_x(abo.name, -(g + e) / 2); lv_obj_align(abo.sign, LV_ALIGN_TOP_MID, (w + g) / 2 , (int)lrintf(y) - 10); lv_obj_align(abo.hit, LV_ALIGN_TOP_MID, 0, (int)lrintf(y - STY_ABOUT_TOUCH));
-    for (int i = 0; i < abo.lines; i++) { lv_obj_update_flag(abo.line[i], LV_OBJ_FLAG_HIDDEN, !shows); if (shows) abo_at(abo.line[i], y + abo.line_y[i]); }
-    lv_obj_set_style_pad_bottom(abo.box, shows ? 12 : 0, 0);  /* its last row comes to rest clear of the rim */
-    lv_obj_update_layout(abo.box); abo_fade(); lv_obj_invalidate(abo.sign);
-}
-static void abo_moves(void *o, int32_t v) { abo.much = v / 1000.0f; abo_put(); }
-static void abo_moved(lv_anim_t *a) { hv_again(abo.s); }
-static void abo_turn(lv_event_t *e) {
-    abo.open = !abo.open; click_play(); if (abo.open && abo.much <= 0) { abo.much = .001f; abo_put(); }
-    lv_obj_scroll_to_y(abo.box, abo.open ? LV_MAX(0, (int)(abo.row_y - STY_ABOUT_TOUCH - STY_SCROLL_FADE)) : 0, LV_ANIM_ON);   /* the row goes up, so that its text can be read at once */
-    lv_anim_t a; lv_anim_init(&a); lv_anim_set_var(&a, abo.box); lv_anim_set_exec_cb(&a, abo_moves); lv_anim_set_values(&a, (int32_t)lrintf(1000 * abo.much), abo.open ? 1000 : 0); lv_anim_set_duration(&a, (uint32_t)(1000 * STY_ABOUT_OPEN_S)); lv_anim_set_completed_cb(&a, abo_moved); lv_anim_start(&a);
-}
-static void abo_sign(lv_event_t *e) {                        /* it points down, and up once the text is open */
-    lv_area_t a; lv_obj_get_coords(abo.sign, &a); const float X = (a.x1 + a.x2 + 1) / 2.0f, Y = (a.y1 + a.y2 + 1) / 2.0f, m = abo.much * abo.much * (3 - 2 * abo.much), d = (1 - 2 * m) * STY_ABOUT_SIGN / 2;
-    lv_draw_line_dsc_t q; lv_draw_line_dsc_init(&q); q.color = lv_obj_get_style_text_color(abo.box, 0); q.width = (int)lrintf(STY_ABOUT_LINE); q.round_start = q.round_end = 1; q.opa = lv_obj_get_style_opa(abo.sign, 0);
-    for (int s = -1; s <= 1; s += 2) { q.p1.x = X + s * STY_ABOUT_SIGN; q.p1.y = Y - d; q.p2.x = X; q.p2.y = Y + d; lv_draw_line(lv_event_get_layer(e), &q); }
+    abo_at(abo.more, y + STY_ABOUT_ROW_GAP);
+    lv_obj_update_layout(abo.box); abo_fade();
 }
 static int abo_tabs(void) {                                  /* the names and what is said of each, in columns; they lie before all the other lines */
     tab_row r[6]; int n = 0; r[n++] = says_row(MENU_ABOUT_VERSION, PUCK_VERSION ON_OR_OFF); n += whens(r + n); const size_t room = heap_caps_get_total_size(MALLOC_CAP_DEFAULT), free_ = heap_caps_get_free_size(MALLOC_CAP_DEFAULT); r[n++] = size_row(MENU_ABOUT_MEMORY, room > free_ ? room - free_ : 0, room);
@@ -62,6 +47,8 @@ static void abo_fact(const char *t) {
     if (abo.facts == ABO_FACTS || !*t) return; char b[300]; snprintf(b, sizeof b, "%s", t); const float lh = lv_font_get_line_height(STY_ABOUT_FACT_FONT), y = STY_ABOUT_TOP * LCD_R + abo.row_y - 8; const int n = abo_rows(b, STY_ABOUT_FACT_FONT, y, 2 * LCD_R);
     abo.fact[abo.facts++] = abo_label(b, STY_ABOUT_FACT_FONT, STY_ABOUT_SOFT); abo.row_y += STY_ABOUT_FACT_GAP + (n - 1) * lh;
 }
+static void screen_about(lv_event_t *e);
+static void about_why(lv_event_t *e) { long_page(MENU_ABOUT_WHY, READING_WHY_SAFE, MENU_N(READING_WHY_SAFE), screen_about, NULL); }
 static void screen_about(lv_event_t *e) {
     lv_obj_t *s = new_screen(); page_is(s, screen_about); abo_ends(); abo.s = s; lv_obj_add_event_cb(s, abo_gone, LV_EVENT_DELETE, NULL);
     lv_obj_t *o = abo.box = lv_obj_create(s); lv_obj_remove_style_all(o); lv_obj_set_size(o, 2 * LCD_R, ABO_HIGH); lv_obj_align(o, LV_ALIGN_TOP_MID, 0, (int)lrintf(LCD_R + STY_ABOUT_TOP * LCD_R) - 8); lv_obj_set_scroll_dir(o, LV_DIR_VER); lv_obj_set_scrollbar_mode(o, LV_SCROLLBAR_MODE_OFF); lv_obj_add_event_cb(o, abo_scroll, LV_EVENT_SCROLL, NULL);
@@ -77,13 +64,6 @@ static void screen_about(lv_event_t *e) {
 #if CONFIG_PUCK_DEV_UPDATE
     if ((w = net_fault())) abo_fact(w);
 #endif
-    abo.row_y += STY_ABOUT_ROW_GAP; abo.name = abo_label(MENU_ABOUT_WHY, STY_ABOUT_ROW_FONT, 1); lv_obj_set_width(abo.name, LV_SIZE_CONTENT); lv_obj_update_layout(abo.name);
-    abo.sign = lv_obj_create(o); lv_obj_remove_style_all(abo.sign); lv_obj_set_size(abo.sign, 2 * (int)STY_ABOUT_SIGN + 6, 20); lv_obj_remove_flag(abo.sign, LV_OBJ_FLAG_CLICKABLE); lv_obj_add_event_cb(abo.sign, abo_sign, LV_EVENT_DRAW_MAIN, NULL);
-    abo.hit = lv_obj_create(o); lv_obj_remove_style_all(abo.hit); lv_obj_set_size(abo.hit, lv_obj_get_width(abo.name) + 60, (int)(2 * STY_ABOUT_TOUCH)); lv_obj_add_event_cb(abo.hit, abo_turn, LV_EVENT_CLICKED, NULL);
-    float y = STY_ABOUT_TEXT_GAP; const float step = STY_ABOUT_TEXT_ROW * lv_font_get_line_height(STY_ABOUT_TEXT_FONT) / 1.2f;   /* each row a label of its own, so that it can fade by itself */
-    for (int i = 0; i < (int)MENU_N(READING_WHY_SAFE); i++) {
-        if (READING_WHY_SAFE[i].needs && !board_has(READING_WHY_SAFE[i].needs)) continue; snprintf(b, sizeof b, "%s", READING_WHY_SAFE[i].p); abo_rows(b, STY_ABOUT_TEXT_FONT, 1e6f, STY_ABOUT_TEXT_W * LCD_R);
-        for (char *p = b; p && abo.lines < ABO_ROWS; y += step) { char *const nl = strchr(p, '\n'); if (nl) *nl = 0; abo.line[abo.lines] = abo_label(p, STY_ABOUT_TEXT_FONT, 1); abo.line_y[abo.lines++] = y; p = nl ? nl + 1 : NULL; } y += STY_ABOUT_PART_GAP - step;
-    }
+    abo.more = tells_more(o, MENU_ABOUT_WHY, about_why);
     add_back(s, screen_general); abo_put(); show(s);
 }

@@ -36,6 +36,7 @@ void carousel_go(lv_obj_t *o, float at);                     /* turned by its sc
 void carousel_roll(lv_obj_t *o, float at, bool done);        /* turned by the wheel in the bottom arc, as by a finger: item at comes to the front, between two as well, and .turned hears of it */
 float carousel_pos(lv_obj_t *o); int carousel_n(lv_obj_t *o); int carousel_finger(lv_obj_t *o); bool carousel_loops(lv_obj_t *o);   /* where it stands; how many items; how far a finger goes from one to the next, pixels */
 void carousel_count(lv_obj_t *o, int n, int at);             /* another number of items */
+void carousel_look(lv_obj_t *o, float mag, float others);   /* all on it mag times as big, and of those beside the one in front so much to be seen, 0 to 1 */
 void carousel_ink(lv_obj_t *o, lv_color_t ink);              /* in another colour */
 bool carousel_turns(lv_obj_t *o);                            /* a finger is on it, or it is still running */
 /* Whole pages turned one at a time by a finger anywhere on them: how it moves, the same as js/carousel.js leaf (shared/styles.js leaf). lo, hi: the first page and the last; round: how many there are, when they go round, else 0 */

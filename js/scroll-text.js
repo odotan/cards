@@ -2,6 +2,7 @@
    little more room between its letters and words alike; the last row of a line that ends there, and one that would need too much, stay as they are. The text itself never changes. Jonemo has the same in main/scroll_text.c; the numbers are
    shared/styles.js scroll_text.
    SCROLL_TEXT.at(d, step, half)  a row that is d rows from the middle: { y, s, opa }, or null where it is out of sight
+   SCROLL_TEXT.reader(RO)         a text that is only read, its parts an empty row apart: draw(x, parts, box) once a frame; RO: one area of js/circle-scroll.js, which a finger, the wheel and the bottom arc turn. y, what is beyond, max: RO's.
    SCROLL_TEXT.field(el, api)     draws what is typed in the textarea el this way, in its place: the field itself stays, unseen, for the keyboard, the clipboard and screen readers. draw(x, box) once a frame. Plain script, no library. */
 window.SCROLL_TEXT = (() => {
   'use strict';
@@ -56,5 +57,16 @@ window.SCROLL_TEXT = (() => {
       },
     };
   }
-  return { at, field };
+  function reader(RO) {
+    let key = '', all = [];
+    const plain = (x, t, w) => { const out = []; let l = ''; for (const c of t.split(' ')) { const m = l ? l + ' ' + c : c; if (l && x.measureText(m).width > w) { out.push({ s: l }); l = c; } else l = m; } out.push({ s: l }); return out; };   // letters that join can't be set apart: whole rows in the middle
+    return {
+      draw(x, parts, B) {                                     // B: cx, top, low, w, step, font, ink
+        x.save(); x.font = B.font; x.textBaseline = 'middle'; const k = parts.join('\n') + B.w.toFixed(1) + B.font + (document.fonts ? document.fonts.status : ''); if (k !== key) { key = k; all = []; for (const t of parts) { if (all.length) all.push(null); all.push(...(JOINED.test(t) ? plain(x, t, B.w) : rows(x, t, B.w))); } }
+        const half = (B.low - B.top) / 2, mid = (B.top + B.low) / 2, clear = Math.acos(S.clear) * half * S.round / B.step, far = all.length - 1, m = Math.max(0, far - 2 * clear), y = B.top - RO.lay(B.cx, B.top, B.low, B.low - B.top + m * B.step), from = m ? clear : far / 2, G = x.globalAlpha; x.fillStyle = B.ink; x.translate(B.cx, mid);
+        all.forEach((l, i) => { const p = l && at(i - from - y / B.step, B.step, half); if (!p) return; x.save(); x.translate(0, p.y); x.scale(p.s, p.s); x.globalAlpha = G * p.opa; if (l.s !== undefined) { x.textAlign = 'center'; x.fillText(l.s, 0, 0); } else { x.textAlign = 'left'; l.n.forEach((c, j) => { if (!air(c)) x.fillText(c, l.x[j], 0); }); } x.restore(); }); x.restore();
+      },
+    };
+  }
+  return { at, field, reader };
 })();

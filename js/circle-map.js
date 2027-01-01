@@ -6,9 +6,9 @@
   'use strict';
   const M = window.SHARED_STYLES.map, F = M.fall, ARC = window.SHARED_STYLES.bottom_arc, BAR = window.SHARED_STYLES.home_bar;
   const lerp = (a, b, t) => a + (b - a) * t, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), soft = t => { t = cl(t); return t * t * (3 - 2 * t); };
-  // one that peeks in, of weight mul (shared/menu.js edge): its radius and how far in it comes. size: General > Advanced > Simulator, 0 to 100
+  // one that peeks in, of weight mul (shared/menu.js edge): its radius and how far in it comes. size: General > Advanced > Testing > Simulator, 0 to 100
   const ES = window.SHARED_STYLES.edges, PL = window.SHARED_STYLES.pull, edge = (mul, size, deep = size) => ({ r: lerp(...ES.size, size / 100) * mul, d: Math.max(M.least, lerp(...ES.deep, deep / 100) * mul) });
-  /* What General > Advanced > Simulator sets for every screen. gap: between any two circles; pull: how hard the ones inside draw each other, until they are reach apart; fill: how big those are; deep: how far in the others come. floor: 1 where the home bar is solid and they rest on it, 0 where they lie behind it (General > Advanced > Bottom bar) */
+  /* What General > Advanced > Testing > Simulator sets for every screen. gap: between any two circles; pull: how hard the ones inside draw each other, until they are reach apart; fill: how big those are; deep: how far in the others come. floor: 1 where the home bar is solid and they rest on it, 0 where they lie behind it (General > Advanced > Bottom bar) */
   const LOOK = { gap: F.gap, pull: 0, reach: .3, fill: 1, deep: 80, floor: 1 };
   const look = v => { const [a, b] = PL.fill; LOOK.gap = PL.gap * v.gap / 100; LOOK.pull = PL.most * v.attract / 100; LOOK.reach = v.reach / 100; LOOK.fill = v.size === 50 ? 1 : lerp(a, b, v.size / 100); LOOK.deep = v.edge_deep; LOOK.floor = v.bar_look ? 0 : 1; };
   // how fast two of them, apart from surface to surface, speed towards each other: each gets the share the other weighs

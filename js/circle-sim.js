@@ -1,4 +1,4 @@
-/* circle-sim.js: General > Advanced > Simulator: every setting of how the circles move and lie, tried on real ones, as they are set.
+/* circle-sim.js: General > Advanced > Testing > Simulator: every setting of how the circles move and lie, tried on real ones, as they are set.
    Where there is room beside the round screen all of them stand there, left of it; else one at a time stands over the circles, and a swipe on its name brings the next.
    window.CIRCLE_SIM(api) answers its screen. The settings are shared/menu.js screens.sim, the sizes shared/styles.js sim. Plain script, no library. */
 window.CIRCLE_SIM = api => {

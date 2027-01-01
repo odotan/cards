@@ -24,14 +24,14 @@ typedef struct { char t[40]; bool big; const void *pic; int w, h; float full; ui
 #endif
 } face;   /* an item, flat: how much of each pixel it covers; full: its size in front, against that */
 static face faces[FACES]; static uint32_t face_n;
-typedef struct { carousel c; float said, z, like; int r, finger; float step; int at, off, last, moved, side; float rest; uint8_t *px; int w, h; lv_obj_t *cv; float pos, v; uint32_t t; bool held, lost, soft_old; uint8_t *half_px, *quarter_px; /* soft: px at half and at a quarter of its size, blurred; soft_old: px changed since */ lv_timer_t *run, *nudge; uint32_t n0; bool nudged;
+typedef struct { carousel c; float said, z, like, mag, others; int r, finger; float step; int at, off, last, moved, side; float rest; uint8_t *px; int w, h; lv_obj_t *cv; float pos, v; uint32_t t; bool held, lost, soft_old; uint8_t *half_px, *quarter_px; /* soft: px at half and at a quarter of its size, blurred; soft_old: px changed since */ lv_timer_t *run, *nudge; uint32_t n0; bool nudged;
 #if WHOLE
     uint16_t *row; uint8_t *half; uint32_t room;            /* up: where each row starts in px, and half of how wide it is; room: how much there is */
 #endif
 } wheel;
 
 void carousel_forget(void) { for (int i = 0; i < FACES; i++) if (faces[i].t[0]) { if (faces[i].px && !WHOLE) memzero(faces[i].px, faces[i].w * faces[i].h); memzero(faces[i].t, sizeof faces[i].t); faces[i].used = 0; } }   /* the words that were on one: they are drawn anew */
-#define BIG(q) (!WHOLE && ((q)->z > 1.2f || (q)->c.mag > 1))
+#define BIG(q) (!WHOLE && ((q)->z * (q)->mag > 1.2f || (q)->c.mag > 1))
 static float size_at(float a) { return 1 - (1 - STY_CAR_END_SIZE) * powf(LV_MIN(1.0f, fabsf(a) * 57.29578f / STY_CAR_SEEN_DEG), STY_CAR_SIZE_CURVE); }
 static float ink_at(float a, bool pic, bool many) {                    /* less and less from the middle on, and down to nothing at the sides */
     const float shade = many ? STY_CAR_MANY_SHADE : STY_CAR_SHADE, deep = many ? STY_CAR_MANY_DEEP : STY_CAR_DEEP, m = LV_CLAMP(0.0f, (fabsf(sinf(a)) / sinf(STY_CAR_SEEN_DEG * 0.0174533f) - 1 + deep) / deep, 1.0f); return powf(LV_MAX(0.0f, cosf(a)), pic ? STY_CAR_SHADE_PIC : shade) * powf(1 - m, 1 + 4 * deep * deep + shade / 6);
@@ -175,7 +175,7 @@ static void paint(wheel *q) {
     if (q->half) { if (!rows_for(q, t, n)) return; } else if (!q->px) return; else memset(q->px, 0, q->w * q->h);
     for (int k = 0; k < n; k++) lay_down(q, &t[k]);
         #else
-        { const float far = fabsf(by), u = LV_MIN(1.0f, far); dim_now = q->c.beside > 0 ? 1 + (q->c.beside - 1) * u * u * (3 - 2 * u) - .02f * LV_MAX(0.0f, far - 1) : 1; mag_now = q->c.mag > 1 ? (1 + (q->c.mag - 1) * (1 - u * u * (3 - 2 * u))) / q->c.mag : 1; } lay(q, f, deg); dim_now = mag_now = 1;
+        { const float far = fabsf(by), u = LV_MIN(1.0f, far); dim_now = q->c.beside > 0 ? 1 + (q->c.beside - 1) * u * u * (3 - 2 * u) - .02f * LV_MAX(0.0f, far - 1) : 1; mag_now = q->c.mag > 1 ? (1 + (q->c.mag - 1) * (1 - u * u * (3 - 2 * u))) / q->c.mag : 1; dim_now *= 1 + (q->others - 1) * u; mag_now *= q->mag; } lay(q, f, deg); dim_now = mag_now = 1;
     }
         #endif
     q->soft_old = true; lv_obj_invalidate(q->cv);
@@ -187,7 +187,7 @@ static void pull(wheel *q, int by) {                        /* by pixels: each w
 }
 static void stop(wheel *q) { if (q->run) { lv_timer_delete(q->run); q->run = NULL; } if (q->nudge) { lv_timer_delete(q->nudge); q->nudge = NULL; q->off = 0; } q->v = 0; }
 static void nudges(lv_timer_t *t) {                         /* once, a while after its page came, it turns a little to the side and back, so that one sees that it turns. As nudged() in js/carousel.js */
-    wheel *q = lv_timer_get_user_data(t); if (!q->cv || lv_obj_get_screen(q->cv) != lv_screen_active() || q->c.n < 2) { q->n0 = lv_tick_get(); return; }   /* a list that is filled later waits until it has something to turn */ const float u = (lv_tick_elaps(q->n0) / 1000.0f - STY_CAR_NUDGE_WAIT_S) / STY_CAR_NUDGE_S; if (u <= 0) return;
+    wheel *q = lv_timer_get_user_data(t); if (!q->cv || lv_obj_get_screen(q->cv) != lv_screen_active() || q->c.n < 2 || !q->others) { q->n0 = lv_tick_get(); return; }   /* a list that is filled later waits until it has something to turn */ const float u = (lv_tick_elaps(q->n0) / 1000.0f - STY_CAR_NUDGE_WAIT_S) / STY_CAR_NUDGE_S; if (u <= 0) return;
     if (u >= 1) { q->nudged = true; stop(q); } else q->off = (int)lrintf((q->c.loop || q->at < q->c.n - 1 ? -1 : 1) * STY_CAR_NUDGE_BY * q->finger * sinf(3.14159f * u) * (1.35f - .7f * u)); paint(q);
 }
 static void leans(wheel *q) { if (!q->nudged && !q->nudge && !q->c.bare && !q->c.five && !q->c.rolls) { q->n0 = lv_tick_get(); q->nudge = lv_timer_create(nudges, 16, q); } }   /* until it has done so once, or a finger has turned it */
@@ -246,7 +246,7 @@ static void band(lv_event_t *e) {                           /* the shade behind 
 static bool same_page;
 void carousel_same(bool yes) { same_page = yes; }
 lv_obj_t *carousel_make(lv_obj_t *parent, int cx, int cy, const carousel *c, int at) {
-    wheels++; wheel *q = lv_malloc_zeroed(sizeof *q); q->nudged = same_page; q->c = *c; q->at = at; q->said = at; q->z = c->px ? c->px / 28.0f : 1; q->like = c->tall ? STY_CAR_TALL_LIKE : c->five ? STY_CAR_FIVE_LIKE : 1; q->r = (int)lrintf(q->z * (c->tall ? STY_CAR_TALL_R : c->five ? STY_CAR_FIVE_R : STY_CAR_R)); q->finger = (int)lrintf(q->z * (c->tall ? STY_CAR_TALL_FINGER : c->five ? STY_CAR_FIVE_FINGER : STY_CAR_FINGER)); q->step = c->tall ? STY_CAR_TALL_STEP_DEG : c->five ? STY_CAR_FIVE_STEP_DEG : STY_CAR_STEP_DEG;
+    wheels++; wheel *q = lv_malloc_zeroed(sizeof *q); q->nudged = same_page; q->mag = q->others = 1; q->c = *c; q->at = at; q->said = at; q->z = c->px ? c->px / 28.0f : 1; q->like = c->tall ? STY_CAR_TALL_LIKE : c->five ? STY_CAR_FIVE_LIKE : 1; q->r = (int)lrintf(q->z * (c->tall ? STY_CAR_TALL_R : c->five ? STY_CAR_FIVE_R : STY_CAR_R)); q->finger = (int)lrintf(q->z * (c->tall ? STY_CAR_TALL_FINGER : c->five ? STY_CAR_FIVE_FINGER : STY_CAR_FINGER)); q->step = c->tall ? STY_CAR_TALL_STEP_DEG : c->five ? STY_CAR_FIVE_STEP_DEG : STY_CAR_STEP_DEG;
     if (c->high) { q->r = c->high / 2; q->step = c->step_deg; q->like = .6f; q->finger = (int)lrintf(q->r * sinf(c->step_deg * .0174533f)); }
     q->w = c->up ? c->wide : 2 * q->r; q->h = c->up ? 2 * q->r : (int)lrintf(ACROSS * LV_MAX(1.0f, q->z));
     #if WHOLE
@@ -295,6 +295,7 @@ bool carousel_loops(lv_obj_t *o) { return ((wheel *)lv_obj_get_user_data(o))->c.
 void carousel_ink(lv_obj_t *o, lv_color_t ink) {
     wheel *q = lv_obj_get_user_data(o); if (lv_color_eq(q->c.ink, ink) || !q->cv) return; q->c.ink = ink; lv_obj_set_style_image_recolor(q->cv, ink, 0); lv_obj_invalidate(q->cv);
 }
+void carousel_look(lv_obj_t *o, float mag, float others) { wheel *q = lv_obj_get_user_data(o); if (q->mag == mag && q->others == others) return; q->mag = mag; q->others = others; paint(q); }
 bool carousel_turns(lv_obj_t *o) { const wheel *q = lv_obj_get_user_data(o); return q->held || q->run; }
 #if !WHOLE
 void carousel_rows(lv_obj_t *o, uint16_t ink, float much, uint16_t *px, int stride, int x1, int y1, int x2, int y2) {

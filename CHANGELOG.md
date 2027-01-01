@@ -2,6 +2,17 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.626 (2027-01-01)
+
+What is only there to try things out has a page of its own, and a switch visibly moves what it changes
+- Settings > General > Advanced has two circles now, Extras and Testing, and a switch, Testing options, that takes the page Testing away and brings it back. What was set there goes on working while it is hidden. On Testing: Capitals, Growing keys, Frame rate, Double-tap zoom, Size on screen, Simulator, Update times, Sound, Word list, and Bottom bar, a page for its four switches. Extras keeps what there is to play with
+- One line in shared/menu.js, "testing", says whether the page and its switch are there at all, in the web app and on the device. The final version has it false
+- "On another device" where it said "On my phone", and the same in every text and language where a tablet or a computer does as well. Where the camera of a phone has to scan a Wi-Fi code it still says phone
+- Date & Time is one page that moves and no longer two that take turns. 24-hour: AM or PM shrinks away and the time takes its room, and grows in again when the switch goes off. Summer time: the hour rolls on by one, or back. Set Automatically: the numbers beside the time fade away and it gets larger, and the other way round. When the time jumps, as when Wi-Fi brings it, the hour and the minute roll there
+- In the web app too the circle Testing falls in, and the others make room
+- Settings > General > About: Why is Jonemo safe? is underlined and opens a page of its own with the text, which turns like every long one, in the web app too. It opened in the page itself before
+- The web app's About showed an old date as Released since 1.1.604; it is the version's own again
+
 ## v1.1.625 (2027-01-01)
 
 The screensaver's page shows the screensaver itself, wheels stop at their ends, and the bulb gives way to a turn

@@ -1,6 +1,7 @@
 /* news_data.h - made by tools/news_data.mjs from the app's shared/news.js. Do not edit by hand. */
 #pragma once
 static const struct { const char *v, *line[3]; } NEWS[] = {
+    { "1.1.626", { "Advanced: a page for testing", "Date & Time: switches move", "Why is Jonemo safe? A page" } },
     { "1.1.625", { "Screensaver shown live", "On every page: eyes or clock", "Wheels stop at their ends" } },
     { "1.1.624", { "The clock comes within seconds", "Screensaver: Start after", "Brightness from 1%" } },
     { "1.1.623", { "Screensaver is under Display", "Spin a seed: larger numbers", "Glow is a switch, off at first" } },
@@ -10,5 +11,4 @@ static const struct { const char *v, *line[3]; } NEWS[] = {
     { "1.1.619", { "The likely letters grow", "Reset: hold both circles", "The bottom bar can be off" } },
     { "1.1.618", { "Quicker avatar and clocks", "The first swipe up counts", "The avatar's top row stays" } },
     { "1.1.617", { "No more avatar restarts" } },
-    { "1.1.616", { "A touch stops the wheel", "The bottom bar is soft light", "The biggest circle is next" } },
 };

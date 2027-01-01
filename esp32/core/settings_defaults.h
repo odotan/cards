@@ -1,5 +1,5 @@
 /* settings_defaults.h - made by tools/settings_data.mjs from the app's shared/settings.js. Do not edit by hand. */
-/* SHA-256 of shared/settings.js: c46ef0c6a5892f02b17b4e85bf4ecc6c1362398a7971f0f92687a32988c1582a */
+/* SHA-256 of shared/settings.js: 4f492f3d81adfea167dd4789ce43a43d66bcbc9a1e1273e9a5915464c79de1ed */
 #pragma once
 #define SET_DEF_BRIGHTNESS 50
 #define SET_LO_BRIGHTNESS 1
@@ -7,6 +7,7 @@
 #define SET_BRIGHTNESS_CATCH { 50.00f, 4.00f }
 #define SET_DEF_BULB 0
 #define SET_DEF_CAPS 0
+#define SET_DEF_SHOW_TESTS 1
 #define SET_DEF_KEYS_MOVE 1
 #define SET_DEF_BAR_ON 1
 #define SET_DEF_BAR_LOOK 1
@@ -83,6 +84,6 @@
 #define SET_SLEEP_V_WAS { 30.00f, 30.00f, 60.00f, 60.00f }
 #define SET_SLEEP_V_WAS_5 { 5.00f, 10.00f, 20.00f, 30.00f }
 #define SET_SLEEP_V_WAS_6 { 20.00f, 30.00f, 60.00f, 60.00f }
-#define SET_RESETS "brightness", "bulb", "caps", "keys_move", "bar_on", "bar_look", "bar_fades", "bar_glow", "flat", "guide", "light", "edge_size", "hand", "edge_gap", "edge_deep", "gap", "size", "attract", "reach", "circle_size", "brow", "lash", "nose", "mouth", "tie", "hair", "hat", "headphones", "ears", "hands", "av_who", "show_face", "av_parts", "show_clock", "clock_kind", "secs", "glide", "page_who", "inertia", "fall_time", "elastic", "tapzoom", "dim_on", "sleep_s", "saver_on", "saver_s", "off_on", "off_s", "qr_s", "qr_ends"
+#define SET_RESETS "brightness", "bulb", "caps", "show_tests", "keys_move", "bar_on", "bar_look", "bar_fades", "bar_glow", "flat", "guide", "light", "edge_size", "hand", "edge_gap", "edge_deep", "gap", "size", "attract", "reach", "circle_size", "brow", "lash", "nose", "mouth", "tie", "hair", "hat", "headphones", "ears", "hands", "av_who", "show_face", "av_parts", "show_clock", "clock_kind", "secs", "glide", "page_who", "inertia", "fall_time", "elastic", "tapzoom", "dim_on", "sleep_s", "saver_on", "saver_s", "off_on", "off_s", "qr_s", "qr_ends"
 #define SET_BASE_DARK 0x1C2840
 #define SET_BASE_LIGHT 0xC8D3EA

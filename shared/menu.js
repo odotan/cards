@@ -105,8 +105,8 @@ window.SHARED_MENU = {
   "wifi": "Scan with your phone's camera\nand join. Then its page opens", "wifi_big": "Scan with your phone's camera\nto join Jonemo", "page": "Pick your Wi-Fi on the phone", "page_low": "No page there? Scan with the camera", "page_big": "Now scan this with the camera", "page_big_low": "or type 192.168.4.1", "again": "Scan with the camera to try again", "wifi_again": "Try again there, or scan with the camera",
   "in_app": "That is the device's Wi-Fi. Scan it with your phone's camera.",
   "watch": "In the other Jonemo\ntap I have a seed phrase", "watch_low": "then Scan watch key",
-  "signed": "In Jonemo on your phone\nselect Scan signed transaction", "signed_low": "Then tap Send it",
-  "listen": "Scan its lock, then play", "listen_seed": "Scan, then play on your phone", "sound_test": "Scan its key, then play"
+  "signed": "In Jonemo on the other device\nselect Scan signed transaction", "signed_low": "Then tap Send it",
+  "listen": "Scan its lock, then play", "listen_seed": "Scan, then play there", "sound_test": "Scan its key, then play"
  },
  "check": {
   "about": "Before a transaction is signed: what is wrong with it, a line each, over the amount",
@@ -252,6 +252,8 @@ window.SHARED_MENU = {
    "another": "Another wallet",
    "wallets": "Wallets",
    "advanced": "Advanced",
+   "testing": "Testing",
+   "bar": "Bottom bar",
    "wallet_name": "Name",
    "watch_key": "Watch key",
    "face": "Screensaver",
@@ -312,7 +314,7 @@ window.SHARED_MENU = {
    "puckseed": "Play to my device",
    "replace": "Start another",
    "on_puck": "On this device",
-   "on_phone": "On my phone",
+   "on_phone": "On another device",
    "letters": "Letters",
    "ready": "Sign a transaction",
    "paper": "Write on paper"
@@ -323,6 +325,8 @@ window.SHARED_MENU = {
  "kinds": "What an item does. A circle opens a screen, and that is an item with none of these. toggle: a switch, or a sign where it has an icon. pick: a few strengths side by side. kind sign: one thing, done at once. kind step: a value that goes on to the next with each tap. Those four are drawn with no circle, in rows under the screen's name (shared/styles.js signs), and act right there",
  "puck_r": "A circle's radius on the device, px of 180, where it is not to go by its place in the list; as much smaller as the others there where the page is full, down to 85 of 100",
  "pick": "A setting with a few strengths: its marble holds the picker (shared/styles.js picker, picker.in_marble), the one on in a grey circle with its mark, and a tap on another chooses it, with no screen of its own. key is the setting, names the words for 0, 1, 2...; a word that isn't a number gets no mark, and whole words stand in a grey bar as long as they are (signs word_pad). not_with: while that setting is on, why stands in place of the picker and a tap changes nothing",
+ "testing": true,
+ "testing_about": "true: Settings > General > Advanced has the page Testing and the switch that shows it. false, for the final version: neither is there, in the web app and on the device",
  "screens": {
   "home": {
    "title": "Jonemo",
@@ -530,7 +534,7 @@ window.SHARED_MENU = {
    "about": "Jonemo: where the seed is made. On the web it is made right there, so Create a seed phrase is the screen after this one",
    "items": [
     { "id": "on_puck", "label": "On this device", "look": ["Deep Blue", false], "on": ["puck"] },
-    { "id": "on_phone", "label": "On my phone", "look": ["Burgundy", true], "on": ["puck"] }
+    { "id": "on_phone", "label": "On another device", "look": ["Burgundy", true], "on": ["puck"] }
    ]
   },
   "ways": {
@@ -760,7 +764,7 @@ window.SHARED_MENU = {
     {"id": "clock", "label": "Date & Time", "look": ["Lavender", true], "r": 60, "puck_r": 53, "on": ["puck"]},
     {"id": "reset", "label": "Reset", "look": ["Burgundy", true], "r": 56, "puck_r": 52, "on": ["web", "puck"]},
     {"id": "home_screen", "label": "Add to Home Screen", "look": ["Lavender", false], "r": 52, "on": ["web"], "when": "can_add", "about": "Only where it can be done, and not once the app runs from there (js/circle-add.js)"},
-    {"id": "advanced", "label": "Advanced", "look": ["Starlight", false], "r": 48, "on": ["web", "puck"], "about": "The last and the smallest: what nobody needs"}
+    {"id": "advanced", "label": "Advanced", "look": ["Starlight", false], "r": 48, "on": ["web", "puck"], "about": "The last and the smallest"}
    ]
   },
   "screen": {
@@ -928,7 +932,7 @@ window.SHARED_MENU = {
   "clock": {
    "title": "Date & Time",
    "about": "Settings > General > Date & Time, and the same page at the first setup: a row for the hour and one for the minute, each a carousel in the middle of the page, the switch 24-hour beside the hour, without which the hours go to 12 with AM and PM wherever a time of day stands, GMT and how far from it, and two switches side by side: summer time, an hour more, and Set Automatically, with which the time comes over Wi-Fi whenever the puck looks for a new version. While it has, the hour and the minute stand there as one time and can't be turned; with the switch off, or with no word from Wi-Fi yet, they are the two rows. In Settings the area at the foot leads to the date, three rows; at the first setup it is Next, with no way back, and the date is asked for only where there is no Wi-Fi. The puck has no battery, so after a time without power it starts from the later of the time it saved last and the hour its software was made (main/clock.c). The voice recorder asks with all five rows on one page",
-   "gmt": "GMT", "summer": "Summer time", "full": "24-hour", "auto": "Set Automatically", "date_set": "Set the date", "date": "Date",
+   "gmt": "GMT", "summer": "Summer time", "full": "24-hour", "auto": "Set Automatically", "date": "Date",
    "rows": [
     { "id": "year", "label": ["Year"] },
     { "id": "month", "label": ["Month"], "names": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], "whole": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] },
@@ -1109,24 +1113,42 @@ window.SHARED_MENU = {
   },
   "advanced": {
    "title": "Advanced",
-   "about": "Settings that nobody needs, for trying things out: Settings > General > Advanced. row: the switch stands in a list, one over the other, with its name at the left. under: it is about that switch, stands a little further in, and is pale while that one is off, but for one that is still of use then (still)",
+   "about": "Settings > General > Advanced: what is there to play with, and, as long as testing (under the screens) is true, the page of what is only there to try things out, with the switch that shows and hides it. row: the switch stands in a list, one over the other, with its name at the left. under: it is about that switch, stands a little further in, and is pale while that one is off, but for one that is still of use then (still)",
+   "items": [
+    {"id": "show_tests", "label": "Testing options", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "show_tests", "names": ["Off", "On"]}, "row": true, "when": "testing", "about": "Off: the circle Testing is gone, and what was chosen there goes on working"},
+    {"id": "extras", "label": "Extras", "look": ["Sage", true], "r": 66, "on": ["web", "puck"], "about": "What is there to play with"},
+    {"id": "testing", "label": "Testing", "look": ["Lavender", false], "r": 56, "on": ["web", "puck"], "when": "show_tests"}
+   ]
+  },
+  "testing": {
+   "title": "Testing",
+   "about": "Settings > General > Advanced > Testing: what is only there to try things out and won't be in the final version, where testing (under the screens) is false",
    "items": [
     {"id": "letters", "label": "Capitals", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "caps", "names": ["Off", "On"]}, "row": true},
     {"id": "tapzoom", "kind": "step", "label": "Double-tap zoom", "look": ["Citrus", true], "on": ["web"], "row": true},
     {"id": "keys_move", "label": "Growing keys", "look": ["Silver", true], "on": ["puck"], "toggle": {"key": "keys_move", "names": ["Off", "On"]}, "row": true, "about": "On the keyboard the letters that are likelier next get larger, and none of them moves. Off: only the places where they can be pressed grow"},
+    {"id": "fps", "label": "Frame rate", "look": ["Silver", false], "on": ["puck"], "toggle": {"names": ["Off", "On"]}, "row": true},
+    {"id": "simulator", "label": "Simulator", "look": ["Lavender", false], "r": 62, "on": ["web", "puck"], "about": "Every setting of how the circles move and lie, on one screen"},
+    {"id": "bar", "label": "Bottom bar", "look": ["Sage", true], "r": 60, "on": ["web", "puck"], "about": "How the home bar at the foot of a page looks, and whether there is one"},
+    {"id": "sound", "label": "Sound", "look": ["Citrus", true], "r": 56, "on": ["web", "puck"]},
+    {"id": "practice", "label": "Word list", "look": ["Starlight", false], "r": 54, "on": ["web", "puck"]},
+    {"id": "view_size", "label": "Size on screen", "look": ["Glacier", true], "r": 54, "on": ["web"]},
+    {"id": "load_times", "label": "Update times", "look": ["Citrus", false], "r": 52, "on": ["puck"], "about": "How long the last download, a new version or the speech files, took to fetch, to make room for and to write"}
+   ]
+  },
+  "bar": {
+   "title": "Bottom bar",
+   "about": "Settings > General > Advanced > Testing > Bottom bar",
+   "items": [
     {"id": "bar_on", "label": "Bottom bar", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "bar_on", "names": ["Off", "On"]}, "row": true, "about": "The home bar at the foot of a page. Off: nothing is drawn there, and a swipe up goes back all the same"},
     {"id": "bar_look", "label": "Solid", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "bar_look", "names": ["On", "Off"], "turned": true}, "row": true, "under": "bar_on", "about": "On: the circles rest on the home bar. Off: it is a light, and they lie behind it. turned: its setting is 0 where this is on"},
     {"id": "bar_fades", "label": "Fades", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "bar_fades", "names": ["Off", "On"], "box": true}, "row": true, "under": "bar_on", "about": "The home bar goes a while after a page came up. box: a check box, since it is only about the switch over it"},
-    {"id": "bar_glow", "label": "Glow", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "bar_glow", "names": ["Off", "On"], "box": true}, "row": true, "under": "bar_on", "still": true, "about": "On: a line of light with a halo. Off: a plain line. still: never pale, since it is also about the bar at the top of the first screen, which is there without the one at the bottom"},
-    {"id": "view_size", "label": "Size on screen", "look": ["Glacier", true], "r": 54, "on": ["web"]},
-    {"id": "simulator", "label": "Simulator", "look": ["Lavender", false], "r": 58, "on": ["web", "puck"], "about": "Every setting of how the circles move and lie, on one screen"},
-    {"id": "load_times", "label": "Update times", "look": ["Citrus", false], "r": 58, "on": ["puck"], "about": "How long the last download, a new version or the speech files, took to fetch, to make room for and to write"},
-    {"id": "extras", "label": "Extras", "look": ["Sage", true], "r": 66, "on": ["web", "puck"], "about": "What is there to play with"}
+    {"id": "bar_glow", "label": "Glow", "look": ["Silver", true], "on": ["web", "puck"], "toggle": {"key": "bar_glow", "names": ["Off", "On"], "box": true}, "row": true, "under": "bar_on", "still": true, "about": "On: a line of light with a halo. Off: a plain line. still: never pale, since it is also about the bar at the top of the first screen, which is there without the one at the bottom"}
    ]
   },
   "speech": {
    "title": "Speech",
-   "about": "Extras > Sound > Speech, on the puck: under its name what the last speaking took and what the last Speed check measured, and both come back to it",
+   "about": "Testing > Sound > Speech, on the puck: under its name what the last speaking took and what the last Speed check measured, and both come back to it",
    "items": [
     {"id": "speak", "label": "Speak", "look": ["Silver", true], "r": 62, "on": ["puck"], "about": "The keyboard with its microphone, to try speaking in place of typing (esp32/main/hear.c)"},
     {"id": "speech_check", "label": "Speed check", "look": ["Glacier", true], "r": 58, "on": ["puck"], "about": "How quick the reading of speech is, with the same sound every time and nobody speaking"}
@@ -1136,16 +1158,13 @@ window.SHARED_MENU = {
    "title": "Extras",
    "about": "What is there to play with and to try out",
    "items": [
-    {"id": "fps", "label": "Frame rate", "look": ["Silver", false], "on": ["puck"], "toggle": {"names": ["Off", "On"]}},
     {"id": "swap", "label": "Swap tray", "look": ["Glacier", false], "r": 72, "on": ["web", "puck"], "about": "Sample coins only"},
     {"id": "recorder", "label": "Voice recorder", "look": ["Burgundy", true], "r": 66, "on": ["web", "puck"]},
     {"id": "line", "label": "Line stories", "look": ["Deep Blue", false], "r": 64, "on": ["web", "puck"], "about": "The fellow who is one line acts out poems made on the spot"},
     {"id": "game", "label": "Game", "look": ["Burgundy", false], "r": 58, "on": ["web", "puck"]},
     {"id": "ipod", "label": "Music", "look": ["Lavender", false], "r": 56, "on": ["web", "puck"]},
-    {"id": "practice", "label": "Word list", "look": ["Starlight", false], "r": 58, "on": ["web", "puck"]},
     {"id": "sing", "label": "Sing", "look": ["Citrus", false], "r": 54, "on": ["web", "puck"]},
-    {"id": "video", "label": "Video", "look": ["Glacier", true], "r": 54, "on": ["web"]},
-    {"id": "sound", "label": "Sound", "look": ["Citrus", true], "r": 56, "on": ["web", "puck"]}
+    {"id": "video", "label": "Video", "look": ["Glacier", true], "r": 54, "on": ["web"]}
    ]
   },
   "video": {
@@ -1210,7 +1229,7 @@ window.SHARED_MENU = {
     "again": "Try again",
     "close": "Close",
     "not_shared": "It wasn't shared. Try again.",
-    "failed": "The video wasn't made. It stops when you leave the page or the phone goes dark.",
+    "failed": "The video wasn't made. It stops when you leave the page or the screen goes dark.",
     "no_video": "This browser can't make a video. On an iPhone it takes iOS 16.4 or later. On a computer, use Chrome, Edge or Safari.",
     "not_here": "Not in a video",
     "not_here_say": "Words, keys and addresses stay out of it",
@@ -1259,8 +1278,8 @@ window.SHARED_MENU = {
     "empty": "Nothing here yet", "empty_say": "Press Record to make one.", "not_deleted": "Not deleted", "not_deleted_say": "The SD card may be locked. Try again."
    },
    "words_web": {
-    "plays": "Kept on this phone only", "save_file": "Save file", "saved_file": "It's in your downloads", "not_saved": "It didn't save. Try again.",
-    "full": "This phone is full", "nearly": "Nearly full", "no_room": "This phone is full", "no_room_say": "Delete some recordings, or save them as files first.",
+    "plays": "Kept on this device only", "save_file": "Save file", "saved_file": "It's in your downloads", "not_saved": "It didn't save. Try again.",
+    "full": "This device is full", "nearly": "Nearly full", "no_room": "This device is full", "no_room_say": "Delete some recordings, or save them as files first.",
     "no_mic_say": "Let this page use the microphone, then press Record.", "not_made_say": "This browser keeps nothing for this page. A private window may be why.", "not_deleted_say": "Try again.",
     "too": "Your N recordings go too.", "too_one": "Your recording goes too."
    }
@@ -1303,7 +1322,7 @@ window.SHARED_MENU = {
     { "id": "gravity", "label": "Gravity" }, { "id": "bounce", "label": "Bounce" }, { "id": "glide", "label": "Glide" }, { "id": "attract", "label": "Attraction" }, { "id": "reach", "label": "Pull reach" },
     { "id": "gap", "label": "Gap" }, { "id": "size", "label": "Size" }, { "id": "edge_size", "label": "Edge size" }, { "id": "edge_deep", "label": "Edge depth" }, { "id": "edge_gap", "label": "Edge gap" }
    ],
-   "about": "General > Advanced > Simulator: how the circles move and lie, tried on real ones. In place of Interaction, Edge circles and Sliders" },
+   "about": "General > Advanced > Testing > Simulator: how the circles move and lie, tried on real ones. In place of Interaction, Edge circles and Sliders" },
   "avatar": {
    "title": "Create avatar", "items": [], "words": {
    "who": "Somebody new", "hint": "Swipe for a new one", "person": "Person", "move": "Moves", "random": "Random", "of": "of",
@@ -1356,6 +1375,6 @@ window.SHARED_MENU = {
    }
   }
  },
- "edge": "An item with edge peeks in from the screen's edge, like the circle it opens: the number is its weight, times shared/styles.js map.sizes for General > Advanced > Simulator. An item without lies inside the screen."
+ "edge": "An item with edge peeks in from the screen's edge, like the circle it opens: the number is its weight, times shared/styles.js map.sizes for General > Advanced > Testing > Simulator. An item without lies inside the screen."
 };
 /* END-SHARED-MENU-JSON */

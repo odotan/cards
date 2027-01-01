@@ -9,7 +9,7 @@ window.SHARED_READING = {
   {"p": "For the most safety, use an old phone or laptop. Open this page there once, then turn its internet off for good. It makes wallets and signs payments offline. Another device makes each payment and sends it, and between the two it travels as QR codes.", "on": ["web"]},
   {"p": "Write your phrase on paper. The paper is the backup if this device breaks or gets lost.", "on": ["web"]},
   {"p": "Your phrase and your keys are made on the device. They leave it only when you ask for a copy.", "on": ["puck"]},
-  {"p": "Your phone makes a payment and plays it to the device as sound. The device shows what it pays and to whom. It signs only when you hold the button, and shows the signed payment as a QR code for your phone to send.", "on": ["puck"], "needs": "mic"},
+  {"p": "Another device makes a payment and plays it to this one as sound. This one shows what it pays and to whom. It signs only when you hold the button, and shows the signed payment as a QR code for the other device to send.", "on": ["puck"], "needs": "mic"},
   {"p": "With Wi-Fi it looks for new software and for what is on your addresses. The sites it asks see those addresses, never your phrase or your keys. Without Wi-Fi it only leaves the amounts out.", "on": ["puck"]},
   {"p": "New software that it finds over Wi-Fi is taken only if it is signed with Jonemo’s own key.", "on": ["puck"]},
   {"p": "Write your phrase on paper. The paper is the backup if the device breaks or gets lost.", "on": ["puck"]},

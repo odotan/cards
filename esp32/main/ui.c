@@ -280,7 +280,7 @@ static void pad_lift(lv_obj_t *o, int by) { if (aw.lifts_want < PAD_LIFTS) { aw.
    Every screen is a circle, and a tapped one slides in and grows until it covers the whole glass; Back is where the
    circle you came from really is; the arcs come only once the new screen is all the way in. The numbers are
    shared/styles.js map and arc; circles.c works out where the circles stand, film.c draws the way. */
-static circles_set cs = CIRCLES_SET; static int set_size = SET_DEF_SIZE;   /* General > Advanced > Simulator, and Settings > Screen > Mirror: how the circles of every screen lie; set_size: how big the ones inside are */
+static circles_set cs = CIRCLES_SET; static int set_size = SET_DEF_SIZE;   /* General > Advanced > Testing > Simulator, and Settings > Screen > Mirror: how the circles of every screen lie; set_size: how big the ones inside are */
 static void sim_load(void);
 static int look_ease = 100;                                 /* set wider apart than there is room for on the screen up now, the circles stand closer there: so much of it */
 static void look_now(void) { circles_set w = cs; if (look_ease < 100) { w.gap = w.gap * look_ease / 100; w.edge_gap = w.edge_gap * look_ease / 100; } circles_look(&w); }
@@ -719,7 +719,7 @@ static lv_obj_t *text(lv_obj_t *parent, const char *t, const lv_font_t *f, int w
     return l;
 }
 static int set_caps;                                       /* set further down, with the other display settings */
-static void name_caps(char *up, size_t n, const char *t) { snprintf(up, n, "%s", t); if (set_caps) for (char *q = up; *q; q++) *q = (char)toupper((unsigned char)*q); }   /* a title or a name, in capitals when Settings > General > Advanced > Capitals is on */
+static void name_caps(char *up, size_t n, const char *t) { snprintf(up, n, "%s", t); if (set_caps) for (char *q = up; *q; q++) *q = (char)toupper((unsigned char)*q); }   /* a title or a name, in capitals when Settings > General > Advanced > Testing > Capitals is on */
 static const char *lettered(const char *t) { static EXT_RAM_BSS_ATTR char kept[4][96]; static int k; if (!set_caps || !t) return t; char *const b = kept[k++ & 3]; name_caps(b, sizeof kept[0], t); return b; }
 static lv_obj_t *headline(lv_obj_t *parent, const char *t, const lv_font_t *f, int width) { return text(parent, lettered(t), f, width); }   /* the title of a page of words */
 /* No text is ever cut short with "...": a line too long for its room gets a smaller font, and only if
@@ -2506,6 +2506,8 @@ static void says_change(lv_obj_t *l, const char *to) {      /* to: a text that s
     says_new *q = lv_obj_get_user_data(l); if (!q) { q = lv_malloc_zeroed(sizeof *q); if (!q) { lv_label_set_text(l, to); return; } lv_obj_set_user_data(l, q); lv_obj_add_event_cb(l, says_ends, LV_EVENT_DELETE, NULL); } q->to = to; q->there = false;
     lv_anim_t a; lv_anim_init(&a); lv_anim_set_var(&a, l); lv_anim_set_exec_cb(&a, says_moves); lv_anim_set_values(&a, 0, 1000); lv_anim_set_duration(&a, STY_CHANGE_MS); lv_anim_start(&a);
 }
+/* A small word that a switch brings or takes away: u of it is there */
+static void grown(lv_obj_t *l, float u) { lv_obj_set_style_transform_pivot_x(l, lv_pct(50), 0); lv_obj_set_style_transform_pivot_y(l, lv_pct(50), 0); lv_obj_set_style_transform_scale(l, LV_MAX(1, (int)lrintf(256 * u)), 0); lv_obj_set_style_opa(l, (lv_opa_t)lrintf(255 * u), 0); }
 /* One page back from where something was typed: asked first, since nothing of it is kept. Back from the question is to go on typing */
 static void typed_leave(const char *says, lv_event_cb_t drop, lv_event_cb_t stay) {
     lv_obj_t *s = new_screen(), *c = body_with(s, BODY_MAIN, MOOD_REST); headline(c, W_TYPING_GO_BACK, &lv_font_montserrat_24, 240); text(c, says, &lv_font_montserrat_18, 240);
@@ -2733,7 +2735,8 @@ static void tw_build_list(void) {
 }
 
 static void tw_start(int count) { tw_wipe(); tw_count = count; screen_type(); }
-static void practice_done(lv_event_t *e) { tw_practice = false; screen_set_extras(NULL); }
+static void screen_testing(lv_event_t *e);
+static void practice_done(lv_event_t *e) { tw_practice = false; screen_testing(NULL); }
 static void tw_finish(void) {                                /* they are a seed: tw_check() said so */
     if (tw_practice) {
         tw_wipe(); lv_obj_t *s = new_screen(), *c = body_with(s, STY_DOME_TOP - 6, MOOD_GOOD); headline(c, W_TYPING_PRACTICE_DONE, &lv_font_montserrat_28, 240); text(c, W_COMMON_THOSE_WORDS_MAKE_VALID_SEED, &lv_font_montserrat_18, 240); add_back(s, practice_done); show(s); return;
@@ -3490,7 +3493,7 @@ static void mm_touch(lv_event_t *e) {
         else mm_let_fall();
     }
 }
-/* Marble words in normal case by default; Settings > General > Advanced > Capitals can switch them to capitals (key "caps") */
+/* Marble words in normal case by default; Settings > General > Advanced > Testing > Capitals can switch them to capitals (key "caps") */
 static int set_caps = SET_DEF_CAPS;
 static void mm_screen_press(lv_event_t *e) {
     if (lv_event_get_target(e) != mm_scr) return;
@@ -4000,7 +4003,7 @@ static void screen_set_extras(lv_event_t *e);
 static void count_back(lv_event_t *e) {                     /* Back goes back one screen, not Home */
     if (count_mode == 0) {
         memzero(tw_words, sizeof tw_words);
-        if (tw_practice) { tw_practice = false; screen_set_extras(NULL); } else if (type_from_phone) screen_create_phone(NULL); else screen_have(NULL);
+        if (tw_practice) practice_done(NULL); else if (type_from_phone) screen_create_phone(NULL); else screen_have(NULL);
     }
     else screen_create_puck(NULL);
 }
@@ -5044,7 +5047,7 @@ static void restart_clean(void);
 static void again_screen(lv_event_t *e) { setting_save_screen(0); setting_save_mic(0); restart_clean(); }
 static void stop_setup_timer(void);
 static void screen_mic_setup(void);
-static bool mic_from_settings;                              /* the microphone picked again from Extras > Sound, not at the first start */
+static bool mic_from_settings;                              /* the microphone picked again from Testing > Sound, not at the first start */
 static void again_mic(lv_event_t *e) { mic_from_settings = true; screen_mic_setup(); }
 static void go_home(lv_event_t *e);
 #if UPDATER
@@ -5669,7 +5672,7 @@ static void screen_set_sound(lv_event_t *e) {
         { "speech", screen_speech, 0 },
 #endif
         { "setup_again", again_screen, 0 } };
-    static EXT_RAM_BSS_ATTR menu_item it[MM_MAX]; int n = menu_from("sound", does, MENU_N(does), it, MM_MAX - 1); it[n++] = menu_back(screen_set_extras);
+    static EXT_RAM_BSS_ATTR menu_item it[MM_MAX]; int n = menu_from("sound", does, MENU_N(does), it, MM_MAX - 1); it[n++] = menu_back(screen_testing);
     lv_obj_t *s = new_screen(); page_is(s, screen_set_sound); marble_menu(s, menu_title("sound"), it, n, NULL); show(s);
 }
 static void screen_set_seed(lv_event_t *e);
@@ -5857,7 +5860,7 @@ static void screen_set_extras(lv_event_t *e) {
 #if ROOMY
                                     { "recorder", screen_recorder, 0 },
 #endif
-                                    { "fps", fps_toggle, 0, fps_on }, { "swap", screen_swaps, 0 }, { "practice", screen_practice, 0 }, { "line", screen_line, 0 }, { "game", screen_game, 0 }, { "sing", screen_sing, 0 }, { "ipod", screen_wheel, 0 }, { "sound", screen_set_sound, 0 } };
+                                    { "swap", screen_swaps, 0 }, { "line", screen_line, 0 }, { "game", screen_game, 0 }, { "sing", screen_sing, 0 }, { "ipod", screen_wheel, 0 } };
     static EXT_RAM_BSS_ATTR menu_item it[MM_MAX]; int n = menu_from("extras", does, MENU_N(does), it, MM_MAX - 1); it[n++] = menu_back(screen_advanced);
     lv_obj_t *s = new_screen(); page_is(s, screen_set_extras); marble_menu(s, menu_title("extras"), it, n, NULL); show(s);
 }
@@ -5951,7 +5954,7 @@ static bool fps_on(void) { return fps_label != NULL; }
 static void say_pull(char *b, size_t n, int v) {            /* as the web app's pullText: 1 is the default */
     float g = 2500.0f / (v * v); int c = (int)lrintf(g * 100); if (g < 0.995f) snprintf(b, n, "0.%02d", c); else if (g < 9.95f) snprintf(b, n, "%d.%d", (int)lrintf(g * 10) / 10, (int)lrintf(g * 10) % 10); else snprintf(b, n, "%d", (int)lrintf(g));
 }
-/* ---------------- General > Advanced > Simulator ----------------
+/* ---------------- General > Advanced > Testing > Simulator ----------------
    Every setting of how the circles move and lie, tried on the circles of its own page: one at a time over them, a swipe on its name brings the next, and Defaults sets all of them back. What
    changes how they fly tosses them up, the rest puts them where they lie now. js/circle-sim.js, with the sizes in shared/styles.js sim. */
 static struct { const char *key; int *at; int def, lo, hi, steps; char toss; } SIMS[MENU_SIM_N] = {   /* lo, hi: what it is at either end of its slider; toss: 1 up, 2 sideways too */
@@ -6020,12 +6023,10 @@ static void screen_sim(lv_event_t *e) {
    Two pages. Clock: the time and the date, the time zone and summer time, as shared/styles.js clock_page. Set by hand: a row each for the year, the month, the day, the hour and the minute, as Brightness has them; what is turned to is the time at once.
    The first setup shows the first one, and the second only where there is no Wi-Fi to say what time it is. */
 enum { CK_YEAR, CK_MONTH, CK_DAY, CK_HOUR, CK_MINUTE, CK_N };
-static struct { lv_obj_t *s, *wheel[CK_N], *summer, *full, *half, *time, *date, *autom; bool one; lv_timer_t *t; void (*next)(void); } ck;   /* half: AM or PM, beside the hour, where the hours go to 12 */
-static void ck_half(int hour) { if (!ck.half) return; const char *const w = !clock_half() ? "" : hour < 12 ? "AM" : "PM"; if (strcmp(w, lv_label_get_text(ck.half))) lv_label_set_text(ck.half, w); }
+static struct { lv_obj_t *s, *wheel[CK_N], *summer, *full, *half, *colon, *date, *autom; lv_timer_t *t, *moves; void (*next)(void); uint32_t since; float autos, halves, swell, from[CK_N], by[CK_N], roll[CK_N]; } ck;   /* half: AM or PM, beside the hour, where the hours go to 12. moves: what a switch changes is on its way: autos, how far the time is one that comes by itself; halves, how far AM or PM is there; swell, from 1 down; roll: the same for a wheel that goes by so many on, from where it stood */
+static bool ck_zoned(void) { return ck.colon; }              /* the page with the two wheels and the switches */
+static void ck_half(int hour) { if (!ck.half) return; const char *const w = !clock_half() ? ck_zoned() ? NULL : "" : hour < 12 ? "AM" : "PM"; if (w && strcmp(w, lv_label_get_text(ck.half))) lv_label_set_text(ck.half, w); }
 static void ck_half_at(lv_obj_t *s, const lv_font_t *f, int x, int y) { lv_obj_t *const l = ck.half = lv_label_create(s); lv_label_set_text(l, ""); lv_obj_set_style_text_font(l, f, 0); lv_obj_set_style_text_color(l, LIGHT, 0); lv_obj_align(l, LV_ALIGN_LEFT_MID, x, y - LCD_R); }
-static void time_says(lv_obj_t *l, const struct tm *t) {    /* a time in large letters: AM or PM isn't in it, as that stands beside it, small, wherever there is one */
-    char b[16]; clock_hm(b, sizeof b, t); char *const c = strstr(b, NB); if (c) *c = 0; if (strcmp(b, lv_label_get_text(l))) lv_label_set_text(l, b);
-}
 static int month_days(int mon, int year) { static const uint8_t d[12] = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 }; const int y = year + 1900; return d[mon] + (mon == 1 && y % 4 == 0 && (y % 100 || y % 400 == 0)); }
 static int ck_of(int k, const struct tm *t) { return k == CK_YEAR ? LV_CLAMP(0, t->tm_year + 1900 - clock_first(), CLOCK_LAST - clock_first()) : k == CK_MONTH ? t->tm_mon : k == CK_DAY ? t->tm_mday - 1 : k == CK_HOUR ? t->tm_hour : t->tm_min; }
 static void ck_item(void *ctx, int i, char *b, size_t n, const lv_image_dsc_t **pic) { const int k = (int)(intptr_t)ctx; if (k == CK_MONTH) snprintf(b, n, "%s", MENU_MONTHS[i]); else if (k == CK_HOUR) clock_hour(b, n, i); else snprintf(b, n, "%02d", k == CK_YEAR ? clock_first() + i : k == CK_DAY ? i + 1 : i); }
@@ -6036,13 +6037,33 @@ static void ck_turned(void *ctx, int i, bool done) {
     clock_set(&t);
 }
 static void ck_date_shows(void);
-static void ck_shows(void) {                                /* the rows that are not being turned show what time it is; time: the same as one, where nothing of it is turned */
-    struct tm t; clock_now(&t); ck_date_shows(); if (ck.time) { time_says(ck.time, &t); ck_half(t.tm_hour); lv_obj_update_layout(ck.time); lv_obj_align_to(ck.half, ck.time, LV_ALIGN_OUT_RIGHT_MID, (int)lrintf(STY_CLOCK_HALF_GAP * LCD_R), 0); }
-    for (int k = 0; k < CK_N; k++) if (ck.wheel[k] && carousel_turns(ck.wheel[k])) return; ck_half(t.tm_hour); for (int k = 0; k < CK_N; k++) if (ck.wheel[k] && carousel_at(ck.wheel[k]) != ck_of(k, &t)) carousel_set(ck.wheel[k], ck_of(k, &t));
+static float ck_short(int hour) { const int h = (hour + 24) % 12; return h > 0 && h < 10; }
+/* Where the hour, the minute and AM or PM stand on the page with the switches, and how big they are, on the way too */
+static void ck_put(void) {
+    if (!ck_zoned()) return; static const float at[3] = STY_CLOCK_WHEELS_X; const float a = ease_soft(ck.autos), h = ease_soft(ck.halves), big = 1 + (STY_CLOCK_TIME_PX / (float)STY_CLOCK_WHEEL_PX - 1) * a, more = 1 + STY_CHANGE_SWELL * sinf(3.14159f * ck.swell), to = (1 - h) * STY_CLOCK_ROOM * LCD_R;
+    const float on = carousel_pos(ck.wheel[CK_HOUR]), low = floorf(on), near_by = !clock_half() ? 0 : a * .5f * STY_CLOCK_DIGIT * STY_CLOCK_WHEEL_PX * big * mixf(ck_short((int)low), ck_short((int)low + 1), on - low);   /* an hour of one digit stands at the colon, where nothing stands over and under it */
+    for (int k = CK_HOUR; k < CK_N; k++) { lv_obj_set_x(ck.wheel[k], (int)lrintf(LCD_R * (1 + at[k - CK_HOUR]) + to + (k == CK_HOUR ? near_by : 0)) - lv_obj_get_width(ck.wheel[k]) / 2); carousel_look(ck.wheel[k], big * more, 1 - a); }
+    lv_obj_align(ck.colon, LV_ALIGN_CENTER, (int)lrintf(LCD_R * (at[0] + at[1]) / 2 + to), lv_obj_get_y_aligned(ck.colon)); grown(ck.half, h);
+    lv_obj_align(ck.half, LV_ALIGN_LEFT_MID, (int)lrintf(LCD_R * (1 + at[1] + STY_CLOCK_HALF_GAP) + to + STY_CLOCK_DIGIT * STY_CLOCK_WHEEL_PX * big), lv_obj_get_y_aligned(ck.half)); if (ck.date) lv_obj_set_style_text_color(ck.date, lv_color_mix(SOFT, LIGHT, (uint8_t)lrintf(255 * a)), 0);
+}
+static void ck_to(float *v, float goal, float by, bool *on) { if (*v == goal) return; *v = *v < goal ? LV_MIN(goal, *v + by) : LV_MAX(goal, *v - by); *on = true; }
+static void ck_moves(lv_timer_t *q) {
+    const float by = lv_tick_elaps(ck.since) / (float)STY_CHANGE_MS; ck.since = lv_tick_get(); bool on = false; ck_to(&ck.autos, clock_auto(), by, &on); ck_to(&ck.halves, clock_half(), by, &on); ck_to(&ck.swell, 0, by, &on);
+    for (int k = 0; k < CK_N; k++) if (ck.wheel[k] && ck.roll[k] > 0) { ck_to(&ck.roll[k], 0, by, &on); if (carousel_turns(ck.wheel[k])) ck.roll[k] = 0; else carousel_go(ck.wheel[k], ck.from[k] + ck.by[k] * (1 - ease_soft(ck.roll[k]))); }
+    ck_put(); if (!on) { lv_timer_delete(ck.moves); ck.moves = NULL; }
+}
+static void ck_change(void) { if (ck.moves) return; ck.since = lv_tick_get(); ck.moves = lv_timer_create(ck_moves, 16, NULL); }
+static void ck_rolls(int k, int to) {                       /* a wheel goes on to another number the short way round, so that one sees it change */
+    lv_obj_t *const o = ck.wheel[k]; const int n = carousel_n(o), was = carousel_at(o); int by = to - was; if (carousel_loops(o) && abs(by) > n / 2) by += by < 0 ? n : -n; if (ck.roll[k] > 0 && lrintf(ck.from[k] + ck.by[k]) == was + by) return;
+    if (lv_obj_get_screen(o) != lv_screen_active()) { carousel_set(o, to); return; } ck.from[k] = carousel_pos(o); ck.by[k] = was + by - ck.from[k]; ck.roll[k] = 1; ck_change();
+}
+static void ck_shows(void) {                                /* the rows that are not being turned show what time it is */
+    struct tm t; clock_now(&t); ck_date_shows();
+    for (int k = 0; k < CK_N; k++) if (ck.wheel[k] && carousel_turns(ck.wheel[k])) return; ck_half(t.tm_hour); for (int k = 0; k < CK_N; k++) if (ck.wheel[k] && ck.roll[k] <= 0 && carousel_at(ck.wheel[k]) != ck_of(k, &t)) ck_rolls(k, ck_of(k, &t));
 }
 static void ck_tick(lv_timer_t *q) { ck_shows(); }           /* it goes on while the page is open */
-static void ck_gone(lv_event_t *e) { if (lv_event_get_target(e) != ck.s) return; lv_timer_delete(ck.t); memset(&ck, 0, sizeof ck); }
-static void ck_starts(lv_obj_t *s, void (*next)(void)) { if (ck.t) lv_timer_delete(ck.t); memset(&ck, 0, sizeof ck); ck.s = s; ck.next = next; ck.t = lv_timer_create(ck_tick, 1000, NULL); lv_obj_add_event_cb(s, ck_gone, LV_EVENT_DELETE, NULL); }
+static void ck_gone(lv_event_t *e) { if (lv_event_get_target(e) != ck.s) return; lv_timer_delete(ck.t); if (ck.moves) lv_timer_delete(ck.moves); memset(&ck, 0, sizeof ck); }
+static void ck_starts(lv_obj_t *s, void (*next)(void)) { if (ck.t) lv_timer_delete(ck.t); if (ck.moves) lv_timer_delete(ck.moves); memset(&ck, 0, sizeof ck); ck.s = s; ck.next = next; ck.t = lv_timer_create(ck_tick, 1000, NULL); lv_obj_add_event_cb(s, ck_gone, LV_EVENT_DELETE, NULL); }
 static void ck_next(lv_event_t *e) { void (*f)(void) = ck.next; clock_taken(); if (f) f(); }   /* what was turned is set already. To take the hour that stood there for one set by hand made a wrong time zone of it once the Wi-Fi knew the right one */
 static void clock_zone_page(void (*next)(void)); static void (*clock_setup)(void);   /* where the first setup goes on after Date & Time, while the date is set; NULL in Settings */
 static void clock_date_left(lv_event_t *e) { clock_zone_page(clock_setup); }   /* back to the page it was opened from, with its Next */
@@ -6061,10 +6082,13 @@ static void clock_date(lv_event_t *e) { clock_setup = ck.next; clock_rows(NULL, 
 static void zn_item(void *ctx, int i, char *b, size_t n, const lv_image_dsc_t **pic) { const int m = clock_zones[i], a = abs(m); if (!m) strlcpy(b, "0", n); else if (a % 60) snprintf(b, n, "%c%d:%02d", m < 0 ? '-' : '+', a / 60, a % 60); else snprintf(b, n, "%c%d", m < 0 ? '-' : '+', a / 60); }
 static void zn_turned(void *ctx, int i, bool done) { if (done) clock_zone_to(i); ck_shows(); }
 static void summer_flip(lv_event_t *e) { click_play(); clock_summer_to(!clock_summer()); sign_again(ck.summer, set_caps != 0); ck_shows(); }
-static void auto_again(void *x) { if (ck.s && ck.s == lv_screen_active() && ck.one != clock_auto()) { carousel_same(true); clock_zone_page(ck.next); carousel_same(false); } }
-static void auto_flip(lv_event_t *e) { click_play(); clock_auto_to(!clock_auto()); if (clock_auto() && net_connected() && !newer_busy()) newer_start(NEWER_LOOK); lv_async_call(auto_again, NULL); }   /* the page anew: the time alone, or its two carousels. On, and on a Wi-Fi, it asks at once, and the answer brings the time */
+/* By hand: the wheels can be turned, and a tap on the date, which then has a line under it, opens its own page */
+static void ck_hands(void) {
+    const bool by = !clock_auto(); lv_obj_t *const o[3] = { ck.wheel[CK_HOUR], ck.wheel[CK_MINUTE], ck.date }; for (int i = 0; i < 3; i++) (by ? lv_obj_add_flag : lv_obj_remove_flag)(o[i], LV_OBJ_FLAG_CLICKABLE); lv_obj_set_style_text_decor(ck.date, by ? LV_TEXT_DECOR_UNDERLINE : LV_TEXT_DECOR_NONE, 0);
+}
+static void auto_flip(lv_event_t *e) { click_play(); clock_auto_to(!clock_auto()); if (clock_auto() && net_connected() && !newer_busy()) newer_start(NEWER_LOOK); sign_again(ck.autom, set_caps != 0); ck_hands(); ck_change(); ck_shows(); }   /* on, and on a Wi-Fi, it asks at once, and the answer brings the time */
 static bool full_on(void) { return !clock_half(); }
-static void full_flip(lv_event_t *e) { click_play(); clock_half_to(!clock_half()); sign_again(ck.full, set_caps != 0); if (ck.wheel[CK_HOUR]) { carousel_set(ck.wheel[CK_HOUR], carousel_at(ck.wheel[CK_HOUR])); ck_half(carousel_at(ck.wheel[CK_HOUR])); } ck_shows(); }   /* its numbers drawn anew at once: 16 is 4 now */
+static void full_flip(lv_event_t *e) { click_play(); clock_half_to(!clock_half()); sign_again(ck.full, set_caps != 0); if (!clock_half()) ck.swell = 1; carousel_set(ck.wheel[CK_HOUR], carousel_at(ck.wheel[CK_HOUR])); ck_half(carousel_at(ck.wheel[CK_HOUR])); ck_change(); ck_shows(); }   /* its numbers drawn anew at once: 16 is 4 now */
 static lv_obj_t *ck_switch(lv_obj_t *s, const char *word, bool (*on)(void), int x, int y, bool beside, int *wide) {   /* a switch of this page with its words: under it, its middle at x; or before it on one row, which begins at x. wide: how wide that row is, also for one that is not made (s NULL) */
     const int sw = (int)lrintf(STY_CLOCK_SWITCH * LCD_R), gap = 10, lw = (int)text_w(word, &lv_font_montserrat_16); if (wide) *wide = lw + gap + sw; if (!s) return NULL;
     if (!beside) { const sign_what w = { .label = word, .caps = set_caps != 0, .on = on }; return sign_make(s, &w, x, y, LIGHT, NAVY); }
@@ -6072,25 +6096,18 @@ static lv_obj_t *ck_switch(lv_obj_t *s, const char *word, bool (*on)(void), int 
     const sign_what w = { .label = "", .on = on }; return sign_make(s, &w, x + lw + gap + sw / 2, y, LIGHT, NAVY);
 }
 static void ck_date_shows(void) { if (!ck.date) return; struct tm t; clock_now(&t); char b[24]; day_says(b, sizeof b, &t); if (strcmp(b, lv_label_get_text(ck.date))) lv_label_set_text(ck.date, b); }
-static void clock_zone_page(void (*next)(void)) {           /* one page for Settings and for the first setup, which goes on at next and has no way back. From the top: Set Automatically; the time and the zone in one row, each wheel turning up and down: with Set Automatically off the hour and the minute side by side, a colon between them; on, the time stands there and nothing of it can be turned; GMT and its number beside it, always by hand; under it 24-hour and summer time. The date stands between the switch and the time, and a tap opens it where a hand sets it: nothing is left for the foot, where the next step has its circle */
-    lv_obj_t *s = new_screen(); menu_heading(s, menu_title("clock")); ck_starts(s, next); struct tm t; clock_now(&t); static const float row[4] = STY_CLOCK_ROWS, pair[2] = STY_CLOCK_PAIR_X, at[3] = STY_CLOCK_WHEELS_X; const bool one = ck.one = clock_auto(); const lv_font_t *const word = STY_CLOCK_WORDS_FONT;
-    const int ay = LCD_R + (int)lrintf(row[0] * LCD_R), py = LCD_R + (int)lrintf(row[1] * LCD_R), y0 = LCD_R + (int)lrintf(row[2] * LCD_R), dy = LCD_R + (int)lrintf(row[3] * LCD_R), wide = (int)lrintf(STY_CLOCK_WHEEL_WIDE * LCD_R), x[3] = { LCD_R + (int)lrintf(at[0] * LCD_R), LCD_R + (int)lrintf(at[1] * LCD_R), LCD_R + (int)lrintf(at[2] * LCD_R) };
-    int aw, fw, sw; ck_switch(NULL, MENU_CLOCK_AUTO, NULL, 0, 0, true, &aw); ck.autom = ck_switch(s, MENU_CLOCK_AUTO, clock_auto, LCD_R - aw / 2, ay, true, NULL); lv_obj_add_event_cb(ck.autom, auto_flip, LV_EVENT_CLICKED, NULL);
-    if (STY_CLOCK_PAIR_BESIDE) { ck_switch(NULL, MENU_CLOCK_FULL, NULL, 0, 0, true, &fw); ck_switch(NULL, MENU_CLOCK_SUMMER, NULL, 0, 0, true, &sw); const int gap = (int)lrintf(STY_CLOCK_PAIR_GAP * LCD_R), x0 = LCD_R - (fw + gap + sw) / 2; ck.full = ck_switch(s, MENU_CLOCK_FULL, full_on, x0, py, true, NULL); ck.summer = ck_switch(s, MENU_CLOCK_SUMMER, clock_summer, x0 + fw + gap, py, true, NULL); }
-    else { ck.full = ck_switch(s, MENU_CLOCK_FULL, full_on, LCD_R + (int)lrintf(pair[0] * LCD_R), py, false, NULL); ck.summer = ck_switch(s, MENU_CLOCK_SUMMER, clock_summer, LCD_R + (int)lrintf(pair[1] * LCD_R), py, false, NULL); }
-    lv_obj_add_event_cb(ck.full, full_flip, LV_EVENT_CLICKED, NULL); lv_obj_add_event_cb(ck.summer, summer_flip, LV_EVENT_CLICKED, NULL);
-    if (one) { ck.time = lv_label_create(s); lv_label_set_text(ck.time, ""); lv_obj_set_style_text_font(ck.time, STY_CLOCK_TIME_FONT, 0); lv_obj_set_style_text_color(ck.time, LIGHT, 0); lv_obj_align(ck.time, LV_ALIGN_CENTER, (x[0] + x[1]) / 2 - LCD_R, y0 - LCD_R); ck_half_at(s, word, 0, y0); }
-    else {
-        for (int k = CK_HOUR; k < CK_N; k++) ck.wheel[k] = carousel_make(s, x[k - CK_HOUR], y0, &(carousel){ .n = k == CK_HOUR ? 24 : 60, .up = true, .wide = wide, .px = STY_CLOCK_WHEEL_PX, .loop = true, .runs = true, .item = ck_item, .turned = ck_turned, .ctx = (void *)(intptr_t)k, .ink = LIGHT }, ck_of(k, &t));   /* runs: each rolls on when let go, to get far fast */
-        lv_obj_t *const c = lv_label_create(s); lv_label_set_text(c, ":"); lv_obj_set_style_text_font(c, STY_CLOCK_TIME_FONT, 0); lv_obj_set_style_text_color(c, LIGHT, 0); lv_obj_align(c, LV_ALIGN_CENTER, (x[0] + x[1]) / 2 - LCD_R, y0 - LCD_R - 2);
-        ck_half_at(s, word, x[1] + wide / 2, y0); ck_half(t.tm_hour);
-    }
-    carousel_make(s, x[2], y0, &(carousel){ .n = clock_zones_n, .up = true, .wide = wide, .px = STY_CLOCK_WHEEL_PX, .runs = true, .item = zn_item, .turned = zn_turned, .ink = LIGHT }, clock_zone());   /* the zone is set by hand always: nothing asks a server where the device is */
-    lv_obj_t *const g = lv_label_create(s); lv_label_set_text(g, MENU_CLOCK_GMT); lv_obj_set_style_text_font(g, word, 0); lv_obj_set_style_text_color(g, LIGHT, 0); lv_obj_align(g, LV_ALIGN_RIGHT_MID, x[2] - wide / 2 - 2 * LCD_R, y0 - LCD_R);
-    if (STY_CLOCK_DATE_LINE) { ck.date = lv_label_create(s); lv_label_set_text(ck.date, ""); lv_obj_set_style_text_font(ck.date, &lv_font_montserrat_18, 0); lv_obj_set_style_text_color(ck.date, one ? SOFT : LIGHT, 0); lv_obj_align(ck.date, LV_ALIGN_CENTER, 0, dy - LCD_R); ck_date_shows();   /* the date: it only stands there while the time comes by itself; set by hand, a tap on it leads to its wheels */
-        if (!one) { lv_obj_add_flag(ck.date, LV_OBJ_FLAG_CLICKABLE); lv_obj_set_ext_click_area(ck.date, 14); lv_obj_set_style_text_decor(ck.date, LV_TEXT_DECOR_UNDERLINE, 0);   /* a line under it: it can be tapped */ lv_obj_add_event_cb(ck.date, clock_date, LV_EVENT_CLICKED, NULL); } }
-    if (next) { low_button(s, W_COMMON_NEXT, ck_next); no_back(s, "setup_clock"); } else { if (one || !STY_CLOCK_DATE_FOOT) add_back(s, screen_general); else low_next(s, MENU_CLOCK_DATE_SET, clock_date, screen_general); show_here(s, screen_clock); }
-    ck_shows(); show(s);
+static void clock_zone_page(void (*next)(void)) {           /* one page for Settings and for the first setup, which goes on at next and has no way back. From the top: Set Automatically; the date; the time and the zone in one row, each wheel turning up and down: the hour and the minute side by side, a colon between them; with Set Automatically on they are larger and nothing of them can be turned; GMT and its number beside them, always by hand; under it 24-hour and summer time. Nothing is left for the foot, where the next step has its circle */
+    lv_obj_t *s = new_screen(); menu_heading(s, menu_title("clock")); ck_starts(s, next); struct tm t; clock_now(&t); static const float row[4] = STY_CLOCK_ROWS, pair[2] = STY_CLOCK_PAIR_X, at[3] = STY_CLOCK_WHEELS_X; const lv_font_t *const word = STY_CLOCK_WORDS_FONT; ck.autos = clock_auto(); ck.halves = clock_half();
+    const int ay = LCD_R + (int)lrintf(row[0] * LCD_R), py = LCD_R + (int)lrintf(row[1] * LCD_R), y0 = LCD_R + (int)lrintf(row[2] * LCD_R), dy = LCD_R + (int)lrintf(row[3] * LCD_R), wide = (int)lrintf(STY_CLOCK_WHEEL_WIDE * LCD_R), zone = LCD_R + (int)lrintf(at[2] * LCD_R);
+    int aw; ck_switch(NULL, MENU_CLOCK_AUTO, NULL, 0, 0, true, &aw); ck.autom = ck_switch(s, MENU_CLOCK_AUTO, clock_auto, LCD_R - aw / 2, ay, true, NULL); ck.full = ck_switch(s, MENU_CLOCK_FULL, full_on, LCD_R + (int)lrintf(pair[0] * LCD_R), py, false, NULL); ck.summer = ck_switch(s, MENU_CLOCK_SUMMER, clock_summer, LCD_R + (int)lrintf(pair[1] * LCD_R), py, false, NULL);
+    lv_obj_add_event_cb(ck.autom, auto_flip, LV_EVENT_CLICKED, NULL); lv_obj_add_event_cb(ck.full, full_flip, LV_EVENT_CLICKED, NULL); lv_obj_add_event_cb(ck.summer, summer_flip, LV_EVENT_CLICKED, NULL);
+    for (int k = CK_HOUR; k < CK_N; k++) ck.wheel[k] = carousel_make(s, LCD_R + (int)lrintf(at[k - CK_HOUR] * LCD_R), y0, &(carousel){ .n = k == CK_HOUR ? 24 : 60, .up = true, .wide = wide, .px = STY_CLOCK_WHEEL_PX, .loop = true, .runs = true, .item = ck_item, .turned = ck_turned, .ctx = (void *)(intptr_t)k, .ink = LIGHT }, ck_of(k, &t));   /* runs: each rolls on when let go, to get far fast */
+    lv_obj_t *const c = ck.colon = lv_label_create(s); lv_label_set_text(c, ":"); lv_obj_set_style_text_font(c, STY_CLOCK_TIME_FONT, 0); lv_obj_set_style_text_color(c, LIGHT, 0); lv_obj_align(c, LV_ALIGN_CENTER, 0, y0 - LCD_R - 2); ck_half_at(s, word, 0, y0); lv_label_set_text(ck.half, t.tm_hour < 12 ? "AM" : "PM");
+    carousel_make(s, zone, y0, &(carousel){ .n = clock_zones_n, .up = true, .wide = wide, .px = STY_CLOCK_WHEEL_PX, .runs = true, .item = zn_item, .turned = zn_turned, .ink = LIGHT }, clock_zone());   /* the zone is set by hand always: nothing asks a server where the device is */
+    lv_obj_t *const g = lv_label_create(s); lv_label_set_text(g, MENU_CLOCK_GMT); lv_obj_set_style_text_font(g, word, 0); lv_obj_set_style_text_color(g, LIGHT, 0); lv_obj_align(g, LV_ALIGN_RIGHT_MID, zone - wide / 2 - 2 * LCD_R, y0 - LCD_R);
+    ck.date = lv_label_create(s); lv_label_set_text(ck.date, ""); lv_obj_set_style_text_font(ck.date, &lv_font_montserrat_18, 0); lv_obj_align(ck.date, LV_ALIGN_CENTER, 0, dy - LCD_R); lv_obj_set_ext_click_area(ck.date, 14); lv_obj_add_event_cb(ck.date, clock_date, LV_EVENT_CLICKED, NULL); ck_hands();
+    if (next) { low_button(s, W_COMMON_NEXT, ck_next); no_back(s, "setup_clock"); } else { add_back(s, screen_general); show_here(s, screen_clock); }
+    ck_shows(); ck_put(); show(s);
 }
 static void clock_ask(void (*next)(void)) { clock_zone_page(next); }
 static void screen_clock(lv_event_t *e) { clock_zone_page(NULL); }
@@ -6130,7 +6147,7 @@ static lv_obj_t *round_ball(lv_obj_t *s, const char *word, float x, float y, flo
 static bool show_on(void);
 #include "live_ui.inc"
 #if SPEAKS
-/* Extras > Sound > Speech: one page. On it stands what the last speaking took (hear.c) and what the last Speed check measured. Speak opens the same keyboard with its microphone, and nothing of
+/* Testing > Sound > Speech: one page. On it stands what the last speaking took (hear.c) and what the last Speed check measured. Speak opens the same keyboard with its microphone, and nothing of
    what stands there is kept; Speed check measures with nobody speaking: ms for one second of the same sound and for three, by one core, by both, and by both while the page draws as it does when it
    listens. Both come back to this page, which then shows what they found */
 static void screen_advanced(lv_event_t *e); static void screen_speech(lv_event_t *e); static EXT_RAM_BSS_ATTR char try_text[400];
@@ -6164,10 +6181,10 @@ static void screen_speech(lv_event_t *e) {
 static void screen_load_times(lv_event_t *e) {
     static const char *const KEY[NEWER_TIMES] = { "upd_ms_f", "upd_ms_c", "upd_ms_w" }, *const SAY[NEWER_TIMES] = { W_UPDATE_TIME_FETCHED, W_UPDATE_TIME_CLEARED, W_UPDATE_TIME_WRITTEN }; const int kb = setting_int("upd_kb", 0); char b[200] = ""; int n = 0;
     for (int k = 0; k < NEWER_TIMES && kb; k++) { const int ms = setting_int(KEY[k], 0); n += snprintf(b + n, sizeof b - n, SAY[k], ms / 1000, ms / 100 % 10); n += snprintf(b + n, sizeof b - n, "\n"); if (!k) n += snprintf(b + n, sizeof b - n, MENU_UPD_SPEED_KB "\n", (int)((int64_t)kb * 1000 / LV_MAX(ms, 1))); }
-    screen_note(MOOD_GOOD, W_UPDATE_LAST, kb ? b : W_UPDATE_TIME_NONE, screen_advanced);
+    screen_note(MOOD_GOOD, W_UPDATE_LAST, kb ? b : W_UPDATE_TIME_NONE, screen_testing);
 }
 #endif
-/* What is there to try things out, and nobody needs: General > Advanced */
+/* What is there to try things out: General > Advanced > Testing */
 static bool bar_there(void) { return bar_on; }
 static bool bar_is_solid(void) { return !set_bar; }
 static bool bar_fades_on(void) { return set_bar_fades; }
@@ -6179,14 +6196,34 @@ static void bar_look_flip(lv_event_t *e) { bar_is("bar_look", !set_bar); mm_agai
 static void bar_glow_flip(lv_event_t *e) { bar_is("bar_glow", !bar_glow); mm_again(); }
 static void bar_fades_flip(lv_event_t *e) { set_bar_fades = !set_bar_fades; setting_save_int("bar_fades", set_bar_fades); hb.t = 0; mm_again(); }
 static void keys_move_flip(lv_event_t *e) { setting_save_int("keys_move", !keys_move_on()); mm_again(); }
-static void screen_advanced(lv_event_t *e) {
-    static const menu_do does[] = { { "letters", letters_flip, 0, letters_on }, { "keys_move", keys_move_flip, 0, keys_move_on }, { "bar_on", bar_on_flip, 0, bar_there }, { "bar_look", bar_look_flip, 0, bar_is_solid }, { "bar_fades", bar_fades_flip, 0, bar_fades_on }, { "bar_glow", bar_glow_flip, 0, bar_glows }, { "simulator", screen_sim, 0 }, { "extras", screen_set_extras, 0 },
+static void menu_page(const char *key, const menu_do *does, int nd, void (*self)(lv_event_t *), void (*back)(lv_event_t *)) {
+    static EXT_RAM_BSS_ATTR menu_item it[MM_MAX]; int n = menu_from(key, does, nd, it, MM_MAX - 1); it[n++] = menu_back(back); lv_obj_t *const s = new_screen(); page_is(s, self); marble_menu(s, menu_title(key), it, n, NULL); show(s);
+}
+static void screen_bar(lv_event_t *e) {
+    static const menu_do does[] = { { "bar_on", bar_on_flip, 0, bar_there }, { "bar_look", bar_look_flip, 0, bar_is_solid }, { "bar_fades", bar_fades_flip, 0, bar_fades_on }, { "bar_glow", bar_glow_flip, 0, bar_glows } }; menu_page("bar", does, MENU_N(does), screen_bar, screen_testing);
+}
+static void screen_testing(lv_event_t *e) {
+    static const menu_do does[] = { { "letters", letters_flip, 0, letters_on }, { "keys_move", keys_move_flip, 0, keys_move_on }, { "fps", fps_toggle, 0, fps_on }, { "simulator", screen_sim, 0 }, { "bar", screen_bar, 0 }, { "sound", screen_set_sound, 0 }, { "practice", screen_practice, 0 },
 #if CONFIG_PUCK_DEV_UPDATE
         { "load_times", screen_load_times, 0 },
 #endif
     };
-    static EXT_RAM_BSS_ATTR menu_item it[MM_MAX]; int n = menu_from("advanced", does, MENU_N(does), it, MM_MAX - 1);
-    it[n++] = menu_back(screen_general); lv_obj_t *s = new_screen(); page_is(s, screen_advanced); marble_menu(s, menu_title("advanced"), it, n, NULL); show(s);
+    menu_page("testing", does, MENU_N(does), screen_testing, screen_advanced);
+}
+static bool tests_shown(void) { return MENU_TESTING && setting_int("show_tests", SET_DEF_SHOW_TESTS); }
+static void screen_advanced(lv_event_t *e);
+/* A page whose circles come or go with one of its switches: opened anew where it stands, those that stay glide on from where they lay, and a new one comes in from above */
+static void mm_opens_again(lv_timer_t *t) {
+    void (*const go)(lv_event_t *) = lv_timer_get_user_data(t); if (sheet_on.go != go) return; static struct { const char *name; float x, y, r; } was[MM_MAX]; int n = 0;
+    for (int i = 0; i < mm_n; i++) if (!mm[i].home) { was[n].name = mm_items[i].label; was[n].x = mm[i].x; was[n].y = mm[i].y; was[n++].r = mm[i].r; }
+    show_anim = LV_SCR_LOAD_ANIM_NONE; go(NULL);
+    for (int i = 0; i < mm_n; i++) if (!mm[i].home) { int k = 0; while (k < n && was[k].name != mm_items[i].label) k++; mm[i].y = -mm[i].r; if (k < n) { mm[i].x = was[k].x; mm[i].y = was[k].y; mm[i].r = was[k].r; } mm_show_at(&mm[i]); }
+    mm_glide_all(STY_MAP_AGAIN_MS); mm_gliding = true; mm_wake();
+}
+static void mm_changes(void (*go)(lv_event_t *)) { lv_timer_set_repeat_count(lv_timer_create(mm_opens_again, STY_CHANGE_MS, (void *)go), 1); }
+static void tests_flip(lv_event_t *e) { setting_save_int("show_tests", !tests_shown()); mm_changes(screen_advanced); }
+static void screen_advanced(lv_event_t *e) {
+    const menu_do does[] = { { "show_tests", MENU_TESTING ? tests_flip : NULL, 0, tests_shown }, { "extras", screen_set_extras, 0 }, { "testing", tests_shown() ? screen_testing : NULL, 0 } }; menu_page("advanced", does, MENU_N(does), screen_advanced, screen_general);
 }
 /* ---------------- Settings > General > Reset, and a wallet's own Delete ----------------
    Switches for what goes, and one button; then a page that says what that means, with two circles that bounce about, each to be held; then a countdown that can be called off. Nothing is erased
@@ -8175,7 +8212,7 @@ void ui_poll(void) {
 
 #endif
 /* ---------------- where each Back leads ---------------- */
-static const char *back_count(void) { return count_mode ? PAGE_ON_PUCK : tw_practice ? PAGE_EXTRAS : type_from_phone ? PAGE_ON_PHONE : PAGE_HAVE; }
+static const char *back_count(void) { return count_mode ? PAGE_ON_PUCK : tw_practice ? PAGE_TESTING : type_from_phone ? PAGE_ON_PHONE : PAGE_HAVE; }
 static const char *back_listen(void) { return listen_mode == LISTEN_TEST ? PAGE_SOUND : listen_mode == LISTEN_SEED ? (listen_from_phone ? PAGE_ON_PHONE : PAGE_HAVE) : PAGE_READY; }
 static const char *back_story(void) { return story_is_poem ? PAGE_POEM : PAGE_STORY; }
 static const char *back_making(void) { return ft_typed_have ? PAGE_HAVE : story_text[0] ? back_story() : PAGE_ANY; }
@@ -8210,7 +8247,7 @@ static arc_to arc_leads(lv_event_cb_t back, lv_color_t own) {
 #endif
 #if !UPDATER
         { angle_done, PAGE_SCREEN }, { screen_general, PAGE_GENERAL }, { screen_screen, PAGE_SCREEN }, { screen_about, PAGE_ABOUT }, { screen_face, PAGE_FACE }, { screen_clocks, PAGE_CLOCKS }, { screen_page_face, PAGE_PAGE_FACE }, { screen_reset, PAGE_RESET }, { rs_back, NULL, back_reset },
-        { myc_done, PAGE_PALETTES }, { globe_back, PAGE_MYCOL }, { screen_set_sound, PAGE_SOUND }, { mic_leave, PAGE_SOUND }, { screen_set_extras, PAGE_EXTRAS }, { screen_advanced, PAGE_ADVANCED }, { screen_swaps, PAGE_SWAPS }, { swap_leave, PAGE_SWAPS }, { screen_swap, PAGE_SWAP }, { practice_done, PAGE_EXTRAS },
+        { myc_done, PAGE_PALETTES }, { globe_back, PAGE_MYCOL }, { screen_set_sound, PAGE_SOUND }, { mic_leave, PAGE_SOUND }, { screen_set_extras, PAGE_EXTRAS }, { screen_advanced, PAGE_ADVANCED }, { screen_swaps, PAGE_SWAPS }, { swap_leave, PAGE_SWAPS }, { screen_swap, PAGE_SWAP }, { practice_done, PAGE_TESTING }, { screen_testing, PAGE_TESTING }, { screen_bar, PAGE_BAR },
 #if ROOMY
         { screen_recorder, PAGE_RECORDER }, { rc_back, PAGE_RECORDER }, { rl_back, NULL, back_older }, { rv_back, PAGE_RECORDINGS }, { rv_page, NULL, back_recording }, { rc_clock_back, PAGE_RECORDING },
 #endif

@@ -61,6 +61,7 @@ o.push('/* the screens without Back in the bottom arc and why: */');
 for (const i of NB) o.push(`/*   ${i.id}: ${i.why.replace(/\*\//g, '')} */`);
 o.push(`#define MENU_NO_BACK_N ${NB.length}`);
 o.push(`static const char *const MENU_NO_BACK[MENU_NO_BACK_N] = { ${NB.map(i => q(i.id)).join(', ')} };`);
+o.push(`#define MENU_TESTING ${M.testing ? 1 : 0}   /* whether Advanced has the page Testing */`);
 o.push(`#define MENU_GAME_POPUP ${q(B.game_popup)}`);
 o.push(`#define MENU_KEYBOARD_SPACE ${q(M.screens.keyboard.words.space)}`);
 { const W = M.screens.sim, want = 'gravity,bounce,glide,attract,reach,gap,size,edge_size,edge_deep,edge_gap'; if (W.rows.map(r => r.id).join() !== want) throw new Error('simulator: rows the device does not know'); o.push('enum { ' + W.rows.map(r => 'MENU_SIM_' + r.id.toUpperCase()).join(', ') + ', MENU_SIM_N };', `static const char *const MENU_SIM_NAMES[] = { ${W.rows.map(r => q(r.label)).join(', ')} };`, `#define MENU_SIM_DEMO { ${W.demo.map(q).join(', ')} }`, `#define MENU_SIM_LEAST ${W.least.toFixed(3)}f`, `#define MENU_SIM_RESET ${q(W.reset)}`); }
@@ -100,7 +101,7 @@ o.push(`#define MENU_LINE_NEXT ${q(M.screens.line.next)}`);   // Extras > Line s
 const SV = M.screens.timing;
 { const want = ['sleep_s/dim_on', 'off_s/off_on', 'qr_s/qr_ends'], got = SV.rows.map(r => r.key + (r.on_key ? '/' + r.on_key : ''));   // the puck's three wheels and what each saves
   if (got.join() !== want.join()) throw new Error('the rows of Timing are not the puck\'s: ' + got.join(', '));
-  { const C = M.screens.clock.rows; if (C.map(r => r.id).join() !== 'year,month,day,hour,minute' || C[1].names.length !== 12) throw new Error('clock: rows the puck does not know'); o.push('static const char *const MENU_CLOCK_WORDS[5] = { ' + C.map(r => q(r.label.join('\n'))).join(', ') + ' };'); o.push('static const char *const MENU_MONTHS[12] = { ' + C[1].names.map(q).join(', ') + ' };', 'static const char *const MENU_MONTHS_WHOLE[12] = { ' + C[1].whole.map(q).join(', ') + ' };'); for (const k of ['gmt', 'summer', 'full', 'auto', 'date_set', 'date']) o.push(`#define MENU_CLOCK_${k.toUpperCase()} ${q(M.screens.clock[k])}`); }
+  { const C = M.screens.clock.rows; if (C.map(r => r.id).join() !== 'year,month,day,hour,minute' || C[1].names.length !== 12) throw new Error('clock: rows the puck does not know'); o.push('static const char *const MENU_CLOCK_WORDS[5] = { ' + C.map(r => q(r.label.join('\n'))).join(', ') + ' };'); o.push('static const char *const MENU_MONTHS[12] = { ' + C[1].names.map(q).join(', ') + ' };', 'static const char *const MENU_MONTHS_WHOLE[12] = { ' + C[1].whole.map(q).join(', ') + ' };'); for (const k of ['gmt', 'summer', 'full', 'auto', 'date']) o.push(`#define MENU_CLOCK_${k.toUpperCase()} ${q(M.screens.clock[k])}`); }
   o.push('static const char *const MENU_TIMING_WORDS[3] = { ' + SV.rows.map(r => q(r.label.join('\n'))).join(', ') + ' };');
 }
 console.log(o.join('\n'));
