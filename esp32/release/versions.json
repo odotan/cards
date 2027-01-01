@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.661",
+   "board": "big",
+   "file": "jonemo-big-v1.1.661.bin",
+   "sha256": "7c96b6d757249333f6f9ad59b931d2ece6fa456713db7a39a39b3f31a58a52ec",
+   "date": "2027-01-01",
+   "what": "The PIN pad shows the digit typed last for a second, the first wrong PIN costs no wait, and the bulb on the screensaver has three steps: off, low and high"
+ },
+ {
    "version": "1.1.660",
    "board": "big",
    "file": "jonemo-big-v1.1.660.bin",
    "sha256": "088d92ebf9ac77e3fdcb8921f2eef8a6a24b26f34f8ecf4a12ab5586d7372e89",
    "date": "2027-01-01",
+   "signed": "2027-01-01T20:22:21Z",
    "what": "About has the line What is Jonemo?, which plays the guide at any time, and the lit bulb on the screensaver has all five rays from the start"
  },
  {
