@@ -26,6 +26,8 @@ typedef struct {
 /* An item whose text begins with CAROUSEL_BOX has a check mark before it and is as wide as the wheel, so that they stand one under the other: plus 0, not chosen, 1 and 2, going dark, 3 to 12 popping in, 13 chosen */
 #define CAROUSEL_BOX 14
 #define CAROUSEL_CHOSEN 13
+#define CAROUSEL_LEFT 30                                    /* in place of it: no mark, but as wide as the wheel all the same, its writing from the left edge on, or to the right one with CAROUSEL_RIGHT */
+#define CAROUSEL_RIGHT 29
 #define CAROUSEL_FIXED 31                                   /* in place of it: one that is always chosen, its mark half way to the page's color */
 lv_obj_t *carousel_make(lv_obj_t *parent, int cx, int cy, const carousel *c, int at);   /* its middle at cx, cy; item at in front */
 void carousel_same(bool yes);                               /* wheels made while this is on stand still: their page is the one that was up, drawn anew, and a wheel shows that it turns only once */

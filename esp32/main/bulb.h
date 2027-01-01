@@ -3,7 +3,7 @@
 #pragma once
 #include <stdbool.h>
 #include "him.h"
-void bulb_place(bool clock); float bulb_y(void), bulb_low(void);              /* where the two stand from now on: over a clock the bulb lower, under its 12, and the lock higher, with the line */
+float bulb_seen(void);                                      /* how much of the bulb is there */
 void bulb_comes(bool lit), bulb_stays(void), bulb_locks(void);   /* the bulb, and the lock, as long as the last two are called at every step; then they fade */
 void bulb_flips(bool lit);                                  /* somebody tapped it: it draws in, changes and comes back */
 void bulb_goes(void);                                       /* both are on their way out */

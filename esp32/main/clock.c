@@ -37,6 +37,7 @@ void clock_start(void) {
 }
 void clock_shows(int64_t utc, struct tm *t) { const time_t s = (time_t)(utc + shows()); gmtime_r(&s, t); }
 void clock_now(struct tm *t) { clock_shows(secs(), t); }
+float clock_now_part(struct tm *t) { const int64_t us = esp_timer_get_time() - us0; clock_shows(at0 + us / 1000000, t); return us % 1000000 / 1e6f; }
 void clock_soon(int s, struct tm *t) { clock_shows(secs() + s, t); }
 int64_t clock_built(void) { return built(); }
 int64_t clock_utc(void) { return secs(); }

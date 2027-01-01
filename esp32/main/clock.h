@@ -6,6 +6,7 @@
    last, and the hour this software was made (main/version.h PUCK_BUILT). So it is never before its own software, and at most as late as it was off. clock_known() says whether it was set since the
    power came on: who needs the right time asks then. */
 void clock_start(void);                                     /* after settings_load() */
+float clock_now_part(struct tm *t);                         /* the same, and how much of this second has gone, 0 to 1 */
 void clock_now(struct tm *t);                               /* as it shows: in the time zone */
 void clock_soon(int s, struct tm *t);                       /* in so many seconds, as it shows */
 void clock_shows(int64_t utc, struct tm *t);                /* any other time, as this clock shows it */

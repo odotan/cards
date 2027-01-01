@@ -8346,20 +8346,24 @@ static void show_him(uint16_t *px, int stride, int x1, int y1, int x2, int y2) {
     if (sw.small >= 1) { him_rows(sw.pic, px, stride, x1, y1, x2, y2); return; }
     const float r = LCD_R * sw.small; for (int y = y1; y <= y2; y++) { const float d = y + .5f - LCD_R - sw.low, h = r * r - d * d; if (h <= 0) continue; const int w = (int)sqrtf(h), a = LV_MAX(x1, LCD_R - w), b = LV_MIN(x2, LCD_R + w - 1); if (a <= b) him_rows(sw.pic, px + (y - y1) * stride + a - x1, stride, a, y, b, y); }
 }
-#define BULB_R ((int)(STY_BULB_SIZE / 2) + 4)
+#define BULB_R ((int)(STY_BULB_SIZE / 2) + 12)            /* with the room that a clock gives it */
 static void show_signs(uint16_t *px, int stride, int x1, int y1, int x2, int y2) {   /* the bulb and the lock. An avatar is in the page's own picture, and goes in front of the bulb all the same: where he crosses the glass, or is no plain page, the picture is put back */
 #if ROOMY
-    const float up = LV_MAX(sw.tip[SAY_WAKE].opa, sw.tip[SAY_BULB].opa), a = LV_MAX(up, bulb_lock()); if (clock_way() && (sw.av || sw.behind) && a > 0) {   /* the clock fades under the line and the lock over it */
-        const film_word *const w = &sw.tip[sw.tip[SAY_BULB].opa > sw.tip[SAY_WAKE].opa ? SAY_BULB : SAY_WAKE]; const float half = w->w / 2.0f + STY_WAKE_CLEARS1, soft = STY_WAKE_CLEARS2, top = w->y - LCD_R - STY_WAKE_CLEARS0 - soft; const uint16_t *const own = fm.shot[1].px; const bounce_place *const q = bounce_at(); const float R = sw.av && saver_who() >= 0 && bounce_on() ? bounce_far() + 2 : 0;
-        for (int y = LV_MAX(y1, LCD_R + (int)top - 2 * BULB_R); y <= LV_MIN(y2, (int)(w->y + STY_WAKE_CLEARS0 + soft)); y++) for (int x = LV_MAX(x1, LCD_R - (int)(half + soft)); x <= LV_MIN(x2, LCD_R + (int)(half + soft)); x++) {
-            const float X = fabsf(x + .5f - LCD_R), Y = fabsf(y + .5f - w->y), L = hypotf(X, y + .5f - LCD_R - bulb_low()), k = LV_MAX(up * LV_CLAMP(0.0f, (half + soft - X) / soft, 1.0f) * LV_CLAMP(0.0f, (STY_WAKE_CLEARS0 + soft - Y) / soft, 1.0f), bulb_lock() * LV_CLAMP(0.0f, (BULB_R + soft - L) / soft, 1.0f));
-            if (k <= 0 || (R > 0 && hypotf(x + .5f - LCD_R - q->x, y + .5f - LCD_R - q->y) < R)) continue; uint16_t *const t = px + (y - y1) * stride + x - x1; *t = mix32(*t, own[y * FILM_W + x], (uint32_t)(32 * k + .5f));
+    const float up = LV_MAX(sw.tip[SAY_WAKE].opa, sw.tip[SAY_BULB].opa), a = LV_MAX(up, bulb_lock()); if (clock_way() && (sw.av || sw.behind) && (a > 0 || bulb_seen() > 0)) {   /* the clock gives way under the bulb, the line and the lock */
+        const film_word *const w = &sw.tip[sw.tip[SAY_BULB].opa > sw.tip[SAY_WAKE].opa ? SAY_BULB : SAY_WAKE]; const float half = w->w / 2.0f + STY_WAKE_CLEARS1, soft = STY_WAKE_CLEARS2; const uint16_t *const own = fm.shot[1].px; const bounce_place *const q = bounce_at(); const float R = sw.av && saver_who() >= 0 && bounce_on() ? bounce_far() + 2 : 0;
+        for (int part = a <= 0 ? 1 : 0; part < 2; part++) {   /* what stands low, then the bulb */
+            const float mid = LCD_R + (part ? STY_BULB_Y : STY_BULB_LOW), r = (part ? STY_BULB_SIZE : STY_BULB_LOW_SIZE) / 2 + 3, k0 = part ? bulb_seen() : bulb_lock(), wide = (part ? r : LV_MAX(half, r)) + soft; if (part && k0 <= 0) break;
+            for (int y = LV_MAX(y1, (int)((part ? mid - r : w->y - STY_WAKE_CLEARS0) - soft)); y <= LV_MIN(y2, (int)(mid + r + soft)); y++) for (int x = LV_MAX(x1, LCD_R - (int)wide); x <= LV_MIN(x2, LCD_R + (int)wide); x++) {
+                const float X = fabsf(x + .5f - LCD_R), Y = fabsf(y + .5f - w->y), L = hypotf(X, y + .5f - mid), k = LV_MAX(part ? 0.0f : up * LV_CLAMP(0.0f, (half + soft - X) / soft, 1.0f) * LV_CLAMP(0.0f, (STY_WAKE_CLEARS0 + soft - Y) / soft, 1.0f), k0 * LV_CLAMP(0.0f, (r + soft - L) / soft, 1.0f));
+                if (k <= 0 || (R > 0 && hypotf(x + .5f - LCD_R - q->x, y + .5f - LCD_R - q->y) < R)) continue; uint16_t *const t = px + (y - y1) * stride + x - x1; *t = mix32(*t, own[y * FILM_W + x], (uint32_t)(32 * k + .5f));
+            }
         }
     }
 #endif
+    if (bar_on && !sw.waking) home_bar_rows(px, stride, x1, y1, x2, y2, sw.ink, sw.paper, 1, 0, LV_MAX(LV_MAX(sw.tip[SAY_WAKE].opa, sw.tip[SAY_BULB].opa), bulb_lock()), 1);   /* the home bar, where it always is: that is where the swipe begins */
     if (!bulb_there()) return; him_rows(sw.asks, px, stride, x1, y1, x2, y2);
 #if ROOMY
-    if (!sw.av || saver_who() < 0) return; const bool flat = !clock_way(); if (!flat && !bounce_on()) return; const int c = LCD_R + (int)bulb_y(); const uint16_t page = sw.page[(2 * LCD_R - 16) * FILM_W + LCD_R]; const bounce_place *const q = bounce_at(); const float R = bounce_far() + 2;
+    if (!sw.av || saver_who() < 0) return; const bool flat = !clock_way(); if (!flat && !bounce_on()) return; const int c = LCD_R + (int)STY_BULB_Y; const uint16_t page = sw.page[(2 * LCD_R - 16) * FILM_W + LCD_R]; const bounce_place *const q = bounce_at(); const float R = bounce_far() + 2;
     for (int y = LV_MAX(y1, c - BULB_R); y <= LV_MIN(y2, c + BULB_R); y++) for (int x = LV_MAX(x1, LCD_R - BULB_R); x <= LV_MIN(x2, LCD_R + BULB_R); x++) { const uint16_t p = sw.page[y * FILM_W + x]; if (flat ? p != page : hypotf(x + .5f - LCD_R - q->x, y + .5f - LCD_R - q->y) < R) px[(y - y1) * stride + x - x1] = p; }
 #endif
 }
@@ -8383,7 +8387,7 @@ static void show_says(int i) { const char *const t = lights_say(i); heap_caps_fr
 static void show_word(int i, float y, float opa) { film_word *const t = &sw.tip[i]; t->x = LCD_R; t->y = LCD_R + y; t->opa = opa; t->ink = lv_color_to_u16(sw.ink); }
 static bool clock_behind(void) { return !saver_who() && clock_way(); }   /* Jonemo plays his show over the clock, which is quieter there */
 static void show_room(void) {                               /* between the bulb and the line under him, or the lock over that, he is as big as fits */
-    const float k = sw.out > 0 ? sw.u0 > 0 ? sw.u / sw.u0 : 0 : 1, top = mixf(-LCD_R, STY_BULB_ROOM0, wake_much() * k), low = mixf(LCD_R, mixf(STY_WAKE_ROOM, STY_BULB_ROOM1, bulb_lock()), wake_much() * k) - (clock_way() ? STY_WAKE_CLOCK_UP * wake_much() * k : 0); sw.small = LV_MIN(1.0f, (low - top) / (2 * LCD_R) / (clock_behind() ? STY_SHOW_BEHIND_SIZE : 1)); sw.low = (low + top) / 2;
+    const float k = sw.out > 0 ? sw.u0 > 0 ? sw.u / sw.u0 : 0 : 1, top = mixf(-LCD_R, STY_BULB_ROOM0, wake_much() * k), low = mixf(LCD_R, mixf(STY_WAKE_ROOM, STY_BULB_ROOM1, bulb_lock()), wake_much() * k); sw.small = LV_MIN(1.0f, (low - top) / (2 * LCD_R) / (clock_behind() ? STY_SHOW_BEHIND_SIZE : 1)); sw.low = (low + top) / 2;
 }
 #if ROOMY
 static void show_page_of(void) { jspage_who w = saver_is(); const float much = clock_behind() ? STY_SHOW_BEHIND : 1; w.behind = clock_behind(); if (w.behind) w.who = -1; w.ground = fm.shot[1].px; w.ink[0] = lv_color_to_u32(lv_color_mix(sw.ink, sw.paper, (uint8_t)(255 * much))) & 0xFFFFFF; w.ink[1] = lv_color_to_u32(lv_color_mix(sw.ink, sw.paper, (uint8_t)(140 * much))) & 0xFFFFFF; sw.pair[0] = sw.paper; sw.pair[1] = sw.ink; jspage_stage(&w); jspage_room(0, 0, 1); }
@@ -8401,7 +8405,7 @@ static bool show_other(void) {                              /* the avatar who is
 #if ROOMY
 /* Once an avatar or a clock has the whole glass and nothing stands over it but a lit bulb, a picture is only the rows of it that are new; and without a new one there is nothing to do */
 static const uint16_t *plain_px; static void plain_paint(uint16_t *px, int stride, int x1, int y1, int x2, int y2) { for (int y = y1; y <= y2; y++) memcpy(px + (y - y1) * stride, plain_px + y * FILM_W + x1, 2 * (size_t)(x2 - x1 + 1)); show_signs(px, stride, x1, y1, x2, y2); }
-static bool under_bulb(const int b[4]) { const int r = BULB_R, y = LCD_R + (int)bulb_y(); return bulb_there() && b[0] <= LCD_R + r && b[2] >= LCD_R - r && b[1] <= y + r && b[3] >= y - r; }
+static bool under_bulb(const int b[4]) { const int r = BULB_R, y = LCD_R + (int)STY_BULB_Y; return bulb_there() && b[0] <= LCD_R + r && b[2] >= LCD_R - r && b[1] <= y + r && b[3] >= y - r; }
 static bool show_plain(void) {
     if (sw.out > 0 || sw.waking || sw.f < 1 || sw.u < 1 || !bulb_rests() || bulb_lock() > 0 || wake_much() > 0 || !sw.av || !sw.came) return sw.plain = false;
     if (!sw.plain) { sw.plain = true; return false; } int b[4]; if (sw.fresh && jspage_new(b) && (under_bulb(b) || !display_direct(sw.page, b[0], b[1], b[2], b[3]))) { plain_px = sw.page; display_paint_rows(plain_paint, b[1], b[3]); } return true;   /* the first one goes the long way, all of it */
@@ -8420,7 +8424,7 @@ static void show_picture(void) {                            /* over the screen: 
     if (sw.head) { him_pose q = him_was, v; show_pose(&v); q.px = v.px; q.py = v.py; q.pr = v.pr; q.lid = v.lid; q.lidR = v.lidR; const float hx = LCD_R + X * s, hy = LCD_R + Y * s + l; him_begin(him_cp, sw.ink, sw.paper); him_shift(him_cp, hx, hy); him_turn(him_cp, show_tilt()); if (worn) him_dressed(him_cp, 0, 0, E * s, worn, has, &q); him_face(him_cp, 0, 0, E * s, &q, has, false); him_finish(him_cp); }
     him_begin(sw.eyes, sw.ink, sw.paper); if (sw.eyes_too) { him_pose q; show_pose(&q); him_shift(sw.eyes, LCD_R + X * s, LCD_R + Y * s + l); him_turn(sw.eyes, show_tilt()); him_face(sw.eyes, 0, 0, E * s, &q, (him_has){ 0 }, false); } him_finish(sw.eyes); }
     him_begin(sw.asks, sw.ink, sw.paper); bulb_draw(sw.asks, lv_color_to_u16(sw.ink), lv_color_to_u16(sw.paper)); him_finish(sw.asks);   /* the bulb and the lock */
-    const float said = LV_CLAMP(0.0f, sw.said / STY_BULB_FADE_S, 1.0f) * wake_much(); const float at = STY_WAKE_WORDS_Y - (!sw.bare && clock_way() ? STY_WAKE_CLOCK_UP : 0); show_word(SAY_WAKE, at, wake_says() * LV_MAX(0.0f, 1 - 2 * said)); show_word(SAY_BULB, at, LV_MAX(0.0f, 2 * said - 1));   /* what the bulb did stands in the line's place: he is never there */
+    const float said = LV_CLAMP(0.0f, sw.said / STY_BULB_FADE_S, 1.0f) * wake_much(); const float at = STY_WAKE_WORDS_Y; show_word(SAY_WAKE, at, wake_says() * LV_MAX(0.0f, 1 - 2 * said)); show_word(SAY_BULB, at, LV_MAX(0.0f, 2 * said - 1));   /* what the bulb did stands in the line's place: he is never there */
     display_paint(show_paint);
 }
 static void show_shut(void) {                               /* it is over, and LVGL has its screen back */
@@ -8510,7 +8514,7 @@ static void show_start(int how, bool slept) {               /* slept: he really 
     sw.own = him_on(s) && !him_light && page_who < 2 && !sw.bare; sw.here = sw.waking && sw.own && !sleep_stage; sw.x = sw.own ? him_x - LCD_R : 0; sw.y = (sw.own ? eye_at : STY_FACE_EYE_Y) - LCD_R; sw.e = sw.own ? eye_r : STY_FACE_EYE_PX; sw.mine = sw.own; sw.av = sw.came = sw.plain = false; sw.wait = 0;
     const bool lit = !sw.waking || !sleep_stage; if (sw.here) show_under(); else if (lit) display_picture(sw.under); sw.later = !sw.here && (sw.waking || mm_timer || arr.timer); sw.t = lit ? 0 : 100; sw.f = sw.u = lit ? 0 : 1; show_page();
     light_init(&sw.light, rests_after(), 0, 0); lights_of(&sw.light); sw.light.sure_s = STY_SHOW_SURE_S; sw.light.stay_s = STY_WAKE_STAY_S; sw.light.idle = sw.waking ? 0 : lv_display_get_inactive_time(NULL) / 1000.0f; if (how == SHOW_BEGIN && sw.light.idle < sw.light.sleep_s + 1) sw.light.idle = sw.light.sleep_s - .01f;   /* he falls asleep now */
-    wake_open(); bulb_ends(); bulb_place(!sw.bare && clock_way()); sw.on_bulb = sw.locked = false; show_says(SAY_WAKE);
+    wake_open(); bulb_ends(); sw.on_bulb = sw.locked = false; show_says(SAY_WAKE);
     show_look look = { .day = lv_color_brightness(sw.paper) > lv_color_brightness(sw.ink), .fall_s = mo_fall(), .random = show_random, .pic = ROOMY && (sw.waking || !saver_who()) ? sw.pic : NULL, .solid = !sw.waking, .size = 1 };
 #if ROOMY
     if (!sw.waking && clock_behind()) look.size = STY_SHOW_BEHIND_SIZE;
@@ -8577,7 +8581,7 @@ static void sleep_check(void) {
 static void time_moves(void) { static int was = -1; if (page_who != 2 || sw.on || display_sleeping()) return; struct tm t; clock_now(&t); const int now = clock_known() ? t.tm_hour * 60 + t.tm_min : -1; if (now != was) { was = now; own_eyes(); } }   /* On every page > Clock: the next minute */
 void ui_poll(void) {
     sound_event e; clock_keep(false);
-    sleep_check(); pin_watch(); time_moves(); if (tour_due()) tour_opens(NULL);
+    sleep_check(); pin_watch(); time_moves(); tour_l_step(); if (tour_due()) tour_opens(NULL);
 #if ROOMY
     rec_watch();
 #endif

@@ -51,9 +51,9 @@
     if (how === 3 && glide) bar(g, s / 60 * TAU, from, 168, 2.6, LIGHT); if (how === 3 && !glide) { const k = f < .14 ? ease(f / .14) * 1.12 : 1 + .12 * Math.exp(-(f - .14) * 22) * Math.cos((f - .14) * 40); bar(g, (n - 1 + k) / 60 * TAU, from, 168, 2.6, LIGHT); }
   }
 
-  /* opt: face; seconds(): how, 0 none; glide(); hour(), minute(), second(): the time now; half: the hours go to 12; who: { him(g, x, y, k, p): him as he is, k times his size in his show, p: where he looks and more, middle(g, r, x, y): what of him stands in a round place of radius r and looks there }, or null for nobody */
+  /* opt: face; seconds(): how, 0 none; glide(); hour(), minute(), second(): the time now, the seconds with their fraction, so that the hand stands right however long a picture takes; half: the hours go to 12; who: { him(g, x, y, k, p): him as he is, k times his size in his show, p: where he looks and more, middle(g, r, x, y): what of him stands in a round place of radius r and looks there }, or null for nobody */
   window.CLOCK_FACE = opt => {
-    const { who } = opt, hand = (g, H, ink, back) => window.HIS_HAND.draw(g, H, ink, back); let h = opt.hour(), m = opt.minute(), whole = opt.second(), frac = 0, turn = 1, old = [0, 0, 0, 0], t = 0, hour = -9; const J = { T: 1.25, fly: .74, X: [-113, -41, 41, 113], Y: [0, -45, -45, 0], up: 74, at: [0, .5, .75, .25] };
+    const { who } = opt, hand = (g, H, ink, back) => window.HIS_HAND.draw(g, H, ink, back); let h = opt.hour(), m = opt.minute(), at = opt.second(), turn = 1, old = [0, 0, 0, 0], t = 0, hour = -9; const J = { T: 1.25, fly: .74, X: [-113, -41, 41, 113], Y: [0, -45, -45, 0], up: 74, at: [0, .5, .75, .25] };
     const shown = q => opt.half ? (q % 12 || 12) : q, four = () => { const H = shown(h); return [Math.floor(H / 10), H % 10, Math.floor(m / 10), m % 10]; }, col = four().map(v => ({ n: -1, was: v, v }));
     const dial = () => { const M = m - 1 + ease(turn); return { M: M / 60 * TAU, H: (h % 12 + M / 60) / 12 * TAU }; };
 
@@ -106,10 +106,10 @@
     }
     return {
       step(dt) {
-        t += dt; turn = Math.min(1, turn + dt * 2); const s = opt.second(); if (s !== whole) { whole = s; frac = 0; } else frac = Math.min(.999, frac + dt);
+        t += dt; turn = Math.min(1, turn + dt * 2); at = opt.second();
         const H = opt.hour(), M = opt.minute(); if (H !== h || M !== m) { old = four(); h = H; m = M; turn = 0; if (!M && opt.face === 4) hour = Math.floor(t / J.T) + 1; }
       },
-      paint(g) { const s = whole + frac, f = opt.face; if (f === 0) hands(g, s); else if (f === 1) bars(g, s); else if (f === 2) rolling(g, s); else if (f === 3 || !who) big(g, s); else juggles(g, s); },
+      paint(g) { const s = at, f = opt.face; if (f === 0) hands(g, s); else if (f === 1) bars(g, s); else if (f === 2) rolling(g, s); else if (f === 3 || !who) big(g, s); else juggles(g, s); },
     };
   };
 })();

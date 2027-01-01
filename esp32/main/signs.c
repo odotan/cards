@@ -17,6 +17,7 @@ lv_color_t fine_ink(lv_color_t ink, lv_color_t paper, int share) {   /* fine() i
     for (int t = 10; t <= 153 && faint(ink, paper, share); t += 10) ink = lv_color_mix(end, own, (uint8_t)t); return was[2] = lv_color_mix(ink, paper, (uint8_t)share);
 }
 static float lit_to(const sign_t *s) { return !s->w.over || s->w.over(); }
+#define LCD_HALF (lv_display_get_horizontal_resolution(NULL) / 2.0f)
 static int now_at(const sign_t *s) { return s->w.at ? s->w.at() : s->w.on ? s->w.on() : 0; }
 static void step(lv_timer_t *t) {                           /* the knob goes over, and the sign springs back */
     lv_obj_t *o = lv_timer_get_user_data(t); sign_t *s = lv_obj_get_user_data(o); const float dt = LV_MIN(.05f, lv_tick_elaps(s->last) / 1000.0f); s->last = lv_tick_get(); const int at = now_at(s);
@@ -74,6 +75,7 @@ static float box_go(const sign_t *s) { const float t = LV_CLAMP(0.0f, s->seen, 1
 /* Where choice i of a pick stands, from the middle of them all, and how wide its place is: numbers one step apart, whole words each as wide as it is. pickSpot in js/circle.js */
 static bool in_words(const sign_what *w) { for (int i = 0; i < w->n; i++) if (strlen(LT(w->names[i])) > 4) return true; return false; }
 static float choice_wide(const sign_what *w, int i) { return in_words(w) ? lv_text_get_width(LT(w->names[i]), strlen(LT(w->names[i])), &lv_font_montserrat_16, 0) + 2 * K(STY_SIGNS_WORD_PAD) : STY_PICK_STEP; }
+float sign_wide(const sign_what *w, int i) { return choice_wide(w, i); }
 static float all_wide(const sign_what *w) { float all = 0; for (int i = 0; i < w->n; i++) all += choice_wide(w, i); return all; }
 static float choice_at(const sign_what *w, int i, float *wide) { float x = -all_wide(w) / 2; for (int k = 0; k < i; k++) x += choice_wide(w, k); *wide = choice_wide(w, i); return x + *wide / 2; }
 #define TWO_ROWS 18                                         /* so much more a name on two rows takes */
@@ -83,6 +85,7 @@ static void draw(lv_event_t *e) {
     lv_obj_t *o = lv_event_get_target(e); const sign_t *s = lv_obj_get_user_data(o); lv_layer_t *l = lv_event_get_layer(e); lv_area_t a; lv_obj_get_coords(o, &a); const lv_opa_t opa = (lv_opa_t)(lv_obj_get_style_opa_recursive(o, 0) * (STY_SIGNS_OFF + (1 - STY_SIGNS_OFF) * s->lit));
     const float x = a.x1 + s->x, y = a.y1 + s->y, p = 1 - s->give; const int wide = lv_area_get_width(&a);
     if (s->w.row == ROW_MIDDLE) {
+        if (s->w.box) { mark_draw(l, x, y, STY_SAVER_MARK * LCD_HALF, box_go(s), s->ink, opa); const int tw = name_wide(s, s->f), to = s->w.turned ? 1 : -1; words(l, s->name, s->f, x + to * (STY_SAVER_GAP * LCD_HALF + tw / 2.0f), y, tw + 4, s->ink, opa); return; }   /* on the middle line itself: names of any length end beside it, and what belongs to them begins on its other side */
         const float tab = STY_LINES_TAB / 2.0f; switch_draw(l, x + tab + K(STY_SIGNS_SWITCH_W) * STY_SIGNS_LIST_SIZE / 2, y, STY_SIGNS_LIST_SIZE * p, s->seen, s->ink, s->paper, opa); const int tw = name_wide(s, s->f); words(l, s->name, s->f, x - tab - tw / 2.0f, y, tw + 4, s->ink, opa); return;
     }
     if (s->w.row) {

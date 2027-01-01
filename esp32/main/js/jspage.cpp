@@ -1,5 +1,4 @@
 /* jspage.cpp: see jspage.h */
-#include <sys/time.h>
 #include "jscanvas.h"
 #include "jspage.h"
 #include "avatar_code.h"
@@ -74,9 +73,9 @@ bool jspage_eyes(jspage_look *e) {
 }
 
 /* ---- the script ---- */
-static jspage_who st = { 0, 0xFFFF }; static int has_ = 0xFFFF; static volatile float room_x, room_y, room_k = 1; static struct tm now_;   /* what the page asks of the device: jspage_stage, jspage_room, the time */
+static jspage_who st = { 0, 0xFFFF }; static int has_ = 0xFFFF; static volatile float room_x, room_y, room_k = 1; static struct tm now_; static float part_;   /* what the page asks of the device: jspage_stage, jspage_room, the time */
 #define ASKS(name, v) static V a_##name(V *, int, const V *) { return N(v); }
-ASKS(who, st.who) ASKS(parts, st.parts) ASKS(clock, st.clock) ASKS(seconds, st.seconds) ASKS(glide, st.glide) ASKS(half, clock_half())  ASKS(hour, now_.tm_hour) ASKS(minute, now_.tm_min) ASKS(second, LV_MIN(now_.tm_sec, 59))
+ASKS(who, st.who) ASKS(parts, st.parts) ASKS(clock, st.clock) ASKS(seconds, st.seconds) ASKS(glide, st.glide) ASKS(half, clock_half())  ASKS(hour, now_.tm_hour) ASKS(minute, now_.tm_min) ASKS(second, LV_MIN(now_.tm_sec, 59) + part_)
 static volatile bool used_, uses_; ASKS(used, used_) static V a_use(V *, int, const V *) { used_ = uses_ = true; return UNDEF; }
 void jspage_used(bool yes) { if (!uses_) used_ = yes; } bool jspage_uses(void) { const bool u = uses_; uses_ = false; return u; }
 static V a_has(V *, int n, const V *a) { if (n) has_ = (int)num(a[0]); return UNDEF; }
@@ -133,12 +132,12 @@ static void fingers(void) {
     while (h_out != h_in) { const auto h = hand[h_out % 16]; h_out = h_out + 1; V a[2] = { N(h.x), N(h.y) }; if (h.what == 0) grip.v = js(page.v, "grab", 2, a); else if (grip.v.t == T_OBJ) { if (h.what == 1) js(grip.v, "move", 2, a); else { js(grip.v, "up", 0, NULL); grip.v = UNDEF; } } }
 }
 static void picture(float dt) {                                            /* one picture of it, asked for and written down */
-    fingers(); clock_now(&now_); V d = N(dt); js(page.v, "tick", 1, &d); js_canvas_begin(); V a[4] = { js_canvas(), N(side / 2.f), N(side / 2.f), N(side / 2.f) }; js(page.v, "paint", 4, a); js_frame();
+    fingers(); part_ = clock_now_part(&now_); V d = N(dt); js(page.v, "tick", 1, &d); js_canvas_begin(); V a[4] = { js_canvas(), N(side / 2.f), N(side / 2.f), N(side / 2.f) }; js(page.v, "paint", 4, a); js_frame();
 }
 static volatile bool gone_;                                                /* it has stopped for good */
 static bool waits(int n);
 static bool begin_(const char *file, const char *name) {
-    if (!js_open(PARTS, 1)) return false; clock_now(&now_); js_canvas_width = width_of; js_canvas_text = write_; page.v = grip.v = UNDEF; js_hold(&page); js_hold(&grip);
+    if (!js_open(PARTS, 1)) return false; part_ = clock_now_part(&now_); js_canvas_width = width_of; js_canvas_text = write_; page.v = grip.v = UNDEF; js_hold(&page); js_hold(&grip);
     V api = js_objlit(NULL, NULL, 0); js_put(api, js_str("circle"), js_fn(circle, NULL, 0)); for (const auto &q : ASKED) js_put(api, js_str(q.name), js_fn(q.f, NULL, 0)); uint8_t c = 255; V all = js(js_global("window"), file, 1, &api), sc = js_get_slow(all, js_str("screens"), &c); page.v = js(sc, name, 0, NULL); js_frame(); return page.v.t == T_OBJ;
 }
 static bool begin(const char *file, const char *name) { js_leaves = LEAVES_FIRST; js_full_on = true; if (setjmp(js_full)) { js_close(); js_canvas_drop(); return false; } const bool ok = begin_(file, name); js_leaves = LEAVES; return ok; }
@@ -168,7 +167,7 @@ static void draw_task(void *) {                                            /* it
 }
 static void drawn(void) { xSemaphoreTake(idle, portMAX_DELAY); xSemaphoreGive(idle); }   /* waits until nobody draws any more */
 /* A clock that somebody plays over: from one picture of it to the next. Seconds that glide go on all the time, those that jump only at the start of each second, and in between, or with none, it can wait */
-static int64_t behind_us(void) { if (!st.seconds) return 200000; if (st.glide) return 60000; struct timeval t; gettimeofday(&t, NULL); const int64_t gone = t.tv_usec; return gone < 450000 ? 45000 : LV_MIN(200000, 1000000 - gone + 5000); }
+static int64_t behind_us(void) { if (!st.seconds) return 200000; if (st.glide) return 50000; struct tm t; const int64_t gone = (int64_t)(clock_now_part(&t) * 1e6f); return gone < 450000 ? 45000 : LV_MIN(200000, 1000000 - gone + 5000); }
 static void script_task(void *) {
     bool ok = begin(file_, name_) || again(file_, name_, drawn); int64_t was = esp_timer_get_time(), ended = 0;
     while (ok && !quit) {

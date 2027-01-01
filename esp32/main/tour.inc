@@ -37,7 +37,12 @@ static void screen_tour(lv_event_t *e) {                    /* from where it sta
     tr.pressed = false; tr.from = -1; tr.in = 1; memset(&tr.link, 0, sizeof tr.link); tr.last = lv_tick_get(); tr.t = lv_timer_create(tour_tick, 33, NULL); add_back(s, go_home); show(s); keep_awake = true;
 }
 static void tour_opens(lv_event_t *e) { tr.came = true; tr.i = 0; tr.at = 0; screen_tour(NULL); }
-static void tour_line(lv_obj_t *s) { if (have_seed) return; lv_obj_t *const l = tells_more(s, LT(TOUR_LINE), tour_opens); lv_obj_set_style_text_font(l, TOUR_LINE_FONT, 0); lv_obj_align(l, LV_ALIGN_CENTER, 0, TOUR_LINE_Y * LCD_R / 180); }
+static lv_obj_t *tour_l; static void tour_l_gone(lv_event_t *e) { if (lv_event_get_target(e) == tour_l) tour_l = NULL; }
+static void tour_l_step(void) {                              /* the line makes room for his mouth while he says something */
+    static uint32_t last; const uint32_t dt = LV_MIN(lv_tick_elaps(last), 60u); last = lv_tick_get(); if (!tour_l || lv_obj_get_screen(tour_l) != lv_screen_active()) return; const int was = lv_obj_get_style_opa(tour_l, 0), to = guide_talking() ? 0 : 255, now = to > was ? LV_MIN(to, was + (int)dt) : LV_MAX(to, was - (int)dt);
+    if (now != was) { lv_obj_set_style_opa(tour_l, (lv_opa_t)now, 0); lv_obj_update_flag(tour_l, LV_OBJ_FLAG_CLICKABLE, now > 127); }
+}
+static void tour_line(lv_obj_t *s) { if (have_seed) return; lv_obj_t *const l = tour_l = tells_more(s, LT(TOUR_LINE), tour_opens); lv_obj_set_style_text_font(l, TOUR_LINE_FONT, 0); lv_obj_align(l, LV_ALIGN_CENTER, 0, TOUR_LINE_Y * LCD_R / 180); lv_obj_add_event_cb(l, tour_l_gone, LV_EVENT_DELETE, NULL); }
 static bool tour_due(void) {                                /* once per start, on the first page while there is no seed, when nothing moves there and nobody touches it */
     return !tr.came && on_home() && !have_seed && !pn.locked && !sleep_stage && !sw.on && !fm.on && !arr.timer && !mm_timer && !mm_dragging && !pull.on && !bar_o && lv_display_get_inactive_time(NULL) >= TOUR_WAIT_MS && lv_tick_elaps(home_at) >= TOUR_WAIT_MS;
 }

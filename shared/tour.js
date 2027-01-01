@@ -6,7 +6,7 @@
 /* SHARED-TOUR-JSON */
 window.SHARED_TOUR = {
  "about": "line: what opens it, on the first page while there is no seed yet; its place from the middle of the glass. wait_s: without a touch until it comes by itself, once per start; fade_s: from one scene to the next. rows: px: the letters, step: from row to row, low: the middle of the last row. scenes: say: its rows; s: how long it stands; art: what moves: pic: a picture, text: letters, ring: a ring that fills, eyes: his eyes, by the size of one. at: where it is when: seconds, x, y, size, how much of it is there; between two of them it goes softly, and after the last it stays. loop: seconds after which it begins again. look: where his eyes go. shut: when they close. move: the whole picture moved by x and y, and made smaller round 180, 140. link: words in it that open a page to read, by its name in pages; that tap alone doesn't end the guide.",
- "line": { "text": "What is Jonemo?", "y": -102, "px": 18, "wait_s": 10 },
+ "line": { "text": "What is Jonemo?", "y": 30, "px": 18, "wait_s": 10 },
  "fade_s": 0.35, "swipe": 36,
  "rows": { "px": 18, "step": 24, "low": 292 },
  "pages": { "client_side": { "title": "Client-side only", "text": "Client-side only means that your keys are made and your payments are signed locally, on your own device. Nobody else ever gets your keys." } },

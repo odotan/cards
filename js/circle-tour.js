@@ -4,7 +4,7 @@
 window.CIRCLE_TOUR = api => {
   'use strict';
   const T = window.SHARED_TOUR, N = T.scenes.length, ST = window.SHARED_STYLES, A = ST.about, P = ST.long_page, L = ST.scroll_text.read, RO = window.CIRCLE_SCROLL(api).make(), RD = window.SCROLL_TEXT.reader(RO), tr = window.WORDS.say, soft = t => t * t * (3 - 2 * t), DEG = Math.PI / 180;
-  const q = { i: 0, t: 0, in: 0, from: -1, was: 0, came: false, page: '', link: null, line: null, left: false };
+  const q = { i: 0, t: 0, in: 0, from: -1, was: 0, came: false, page: '', link: null, line: null, left: false, seen: 1 };   // seen: how much of the line on the first page is there: it makes room for his mouth while he says something
   // where something is at t, from its list of [seconds, ...]: between two of them softly
   function at(list, t, rest) {
     let b = list.findIndex(p => p[0] > t); if (b < 0) b = list.length; const p = list[Math.max(0, b - 1)], n = list[Math.min(b, list.length - 1)], u = n[0] > p[0] ? soft(Math.min(1, Math.max(0, (t - p[0]) / (n[0] - p[0])))) : 1, of = (l, i) => l[i + 1] === undefined ? rest[i] : l[i + 1];
@@ -56,9 +56,9 @@ window.CIRCLE_TOUR = api => {
     RD.draw(x, [tr(p.text)], { cx, top: cy + P.top * R, low: cy + P.low * R, w: window.SCROLL_TEXT.wide(90 * (P.top + P.low), L.step) * k, step: L.step * k, font: api.font('400', L.px * k), ink }); };
   const opens = () => { start(); q.left = false; api.open('tour'); };
   // the line on the first page, and the wait there
-  const line = (x, cx, cy, R) => { const k = R / 180, l = T.line, y = cy + l.y * k, a0 = x.globalAlpha; x.font = api.font('500', l.px * k); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = api.theme().ink; const t = tr(l.text), w = x.measureText(t).width; x.globalAlpha = a0; x.fillText(t, cx, y); x.fillRect(cx - w / 2, y + A.under * k, w, Math.max(1, A.line * k)); q.line = { x: cx, y, w: w / 2 + A.touch * k }; };
+  const line = (x, cx, cy, R) => { const k = R / 180, l = T.line, y = cy + l.y * k, a0 = x.globalAlpha; if (q.seen <= 0) { q.line = null; return; } x.font = api.font('500', l.px * k); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = api.theme().ink; const t = tr(l.text), w = x.measureText(t).width; x.globalAlpha = a0 * q.seen; x.fillText(t, cx, y); x.fillRect(cx - w / 2, y + A.under * k, w, Math.max(1, A.line * k)); x.globalAlpha = a0; q.line = { x: cx, y, w: w / 2 + A.touch * k }; };
   const onLine = (a, c) => { const { R } = api.circle(); return q.line && Math.abs(c - q.line.y) < A.touch * R / 180 && Math.abs(a - q.line.x) < q.line.w; };
-  const home = { paint: line, spot: (a, c) => onLine(a, c) ? { move() {}, up(b, d, lost) { if (!lost && onLine(b === undefined ? a : b, d === undefined ? c : d)) { q.came = true; window.CLICK.play(); opens(); } } } : null, tick: () => { if (!q.came && api.here() && api.idle() >= T.line.wait_s) { q.came = true; opens(); } }, keys: () => [{ label: T.line.text, act: () => { q.came = true; opens(); } }] };
+  const home = { paint: line, spot: (a, c) => onLine(a, c) ? { move() {}, up(b, d, lost) { if (!lost && onLine(b === undefined ? a : b, d === undefined ? c : d)) { q.came = true; window.CLICK.play(); opens(); } } } : null, tick: dt => { q.seen = Math.max(0, Math.min(1, q.seen + (api.speaks() ? -dt : dt) / .25)); if (!q.came && api.here() && api.idle() >= T.line.wait_s) { q.came = true; opens(); } }, keys: () => [{ label: T.line.text, act: () => { q.came = true; opens(); } }] };
   return { home, start, probe: q, circle: () => api.circle(), screens: {
     tour: () => ({ map: true, title: '', full: true, no_eyes: true, paint, grab, tick, balls: [], keys: () => [{ label: 'Next', act: () => turn(1) }] }),
     term: () => ({ map: true, clear: P.low, title: '', paint: read, grab: (a, c) => RO.grab(a, c), turns: R => ({ y: { at: RO.y / R, lo: 0, hi: RO.max / R, page: RO.page / R, to: v => RO.at(v * R) } }), balls: [] }) } };

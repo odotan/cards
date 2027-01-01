@@ -356,16 +356,16 @@ window.SHOW = (FACE, may, got) => {
     if (arms) { const a = Math.atan2(H.y.x - H.sy, H.x.x - H.sx), d = ARM.w * e, u = Math.sin(a) * d, v = Math.cos(a) * d; x.save(); x.lineCap = 'round'; x.strokeStyle = INK; x.fillStyle = page(x); x.lineWidth = s.hand.line * U; x.beginPath(); x.moveTo(H.sx + u, H.sy - v); x.lineTo(H.x.x + u, H.y.x - v); x.lineTo(H.x.x - u, H.y.x + v); x.lineTo(H.sx - u, H.sy + v); x.fill(); x.stroke(); x.restore(); }
     HAND.draw(x, { x: H.x.x, y: H.y.x, r: H.r.x, side: H.side, U, shut: c0 * c0 * (3 - 2 * c0), point: H.point.x, line: (1 + (H.k.x - 1) * .4) / H.k.x }, INK, page(x));
   }
-  // o, for the app: page(x) gives the screen's own ground, which is then under him already; place: { x, y, k } where he stands and how big, on his way in and out and beside js/circle-wake.js; within: [x, y, r], nothing of him outside that circle; only: 'body' without his hands and the marbles, or 'hands'
+  // o, for the app: page(x) gives the screen's own ground, which is then under him already; place: { x, y, k } where he stands and how big, on his way in and out and beside js/circle-wake.js; within: [x, y, r], nothing of him outside that circle; only: one of the sides of whole(), or 'hands'
   let page = () => DARK, seen = {};
-  function whole(x) {   // all of him, without his hands and the marbles
+  function whole(x, side) {   // all of him, without his hands and the marbles. side: only what one outline goes round, 'top': his face and what is on it, 'beside': his face and what is beside it, 'tie'
     const e = B.e.x, c = CL.px * e / 15, q = seen;
     const n = neckY(), y = eyeY(), wear = FACE.wears(), body = wear.filter(p => p === 'tie'), head = wear.filter(p => !body.includes(p) && (p !== 'headphones' || phones === 'on')); const ox = B.ox.x;
     const drawTie = () => { const m = tieY() + .48 * TIE.unit, f = B.flap.x; x.save(); x.translate(ox + B.tx.x, m + B.ty.x + 7 * f * Math.sin(tm * 13)); x.rotate(B.turn.x + f * .25 * Math.sin(tm * 5)); x.scale((1 - f * .75 * Math.abs(Math.sin(tm * 11))) * Math.max(.1, Math.abs(Math.cos(twirl))), 1); x.translate(0, -m); FACE.dress(x, 0, tieY(), TIE.unit, body, INK, DARK, page(x), y, TIE.line_e, h()); x.restore(); };
-    if (body.length && B.flap.x < .05) drawTie();
-    x.save(); x.translate(ox, pivot()); x.rotate(B.lean.x); x.translate(0, -pivot()); const lean = () => { x.save(); x.translate(ox, pivot()); x.rotate(B.lean.x); x.translate(0, -pivot()); }, over = parts => { x.restore(); underHat(x, parts); lean(); }, put = q => { if (head.includes(q)) FACE.dress(x, 0, n, c, [q], INK, DARK, page(x), y, e, h(), lift(), B.hair.x); };
-    put('hair'); if (on('hat')) over(['beside_hat']); put('ears'); put('headphones'); if (on('hat')) over(['under_hat']); FACE.draw(x, 0, y, e, q, h(), INK, DARK, page(x)); if (phones === 'hand' && on('headphones')) FACE.dress(x, 0, n, c, ['headphones'], INK, DARK, page(x), y + phonesAt() * e, e, h()); x.restore();
-    if (body.length && B.flap.x >= .05) drawTie(); if (bubble) { x.fillStyle = tone(bubble.c); x.beginPath(); x.arc(ox, mouthY() + bubble.r * .6, bubble.r, 0, TAU); x.fill(); }
+    if (side === 'tie') { if (body.length) drawTie(); return; } if (!side && body.length && B.flap.x < .05) drawTie();
+    x.save(); x.translate(ox, pivot()); x.rotate(B.lean.x); x.translate(0, -pivot()); const lean = () => { x.save(); x.translate(ox, pivot()); x.rotate(B.lean.x); x.translate(0, -pivot()); }, over = parts => { x.restore(); underHat(x, parts); lean(); }, put = q => { if (head.includes(q) && (!side || (side === 'top') === (q === 'hair') && !(side && q === 'hair' && hat.is === 'head'))) FACE.dress(x, 0, n, c, [q], INK, DARK, page(x), y, e, h(), lift(), B.hair.x); };
+    put('hair'); if (on('hat')) over(['beside_hat']); put('ears'); put('headphones'); if (on('hat')) over(['under_hat']); FACE.draw(x, 0, y, e, q, h(), INK, DARK, page(x)); if (!side && phones === 'hand' && on('headphones')) FACE.dress(x, 0, n, c, ['headphones'], INK, DARK, page(x), y + phonesAt() * e, e, h()); x.restore();
+    if (side) { if (side === 'top' && hat.is === 'head') drawHat(x); return; } if (body.length && B.flap.x >= .05) drawTie(); if (bubble) { x.fillStyle = tone(bubble.c); x.beginPath(); x.arc(ox, mouthY() + bubble.r * .6, bubble.r, 0, TAU); x.fill(); }
     if (hat.is !== 'gone') drawHat(x);
   }
   // into the bounce: he stands still from here on, or his outline would not fit, and only his face moves
@@ -378,9 +378,9 @@ window.SHOW = (FACE, may, got) => {
     for (const b of ['bl', 'br']) q[b] = Math.max(-.4, q[b]); q.mo = Math.max(0, q.mo); q.pr = Math.max(.2, q.pr); { const m = Math.hypot(q.px, q.py) * LOOK, room = .88 - q.pr; if (m > room) { q.px *= room / m; q.py *= room / m; } }   // his pupils stay inside, so the disc round them is never broken
     const b = tm > blinkAt && !ride ? Math.sin(cl((tm - blinkAt) / .22) * Math.PI) : 0; const hit = i => Math.sin(cl((tm - pulse[i]) / .2) * Math.PI); q.lid = cl(Math.max(q.lid, b, hit(0))); q.lidR = cl(Math.max(q.lidR, b, hit(1)));
     seen = q; const dot = b => { x.fillStyle = tone(b.c); x.beginPath(); x.arc(b.x, b.y, b.r, 0, TAU); x.fill(); };
-    if (ride) { if (o.only !== 'hands') ride.paint(x, k * (o.place ? o.place.k : 1), whole, window.fresh); x.restore(); return; }
+    const all = o.only && o.only !== 'hands' ? g => whole(g, o.only) : whole; if (ride) { if (o.only !== 'hands') ride.paint(x, k * (o.place ? o.place.k : 1), all, window.fresh); x.restore(); return; }
     x.scale(SIZE, SIZE); x.translate(B.shake.x, B.shake.x * .6); if (o.only === 'hands') { drawHand(x, L); drawHand(x, R); x.restore(); return; }
-    whole(x); if (o.only) { x.restore(); return; } for (const b of balls) if (b.is !== 'juggle') { x.fillStyle = tone(b.c); x.beginPath(); x.arc(b.x, b.y, b.r, 0, TAU); x.fill(); } if (ball) { x.fillStyle = tone(ball.c); x.beginPath(); x.arc(ball.x, ball.y, ball.r, 0, TAU); x.fill(); }
+    all(x); if (o.only) { x.restore(); return; } for (const b of balls) if (b.is !== 'juggle') { x.fillStyle = tone(b.c); x.beginPath(); x.arc(b.x, b.y, b.r, 0, TAU); x.fill(); } if (ball) { x.fillStyle = tone(ball.c); x.beginPath(); x.arc(ball.x, ball.y, ball.r, 0, TAU); x.fill(); }
     drawHand(x, L); drawHand(x, R); if (juggle) juggle.balls.forEach(dot); x.restore();   // what he juggles lies on his palms
   }
   return {

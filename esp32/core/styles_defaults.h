@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: e6eae29e1937ed302c5b13fc052e81fa47d892f7d0fa106d2fdc44d2ed9c96db */
+/* SHA-256 of shared/styles.js: b79fad09459499366a4c130c08c692d706b25cbadd05eab8336eb652babe8fc0 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -740,15 +740,17 @@
 /* shared/styles.js live: parts of the glass from its middle */
 #define STY_LIVE_TITLE_Y -136.800f
 #define STY_LIVE_PAGE_WHEEL { 0.0000f, 0.1200f, 0.7000f, 24.0000f }
-#define STY_SAVER_ROWS { -0.5200f, -0.2250f, 0.0700f, 0.3650f }
-#define STY_SAVER_WHEEL { 0.2900f, 45.0000f, 0.4500f }
-#define STY_SAVER_DIAL { 0.0700f, 0.0120f }
-#define STY_SAVER_LEFT -0.3800f
-#define STY_SAVER_RIGHT 0.3800f
-#define STY_SAVER_WIDE 0.7400f
-#define STY_SAVER_UP 0.0550f
+#define STY_SAVER_ROWS { -0.5000f, -0.2000f, 0.1000f, 0.3800f }
+#define STY_SAVER_WHEEL { 0.2700f, 45.0000f, 0.3000f }
+#define STY_SAVER_ARROW { 0.0450f, 0.0260f, 0.0450f, 0.0140f }
+#define STY_SAVER_NAME_FONT (&lv_font_montserrat_18)
+#define STY_LIVE_AVATARS_NAME_Y 0.3000f
+#define STY_LIVE_AVATARS_DOTS_Y 0.3950f
+#define STY_SAVER_GAP 0.1050f
+#define STY_SAVER_MARK 0.1300f
+#define STY_SAVER_WIDE 0.7200f
 #define STY_SAVER_OFF 0.3200f
-#define STY_SAVER_SMALL 0.7200f
+#define STY_SAVER_SMALL 0.8600f
 #define STY_SAVER_PX 20
 #define STY_LIVE_CLOCKS_STAND { 0.0000f, 0.0000f, 1.0000f }
 #define STY_LIVE_CLOCKS_DOT { 0.0160f, 0.0700f }
@@ -773,8 +775,8 @@
 #define STY_LIVE_SECS_SIGN_GAP 0.0750f
 #define STY_LIVE_SECS_SIGN { 0.0360f, 0.0180f, 0.0120f }
 #define STY_LIVE_SECS_FONT (&lv_font_montserrat_14)
-#define STY_LIVE_AVATARS_STAND { 0.0000f, -0.1300f, 0.6200f }
-#define STY_LIVE_AVATARS_CIRCLES { { -0.3300f, 0.6600f, 0.2000f }, { 0.2400f, 0.6300f, 0.2600f } }
+#define STY_LIVE_AVATARS_STAND { 0.0000f, -0.2000f, 0.5500f }
+#define STY_LIVE_AVATARS_CIRCLES { { -0.3300f, 0.6800f, 0.2000f }, { 0.2400f, 0.6800f, 0.2400f } }
 #define STY_LIVE_AVATARS_SHADES { 0.4000f, 1.0000f }
 #define STY_LIVE_PARTS_STAND { 0.0800f, 0.0600f, 0.7200f }
 #define STY_LIVE_PARTS_WHEEL { -0.3900f, 0.0500f, 1.0000f, 22.0000f }
@@ -1135,12 +1137,11 @@
 #define STY_BOUNCE_CALM 6.5000f
 #define STY_BOUNCE_BACK 0.3000f
 /* the line that says how to wake him, main/wake.c */
-#define STY_WAKE_WORDS_Y 117.0000f
-#define STY_WAKE_CLOCK_UP 11.0000f
+#define STY_WAKE_WORDS_Y 101.0000f
 #define STY_WAKE_CLEARS0 12.0000f
 #define STY_WAKE_CLEARS1 5.0000f
 #define STY_WAKE_CLEARS2 9.0000f
-#define STY_WAKE_ROOM 105.0000f
+#define STY_WAKE_ROOM 90.0000f
 #define STY_WAKE_PACE 11.0000f
 #define STY_WAKE_STAY_S 3.0000f
 #define STY_WAKE_SAYS_S 3.0000f
@@ -1352,12 +1353,12 @@
 #define STY_SWAP_MARK_FILL 0.1400f
 #define STY_SWAP_MARK_LINE 0.7000f
 #define STY_SWAP_MARK_TAP 12.0000f
-#define STY_BULB_Y -156.0000f
-#define STY_BULB_CLOCK_Y -118.0000f
-#define STY_BULB_SIZE 22.0000f
+#define STY_BULB_Y -146.0000f
+#define STY_BULB_SIZE 34.0000f
 #define STY_BULB_LOCK 22.0000f
 #define STY_BULB_LOCK_Y -156.0000f
-#define STY_BULB_LOCK_LOW 92.0000f
+#define STY_BULB_LOW 132.0000f
+#define STY_BULB_LOW_SIZE 30.0000f
 #define STY_BULB_LOCK_UP 2.4000f
 #define STY_BULB_LOCK_SIDE 2.2000f
 #define STY_BULB_CLEAR 1.6000f
@@ -1367,8 +1368,8 @@
 #define STY_BULB_OUT_S 0.1700f
 #define STY_BULB_LOCK_MS 380.0000f
 #define STY_BULB_SAYS_S 2.0000f
-#define STY_BULB_ROOM0 -138.0000f
-#define STY_BULB_ROOM1 77.0000f
+#define STY_BULB_ROOM0 -122.0000f
+#define STY_BULB_ROOM1 90.0000f
 /* the keyboard, main/keyboard.c, in px of the 360 glass from its middle: shared/styles.js typing says what each is */
 #define STY_TYPING_LAYERS { "qwertyuiopasdfghjklzxcvbnm", "1234567890-/:;()$&@\".,?!'+", "[]{}#%^*+=_\\|~<>`/-\".,?!'@" }
 #define STY_TYPING_MARKS { "abc", "123", "#+=" }

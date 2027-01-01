@@ -118,6 +118,7 @@ window.TEXT = {
     phrase_story_or_bip39_words: "Your phrase, story or BIP39 words",
     or_any_qr_code: "or any QR code",
     newer_is_ready: "{newer} is ready",
+    set_up_device: "Set up my device",
     type_phrase_story_or_bip39: "Type a phrase, a story or your BIP39 words",
     size_screen_percent: "Size on screen, percent",
     shorter_side_window_opens_at: "of the shorter side of the window. It opens at this size",

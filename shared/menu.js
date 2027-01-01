@@ -925,10 +925,11 @@ window.SHARED_MENU = {
    "glide": { "label": "Seconds", "ways": ["Jump", "Glide"] },
    "unset": "Set Date & Time first",
    "preview": "Preview",
-   "about": "Settings > Display > Screensaver: four rows of one shape, a name or a switch at the left and the wheel that belongs to it at the right, shared/styles.js live.saver. After how many seconds it starts (after). Show avatar: who it is (who), Jonemo, the avatar made in Create another avatar, which opens by itself when there is none yet, or somebody new each time. Seconds (glide): whether they jump from one to the next or go evenly, which a small hand at its name does at once; pale while there is no clock or it has no seconds. Show clock: the name of the chosen one, and a tap on it opens the page clocks; in its place unset, while Jonemo doesn't know the time. With both an avatar and a clock whoever it is stands in the clock; with neither the screensaver never starts. A wheel whose switch is off is small and faint, and grows in when it is switched on. preview: the area at the foot, which starts the screensaver at once; any touch ends it",
+   "about": "Settings > Display > Screensaver: four rows, and in each the name ends at the glass's middle line, a check mark stands on it, and what belongs to the name begins on its other side, shared/styles.js live.saver. After how many seconds it starts (after). Show avatar: who it is (who), Jonemo, the avatar made in Create another avatar, which opens by itself when there is none yet, or somebody new each time; a tap on the name opens the page avatars. Show clock: the name of the chosen one, and a tap on it opens the page clocks; in its place unset, while Jonemo doesn't know the time. Seconds: whether the clock has them, the same as No seconds on the page clocks, and beside it (glide) whether they jump from one to the next or go evenly; pale while there is no clock. With both an avatar and a clock whoever it is stands in front of the clock; with neither the screensaver never starts. What belongs to a name that is off is small and faint, and grows in when it is switched on. preview: the area at the foot, which starts the screensaver at once; any touch ends it",
    "items": [
-    { "id": "show_face", "label": "Show avatar", "look": ["Citrus", false], "on": ["web", "puck"], "toggle": { "key": "show_face", "names": ["Off", "On"] } },
-    { "id": "show_clock", "label": "Show clock", "look": ["Citrus", false], "on": ["web", "puck"], "toggle": { "key": "show_clock", "names": ["Off", "On"] } }
+    { "id": "show_face", "label": "Show avatar", "look": ["Citrus", false], "on": ["web", "puck"], "toggle": { "key": "show_face", "names": ["Off", "On"], "box": true } },
+    { "id": "show_clock", "label": "Show clock", "look": ["Citrus", false], "on": ["web", "puck"], "toggle": { "key": "show_clock", "names": ["Off", "On"], "box": true } },
+    { "id": "show_secs", "label": "Seconds", "look": ["Citrus", false], "on": ["web", "puck"], "toggle": { "key": "show_secs", "names": ["Off", "On"], "box": true } }
    ]
   },
   "clocks": {
@@ -941,7 +942,7 @@ window.SHARED_MENU = {
   },
   "avatars": {
    "title": "Avatar",
-   "about": "Settings > Avatar: whoever was chosen on Screensaver stands on it, alive but in his place, over the circles for what he has on and for making one",
+   "about": "Settings > Avatar, and a tap on the avatar's name on Screensaver: whoever was chosen stands on it, alive, his name and a dot for each under him, over the circles for what he has on and for making one. A finger sideways brings the next of who on the page face, and the one that shows is the one chosen; My avatar is left out while there is none. Back leads to where it was opened",
    "items": [
     { "id": "parts", "label": "Parts", "look": ["Lavender", false], "on": ["web", "puck"] },
     { "id": "avatar", "label": "Create another avatar", "look": ["Sage", true], "on": ["web", "puck"] }

@@ -2,6 +2,20 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.659 (2027-01-01)
+
+- Settings > Display > Screensaver reads as rows, in the web app and on the device: every name ends at the glass's middle line, its check mark stands on that line, and what belongs to it begins on the other side. Name and value stand close together, one row clearly apart from the next. From right to left the same, mirrored
+- Seconds has its own check mark there, the same setting as No seconds on the clock's page, and beside it a choice of two, Jump or Glide. Both are pale while there is no clock
+- A small arrow after the avatar's and the clock's name: a tap on the name opens its page. The arrow keeps beside the word while the wheel turns
+- The page Avatar works like the clocks' page: whoever is chosen stands there larger and alive, with the name and a dot for each below. A swipe sideways brings the next, and the one that shows is the one chosen. My avatar is left out while none is made. A swipe up leads back to where the page was opened
+- Cap, headphones and tie in front of the clock in the web app: each is solid by itself, as on the device, so that the corners between them show the clock
+- Web app: About has its names up to the middle and the values from there, as on the device
+- Web app: the first page has a link beside the globe, Set up my device, to install.jonemo.com, the page that puts Jonemo on a device. It opens beside this one and goes away once there is a wallet
+- Web app: an open page loads a new version by itself again. It looks once a minute, and one look that never got an answer, as on a phone that went to sleep in the middle of it, used to stop all later ones. Now the next look goes on without it, and the page also looks when it comes back in any of the ways a phone has. It still waits while there are words in it, and now also while something is being done on a page, and says at the bottom right that one is ready
+- The first page: What is Jonemo? stands below the eyes, and is gone while he says something, so that it is never in the way of his tips. Web app and device
+- The clocks' second hand stands where the time says, however long a picture takes. It used to add up the time between pictures, lost some of it with each slow one, and jumped to the right place at every full second: that was the skipping of Glide
+- The screensaver on the device: the bulb is larger and higher, in the place of a clock's 12, which gives way to it. The lock is larger and stands just above the home bar, which now comes and goes with it, at its usual place. Jonemo keeps clear of both
+
 ## v1.1.658 (2027-01-01)
 
 - The screensaver's clock, with Seconds on Glide, goes evenly behind Jonemo on the device: the picture of it was made five times a second, now it is made as often as its hand needs it, and no more often than that

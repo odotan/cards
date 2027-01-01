@@ -13,12 +13,13 @@ window.CAROUSEL = function (api) {
 
   // ---------- one item, flat, drawn once at the screen's own pixels ----------
   const faces = new Map(); let marks = 0; const markOf = new WeakMap();
-  function faceOf(q, wt, pen, z = 1, wide = 0) {                  // q: { text }, with mark: a check mark before it, how far it is chosen (drawMark in js/circle.js), and then the item is wide long, so that the marks stand one under the other, or { pic: (g, w, h, pen) => draws it, ratio: width by height }
+  function faceOf(q, wt, pen, z = 1, wide = 0) {                  // q: { text }, with mark: a check mark before it, how far it is chosen (drawMark in js/circle.js), and then the item is wide long, so that the marks stand one under the other, with left: as wide as the wheel, its words where a line begins, or { pic: (g, w, h, pen) => draws it, ratio: width by height }
     const dpr = api.dpr(); if (q.pic && !markOf.has(q.pic)) markOf.set(q.pic, ++marks);
-    const key = [q.pic ? 'pic ' + markOf.get(q.pic) : q.text, q.mark === undefined ? '' : [q.mark, q.fixed, Math.round(wide)], wt, pen, z, dpr, k()].join(), had = faces.get(key); if (had) return had; if (faces.size > 80) faces.clear();
+    const key = [q.pic ? 'pic ' + markOf.get(q.pic) : q.text, q.mark === undefined ? q.left ? 'left ' + Math.round(wide) : '' : [q.mark, q.fixed, Math.round(wide)], wt, pen, z, dpr, k()].join(), had = faces.get(key); if (had) return had; if (faces.size > 80) faces.clear();
     const c = document.createElement('canvas'), g = c.getContext('2d');
     if (q.pic) { const h = C.pic * z * 195 * k() * dpr; c.height = Math.ceil(h); c.width = Math.ceil(h * (q.ratio || 1)); q.pic(g, c.width, c.height, pen); c.pic = true; faces.set(key, c); return c; }
     const px = C.px * z * k() * dpr, f = wt + ' ' + px + 'px ' + window.LETTERS; g.font = f; if (q.mark !== undefined) return marked(q, c, g, f, px, wide, pen, key); const w = g.measureText(q.text).width;
+    if (q.left) { const rtl = document.documentElement.dir === 'rtl', fit = Math.min(1, wide / w); c.width = Math.ceil(wide); c.wide = wide; c.height = Math.ceil(px * 1.3); g.font = wt + ' ' + px * fit + 'px ' + window.LETTERS; g.textAlign = rtl ? 'right' : 'left'; g.textBaseline = 'middle'; g.fillStyle = pen; g.fillText(q.text, rtl ? wide : 0, c.height / 2 + px * .04); faces.set(key, c); return c; }
     c.width = Math.max(1, Math.ceil(w) + 4); c.wide = w; c.height = Math.ceil(px * 1.3); g.font = f; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = pen; g.fillText(q.text, c.width / 2, c.height / 2 + px * .04); faces.set(key, c); return c;
   }
 

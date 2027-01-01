@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: ee773cb80fe07d38fa2a313e9a40bb9647ae09a843030e392b9becee9646a3aa */
+/* SHA-256 of shared/words.js: f8b98c6d84075778c280bbcbfeb667d36f3f0535e4f13fb9dc062b600700d216 */
 #pragma once
 #include "lang.h"
 #define W_COMMON_BACK LT("Back")
@@ -114,6 +114,7 @@
 #define W_PAGES_PHRASE_STORY_OR_BIP39_WORDS LT("Your phrase, story or BIP39 words")
 #define W_PAGES_OR_ANY_QR_CODE LT("or any QR code")
 #define W_PAGES_NEWER_IS_READY LT("%s is ready")
+#define W_PAGES_SET_UP_DEVICE LT("Set up my device")
 #define W_PAGES_TYPE_PHRASE_STORY_OR_BIP39 LT("Type a phrase, a story or your BIP39 words")
 #define W_PAGES_SIZE_SCREEN_PERCENT LT("Size on screen, percent")
 #define W_PAGES_SHORTER_SIDE_WINDOW_OPENS_AT LT("of the shorter side of the window. It opens at this size")

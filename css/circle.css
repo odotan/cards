@@ -4,7 +4,7 @@ html.cz_on, html.cz_on body { background: var(--cz_back, #C8D3EA) !important; }
 #cz_app { position: fixed; inset: 0; z-index: 800; background: #C8D3EA; overflow: hidden; touch-action: none; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; font-family: Montserrat, -apple-system, system-ui, sans-serif; }
 html.cz_framed.cz_on, html.cz_framed.cz_on body { background: none !important; }
 html.cz_framed.cz_on body > :not(#cz_app) { visibility: hidden; }
-html.cz_framed :is(#cz_ver, #cz_lang) { display: none; }   /* in a frame on another page: no version number on it */
+html.cz_framed :is(#cz_ver, #cz_lang, #cz_setup) { display: none; }   /* in a frame on another page: no version number on it */
 #cz_app.cz_off { display: none; }
 #cz_app canvas { position: absolute; inset: 0; display: block; }
 html.cz_on, html.cz_on body { overflow: hidden; }
@@ -72,7 +72,10 @@ html.cz_on, html.cz_on body { overflow: hidden; }
 /* the globe in the other corner, before there is a wallet: it opens Language (js/circle-language.js) */
 #cz_lang { position: absolute; left: calc(2px + env(safe-area-inset-left, 0px)); bottom: calc(2px + env(safe-area-inset-bottom, 0px)); z-index: 5; width: 44px; height: 44px; padding: 9px; border: 0; border-radius: 50%; background: transparent; color: var(--cz_ink, #1C2840); cursor: pointer; }
 #cz_lang svg { display: block; width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
-#cz_lang[hidden] { display: none; }
+#cz_lang[hidden], #cz_setup[hidden] { display: none; }
+/* beside the globe: to the page that puts Jonemo on a device */
+#cz_setup { position: absolute; left: calc(46px + env(safe-area-inset-left, 0px)); bottom: calc(2px + env(safe-area-inset-bottom, 0px)); z-index: 5; padding: 0 8px 0 2px; font: 600 15px/44px Montserrat, -apple-system, system-ui, sans-serif; color: var(--cz_ink, #1C2840); text-decoration: underline; text-underline-offset: 4px; white-space: nowrap; }
+#cz_setup:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
 #cz_lang:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
 #cz_ver.cz_new { pointer-events: auto; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 /* v1.1.377: the scan window is only the round camera view: no square, no text, no buttons over it.
@@ -108,5 +111,5 @@ html.cz_on, html.cz_on body { overflow: hidden; }
 #cz_place { position: absolute; z-index: 5; box-sizing: border-box; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); touch-action: none; cursor: ns-resize; outline-offset: -4px; }
 #cz_place div { position: absolute; left: 50%; top: 0; transform: translateX(-50%); opacity: 0; background: linear-gradient(color-mix(in srgb, currentColor 70%, #ffffff), currentColor 45%, color-mix(in srgb, currentColor 75%, #000000)); }
 #cz_room { position: absolute; z-index: -1; left: 0; top: 0; pointer-events: none; }
-#cz_app.cz_moving > :not(#cz_ver):not(#cz_lang):not(#cz_size):not(#cz_room) { translate: 0 var(--cz_by, 0px); }
-#cz_app.cz_moving > #cz_place:not(#cz_ver):not(#cz_lang):not(#cz_size) { translate: 0 var(--cz_bar, var(--cz_by, 0px)); }   /* while the circle falls in, the bar is where it lands */
+#cz_app.cz_moving > :not(#cz_ver):not(#cz_lang):not(#cz_setup):not(#cz_size):not(#cz_room) { translate: 0 var(--cz_by, 0px); }
+#cz_app.cz_moving > #cz_place:not(#cz_ver):not(#cz_lang):not(#cz_setup):not(#cz_size) { translate: 0 var(--cz_bar, var(--cz_by, 0px)); }   /* while the circle falls in, the bar is where it lands */
