@@ -142,13 +142,13 @@ void FAST_CODE dome_lay(uint16_t *px, int stride, int x1, int y1, int x2, int y2
 }
 
 /* The same over what was drawn on the ground since: only the pixels that aren't as they were (was: row by row what lay there, its own stride) */
-void FAST_CODE dome_over(uint16_t *px, int stride, const uint16_t *was, int was_stride, int x1, int y1, int x2, int y2) {
+void FAST_CODE dome_over(uint16_t *px, int stride, const uint16_t *was, int was_stride, const uint16_t *flat, int x1, int y1, int x2, int y2) {
     if (!the_map) return;
-    for (int y = y1; y <= y2; y++, px += stride, was += was_stride) {
+    for (int y = y1; y <= y2; y++, px += stride, was += was_stride, flat = flat ? flat + DOME_W : NULL) {
         const int f = first[y] <= last[y] ? first[y] : DOME_W, l = first[y] <= last[y] ? last[y] : DOME_W; const uint8_t *const m = the_map + y * DOME_W; uint32_t had = ~0u, t = 0, b[8]; if (x1 >= f && x2 <= l) continue;
         for (int x = 0; x < 8; x++) b[x] = step_dots(x, y);
         for (int x = x1; x <= x2; x++) {
-            if (x == f && l < DOME_W) { x = l; continue; } const int i = x - x1; const uint32_t v = m[x]; if (px[i] == was[i] || !v) continue;
+            if (x == f && l < DOME_W) { x = l; continue; } const int i = x - x1; const uint32_t v = m[x]; if (px[i] == was[i] || !v || (flat && px[i] == flat[i])) continue;
             const uint32_t c = px[i], now = c << 1 | v >> 7; if (now != had) { had = now; t = tone_of((uint16_t)c, v >> 7); } px[i] = under(c, t, v & 127, b[x & 7]);
         }
     }

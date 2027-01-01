@@ -1,10 +1,10 @@
 /* circle-show.js - his screensaver show. It is changed
    here, and its acts are the same as in the puck's main/show.c. CIRCLE_SHOW(o): o.pair the screen's two colors, dark first, o.fall_s the seconds a
-   circle takes to fall, o.times when it starts, dims and goes off, o.fresh(n) an empty canvas of that size, without which he doesn't bounce. It gives { show, light, lamp }: he, the rules of the light, and the switch that keeps it on. */
+   circle takes to fall, o.times when it starts, dims and goes off, o.fresh(n) an empty canvas of that size, without which he doesn't bounce, o.size how big he is, all the time, beside filling the glass. It gives { show, light, lamp }: he, the rules of the light, and the switch that keeps it on. */
 let outfit = -1;   // which of his looks this show has: it goes on from one show to the next
 window.CIRCLE_SHOW = o => {
   const app = globalThis.window, s = app.SHARED_STYLES, pairs = app.SHARED_MENU.palette.pairs, names = ['Glacier', 'Burgundy', 'Lavender', 'Sage', 'Citrus'];
-  const window = { BULB: app.BULB, fresh: o.fresh, SHARED_STYLES: { ...s, clothes: { ...s.clothes, px: 17.5, gap: 3 }, pair: o.pair, fall_s: o.fall_s, times: o.times, pairs, marbles: names.map(n => pairs[n][0]), deep: names.map(n => pairs[n][1]) } };
+  const window = { BULB: app.BULB, fresh: o.fresh, size: o.size || 1, SHARED_STYLES: { ...s, clothes: { ...s.clothes, px: 17.5, gap: 3 }, pair: o.pair, fall_s: o.fall_s, times: o.times, pairs, marbles: names.map(n => pairs[n][0]), deep: names.map(n => pairs[n][1]) } };
 /* ---- the show ---- */
 /* His screensaver show: he comes up as only
    his eyes, one part after another joins him, each with its own entrance, and between them he plays short bits with all he has by then, a little faster every
@@ -17,6 +17,7 @@ window.SHOW = (FACE, may, got) => {
   const PACE = .035;   // so much faster with every part
   const S = window.SHARED_STYLES, CL = S.clothes, LOOK = S.face.look, TAU = Math.PI * 2, MARBLES = S.marbles;
   let DARK = S.pair[0], INK = S.pair[1], day = 0, dayTo = 0, home = false, asleep = false, rounds = 0;   // day: 1 when his two colours are turned round (light mode); home: he is not in the show, only his eyes; rounds: shows played to the end
+  const SIZE = window.size, past = v => v + Math.sign(v) * (180 / SIZE - 180);   // past: a place near the edge of the glass or outside it: smaller, he has further to go there
   const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), blend = (a, b, k) => { const p = rgb(a), q = rgb(b); return '#' + p.map((v, i) => Math.round(v + (q[i] - v) * k).toString(16).padStart(2, '0')).join(''); };
   const tone = c => day ? blend(c, S.deep[MARBLES.indexOf(c)] || c, day) : c;   // a marble's own dark colour on the light page, or it would hardly show
   const PULL = 1010, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
@@ -24,10 +25,10 @@ window.SHOW = (FACE, may, got) => {
   const all = [], spring = (x, w, z) => { const s = { x, v: 0, to: x, w, z }; all.push(s); return s; };
   const go = (s, dt) => { s.v += ((s.to - s.x) * s.w * s.w - 2 * s.z * s.w * s.v) * dt; s.x += s.v * dt; if (Math.abs(s.v) < .004 && Math.abs(s.to - s.x) < .0004) { s.x = s.to; s.v = 0; } };
   const F = {}; for (const [k, v] of Object.entries(FACE.REST)) if (k !== 'tm') F[k] = spring(v, k === 'px' || k === 'py' ? 17 : k.startsWith('lid') ? 26 : 15, k.startsWith('b') ? .55 : k.startsWith('lid') ? 1 : .72);
-  const B = { e: spring(30, 9, .8), eye: spring(-8, 9, .8), neck: spring(70, 9, .8), tie: spring(90, 9, .8), oy: spring(330, 8, .62), nod: spring(0, 15, .42), lean: spring(0, 9, .5), low: spring(0, 14, .6),
+  const B = { e: spring(30, 9, .8), eye: spring(-8, 9, .8), neck: spring(70, 9, .8), tie: spring(90, 9, .8), oy: spring(past(330), 8, .62), nod: spring(0, 15, .42), lean: spring(0, 9, .5), low: spring(0, 14, .6),
     ox: spring(0, 7, .8), shake: spring(0, 42, .16), tx: spring(0, 4.6, .8), ty: spring(0, 4.6, .8), flap: spring(0, 9, 1), turn: spring(0, 9, .4), hair: spring(1, 13, .3) };   // ox: aside; tx, ty, flap, turn: his bow tie away from its place, flying, and round; hair: how much of it is there
   F.lk = spring(1, 16, .45); F.nk = spring(1, 18, .32);   // how much of his lashes and his nose is there
-  const hand = side => ({ side, x: spring(side * 110, 10.5, .74), y: spring(290, 10.5, .74), r: spring(0, 12, .6), curl: spring(.2, 18, .9), point: spring(0, 18, .9), k: spring(1, 15, .55), at: null, rot: 0, sx: 0, sy: 0 });
+  const hand = side => ({ side, x: spring(side * 110, 10.5, .74), y: spring(past(290), 10.5, .74), r: spring(0, 12, .6), curl: spring(.2, 18, .9), point: spring(0, 18, .9), k: spring(1, 15, .55), at: null, rot: 0, sx: 0, sy: 0 });
   const R = hand(1), L = hand(-1), hat = { is: 'gone', x: 0, y: 0, r: 0, v: { x: 0, y: 0, r: 0 }, by: null, off: null };
   // phones: 'gone' until he puts them on, 'hand' while he does.
   let phones = 'gone', stage = 0, beats = 0, zoom = 1, spin = 0, twirl = 0, loose = false, beatLen = .52, balls = [], bubble = null, juggle = null, arms = null, recent = [], pulse = [-9, -9], lipsAt = 0, lipsNow = null, tm = 0, bit = null, wait = 0, now = 'idle', last = '', look = { free: true, at: null }, wander = [0, 0], wanderAt = 0, blinkAt = 2, talk = 0, sylAt = 0, beat = 0, wave = 0, tap = 0, ball = null, ride = null, told = 0, looks = 0, touched = -99, held = false, talking = false, queue = null, paused = false;
@@ -97,8 +98,8 @@ window.SHOW = (FACE, may, got) => {
 
   const blink = function* (n = 1, t = .11) { for (let i = 0; i < n; i++) { face({ lid: 1, lidR: 1 }); yield t; face({ lid: 0, lidR: 0 }); yield t; } };
   const lids = function* (a, b, t, only) { for (let i = 1; i <= 8; i++) { const v = a + (b - a) * i / 8; face(only ? { [only]: v } : { lid: v, lidR: v }); yield t / 8; } };   // slowly
-  let waking = false, lent = {}; const armsAway = () => { if (!arms) return; arms = null; got.hand = lent.hand; for (const H of [R, L]) { away(H); H.y.x = H.y.to = 290; H.y.v = 0; } };
-  const awake = () => { armsAway(); if (!waking) return; waking = false; got.mouth = lent.mouth; got.hand = lent.hand; for (const H of [R, L]) { away(H); if (!got.hand) { H.y.x = H.y.to = 290; H.y.v = 0; } } B.nod.to = 0; };
+  let waking = false, lent = {}; const armsAway = () => { if (!arms) return; arms = null; got.hand = lent.hand; for (const H of [R, L]) { away(H); H.y.x = H.y.to = past(290); H.y.v = 0; } };
+  const awake = () => { armsAway(); if (!waking) return; waking = false; got.mouth = lent.mouth; got.hand = lent.hand; for (const H of [R, L]) { away(H); if (!got.hand) { H.y.x = H.y.to = past(290); H.y.v = 0; } } B.nod.to = 0; };
   const roll = (n = 1, r = 200) => { const t0 = tm; see(() => { const a = -Math.PI / 2 + (tm - t0) * 7.5 * n; return [B.ox.x + r * Math.cos(a), eyeY() + r * Math.sin(a)]; }); };
   const jump = (k, v) => { const d = v - B[k].x; B[k].x = v; if (hat.is === 'head') hat[k === 'ox' ? 'x' : 'y'] += d; };   // to another edge while he is out of sight
   const drop1 = (x, y, vx, vy, r, c, is = 'out') => { const b = { x, y, vx, vy, r, c, is }; balls.push(b); return b; }, spray = (x, y, n, c) => { for (let i = 0; i < n; i++) { const a = -Math.PI * (i + .5) / n; drop1(x, y, Math.cos(a) * rnd(120, 230), Math.sin(a) * rnd(180, 330), rnd(4, 8), c); } };
@@ -138,22 +139,22 @@ window.SHOW = (FACE, may, got) => {
       for (const u of [1, -1, 1]) { B.lean.to = .07 * u; B.nod.v += 50; F.lk.to = 1.35; face({ [u > 0 ? 'lidR' : 'lid']: 1, mx: .14 * u, [u > 0 ? 'br' : 'bl']: -.2 }); yield .36; F.lk.to = 1; face({ lid: 0, lidR: 0, bl: .2, br: .2 }); yield .3; }
       B.lean.to = -.09; B.nod.v += 60; F.lk.to = 1.5; face({ lid: 1, mx: -.14, bl: -.2 }); yield .26; F.lk.to = 0; yield .42; brows(1); got.lash = 0; F.lk.x = F.lk.to = 1; F.lk.v = 0; B.lean.to = 0; face({ lid: 0, mx: 0, bl: .9, br: .9, mw: .4, mc: 0, mo: .12 }); yield .25; see(() => [-120, -320]); yield .5; see(() => [120, -320]); yield .5; see(YOU); face({ bl: .3, br: .3, mc: 1, mw: 1, mo: 0 }); yield .7; calm(); },
     *noseIn() {   // a little marble bounces round him, and lands in the middle of his face
-      const b = drop1(rnd(-60, 60), -200, pick([-1, 1]) * 190, 60, .225 * B.e.x, INK, 'free'); see(() => [b.x, b.y]); face({ bl: .5, br: .5, mo: .15, mw: .4, mc: 0 }); yield 2.6; homing(b, noseAt, noseBack); while (balls.includes(b)) yield .03;
+      const b = drop1(rnd(-60, 60), past(-200), pick([-1, 1]) * 190, 60, .225 * B.e.x, INK, 'free'); see(() => [b.x, b.y]); face({ bl: .5, br: .5, mo: .15, mw: .4, mc: 0 }); yield 2.6; homing(b, noseAt, noseBack); while (balls.includes(b)) yield .03;
       see(() => [0, eyeY() + 60]); face({ lid: .1, lidR: .1, bl: -.1, br: -.1, mo: 0 }); yield .7; for (let i = 0; i < 3; i++) { F.nk.v += 9; B.nod.v -= 70; yield .2; } see(YOU); face({ lid: 0, lidR: 0, bl: .4, br: .4, mc: 1, mw: 1 }); yield .8; calm(); },
     *hairIn() {   // it shoots up in three goes, he looks up at it and shakes it into place
       B.hair.x = B.hair.to = 0; B.hair.v = 0; got.hair = 1; see(() => [0, -330]); face({ bl: .5, br: .5, mw: .5, mc: 0 }); yield .6; for (const k of [.3, .62, 1]) { B.hair.to = k; B.nod.v -= 70; B.shake.v += 150; yield .3; } face({ mo: .3, mw: .6 }); see(() => [-150, -330]); yield .5; see(() => [150, -330]); yield .5;
       face({ mo: 0, lid: 1, lidR: 1 }); for (const v of [2.4, -2.6, 2.6, -2.4]) { B.lean.v += v; B.hair.v += v; yield .14; } B.lean.to = 0; yield .2; see(YOU); face({ lid: 0, lidR: 0, mc: 1, mw: 1.1, bl: .4, br: .4 }); B.nod.v -= 90; yield .9; calm(); },
     *handsIn() {   // one looks in from below, he gets a fright, then there are two, and they clap
-      for (const H of [R, L]) { H.at = null; H.x.x = H.side * 100; H.y.x = 290; H.x.v = H.y.v = 0; H.r.x = 0; } got.hand = 1; see(YOU); to(R, () => [92, 92], -.1, .9); yield .8; see(() => [R.x.x, R.y.x]); yield .35; B.ox.to = -14; face({ bl: .9, br: .9, pr: .34, mw: .35, mo: .35, mc: 0 }); yield .45;
+      for (const H of [R, L]) { H.at = null; H.x.x = H.side * 100; H.y.x = past(290); H.x.v = H.y.v = 0; H.r.x = 0; } got.hand = 1; see(YOU); to(R, () => [92, 92], -.1, .9); yield .8; see(() => [R.x.x, R.y.x]); yield .35; B.ox.to = -14; face({ bl: .9, br: .9, pr: .34, mw: .35, mo: .35, mc: 0 }); yield .45;
       for (let i = 0; i < 2; i++) { R.curl.to = 0; yield .24; R.curl.to = .9; yield .24; } R.curl.to = 0; B.ox.to = 0; face({ bl: .2, br: .6, pr: .45, mo: 0, mw: .5, mc: .3 }); yield .5; to(L, () => [-92, 92], -.1, .9); yield .5; see(() => [L.x.x, L.y.x]); L.curl.to = 0; yield .5; see(() => [R.x.x, R.y.x]); yield .35;
       see(YOU); face({ mc: 1, mw: 1.1, mo: .4, bl: .5, br: .5 }); const hit = u => { for (const H of [R, L]) to(H, () => [B.ox.x + H.side * u * B.e.x, 116], -.18, .05); }; for (let i = 0; i < 4; i++) { hit(2.1); yield .16; hit(.95); yield .15; B.nod.v -= 90; } to(R, at(3.6, .3), .2, 0); to(L, at(-3.6, .3), .2, 0); yield 1; away(R); away(L); face({ mo: 0 }); yield .5; calm(); },
     *tieIn() {   // it flies in like a butterfly, round his head, and sits down under his chin
-      B.tx.x = 230; B.ty.x = -120; B.tx.v = B.ty.v = 0; B.flap.x = B.flap.to = 1; got.tie = 1; const go = (x, y) => { B.tx.to = x; B.ty.to = y; }; go(110, -110); see(() => [B.tx.x, tieY() + B.ty.x + 20]); face({ bl: .5, br: .5, mw: .5, mo: .12, mc: .2 }); yield .7; go(96, -215); yield .55; go(-20, -262); yield .55; go(-118, -180); yield .6; go(-86, -66); yield .5; go(40, -30); yield .45; go(0, 0); yield .75;
+      B.tx.x = past(230); B.ty.x = -120; B.tx.v = B.ty.v = 0; B.flap.x = B.flap.to = 1; got.tie = 1; const go = (x, y) => { B.tx.to = x; B.ty.to = y; }; go(110, -110); see(() => [B.tx.x, tieY() + B.ty.x + 20]); face({ bl: .5, br: .5, mw: .5, mo: .12, mc: .2 }); yield .7; go(96, -215); yield .55; go(-20, -262); yield .55; go(-118, -180); yield .6; go(-86, -66); yield .5; go(40, -30); yield .45; go(0, 0); yield .75;
       B.flap.to = 0; B.turn.v = 3.4; B.nod.v += 90; yield .5; see(() => [0, tieY()]); yield .4; see(YOU); B.nod.to = -8; face({ mc: 1, mw: 1, mo: 0, bl: .5, br: .2 }); yield .9; B.nod.to = 0; calm(); },
     /* with only his eyes */
     *roll() { see(YOU); yield .2; roll(1); yield 1.75; roll(-1); yield 1.75; see(YOU); yield* blink(2); face({ pr: .54 }); yield .6; calm(); },
     *peek() {   // out on one side, back in on the other, and he looks round the edge first
-      const s = pick([-1, 1]); see(() => [s * 400, 0]); yield .5; B.ox.to = s * 330; yield 1.1; jump('ox', -s * 330); B.ox.v = 0; B.ox.to = -s * 172; see(YOU); yield 1; see(() => [s * 400, -30]); yield .45; see(YOU); yield .35; B.ox.to = -s * 330; yield .7; B.ox.to = 0; B.ox.v = s * 500; face({ pr: .54, bl: .6, br: .6, mc: 1, mw: 1.05, mo: .3 }); yield 1.4; calm(); },
+      const s = pick([-1, 1]); see(() => [s * 400, 0]); yield .5; B.ox.to = past(s * 330); yield 1.1; jump('ox', past(-s * 330)); B.ox.v = 0; B.ox.to = past(-s * 172); see(YOU); yield 1; see(() => [s * 400, -30]); yield .45; see(YOU); yield .35; B.ox.to = past(-s * 330); yield .7; B.ox.to = 0; B.ox.v = s * 500; face({ pr: .54, bl: .6, br: .6, mc: 1, mw: 1.05, mo: .3 }); yield 1.4; calm(); },
     *close() { see(YOU); face({ pr: .4 }); zoom = 1.9; yield .9; see(() => [-300, 40]); yield .7; see(() => [300, -40]); yield .7; see(YOU); face({ pr: .56 }); yield .5; yield* blink(2, .14); zoom = 1; B.nod.v -= 100; yield .9; calm(); },   // right up to the glass, to look at you
     *drowse() { see(() => [0, 160]); for (const k of [.45, .3, .62, .5, 1]) { face({ lid: k, lidR: k }); B.nod.to = k * 14; yield .6; } yield 1.1; B.nod.to = 0; B.nod.v = -260; face({ lid: 0, lidR: 0, pr: .32, bl: .8, br: .8 }); see(YOU); yield .5; see(() => [-250, 0]); yield .3; see(() => [250, 0]); yield .3; see(YOU); yield .4; calm(); },
     /* with his brows, his mouth and his nose */
@@ -183,9 +184,9 @@ window.SHOW = (FACE, may, got) => {
       see(YOU); to(R, () => [96, 92], 0, 1); R.k.to = 1.45; yield .6; for (let i = 0; i < 3; i++) { R.k.v = 13; yield .1; B.shake.v += 330; yield .16; } face({ bl: .7, br: .2, mw: .5 }); yield .6; to(R, () => [102, 92], -.05, 0); R.k.to = 1.6; zoom = 1.08; face({ pr: .55, bl: .6, br: .6, mo: .2 }); yield 1.1; R.r.v += 5; yield .35; R.r.v -= 9; yield .7; R.k.to = 1; zoom = 1; away(R); face({ mo: 0, mc: 1, mw: 1 }); yield .7; calm(); },
     /* with his bow tie */
     *propel() {   // it turns into a propeller, carries him out at the top, and he drops back in
-      see(() => [0, tieY() + 40]); face({ bl: .3, br: .3, mw: .4, mc: 0 }); for (let i = 1; i <= 12; i++) { spin = i * 2.4; yield .08; } face({ bl: .9, br: .9, pr: .34, mo: .4, mw: .4 }); see(() => [0, 300]); loose = true; for (const H of [R, L]) to(H, () => { const [x, y] = turn(H.side * 3.9 * B.e.x, eyeY() + (.4 + .9 * Math.sin(tm * 17 + H.side)) * B.e.x); return [x, y]; }, .3, 0); B.oy.to = -26; yield .8; B.oy.to = -400; yield 1.3; spin = 0; for (const H of [R, L]) { H.at = null; H.y.x = 290; H.y.v = 0; } loose = false;
-      yield .6; jump('oy', -360); B.oy.v = 0; B.oy.to = 0; yield .34; B.shake.v += 380; if (hat.is === 'head') hat.v.y -= 700; face({ lid: 1, lidR: 1, mo: 0 }); yield .3; face({ lid: 0, lidR: 0, mw: .7, mc: -.4 }); roll(1.2); yield 1.3; see(YOU); yield* blink(2); face({ mc: 1, mw: 1 }); yield .5; calm(); },
-    *rise() { B.oy.to = B.oy.x = 330; calm(); see(() => [0, 0]); yield .3; B.oy.to = 158 - B.eye.to; yield .9; see(() => [-300, 60]); yield .75; see(() => [300, 60]); yield .75; see(YOU); face({ bl: .5, br: .5 }); yield .55; B.oy.to = 330; yield .55; B.oy.to = 0; face({ bl: .3, br: .3, mc: 1, mw: 1 }); yield 1; calm(); },
+      see(() => [0, tieY() + 40]); face({ bl: .3, br: .3, mw: .4, mc: 0 }); for (let i = 1; i <= 12; i++) { spin = i * 2.4; yield .08; } face({ bl: .9, br: .9, pr: .34, mo: .4, mw: .4 }); see(() => [0, 300]); loose = true; for (const H of [R, L]) to(H, () => { const [x, y] = turn(H.side * 3.9 * B.e.x, eyeY() + (.4 + .9 * Math.sin(tm * 17 + H.side)) * B.e.x); return [x, y]; }, .3, 0); B.oy.to = -26; yield .8; B.oy.to = past(-400); yield 1.3; spin = 0; for (const H of [R, L]) { H.at = null; H.y.x = past(290); H.y.v = 0; } loose = false;
+      yield .6; jump('oy', past(-360)); B.oy.v = 0; B.oy.to = 0; yield .34; B.shake.v += 380; if (hat.is === 'head') hat.v.y -= 700; face({ lid: 1, lidR: 1, mo: 0 }); yield .3; face({ lid: 0, lidR: 0, mw: .7, mc: -.4 }); roll(1.2); yield 1.3; see(YOU); yield* blink(2); face({ mc: 1, mw: 1 }); yield .5; calm(); },
+    *rise() { B.oy.to = B.oy.x = past(330); calm(); see(() => [0, 0]); yield .3; B.oy.to = past(158) - B.eye.to; yield .9; see(() => [-300, 60]); yield .75; see(() => [300, 60]); yield .75; see(YOU); face({ bl: .5, br: .5 }); yield .55; B.oy.to = past(330); yield .55; B.oy.to = 0; face({ bl: .3, br: .3, mc: 1, mw: 1 }); yield 1; calm(); },
     *hello() { see(YOU); face({ bl: .5, br: .5, pr: .52 }); B.nod.v -= 110; yield .5; face({ bl: .25, br: .25, mc: 1, mw: 1.05, mo: .2 }); to(R, ears() ? cup(2.2) : at(3.75, .1), .12, 0); yield .5; wave = 1; yield 1.7; wave = 0; talk = 1; yield .7; hush(); face({ mc: 1, mw: 1.05, mo: 0 }); away(R); yield .9; calm(); },
     *chat() {
       const H = pick([R, L]), O = H === R ? L : R; see(YOU); face({ bl: .15, br: .15 }); yield .3; talk = 1; to(H, chest(H.side * 3.3, .4), .5, .05); yield 1.1; to(H, chest(H.side * 3.7, -.35), .75, 0); yield .8;
@@ -217,7 +218,7 @@ window.SHOW = (FACE, may, got) => {
       if (fly) { see(() => [fly.x, fly.y]); face({ bl: .7, br: .7, mw: .35, mo: .25, mc: 0 }); yield 1.7; homing(fly, noseAt, noseBack); while (balls.includes(fly)) yield .03; face({ mo: 0 }); yield* blink(); see(YOU); }   // his nose flew off, and comes back
       face({ mc: 1, mw: .95, mo: 0, bl: .35, br: .35 }); yield 1.2; calm(); },
     *marble() {
-      ball = { x: rnd(-14, 14), y: -230, vx: 0, vy: 60, r: 17, c: pick(MARBLES), n: 0 }; see(() => [ball ? ball.x : 0, ball ? ball.y : 0]); face({ bl: .45, br: .45, pr: .54, mw: .3, mo: .16, mc: 0 }); let n = 0; while (ball) { if (ball.n > n) { n = ball.n; face({ lid: 1, lidR: 1 }); yield .12; face({ lid: 0, lidR: 0 }); } yield .03; }
+      ball = { x: rnd(-14, 14), y: past(-230), vx: 0, vy: 60 + 3.5 * (180 / SIZE - 180), r: 17, c: pick(MARBLES), n: 0 }; see(() => [ball ? ball.x : 0, ball ? ball.y : 0]); face({ bl: .45, br: .45, pr: .54, mw: .3, mo: .16, mc: 0 }); let n = 0; while (ball) { if (ball.n > n) { n = ball.n; face({ lid: 1, lidR: 1 }); yield .12; face({ lid: 0, lidR: 0 }); } yield .03; }
       see(YOU); face({ mo: 0, bl: -.2, br: .6, mw: .5, mx: .15, mc: .1 }); yield .8; face({ mx: 0, mc: 1, mw: 1.1, bl: .3, br: .3 }); yield 1; calm(); },
     *tie() {
       // he takes it by both ends and it goes where his hands go, this way, that way and straight
@@ -259,7 +260,7 @@ window.SHOW = (FACE, may, got) => {
     if (beats) { const n = choose(); beats--; if (stage > 7 && !['marble', 'juggle', 'propel', 'magic', 'toss'].includes(n) && Math.random() < .45) marbleIn(); return start(n); }   // near the end a marble comes down on him in the middle of it all
     do stage++; while (stage < LAST && !may(STAGES[stage][0])); beats = STAGES[stage][2]; start(stage < LAST && on(STAGES[stage][0]) ? 'rest' : STAGES[stage][1]);   // what he has on already needs no entrance: its bits come all the same
   }
-  const marbleIn = () => { ball = { x: rnd(-14, 14), y: -230, vx: 0, vy: 60, r: 17, c: pick(MARBLES), n: 0 }; };
+  const marbleIn = () => { ball = { x: rnd(-14, 14), y: past(-230), vx: 0, vy: 60 + 3.5 * (180 / SIZE - 180), r: 17, c: pick(MARBLES), n: 0 }; };
   // his arms, only while he stretches: they come up from below, swing straight out to his sides and a little up, and tremble there,
   // and then they drop. An arm has the hand's own line and lies behind it, from the shoulder. x, y: the shoulder, in radii of an eye from the middle of
   // his eyes; long: from there to the middle of the hand; w: half as thick; up, down: how far over straight out it ends and starts, in radians; rise: how far below it comes from, px; secs: how long it takes
@@ -268,7 +269,7 @@ window.SHOW = (FACE, may, got) => {
     H.x.x = H.sx + H.side * Math.cos(a) * ARM.long * e + w; H.y.x = H.sy - Math.sin(a) * ARM.long * e + w; H.x.v = H.y.v = 0; H.r.x = H.side * (Math.PI / 2 - a); H.r.v = 0; H.curl.x = H.curl.to = 1; H.point.x = 0; }
   const OWN = ['brow', 'mouth', 'lash', 'nose', 'hair', 'tie', 'ears', 'hat', 'headphones'], own = k => OWN.includes(k) && may(k);
   function dress(has) { for (const k in got) got[k] = 0; for (const k of OWN) if (has(k)) got[k] = 1; if (!got.hat) hat.is = 'gone'; else if (hat.is !== 'head') { hat.is = 'head'; hat.v = { x: 0, y: 0, r: 0 }; [hat.x, hat.y, hat.r] = seat(); } hat.by = null; phones = got.headphones ? 'on' : 'gone'; }   // he has exactly these on, now
-  function clean() { dress(own); for (const H of [R, L]) { H.at = null; H.y.x = H.y.to = 290; H.y.v = 0; } }   // what the show brought is gone, what is his own stays
+  function clean() { dress(own); for (const H of [R, L]) { H.at = null; H.y.x = H.y.to = past(290); H.y.v = 0; } }   // what the show brought is gone, what is his own stays
   function burst() {   // a marble for everything the show gave him, thrown out from where it was
     const e = B.e.x, y = eyeY(), spots = [['brow', -1.2, -1.6], ['brow', 1.2, -1.6], ['nose', 0, 1.06], ['mouth', 0, 1.9], ['headphones', -2.95, 0], ['headphones', 2.95, 0], ['tie', 0, 3.4], ['hat', 0, -3], ['hair', 0, -3.6]].filter(([k]) => on(k) && !own(k)).map(([, u, v]) => turn(u * e, y + v * e)); if (on('hand')) spots.push([R.x.x, R.y.x], [L.x.x, L.y.x]); while (spots.length < 5) spots.push(turn(rnd(-2, 2) * e, y - 2 * e));
     clean(); spots.forEach(([x, q], i) => { const a = Math.atan2(q - y, x) + rnd(-.3, .3), v = rnd(330, 520); drop1(cl(x, -150, 150), cl(q, -150, 150), Math.cos(a) * v, Math.sin(a) * v, rnd(11, 17), MARBLES[i % MARBLES.length], 'free'); });
@@ -286,9 +287,9 @@ window.SHOW = (FACE, may, got) => {
     for (const b of balls) {
       if (b.is === 'juggle') continue;
       if (b.is === 'home') { b.t += dt; const k = cl(b.t / .55), [X, Y] = b.p(); b.x = b.from[0] + (X - b.from[0]) * k; b.y = b.from[1] + (Y - b.from[1]) * k - 120 * k * (1 - k); if (k === 1) { b.is = 'gone'; b.then(); } continue; }
-      b.vy += (b.is === 'out' ? 900 : G) * dt; b.x += b.vx * dt; b.y += b.vy * dt; if (b.is === 'out') { if (b.y > 230) b.is = 'gone'; continue; }
+      b.vy += (b.is === 'out' ? 900 : G) * dt; b.x += b.vx * dt; b.y += b.vy * dt; if (b.is === 'out') { if (b.y > past(230)) b.is = 'gone'; continue; }
       const off = (nx, ny, k) => { const v = b.vx * nx + b.vy * ny; if (v < 0) { b.vx -= (1 + k) * v * nx; b.vy -= (1 + k) * v * ny; } return v < -30; };
-      const d = Math.hypot(b.x, b.y); if (d > 180 - b.r) { const nx = -b.x / d, ny = -b.y / d; b.x = -nx * (180 - b.r); b.y = -ny * (180 - b.r); off(nx, ny, .97); }
+      const d = Math.hypot(b.x, b.y), rim = past(180) - b.r; if (d > rim) { const nx = -b.x / d, ny = -b.y / d; b.x = -nx * rim; b.y = -ny * rim; off(nx, ny, .97); }
       [-1, 1].forEach((u, i) => { const [X, Y] = turn(u * S.face.apart * e, y), D = Math.hypot(b.x - X, b.y - Y); if (D < e + b.r && D > 1) { const nx = (b.x - X) / D, ny = (b.y - Y) / D; b.x = X + nx * (e + b.r); b.y = Y + ny * (e + b.r); if (off(nx, ny, .95) && tm - pulse[i] > .8) { pulse[i] = tm; B.nod.v -= ny * 50; } } });
     }
     for (let i = 0; i < balls.length; i++) for (let j = i + 1; j < balls.length; j++) { const a = balls[i], b = balls[j]; if (a.is !== 'free' || b.is !== 'free') continue; const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), g = a.r + b.r - d; if (g <= 0 || d < .01) continue; const nx = dx / d, ny = dy / d, v = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny; a.x -= nx * g / 2; a.y -= ny * g / 2; b.x += nx * g / 2; b.y += ny * g / 2; if (v < 0) { a.vx += v * nx; a.vy += v * ny; b.vx -= v * nx; b.vy -= v * ny; } }
@@ -308,7 +309,7 @@ window.SHOW = (FACE, may, got) => {
     if (talk) { if (tm > sylAt) { const gap = Math.random() < .16; F.mo.to = gap ? .02 : rnd(.14, .5) * talk; F.mw.to = gap ? .7 : rnd(.45, .95); F.mc.to = rnd(.1, .7); sylAt = tm + (gap ? rnd(.2, .34) : rnd(.09, .17)); if (Math.random() < .3) { F.bl.to = rnd(0, .4); F.br.to = rnd(0, .4); B.nod.v += rnd(20, 55); } } talking = true; }
     else if (talking) { talking = false; F.mo.to = 0; }
     if (beat) { const b = tm / beatLen; if (Math.floor(b) !== tap) { tap = Math.floor(b); B.nod.v += 95; B.lean.to = (tap % 2 ? 1 : -1) * (now === 'finish' ? .13 : .085); if (now === 'music') R.curl.to = tap % 2 ? .3 : 0; } }
-    for (const H of [R, L]) { let [x, y] = H.at ? H.at() : [H.side * 112, 290]; const far = Math.hypot(x, y); if (y < 190 && far > 132 && !loose) { x *= 132 / far; y *= 132 / far; } H.x.to = x; H.y.to = y;   // a hand stays whole inside the circle
+    for (const H of [R, L]) { let [x, y] = H.at ? H.at() : [H.side * 112, past(290)]; const far = Math.hypot(x, y); if (y < 190 && far > 132 && !loose) { x *= 132 / far; y *= 132 / far; } H.x.to = x; H.y.to = y;   // a hand stays whole inside the circle
       if (H === R && wave) H.r.to = .1 + .42 * Math.sin((tm - wave) * 12); }
     if (spin) twirl += spin * dt; else twirl += (Math.round(twirl / Math.PI) * Math.PI - twirl) * Math.min(1, 9 * dt);   // his bow tie as a rotor, flat again when it stops
     if (bubble) { bubble.v += ((bubble.to - bubble.r) * 160 - bubble.v * 14) * dt; bubble.r = Math.max(0, bubble.r + bubble.v * dt); }
@@ -319,7 +320,7 @@ window.SHOW = (FACE, may, got) => {
     if (hat.is === 'hand') { const H = hat.by; hat.r = H.r.x + hat.off[2]; hat.x = H.x.x + hat.off[0] * Math.cos(H.r.x) - hat.off[1] * Math.sin(H.r.x); hat.y = H.y.x + hat.off[0] * Math.sin(H.r.x) + hat.off[1] * Math.cos(H.r.x); }
     else if (hat.is === 'head') { const q = seat(); for (const [k, i, w, z] of [['x', 0, 30, .7], ['y', 1, 30, .5], ['r', 2, 20, .45]]) { hat.v[k] += ((q[i] - hat[k]) * w * w - 2 * z * w * hat.v[k]) * dt; hat[k] += hat.v[k] * dt; } }
     else if (hat.is === 'air') { hat.v.y += PULL * dt; hat.x += hat.v.x * dt; hat.y += hat.v.y * dt; hat.r += hat.v.r * dt; const q = seat(); if (hat.v.y > 0 && hat.y >= seat()[1]) { hat.r = q[2] + (Math.abs(hat.v.r) < 1 ? .1 : 0); hat.x = q[0]; hat.is = 'head'; hat.v = { x: 0, y: 160, r: 0 }; B.nod.v += 190; } }
-    if (ball) { ball.vy += 760 * dt; ball.x += ball.vx * dt; ball.y += ball.vy * dt; const top = ball.vy > 0 && ball.n < 3 ? touch(ball.x, ball.r) : 999; if (ball.y > top) { ball.y = top; ball.n++; ball.vy = -[330, 260, 210][ball.n - 1]; ball.vx = ball.n > 2 ? pick([-1, 1]) * 185 : rnd(-6, 6); B.nod.v += 130; if (hat.is === 'head') hat.v.y += 110; } if (ball.y > 230 || Math.abs(ball.x) > 230) ball = null; }
+    if (ball) { ball.vy += 760 * dt; ball.x += ball.vx * dt; ball.y += ball.vy * dt; const top = ball.vy > 0 && ball.n < 3 ? touch(ball.x, ball.r) : 999; if (ball.y > top) { ball.y = top; ball.n++; ball.vy = -[330, 260, 210][ball.n - 1]; ball.vx = ball.n > 2 ? pick([-1, 1]) * 185 : rnd(-6, 6); B.nod.v += 130; if (hat.is === 'head') hat.v.y += 110; } if (ball.y > past(230) || Math.abs(ball.x) > past(230)) ball = null; }
     if (tm > blinkAt + .22) blinkAt = tm + rnd(2, 5.5);
   }
 
@@ -336,11 +337,11 @@ window.SHOW = (FACE, may, got) => {
   }
   const HAND = app.HIS_HAND;
   function drawHand(x, H) {
-    if (!on('hand') || H.y.x > 262 && !loose && !arms) return; const e = B.e.x, c0 = cl((cl(H.curl.x) - .25) / .4), U = HAND.size * e * H.k.x;
+    if (!on('hand') || H.y.x > past(262) && !loose && !arms) return; const e = B.e.x, c0 = cl((cl(H.curl.x) - .25) / .4), U = HAND.size * e * H.k.x;
     if (arms) { const a = Math.atan2(H.y.x - H.sy, H.x.x - H.sx), d = ARM.w * e, u = Math.sin(a) * d, v = Math.cos(a) * d; x.save(); x.lineCap = 'round'; x.strokeStyle = INK; x.fillStyle = page(x); x.lineWidth = s.hand.line * U; x.beginPath(); x.moveTo(H.sx + u, H.sy - v); x.lineTo(H.x.x + u, H.y.x - v); x.lineTo(H.x.x - u, H.y.x + v); x.lineTo(H.sx - u, H.sy + v); x.fill(); x.stroke(); x.restore(); }
     HAND.draw(x, { x: H.x.x, y: H.y.x, r: H.r.x, side: H.side, U, shut: c0 * c0 * (3 - 2 * c0), point: H.point.x, line: (1 + (H.k.x - 1) * .4) / H.k.x }, INK, page(x));
   }
-  // o, for the app: page(x) gives the screen's own ground, which is then under him already; place: { x, y, k } where he stands and how big, on his way in and out and beside js/circle-wake.js; within: [x, y, r], nothing of him outside that circle
+  // o, for the app: page(x) gives the screen's own ground, which is then under him already; place: { x, y, k } where he stands and how big, on his way in and out and beside js/circle-wake.js; within: [x, y, r], nothing of him outside that circle; only: 'body' without his hands and the marbles, or 'hands'
   let page = () => DARK, seen = {};
   function whole(x) {   // all of him, without his hands and the marbles
     const e = B.e.x, c = CL.px * e / 15, q = seen;
@@ -354,23 +355,24 @@ window.SHOW = (FACE, may, got) => {
   }
   // into the bounce: he stands still from here on, or his outline would not fit, and only his face moves
   function stands() { for (const k of ['ox', 'oy', 'nod', 'lean', 'low', 'shake', 'tx', 'ty', 'flap', 'turn']) B[k].x = B[k].to = B[k].v = 0; if (hat.is === 'head') { [hat.x, hat.y, hat.r] = seat(); hat.v = { x: 0, y: 0, r: 0 }; } }
-  function measure() { stands(); const q = app.BOUNCE.outline(whole, window.fresh); ride = q && app.BOUNCE(q.reach, q.mid); return !!ride; }
+  function measure() { stands(); const q = app.BOUNCE.outline(whole, window.fresh); ride = q && app.BOUNCE(q.reach, q.mid, undefined, SIZE); return !!ride; }
   function draw(x, W, o = {}) {
     page = o.page || (() => DARK);
-    const k = W / 360; x.setTransform(k, 0, 0, k, W / 2, W / 2); x.globalAlpha = 1; x.clearRect(-180, -180, 360, 360); x.save(); x.beginPath(); x.arc(0, 0, 180, 0, TAU); x.clip(); if (!o.page) { x.fillStyle = DARK; x.fillRect(-180, -180, 360, 360); } if (o.within) { x.beginPath(); x.arc(...o.within, 0, TAU); x.clip(); } if (o.place) { x.translate(o.place.x, o.place.y); x.scale(o.place.k, o.place.k); } x.translate(B.shake.x, B.shake.x * .6);
+    const k = W / 360; x.setTransform(k, 0, 0, k, W / 2, W / 2); x.globalAlpha = 1; x.clearRect(-180, -180, 360, 360); x.save(); x.beginPath(); x.arc(0, 0, 180, 0, TAU); x.clip(); if (!o.page) { x.fillStyle = DARK; x.fillRect(-180, -180, 360, 360); } if (o.within) { x.beginPath(); x.arc(...o.within, 0, TAU); x.clip(); } if (o.place) { x.translate(o.place.x, o.place.y); x.scale(o.place.k, o.place.k); }
     const e = B.e.x, c = CL.px * e / 15, q = {}; for (const n in F) q[n] = F[n].x; q.tm = tm; 
     for (const b of ['bl', 'br']) q[b] = Math.max(-.4, q[b]); q.mo = Math.max(0, q.mo); q.pr = Math.max(.2, q.pr); { const m = Math.hypot(q.px, q.py) * LOOK, room = .88 - q.pr; if (m > room) { q.px *= room / m; q.py *= room / m; } }   // his pupils stay inside, so the disc round them is never broken
     const b = tm > blinkAt && !ride ? Math.sin(cl((tm - blinkAt) / .22) * Math.PI) : 0; const hit = i => Math.sin(cl((tm - pulse[i]) / .2) * Math.PI); q.lid = cl(Math.max(q.lid, b, hit(0))); q.lidR = cl(Math.max(q.lidR, b, hit(1)));
     seen = q; const dot = b => { x.fillStyle = tone(b.c); x.beginPath(); x.arc(b.x, b.y, b.r, 0, TAU); x.fill(); };
-    if (ride) { ride.paint(x, k * (o.place ? o.place.k : 1), whole, window.fresh); x.restore(); return; }
-    whole(x); for (const b of balls) if (b.is !== 'juggle') { x.fillStyle = tone(b.c); x.beginPath(); x.arc(b.x, b.y, b.r, 0, TAU); x.fill(); } if (ball) { x.fillStyle = tone(ball.c); x.beginPath(); x.arc(ball.x, ball.y, ball.r, 0, TAU); x.fill(); }
+    if (ride) { if (o.only !== 'hands') ride.paint(x, k * (o.place ? o.place.k : 1), whole, window.fresh); x.restore(); return; }
+    x.scale(SIZE, SIZE); x.translate(B.shake.x, B.shake.x * .6); if (o.only === 'hands') { drawHand(x, L); drawHand(x, R); x.restore(); return; }
+    whole(x); if (o.only) { x.restore(); return; } for (const b of balls) if (b.is !== 'juggle') { x.fillStyle = tone(b.c); x.beginPath(); x.arc(b.x, b.y, b.r, 0, TAU); x.fill(); } if (ball) { x.fillStyle = tone(ball.c); x.beginPath(); x.arc(ball.x, ball.y, ball.r, 0, TAU); x.fill(); }
     drawHand(x, L); drawHand(x, R); if (juggle) juggle.balls.forEach(dot); x.restore();   // what he juggles lies on his palms
   }
   return {
     // out of the app's screen and back into it, with the same eyes: the pose they have now, taken over from the app's; and settled: he is where he belongs, with nothing still on its way
     take(p) { for (const k in F) if (p[k] !== undefined) { F[k].x = p[k]; F[k].v = 0; } }, settled() { still(); }, get pose() { return seen; },
     step(dt) { if (paused) return; if (!home && !asleep && !ride) told += dt; for (let n = Math.max(1, Math.ceil(dt * 120)), i = 0; i < n; i++) step(dt / n);
-      if (ride && ride.bumped < 2 && !(++looks % 4)) { const o = app.BOUNCE.outline(whole, window.fresh, ride.mid); if (o) ride.shape(o.reach); } }, draw, start: () => goTo(0), goTo, STAGES, get stage() { return stage; }, get eye() { const [x, y] = turn(0, eyeY()); if (!ride) return [x, y, B.e.x, 0]; const q = ride.place, v = (y - ride.mid) * q.k; return [q.x - Math.sin(q.a) * v, q.y + Math.cos(q.a) * v, B.e.x * q.k, q.a]; }, land() { if (ride) ride.end(); }, get tieGap() { return tieY() + .02 * TIE.unit - mouthLow(); }, get got() { return got; }, get balls() { return balls.length; }, get flying() { return juggle ? juggle.balls.filter(b => b.y < 60).map(b => ({ x: b.x, y: b.y, r: b.r, head: Math.min(...[-1, 1].map(u => { const [X, Y] = turn(u * S.face.apart * B.e.x, eyeY()); return Math.hypot(b.x - X, b.y - Y) - b.r - B.e.x; })) })) : []; },
+      if (ride && ride.bumped < 2 && !(++looks % 4)) { const o = app.BOUNCE.outline(whole, window.fresh, ride.mid); if (o) ride.shape(o.reach); } }, draw, start: () => goTo(0), goTo, STAGES, get stage() { return stage; }, get eye() { const [x, y] = turn(0, eyeY()); if (!ride) return [x * SIZE, y * SIZE, B.e.x * SIZE, 0]; const q = ride.place, v = (y - ride.mid) * q.k; return [q.x - Math.sin(q.a) * v, q.y + Math.cos(q.a) * v, B.e.x * q.k, q.a]; }, land() { if (ride) ride.end(); }, get tieGap() { return tieY() + .02 * TIE.unit - mouthLow(); }, get got() { return got; }, get balls() { return balls.length; }, get flying() { return juggle ? juggle.balls.filter(b => b.y < 60).map(b => ({ x: b.x, y: b.y, r: b.r, head: Math.min(...[-1, 1].map(u => { const [X, Y] = turn(u * S.face.apart * B.e.x, eyeY()); return Math.hypot(b.x - X, b.y - Y) - b.r - B.e.x; })) })) : []; },
     touch(x, y) { if (!held) { held = true; drop(); F.bl.to = F.br.to = .35; F.pr.to = .5; B.nod.v -= 50; } touched = tm; see(() => [x, y]); }, release() { held = false; touched = tm; },
     // out of the show: as he is before it, his eyes and what is his own; and into it from there, with his eyes already up
     rest() { awake(); if (home) return; drop(); clean(); balls = []; ball = null; queue = null; stage = 0; recent = []; F.lk.x = F.nk.x = B.hair.x = 1; home = true; asleep = false; if (!held) { see(null); calm(); } },

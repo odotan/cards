@@ -1,11 +1,11 @@
 /* bounce.js: he gets small, goes his way across the glass like a ball on a pool table, and bounces off its edge with whatever part of him really touches it, which gives there like rubber; then he comes back to the middle.
-   window.BOUNCE(reach, mid) is one such round; the device has the same in esp32/main/bounce.c, from the same numbers, shared/styles.js show.bounce. Points are from the middle of the glass, in 360ths of it, times are seconds.
+   window.BOUNCE(reach, mid) is one such round, with dice and base if he is smaller than full size before it, base of that: then he keeps that size all the way; the device has the same in esp32/main/bounce.c, from the same numbers, shared/styles.js show.bounce. Points are from the middle of the glass, in 360ths of it, times are seconds.
    reach: how far he goes from his own middle in so many directions, at full size, and then the angle of each such point (BOUNCE.outline); mid: how far under the middle of the glass that middle is while he stands there. Plain script, no library. */
 (() => {
   'use strict';
   const S = window.SHARED_STYLES.show.bounce, TAU = 2 * Math.PI, N = 64, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, ease = t => { t = cl(t); return t * t * (3 - 2 * t); }, near = a => Math.atan2(Math.sin(a), Math.cos(a)), hill = (a, w) => { a = Math.abs(near(a)); return a >= w ? 0 : Math.cos(a / w * Math.PI / 2) ** 2; };
-  window.BOUNCE = (reach, mid, dice = Math.random) => {
-    let far = Math.max(...reach.slice(0, N)); const q = { x: 0, y: mid, a: 0, k: 1, vx: 0, vy: 0, va: 0 }, over = [], some = (a, b) => mix(a, b, dice()), way = some(-Math.PI, Math.PI), size = cl(S.small / far, ...S.size); let phase = 0, t = 0, hit = null, after = null, since = 9, held = 0, go = 0, back = null;
+  window.BOUNCE = (reach, mid, dice = Math.random, base = 1) => {
+    let far = Math.max(...reach.slice(0, N)); const q = { x: 0, y: mid * base, a: 0, k: base, vx: 0, vy: 0, va: 0 }, over = [], some = (a, b) => mix(a, b, dice()), way = some(-Math.PI, Math.PI), size = base < 1 ? base : cl(S.small / far, ...S.size); let phase = 0, t = 0, hit = null, after = null, since = 9, held = 0, go = 0, back = null;
     const from = [S.start * Math.cos(way + 2.4), S.start * Math.sin(way + 2.4)]; q.vx = Math.cos(way) * S.speed; q.vy = Math.sin(way) * S.speed;
     function look() {   // which points of his outline are past the edge now, and the one that is most
       over.length = 0; let most = null; for (let i = 0; i < N; i++) { const b = reach[N + i] + q.a, r = reach[i] * q.k, X = q.x + Math.cos(b) * r, Y = q.y + Math.sin(b) * r, e = window.EDGE.past(X, Y, 0, 180); if (!e) continue; const o = { by: e.by, at: Math.atan2(Y, X), n: [e.nx, e.ny], i, r }; over.push(o); if (!most || o.by > most.by) most = o; }
@@ -29,9 +29,9 @@
       get toward() { return phase === 1 ? [Math.cos(Math.atan2(q.vy, q.vx) - q.a), Math.sin(Math.atan2(q.vy, q.vx) - q.a)] : [0, 0]; },   // where he goes, as he sees it, turned as he is
       step(dt) {
         since += dt; if (after && (after.t += dt) > .9) after = null;
-        if (phase === 0) { t += dt; const p = ease(t / S.small_s); q.x = from[0] * p; q.y = mix(mid, from[1], p); q.k = mix(1, size, p); look(); if (t >= S.small_s) { phase = 1; t = 0; } }
+        if (phase === 0) { t += dt; const p = ease(t / S.small_s); q.x = from[0] * p; q.y = mix(mid * base, from[1], p); q.k = mix(base, size, p); look(); if (t >= S.small_s) { phase = 1; t = 0; } }
         else if (phase === 1) { t += dt; moves(dt); }
-        else if (phase === 2) { const b = back; b.t += dt; const p = cl(b.t / b.s), e = ease(p), h = p * (1 - p) ** 2; q.x = b.x * (1 - e) + b.vx * h; q.y = mix(b.y, mid, e) + b.vy * h; q.a = b.a * (1 - e) + b.va * h; q.k = mix(b.k, 1, e); look(); if (p >= 1) { q.x = q.a = 0; q.y = mid; q.k = 1; phase = 3; } }
+        else if (phase === 2) { const b = back; b.t += dt; const p = cl(b.t / b.s), e = ease(p), h = p * (1 - p) ** 2; q.x = b.x * (1 - e) + b.vx * h; q.y = mix(b.y, mid * base, e) + b.vy * h; q.a = b.a * (1 - e) + b.va * h; q.k = mix(b.k, base, e); look(); if (p >= 1) { q.x = q.a = 0; q.y = mid * base; q.k = base; phase = 3; } }
       },
       /* g: its middle is the middle of the glass, scale: its own points to one of ours; him(g): draws him as he stands there at full size, on a canvas that fresh(side) gives, with nothing behind him.
          Where he is past the edge every point asks where on him it comes from: so far in as the dent goes he is pushed together, the outermost part the most, and spread sideways; afterwards the place swings out and in once or twice */

@@ -77,7 +77,7 @@ static V a_on(V *, int n, const V *a) { return N(n && a[0].t == T_STR && st.on &
 static struct { volatile int phase; volatile bool known; float reach[2 * BOUNCE_N], mid; uint16_t *box; float x, y, k; struct { bool measure, bent; float x, y, k, in[2]; bounce_place at; float far; } now; } rd;   /* phase: 0 none, 1 to be measured, 2 on his way */
 static float dice(void) { return esp_random() / 4294967296.0f; }
 static V a_bounce_go(V *, int, const V *) { bounce_off(); rd.known = false; rd.phase = 1; return UNDEF; }
-static V a_bounce_step(V *, int n, const V *a) { if (rd.phase == 1 && rd.known) { rd.known = false; rd.phase = bounce_start(rd.reach, rd.mid, dice) ? 2 : 0; } if (rd.phase == 2 && n) { const float dt = num(a[0]); for (int i = 0; i < 6; i++) bounce_step(dt / 6); if (!bounce_on()) rd.phase = 0; } return UNDEF; }
+static V a_bounce_step(V *, int n, const V *a) { if (rd.phase == 1 && rd.known) { rd.known = false; rd.phase = bounce_start(rd.reach, rd.mid, 1, dice) ? 2 : 0; } if (rd.phase == 2 && n) { const float dt = num(a[0]); for (int i = 0; i < 6; i++) bounce_step(dt / 6); if (!bounce_on()) rd.phase = 0; } return UNDEF; }
 static V a_bounce_off(V *, int, const V *) { bounce_off(); rd.phase = 0; rd.known = false; return UNDEF; }
 static V a_bounce_end(V *, int, const V *) { if (rd.phase == 2) bounce_end(); return UNDEF; }
 static float ride_in(int i) { float o[2] = { 0, 0 }; if (rd.phase == 2 && bounce_far() * room_k < BOX / 2 - 3) bounce_in(o); return o[i]; }

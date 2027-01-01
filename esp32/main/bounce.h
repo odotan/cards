@@ -4,7 +4,7 @@
    middle. The web app's js/bounce.js, from the same numbers, shared/styles.js show.bounce. Points are pixels of the 360 glass from its middle, times are seconds. One at a time; it draws nothing. */
 #define BOUNCE_N 64
 typedef struct { float x, y, a, k; } bounce_place;           /* where his own middle is, how far he is turned, how big he is beside his usual size */
-bool bounce_start(const float reach[2 * BOUNCE_N], float mid, float (*random)(void));   /* reach: how far he goes from his own middle in so many directions, at full size, and the angle of each such point (him_reach); mid: how far under the middle of the glass that is */
+bool bounce_start(const float reach[2 * BOUNCE_N], float mid, float base, float (*random)(void));   /* reach: how far he goes from his own middle in so many directions, at full size, and the angle of each such point (him_reach); mid: how far under the middle of the glass that is, at full size too; base: how big he is before and after it, against that: under 1 he keeps that size all the way */
 void bounce_step(float dt);
 void bounce_shape(const float reach[2 * BOUNCE_N]);              /* his outline has changed on the way: his face moves there */
 void bounce_end(void); void bounce_off(void);                /* a touch: he comes back at once; gone without a way back */

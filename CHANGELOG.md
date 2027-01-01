@@ -2,6 +2,17 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.639 (2027-01-01)
+
+With the clock on the screensaver he is smaller and all of him stands in front of it, and the stripes slide out quietly again
+- Screensaver: with the clock on he is 60% of his size all the time, in his story as on his way across the glass, where nothing of his size changes any more. What comes in from outside still comes from the edge. Without the clock he is as large as before. One number in the styles, behind_size. The same in the app.
+- Screensaver: the marks, the numbers, the hands and the seconds of the clock are at the very back, then come the lock and "Swipe up to unlock", and then all of him. Nothing of them shows between his parts, in his pupils or in his hands, also where the edge pushes him in. The same in the app.
+- The stripe at the bottom and the one at the top show for three seconds and then slide out over their own edge, as long and as thick as they are. They no longer hop, nor spread on their way.
+- One stripe everywhere: the page of the color globe and the pages with a short message draw the same one, which leaves like the others. While a new version loads, it is gone in time however busy the device is, and there is none while the device restarts.
+- After an update: From, Signed and Updated are three rows that meet at the middle. From is the version that ran before, not the last one whose news were read. The news still go on from there, so none is left out.
+- Settings: the open lock looks open. Its bow stands higher and is swung round one leg to the side, with the other leg in the air. At a tap it swings back, snaps down, and the lock screen comes. The lock on the page for the PIN opens the same way.
+- Settings > General > About, the page after an update and Software update: one table of three columns. The names end on one line, the version, the day or how much is used begins right beside it, and the hour or how much there is in all begins on a line of its own.
+
 ## v1.1.638 (2027-01-01)
 
 A new version says when it was released, the times of Require PIN stand on a taller wheel, and crossing the screensaver he lies right against the edge

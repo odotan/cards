@@ -109,7 +109,7 @@
      slowly to the middle; a tap takes them back to their place and the rest fades in around them. The times are shared/styles.js show. On a screen without his eyes they fade in at its top */
   function showStart(from, glance) {   // glance: only looked at, and any touch ends it. behind: with a clock on, Jonemo plays his show over it
     const behind = saver().clock && !saver().who ? stageBy(true) : null, t = (key, on) => on && getSet(on) !== 1 ? 0 : getSet(key), p = behind ? behind.pair : showPair(), sun = lightPage(p);   // sun: its page is light
-    const P = window.CIRCLE_SHOW({ pair: sun ? [p[1], p[0]] : [p[0], p[1]], day: sun, may: k => getSet(k === 'hand' ? 'hands' : k) === 1, fall_s: getSet('fall_time') / 100, times: { sleep_s: t('saver_s', 'saver_on'), sure_s: IN.sure_s, stay_s: IN.wake.stay_s }, fresh: freshCanvas }), S = P.show;
+    const P = window.CIRCLE_SHOW({ pair: sun ? [p[1], p[0]] : [p[0], p[1]], day: sun, may: k => getSet(k === 'hand' ? 'hands' : k) === 1, fall_s: getSet('fall_time') / 100, times: { sleep_s: t('saver_s', 'saver_on'), sure_s: IN.sure_s, stay_s: IN.wake.stay_s }, fresh: freshCanvas, size: behind ? IN.behind_size : 1 }), S = P.show;
     const R = D / 2, mine = !!(cur.eyes || cur.mood) && getSet('page_who') < 2, over = !mine && getSet('page_who') < 2 && hv.at && hv.a > .5 && !hv.at.pair, av = saver().who ? stageBy() : null, own = !av && (mine || over), at = over ? { x: W / 2 + hv.x * R / 180, y: H / 2 + hv.y * R / 180, e: hv.r * R / 180 } : mine ? him_spot(W / 2, H / 2 - R, HE.has()) : { x: W / 2, y: H / 2 - R + ST.face.eye_y * D / 360, e: ST.face.eye_px * D / 360 };
     play = { ...P, glance, av, behind, day: sun, own, over: !!over, at: { x: (at.x - W / 2) / R * 180, y: (at.y - H / 2) / R * 180, e: at.e / R * 180 }, t: 0, out: 0, f: 0, u: 0, rounds: 0, ground: null, ask: window.CIRCLE_WAKE({ light: P.light, words: MENU.show, end: showLeave }) };
     S.light(sun, true); S.rest(); P.light.idle = idle; if (from) { S.goTo(S.STAGES.findIndex(q => q[0] === from)); P.light.play(); } else S.begin();
@@ -133,19 +133,28 @@
   const spare = [canvas(), canvas()]; let spares = 0; const freshCanvas = n => { const c = spare[spares ^= 1]; if (c.width !== n) c.width = c.height = n; const g = cutsOut(c.getContext('2d', { willReadFrequently: true })); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, n, n); return g; };   // for the bounce, js/bounce.js
   // On the picture of him what is filled with the page is cut out of it instead: the page itself is under it, shaded already. Until 1.1.475 the glass over him, in the color of his lines, was laid on it
   // too, and the top of the screen shone white round his hat
-  const cutsOut = g => { if (g.cuts) return g; g.cuts = true; for (const [m, how] of [['fill', 'fillStyle'], ['fillRect', 'fillStyle'], ['stroke', 'strokeStyle']]) { const f = g[m].bind(g); g[m] = (...a) => { if (typeof g[how] !== 'object') { f(...a); return; } const was = g.globalCompositeOperation; g.globalCompositeOperation = 'destination-out'; f(...a); g.globalCompositeOperation = was; }; } return g; };
+  let uncut = false; const cutsOut = g => { if (g.cuts) return g; g.cuts = true; for (const [m, how] of [['fill', 'fillStyle'], ['fillRect', 'fillStyle'], ['stroke', 'strokeStyle']]) { const f = g[m].bind(g); g[m] = (...a) => { if (uncut || typeof g[how] !== 'object') { f(...a); return; } const was = g.globalCompositeOperation; g.globalCompositeOperation = 'destination-out'; f(...a); g.globalCompositeOperation = was; }; } return g; };
   /* Whatever the screensaver shows but Jonemo's own show: js/avatar-stage.js, on its own page, and the same on the live pages of Settings > Display > Screensaver. room: how far beside and under the middle it all stands, and how big */
   const room = [0, 0, 1], AVATAR_PAIR = [window.AVATAR_DRAW.LIGHT, window.AVATAR_DRAW.DARK], stagePair = id => shown(id).who > 0 && !shown(id).clock ? AVATAR_PAIR : [AVATAR_PAIR[1], AVATAR_PAIR[0]];
   function stageBy(nobody) { const a = AV.stage(nobody); return { get pair() { return stagePair(); }, step: dt => a.tick(dt), draw: (g, cx, cy, R, ...at) => { [room[0], room[1], room[2]] = at.length ? at : [0, 0, 1]; a.paint(g, cx, cy, R); } }; }
   const tilted = (g, x, y, a, f) => { if (!a) { f(); return; } g.save(); g.translate(x, y); g.rotate(a); g.translate(-x, -y); f(); g.restore(); };   // turned round that point
+  // Where he stands nothing of the clock or of the words shows, not between his parts either: the page alone is there, inside the line round all of him and in his hands
+  const shape = canvas(), covers = canvas();
+  function showCovers(n, o) {
+    const m = 180, g = cutsOut(shape.getContext('2d', { willReadFrequently: true })), c = cutsOut(covers.getContext('2d')); if (shape.width !== m) shape.width = shape.height = m; if (covers.width !== n) covers.width = covers.height = n; uncut = true;
+    try { play.show.draw(g, m, { ...o, only: 'body' }); play.show.draw(c, n, { ...o, only: 'hands' }); } finally { uncut = false; }
+    const d = g.getImageData(0, 0, m, m).data, P = []; for (let y = 0; y < m; y++) { let a = -1, b = -1; for (let i = 0, k = (y * m) * 4 + 3; i < m; i++, k += 4) if (d[k] > 127) { if (a < 0) a = i; b = i; } if (a >= 0) P.push([a, y], [b + 1, y], [a, y + 1], [b + 1, y + 1]); }
+    P.sort((p, q) => p[0] - q[0] || p[1] - q[1]); const half = L => { const H = []; for (const p of L) { while (H.length > 1 && (H[H.length - 1][0] - H[H.length - 2][0]) * (p[1] - H[H.length - 2][1]) - (H[H.length - 1][1] - H[H.length - 2][1]) * (p[0] - H[H.length - 2][0]) <= 0) H.pop(); H.push(p); } H.pop(); return H; };
+    c.setTransform(n / m, 0, 0, n / m, 0, 0); c.fillStyle = '#000'; c.beginPath(); if (P.length) for (const p of [...half(P), ...half([...P].reverse())]) c.lineTo(...p); c.fill(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-in'; c.drawImage(showGround(n), 0, 0); c.globalCompositeOperation = 'source-over'; return covers;
+  }
   function showDraw(cx, cy, R) {   // over the screen: the page fades in, then he on it
     if (play.av) { const a0 = x.globalAlpha, [ax, ay, ak] = play.ask.room; if (play.f < 1) { const c = stage, n = Math.max(1, Math.min(2048, Math.round(2 * R * DPR * uz))), g = c.getContext('2d'); if (c.width !== n) c.width = c.height = n; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, n, n); play.av.draw(g, n / 2, n / 2, n / 2, ax, ay, ak); x.globalAlpha = a0 * play.f; x.drawImage(c, cx - R, cy - R, 2 * R, 2 * R); x.globalAlpha = a0; } else play.av.draw(x, cx, cy, R, ax, ay, ak); return; }
     const n = Math.max(1, Math.min(2048, Math.round(2 * R * DPR * uz))), S = play.show, [dark, ink] = showPair(), here = pairOf(tints[stack.length - 1]), a0 = x.globalAlpha, u = play.u, was = play.at, now = S.eye, e = MAP.lerp(was.e, now[2], u), X = MAP.lerp(was.x, now[0], u), Y = MAP.lerp(was.y, now[1], u), k0 = e / now[2], [ax, ay, ak] = play.ask.room;   // room: where he is while something is up over him
     const page = g => { const m = g.getTransform().inverse(), P = (a, b) => [m.a * a + m.c * b + m.e, m.b * a + m.d * b + m.f], r = n / 2, s = Math.hypot(m.a, m.b), q = g.createRadialGradient(...P(r * .75, r * .65), r * .05 * s, ...P(r, r), r * s); tones(dark).forEach((v, i) => q.addColorStop(i, v)); return q; };
     x.globalAlpha = play.f; x.drawImage(showGround(n), cx - R, cy - R, 2 * R, 2 * R);
     if (play.behind) { const g = stage.getContext('2d'); if (stage.width !== n) stage.width = stage.height = n; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, n, n); play.behind.draw(g, n / 2, n / 2, n / 2); x.globalAlpha = play.f * IN.behind; x.drawImage(stage, cx - R, cy - R, 2 * R, 2 * R); x.globalAlpha = play.f; }   // the clock, quieter than he is
-
-    if (stage.width !== n) stage.width = stage.height = n; S.draw(cutsOut(stage.getContext('2d')), n, { page, place: u < 1 || ak < 1 ? { x: (X - now[0] * k0) * ak + ax, y: (Y - now[1] * k0) * ak + ay, k: k0 * ak } : null, within: ak < 1 ? [ax, ay, 180 * ak] : null });
+    const at = { page, place: u < 1 || ak < 1 ? { x: (X - now[0] * k0) * ak + ax, y: (Y - now[1] * k0) * ak + ay, k: k0 * ak } : null, within: ak < 1 ? [ax, ay, 180 * ak] : null }; if (askUnder()) askDraw(cx, cy, R); if (play.behind || askUnder()) x.drawImage(showCovers(n, at), cx - R, cy - R, 2 * R, 2 * R);
+    if (stage.width !== n) stage.width = stage.height = n; S.draw(cutsOut(stage.getContext('2d')), n, at);
     if (domeOf()) { const g = stage.getContext('2d'); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop'; window.CIRCLE_DOME.lay(g, n / 2, n / 2, n / 2, ink, domeOf()); g.restore(); }   // the glass is over him and his marbles too, not only over the page
     x.drawImage(stage, cx - R, cy - R, 2 * R, 2 * R);
     if (u < 1 || play.f < 1) { const q = R / 180; const px = cx + (X * ak + ax) * q, py = cy + (Y * ak + ay) * q, r = e * ak * q, pen = blend(here[1], ink, play.f), page = blend(here[0], dark, play.f), P = { ...HE.REST, ...S.pose }; x.globalAlpha = play.own ? 1 : play.f; tilted(x, px, py, now[3], () => HE.draw(x, px, py, r, P, {}, pen, page, circGrad));   // his eyes never fade: they are the same ones all the way, and go from this page's colors to the show's
@@ -153,7 +162,8 @@
         if (on.length || Object.values(h).some(Boolean)) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, n, n); g.setTransform(m, 0, 0, m, (R - cx) * m, (R - cy) * m); tilted(g, px, py, now[3], () => { if (on.length) HE.dressed(g, px, py, r, on, pen, page, circGrad, h, v); HE.draw(g, px, py, r, v, h, pen, page, circGrad); }); x.globalAlpha = 1 - play.f; x.drawImage(stage, cx - R, cy - R, 2 * R, 2 * R); } } }   // and all else he has on this page goes with them, all of him as one, as it fades
     x.globalAlpha = a0;
   }
-  function askDraw(cx, cy, R) {   // over all else: what a touch brought up
+  const askUnder = () => play && !play.av && play.f >= 1;   // he goes in front of them
+  function askDraw(cx, cy, R) {   // what a touch brought up, over all else but him
     if (!play) return; const a0 = x.globalAlpha; caps(false); x.globalAlpha = play.f; play.ask.draw(x, cx, cy, R, showPair()[1], (w, px) => w + ' ' + px + SANS); x.globalAlpha = a0;
   }
   const onHim = (a, c) => { if (!cur.eyes || getSet('page_who') > 1) return false; const q = him_spot(W / 2, H / 2 - D / 2, HE.has()); return Math.hypot(a - q.x, c - q.y) < Math.max(2.4 * q.e, 24 * k()); };
@@ -284,7 +294,7 @@
   const arcRoom = R => 2 * Math.sqrt(Math.max(0, R * R - (.8667 * R + 8 * k()) ** 2)) - 24 * k();
   let peeks = { of: null, t: 0 }, wentBack = false;   // the drawer over a page shows its edge once when that page is gone to, not on the way back to it (coinsStep)
   /* The top of the first screen: a bar that says that something comes from there, and an arrow while he says so. shared/styles.js home_top */
-  const HT = ST.home_top, RB = ST.home_bar.rests, hb = { t: 0, much: 1, lit: 0, up: 1, goes: false, hops: true, rise: 0, page: null, finger: null }, top1 = { at: 0, sign: 0, said: false, due: false, waited: 0, first: false, upAt: 0, upSign: 0 };   // first: Settings is down for the first time ever, and its page says how it goes away under its name (shared/menu.js swipes on), its circles quiet; upAt, upSign: the arrow that goes with that   // hb: seconds since the last touch or since the page came, and how much of its way in the home bar has come, and how far it is lit, while he explains the swipe up; at: seconds since the arrow came, sign: how much of that shows; said: he has said it since the page was opened; due: the sheet is to show itself
+  const HT = ST.home_top, RB = ST.home_bar.rests, hb = { t: 0, much: 1, lit: 0, up: 1, goes: false, rise: 0, page: null, finger: null }, top1 = { at: 0, sign: 0, said: false, due: false, waited: 0, first: false, upAt: 0, upSign: 0 };   // first: Settings is down for the first time ever, and its page says how it goes away under its name (shared/menu.js swipes on), its circles quiet; upAt, upSign: the arrow that goes with that   // hb: seconds since the last touch or since the page came, and how much of its way in the home bar has come, and how far it is lit, while he explains the swipe up; at: seconds since the arrow came, sign: how much of that shows; said: he has said it since the page was opened; due: the sheet is to show itself
   const upTold = () => stack.length > 1 && gdHere() && GD.says === 'back' && !['off', 'idle', 'down'].includes(GD.phase);
   /* The home bar slides: while it rests it is out past the rim, and what lay on it rides down with it to the foot of the glass; as it comes back it lifts what lies there. up: how far in it is, as a floor for the circles and, at the top of the first screen, for the eye.
      shared/styles.js home_bar sinks, rise_ms, rests; shared/settings.js bar_look: solid or see-through, bar_fades: gone a while after the page came up */
@@ -295,14 +305,13 @@
     if (woken) { for (const b of balls) if (loose(b)) b.sleep = false; settled = 0; }
   }
   const onStripe = (a, c) => { const x = (a - W / 2) / (D / 2), y = (c - H / 2) / (D / 2), d = Math.hypot(x, y); return y > 0 && d < 1 && d >= HB.r - HB.own[0] && Math.abs(Math.atan2(x, y)) <= HB.half + HB.own[1]; };   // its own place, whatever lies there
-  /* Soon after a page came up a bar hops twice, in from the edge and back, the way a finger is to go: the one at the bottom and the one at the top of the first screen the same. A solid one at the bottom doesn't, since circles lie on it. And under a finger that goes up from
-     down there a see-through one is back and goes along a little. shared/styles.js home_bar rests; rise: in px of 360 */
+  // Under a finger that goes up from down there a see-through one is back and goes along a little. shared/styles.js home_bar rests; rise: in px of 360
   function barRise(raw) {
-    const f = hb.finger, top = stack.length < 2, id = stack.join(); if (hb.page !== id) { hb.page = id; hb.hops = true; } if (!top && !barLies() || film || arr) { hb.rise = 0; return; }
-    const gone = f && !top ? (f.y0 - f.y) * 360 / D : 0; if (gone > 2) { hb.hops = false; hb.t = 0; hb.much = Math.min(1, hb.much + raw * 1000 / RB.back_ms); hb.rise = Math.min(RB.lift, gone * RB.follows); return; }
-    if (!hb.hops) { hb.rise = Math.max(0, hb.rise - raw * 1000 * RB.lift / RB.back_ms); return; } let t = hb.t - RB.hop_at_s, i = 0; while (i < 2 && t >= RB.hops_s[i]) t -= RB.hops_s[i++]; const u = i < 2 ? Math.max(0, t / RB.hops_s[i]) : 0; hb.rise = calm || i > 1 ? 0 : RB.hop / (1 + i) * 4 * u * (1 - u); if (i > 1) hb.hops = false;
+    const f = hb.finger, top = stack.length < 2; if (!top && !barLies() || film || arr) { hb.rise = 0; return; }
+    const gone = f && !top ? (f.y0 - f.y) * 360 / D : 0; if (gone > 2) { hb.t = 0; hb.much = Math.min(1, hb.much + raw * 1000 / RB.back_ms); hb.rise = Math.min(RB.lift, gone * RB.follows); return; }
+    hb.rise = Math.max(0, hb.rise - raw * 1000 * RB.lift / RB.back_ms);
   }
-  function barAnew(off) { hb.hops = true; hb.t = 0; hb.goes = !!off; hb.much = off ? 1 : 0; }   // its switch or its look was changed: it comes in anew, or goes before one's eyes
+  function barAnew(off) { hb.t = 0; hb.goes = !!off; hb.much = off ? 1 : 0; }   // its switch or its look was changed: it comes in anew, or goes before one's eyes
   function barRests(raw) { if (hb.goes) { hb.much = Math.max(0, hb.much - raw * 1000 / ST.change.ms); hb.goes = hb.much > 0; barFloor(); return; } const told = upTold(); hb.lit = Math.max(0, Math.min(1, hb.lit + (told ? raw : -raw) * 1000 / RB.back_ms)); if (film || arr || told) hb.t = 0; hb.t += raw; hb.much = Math.max(0, Math.min(1, hb.much + (hb.t < RB.show_s || stack.length > 1 && !getSet('bar_fades') ? raw * 1000 / HB.rise_ms : -raw * 1000 / RB.leave_ms))); barRise(raw); barFloor(); }
   const pulledOnce = () => { try { return !!localStorage.getItem('phraseToSeed.pulled'); } catch (e) { return false; } };
   function topBar(cx, cy, R) {
@@ -325,11 +334,10 @@
   const HB = ST.home_bar;
   // a thing that lies there, as solid as a circle: the light on its upper edge, its own shade on the lower one, and its shadow on the page. off: how far out it is besides; way: -1 upside down, at the top
   function homeBar(cx, cy, R, [page, ink], off = 0, way = 1) {
-    if (way > 0 && getSet('bar_on') !== 1 && !hb.goes) return; const gone = way > 0 && (film || arr) ? 0 : 1 - MAP.soft(hb.much), up = 1 - off + hb.rise / (180 * HB.sinks), seen = (way > 0 && getSet('bar_look') ? MAP.lerp(RB.seen, 1, hb.lit) : 1) * (1 - gone * gone); if (up <= 0 || seen <= 0) return;
-    const w = HB.line * R * MAP.lerp(1, RB.thick, gone), r = (HB.r + (1 - up + gone) * HB.sinks) * R, half = HB.half * MAP.lerp(1, RB.long, gone), c = blend(page, ink, HB.ink + hb.lit * (1 - HB.ink)), arc = (at, wide, color, a) => { x.globalAlpha = a0 * a; x.strokeStyle = color; x.lineWidth = wide; x.beginPath(); x.arc(cx, cy, at, Math.PI / 2 - half, Math.PI / 2 + half); x.stroke(); }, was = x.globalAlpha, a0 = was * seen, S = HB.solid, whole = 1 - gone;   // gone: how far it has left, out over the rim, longer, thicker and softer on its way
-    x.save(); x.lineCap = 'round'; if (GLOSS) { x.translate(0, way * S.drop * R); arc(r, w * S.wide, '#0a101e', S.dark / 2 * whole); arc(r, w, '#0a101e', S.dark * whole); x.translate(0, -way * S.drop * R); }
-    if (!gone) arc(r, w, c, 1); else { const n = 6, soft = Math.min(.95, gone * RB.soft); for (let i = 0; i < n; i++) arc(r, w * (1 - soft * i / (n - 1)), c, 1 - .03 ** (1 / n)); }
-    if (GLOSS && whole > .02) { arc(r + way * w * S.at, w * S.line, blend(c, '#000000', S.low), whole); arc(r - way * w * S.at, w * S.line, blend(c, '#ffffff', S.high), whole); arc(r, w * S.line, c, .55 * whole); } x.restore(); x.globalAlpha = was;
+    if (way > 0 && getSet('bar_on') !== 1 && !hb.goes) return; const up = (way > 0 && (film || arr) ? 1 : MAP.soft(hb.much)) - off + hb.rise / (180 * HB.sinks), seen = way > 0 && getSet('bar_look') ? MAP.lerp(RB.seen, 1, hb.lit) : 1; if (up <= 0 || seen <= 0) return;
+    const w = HB.line * R, r = (HB.r + (1 - up) * HB.sinks) * R, c = blend(page, ink, HB.ink + hb.lit * (1 - HB.ink)), arc = (at, wide, color, a) => { x.globalAlpha = a0 * a; x.strokeStyle = color; x.lineWidth = wide; x.beginPath(); x.arc(cx, cy, at, Math.PI / 2 - HB.half, Math.PI / 2 + HB.half); x.stroke(); }, was = x.globalAlpha, a0 = was * seen, S = HB.solid;
+    x.save(); x.lineCap = 'round'; if (GLOSS) { x.translate(0, way * S.drop * R); arc(r, w * S.wide, '#0a101e', S.dark / 2); arc(r, w, '#0a101e', S.dark); x.translate(0, -way * S.drop * R); }
+    arc(r, w, c, 1); if (GLOSS) { arc(r + way * w * S.at, w * S.line, blend(c, '#000000', S.low), 1); arc(r - way * w * S.at, w * S.line, blend(c, '#ffffff', S.high), 1); arc(r, w * S.line, c, .55); } x.restore(); x.globalAlpha = was;
   }
   function drawArc(b, cx, cy, R) {
     if (b.go) { topBar(cx, cy, R); return; } const h = b.near || 0; x.save(); toRim(cx, cy, R); homeBar(cx, cy, R, cur.live_color ? [theme().paper, theme().ink] : pairOf(tints[stack.length - 1]), h);
@@ -1584,7 +1592,7 @@
   let viewT = null;   // how the view is zoomed and moved now
   function glassOver() {
     const R = D / 2, C = ST.case, w = C.width * D; x.setTransform(...viewT);
-    x.beginPath(); x.arc(W / 2, H / 2, R + w / 2 - .5, 0, Math.PI * 2); x.lineWidth = w + 1; x.strokeStyle = NAVY; if (!caseOff()) x.stroke(); drawTurn(); askDraw(W / 2, H / 2, R);   // the color of Home's own face, in dark mode and out of it
+    x.beginPath(); x.arc(W / 2, H / 2, R + w / 2 - .5, 0, Math.PI * 2); x.lineWidth = w + 1; x.strokeStyle = NAVY; if (!caseOff()) x.stroke(); drawTurn(); if (!askUnder()) askDraw(W / 2, H / 2, R);   // the color of Home's own face, in dark mode and out of it
   }
   function draw() {
     fit(); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.clearRect(0, 0, W, Math.max(H, high));   // behind it is the room, js/circle-room.js

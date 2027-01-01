@@ -687,7 +687,7 @@ window.TEXT = {
   },
   update: {
     updated_to: "Updated to {version}",
-    updated_from: "from {version}",
+    updated_from: "From",
     updated_word: "Updated",
     whats_new: "What's new",
     why_no_look: "Auto check is off, so none comes by itself",

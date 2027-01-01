@@ -13,6 +13,9 @@ enum { HIM_TIE = 1, HIM_PHONES = 2, HIM_HAT = 4, HIM_HAIR = 8, HIM_EARS = 16, HI
 typedef struct him_pic him_pic;
 him_pic *him_new(bool quick); void him_free(him_pic *p); him_pic *him_new_short(int points);     /* NULL without memory. quick: in the fast memory where there is room, for as long as he moves all over the glass; there is too little of it to keep one there */
 void him_begin(him_pic *p, lv_color_t ink, lv_color_t page);   /* empty; ink, page: the two colours of the page he is on */
+void him_ground(him_pic *p, const uint16_t *ground, int stride);   /* after him_begin: what is filled with HIM_PAGE gets this in place of what lay there: the page with nothing on it, row 0 at ground, which stays there until he is drawn */
+/* He is one piece: everything inside the outline of what is taken is filled with the page, behind him. open: before his first shape; take: all since open, or since the last take or skip, belongs to it; skip: that doesn't; shut: before him_finish */
+void him_body_open(him_pic *p); void him_body_take(him_pic *p); void him_body_skip(him_pic *p); void him_body_shut(him_pic *p);
 /* where the next shapes go: as a canvas, each on top of the ones before */
 void him_push(him_pic *p); void him_pop(him_pic *p);
 void him_shift(him_pic *p, float x, float y); void him_turn(him_pic *p, float a); void him_scale(him_pic *p, float x, float y);

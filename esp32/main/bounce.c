@@ -8,7 +8,7 @@
 #define T 360
 typedef struct { float by, at, nx, ny, r; int i; } past;    /* a point of his outline past the edge: how far, where round the glass, and which */
 static struct {
-    bounce_place p; float (*dice)(void); float reach[BOUNCE_N], at[BOUNCE_N], far, mid, size, fx, fy, vx, vy, va, t, since, held, go; int phase; past over[BOUNCE_N]; int n;   /* phase: 0 none, 1 he gets small, 2 on his way, 3 back to the middle */
+    bounce_place p; float (*dice)(void); float reach[BOUNCE_N], at[BOUNCE_N], far, mid, base, size, fx, fy, vx, vy, va, t, since, held, go; int phase; past over[BOUNCE_N]; int n;   /* phase: 0 none, 1 he gets small, 2 on his way, 3 back to the middle */
     struct { bool on; float t, x, y, nx, ny, r, s, along, to, va, vb, out, deep, t1, t2; int i; } hit; struct { bool on; float t, deep, r; int i; } after; struct { float t, s, x, y, k, a, vx, vy, va; } back;
 } q;
 static struct { bounce_place p; float e[T + 2], most, at, wob, turn, r; } d;   /* the dent of this picture: his place in it, how deep in each direction of the glass, the deepest and where, and how he springs back after it */
@@ -47,20 +47,20 @@ static void moves(float dt) {
     const float into = q.vx * m->nx + q.vy * m->ny; if (into > 0) { bump(m, into); return; } const float p = (m->by - STY_BOUNCE_PAST) * (STY_BOUNCE_PULL + 40 * (q.held > .5f ? q.held - .5f : 0)) * dt; q.p.x -= m->nx * p; q.p.y -= m->ny * p;   /* another part of him turned into the edge while he is on his way in already: it eases him in, no new bump */
 }
 void bounce_shape(const float reach[2 * BOUNCE_N]) { q.far = 0; for (int i = 0; i < BOUNCE_N; i++) { q.reach[i] = reach[i]; q.at[i] = reach[BOUNCE_N + i]; if (reach[i] > q.far) q.far = reach[i]; } }
-bool bounce_start(const float reach[2 * BOUNCE_N], float mid, float (*random)(void)) {
-    static const float size[] = STY_BOUNCE_SIZE; q = (__typeof__(q)){ .p = { 0, mid, 0, 1 }, .dice = random, .mid = mid, .since = 9, .phase = 1 }; bounce_shape(reach); if (q.far < 5) { q.phase = 0; return false; }
-    const float way = some(-PI, PI); q.size = cl(STY_BOUNCE_SMALL / q.far, size[0], size[1]); q.fx = STY_BOUNCE_START * cosf(way + 2.4f); q.fy = STY_BOUNCE_START * sinf(way + 2.4f); q.vx = cosf(way) * STY_BOUNCE_SPEED; q.vy = sinf(way) * STY_BOUNCE_SPEED; return true;
+bool bounce_start(const float reach[2 * BOUNCE_N], float mid, float base, float (*random)(void)) {
+    static const float size[] = STY_BOUNCE_SIZE; q = (__typeof__(q)){ .p = { 0, mid * base, 0, base }, .dice = random, .mid = mid, .base = base, .since = 9, .phase = 1 }; bounce_shape(reach); if (q.far < 5) { q.phase = 0; return false; }
+    const float way = some(-PI, PI); q.size = base < 1 ? base : cl(STY_BOUNCE_SMALL / q.far, size[0], size[1]); q.fx = STY_BOUNCE_START * cosf(way + 2.4f); q.fy = STY_BOUNCE_START * sinf(way + 2.4f); q.vx = cosf(way) * STY_BOUNCE_SPEED; q.vy = sinf(way) * STY_BOUNCE_SPEED; return true;
 }
 void bounce_step(float dt) {
     q.since += dt; if (q.after.on && (q.after.t += dt) > .9f) q.after.on = false; q.t += dt;
-    if (q.phase == 1) { const float p = ease(q.t / STY_BOUNCE_SMALL_S); q.p.x = q.fx * p; q.p.y = mix(q.mid, q.fy, p); q.p.k = mix(1, q.size, p); look(); if (q.t >= STY_BOUNCE_SMALL_S) { q.phase = 2; q.t = 0; } }
+    if (q.phase == 1) { const float p = ease(q.t / STY_BOUNCE_SMALL_S); q.p.x = q.fx * p; q.p.y = mix(q.mid * q.base, q.fy, p); q.p.k = mix(q.base, q.size, p); look(); if (q.t >= STY_BOUNCE_SMALL_S) { q.phase = 2; q.t = 0; } }
     else if (q.phase == 2) moves(dt);
     else if (q.phase == 3) {
-        q.back.t += dt; const float p = cl(q.back.t / q.back.s, 0, 1), e = ease(p), h = p * (1 - p) * (1 - p); q.p.x = q.back.x * (1 - e) + q.back.vx * h; q.p.y = mix(q.back.y, q.mid, e) + q.back.vy * h; q.p.a = q.back.a * (1 - e) + q.back.va * h; q.p.k = mix(q.back.k, 1, e); look(); if (p >= 1) bounce_off();
+        q.back.t += dt; const float p = cl(q.back.t / q.back.s, 0, 1), e = ease(p), h = p * (1 - p) * (1 - p); q.p.x = q.back.x * (1 - e) + q.back.vx * h; q.p.y = mix(q.back.y, q.mid * q.base, e) + q.back.vy * h; q.p.a = q.back.a * (1 - e) + q.back.va * h; q.p.k = mix(q.back.k, q.base, e); look(); if (p >= 1) bounce_off();
     }
 }
 void bounce_end(void) { home(STY_BOUNCE_QUICK_S); }
-void bounce_off(void) { q.phase = q.n = 0; q.after.on = false; q.p = (bounce_place){ 0, q.mid, 0, 1 }; }
+void bounce_off(void) { q.phase = q.n = 0; q.after.on = false; q.p = (bounce_place){ 0, q.mid * q.base, 0, q.base }; }
 bool bounce_on(void) { return q.phase != 0; }
 const bounce_place *bounce_at(void) { return &q.p; }
 float bounce_mid(void) { return q.mid; }

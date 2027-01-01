@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.639",
+   "board": "big",
+   "file": "jonemo-big-v1.1.639.bin",
+   "sha256": "5bfc32ea5f5ad3024226476180d316399e705345d31cbd606552007eaee6168b",
+   "date": "2027-01-01",
+   "what": "With the clock he is smaller and in front of all of it, the stripes slide out without hopping, and the open lock looks open"
+ },
+ {
    "version": "1.1.638",
    "board": "big",
    "file": "jonemo-big-v1.1.638.bin",
    "sha256": "238d2eb8164116e5cc37be680ba8f9b53e69728842c1e66dc169d15d53f0c9b2",
    "date": "2027-01-01",
+   "signed": "2027-01-01T06:10:27Z",
    "what": "A new version says when it was released, a taller wheel on Require PIN, and he lies against the edge when he bounces"
  },
  {
