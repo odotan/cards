@@ -1,4 +1,13 @@
 LANG.words({
+"Receive by sound": "ध्वनि से पाएँ",
+"Scan this with the other phone. Then it plays the sound.": "इसे दूसरे फ़ोन से स्कैन करें। फिर वह ध्वनि बजाएगा।",
+"Seed phrase heard": "सीड फ़्रेज़ सुन लिया",
+"Compare it with your paper. A different number means a typo.": "इसे अपने कागज़ से मिलाएँ। अलग संख्या का मतलब टाइपिंग की गलती है।",
+"Not a seed phrase": "यह सीड फ़्रेज़ नहीं है",
+"That sound wasn’t a seed phrase.": "वह ध्वनि सीड फ़्रेज़ नहीं थी।",
+"Those words are not a valid seed phrase.": "वे शब्द मान्य सीड फ़्रेज़ नहीं हैं।",
+"Can’t open it": "इसे खोला नहीं जा सकता",
+"That sound was locked with another key. Scan the lock on the device again, then play it.": "वह ध्वनि किसी दूसरी कुंजी से लॉक थी। डिवाइस पर ताला फिर से स्कैन करें, फिर उसे बजाएँ।",
 "Spin a seed phrase": "घुमाकर सीड फ़्रेज़ बनाएँ",
 "How long should your seed phrase be?": "आपका सीड फ़्रेज़ कितना लंबा हो?",
 "You spin a wheel, and where it stops picks your words. So chance makes them, not us.": "आप पहिया घुमाते हैं, और वह जहाँ रुकता है, वहीं से आपके शब्द चुने जाते हैं। उन्हें संयोग बनाता है, हम नहीं।",

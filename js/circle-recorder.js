@@ -97,6 +97,6 @@ window.CIRCLE_RECORDER = function (api) {
     rec_sure: () => { const r = at.open; return { zoom: 1, title: '', full: true, paint: (g, cx, cy, R) => { if (!r) return; put(g, T.sure, cx, cy - .5 * R, font('600', 28)); put(g, titleOf(r), cx, cy - .32 * R, font('500', 20)); put(g, T.gone, cx, cy - .19 * R, font('400', window.SHARED_STYLES.texts.say_px)); }, balls: [main(T.delete, RS.sure_r, () => api.look(r ? red(r) : 'Burgundy', false), remove)] }; },
     rec_note: () => ({ zoom: 1.35, title: tr(at.note[1]), sub: tr(at.note[2]), mood: at.note[0], balls: [] }),
   };
-  return { screens: S, load: () => { E.load(); }, busy: () => E.on() || E.playing(), count: () => E.list().length, wipe: () => E.wipe(), at,
+  return { screens: S, wave: { quiet, follow, string }, load: () => { E.load(); }, busy: () => E.on() || E.playing(), count: () => E.list().length, wipe: () => E.wipe(), at,
     too: () => { const n = E.list().length; return n ? ' ' + (n === 1 ? tr(T.too_one) : tr(T.too).replace('N', n)) : ''; } };
 };

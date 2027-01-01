@@ -202,5 +202,5 @@
     }
     return f.frames.length;
   }
-  window.PUCK_SOUND = { ROUNDS, frames, message, seal, readKey, keyId, testText, typeText, typeFrame, playFrame, measure, play, playOnce, unlock };
+  window.PUCK_SOUND = { ROUNDS, library: load, frames, message, seal, readKey, keyId, testText, typeText, typeFrame, playFrame, measure, play, playOnce, unlock };
 })();

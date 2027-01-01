@@ -68,6 +68,10 @@
     r.busy = (r.busy || Promise.resolve()).then(() => change((l, p) => { p.put(part, [r.id, n]); l.put(row); })).catch(() => { (r.tail = r.tail || []).push(part); if (R === q) { r.flags |= FULL; ended('full'); } });   // no room: what couldn't be kept is still here until the page closes
   }
   function ended(w) { why = w; const q = R, r = stop(); if (q && q.onend) q.onend(r, w); }   // by itself
+  async function earOf(ctx, give) {                            // what hands on the sound that goes into it, in pieces of 2,048 samples; js/sound-in.js listens with it too
+    if (!ctx.audioWorklet) { const ear = ctx.createScriptProcessor(2048, 1, 1); ear.onaudioprocess = e => give(e.inputBuffer.getChannelData(0).slice()); return ear; }
+    const u = URL.createObjectURL(new Blob([EAR], { type: 'text/javascript' })); try { await ctx.audioWorklet.addModule(u); } finally { URL.revokeObjectURL(u); } const ear = new AudioWorkletNode(ctx, 'jonemo-ear', { channelCount: 1, channelCountMode: 'explicit' }); ear.port.onmessage = e => give(e.data); return ear;
+  }
   async function start(o) {                                    // o: onend(recording, why). Called by a press, and by nothing else
     if (R || starting) return null; const mine = starting = performance.now(); why = ''; shut(); let ctx = null, stream = null;
     const off = w => { if (stream) stream.getTracks().forEach(t => t.stop()); if (ctx) ctx.close().catch(() => {}); starting = 0; throw new Error(w); };
@@ -78,8 +82,7 @@
     if (starting !== mine || !(o.still ? o.still() : true)) { try { off('gone'); } catch (e) {} return null; }
     try { await load(); await open(); } catch (e) { off('not_made'); }
     let ear; try { await ctx.resume(); const src = ctx.createMediaStreamSource(stream);
-      if (ctx.audioWorklet) { const u = URL.createObjectURL(new Blob([EAR], { type: 'text/javascript' })); try { await ctx.audioWorklet.addModule(u); } finally { URL.revokeObjectURL(u); } ear = new AudioWorkletNode(ctx, 'jonemo-ear', { channelCount: 1, channelCountMode: 'explicit' }); ear.port.onmessage = e => { if (R && R.ear === ear) feed(e.data); }; }
-      else { ear = ctx.createScriptProcessor(2048, 1, 1); ear.onaudioprocess = e => { if (R && R.ear === ear) feed(e.inputBuffer.getChannelData(0).slice()); }; }
+      ear = await earOf(ctx, a => { if (R && R.ear === ear) feed(a); });
       src.connect(ear); ear.connect(ctx.destination); } catch (e) { off('no_mic'); }   // it gives out silence: joined up only so that it runs
     if (starting !== mine || !(o.still ? o.still() : true)) { try { off('gone'); } catch (e) {} return null; }
     const when = Date.now(), q = R = { rec: { id: nameOf(when), when, samples: 0, peak: 0, tint: list.length ? list[0].tint + 1 & 255 : 0, flags: 0, shape: [], parts: 0 }, slow: slower(ctx.sampleRate), ctx, stream, ear, onend: o.onend, z1: 0, z2: 0, piece: new Int16Array(PIECE), n: 0, all: 0, most: 0, inStep: 0, string: null, steps: 0, bin: [], per: 1, part: 0, partMost: 0, room: null, lock: null };
@@ -118,7 +121,7 @@
   }
 
   window.RECORDER = {
-    RATE, CUT, FULL, LONG, load, list: () => list, version: () => version, remove, wipe, file, start, stop, on: () => !!R, starting: () => !!starting, why: () => why, now: () => R && R.rec,
+    RATE, CUT, FULL, LONG, slower, stringOf, ear: earOf, load, list: () => list, version: () => version, remove, wipe, file, start, stop, on: () => !!R, starting: () => !!starting, why: () => why, now: () => R && R.rec,
     seconds: () => R ? R.all / RATE : 0, string: () => R && R.string, pieces: () => R ? R.steps : 0, left: () => R && R.room !== null ? Math.max(0, Math.floor((R.room - KEEP_FREE - 2 * R.all) / 2 / RATE)) : null,
     ready, play, pause, seek, shut, at, playing: () => !!(P && P.on), save, test: { slower, feed, head },
   };

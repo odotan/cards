@@ -1,4 +1,13 @@
 LANG.words({
+"Receive by sound": "用声音接收",
+"Scan this with the other phone. Then it plays the sound.": "用另一部手机扫描它，然后它会播放声音。",
+"Seed phrase heard": "已听到助记词",
+"Compare it with your paper. A different number means a typo.": "请与纸上的对照。号码不同就说明有输入错误。",
+"Not a seed phrase": "不是助记词",
+"That sound wasn’t a seed phrase.": "那个声音不是助记词。",
+"Those words are not a valid seed phrase.": "这些单词不是有效的助记词。",
+"Can’t open it": "无法打开",
+"That sound was locked with another key. Scan the lock on the device again, then play it.": "那个声音是用另一把密钥锁定的。请重新扫描设备上的锁，然后再播放。",
 "Spin a seed phrase": "转出助记词",
 "How long should your seed phrase be?": "助记词要多长？",
 "You spin a wheel, and where it stops picks your words. So chance makes them, not us.": "你转动转盘，它停在哪里就选出你的单词。单词由运气决定，而不是我们。",

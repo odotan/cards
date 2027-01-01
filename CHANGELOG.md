@@ -2,6 +2,12 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.647 (2027-01-01)
+
+Receive a seed phrase by sound in the web app too
+- I have a seed phrase > Receive by sound shows a lock as a code. Another phone, with a wallet open in the web app, scans it and plays the seed phrase, locked; this one listens, opens it and keeps nothing of what it hears. The microphone is on only while that page is up.
+- With a passphrase it shows a number to compare with your paper, as on the device.
+
 ## v1.1.646 (2027-01-01)
 
 Small faces on his way across the glass, and circles of glass to try

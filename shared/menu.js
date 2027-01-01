@@ -106,7 +106,7 @@ window.SHARED_MENU = {
   "in_app": "That is the device's Wi-Fi. Scan it with your phone's camera.",
   "watch": "In the other Jonemo\ntap I have a seed phrase", "watch_low": "then Scan watch key",
   "signed": "In Jonemo on the other device\nselect Scan signed transaction", "signed_low": "Then tap Send it",
-  "listen": "Scan its lock, then play", "listen_seed": "Your phone plays the sound:\nscan it, no need to speak", "sound_test": "Scan its key, then play"
+  "listen": "Scan its lock, then play", "listen_seed": "Your phone plays the sound:\nscan it, no need to speak", "listen_seed_web": "Scan this with the other phone.\nThen it plays the sound.", "sound_test": "Scan its key, then play"
  },
  "check": {
   "about": "Before a transaction is signed: what is wrong with it, a line each, over the amount",
@@ -119,11 +119,11 @@ window.SHARED_MENU = {
  },
  "middle": {
   "about": "The screens in the middle of something with a next step: making or bringing a wallet, typing words, paying, signing. The screensaver never moves their circles about, on the puck and in the web app. The light goes down and off as elsewhere. By the ids of bottom_arc.pages",
-  "pages": ["create", "have", "on_puck", "on_phone", "any", "story", "poem", "type", "count", "spin_count", "spin", "spin_drop", "words", "mnem", "letters", "paper", "hidden", "hidorder", "hidstory", "hidkeep", "hidleave", "words_drop", "hidtype", "hidopen", "passphrase", "send", "sendcheck", "puckpay", "puckseed", "ready", "replace", "remove", "keyask", "pin_copy", "card_lock", "pin_new", "reset", "reset_warn", "reset_ask"]
+  "pages": ["create", "have", "on_puck", "on_phone", "any", "story", "poem", "type", "count", "spin_count", "spin", "spin_drop", "hear", "heard", "hear_note", "words", "mnem", "letters", "paper", "hidden", "hidorder", "hidstory", "hidkeep", "hidleave", "words_drop", "hidtype", "hidopen", "passphrase", "send", "sendcheck", "puckpay", "puckseed", "ready", "replace", "remove", "keyask", "pin_copy", "card_lock", "pin_new", "reset", "reset_warn", "reset_ask"]
  },
  "sheet": {
   "about": "The sheet with Settings comes down from the top edge over every page but these, by the web app's own ids: Settings itself, and where a finger types, turns or plays, the camera looks, something is heard or signed, or a code fills the glass. Jonemo marks its own in main/ui.c, sheet_none",
-  "none": ["settings", "type", "letters", "paper", "hidorder", "hidtype", "hidopen", "passphrase", "send", "scan", "sound_test", "puckseed", "recording", "sendcheck", "puckpay", "payqr", "watchkey", "key", "calm", "globe", "mycol", "spin", "lines", "circle", "soft", "swap", "swap_slot", "swap_people", "sim", "keyboard", "size", "carry", "reset_warn", "reset_ask"]
+  "none": ["settings", "type", "letters", "paper", "hidorder", "hidtype", "hidopen", "passphrase", "send", "scan", "sound_test", "puckseed", "recording", "sendcheck", "puckpay", "payqr", "watchkey", "key", "calm", "globe", "mycol", "spin", "hear", "lines", "circle", "soft", "swap", "swap_slot", "swap_people", "sim", "keyboard", "size", "carry", "reset_warn", "reset_ask"]
  },
  "swipes": {
   "about": "The first steps, after the first setup of Jonemo, circles, then what comes from the top. Each goes on by what it teaches: a tap on the circle, and Settings pulled down. Over Settings the lesson stays, here and on, in the web app too the first time that Settings is pulled down there: its circles are quiet until the swipe up, the way back, which leads on. The guide says both swipes again where they are used first (shared/guide.js pull, back)",
@@ -311,6 +311,8 @@ window.SHARED_MENU = {
    "count": "How many words?",
    "spin_count": "How many words?",
    "spin": "Spin a seed phrase",
+   "hear": "Receive by sound",
+   "heard": "Seed phrase heard",
    "words": "Your words",
    "mnem": "Mnemonic phrase",
    "address": "Address",
@@ -588,7 +590,7 @@ window.SHARED_MENU = {
     { "id": "type_text", "label": "Type my own text", "look": ["Deep Blue", false], "on": ["web", "puck"] },
     { "id": "watch", "label": "Scan watch key", "look": ["Burgundy", true], "r": 66, "on": ["web"] },
     { "id": "hidden", "label": "Hidden wallet", "look": ["Silver", false], "r": 50, "on": ["web"] },
-    { "id": "sound", "label": "Receive by sound", "look": ["Citrus", true], "on": ["puck"] },
+    { "id": "sound", "label": "Receive by sound", "look": ["Citrus", true], "on": ["web", "puck"] },
     { "id": "sd", "label": "Load from SD", "look": ["Sage", false], "on": ["puck"] }
    ]
   },

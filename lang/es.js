@@ -1,4 +1,13 @@
 LANG.words({
+"Receive by sound": "Recibir por sonido",
+"Scan this with the other phone. Then it plays the sound.": "Escanea esto con el otro teléfono. Luego reproduce el sonido.",
+"Seed phrase heard": "Frase semilla recibida",
+"Compare it with your paper. A different number means a typo.": "Compárala con tu papel. Un número distinto significa un error al escribir.",
+"Not a seed phrase": "No es una frase semilla",
+"That sound wasn’t a seed phrase.": "Ese sonido no era una frase semilla.",
+"Those words are not a valid seed phrase.": "Esas palabras no son una frase semilla válida.",
+"Can’t open it": "No se puede abrir",
+"That sound was locked with another key. Scan the lock on the device again, then play it.": "Ese sonido estaba bloqueado con otra clave. Escanea otra vez el candado del dispositivo y luego reprodúcelo.",
 "Spin a seed phrase": "Girar una frase semilla",
 "How long should your seed phrase be?": "¿Qué tan larga debe ser tu frase semilla?",
 "You spin a wheel, and where it stops picks your words. So chance makes them, not us.": "Giras una rueda, y donde se detiene elige tus palabras. Así las hace el azar, no nosotros.",

@@ -390,7 +390,7 @@
   const lookOf = (q, inv, ci) => { const c = inv ? [q[1], q[0]] : [q[0], q[1]]; if (ci !== undefined) { c.ci = ci; c.inv = inv; } return c; };
   function repaint(c) { const P = pal(); return Array.isArray(c) && c.ci !== undefined ? lookOf(P[c.ci % P.length], c.inv, c.ci) : c; }
   // A page with a full-size code is dark on light, in dark mode and out of it, as on the puck: a scanner may not read one the other way round. An address has its coin's own colors
-  const CODE_PAGES = new Set(['key', 'watchkey', 'payqr']);
+  const CODE_PAGES = new Set(['key', 'watchkey', 'payqr', 'hear']);
   // The story has two colors of its own, violet and its inverse (shared/styles.js story.pair), as long as the palette is the app's
   const STORY_PAGES = new Set(['story', 'hidstory']), ownPair = name => PM.pair && STORY_PAGES.has(name) && samePairs(presetPairs({}), rawPal()) ? turned(PM.pair) : null;
   const storyBalls = { use: () => { const q = ownPair('story'); return q && [q[1], q[0]]; }, other: () => ownPair('story') && MENU.palette.pairs[PM.other] };
@@ -551,7 +551,7 @@
     newer: () => ({ zoom: 1.35, title: LANG(TEXT.pages.update_jonemo), sub: LANG(TEXT.pages.newer_ready_have_mine_updating, { newer: newer.v, mine: mine() }), balls: [{ label: TEXT.pages.update, r: 58, c: 0, act: () => newer.go() }] }),
     replace: () => ({ zoom: 1.35, title: LANG(TEXT.pages.start_another_wallet), mood: 'calm', sub: LANG(TEXT.pages.removes_open_story_bip39_words), balls: [
       { label: TEXT.pages.remove_go, r: 74, c: 1, act: () => { if (window.APP_CLEAR) window.APP_CLEAR(); HW.clear(); stack = ['home', after]; tints = [null, null]; saved = []; show(); } }] }),
-    have: () => ({ map: true, title: menuTitle('have'), sub: LANG(TEXT.pages.phrase_story_or_bip39_words), balls: menuBalls('have', { type_text: { go: 'type', pre: clearBox }, type_words: { go: 'type', pre: clearBox }, watch: { note: TEXT.pages.or_any_qr_code, go: 'scan', pre: scanPre }, hidden: { go: 'hidtype', pre: () => HW.openOld() } }) }),
+    have: () => ({ map: true, title: menuTitle('have'), sub: LANG(TEXT.pages.phrase_story_or_bip39_words), balls: menuBalls('have', { type_text: { go: 'type', pre: clearBox }, type_words: { go: 'type', pre: clearBox }, watch: { note: TEXT.pages.or_any_qr_code, go: 'scan', pre: scanPre }, hidden: { go: 'hidtype', pre: () => HW.openOld() }, sound: { go: 'hear', pre: () => EAR.open() } }) }),
   };
 
   // v1.1.403: the open wallet's screens, in js/circle-wallet.js: they stay in the circle, not on the old page
@@ -655,6 +655,7 @@
   const SPN = window.CIRCLE_SPIN({ ...PART, px: () => DPR * uz, give: m => { words = m; spun = true; PART.open('words'); PART.dropUnder(1); } }); Object.assign(S, SPN.screens);   // the wheel of Spin a seed phrase
   const CC = window.CIRCLE_COPY({ ...PART, oneBall, sure: RS.sure }); Object.assign(S, CC.screens);   // what was written down, checked
   const VR = window.CIRCLE_RECORDER(PART); Object.assign(S, VR.screens);   // the voice recorder
+  const EAR = window.CIRCLE_HEAR({ ...PART, oneBall, clearBox, wave: VR.wave, code: (...a) => window.CODES.paint(...a, atRest()) }); Object.assign(S, EAR.screens);   // a seed phrase that another Jonemo plays
   const FM = window.CIRCLE_FILM(PART), STUDIO = window.FILM_STUDIO; Object.assign(S, FM.screens);   // Make a video (task 33)
   if (STUDIO) STUDIO.pages(S, () => ({ zoom: 1.35, title: tr(MENU.screens.video.words.not_here), sub: tr(MENU.screens.video.words.not_here_say), mood: 'good', balls: [] }));   // this is the Jonemo that is filmed: it has no page with words, keys or addresses on it
 

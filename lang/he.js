@@ -1,4 +1,13 @@
 LANG.words({
+"Receive by sound": "קבלה בצליל",
+"Scan this with the other phone. Then it plays the sound.": "סרקו את זה בטלפון השני. אחר כך הוא ישמיע את הצליל.",
+"Seed phrase heard": "מילות השחזור נשמעו",
+"Compare it with your paper. A different number means a typo.": "השוו לדף שלכם. מספר אחר פירושו טעות הקלדה.",
+"Not a seed phrase": "אלה לא מילות שחזור",
+"That sound wasn’t a seed phrase.": "הצליל הזה לא היה מילות שחזור.",
+"Those words are not a valid seed phrase.": "המילים האלה אינן מילות שחזור תקינות.",
+"Can’t open it": "אי אפשר לפתוח",
+"That sound was locked with another key. Scan the lock on the device again, then play it.": "הצליל הזה ננעל במפתח אחר. סרקו שוב את המנעול במכשיר ואז השמיעו אותו.",
 "Spin a seed phrase": "סיבוב מילות שחזור",
 "How long should your seed phrase be?": "כמה מילות שחזור תרצו?",
 "You spin a wheel, and where it stops picks your words. So chance makes them, not us.": "מסובבים גלגל, והמקום שבו הוא נעצר בוחר את המילים. כך המקריות יוצרת אותן, לא אנחנו.",

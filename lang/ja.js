@@ -1,4 +1,13 @@
 LANG.words({
+"Receive by sound": "音で受け取る",
+"Scan this with the other phone. Then it plays the sound.": "これをもう一台のスマホで読み取ってください。そのあと音が鳴ります。",
+"Seed phrase heard": "シードフレーズを聞き取りました",
+"Compare it with your paper. A different number means a typo.": "紙と見比べてください。番号が違えば打ち間違いです。",
+"Not a seed phrase": "シードフレーズではありません",
+"That sound wasn’t a seed phrase.": "その音はシードフレーズではありませんでした。",
+"Those words are not a valid seed phrase.": "その単語は有効なシードフレーズではありません。",
+"Can’t open it": "開けません",
+"That sound was locked with another key. Scan the lock on the device again, then play it.": "その音は別の鍵でロックされていました。デバイスのロックをもう一度読み取ってから、再生してください。",
 "Spin a seed phrase": "回してシードフレーズ作成",
 "How long should your seed phrase be?": "シードフレーズの長さは？",
 "You spin a wheel, and where it stops picks your words. So chance makes them, not us.": "ホイールを回し、止まった場所で単語が決まります。作るのは私たちではなく偶然です。",
