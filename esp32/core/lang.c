@@ -19,6 +19,7 @@ int lang_count(void) { return LANGS_N; }
 const char *lang_code(int k) { return LANGS[k].code; }
 const char *lang_name(int k) { return LANGS[k].name; }
 const char *lang_choose(int k) { return LANGS[k].choose; }
+bool lang_right(void) { return LANGS[at].right; }
 int lang_of(const char *code) { for (int k = 1; k < LANGS_N; k++) if (!strcmp(LANGS[k].code, code)) return k; return 0; }
 bool lang_take(int k) {
     if (k < 0 || k >= LANGS_N) k = 0;

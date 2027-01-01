@@ -52,11 +52,12 @@ void guide_lv_open(lv_obj_t *scr, lv_color_t ink, lv_color_t page, const guide_c
 static void words(void) {                                   /* the labels of a new line, unseen yet */
     for (int i = 0; i < WORDS_MAX; i++) if (w.word[i]) lv_obj_delete(w.word[i]);
     w.shown = 0; w.ink = 1; if (w.line < 0) return; if (!w.font || GD_IS_EVENT(w.line) || w.other) place(); w.other = GD_IS_EVENT(w.line); if (w.m < 0) return;
-    const guide_word *said; const int n = LV_MIN(guide_said(&said), WORDS_MAX), gap = wide("a a", w.font) - 2 * wide("a", w.font); int x = 0;
+    const guide_word *said; const int n = LV_MIN(guide_said(&said), WORDS_MAX), gap = wide("a a", w.font) - 2 * wide("a", w.font); int x = 0, back = 0;
     for (int i = 0; i < n; i++) {
-        const int row = said[i].line; if (!i || row != said[i - 1].line) { x = 0; for (int k = i; k < n && said[k].line == row; k++) x += wide(said[k].text, w.font) + (k > i ? gap : 0); x = GLASS + w.dx - x / 2; }
+        const int row = said[i].line; if (!i || row != said[i - 1].line) { x = 0; for (int k = i; k < n && said[k].line == row; k++) x += wide(said[k].text, w.font) + (k > i ? gap : 0); x = GLASS + w.dx - x / 2;
+            back = 0; for (int k = i; k < n && said[k].line == row; k++) for (const char *t = said[k].text; *t; t++) if ((uint8_t)*t >= 0xD6 && (uint8_t)*t <= 0xDB) back = 2 * (GLASS + w.dx); }   /* from right to left: the same row, seen in a mirror */
         lv_obj_t *l = w.word[i] = lv_label_create(w.scr); lv_obj_add_event_cb(l, gone, LV_EVENT_DELETE, NULL); lv_label_set_text(l, said[i].text); lv_obj_set_style_text_font(l, w.font, 0); lv_obj_set_style_text_color(l, w.on, 0);
-        lv_obj_set_pos(l, x, GLASS + LINE_Y0 + w.dy + row * w.gap - w.font->line_height / 2); lv_obj_add_flag(l, LV_OBJ_FLAG_HIDDEN); x += wide(said[i].text, w.font) + gap;
+        lv_obj_set_pos(l, back ? back - x - wide(said[i].text, w.font) : x, GLASS + LINE_Y0 + w.dy + row * w.gap - w.font->line_height / 2); lv_obj_add_flag(l, LV_OBJ_FLAG_HIDDEN); x += wide(said[i].text, w.font) + gap;
     }
 }
 bool guide_lv_draw(void) {

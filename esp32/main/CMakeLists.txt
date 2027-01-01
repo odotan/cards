@@ -45,7 +45,7 @@ endforeach()
 target_compile_options(${COMPONENT_LIB} PRIVATE -Wno-format-truncation -Wno-misleading-indentation)   # a line may hold a short if and what comes after it
 target_link_libraries(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=esp_panic_handler")   # crash.c notes why before the chip starts again
 target_link_libraries(${COMPONENT_LIB} INTERFACE "-u __wrap_lv_free_core" "-Wl,--wrap=lv_free_core" "-Wl,--wrap=lv_realloc_core")   # forget.c
-target_link_libraries(${COMPONENT_LIB} INTERFACE "-u __wrap_lv_font_get_glyph_dsc_fmt_txt" "-Wl,--wrap=lv_font_get_glyph_dsc_fmt_txt" "-Wl,--wrap=lv_font_get_bitmap_fmt_txt")   # one_line.c
+target_link_libraries(${COMPONENT_LIB} INTERFACE "-u __wrap_lv_font_get_glyph_dsc_fmt_txt" "-Wl,--wrap=lv_font_get_glyph_dsc_fmt_txt" "-Wl,--wrap=lv_font_get_bitmap_fmt_txt" "-Wl,--wrap=lv_style_prop_get_default" "-Wl,--wrap=lv_draw_label_dsc_init" "-Wl,--wrap=lv_bidi_process_paragraph")   # one_line.c
 if(NOT IDF_TARGET STREQUAL "esp32s3")
     target_link_libraries(${COMPONENT_LIB} INTERFACE "-u __wrap_lv_draw_sw_fill" "-Wl,--wrap=lv_draw_sw_fill" "-Wl,--wrap=lv_draw_sw_image")   # plain.c draws the plain ones
 endif()

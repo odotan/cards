@@ -37,15 +37,15 @@ static JsHold page; static int side; static uint16_t *pics[3]; static JsBox boxe
 
 /* ---- the words: LVGL's letters, the size next under the one asked for ---- */
 static const lv_font_t *font_of(float px) { static const lv_font_t *const f[] = { &lv_font_montserrat_12, &lv_font_montserrat_14, &lv_font_montserrat_16, &lv_font_montserrat_18, &lv_font_montserrat_20, &lv_font_montserrat_22, &lv_font_montserrat_24, &lv_font_montserrat_28 }; static const uint8_t s[] = { 12, 14, 16, 18, 20, 22, 24, 28 }; int i = 7; while (i && s[i] > px + .5f) i--; return f[i]; }
-static const char *tongue(const char *s, char b[96]) {                        /* in the language of the device. "Curly \xC2\xB7 3 of 28" is three texts; the dot between them is the other one that these letters have */
-    const char *const d = strstr(s, " \xC2\xB7 "); if (!d) return lang_text(s); char a[48]; snprintf(a, sizeof a, "%.*s", (int)(d - s), s); int i, n;
-    if (sscanf(d + 4, "%d of %d", &i, &n) == 2) snprintf(b, 96, "%s \xE2\x80\xA2 %d %s %d", lang_text(a), i, lang_text("of"), n); else snprintf(b, 96, "%s \xE2\x80\xA2 %s", lang_text(a), lang_text(d + 4)); return b;
+static const char *tongue(const char *s, char b[160]) {                        /* in the language of the device. "Curly \xC2\xB7 3 of 28" is three texts; the dot between them is the other one that these letters have */
+    const char *const d = strstr(s, " \xC2\xB7 "); if (!d) return lang_text(s); char a[96]; snprintf(a, sizeof a, "%.*s", (int)(d - s), s); int i, n; const char *const dot = lang_right() ? "-" : "\xE2\x80\xA2";   /* the dot would run from left to right */
+    if (sscanf(d + 4, "%d of %d", &i, &n) == 2) snprintf(b, 160, "%s %s %d %s %d", lang_text(a), dot, i, lang_text("of"), n); else snprintf(b, 160, "%s %s %s", lang_text(a), dot, lang_text(d + 4)); return b;
 }
-static float width_of(const char *s, float px, int) { char b[96]; s = tongue(s, b); const lv_font_t *f = font_of(px); float w = 0; while (*s) { const uint32_t c = lang_letter(&s); const char *q = s; w += lv_font_get_glyph_width(f, c, *q ? lang_letter(&q) : 0); } return w; }
-JS_OUT static struct { film_word w; const lv_font_t *f; char t[28]; uint32_t used; } words[24]; static uint32_t uses;   /* each word is made once, and kept while it is in use */
+static float width_of(const char *s, float px, int) { char b[160]; s = tongue(s, b); const lv_font_t *f = font_of(px); float w = 0; while (*s) { const uint32_t c = lang_letter(&s); const char *q = s; w += lv_font_get_glyph_width(f, c, *q ? lang_letter(&q) : 0); } return w; }
+JS_OUT static struct { film_word w; const lv_font_t *f; char t[64]; uint32_t used; } words[24]; static uint32_t uses;   /* each word is made once, and kept while it is in use */
 static void words_free(void) { for (auto &q : words) { if (q.f) heap_caps_free(q.w.a); q.f = NULL; } }
 static void write_(uint16_t *pic, int W, int H, const char *s, float x, float y, float px, int, int align, int middle, uint32_t argb, float alpha) {
-    char own[96]; s = tongue(s, own);
+    char own[160]; s = tongue(s, own);
     const int n = (int)strlen(s); if (!n || !pic || alpha < .02f) return; const lv_font_t *const f = font_of(px); auto *q = words, *old = words; for (; q < words + 24; q++) { if (q->f == f && !strncmp(q->t, s, sizeof q->t - 1)) break; if (!q->f || q->used < old->used) old = q->f || old->f ? q : old; }
     if (q == words + 24) { q = old; if (q->f) heap_caps_free(q->w.a); q->f = NULL; if (!film_mask(&q->w, s, n, f)) return; q->f = f; snprintf(q->t, sizeof q->t, "%s", s); } q->used = ++uses;
     const int w = q->w.w, h = q->w.h, x0 = (int)lroundf(x - (align == 1 ? w / 2.f : align == 2 ? w : 0)), y0 = (int)lroundf(y - (middle ? h / 2.f : h - f->base_line)); const uint32_t c = ((argb >> 8 & 0xF800) | (argb >> 5 & 0x7E0) | (argb >> 3 & 0x1F)) & 0xFFFF, wide = (c | c << 16) & 0x07E0F81Fu; const int al = (int)(alpha * 256);

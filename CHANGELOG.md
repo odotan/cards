@@ -2,6 +2,17 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.654 (2027-01-01)
+
+Hebrew and Arabic on the device, from right to left
+- The device speaks eight languages now: Hebrew and Arabic came last, in Settings > General > Language and on the first setup's language page.
+- Both run from right to left on every page: titles, circles, lists and their dots, the tables on About and after an update, the long texts that turn, his spoken lines and the page Create another avatar. A Latin word, a number, a version, a date and a time of day in such a line keep their own order. Switches, wheels and circles stay where they are in every language.
+- Arabic letters join: each text is joined when it is packed, so the device does nothing more for it. Letters: Heebo for Hebrew and Noto Kufi Arabic for Arabic, both under the SIL Open Font License, drawn in the sizes of the others and unpacked only when they are needed.
+- A name in the list of languages can be read by whoever speaks it, each with its own letters.
+- Words in a circle: every one leaves the same room to the edge. Where a longer word of another language did not, as on the language page and in the two circles to hold, its letters are a size smaller. German says "Wählen" under the languages.
+- Hebrew takes about 23 KB with its letters, Arabic 59 KB. 320 KB are free beside the speech files.
+- For whoever works on it: esp32/tools/arabic.mjs joins, esp32/tools/letters_more.py names both fonts and their hashes, esp32/main/one_line.c has what LVGL lacks for lines from right to left.
+
 ## v1.1.653 (2027-01-01)
 
 German, French, Portuguese and Russian on the device

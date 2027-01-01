@@ -67,6 +67,8 @@
 #include "clock.h"
 #include "one_line.h"
 #include "lang.h"
+#include "misc/lv_bidi.h"
+#include "misc/lv_bidi_private.h"
 #include "recorder.h"
 #include "address.h"
 #include "top_area.h"
@@ -946,8 +948,8 @@ static void round_falls(lv_obj_t *b, float beside, int delay) { const int r = lv
 /* A name in a round button: the biggest letters that leave every row clear of its edge */
 static float name_in(words_t *q, const char *name, const lv_font_t *f, float r);
 static void round_words(lv_obj_t *l, int r) {
-    static const lv_font_t *const step[] = { &lv_font_montserrat_28, &lv_font_montserrat_20, &lv_font_montserrat_18, &lv_font_montserrat_16, &lv_font_montserrat_14 }; char t[64]; snprintf(t, sizeof t, "%s", lv_label_get_text(l)); for (char *q = t; *q; q++) if (*q == '\n') *q = ' ';
-    words_t q = { 0 }; int k = strlen(t) > 12 || r < 56 ? 1 : 0; while (k < 4 && name_in(&q, t, step[k], r) > r) k++; if (k == 4) name_in(&q, t, step[k], r); lv_label_set_text(l, q.text); lv_obj_set_style_text_font(l, q.font, 0); lv_obj_remove_flag(l, EVEN_ROWS); lv_obj_set_width(l, LV_SIZE_CONTENT);
+    static const lv_font_t *const step[] = { &lv_font_montserrat_28, &lv_font_montserrat_20, &lv_font_montserrat_18, &lv_font_montserrat_16, &lv_font_montserrat_14, &lv_font_montserrat_12 }; char t[64]; snprintf(t, sizeof t, "%s", lv_label_get_text(l)); for (char *q = t; *q; q++) if (*q == '\n') *q = ' ';
+    words_t q = { 0 }; int k = strlen(t) > 12 || r < 56 ? 1 : 0; while (k < 5 && name_in(&q, t, step[k], r) > r) k++; if (k == 5) name_in(&q, t, step[k], r); lv_label_set_text(l, q.text); lv_obj_set_style_text_font(l, q.font, 0); lv_obj_remove_flag(l, EVEN_ROWS); lv_obj_set_width(l, LV_SIZE_CONTENT);
 }
 static void round_two(lv_obj_t *b, bool right, bool quiet, int more) {
     /* side by side inside the rim, 8 px apart, the right one so much bigger and the left one so much smaller */
@@ -2162,7 +2164,7 @@ static void upd_tick(lv_timer_t *t) {
     if (film_runs()) return; const update_status_t *u = update_status(); char b[160], b0[80]; const bool fresh = (int)u->state != upd_shown; if (!fresh && u->state != UPD_RECEIVING && u->state != UPD_WRITING && u->state != UPD_DONE) return; upd_shown = u->state;
     snprintf(b0, sizeof b0, "WIFI:T:WPA;S:%s;P:%s;;", u->ssid, u->pass);   /* the puck's own network, as a phone's camera joins it */
     switch (u->state) {
-    case UPD_WAIT_JOIN: { char f[64]; char pw4[12]; snprintf(pw4, sizeof pw4, "%.4s %.4s", u->pass, u->pass + 4); snprintf(f, sizeof f, W_WIFI_NAME_PASSWORD_WORD, u->ssid, pw4);   /* 4827 1593: type it without the space */
+    case UPD_WAIT_JOIN: { char f[96]; char pw4[12]; snprintf(pw4, sizeof pw4, "%.4s %.4s", u->pass, u->pass + 4); snprintf(f, sizeof f, W_WIFI_NAME_PASSWORD_WORD, u->ssid, pw4);   /* 4827 1593: type it without the space */
         upd_code(b0, upd_wifi ? MENU_CODE_WIFI : MENU_CODE_WIFI_BIG, f); break; }
     case UPD_JOINED: upd_code(UPDATE_URL, upd_wifi ? MENU_CODE_PAGE : MENU_CODE_PAGE_BIG, upd_wifi ? MENU_CODE_PAGE_LOW : MENU_CODE_PAGE_BIG_LOW); break;
     case UPD_FAILED: upd_code(UPDATE_URL, u->msg, MENU_CODE_AGAIN); break;
@@ -2610,11 +2612,11 @@ static void long_page(const char *title, const reading_part *p, int n, lv_event_
 typedef struct { lv_obj_t *head, *in; const reading_part *p; int n; float up; } unfold_part;   /* head: the heading that is tapped, in: its long text, made when it is first asked for; up: so far the heading goes up for it */
 static struct { lv_obj_t *s, *c; unfold_part part[2]; int n, at, low; bool open; float u; } uf;   /* at: the one that is unfolded, or was last; low: where the room for the long text ends; u: how far it is unfolded */
 static void unfold_gone(lv_event_t *e) { if (lv_event_get_target(e) == uf.s) memset(&uf, 0, sizeof uf); }
-static void unfold_sign(lv_event_t *e) {                    /* the arrow before a heading: to the right, and down once it is unfolded */
+static void unfold_sign(lv_event_t *e) {                    /* the arrow before a heading: the way the text runs, and down once it is unfolded */
     lv_obj_t *const o = lv_event_get_target(e); static const float z[2] = STY_UNFOLD_SIGN; lv_layer_t *const la = lv_event_get_layer(e); lv_area_t a; lv_obj_get_content_coords(o, &a); lv_point_t w; lv_text_get_size(&w, lv_label_get_text(o), lv_obj_get_style_text_font(o, 0), 0, 0, lv_area_get_width(&a), LV_TEXT_FLAG_NONE);
-    const float t = uf.n && o == uf.part[uf.at].head ? 1.5708f * ease_soft(uf.u) : 0, x = (a.x1 + a.x2 + 1 - w.x) / 2.0f - STY_UNFOLD_SIGN_GAP - z[0], y = a.y1 + lv_font_get_line_height(lv_obj_get_style_text_font(o, 0)) / 2.0f, c = cosf(t), s = sinf(t);
-    lv_draw_line_dsc_t d; lv_draw_line_dsc_init(&d); d.color = lv_obj_get_style_text_color(o, 0); d.opa = lv_obj_get_style_opa_recursive(o, 0); d.width = STY_UNFOLD_LINE * GLASS_PX; d.round_start = d.round_end = 1; d.p2 = (lv_point_precise_t){ x + z[0] * c, y + z[0] * s };
-    for (int k = -1; k < 2; k += 2) { d.p1 = (lv_point_precise_t){ x - z[0] * c - k * z[1] * s, y - z[0] * s + k * z[1] * c }; lv_draw_line(la, &d); }
+    const float t = uf.n && o == uf.part[uf.at].head ? 1.5708f * ease_soft(uf.u) : 0, to = lang_right() ? -1 : 1, x = (a.x1 + a.x2 + 1 - to * w.x) / 2.0f - to * (STY_UNFOLD_SIGN_GAP + z[0]), y = a.y1 + lv_font_get_line_height(lv_obj_get_style_text_font(o, 0)) / 2.0f, c = cosf(t), s = sinf(t);
+    lv_draw_line_dsc_t d; lv_draw_line_dsc_init(&d); d.color = lv_obj_get_style_text_color(o, 0); d.opa = lv_obj_get_style_opa_recursive(o, 0); d.width = STY_UNFOLD_LINE * GLASS_PX; d.round_start = d.round_end = 1; d.p2 = (lv_point_precise_t){ x + to * z[0] * c, y + z[0] * s };
+    for (int k = -1; k < 2; k += 2) { d.p1 = (lv_point_precise_t){ x - to * (z[0] * c + k * z[1] * s), y - z[0] * s + k * z[1] * c }; lv_draw_line(la, &d); }
 }
 static void unfold_put(void *o, int32_t v) {
     if (o != uf.s) return; uf.u = v / 1000.0f; unfold_part *const p = &uf.part[uf.at]; const float out = ease_soft(LV_MIN(1.0f, uf.u / STY_UNFOLD_OVER)), in = ease_soft(LV_MAX(0.0f, (uf.u - 1 + STY_UNFOLD_OVER) / STY_UNFOLD_OVER));
@@ -2631,7 +2633,7 @@ static bool unfold_back(void) { if (!uf.open || uf.s != lv_screen_active()) retu
 static void unfold_tap(lv_event_t *e) { const int i = (int)(intptr_t)lv_event_get_user_data(e); if (uf.u > 0 && i != uf.at) return; uf.at = i; unfold_to(!uf.open); }
 static void unfolds(lv_obj_t *s, lv_obj_t *c, lv_obj_t *head, const reading_part *p, int n) {
     if (uf.s != s) { memset(&uf, 0, sizeof uf); uf.s = s; uf.c = c; uf.low = low_end(s); lv_obj_add_event_cb(s, unfold_gone, LV_EVENT_DELETE, NULL); } static const float z[2] = STY_UNFOLD_SIGN; const int i = uf.n++; uf.part[i] = (unfold_part){ .head = head, .p = p, .n = n };
-    lv_obj_set_style_pad_left(head, 2 * z[0] + STY_UNFOLD_SIGN_GAP, 0); lv_obj_add_flag(head, LV_OBJ_FLAG_CLICKABLE); lv_obj_set_ext_click_area(head, STY_UNFOLD_TOUCH); lv_obj_add_event_cb(head, unfold_sign, LV_EVENT_DRAW_POST, NULL); lv_obj_add_event_cb(head, unfold_tap, LV_EVENT_CLICKED, (void *)(intptr_t)i);
+    if (lang_right()) lv_obj_set_style_pad_right(head, 2 * z[0] + STY_UNFOLD_SIGN_GAP, 0); else lv_obj_set_style_pad_left(head, 2 * z[0] + STY_UNFOLD_SIGN_GAP, 0); lv_obj_add_flag(head, LV_OBJ_FLAG_CLICKABLE); lv_obj_set_ext_click_area(head, STY_UNFOLD_TOUCH); lv_obj_add_event_cb(head, unfold_sign, LV_EVENT_DRAW_POST, NULL); lv_obj_add_event_cb(head, unfold_tap, LV_EVENT_CLICKED, (void *)(intptr_t)i);
 }
 /* What a switch changes in a line of text: the old words go up and out, the new ones come in from under them. shared/styles.js change */
 typedef struct { const char *to; bool there; } says_new;
@@ -5982,6 +5984,9 @@ static void tab_parts(const tab_row *r, char a[90], char z[90]) {   /* what stan
 }
 static int tab_last(const tab_row *r, int n, const lv_font_t *f) { int w = 0; char a[90], z[90]; for (int i = 0; i < n; i++) { tab_parts(&r[i], a, z); if (z[0]) w = LV_MAX(w, text_w(a, f)); } return w + STY_LINES_TAB; }   /* how far from the second column the third begins */
 static lv_obj_t *tab_cell(lv_obj_t *o, const char *t, const lv_font_t *f, int x, lv_color_t ink, float opa) { lv_obj_t *const l = text(o, t, f, text_w(t, f) + 2); lv_obj_remove_flag(l, EVEN_ROWS); lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_LEFT, 0); lv_obj_set_style_text_color(l, ink, 0); lv_obj_set_style_text_opa(l, (lv_opa_t)lrintf(255 * opa), 0); lv_obj_set_pos(l, x, 0); return l; }
+static void tab_turn(lv_obj_t *o, int wide) {             /* in a language from right to left: the same row in a mirror */
+    if (lang_right()) for (uint32_t i = 0; i < lv_obj_get_child_count(o); i++) { lv_obj_t *const l = lv_obj_get_child(o, (int32_t)i); lv_obj_set_x(l, wide - lv_obj_get_style_x(l, 0) - lv_obj_get_style_width(l, 0)); lv_obj_set_style_text_align(l, lv_obj_get_style_text_align(l, 0) == LV_TEXT_ALIGN_LEFT ? LV_TEXT_ALIGN_RIGHT : LV_TEXT_ALIGN_LEFT, 0); }
+}
 static bool when_row(tab_row *r, const char *word, int64_t at) {   /* false: that is not known */
     if (!at) return false; struct tm t; clock_shows(at, &t); memset(r, 0, sizeof *r); r->kind = TAB_WHEN; snprintf(r->cell[0], sizeof *r->cell, "%s", word); snprintf(r->cell[1], sizeof *r->cell, "%d", t.tm_mday); snprintf(r->cell[2], sizeof *r->cell, "%s %d", LT(MENU_MONTHS[(t.tm_mon % 12 + 12) % 12]), t.tm_year + 1900); clock_hm(r->cell[3], sizeof *r->cell, &t); return true;
 }
@@ -5994,7 +5999,7 @@ static void tabs_make(lv_obj_t *on, const tab_row *r, int n, const lv_font_t *f,
     for (int i = 0; i < n; i++) { tab_parts(&r[i], a, z); all = LV_MAX(all, at + (z[0] ? last + text_w(z, f) : text_w(a, f))); }
     for (int i = 0; i < n; i++) {
         lv_obj_t *const o = out[i] = lv_obj_create(on); lv_obj_remove_style_all(o); lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE); lv_obj_set_size(o, all + 2, lv_font_get_line_height(f)); lv_obj_set_style_text_font(o, f, 0);
-        tab_parts(&r[i], a, z); tab_cell(o, r[i].cell[0], f, name - text_w(r[i].cell[0], f), ink, opa); tab_cell(o, a, f, at, ink, opa); if (z[0]) tab_cell(o, z, f, at + last, ink, opa);
+        tab_parts(&r[i], a, z); tab_cell(o, r[i].cell[0], f, name - text_w(r[i].cell[0], f), ink, opa); tab_cell(o, a, f, at, ink, opa); if (z[0]) tab_cell(o, z, f, at + last, ink, opa); tab_turn(o, all + 2);
     }
 }
 /* The same rows where the glass's middle is the line at which each name ends and what is said of it begins; they spread outwards from there, and the third column is there where there is room for it. What is too long for its half goes on in a second row under itself. Each pair is
@@ -6010,7 +6015,7 @@ static float mids_make(lv_obj_t *on, const tab_row *r, int n, const lv_font_t *f
         int w; char b[90]; const int h = mid_high(&r[i], f, y, &w); lv_obj_t *const o = out[i] = lv_obj_create(on); lv_obj_remove_style_all(o); lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE); lv_obj_set_size(o, 2 * LCD_R, h); lv_obj_set_pos(o, 0, (int)lrintf(y - up)); lv_obj_set_style_text_font(o, f, 0);
         tab_parts(&r[i], a, z); const bool own = three && z[0]; const float mid = LCD_R + STY_LINES_TAB / 2.0f; if (own) { tab_cell(o, a, f, (int)lrintf(mid), ink, opa); tab_cell(o, z, f, (int)lrintf(mid) + last, ink, opa); }
         for (int c = 0; c < (own ? 1 : 2); c++) { lv_obj_t *const l = text(o, c ? mid_says(&r[i], b) : r[i].cell[0], f, w); lv_obj_remove_flag(l, EVEN_ROWS); lv_obj_set_width(l, w); lv_obj_set_style_text_align(l, c ? LV_TEXT_ALIGN_LEFT : LV_TEXT_ALIGN_RIGHT, 0); lv_obj_set_style_text_color(l, ink, 0); lv_obj_set_style_text_opa(l, (lv_opa_t)lrintf(255 * opa), 0); lv_obj_set_pos(l, (int)lrintf(LCD_R + (c ? STY_LINES_TAB / 2.0f : -STY_LINES_TAB / 2.0f - w)), 0); }
-        y += h + gap;
+        tab_turn(o, 2 * LCD_R); y += h + gap;
     }
     return y - gap;
 }
@@ -6585,7 +6590,7 @@ static void both_make(lv_obj_t *s, both_t *q, lv_obj_t *hide, bool soon) {   /* 
     for (int i = 0; i < 2; i++) {
         lv_obj_t *const o = q->o[i] = act_base(s, (int)lrintf(BOTH_R[i] * GLASS_PX), NULL, LV_EVENT_CLICKED, i); static const lv_event_code_t on[] = { LV_EVENT_PRESSED, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }; for (int k = 0; k < 3; k++) lv_obj_add_event_cb(o, both_press, on[k], q);
         lv_obj_add_event_cb(o, arc_shade, LV_EVENT_DRAW_MAIN, NULL); lv_obj_add_event_cb(o, both_sign, LV_EVENT_DRAW_POST, q); lv_obj_set_ext_click_area(o, (int)(STY_ROAM_BOTH_SLACK * GLASS_PX));
-        lv_obj_t *const l = lv_label_create(o); lv_label_set_text(l, MENU_RESET_KEEP); lv_obj_set_style_text_font(l, i ? &lv_font_montserrat_16 : &lv_font_montserrat_18, 0); lv_obj_set_style_text_color(l, i ? LIGHT : NAVY, 0); lv_obj_center(l); roam_put(&q->b[i], at[i][0], at[i][1], BOTH_R[i], STY_ROAM_CALM); roam_shows(o, &q->b[i]);
+        lv_obj_t *const l = lv_label_create(o); lv_label_set_text(l, MENU_RESET_KEEP); lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0); round_words(l, (int)BOTH_R[i] - 1); lv_obj_set_style_text_color(l, i ? LIGHT : NAVY, 0); lv_obj_center(l); roam_put(&q->b[i], at[i][0], at[i][1], BOTH_R[i], STY_ROAM_CALM); roam_shows(o, &q->b[i]);
         const uint32_t page = lv_color_to_u32(NAVY) & 0xFFFFFF, light = lv_color_to_u32(LIGHT) & 0xFFFFFF; glass_make(o, lv_color_to_u32(lv_obj_get_style_bg_color(o, 0)) & 0xFFFFFF, i ? light : page, page, light);
     }
     lv_obj_t *const d = q->count = lv_label_create(s); const int D = (int)lrintf(2 * STY_ROAM_OUT_DISC * GLASS_PX); lv_obj_set_size(d, D, D); lv_obj_set_style_radius(d, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_color(d, LIGHT, 0); lv_obj_set_style_bg_opa(d, LV_OPA_COVER, 0); lv_obj_set_style_text_color(d, NAVY, 0);
@@ -7797,6 +7802,7 @@ static int try_screen = 1, countdown, try_mic = 1;
 
 static bool fresh; static void net_offer(void); static void offer_again(lv_event_t *e), clock_again(lv_event_t *e);   /* fresh: nothing was ever set on it */
 static lv_obj_t *text_leads(lv_obj_t *c, const char *word, const char *t, int width) {   /* a text that begins with its answer, larger and brighter */
+    if (lang_right()) { lv_obj_t *const l = lv_label_create(c); lv_obj_set_width(l, width); lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0); lv_obj_set_style_text_font(l, &lv_font_montserrat_16, 0); lv_obj_set_style_text_color(l, LIGHT, 0); lv_label_set_text_fmt(l, "%s. %s", word, t); return l; }   /* LVGL's texts in two sizes only run from left to right */
     lv_obj_t *const g = lv_spangroup_create(c); lv_obj_set_width(g, width); lv_spangroup_set_align(g, LV_TEXT_ALIGN_CENTER); lv_spangroup_set_mode(g, LV_SPAN_MODE_BREAK); char b[24]; snprintf(b, sizeof b, "%s. ", word);
     lv_span_t *const w = lv_spangroup_new_span(g), *const r = lv_spangroup_new_span(g); lv_span_set_text(w, b); lv_style_set_text_font(lv_span_get_style(w), &lv_font_montserrat_20); lv_style_set_text_color(lv_span_get_style(w), LIGHT);
     lv_span_set_text(r, t); lv_style_set_text_font(lv_span_get_style(r), &lv_font_montserrat_16); lv_style_set_text_color(lv_span_get_style(r), SOFT); lv_spangroup_refr_mode(g); return g;
@@ -8119,8 +8125,8 @@ static list_fit list_fits(const char *const say[], int n, int top, int room) {  
 static void list_make(lv_obj_t *s, const list_fit *q) {
     for (int k = 0, y = q->y; k < q->n; k++) {
         lv_obj_t *const l = text(s, q->say[k], q->f, q->w[k]); lv_obj_remove_flag(l, EVEN_ROWS); lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_LEFT, 0); if (text_w(q->say[k], q->f) <= q->w[k]) lv_obj_set_width(l, LV_SIZE_CONTENT);
-        lv_obj_set_pos(l, q->x + LIST_IN, y); lv_obj_t *const d = lv_obj_create(s); lv_obj_remove_style_all(d); lv_obj_remove_flag(d, LV_OBJ_FLAG_CLICKABLE); lv_obj_set_size(d, LIST_DOT, LIST_DOT); lv_obj_set_style_radius(d, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_color(d, LIGHT, 0); lv_obj_set_style_bg_opa(d, LV_OPA_COVER, 0);
-        lv_obj_set_pos(d, q->x, y + (lv_font_get_line_height(q->f) - LIST_DOT) / 2); y += q->h[k] + STY_LINES_LIST;
+        const bool right = lv_bidi_detect_base_dir(q->say[k]) == LV_BASE_DIR_RTL; if (right) { lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_RIGHT, 0); lv_obj_align(l, LV_ALIGN_TOP_RIGHT, -(q->x + LIST_IN), y); } else lv_obj_set_pos(l, q->x + LIST_IN, y); lv_obj_t *const d = lv_obj_create(s); lv_obj_remove_style_all(d); lv_obj_remove_flag(d, LV_OBJ_FLAG_CLICKABLE); lv_obj_set_size(d, LIST_DOT, LIST_DOT); lv_obj_set_style_radius(d, LV_RADIUS_CIRCLE, 0); lv_obj_set_style_bg_color(d, LIGHT, 0); lv_obj_set_style_bg_opa(d, LV_OPA_COVER, 0);
+        lv_obj_align(d, right ? LV_ALIGN_TOP_RIGHT : LV_ALIGN_TOP_LEFT, right ? -q->x : q->x, y + (lv_font_get_line_height(q->f) - LIST_DOT) / 2); y += q->h[k] + STY_LINES_LIST;
     }
 }
 static void news_shown(int was, lv_event_cb_t back) {        /* was: the last version whose news were read, 0 where nobody knows: then it says only what this one brought */

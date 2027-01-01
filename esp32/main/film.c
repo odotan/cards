@@ -7,6 +7,8 @@
 #include "esp_heap_caps.h"
 #include "boards.h"
 #include "styles_defaults.h"
+#include "misc/lv_bidi.h"
+#include "misc/lv_bidi_private.h"
 static inline uint32_t wide(uint16_t c) { return (c | (uint32_t)c << 16) & 0x07E0F81F; }
 static inline uint16_t blend(uint16_t a, uint16_t b, uint32_t w32) {   /* w32: how much of b, 0 to 32 */
     const uint32_t p = wide(a), q = wide(b), m = (p + ((q - p) * w32 >> 5)) & 0x07E0F81F; return (uint16_t)(m | m >> 16);
@@ -151,7 +153,8 @@ static uint32_t letter(const char **t) {                     /* the next one, UT
     const uint8_t *q = (const uint8_t *)*t; if (!*q) return 0; if (*q < 0xC0 || !q[1]) { *t += 1; return *q; } if (*q < 0xE0 || !q[2]) { *t += 2; return (*q & 31u) << 6 | (q[1] & 63u); } *t += 3; return (*q & 15u) << 12 | (q[1] & 63u) << 6 | (q[2] & 63u);
 }
 bool film_mask(film_word *w, const char *text, int n, const lv_font_t *font) {
-    memset(w, 0, sizeof *w); w->s = 1; int width = 0; char b[64]; if (n > 60) n = 60; memcpy(b, text, n); b[n] = b[n + 1] = 0;
+    memset(w, 0, sizeof *w); w->s = 1; int width = 0; char b[132], own[132]; if (n > 128) for (n = 128; n && (text[n] & 0xC0) == 0x80;) n--; memcpy(b, text, n); b[n] = b[n + 1] = 0;
+    for (const char *t = b; *t; t++) if ((uint8_t)*t >= 0xD6 && (uint8_t)*t <= 0xDB) { memcpy(own, b, n + 1); lv_bidi_process_paragraph(own, b, n, lv_bidi_detect_base_dir(own), NULL, 0); break; }   /* from right to left, in the order it stands on the glass */
     for (const char *t = b; *t;) { const uint32_t c = letter(&t); const char *u = t; width += lv_font_get_glyph_width(font, c, letter(&u)); }
     w->w = width + 2; w->h = lv_font_get_line_height(font); w->a = heap_caps_calloc(1, (size_t)w->w * w->h, OUTSIDE_MEM); if (!w->a || !width) { heap_caps_free(w->a); w->a = NULL; return false; }
     int x = 1; const int base = w->h - font->base_line;

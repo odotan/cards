@@ -11,4 +11,5 @@ const char *lang_code(int k), *lang_name(int k), *lang_choose(int k);   /* two l
 uint32_t lang_letter(const char **t);                        /* the next letter of a text, 0 at its end */
 void lang_caps(char *t);                                     /* in capitals, where it stands: no letter takes more room so */
 bool lang_unpack(const uint8_t *pack, uint32_t small, void *to, uint32_t size);   /* deflated, whole */
+bool lang_right(void);                                       /* the language now runs from right to left */
 int lang_of(const char *code);                               /* 0 for one that isn't there */

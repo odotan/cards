@@ -66,7 +66,7 @@ static const face *face_of(const char *t, const lv_image_dsc_t *pic, bool big) {
     uint16_t *b = ui_room(w * H * 2); if (!b) return NULL; memset(b, 0, w * H * 2);
     static lv_draw_buf_t db; lv_draw_buf_init(&db, w, H, LV_COLOR_FORMAT_RGB565, w * 2, b, w * H * 2);
     lv_obj_t *cv = lv_canvas_create(lv_layer_top()); lv_obj_add_flag(cv, LV_OBJ_FLAG_HIDDEN); lv_canvas_set_draw_buf(cv, &db);
-    lv_layer_t la; lv_canvas_init_layer(cv, &la); lv_draw_label_dsc_t d; lv_draw_label_dsc_init(&d); d.color = lv_color_white(); d.font = font; d.text = t;
+    lv_layer_t la; lv_canvas_init_layer(cv, &la); lv_draw_label_dsc_t d; lv_draw_label_dsc_init(&d); d.color = lv_color_white(); d.font = font; d.text = t; d.align = LV_TEXT_ALIGN_LEFT;
     lv_area_t ar = { in, (H - sz.y) / 2, w - 1, (H - sz.y) / 2 + sz.y - 1 }; if (box >= 0) d.opa = (lv_opa_t)(255 * (STY_CHECK_NAME + (1 - STY_CHECK_NAME) * box / 8));
     lv_draw_label(&la, &d, &ar); lv_canvas_finish_layer(cv, &la); if (box >= 0) { lv_canvas_init_layer(cv, &la); mark_draw(&la, side * .52f, H / 2.0f, side, box / 8.0f, lv_color_white(), fixed ? (lv_opa_t)(255 * STY_CHECK_FIXED) : 255); lv_canvas_finish_layer(cv, &la); } lv_obj_delete(cv);
     #if WHOLE

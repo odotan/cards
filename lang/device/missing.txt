@@ -1,6 +1,6 @@
 Texts of the device that have no translation yet and show in English. Made by esp32/tools/lang_data.mjs
 
-Español (es): 19
+Español (es): 20
 "Web app: Copy asks first, hold to allow it"
 "Parts: a tap switches the row under your finger"
 "%s (bridged)"
@@ -10,6 +10,7 @@ Español (es): 19
 "That file is no newer than what runs here."
 "Web app: he stands in front of the edge's shade"
 "Other apps can read them."
+"Hebrew and Arabic, from right to left"
 "USDT on Base and Linea too"
 "Settings > General > Language"
 "The wheel shows what is on each network"
@@ -21,26 +22,34 @@ Español (es): 19
 "Copy your words?"
 "A hidden key is three soft rows, without a box"
 
-Português (pt): 4
+Português (pt): 5
 "German, French, Portuguese and Russian"
+"Hebrew and Arabic, from right to left"
 "USDT on Base and Linea too"
 "Settings > General > Language"
 "Both say (bridged): a copy, not the issuer's own"
 
-Français (fr): 4
+Français (fr): 5
 "German, French, Portuguese and Russian"
+"Hebrew and Arabic, from right to left"
 "USDT on Base and Linea too"
 "Settings > General > Language"
 "Both say (bridged): a copy, not the issuer's own"
 
-Deutsch (de): 4
+Deutsch (de): 5
 "German, French, Portuguese and Russian"
+"Hebrew and Arabic, from right to left"
 "USDT on Base and Linea too"
 "Settings > General > Language"
 "Both say (bridged): a copy, not the issuer's own"
 
-Русский (ru): 4
+Русский (ru): 5
 "German, French, Portuguese and Russian"
+"Hebrew and Arabic, from right to left"
 "USDT on Base and Linea too"
 "Settings > General > Language"
 "Both say (bridged): a copy, not the issuer's own"
+
+עברית (he): 0
+
+العربية (ar): 0

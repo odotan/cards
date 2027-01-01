@@ -30,7 +30,7 @@ static void nets_chosen(lv_event_t *e) {
 }
 static void nets_back(lv_event_t *e) { address_show(); }
 static void nets_open(void) {
-    char title[32]; snprintf(title, sizeof title, W_WALLET_COIN_ON, APP_COINS[addr_coin].name); lv_obj_t *const s = new_screen(); menu_heading(s, title); nt.n = LV_MIN(token_nets(addr_coin), NETS_MOST); nt.coded = 0; nt.turn = ~0u; nt.beside = true; nt.net = money_on();
+    char title[64]; snprintf(title, sizeof title, W_WALLET_COIN_ON, APP_COINS[addr_coin].name); lv_obj_t *const s = new_screen(); menu_heading(s, title); nt.n = LV_MIN(token_nets(addr_coin), NETS_MOST); nt.coded = 0; nt.turn = ~0u; nt.beside = true; nt.net = money_on();
     carousel w = { .n = nt.n, .up = true, .runs = true, .high = (int)lrintf(STY_CAR_NET_HIGH), .step_deg = STY_CAR_NET_STEP, .beside = .5f, .px = STY_CAR_NET_PX, .wide = (int)lrintf(STY_CAR_NET_NAME_WIDE), .item = nets_name, .rolls = nets_rolls, .ink = LIGHT }; const int y = LCD_R + (int)lrintf(STY_CAR_NET_Y), at = token_shown(addr_coin);
     nt.sums = NULL; nt.names = carousel_make(s, LCD_R + (int)lrintf(STY_CAR_NET_NAME_X), y, &w, at); w.wide = (int)lrintf(STY_CAR_NET_SUM_WIDE); w.item = nets_sum; w.ctx = &nt; nt.sums = carousel_make(s, LCD_R + (int)lrintf(STY_CAR_NET_SUM_X), y, &w, at);
     nt.s = s; lv_obj_add_event_cb(s, nets_gone, LV_EVENT_DELETE, NULL); nt.t = lv_timer_create(nets_tick, 60, NULL); low_button(s, W_COMMON_CHOOSE, nets_chosen); add_back(s, nets_back); nets_apart(); show(s);

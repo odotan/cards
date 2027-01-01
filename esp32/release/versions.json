@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.654",
+   "board": "big",
+   "file": "jonemo-big-v1.1.654.bin",
+   "sha256": "463731b80f5a490f5ce13a416601d8899e32e9623b587ffbdf40971f265293ea",
+   "date": "2027-01-01",
+   "what": "Hebrew and Arabic on the device, from right to left"
+ },
+ {
    "version": "1.1.653",
    "board": "big",
    "file": "jonemo-big-v1.1.653.bin",
    "sha256": "188ca7769a411216f61241eea7e2db389962a7d6694fdba8ae3e0ff6529af224",
    "date": "2027-01-01",
+   "signed": "2027-01-01T16:38:39Z",
    "what": "German, French, Portuguese and Russian on the device"
  },
  {

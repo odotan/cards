@@ -8,7 +8,7 @@ window.CIRCLE_LANGUAGE = api => {
   const names = api.carousel.make({ up: true, tall: true, runs: true, wt: '600', wide: () => C.wide * api.circle().R, n: () => ALL.length, at: () => at, item: i => ({ text: ALL[i][1] }), turned: (i, done) => { at = i; const to = word(); if (to !== says) { api.rename(says, to); says = to; } if (done) api.said(ALL[i][1]); } }), Y = R => C.y * R;
   function grab(a, b) { const { cx, cy, R } = api.circle(), y = cy + Y(R); if (!names.near(a - cx, b - y)) return null; const g = names.grab(a - cx, b - y); return { move: (q, c) => g.move(q - cx, c - y), up: (q, c, lost) => g.up(lost) }; }
   addEventListener('keydown', e => { if (api.screen() !== 'language' || !api.up()) return; const d = { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (d) { e.preventDefault(); names.turn(d); } });
-  const CHOOSE = { en: 'Choose', es: 'Elegir', pt: 'Escolher', fr: 'Choisir', de: 'Auswählen', ru: 'Выбрать', he: 'בחירה', ar: 'اختيار', hi: 'चुनें', zh: '选择', ja: '選ぶ' };   // the circle's word, in the language that stands in front: only that one's words are loaded, so these few are here
+  const CHOOSE = { en: 'Choose', es: 'Elegir', pt: 'Escolher', fr: 'Choisir', de: 'Wählen', ru: 'Выбрать', he: 'בחירה', ar: 'اختيار', hi: 'चुनें', zh: '选择', ja: '選ぶ' };   // the circle's word, in the language that stands in front: only that one's words are loaded, so these few are here
   const word = () => CHOOSE[ALL[at][0]] || LANG(TEXT.common.choose); let says = '';
   function use() { if (at === here()) api.back(); else if (api.holds()) api.go('newlanguage'); else LANG.change(ALL[at][0]); }
   return {
