@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.643",
+   "board": "big",
+   "file": "jonemo-big-v1.1.643.bin",
+   "sha256": "7ba64395c55f8e6d93dc51fa5bb8e6c90dd5aa4829636191002af3ef321c3997",
+   "date": "2027-01-01",
+   "what": "Avatars move more smoothly, and ten times more room for what comes next"
+ },
+ {
    "version": "1.1.642",
    "board": "big",
    "file": "jonemo-big-v1.1.642.bin",
    "sha256": "e003fe73fb71c81c87dc937d517d017b498c3c9c543fd6920b60c658b0915d33",
    "date": "2027-01-01",
+   "signed": "2027-01-01T07:09:27Z",
    "what": "USDC, USDT, XRP and Tron: see, receive and send them"
  },
  {

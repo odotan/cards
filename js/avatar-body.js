@@ -77,6 +77,10 @@
   function pull(a, b, l, both) {   // a and b half way each to where they are l apart; both: also when they are further than that
     const x = b[0] - a[0], y = b[1] - a[1], z = b[2] - a[2], e = Math.hypot(x, y, z) || 1e-5; if (!both && e >= l) return; const f = (e - l) / e / 2; a[0] += x * f; a[1] += y * f; a[2] += z * f; b[0] -= x * f; b[1] -= y * f; b[2] -= z * f;
   }
+  function spring(p, v, q, goal, k, c, m) {   // a point is pulled towards q, with k, against its own speed, with c; m: how much his muscles hold, the rest is gravity. goal: where q was a moment ago
+    for (let j = 0; j < 3; j++) { const gv = goal ? cl((q[j] - goal[j]) / DT, -60, 60) : 0; v[j] += ((q[j] - p[j]) * k + (gv * .85 * m - v[j]) * c - (j === 1 ? G * (1 - m) : 0)) * DT; p[j] += v[j] * DT; }
+  }
+  const after = (v, p, was, f) => { for (let j = 0; j < 3; j++) v[j] = (p[j] - was[j]) / DT * (j !== 1 ? f : 1); };   // how fast it was in the end; f: on the floor he slows down
   function tick(B) {
     const D = B.D, M = B.move; B.t += DT * B.speed; let t = B.t; const end = M.keys[M.keys.length - 1].t;
     if (M.stay && t > end) { t = M.stay[0] + (t - M.stay[0]) % (M.stay[1] - M.stay[0]); } else if (M.loop) { if (t > end) { B.t = t = t % end; B.lap = 1; } }
@@ -89,7 +93,7 @@
       m = 0; if (!B.held) { B.limpFor += DT; if (B.limpFor > 1.7 && !B.back) B.back = .001; } if (B.back) { if (B.move.limp) { B.move = window.AVATAR_MOVES.get('idle'); B.t = 0; } B.back += DT / 1.1; m = soft(cl(B.back)); m *= m; if (B.back >= 1) { B.limp = 0; B.back = 0; m = 1; } B.face.e *= .97; } else B.face.e += ((B.held ? 0 : 1) - B.face.e) * .05; if (B.held) B.face.mo += (.7 - B.face.mo) * .1;
     }
     for (let i = 0; i < 16; i++) {
-      const k = FIRM[i] * m, c = 2 * .62 * Math.sqrt(k) + (1 - m) * .6; for (let j = 0; j < 3; j++) { const gv = B.goal ? cl((q[i][j] - goal[i][j]) / DT, -60, 60) : 0; v[i][j] += ((q[i][j] - p[i][j]) * k + (gv * .85 * m - v[i][j]) * c - (j === 1 ? G * (1 - m) : 0)) * DT; p[i][j] += v[i][j] * DT; }
+      const k = FIRM[i] * m, c = 2 * .62 * Math.sqrt(k) + (1 - m) * .6; spring(p[i], v[i], q[i], B.goal ? goal[i] : null, k, c, m);
     }
     if (B.held) { const h = B.held, a = p[h.i]; for (let j = 0; j < 3; j++) a[j] += (h.p[j] - a[j]) * .35; }
     for (let n = B.limp ? 8 : 3; n--;) {
@@ -98,7 +102,7 @@
       for (let i = 0; i < 15; i++) { const r = rest(i, D) * (B.limp ? 1 : .96); if (p[i][1] < r) p[i][1] = r; }
       if (B.limp) for (let i = 0; i < 16; i++) { p[i][0] = cl(p[i][0], -3.4, 3.4); p[i][2] = cl(p[i][2], -1.6, 1.6); }
     }
-    for (let i = 0; i < 16; i++) { const down = p[i][1] <= rest(i, D) * 1.01; for (let j = 0; j < 3; j++) v[i][j] = (p[i][j] - old[i][j]) / DT * (B.limp && down && j !== 1 ? .9 : 1); }
+    for (let i = 0; i < 16; i++) { const down = p[i][1] <= rest(i, D) * 1.01; after(v[i], p[i], old[i], B.limp && down ? .9 : 1); }
     B.goal = q; hangs(B);
   }
 

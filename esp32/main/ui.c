@@ -6059,8 +6059,13 @@ static void jp_draw(lv_event_t *e) {
     if (x2 >= x1) for (int y = LV_MAX(c->y1, 0); y <= LV_MIN(c->y2, 2 * LCD_R - 1); y++) memcpy((uint16_t *)la->draw_buf->data + (y - bf->y1) * stride + x1 - bf->x1, jp.pic + y * 2 * LCD_R + x1, (x2 - x1 + 1) * 2);
 }
 static bool jp_look(void) { bool fresh; const uint16_t *p = jspage_picture(&fresh); if (fresh) jp.pic = p; return fresh; }
+static bool jp_bare(void) {                                 /* nothing stands over his picture: it can go straight to the glass */
+    if (jp.under || jp.scr != lv_screen_active() || show_on() || ((bar_on || hb.goes) && hb.much + hb.lit + hb.rise > 0)) return false;
+    for (uint32_t i = 0, n = lv_obj_get_child_count(jp.scr); i < n; i++) { lv_obj_t *const o = lv_obj_get_child(jp.scr, (int32_t)i); if (o != jp.o && o != arc.bar && !lv_obj_has_flag(o, LV_OBJ_FLAG_HIDDEN)) return false; }
+    lv_obj_t *const top = lv_layer_top(); for (uint32_t i = 0, n = lv_obj_get_child_count(top); i < n; i++) if (!lv_obj_has_flag(lv_obj_get_child(top, (int32_t)i), LV_OBJ_FLAG_HIDDEN)) return false; return true;
+}
 static void jp_tick(lv_timer_t *t) {
-    if (display_sleeping() || jp.rests) return; static uint32_t film_t; if (fm.on || pull.on) film_t = lv_tick_get(); int b[4]; if (jp_look() && jspage_new(b)) { if (lv_tick_elaps(film_t) < 500) lv_obj_invalidate(jp.o); else lv_obj_invalidate_area(jp.o, &(lv_area_t){ b[0], b[1], b[2], b[3] }); } if (jspage_uses()) { click_play(); setting_save_int("show_face", saver_him = true); setting_save_int("av_who", av_who = 1); } jspage_used(saver_him && av_who == 1);   /* the check mark on Create another avatar */
+    if (display_sleeping() || jp.rests || display_direct_busy()) return; static uint32_t film_t; if (fm.on || pull.on) film_t = lv_tick_get(); int b[4]; const bool film = lv_tick_elaps(film_t) < 500; if (jp_look() && jspage_new(b)) { if (film) lv_obj_invalidate(jp.o); else if (!jp_bare() || !display_direct(jp.pic, b[0], b[1], b[2], b[3])) lv_obj_invalidate_area(jp.o, &(lv_area_t){ b[0], b[1], b[2], b[3] }); } if (jspage_uses()) { click_play(); setting_save_int("show_face", saver_him = true); setting_save_int("av_who", av_who = 1); } jspage_used(saver_him && av_who == 1);   /* the check mark on Create another avatar */
     if (lv_tick_elaps(jp.saved) > 1000) { jp.saved = lv_tick_get(); jspage_keep(); }
     if (!jp.under && ((!jp.pic && lv_tick_elaps(jp.since) > 5000) || jspage_full())) { jp.since = lv_tick_get(); screen_note(MOOD_CARE, W_COMMON_NOT_ENOUGH_MEMORY, W_PAGES_NEEDS_MOMENT, jp.back); }
 }
@@ -8299,7 +8304,7 @@ static bool show_other(void) {                              /* the avatar who is
 static const uint16_t *plain_px; static void plain_paint(uint16_t *px, int stride, int x1, int y1, int x2, int y2) { for (int y = y1; y <= y2; y++) memcpy(px + (y - y1) * stride, plain_px + y * FILM_W + x1, 2 * (size_t)(x2 - x1 + 1)); }
 static bool show_plain(void) {
     if (sw.out > 0 || sw.waking || sw.f < 1 || sw.u < 1 || bulb_there() || wake_much() > 0 || !sw.av || !sw.came) return sw.plain = false;
-    if (!sw.plain) { sw.plain = true; return false; } int b[4]; if (sw.fresh && jspage_new(b)) { plain_px = sw.page; display_paint_rows(plain_paint, b[1], b[3]); } return true;   /* the first one goes the long way, all of it */
+    if (!sw.plain) { sw.plain = true; return false; } int b[4]; if (sw.fresh && jspage_new(b) && !display_direct(sw.page, b[0], b[1], b[2], b[3])) { plain_px = sw.page; display_paint_rows(plain_paint, b[1], b[3]); } return true;   /* the first one goes the long way, all of it */
 }
 #endif
 static void show_picture(void) {                            /* over the screen: the page fades in, then he on it */
@@ -8392,7 +8397,7 @@ static void show_tick(lv_timer_t *t) {
     if (sw.waking ? !show_waking() : !light_playing(&sw.light)) { show_over(); if (!sw.on) return; }
 #if ROOMY
     if (sw.behind) { bool fresh; const uint16_t *const p = jspage_picture(&fresh); if (jspage_full()) { jspage_close(); sw.behind = false; sw.page = fm.shot[1].px; } else if (p) sw.page = (uint16_t *)p; }   /* no room for the clock: he goes on without it */
-    if (sw.av && sw.came) { sw.fresh = show_other(); if (jspage_full()) show_over(); } if (show_plain()) return;
+    if (sw.plain && display_direct_busy()) return; if (sw.av && sw.came) { sw.fresh = show_other(); if (jspage_full()) show_over(); } if (show_plain()) return;
 #endif
     show_picture();
 }

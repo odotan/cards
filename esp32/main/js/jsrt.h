@@ -60,20 +60,26 @@ V js_arr(const V *a, int n); V js_objlit(const Str **k, const V *a, int n); V js
 static inline Obj *box(V v) { Obj *o = js_new(K_BOX, 1); o->n = 1; o->v[0] = v; keep(o, v); return o; }
 static inline void bset(Obj *o, V v) { o->v[0] = v; keep(o, v); }
 
-V js_get(V o, const Str *k, uint8_t *at); V js_get_slow(V o, const Str *k, uint8_t *at);
-void js_set(V o, const Str *k, V v, uint8_t *at);
-V js_idx_slow(V o, V i); void js_setidx_slow(V o, V i, V v);
-static inline V idx(V o, int i) { if (__builtin_expect(o.t == T_OBJ && o.o->kind == K_ARR && (unsigned)i < o.o->n, 1)) return o.o->v[i]; return js_idx_slow(o, N((float)i)); }
+/* a place in the script that reads or writes a name of an object: the name, and where it was found last. A script's places are kept side by side in the order of its lines */
+struct JsPlace { const Str *k; uint8_t at; }; extern JsPlace *js_places; extern const uint8_t *js_tables; extern const Str **js_words, ***js_keytabs;
+V js_get_slow(V o, const Str *k, uint8_t *at); void js_set(V o, const Str *k, V v, uint8_t *at); void js_setlen(V o, float n);
+V get(V o, int place); float getn(V o, int place); void set(V o, int place, V v);   /* get and idx: the value; getn and idxn: the number there */
+V idx(V o, int i); float idxn(V o, int i); void setidx(V o, int i, V v); V js_idx_slow(V o, V i); void js_setidx_slow(V o, V i, V v);
 static inline V idx(V o, float i) { return idx(o, (int)i); }
 static inline V idx(V o, V i) { return i.t == T_NUM && o.t == T_OBJ && o.o->kind == K_ARR ? idx(o, (int)i.f) : js_idx_slow(o, i); }
-static inline void setidx(V o, int i, V v) { if (__builtin_expect(o.t == T_OBJ && o.o->kind == K_ARR && (unsigned)i < o.o->n, 1)) { o.o->v[i] = v; keep(o.o, v); } else js_setidx_slow(o, N((float)i), v); }
+static inline float idxn(V o, float i) { return idxn(o, (int)i); }
+static inline float idxn(V o, V i) { return num(idx(o, i)); }
 static inline void setidx(V o, float i, V v) { setidx(o, (int)i, v); }
 static inline void setidx(V o, V i, V v) { if (i.t == T_NUM) setidx(o, (int)i.f, v); else js_setidx_slow(o, i, v); }
-static inline V get(V o, const Str *k, uint8_t *at) { if (__builtin_expect(o.t == T_OBJ && o.o->kind == K_OBJ && *at < o.o->n && o.o->k[*at] == k && o.o->v[*at].t != T_GET, 1)) return o.o->v[*at]; return js_get_slow(o, k, at); }
-static inline void set(V o, const Str *k, V v, uint8_t *at) { if (__builtin_expect(o.t == T_OBJ && o.o->kind == K_OBJ && *at < o.o->n && o.o->k[*at] == k, 1)) { o.o->v[*at] = v; keep(o.o, v); } else js_set(o, k, v, at); }
+V js_arr2(float a, float b); V js_arr3(float a, float b, float c); V js_arr4(float a, float b, float c, float d); V js_table(int at);   /* a list of so many numbers; a list or an object out of the script's table */
+/* the sums with three numbers of js/avatar-body.js */
+V js_add3(V a, V b, float k); V js_sub3(V a, V b); float js_dot3(V a, V b); float js_len3(V a); V js_cross3(V a, V b); V js_mid3(V a, V b); V js_unit3(V a, V or_); V js_pull3(V a, V b, float l, V both); V js_spring3(V p, V v, V q, V goal, float k, float c, float m); V js_after3(V v, V p, V was, V f);
 float js_len(V o);
 V js_call(V f, int n, const V *a);
 V js_mcall(V o, const Str *k, int m, int n, const V *a);                   /* m: which method of a list, a word or the canvas it can be */
+/* the same with few things, which go along in registers; km: the word's number in the script, and above it m */
+V js_call0(V f); V js_call1(V f, V a); V js_call2(V f, V a, V b); V js_mcall0(V o, int km); V js_mcall1(V o, int km, V a); V js_mcall2(V o, int km, V a, V b);
+V js_mcall1f(V o, int km, float a); V js_mcall2f(V o, int km, float a, float b); V js_mcall3f(V o, int km, float a, float b, float c); V js_mcall4f(V o, int km, float a, float b, float c, float d); V js_mcall5f(V o, int km, float a, float b, float c, float d, float e); V js_mcall6f(V o, int km, float a, float b, float c, float d, float e, float f);
 V js_add(V a, V b);
 static inline V js_add(V a, float b) { return a.t == T_NUM ? N(a.f + b) : js_add(a, N(b)); }
 static inline V js_add(float a, V b) { return b.t == T_NUM ? N(a + b.f) : js_add(N(a), b); }

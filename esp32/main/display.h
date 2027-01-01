@@ -9,6 +9,9 @@ void display_as_told(bool on);                              /* on: what is marke
 void display_dome(int strength);   /* the glass looks curved round its rim: 0 not, 1 to 3 how much (dome.h) */
 typedef void (*display_painter)(uint16_t *px, int stride, int x1, int y1, int x2, int y2);   /* draws this part of the glass; px: its first pixel */
 void display_picture(uint16_t *to);                         /* what is on the glass now, 360 by 360, as LVGL drew it */
+bool display_direct(const uint16_t *px, int x1, int y1, int x2, int y2);   /* this part of a picture of the whole glass that the caller keeps, straight to the panel while the caller goes on; false: not now. Only with nothing of LVGL's over it */
+bool display_direct_busy(void);                              /* the last one is still being read */
+void display_direct_at(const uint16_t *px);                  /* the picture goes on in this memory; NULL: it goes away, so what is on the glass is taken over from it first */
 void display_paint_rows(display_painter f, int y1, int y2);   /* only these rows of it, and the few up to the next band: the rest of the glass is as f would draw it already */
 void display_paint(display_painter f);        /* one picture of the whole glass, past LVGL: f is called for each part of it, by both cores at once */
 void display_set_angle(int deg);   /* turn the whole picture clockwise, any angle (the settings use 5-degree steps) */

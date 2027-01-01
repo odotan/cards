@@ -20,9 +20,28 @@ idf_component_register(
     REQUIRES core trezor_crypto lvgl nvs_flash esp_lcd esp_driver_spi esp_driver_i2c esp_driver_ledc
              esp_driver_gpio esp_timer bootloader_support esp_hw_support nvs_flash spi_flash esp_psram
              app_update esp_app_format ${parts})
-set_source_files_properties(js/avatar_js.cpp js/jsrt.cpp js/jscanvas.cpp PROPERTIES COMPILE_OPTIONS "-w")
-set_source_files_properties(ui.c keyboard.c guide.c guide_lv.c PROPERTIES COMPILE_OPTIONS "-Os")   # pages, not pictures: smaller, so that there is room for more languages
-set_source_files_properties(js/avatar_js.cpp PROPERTIES COMPILE_OPTIONS "-w;-Os")   # a lot of code, run now and then: smaller is quicker here
+set_source_files_properties(js/avatar_js.cpp PROPERTIES COMPILE_OPTIONS "-w")
+# Everything is made small (sdkconfig.defaults), so that there is room in the slot; what draws, listens or counts many times a second is made quick instead
+set(quick_ones display.c light.c dome.c globe.c swap.c line.c line_vm.c wheel.c spin_ring.c carousel.c circles.c roll.c one_line.c film.c him.c bounce.c show.c bulb.c top_area.c scroll_text.c signs.c)
+if(IDF_TARGET STREQUAL "esp32s3")
+    list(APPEND quick_ones audio_rx.cpp click.c hear.c alike.c)
+    set_source_files_properties(js/jsrt.cpp js/jscanvas.cpp js/jspage.cpp PROPERTIES COMPILE_OPTIONS "-w;-O2")
+else()
+    list(APPEND quick_ones display_strips.c plain.c)
+endif()
+set_source_files_properties(${quick_ones} PROPERTIES COMPILE_OPTIONS "-O2")
+idf_component_get_property(lv_dir lvgl COMPONENT_DIR)
+idf_component_get_property(lv_lib lvgl COMPONENT_LIB)
+file(GLOB_RECURSE lv_quick ${lv_dir}/src/draw/*.c)
+list(APPEND lv_quick ${lv_dir}/src/core/lv_refr.c ${lv_dir}/src/core/lv_obj_draw.c ${lv_dir}/src/core/lv_obj_style.c ${lv_dir}/src/core/lv_obj_pos.c ${lv_dir}/src/core/lv_obj_event.c ${lv_dir}/src/core/lv_obj_tree.c ${lv_dir}/src/font/lv_font.c ${lv_dir}/src/font/lv_font_fmt_txt.c ${lv_dir}/src/misc/lv_area.c ${lv_dir}/src/misc/lv_color.c ${lv_dir}/src/misc/lv_style.c ${lv_dir}/src/misc/lv_event.c ${lv_dir}/src/misc/lv_text.c ${lv_dir}/src/misc/lv_bidi.c ${lv_dir}/src/misc/lv_math.c)
+set_source_files_properties(${lv_quick} TARGET_DIRECTORY ${lv_lib} PROPERTIES COMPILE_OPTIONS "-O2")
+# The letters without the pictures in them that are never shown
+foreach(letters montserrat_10 montserrat_12 montserrat_14 montserrat_16 montserrat_18 montserrat_20 montserrat_22 montserrat_24 montserrat_28 montserrat_40 dejavu_16_persian_hebrew)
+    set(trimmed ${CMAKE_CURRENT_BINARY_DIR}/letters_${letters}.c)
+    add_custom_command(OUTPUT ${trimmed} COMMAND ${PYTHON} ${CMAKE_CURRENT_SOURCE_DIR}/../tools/letters_trim.py ${lv_dir}/src/font/lv_font_${letters}.c ${trimmed} DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/../tools/letters_trim.py ui.c signs.c VERBATIM)
+    target_sources(${COMPONENT_LIB} PRIVATE ${trimmed})
+    target_link_libraries(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=lv_font_${letters}")
+endforeach()
 target_compile_options(${COMPONENT_LIB} PRIVATE -Wno-format-truncation -Wno-misleading-indentation)   # a line may hold a short if and what comes after it
 target_link_libraries(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=esp_panic_handler")   # crash.c notes why before the chip starts again
 target_link_libraries(${COMPONENT_LIB} INTERFACE "-u __wrap_lv_free_core" "-Wl,--wrap=lv_free_core" "-Wl,--wrap=lv_realloc_core")   # forget.c

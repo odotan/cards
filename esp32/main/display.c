@@ -137,14 +137,6 @@ static rect_t same[RECTS]; static int same_n;
 static void help(void (*f)(void)) { help_with = f; xTaskNotifyGive(helper); }
 static void IRAM_ATTR copy_same(void) { for (int i = 0; i < same_n; i++) for (int y = same[i].y1; y <= same[i].y2; y++) memcpy(frame + y * LCD_W + same[i].x1, spare + y * LCD_W + same[i].x1, 2 * (size_t)(same[i].x2 - same[i].x1 + 1)); }
 static void copied(void) { if (copying) { take(helped, "second core"); copying = false; } }
-static void frame_ready(void) { copied(); if (behind) { memcpy(frame, spare, 2 * LCD_W * LCD_H); behind = false; } }   /* before a piece goes into it */
-static void post(bool whole) {                              /* the picture is finished: off it goes */
-    if (!next_n) return;
-    one_pass(); take(idle, "screen");                      /* the one before has gone */
-    out_from = frame; memcpy(out, next, sizeof out); out_n = next_n; next_n = 0; frame = spare; spare = (uint16_t *)out_from;
-    if (whole) behind = true; else { memcpy(same, out, sizeof same); same_n = out_n; }
-    xTaskNotifyGive(sender); if (!whole) { copying = true; help(copy_same); }
-}
 /* One piece of a picture into the frame, turned, with the bytes put the panel's way round. px: that piece, packed. The panel rectangle it lands on: r */
 static void IRAM_ATTR turn_piece(uint16_t *to, int x1, int y1, int x2, int y2, const uint16_t *px, const rect_t *r) {
     const int w = x2 - x1 + 1, h = y2 - y1 + 1, a = angle_deg;
@@ -157,6 +149,40 @@ static void IRAM_ATTR turn_piece(uint16_t *to, int x1, int y1, int x2, int y2, c
 static void lands(int x1, int y1, int x2, int y2, rect_t *r) {
     const int W = LCD_W - 1, H = LCD_H - 1, a = angle_deg;
     if (a == 90) *r = (rect_t){ H - y2, x1, H - y1, x2 }; else if (a == 180) *r = (rect_t){ W - x2, H - y2, W - x1, H - y1 }; else if (a == 270) *r = (rect_t){ y1, W - x2, y2, W - x1 }; else *r = (rect_t){ x1, y1, x2, y2 };
+}
+/* ---------- a picture that somebody else keeps, straight to the panel ----------
+   An avatar's page is drawn anew many times a second, and nothing lies over it: it needs neither LVGL nor the two frames. They get it
+   once, when one of them is wanted again. */
+static const uint16_t *direct_px, *direct_from; static rect_t direct_at;   /* direct_px: what was sent last, as long as the frames don't have it; direct_from, direct_at: what is being sent, and which part, as the page sees it */
+static void IRAM_ATTR send_direct(void) {
+    const int64_t t0 = esp_timer_get_time(); const rect_t a = direct_at; rect_t r; lands(a.x1, a.y1, a.x2, a.y2, &r); const int w = r.x2 - r.x1 + 1, lines = (SEND_PX / w) & ~1, g = angle_deg;
+    const int step = g == 90 ? -LCD_W : g == 270 ? LCD_W : g == 180 ? -1 : 1, down = g == 90 ? 1 : g == 270 ? -1 : g == 180 ? -LCD_W : LCD_W;
+    const uint16_t *from = direct_from + (g == 90 ? a.y2 * LCD_W + a.x1 : g == 270 ? a.y1 * LCD_W + a.x2 : g == 180 ? a.y2 * LCD_W + a.x2 : a.y1 * LCD_W + a.x1);   /* the point that comes first on the panel */
+    for (int y = r.y1; y <= r.y2; y += lines) {
+        const int ye = LV_MIN(y + lines - 1, r.y2); uint16_t *o = next_strip();
+        for (int k = y; k <= ye; k++, from += down, o += w) {
+            if (step == 1) { const uint32_t *p = (const uint32_t *)from; uint32_t *q = (uint32_t *)o; for (int i = w / 2; i--;) { const uint32_t v = *p++; *q++ = (v & 0x00FF00FFu) << 8 | (v >> 8 & 0x00FF00FFu); } }   /* areas begin on an even point and are an even number across (round_area) */
+            else { const uint16_t *p = from; for (int i = 0; i < w; i++, p += step) o[i] = (uint16_t)(*p << 8 | *p >> 8); }
+        }
+        send_strip(r.x1, y, r.x2, ye);
+    }
+    frame_took((uint32_t)(esp_timer_get_time() - t0));
+}
+bool display_direct_busy(void) { return direct_px && !uxSemaphoreGetCount(idle); }
+bool display_direct(const uint16_t *px, int x1, int y1, int x2, int y2) {
+    if (way != STRAIGHT || !light_is_up()) return false; take(idle, "screen"); direct_px = direct_from = px; direct_at = (rect_t){ x1 & ~1, y1 & ~1, x2 | 1, y2 | 1 }; job = send_direct; xTaskNotifyGive(sender); return true;
+}
+static void settle(void) {
+    const uint16_t *const p = direct_px; if (!p) return; copied(); sent_all(); direct_px = NULL; rect_t r; lands(0, 0, LCD_W - 1, LCD_H - 1, &r); turn_piece(spare, 0, 0, LCD_W - 1, LCD_H - 1, p, &r); behind = true;
+}
+void display_direct_at(const uint16_t *px) { if (!px) settle(); else if (direct_px) direct_px = px; }
+static void frame_ready(void) { settle(); copied(); if (behind) { memcpy(frame, spare, 2 * LCD_W * LCD_H); behind = false; } }   /* before a piece goes into it */
+static void post(bool whole) {                              /* the picture is finished: off it goes */
+    if (!next_n) return;
+    one_pass(); take(idle, "screen");                      /* the one before has gone */
+    out_from = frame; memcpy(out, next, sizeof out); out_n = next_n; next_n = 0; frame = spare; spare = (uint16_t *)out_from;
+    if (whole) behind = true; else { memcpy(same, out, sizeof same); same_n = out_n; }
+    xTaskNotifyGive(sender); if (!whole) { copying = true; help(copy_same); }
 }
 static void put_piece(int x1, int y1, int x2, int y2, const uint16_t *px, rect_t *r) {
     lands(x1, y1, x2, y2, r);
@@ -231,7 +257,7 @@ static void flush(lv_display_t *disp, const lv_area_t *a, uint8_t *px) {
     lv_display_flush_ready(disp);
 }
 void display_paint(display_painter f) {
-    frame_start(); copied(); behind = false; painter = f; SET(band_next, 0); help(other_bands); bands(draw_px); take(helped, "second core");
+    frame_start(); copied(); if (direct_px) { sent_all(); direct_px = NULL; } behind = false; painter = f; SET(band_next, 0); help(other_bands); bands(draw_px); take(helped, "second core");
     if (way == STRAIGHT) { next_n = 0; put_next(0, 0, LCD_W - 1, LCD_H - 1); post(true); } else { post_turned(&all); have_dirty = false; }
     frame_end();
 }
@@ -244,6 +270,7 @@ void display_paint_rows(display_painter f, int y1, int y2) {
 }
 
 void IRAM_ATTR display_picture(uint16_t *to) {              /* turned back from the panel's rows */
+    settle();
     if (way == ANY_ANGLE) { memcpy(to, frame, 2 * LCD_W * LCD_H); return; }
     const uint16_t *const p = spare; const int a = angle_deg, W = LCD_W - 1;
     for (int ty = 0; ty < LCD_H; ty += 24) for (int tx = 0; tx < LCD_W; tx += 24) for (int y = ty; y < ty + 24; y++) for (int x = tx; x < tx + 24; x++) {

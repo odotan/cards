@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.643 (2027-01-01)
+
+An avatar moves more smoothly, and there is ten times more room for what comes next
+- Create another avatar and the screensaver's avatars and clocks: each new picture goes straight from where it is drawn to the glass. Until now it went through the pages' own drawing first, which copied it three times on the way and kept both halves of the chip busy for about a third of the time.
+- The avatar's script does about a third less work for a picture, with the same result: sums with points in space are done in one step instead of piece by piece, and what is known beforehand isn't looked up again each time.
+- Settings > General > About: "waiting" under Avatar is now the time the script waits before its next picture.
+- The program is 466 KB smaller: 513 KB are free instead of 47. What draws, listens or counts many times a second is still built to be quick, all else to be small. Of the 61 little pictures in each size of the letters only the ones that are shown are left, and the lists in the avatar's script are kept as plain bytes.
+
 ## v1.1.642 (2027-01-01)
 
 USDC, USDT, XRP and Tron: see, receive and send them, on the device and in the app

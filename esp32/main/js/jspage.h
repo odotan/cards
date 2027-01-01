@@ -22,7 +22,7 @@ void jspage_finger(int what, float x, float y);              /* 0 down, 1 on its
 const uint16_t *jspage_picture(bool *fresh);                 /* the newest one, whole until the next call; NULL: none yet. fresh: it wasn't there the last time */
 bool jspage_new(int box[4]);                                 /* where the picture that jspage_picture gave last differs from the one it gave before: x1, y1, x2, y2. false: nowhere */
 bool jspage_full(void);                                      /* it had to give up: there is no memory for it */
-typedef struct { float script, draw, waits, glass, every; } jspage_pace;    /* ms a picture, smoothed over about twenty: the script, the drawing, how long a finished one waits until the interface takes it, what the interface needs to paint and send all that it does meanwhile, and from one picture on the glass to the next */
+typedef struct { float script, draw, waits, glass, every; } jspage_pace;    /* ms a picture, smoothed over about twenty: the script, the drawing, how long the script then waits before it goes on, what the interface needs to paint and send all that it does meanwhile, and from one picture on the glass to the next */
 void jspage_took(jspage_pace *p);                            /* of the page that is open, or was last */
 void jspage_keep(void);                                      /* writes down what the page wants kept, if there is something new; from the interface's own task, now and then */
 bool jspage_still(void);                                     /* it stops where it is and gives back all its memory but its last picture, which jspage_picture goes on giving; jspage_open starts it again. false: there was nothing to stop */

@@ -24,9 +24,10 @@ bool display_motion_times(int kind, frame_times *t) {
 }
 uint32_t display_busy_us(void) { return busy_sum; }
 void frame_start(void) { frame_t0 = esp_timer_get_time(); }
-void frame_end(void) {
+void frame_end(void) { frame_took((uint32_t)(esp_timer_get_time() - frame_t0)); }
+void frame_took(uint32_t busy) {
     frames++;
-    int64_t now = esp_timer_get_time(); uint32_t busy = (uint32_t)(now - frame_t0), gap = (uint32_t)(now - frame_last);
+    int64_t now = esp_timer_get_time(); uint32_t gap = (uint32_t)(now - frame_last);
     busy_sum += busy;
     if (frame_last && gap < 120000) { run_now.n++; run_now.sum += gap; run_now.busy += busy; if (gap > run_now.worst) run_now.worst = gap; }
     else if (frame_last) run_end();                        /* it had stopped */

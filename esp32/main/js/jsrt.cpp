@@ -85,14 +85,60 @@ V js_get_slow(V a, const Str *k, uint8_t *at) {
 }
 void js_set(V a, const Str *k, V v, uint8_t *at) {
     if (a.t != T_OBJ) { js_bad(k->c); return; } Obj *o = a.o; if (o->kind == K_CTX) { js_ctx_set(k, v); return; }
-    if (o->kind == K_ARR && k == K_length) { int n = (int)num(v); if (n < o->n) o->n = (uint16_t)n; return; } if (o->kind != K_OBJ) { js_bad(k->c); return; }
+    if (o->kind != K_OBJ) { js_bad(k->c); return; }
     js_put(a, k, v); for (int i = 0; i < o->n && i < 255; i++) if (o->k[i] == k) { *at = (uint8_t)i; break; }
 }
+void js_setlen(V a, float n) { if (a.t != T_OBJ || a.o->kind != K_ARR) { js_bad("length"); return; } if ((int)n < a.o->n) a.o->n = (uint16_t)n; }
 V js_idx_slow(V a, V i) {
     if (a.t == T_OBJ && a.o->kind == K_ARR) { if (i.t == T_NUM) return (unsigned)(int)i.f < a.o->n && i.f >= 0 ? a.o->v[(int)i.f] : UNDEF; if (i.t == T_STR) { char *e; long n = strtol(i.s->c, &e, 10); if (!*e && i.s->len) return idx(a, (int)n); } return UNDEF; }
     if (a.t == T_STR && i.t == T_NUM) return (unsigned)(int)i.f < a.s->len ? S(js_str(a.s->c + (int)i.f, 1)) : UNDEF;
     uint8_t c = 255; return js_get_slow(a, js_tostr(i), &c);
 }
+/* what every line of a page does: read from the chip's own memory */
+#ifdef ESP_PLATFORM
+#define QUICK IRAM_ATTR
+#else
+#define QUICK
+#endif
+JsPlace *js_places; const uint8_t *js_tables; const Str **js_words, ***js_keytabs;
+#define AT(q) __builtin_expect(o.t == T_OBJ && o.o->kind == K_OBJ && (q)->at < o.o->n && o.o->k[(q)->at] == (q)->k, 1)
+V QUICK get(V o, int p) { JsPlace *const q = js_places + p; if (AT(q)) { const V v = o.o->v[q->at]; if (__builtin_expect(v.t != T_GET, 1)) return v; } return js_get_slow(o, q->k, &q->at); }
+float QUICK getn(V o, int p) { JsPlace *const q = js_places + p; if (AT(q)) { const V v = o.o->v[q->at]; if (__builtin_expect(v.t == T_NUM, 1)) return v.f; } return num(js_get_slow(o, q->k, &q->at)); }
+void QUICK set(V o, int p, V v) { JsPlace *const q = js_places + p; if (AT(q)) { o.o->v[q->at] = v; keep(o.o, v); } else js_set(o, q->k, v, &q->at); }
+V QUICK idx(V o, int i) { if (__builtin_expect(o.t == T_OBJ && o.o->kind == K_ARR && (unsigned)i < o.o->n, 1)) return o.o->v[i]; return js_idx_slow(o, N((float)i)); }
+float QUICK idxn(V o, int i) { if (__builtin_expect(o.t == T_OBJ && o.o->kind == K_ARR && (unsigned)i < o.o->n && o.o->v[i].t == T_NUM, 1)) return o.o->v[i].f; return num(js_idx_slow(o, N((float)i))); }
+void QUICK setidx(V o, int i, V v) { if (__builtin_expect(o.t == T_OBJ && o.o->kind == K_ARR && (unsigned)i < o.o->n, 1)) { o.o->v[i] = v; keep(o.o, v); } else js_setidx_slow(o, N((float)i), v); }
+static inline V numbers(int n, float a, float b, float c, float d) { Obj *o = js_new(K_ARR, n); o->n = (uint16_t)n; V *v = o->v; v[0] = N(a); v[1] = N(b); if (n > 2) v[2] = N(c); if (n > 3) v[3] = N(d); return O(o); }
+V QUICK js_arr2(float a, float b) { return numbers(2, a, b, 0, 0); } V QUICK js_arr3(float a, float b, float c) { return numbers(3, a, b, c, 0); } V js_arr4(float a, float b, float c, float d) { return numbers(4, a, b, c, d); }
+static const uint8_t *tab; static inline int tab16(void) { const int v = tab[0] | tab[1] << 8; tab += 2; return v; }
+static V tabled(void) {
+    switch (*tab++) { case 1: return N((int8_t)*tab++); case 2: return N((int8_t)*tab++ / 100.f); case 3: return N((int16_t)tab16() / 100.f); case 4: { float f; memcpy(&f, tab, 4); tab += 4; return N(f); } case 5: return S(js_words[tab16()]); case 6: return B(false); case 7: return B(true); case 8: return NUL_();
+    case 9: { const int n = *tab++; Obj *o = js_new(K_ARR, n); for (int i = 0; i < n; i++) o->v[i] = tabled(); o->n = (uint16_t)n; return O(o); }
+    case 10: { const int k = tab16(), n = *tab++; Obj *o = js_new(K_OBJ, n); o->k = js_keytabs[k]; for (int i = 0; i < n; i++) o->v[i] = tabled(); o->n = (uint16_t)n; return O(o); } } return js_objlit(NULL, NULL, 0);
+}
+V js_table(int at) { tab = js_tables + at; return tabled(); }
+
+/* ---- three numbers at once ---- */
+struct F3 { float x, y, z; };
+static inline F3 f3(V a) { if (__builtin_expect(a.t == T_OBJ && a.o->kind == K_ARR && a.o->n > 2 && a.o->v[0].t == T_NUM && a.o->v[1].t == T_NUM && a.o->v[2].t == T_NUM, 1)) return { a.o->v[0].f, a.o->v[1].f, a.o->v[2].f }; return { idxn(a, 0), idxn(a, 1), idxn(a, 2) }; }
+static inline void put3(V a, F3 f) { if (a.t == T_OBJ && a.o->kind == K_ARR && a.o->n > 2) { a.o->v[0] = N(f.x); a.o->v[1] = N(f.y); a.o->v[2] = N(f.z); } else js_bad("three numbers"); }
+V js_add3(V a, V b, float k) { const F3 p = f3(a), q = f3(b); return js_arr3(p.x + q.x * k, p.y + q.y * k, p.z + q.z * k); }
+V js_sub3(V a, V b) { const F3 p = f3(a), q = f3(b); return js_arr3(p.x - q.x, p.y - q.y, p.z - q.z); }
+float js_dot3(V a, V b) { const F3 p = f3(a), q = f3(b); return p.x * q.x + p.y * q.y + p.z * q.z; }
+float js_len3(V a) { const F3 p = f3(a); return sqrtf(p.x * p.x + p.y * p.y + p.z * p.z); }
+V js_cross3(V a, V b) { const F3 p = f3(a), q = f3(b); return js_arr3(p.y * q.z - p.z * q.y, p.z * q.x - p.x * q.z, p.x * q.y - p.y * q.x); }
+V js_mid3(V a, V b) { const F3 p = f3(a), q = f3(b); return js_arr3((p.x + q.x) / 2, (p.y + q.y) / 2, (p.z + q.z) / 2); }
+V js_unit3(V a, V or_) { const F3 p = f3(a); const float l = sqrtf(p.x * p.x + p.y * p.y + p.z * p.z); if (l < 1e-5f) return or_.t == T_UNDEF ? js_arr3(0, 1, 0) : or_; return js_arr3(p.x / l, p.y / l, p.z / l); }
+V js_pull3(V a, V b, float l, V both) {
+    const F3 p = f3(a), q = f3(b); const float x = q.x - p.x, y = q.y - p.y, z = q.z - p.z, r = sqrtf(x * x + y * y + z * z), e = r ? r : 1e-5f; if (!tru(both) && e >= l) return UNDEF; const float f = (e - l) / e / 2;
+    put3(a, { p.x + x * f, p.y + y * f, p.z + z * f }); put3(b, { q.x - x * f, q.y - y * f, q.z - z * f }); return UNDEF;
+}
+V js_spring3(V p_, V v_, V q_, V goal_, float k, float c, float m) {
+    const F3 p = f3(p_), v = f3(v_), q = f3(q_); const bool moves = goal_.t == T_OBJ; const F3 g = moves ? f3(goal_) : q; const float DT = 1 / 120.f, low = 36 * (1 - m);
+    const auto one = [&](float p, float v, float q, float g, float low) { float s = moves ? (q - g) / DT : 0; s = s < -60 ? -60 : s > 60 ? 60 : s; return v + ((q - p) * k + (s * .85f * m - v) * c - low) * DT; };
+    const F3 n = { one(p.x, v.x, q.x, g.x, 0), one(p.y, v.y, q.y, g.y, low), one(p.z, v.z, q.z, g.z, 0) }; put3(v_, n); put3(p_, { p.x + n.x * DT, p.y + n.y * DT, p.z + n.z * DT }); return UNDEF;
+}
+V js_after3(V v, V p_, V was_, V f_) { const float f = num(f_); const F3 p = f3(p_), w = f3(was_); put3(v, { (p.x - w.x) * 120 * f, (p.y - w.y) * 120, (p.z - w.z) * 120 * f }); return UNDEF; }
 void js_setidx_slow(V a, V i, V v) {
     if (a.t == T_OBJ && a.o->kind == K_ARR && i.t == T_NUM) { int n = (int)i.f; if (n < 0 || n > 60000) { js_bad("[]="); return; } while (a.o->n <= n) js_push(a, UNDEF); a.o->v[n] = v; keep(a.o, v); return; }
     uint8_t c = 255; js_set(a, js_tostr(i), v, &c);
@@ -166,6 +212,13 @@ V js_mcall(V o, const Str *k, int m, int n, const V *a) {
     if (o.t == T_NUM) { char t[40]; if (m == M_toString) { if (n && num(a[0]) == 16) snprintf(t, sizeof t, "%x", (int)o.f); else return S(js_tostr(o)); return S(js_str(t)); } if (m == M_toFixed) { snprintf(t, sizeof t, "%.*f", n ? (int)num(a[0]) : 0, (double)o.f); return S(js_str(t)); } }
     char t[64]; snprintf(t, sizeof t, "%s() of nothing", k->c); js_bad(t); return UNDEF;
 }
+
+V js_call0(V f) { return js_call(f, 0, NULL); } V js_call1(V f, V a) { return js_call(f, 1, &a); } V js_call2(V f, V a, V b) { const V v[] = { a, b }; return js_call(f, 2, v); }
+#define KM js_words[km & 0xFFFF], km >> 16
+V js_mcall0(V o, int km) { return js_mcall(o, KM, 0, NULL); } V js_mcall1(V o, int km, V a) { return js_mcall(o, KM, 1, &a); } V js_mcall2(V o, int km, V a, V b) { const V v[] = { a, b }; return js_mcall(o, KM, 2, v); }
+#define FS(n, ...) const V v[] = { __VA_ARGS__ }; return js_mcall(o, KM, n, v)
+V js_mcall1f(V o, int km, float a) { FS(1, N(a)); } V js_mcall2f(V o, int km, float a, float b) { FS(2, N(a), N(b)); } V js_mcall3f(V o, int km, float a, float b, float c) { FS(3, N(a), N(b), N(c)); } V js_mcall4f(V o, int km, float a, float b, float c, float d) { FS(4, N(a), N(b), N(c), N(d)); }
+V js_mcall5f(V o, int km, float a, float b, float c, float d, float e) { FS(5, N(a), N(b), N(c), N(d), N(e)); } V js_mcall6f(V o, int km, float a, float b, float c, float d, float e, float f) { FS(6, N(a), N(b), N(c), N(d), N(e), N(f)); }
 
 /* ---- the memory ---- */
 static Obj **todo; static int ntodo, ctodo;

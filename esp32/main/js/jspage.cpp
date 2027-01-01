@@ -11,6 +11,7 @@ extern "C" {
 #include "film.h"
 #include "bounce.h"
 #include "clock.h"
+#include "display.h"
 #include "esp_random.h"
 }
 #include "esp_heap_caps.h"
@@ -159,14 +160,14 @@ static bool bent_; static void draw_it(const JsList *l) { const int64_t t = us_(
 #ifdef ESP_PLATFORM
 static portMUX_TYPE swap_ = portMUX_INITIALIZER_UNLOCKED; static SemaphoreHandle_t idle, work; static const JsList *volatile job; static volatile bool quit, on_script, on_draw; static const char *file_, *name_;
 static void draw_task(void *) {                                            /* it never gets further than one picture ahead of the glass: with the screen asleep it all stands still */
-    for (;;) { xSemaphoreTake(work, portMAX_DELAY); const JsList *l = job; if (!l) break; draw_it(l); const int64_t t0 = us_(); while (fresh_ && !quit) vTaskDelay(1); smooth_(&pace_.waits, us_() - t0); portENTER_CRITICAL(&swap_); const int t = back_; back_ = ready_; ready_ = t; fresh_ = any = true; portEXIT_CRITICAL(&swap_); xSemaphoreGive(idle); }
+    for (;;) { xSemaphoreTake(work, portMAX_DELAY); const JsList *l = job; if (!l) break; draw_it(l); while (fresh_ && !quit) vTaskDelay(1); portENTER_CRITICAL(&swap_); const int t = back_; back_ = ready_; ready_ = t; fresh_ = any = true; portEXIT_CRITICAL(&swap_); xSemaphoreGive(idle); }
     on_draw = false; vTaskSuspend(NULL);
 }
 static void drawn(void) { xSemaphoreTake(idle, portMAX_DELAY); xSemaphoreGive(idle); }   /* waits until nobody draws any more */
 static void script_task(void *) {
-    bool ok = begin(file_, name_) || again(file_, name_, drawn); int64_t was = esp_timer_get_time();
+    bool ok = begin(file_, name_) || again(file_, name_, drawn); int64_t was = esp_timer_get_time(), ended = 0;
     while (ok && !quit) {
-        const int64_t now = esp_timer_get_time(); const float dt = (now - was) / 1e6f; was = now; crash_busy(CRASH_PAGE, true); const bool all = one_picture(dt > .06f ? .06f : dt); crash_busy(CRASH_PAGE, false); if (!all) { ok = again(file_, name_, drawn); continue; }
+        const int64_t now = esp_timer_get_time(); const float dt = (now - was) / 1e6f; was = now; if (ended) smooth_(&pace_.waits, now - ended); crash_busy(CRASH_PAGE, true); const bool all = one_picture(dt > .06f ? .06f : dt); crash_busy(CRASH_PAGE, false); ended = esp_timer_get_time(); if (!all) { ok = again(file_, name_, drawn); continue; }
         xSemaphoreTake(idle, portMAX_DELAY); ride_now(); job = js_canvas_list(); xSemaphoreGive(work); if (!st.behind || !any) vTaskDelay(1); else for (int i = 0; i < 20 && !quit; i++) vTaskDelay(pdMS_TO_TICKS(10));
     }
     if (ok) { if (!setjmp(js_full)) js(page.v, "leave", 0, NULL); } else gone_ = true; js_full_on = false;
@@ -202,11 +203,12 @@ const uint16_t *jspage_picture(bool *fresh) {
 #else
     static uint32_t was; const uint32_t now = lv_tick_get(); if (any && now == was) { *fresh = false; return pics[front_]; } if (gone_) { *fresh = false; return any ? pics[front_] : NULL; } if (!one_picture(any ? LV_MIN(now - was, 60u) / 1000.f : 0)) { gone_ = !again(file_, name_, drawn); *fresh = false; return any ? pics[front_] : NULL; } was = now; ride_now(); draw_it(js_canvas_list()); const int t = back_; back_ = front_; front_ = t; any = *fresh = true; came();
 #endif
-    return any ? pics[front_] : NULL;
+    if (*fresh) display_direct_at(pics[front_]); return any ? pics[front_] : NULL;
 }
 bool jspage_new(int box[4]) { const JsBox b = on ? boxes[front_] : (JsBox){ 0, 0, 0, 0 }; box[0] = b.x0; box[1] = b.y0; box[2] = b.x1 - 1; box[3] = b.y1 - 1; return b.x0 < b.x1 && b.y0 < b.y1; }
 bool jspage_full(void) { return on && gone_ && !still_; }
 static void stops(void) {
+    display_direct_at(NULL);
 #ifdef ESP_PLATFORM
     quit = true; while (on_script || on_draw) vTaskDelay(1); vTaskDeleteWithCaps(t_script); vTaskDeleteWithCaps(t_draw);
 #else
