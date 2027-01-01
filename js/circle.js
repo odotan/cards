@@ -1584,7 +1584,7 @@
   let viewT = null;   // how the view is zoomed and moved now
   function glassOver() {
     const R = D / 2, C = ST.case, w = C.width * D; x.setTransform(...viewT);
-    x.beginPath(); x.arc(W / 2, H / 2, R + w / 2 - .5, 0, Math.PI * 2); x.lineWidth = w + 1; x.strokeStyle = NAVY; x.stroke(); drawTurn(); askDraw(W / 2, H / 2, R);   // the color of Home's own face, in dark mode and out of it
+    x.beginPath(); x.arc(W / 2, H / 2, R + w / 2 - .5, 0, Math.PI * 2); x.lineWidth = w + 1; x.strokeStyle = NAVY; if (!caseOff()) x.stroke(); drawTurn(); askDraw(W / 2, H / 2, R);   // the color of Home's own face, in dark mode and out of it
   }
   function draw() {
     fit(); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.clearRect(0, 0, W, Math.max(H, high));   // behind it is the room, js/circle-room.js
@@ -1933,9 +1933,13 @@
   }
   function firstEnd() { if (!first) return; const waits = arr && arr.waits; first = null; if (waits) arriveEnd(); }   // a tap: all is there at once
   function firstDraw(cx, cy, R) { const q = R / 180, L = balls.filter(b => !b.back && !b.eaten); for (const [X, Y, r, i] of first.eyes ? [] : first.discs) { x.beginPath(); x.arc(cx + X * q, cy + Y * q, r * q, 0, Math.PI * 2); if (i < 0) { x.fillStyle = pairOf(tints[0])[1]; x.fill(); } else if (L[i]) fillBall(cx + X * q, cy + Y * q, r * q, (L[i].pair || L[i].shown)[0]); } }
-  function ringStep(raw) { const o = ringOut; if (!o) return; o.t += raw * 1000 / o.ms; o.ring = o.from + (184 + OL / 2 - o.from) * Math.min(1, o.t); if (o.t >= 1) ringOut = null; }   // the ring goes on, past the edge
+  function ringStep(raw) { const o = ringOut; if (!o) return; o.t += raw * 1000 / o.ms; o.ring = o.from + (CASE_AT() - o.from) * Math.min(1, o.t); if (o.t >= 1) ringOut = null; }   // the ring goes on, past the edge, and becomes the case round the screen: its place, its width and its color
+  const CASE_AT = () => 180 + (ST.case.width * 360 - 180 / (D / 2)) / 2, caseOff = () => toOpen || !!opening || !!ringOut;   // where the middle of that line is, in 180ths of R; until the ring is there the screen has no case
   const OL = window.CIRCLE_OPENING ? window.CIRCLE_OPENING.line : 0;
-  function ringDraw(cx, cy, R, r, turn) { if (turn <= 0) return; x.save(); toRim(cx, cy, R); x.beginPath(); x.arc(cx, cy, r * R / 180, -Math.PI / 2, (2 * turn - .5) * Math.PI); x.lineWidth = OL * R / 180; x.lineCap = 'butt'; x.strokeStyle = pairOf(tints[0])[1]; x.stroke(); x.restore(); }
+  function ringDraw(cx, cy, R, r, turn) {
+    if (turn <= 0) return; const p = ringOut ? Math.min(1, Math.max(0, (r - 180) / (CASE_AT() - 180))) : 0, ink = pairOf(tints[0])[1]; x.save(); if (!ringOut) toRim(cx, cy, R); x.beginPath(); x.arc(cx, cy, r * R / 180, -Math.PI / 2, (2 * turn - .5) * Math.PI);
+    x.lineWidth = MAP.lerp(OL * R / 180, ST.case.width * D + 1, p); x.lineCap = 'butt'; x.strokeStyle = p ? blend(ink, NAVY, p) : ink; x.stroke(); x.restore();
+  }
   function openDraw(cx, cy, R) {
     const m = opening, q = R / 180, L = balls.filter(b => !b.back && !b.eaten), one = (b, c) => { x.save(); toRim(cx, cy, R); if (GLOSS) { x.shadowColor = '#0a101e88'; x.shadowBlur = 14; x.shadowOffsetY = 7; } x.beginPath(); x.arc(cx + b.x * q, cy + b.y * q, b.r * q, 0, Math.PI * 2); fillBall(cx + b.x * q, cy + b.y * q, b.r * q, c); x.restore(); };
     m.balls.forEach((b, i) => { if (b.out && L[i]) one(b, (L[i].pair || L[i].shown)[0]); }); ringDraw(cx, cy, R, m.ring, m.turn); one(m.main, pairOf(tints[0])[1]);

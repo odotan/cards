@@ -4,7 +4,7 @@
 #include <stdbool.h>
 #include "him.h"
 void bulb_comes(bool lit);
-void bulb_locks(void);                                      /* the lock over his show, as long as it is called */
+void bulb_locks(void);                                      /* the lock over his show, as long as it is called; then it fades */
 bool bulb_is_lock(void);
 void bulb_flips(bool lit);                                  /* somebody tapped it: it draws in, changes and comes back */
 void bulb_stays(void);                                      /* as long as it is called */

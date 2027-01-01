@@ -6,4 +6,5 @@ void wake_open(void);
 bool wake_down(show_light *l, float x, float y), wake_move(show_light *l, float x, float y), wake_up(show_light *l, float x, float y, bool lost);   /* true: it is over */
 void wake_step(show_light *l, float dt);
 float wake_much(void);                                      /* how much of the line is there: he makes room for it */
+bool wake_told(void);                                       /* they are there, or a finger is */
 float wake_says(void);                                      /* how much of its words shows: they go a few seconds after a finger came */

@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: c9a82d057bb3f46e91bf19d9409445d1e9c57c7324df7dc7edb30eeef275c045 */
+/* SHA-256 of shared/styles.js: 9674585d00d6acdebc574dd6e20c419c5782fb4b473966898ca473a41ce9be65 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -788,7 +788,7 @@
 #define STY_PIN_ASK_LOW_Y -0.6220f
 #define STY_PIN_TWO_Y -0.7150f
 #define STY_PIN_WAIT_SUB_Y 99
-#define STY_PIN_WAIT_SAYS_Y 238
+#define STY_PIN_WAIT_SAYS_Y 268
 #define STY_PIN_DOTS_Y -0.5200f
 #define STY_PIN_LOW_Y -0.2950f
 #define STY_PIN_DOES_Y 0.0000f
@@ -810,6 +810,10 @@
 #define STY_PIN_GRID_R 0.1550f
 #define STY_PIN_RING_W 0.0390f
 #define STY_PIN_RING_IN 0.0300f
+#define STY_PIN_WAIT_WHEEL_Y 0.0900f
+#define STY_PIN_WAIT_WHEEL_HIGH 0.9400f
+#define STY_PIN_WAIT_WHEEL_STEP_DEG 21.0000f
+#define STY_PIN_WAIT_WHEEL_WIDE 1.2500f
 #define STY_PIN_TITLE_FONT (&lv_font_montserrat_22)
 #define STY_PIN_TWO_FONT (&lv_font_montserrat_18)
 #define STY_PIN_LOW_FONT (&lv_font_montserrat_22)
@@ -841,6 +845,17 @@
 #define STY_ITSELF_SAYS_Y -0.4200f
 #define STY_ITSELF_ASK_Y -0.1000f
 #define STY_OFFER_AUTO_Y -0.1100f
+#define STY_UPDATE_TITLE_Y -136.0f
+#define STY_UPDATE_VERSION_Y -106.0f
+#define STY_UPDATE_WHEN_Y -79.0f
+#define STY_UPDATE_HAVE_Y -56.0f
+#define STY_UPDATE_WHAT_Y -28.0f
+#define STY_UPDATE_PART_Y 7.0f
+#define STY_UPDATE_GOT_Y 50.0f
+#define STY_UPDATE_LEFT_Y 79.0f
+#define STY_UPDATE_SWIPE_Y 137.0f
+#define STY_UPDATE_SWIPE_LOW_Y 55.0f
+#define STY_UPDATE_CLOSES_Y -36.0f
 /* the circle from the bottom edge, in parts of the radius */
 #define STY_LOW_R 1.1100f
 #define STY_LOW_TOP 0.5900f
@@ -1074,6 +1089,7 @@
 /* he goes across the glass and bounces off its edge, main/bounce.c */
 #define STY_BOUNCE_SMALL 62.0000f
 #define STY_BOUNCE_SIZE { 0.6000f, 0.8500f }
+#define STY_BOUNCE_PAST 8.0000f
 #define STY_BOUNCE_SPEED 93.6000f
 #define STY_BOUNCE_START 45.0000f
 #define STY_BOUNCE_EACH_S 20.0000f

@@ -1,6 +1,7 @@
 /* news.js: what is new, in the words of somebody who uses it: one to three sentences for each version, each one something that is different now for whoever holds it, never a fact about the program, the newest first, the ten last ones. After an update Jonemo shows of those of every version that came since the one before as many as have room, the first ones of each first,
    so each is a sentence of its own, whole and short: what goes on in the next one would be lost. Up to 28 letters go in one row, and then three have room; a longer one goes on in a second row on the page, which measures it (main/ui.c list_fits; tools/news_data.mjs makes core/news_data.h of them). CHANGELOG.md has all of it. */
 window.NEWS = [
+  { v: "1.1.638", lines: ["New versions say when they were released", "A taller wheel for when your PIN is asked for", "He lies right against the edge when he bounces"] },
   { v: "1.1.637", lines: ["The clock and Jonemo are on the screensaver together", "The stripes at the top and bottom flow out the same way", "The lock in Settings shuts and shows the screensaver"] },
   { v: "1.1.636", lines: ["A smaller wheel in Spin a seed, pointer outside it", "Parts: he's in the middle, with hands and a tie", "The switch for paper shows that it can't be turned off"] },
   { v: "1.1.635", lines: ["Buttons move with your finger at once again", "A lock in Settings locks the device right away", "He really touches the edge when he bounces"] },
@@ -9,6 +10,5 @@ window.NEWS = [
   { v: "1.1.632", lines: ["Hold a circle: the page stays, a ring counts", "Create another avatar: one swipe, one part", "Tap > to read more about your seed phrase"] },
   { v: "1.1.631", lines: ["A stripe hops: swipe up there", "Spanish, under General, Language", "Offline is called cold"] },
   { v: "1.1.630", lines: ["Clocks that fill the glass", "Spanish, under General, Language", "Every button falls"] },
-  { v: "1.1.629", lines: ["Create avatar keeps going", "No more memory stops"] },
-  { v: "1.1.628", lines: ["Screensaver on one page", "All switches on Advanced", "Swipe back leaves wheels be"] }
+  { v: "1.1.629", lines: ["Create avatar keeps going", "No more memory stops"] }
 ];

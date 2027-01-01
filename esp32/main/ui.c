@@ -2243,12 +2243,13 @@ static void speech_back(lv_event_t *e); static bool speech_over(void);
 static bool speech_packed(void) { return false; }
 #endif
 #define NV_NOW_R 42                                        /* Update now, px */
-static struct { lv_obj_t *s, *ring, *title, *ver, *what, *num, *got, *size, *time, *hint, *yes, *no, *now, *auto_; lv_timer_t *t; int page, shown; bool over, alone, itself, full; float left, pace, slow, even; uint32_t last, pace_t, from_t, even_t; int even_from, pace_got, from_got, pace_n, step, says_b, pace_k, seen; bool coded; uint32_t seen_t; char known[16]; lv_event_cb_t back; } nv;   /* itself: nobody asked for it; alone: and nobody has touched it yet; full: it woke the screen, and has all of its light until then, so that it is seen; left: seconds of the countdown; pace: bytes a second, evened out, slow: over about ten seconds; even: how far the page says it is, from even_from at even_t on; from: when and where the download was first seen; step: the time that is said to be left, 1 to LEFT_N steps of LEFT_S seconds, then minutes, 0 while it isn't known */
+static struct { lv_obj_t *s, *ring, *title, *ver, *when, *what, *num, *got, *size, *time, *hint, *yes, *no, *now, *auto_; lv_timer_t *t; int page, shown; bool over, alone, itself, full; float left, pace, slow, even; uint32_t last, pace_t, from_t, even_t; int even_from, pace_got, from_got, pace_n, step, says_b, pace_k, seen; bool coded; uint32_t seen_t; char known[16]; lv_event_cb_t back; } nv;   /* itself: nobody asked for it; alone: and nobody has touched it yet; full: it woke the screen, and has all of its light until then, so that it is seen; left: seconds of the countdown; pace: bytes a second, evened out, slow: over about ten seconds; even: how far the page says it is, from even_from at even_t on; from: when and where the download was first seen; step: the time that is said to be left, 1 to LEFT_N steps of LEFT_S seconds, then minutes, 0 while it isn't known */
 static void nv_open(void); static void nv_no(const char *msg); static void upd_failed(void);
 #define NV_CRAWLS 20000                                     /* bytes a second: under it the page shows the numbers */
-static void nv_gone(lv_event_t *e) { if (lv_event_get_target(e) != nv.s) return; if (nv.t) lv_timer_delete(nv.t); nv.t = NULL; nv.s = nv.ring = nv.title = nv.ver = nv.what = nv.num = nv.got = nv.size = nv.time = nv.hint = nv.yes = nv.no = nv.now = nv.auto_ = NULL; }
+static void nv_gone(lv_event_t *e) { if (lv_event_get_target(e) != nv.s) return; if (nv.t) lv_timer_delete(nv.t); nv.t = NULL; nv.s = nv.ring = nv.title = nv.ver = nv.when = nv.what = nv.num = nv.got = nv.size = nv.time = nv.hint = nv.yes = nv.no = nv.now = nv.auto_ = NULL; }
 static void nv_says(lv_obj_t *l, const char *t) { if (strcmp(lv_label_get_text(l), t)) lv_label_set_text(l, t); }
-static void nv_version(void) { const char *v = newer()->version; char b[40]; if (!*v) v = nv.known; if (*v) { snprintf(b, sizeof b, "%s %s", MENU_UPD_VERSION, v); nv_says(nv.ver, b); } }   /* known: from the look, as the download asks again */
+static int when_says(char *b, size_t n, const struct tm *t);
+static void nv_version(void) { const char *v = newer()->version; char b[40]; if (!*v) v = nv.known; if (*v) { snprintf(b, sizeof b, "%s %s", MENU_UPD_VERSION, v); nv_says(nv.ver, b); } const int64_t at = newer_when(); if (at) { struct tm t; clock_shows(at, &t); when_says(b, sizeof b, &t); nv_says(nv.when, b); } }   /* known: from the look, as the download asks again */
 /* How long it still takes, as a Mac says it of a file it copies: from a slow average, in steps of five seconds, from a minute on in whole minutes, once five seconds or a twentieth of it have gone by. It counts down calmly,
    and goes up only when the line really got slower: by more than eleven seconds, or by more than a whole minute */
 #define LEFT_S 5                                            /* one step, in seconds */
@@ -2285,7 +2286,7 @@ static void nv_rounds(int page) {                          /* its circles fall i
     if (offer && !nv.yes) { const bool asks = !upd_auto_on() && !upd_would_lose(); const int more = asks ? 0 : 7; round_two(nv.no = button(nv.s, MENU_UPD_CANCEL, nv_not, LV_EVENT_CLICKED, true), false, true, more); round_two(nv.yes = button(nv.s, MENU_UPD_INSTALL, nv_yes, LV_EVENT_CLICKED, false), true, false, more); nv_round(nv.no); nv_round(nv.yes);
         if (asks) { const sign_what w = { .label = MENU_UPD_ITSELF, .caps = set_caps != 0, .on = upd_auto_on }; nv.auto_ = sign_make(nv.s, &w, LCD_R, LCD_R + STY_OFFER_AUTO_Y * LCD_R, LIGHT, NAVY); lv_obj_add_event_cb(nv.auto_, nv_auto, LV_EVENT_CLICKED, NULL); } }   /* why it asks: the same switch as in Software update, for the next ones */
     if (now && !nv.now) { nv.now = round_of(nv.s, MENU_UPD_NOW, nv_now, LV_EVENT_CLICKED, NV_NOW_R); round_falls(nv.now, 0, 60); nv_round(nv.now); }
-    lv_obj_align(nv.hint, LV_ALIGN_CENTER, 0, (int)lrintf((offer ? -36 : now ? 50 : 120) * STY_GLASS));
+    lv_obj_align(nv.hint, LV_ALIGN_CENTER, 0, (int)lrintf((offer ? STY_UPDATE_CLOSES_Y : now ? STY_UPDATE_SWIPE_LOW_Y : STY_UPDATE_SWIPE_Y) * STY_GLASS));
 }
 static void nv_at(int page) {
     if (page == NV_SPEECH) { nv_says(nv.title, ""); nv_says(nv.what, speech_packed() ? "" : MENU_UPD_LOADING); nv_says(nv.hint, speech_packed() ? "" : MENU_UPD_SWIPE); nv_size(0, 0); return; }
@@ -2341,8 +2342,8 @@ static lv_obj_t *nv_line(const char *t, const lv_font_t *f, float y) { lv_obj_t 
 static void nv_open(void) {
     scr_bg = scr_ink = 0; lv_obj_t *s = new_screen(); keep_awake = true; nv.s = s;
     nv.ring = fill_ring(s, LCD_R, LCD_R, LCD_R - 7.5f, 7, 135, 270, QUIET); lv_arc_set_value(nv.ring, nv.page == NV_LAST ? (int)(1000 * nv.left / LAST_S) : 0);
-    nv.title = nv_line(MENU_UPD_OFFER, &lv_font_montserrat_20, -132); nv.ver = nv_line("", &lv_font_montserrat_28, -94); char had[UPD_HAVE_ROOM] = ""; if (nv.page != NV_SPEECH) { nv_version(); upd_have(had, NULL); } else snprintf(had, sizeof had, "%s", speech_packed() ? W_SPEECH_GETS_READY : W_SPEECH_GETTING_IT); nv_line(had, &lv_font_montserrat_18, -64);
-    nv.what = nv_line("", &lv_font_montserrat_18, -30); nv.num = nv_line("0%", &percent_48, 6); nv.got = nv_line("", &lv_font_montserrat_18, 48); nv.size = nv_line("", &lv_font_montserrat_18, 48); nv.time = nv_line("", &lv_font_montserrat_18, 70); nv.hint = nv_line("", &lv_font_montserrat_18, 120); lv_obj_set_style_text_color(nv.hint, SOFT, 0); nv_at(nv.page);
+    nv.title = nv_line(MENU_UPD_OFFER, &lv_font_montserrat_20, STY_UPDATE_TITLE_Y); nv.ver = nv_line("", &lv_font_montserrat_28, STY_UPDATE_VERSION_Y); nv.when = nv_line("", &lv_font_montserrat_18, STY_UPDATE_WHEN_Y); char had[UPD_HAVE_ROOM] = ""; if (nv.page != NV_SPEECH) { nv_version(); upd_have(had, NULL); } else snprintf(had, sizeof had, "%s", speech_packed() ? W_SPEECH_GETS_READY : W_SPEECH_GETTING_IT); nv_line(had, &lv_font_montserrat_18, STY_UPDATE_HAVE_Y);
+    nv.what = nv_line("", &lv_font_montserrat_18, STY_UPDATE_WHAT_Y); nv.num = nv_line("0%", &percent_48, STY_UPDATE_PART_Y); nv.got = nv_line("", &lv_font_montserrat_18, STY_UPDATE_GOT_Y); nv.size = nv_line("", &lv_font_montserrat_18, STY_UPDATE_GOT_Y); nv.time = nv_line("", &lv_font_montserrat_18, STY_UPDATE_LEFT_Y); nv.hint = nv_line("", &lv_font_montserrat_18, STY_UPDATE_SWIPE_Y); lv_obj_set_style_text_color(nv.hint, SOFT, 0); nv_at(nv.page);
     lv_obj_add_event_cb(s, nv_gone, LV_EVENT_DELETE, NULL);
 #if SPEAKS
     if (nv.page == NV_SPEECH) add_back(s, speech_back); else
@@ -3652,10 +3653,8 @@ static int menu_from(const char *key, const menu_do *does, int nd, menu_item *ou
             }
     return n;
 }
-static const char *menu_title(const char *key) {           /* the screen's title from the file */
-    static char buf[2][80]; static int k; char *b = buf[k ^= 1];
-    const menu_screen *sc = menu_find(key); crash_page(key); snprintf(b, sizeof buf[0], "%s", sc ? LT(sc->title) : "");
-    return b[0] ? b : NULL;
+static const char *menu_title(const char *key) {           /* the screen's title from the file, the word itself: it can be kept */
+    const menu_screen *sc = menu_find(key); crash_page(key); const char *const t = sc ? LT(sc->title) : ""; return t[0] ? t : NULL;
 }
 #define MENU_N(a) ((int)(sizeof (a) / sizeof (a)[0]))
 #define MENU_TITLE_SINKS 13
@@ -6081,8 +6080,9 @@ static void screen_upd(lv_event_t *e) {
     it[n++] = menu_back(upd_of_about ? screen_about : screen_general);
     lv_obj_t *s = new_screen(); page_is(s, screen_upd); static char say[300]; char why[200] = "", v[40]; const newer_t *w = newer(); const bool there = w->version[0] && release_newer(w->version, PUCK_VERSION); static EXT_RAM_BSS_ATTR tab_row r[4]; int m = 0;
     const bool newest = !there && (w->state == NEWER_LATEST || setting_int("look_for", 0) == (int)release_number(newer_have())); const char *const have = newer_have();
-    if (*have && strcmp(have, "0.0.0")) { snprintf(v, sizeof v, "%s%s%s", have, newest ? ", " : "", newest ? MENU_UPD_NEWEST : ""); for (char *q = strchr(v, ' '); q && (q = strchr(q + 1, ' '));) { memmove(q + 2, q + 1, strlen(q)); memcpy(q, NB, 2); } r[m++] = says_row(MENU_UPD_HAVE, v); } if (there) r[m++] = says_row(MENU_UPD_CAN_GET, w->version); if (newest) m += when_row(&r[m], MENU_UPD_CHECKED, setting_int("look_at", 0));
-    upd_why(why, sizeof why); { const int left = upd_off_s(); if (there && left > 0) { struct tm t; char at[24]; clock_soon(left, &t); clock_hm(at, sizeof at, &t); r[m++] = says_row(MENU_UPD_PUT_OFF, at); } } foot_next = &lv_font_montserrat_16; foot_columns(r, m, why, say, sizeof say); foot_air = STY_MAP_LINES; marble_menu(s, menu_title("update"), it, n, say); show(s);
+    const int left = there ? upd_off_s() : 0; if (!there) upd_why(why, sizeof why);   /* three lines are what there is room for: with a version to be had, that one, since when, and then the one that is here or until when it is put off */
+    if (*have && strcmp(have, "0.0.0") && left <= 0) { snprintf(v, sizeof v, "%s%s%s", have, newest ? ", " : "", newest ? MENU_UPD_NEWEST : ""); for (char *q = strchr(v, ' '); q && (q = strchr(q + 1, ' '));) { memmove(q + 2, q + 1, strlen(q)); memcpy(q, NB, 2); } r[m++] = says_row(MENU_UPD_HAVE, v); } if (there) { r[m++] = says_row(MENU_UPD_CAN_GET, w->version); if (left <= 0) m += when_row(&r[m], MENU_UPD_RELEASED, newer_when()); } if (newest) m += when_row(&r[m], MENU_UPD_CHECKED, setting_int("look_at", 0));
+    { if (left > 0) { struct tm t; char at[24]; clock_soon(left, &t); clock_hm(at, sizeof at, &t); r[m++] = says_row(MENU_UPD_PUT_OFF, at); } } foot_next = &lv_font_montserrat_16; foot_columns(r, m, why, say, sizeof say); foot_air = STY_MAP_LINES; marble_menu(s, menu_title("update"), it, n, say); foot_tabs = NULL; show(s);
 }
 #endif
 #endif
@@ -8180,7 +8180,7 @@ void ui_safe(void) {
 enum { SHOW_BEGIN = -1, SHOW_WAKE = -2 };                   /* how it starts: from the beginning, or he only wakes up; else straight at a stage */
 static struct {
     bool on, glance, plain, fresh, own, here, still, waking, rest, later, eyes_too, head, av, came, mine; lv_obj_t *scr, *net; lv_color_t pair[2]; lv_timer_t *clock; show_light light;   /* own: his eyes were on the screen; here: he wakes up on the screen, at his place there, and nothing else of it changes; glance: it is only looked at, and any touch ends it; still: he is in the middle from the start; waking: he only wakes up; rest: nobody asked for it, it is the screensaver; later: the picture of the screen is made when it's needed; av: it isn't his own show, but an avatar, or a clock with or without somebody in it, on a page of its own: js/avatar-stage.js draws all of it, in page; came: his first picture is there, and until then, wait, the screen stays as it is, and idle0 is how long nobody had touched it; mine: own, had it been Jonemo */
-    float x, y, e, t, out, f, u, f0, u0; int rounds; uint32_t last, idle0; uint16_t *page, *under; him_pic *eyes, *asks, *pic; lv_color_t ink, paper; film_word tip[SAYS]; bool on_bulb, bent, behind; float low, small, said, wait, bx, by, bk; uint16_t *box;   /* x, y, e: his eyes on the screen, from its middle; f: how much of the page is there; u: how far he is on his way to the middle; page: the page with nothing on it; under: the screen; bent, box, bx, by, bk: he is in the edge (bounce.c): his picture without the dent, upright in its middle as much as he is turned, his ink against his page, and how the glass lies over it; tip: how to wake him; on_bulb: the finger is on it; low, small: where he stands and how big while they are up */
+    float x, y, e, t, out, f, u, f0, u0; int rounds; uint32_t last, idle0; uint16_t *page, *under; him_pic *eyes, *asks, *pic; lv_color_t ink, paper; film_word tip[SAYS]; bool on_bulb, bent, behind, locked; float lock_s, low, small, said, wait, bx, by, bk; uint16_t *box;   /* x, y, e: his eyes on the screen, from its middle; f: how much of the page is there; u: how far he is on his way to the middle; page: the page with nothing on it; under: the screen; bent, box, bx, by, bk: he is in the edge (bounce.c): his picture without the dent, upright in its middle as much as he is turned, his ink against his page, and how the glass lies over it; tip: how to wake him; on_bulb: the finger is on it; low, small: where he stands and how big while they are up */
 } sw;
 static lv_obj_t *plays; static lv_event_cb_t plays_go; static void show_here(lv_obj_t *s, lv_event_cb_t go) { plays = s; plays_go = go; page_is(s, go); }   /* a page without circles where he may play too, and what opens it */
 static float show_random(void) { return esp_random() / 4294967296.0f; }
@@ -8233,10 +8233,11 @@ static void show_paint(uint16_t *px, int stride, int x1, int y1, int x2, int y2)
         if (!m) memcpy(o, b, 2 * (size_t)w); else for (int x = 0; x < w; x++) o[x] = mix32(b[x], g[x], m);
         memcpy(row, o, 2 * (size_t)w); show_him(row, w, x1, y, x2, y); dome_over(row, w, o, w, x1, y, x2, y); for (int x = 0; x < w; x++) if (row[x] != o[x]) o[x] = mix32(o[x], row[x], m);
     }
-    if (m >= 32 || sw.here) { show_him(px, stride, x1, y1, x2, y2); dome_over(px, stride, (sw.here ? sw.under : sw.page) + y1 * FILM_W + x1, FILM_W, x1, y1, x2, y2); }   /* the glass is over him too, not only over the page */
-    if (sw.eyes_too) him_rows(sw.eyes, px, stride, x1, y1, x2, y2);
+    const bool all = m >= 32 || sw.here; if (!all && sw.eyes_too) him_rows(sw.eyes, px, stride, x1, y1, x2, y2);
     if (bulb_there()) him_rows(sw.asks, px, stride, x1, y1, x2, y2);
     for (int i = 0; i < SAYS; i++) if (sw.tip[i].a && sw.tip[i].opa > .02f) film_word_rows(&sw.tip[i], px, stride, x1, y1, x2, y2);
+    if (all) for (int y = y1; y <= y2; y++) { uint16_t row[FILM_W], *const o = px + (y - y1) * stride; memcpy(row, o, 2 * (size_t)w); show_him(o, stride, x1, y, x2, y); if (!bounce_on()) dome_over(o, stride, row, w, x1, y, x2, y); }   /* he goes in front of the lock and the line that says how to wake him. The glass is over him too, not only over the page, but on his way across it: there its shade would hide the very edge that he touches */
+    if (all && sw.eyes_too) him_rows(sw.eyes, px, stride, x1, y1, x2, y2);
 }
 static void show_says(int i) { const char *const t = lights_say(i); heap_caps_free(sw.tip[i].a); sw.tip[i].a = NULL; film_mask(&sw.tip[i], t, (int)strlen(t), says_font(i)); }
 static void show_word(int i, float y, float opa) { film_word *const t = &sw.tip[i]; t->x = LCD_R; t->y = LCD_R + y; t->opa = opa; t->ink = lv_color_to_u16(sw.ink); }
@@ -8345,7 +8346,7 @@ static void show_tick(lv_timer_t *t) {
     } else if (sw.here) sw.t += dt; else { sw.t += dt; sw.f = in_out(sw.t * 1000 / STY_SHOW_FADE_MS); sw.u = sw.still ? 1 : in_out((sw.t * 1000 - STY_SHOW_FADE_MS) / STY_SHOW_MOVE_MS); }
     if (sw.said > 0) sw.said = LV_MAX(0.0f, sw.said - dt);
     if (sw.on_bulb) bulb_step(dt); else if (!sw.out && !sw.waking) {
-        light_tick(&sw.light, dt); if (pn.locked) bulb_locks(); else if (sw.light.offer) { if (!bulb_there()) bulb_comes(set_kept); bulb_stays(); }   /* with the line that says how to wake him */
+        light_tick(&sw.light, dt); if (pn.locked) { if (!sw.locked) sw.lock_s = STY_WAKE_SAYS_S; sw.locked = true; if (sw.lock_s > 0 || wake_told()) bulb_locks(); sw.lock_s -= dt; } else if (sw.light.offer) { if (!bulb_there()) bulb_comes(set_kept); bulb_stays(); }   /* with the line that says how to wake him */
         show_level(sw.light.level); if (sleep_stage == 2) bulb_ends(); bulb_step(dt);
     }
     if (sw.out > 0) { bulb_goes(); bulb_step(dt); }
@@ -8366,7 +8367,7 @@ static void show_start(int how, bool slept) {               /* slept: he really 
     sw.own = him_on(s) && !him_light && page_who < 2; sw.here = sw.waking && sw.own && !sleep_stage; sw.x = sw.own ? him_x - LCD_R : 0; sw.y = (sw.own ? eye_at : STY_FACE_EYE_Y) - LCD_R; sw.e = sw.own ? eye_r : STY_FACE_EYE_PX; sw.mine = sw.own; sw.av = sw.came = sw.plain = false; sw.wait = 0;
     const bool lit = !sw.waking || !sleep_stage; if (sw.here) show_under(); else if (lit) display_picture(sw.under); sw.later = !sw.here && (sw.waking || mm_timer || arr.timer); sw.t = lit ? 0 : 100; sw.f = sw.u = lit ? 0 : 1; show_page();
     light_init(&sw.light, rests_after(), 0, 0); lights_of(&sw.light); sw.light.sure_s = STY_SHOW_SURE_S; sw.light.stay_s = STY_WAKE_STAY_S; sw.light.idle = sw.waking ? 0 : lv_display_get_inactive_time(NULL) / 1000.0f; if (how == SHOW_BEGIN && sw.light.idle < sw.light.sleep_s + 1) sw.light.idle = sw.light.sleep_s - .01f;   /* he falls asleep now */
-    wake_open(); bulb_ends(); sw.on_bulb = false; show_says(SAY_WAKE);
+    wake_open(); bulb_ends(); sw.on_bulb = sw.locked = false; show_says(SAY_WAKE);
     show_look look = { .day = lv_color_brightness(sw.paper) > lv_color_brightness(sw.ink), .fall_s = mo_fall(), .random = show_random, .pic = ROOMY && (sw.waking || !saver_who()) ? sw.pic : NULL }; look.dark = look.day ? sw.ink : sw.paper; look.light = look.day ? sw.paper : sw.ink;
     for (int i = 0; i < 5; i++) { look.marbles[i] = lv_color_to_u16(lv_color_hex(pal_def[i + 1][0])); look.deep[i] = lv_color_to_u16(lv_color_hex(pal_def[i + 1][1])); }   /* Glacier, Burgundy, Lavender, Sage, Citrus */
     if (!sw.waking) { him_eyes(-1, 0, 0); him_clock(-1, 0, false); } show_open((show_parts){ (him_has){ .brow = face_set[F_BROW] != 0, .lash = face_set[F_LASH] != 0, .nose = face_set[F_NOSE] != 0, .mouth = face_set[F_MOUTH] != 0 }, face_set[F_HANDS] != 0, him_owns() }, &look); him_pose was = him_now(); was.lid = was.lidR = 0; was.pr = STY_FACE_PUPIL;

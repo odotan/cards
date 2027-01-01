@@ -370,18 +370,19 @@ static void pin_turns_off(lv_event_t *e) {
 /* ---- Settings > Security > PIN code ---- */
 static int pin_wait_at(void) { const int s = setting_int("pin_wait", SET_DEF_PIN_WAIT); int at = 0; for (int i = 0; i < MENU_PIN_WAITS_N; i++) if (MENU_PIN_WAITS[i].s <= s) at = i; return at; }
 static void pin_wait_item(void *ctx, int i, char *b, size_t n, const lv_image_dsc_t **pic) { snprintf(b, n, "%s", LT(MENU_PIN_WAITS[i].name)); }
-static struct { lv_obj_t *s, *ok, *says; int to; bool first; } waits;      /* ok: there only while it stands on a longer time than the one that counts; to: that longer one; first: right after a new PIN, when any of them counts at once and the OK leads on */
-static void pin_wait_gone(lv_event_t *e) { if (lv_event_get_target(e) == waits.s) waits.s = waits.ok = waits.says = NULL; }
+static struct { lv_obj_t *s, *ok, *sub, *says; int to; bool first; } waits;      /* ok: there only while it stands on a longer time than the one that counts; to: that longer one; first: right after a new PIN, when any of them counts at once and the OK leads on */
+static void pin_wait_gone(lv_event_t *e) { if (lv_event_get_target(e) == waits.s) waits.s = waits.ok = waits.sub = waits.says = NULL; }
 static void screen_pin_wait(lv_event_t *e);
 static void pin_wait_kept(void) { setting_save_int("pin_wait", MENU_PIN_WAITS[waits.to].s); screen_pin_wait(NULL); }
 static void pin_wait_ok(lv_event_t *e) { pin_act(NULL, pin_wait_kept, screen_pin_wait); }
+static const char *wait_from(void) { return he_naps() ? MENU_PIN_WAIT : MENU_PIN_WAIT_DARK; }
 static void pin_wait_turned(void *ctx, int i, bool done) {   /* less time counts at once, more only after the PIN */
     if (!done || !waits.s) return; if (waits.first) { setting_save_int("pin_wait", MENU_PIN_WAITS[i].s); return; } const bool more = i > pin_wait_at(); waits.to = i; if (!more) setting_save_int("pin_wait", MENU_PIN_WAITS[i].s);
-    lv_obj_update_flag(waits.ok, LV_OBJ_FLAG_HIDDEN, !more); lv_label_set_text(waits.says, more ? MENU_PIN_LONGER : MENU_PIN_ALWAYS);
+    lv_obj_update_flag(waits.ok, LV_OBJ_FLAG_HIDDEN, !more); lv_obj_set_width(waits.sub, 290); lv_label_set_text(waits.sub, more ? MENU_PIN_LONGER : wait_from()); lv_obj_update_flag(waits.says, LV_OBJ_FLAG_HIDDEN, more);   /* the OK lies where the last line was */
 }
 static void waits_page(bool first) {
-    lv_obj_t *s = new_screen(); waits.s = s; waits.first = first; lv_obj_add_event_cb(s, pin_wait_gone, LV_EVENT_DELETE, NULL); menu_heading(s, PAGE_PIN_WAIT); carousel_make(s, LCD_R, LCD_R + 2, &(carousel){ .up = true, .n = MENU_PIN_WAITS_N, .wide = 220, .item = pin_wait_item, .turned = pin_wait_turned, .ink = LIGHT }, pin_wait_at());
-    lv_obj_t *t = text(s, he_naps() ? MENU_PIN_WAIT : MENU_PIN_WAIT_DARK, &lv_font_montserrat_18, 260); lv_obj_set_style_text_color(t, SOFT, 0); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, STY_PIN_WAIT_SUB_Y); t = waits.says = text(s, first ? "" : MENU_PIN_ALWAYS, &lv_font_montserrat_18, 250); lv_obj_set_style_text_color(t, SOFT, 0); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, STY_PIN_WAIT_SAYS_Y);
+    lv_obj_t *s = new_screen(); waits.s = s; waits.first = first; lv_obj_add_event_cb(s, pin_wait_gone, LV_EVENT_DELETE, NULL); menu_heading(s, PAGE_PIN_WAIT); carousel_make(s, LCD_R, LCD_R + (int)lrintf(STY_PIN_WAIT_WHEEL_Y * LCD_R), &(carousel){ .up = true, .high = (int)lrintf(STY_PIN_WAIT_WHEEL_HIGH * LCD_R), .step_deg = STY_PIN_WAIT_WHEEL_STEP_DEG, .n = MENU_PIN_WAITS_N, .wide = (int)lrintf(STY_PIN_WAIT_WHEEL_WIDE * LCD_R), .item = pin_wait_item, .turned = pin_wait_turned, .ink = LIGHT }, pin_wait_at());
+    lv_obj_t *t = waits.sub = text(s, wait_from(), &lv_font_montserrat_18, 280); lv_obj_set_style_text_color(t, SOFT, 0); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, STY_PIN_WAIT_SUB_Y); t = waits.says = text(s, first ? "" : MENU_PIN_ALWAYS, &lv_font_montserrat_18, 250); lv_obj_set_style_text_color(t, SOFT, 0); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, STY_PIN_WAIT_SAYS_Y);
     waits.ok = round_of(s, MENU_PIN_OK, first ? new_goes : pin_wait_ok, LV_EVENT_CLICKED, OK_R); add_back(s, first ? new_goes : screen_pin); if (first) { sheet_none(s); show(s); return; } lv_obj_add_flag(waits.ok, LV_OBJ_FLAG_HIDDEN); show_here(s, screen_pin_wait); show(s);
 }
 static void screen_pin_wait(lv_event_t *e) { waits_page(false); }

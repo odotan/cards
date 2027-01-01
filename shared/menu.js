@@ -815,7 +815,7 @@ window.SHARED_MENU = {
    ],
    "waits": [[0, "Immediately"], [30, "30 seconds"], [60, "1 minute"], [120, "2 minutes"], [300, "5 minutes"]],
    "words": {
-    "on": "On", "off": "Off", "wait": "after it goes to sleep", "wait_dark": "after the screen goes dark", "always": "The PIN is always asked for before signing", "longer": "A longer time needs your PIN",
+    "on": "On", "off": "Off", "wait": "after it goes to sleep", "wait_dark": "after the screen goes dark", "always": "Signing always asks for it", "longer": "Longer needs your PIN",
     "why": "It keeps out whoever picks the device up. Someone with a computer can still get in.", "set": "Set a PIN",
     "none_kept": "Save seed phrase to device memory is off, so none is kept here and there is nothing to lock.",
     "first": "Would you like to set up a PIN code?", "first_no": "Not now",
@@ -1027,7 +1027,7 @@ window.SHARED_MENU = {
    "leads": true,
    "inside": 0.17,
    "about": "Jonemo only (it joins Wi-Fi, loads a new version, installs it and restarts by itself, with as little to do as possible). One page does it all, whether somebody pressed Check now or he found it himself (main/ui.c nv); install, cancel: its two bars where it asks, closes: what is said there with a wallet open; words: wherever a new version is offered, on Jonemo, on jonemo.com/install and in the web app, it says both",
-   "words": { "have": "You have", "can_get": "You can get", "newest": "the latest", "checked": "Last checked", "put_off": "Put off until", "offer": "New update", "version": "Version", "loading": "Downloading", "writes": "Writing", "loaded": "Downloaded", "installs": "Updating in", "restarts": "Restarting", "of": "of", "mb": "MB", "speed_kb": "@ %d KB/s", "speed_b": "@ %d B/s", "time_left": "about %s remaining", "minute": "minute", "minutes": "minutes", "seconds": "seconds", "soon": "%s is almost ready", "again": "Jonemo looks again by himself in a minute", "swipe": "Swipe up to cancel", "plugged": "Keep it plugged in", "stop": "Cancel the update?", "stop_offer": "Update later?", "keep": "Keep updating", "now": "Update now", "cancel": "Cancel update", "later": "Later", "skip": "Skip this version", "install": "Update", "closes": "It closes your open wallet" },
+   "words": { "have": "You have", "can_get": "You can get", "newest": "the latest", "checked": "Last checked", "put_off": "Put off until", "offer": "New update", "version": "Version", "loading": "Downloading", "writes": "Writing", "loaded": "Downloaded", "installs": "Updating in", "restarts": "Restarting", "of": "of", "mb": "MB", "speed_kb": "@ %d KB/s", "speed_b": "@ %d B/s", "time_left": "about %s remaining", "minute": "minute", "minutes": "minutes", "seconds": "seconds", "soon": "%s is almost ready", "again": "Jonemo looks again by himself in a minute", "swipe": "Swipe up\nto cancel", "released": "Released", "plugged": "Keep it plugged in", "stop": "Cancel the update?", "stop_offer": "Update later?", "keep": "Keep updating", "now": "Update now", "cancel": "Cancel update", "later": "Later", "skip": "Skip this version", "install": "Update", "closes": "It closes your open wallet" },
    "items": [
     {
      "id": "upd_look",

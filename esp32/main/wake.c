@@ -9,6 +9,7 @@ static uint32_t came; static float says;                    /* when a finger bro
 void wake_open(void) { all.k = all.v = 0; held.on = false; came = 0; says = 0; }
 float wake_much(void) { return LV_CLAMP(0.0f, all.k, 1.0f); }
 float wake_says(void) { return LV_MAX(0.0f, 2 * wake_much() - 1) * LV_CLAMP(0.0f, says / STY_WAKE_SAYS_FADE_S, 1.0f); }
+bool wake_told(void) { return held.on || says > STY_WAKE_SAYS_FADE_S; }
 bool wake_down(show_light *l, float x, float y) {
     const bool was = l->offer || all.k > .1f; const uint32_t t = lv_tick_get(); if (light_touch(l) == SHOW_TOUCH_HOME) { held.on = false; return true; }
     says = STY_WAKE_SAYS_S; held.on = true; held.was = was; held.twice = came && t - came < STY_WAKE_TWICE_MS; held.high = y < STY_SHEET_FROM * 180; held.x = x; held.y = y; held.far = 0; held.t = t; came = was ? 0 : LV_MAX(t, 1u); return false;

@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.638",
+   "board": "big",
+   "file": "jonemo-big-v1.1.638.bin",
+   "sha256": "238d2eb8164116e5cc37be680ba8f9b53e69728842c1e66dc169d15d53f0c9b2",
+   "date": "2027-01-01",
+   "what": "A new version says when it was released, a taller wheel on Require PIN, and he lies against the edge when he bounces"
+ },
+ {
    "version": "1.1.637",
    "board": "big",
    "file": "jonemo-big-v1.1.637.bin",
    "sha256": "bef08a3727373e49b8cb58f7172eeca72048081812f912d6bb93afdfbf21b3ae",
    "date": "2027-01-01",
+   "signed": "2027-01-01T05:52:31Z",
    "what": "The clock and Jonemo are on the screensaver together, and the stripes at the top and bottom flow out the same way"
  },
  {

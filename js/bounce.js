@@ -20,8 +20,8 @@
         const h = hit; h.t += dt; const u = Math.max(0, h.t < h.t1 ? Math.sin(h.t / h.t1 * Math.PI / 2) : Math.cos((h.t - h.t1) / h.t2 * Math.PI / 2)) * h.deep, k = ease(h.t / (h.t1 + h.t2)); h.s += mix(h.along, h.to, k) * dt; q.va = mix(h.va, h.vb, k); q.a += q.va * dt; q.x = h.x + h.n[0] * u - h.n[1] * h.s; q.y = h.y + h.n[1] * u + h.n[0] * h.s; look();
         if (h.t < h.t1 + h.t2) return; q.vx = -h.n[0] * h.out - h.n[1] * h.to; q.vy = -h.n[1] * h.out + h.n[0] * h.to; after = { t: 0, i: h.i, deep: h.deep, r: h.r }; hit = null; if (t > S.for_s) home(S.back_s); return;
       }
-      go = Math.min(1, go + dt / .8); const g = ease(go); q.x += q.vx * g * dt; q.y += q.vy * g * dt; q.a += q.va * dt; q.va *= Math.exp(-dt * S.slow); const m = look(); held = m ? held + dt : 0; if (!m) return;
-      const into = q.vx * m.n[0] + q.vy * m.n[1]; if (into > 0) { bump(m, into); return; } const p = m.by * (S.pull + 40 * Math.max(0, held - .5)) * dt; q.x -= m.n[0] * p; q.y -= m.n[1] * p;   // another part of him turned into the edge while he is on his way in already: it eases him in, no new bump
+      go = Math.min(1, go + dt / .8); const g = ease(go); q.x += q.vx * g * dt; q.y += q.vy * g * dt; q.a += q.va * dt; q.va *= Math.exp(-dt * S.slow); const m = look(), deep = m && m.by > S.past; held = deep ? held + dt : 0; if (!deep) return;
+      const into = q.vx * m.n[0] + q.vy * m.n[1]; if (into > 0) { bump(m, into); return; } const p = (m.by - S.past) * (S.pull + 40 * Math.max(0, held - .5)) * dt; q.x -= m.n[0] * p; q.y -= m.n[1] * p;   // another part of him turned into the edge while he is on his way in already: it eases him in, no new bump
     }
     function home(s) { if (phase === 2 && back.s - back.t <= s) return; const g = hit || phase !== 1 ? 0 : ease(go); back = { t: 0, s, x: q.x, y: q.y, k: q.k, a: near(q.a), vx: q.vx * g * s, vy: q.vy * g * s, va: phase === 1 ? cl(q.va * s, -1.5, 1.5) : 0 }; phase = 2; hit = null; }
     return {

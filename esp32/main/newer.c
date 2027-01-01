@@ -121,6 +121,8 @@ static void signed_note(const release_t *r, bool runs) {
 }
 int64_t newer_signed(void) { const int n = (int)release_number(newer_have()); return !n ? 0 : setting_int("sign_ver", 0) == n ? setting_int("sign_at", 0) : setting_int("sign_ver2", 0) == n ? setting_int("sign_at2", 0) : 0; }
 
+static int64_t st_when; int64_t newer_when(void) { return st.version[0] ? st_when : 0; }
+
 static const char *look(release_t *r) {                     /* NULL: it is known now; else what went wrong, for the screen */
     char b[1024]; int n = 0, k;
     for (int t = 0; t < 3 && !n && !stop; t++) {            /* a line that doesn't open at once is tried again before anybody is told */
@@ -257,7 +259,7 @@ static void look_up(newer_how how) {
     const char *bad = NULL; static release_t r; newer_state to = NEWER_FAILED; memset(&dg, 0, sizeof dg); const net_result j = net_join(NULL, NULL, 20000);
     if (j != NET_JOINED) bad = j == NET_WRONG_PASSWORD ? W_UPDATE_WI_FIS_PASSWORD_HAS_CHANGED : j == NET_NO_SUCH ? W_UPDATE_WI_FI_NOT_REACH : W_UPDATE_WI_FI_DID_NOT_ANSWER;
     else if (!(bad = look(&r))) {
-        strlcpy(st.version, r.version, sizeof st.version);
+        st_when = release_when(&r); strlcpy(st.version, r.version, sizeof st.version);
         if (!strcmp(r.version, newer_have()) && release_ours(&r)) signed_note(&r, true);
         if (release_number(newer_have()) && !release_newer(r.version, newer_have())) { to = NEWER_LATEST; if (clock_known()) { setting_save_int("look_at", (int)time(NULL)); setting_save_int("look_for", (int)release_number(newer_have())); } }   /* 0.0.0: there is none, so any is taken; when it was found to be the newest is kept for the page that says so */
         else if (!release_ours(&r)) { if (release_key_there() && r.no_sig) { to = NEWER_SOON; strlcpy(st.msg, W_UPDATE_ALMOST_READY_TRY_AGAIN_MINUTE, sizeof st.msg); } else if (release_key_there()) bad = W_UPDATE_NEW_VERSION_NOT_SIGNED_BY_US; else to = NEWER_FOUND; }

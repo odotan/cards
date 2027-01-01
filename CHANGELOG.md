@@ -2,6 +2,17 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.638 (2027-01-01)
+
+A new version says when it was released, the times of Require PIN stand on a taller wheel, and crossing the screensaver he lies right against the edge
+- Software update: under "Version 1.1.N" stands when it was released, the day and the time of its signature, in the time zone and the 12- or 24-hour way of the clock here. The Software update page says it too where there is a version to be had. Lines that had no room there used to turn up on the next page.
+- While a new version comes there is more room between its speed and how long it still takes, and "Swipe up to cancel" stands in two rows near the lower edge. All places of that page are numbers in the styles.
+- Require PIN: a taller wheel that turns more gently, with four or five of its times in view and the one in front larger. Its two lines are short ones now.
+- Screensaver: as he crosses the glass he goes 8 points further out before he turns round and is pushed in against the edge, so that a good part of him touches it. Until now it could be the tip of a hat or a bow tie alone, and the shade at the glass's edge made that hard to see; on the way across that shade no longer lies over him. The same in the app, but for the shade.
+- Screensaver: the lock fades after three seconds, like "Swipe up to unlock", and a touch brings both back. He goes in front of both.
+- Settings > Security: the circle of Wallets could have another page's name.
+- The app's opening: the light ring grows out past the edge of the round screen and becomes the line around it. Until then there is no such line.
+
 ## v1.1.637 (2027-01-01)
 
 The clock is there together with him on the screensaver, and the stripes at the top and the bottom leave the same way

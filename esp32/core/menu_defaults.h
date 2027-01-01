@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: 3713f33f8d96d0448c1de6371e687346e46a82cd2dd6be7b2b947f1052f44120 */
+/* SHA-256 of shared/menu.js: 9dcc25374f9b5c748cc5ad032cb0e4fd19c463835cc757563454ea254eaf46e9 */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -241,8 +241,8 @@ static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a seed phrase", 
 #define MENU_PIN_OFF LT("Off")
 #define MENU_PIN_WAIT LT("after it goes to sleep")
 #define MENU_PIN_WAIT_DARK LT("after the screen goes dark")
-#define MENU_PIN_ALWAYS LT("The PIN is always asked for before signing")
-#define MENU_PIN_LONGER LT("A longer time needs your PIN")
+#define MENU_PIN_ALWAYS LT("Signing always asks for it")
+#define MENU_PIN_LONGER LT("Longer needs your PIN")
 #define MENU_PIN_WHY LT("It keeps out whoever picks the device up. Someone with a computer can still get in.")
 #define MENU_PIN_SET LT("Set a PIN")
 #define MENU_PIN_NONE_KEPT LT("Save seed phrase to device memory is off, so none is kept here and there is nothing to lock.")
@@ -525,7 +525,8 @@ static const uint8_t MENU_REC_TINTS[8] = { 5, 3, 4, 0, 8, 7, 6, 1 };
 #define MENU_UPD_SECONDS LT("seconds")
 #define MENU_UPD_SOON LT("%s is almost ready")
 #define MENU_UPD_AGAIN LT("Jonemo looks again by himself in a minute")
-#define MENU_UPD_SWIPE LT("Swipe up to cancel")
+#define MENU_UPD_SWIPE LT("Swipe up\nto cancel")
+#define MENU_UPD_RELEASED LT("Released")
 #define MENU_UPD_PLUGGED LT("Keep it plugged in")
 #define MENU_UPD_STOP LT("Cancel the update?")
 #define MENU_UPD_STOP_OFFER LT("Update later?")

@@ -43,8 +43,8 @@ static void moves(float dt) {
         h->s += mix(h->along, h->to, k) * dt; q.va = mix(h->va, h->vb, k); q.p.a += q.va * dt; q.p.x = h->x + h->nx * u - h->ny * h->s; q.p.y = h->y + h->ny * u + h->nx * h->s; look(); if (h->t < h->t1 + h->t2) return;
         q.vx = -h->nx * h->out - h->ny * h->to; q.vy = -h->ny * h->out + h->nx * h->to; q.after = (__typeof__(q.after)){ true, 0, h->deep, h->r, h->i }; h->on = false; if (q.t > STY_BOUNCE_FOR_S) home(STY_BOUNCE_BACK_S); return;
     }
-    q.go = cl(q.go + dt / .8f, 0, 1); const float g = ease(q.go); q.p.x += q.vx * g * dt; q.p.y += q.vy * g * dt; q.p.a = around(q.p.a + q.va * dt); q.va *= 1 - dt * STY_BOUNCE_SLOW; const past *const m = look(); q.held = m ? q.held + dt : 0; if (!m) return;
-    const float into = q.vx * m->nx + q.vy * m->ny; if (into > 0) { bump(m, into); return; } const float p = m->by * (STY_BOUNCE_PULL + 40 * (q.held > .5f ? q.held - .5f : 0)) * dt; q.p.x -= m->nx * p; q.p.y -= m->ny * p;   /* another part of him turned into the edge while he is on his way in already: it eases him in, no new bump */
+    q.go = cl(q.go + dt / .8f, 0, 1); const float g = ease(q.go); q.p.x += q.vx * g * dt; q.p.y += q.vy * g * dt; q.p.a = around(q.p.a + q.va * dt); q.va *= 1 - dt * STY_BOUNCE_SLOW; const past *const m = look(); const bool deep = m && m->by > STY_BOUNCE_PAST; q.held = deep ? q.held + dt : 0; if (!deep) return;
+    const float into = q.vx * m->nx + q.vy * m->ny; if (into > 0) { bump(m, into); return; } const float p = (m->by - STY_BOUNCE_PAST) * (STY_BOUNCE_PULL + 40 * (q.held > .5f ? q.held - .5f : 0)) * dt; q.p.x -= m->nx * p; q.p.y -= m->ny * p;   /* another part of him turned into the edge while he is on his way in already: it eases him in, no new bump */
 }
 void bounce_shape(const float reach[2 * BOUNCE_N]) { q.far = 0; for (int i = 0; i < BOUNCE_N; i++) { q.reach[i] = reach[i]; q.at[i] = reach[BOUNCE_N + i]; if (reach[i] > q.far) q.far = reach[i]; } }
 bool bounce_start(const float reach[2 * BOUNCE_N], float mid, float (*random)(void)) {
