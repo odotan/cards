@@ -1088,6 +1088,7 @@ window.SHARED_MENU = {
      },
      "about": "On: a new version goes on by itself after a countdown that a swipe up calls off, and he asks only where something would be lost. It turns the other one on, and goes off with it"
     },
+    {"id": "upd_no_pin", "label": "Update without PIN", "look": ["Silver", false], "row": "middle", "on": ["puck"], "when": "pin", "toggle": {"key": "upd_no_pin", "names": ["Off", "On"]}, "about": "Only while a PIN is set. Off: the PIN is asked for before a new version is taken. On: it goes as if there were none, and with Auto update by itself. Turning it on asks for the PIN"},
     {
      "id": "look_now",
      "label": "Check now",

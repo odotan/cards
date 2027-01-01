@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.648",
+   "board": "big",
+   "file": "jonemo-big-v1.1.648.bin",
+   "sha256": "20289101046032d7cb3a055aa70007438d4d6ac5a7ddd3362a6aa3b2612d2590",
+   "date": "2027-01-01",
+   "what": "Software update: a switch Update without PIN, only while a PIN is set, off at first"
+ },
+ {
    "version": "1.1.647",
    "board": "big",
    "file": "jonemo-big-v1.1.647.bin",
    "sha256": "5d82de2a93a0bcfc4e009506799b7fd9ce8735d27d94b7ed8f4edf52d964ef0b",
    "date": "2027-01-01",
+   "signed": "2027-01-01T14:48:20Z",
    "what": "Receive a seed phrase by sound in the web app too"
  },
  {

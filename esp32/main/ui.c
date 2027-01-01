@@ -2082,7 +2082,7 @@ static void away_home(void); static void upd_over(lv_event_t *e) { away_home(); 
 #else
 static void screen_upd(lv_event_t *e);
 #endif
-static bool upd_yes, upd_needs_pin(void); static void upd_forget(void), upd_pin(void (*then)(void), lv_event_cb_t back);   /* pin_ui.inc */
+static bool upd_yes, upd_needs_pin(void), upd_free_on(void); static void upd_forget(void), upd_pin(void (*then)(void), lv_event_cb_t back);   /* pin_ui.inc */
 static void screen_settings(lv_event_t *e); static void screen_net(lv_event_t *e); static void screen_net_new(lv_event_t *e); static void screen_update(lv_event_t *e); static void screen_look(lv_event_t *e); static bool on_home(void); static void upd_offer(lv_event_cb_t back, bool goes);
 /* What needs a Wi-Fi leads into connecting to one, and everything about it ends in upd_home. net_wants: the switch that was turned on without one, which only goes on once there is one; net_then: where the first setup goes on */
 static enum { WANTS_NONE, WANTS_LOOK, WANTS_AUTO } net_wants; static void (*net_then)(void);
@@ -3808,7 +3808,7 @@ static void mm_radii(const menu_item *items, int n, float *out) {   /* the ones 
         r = LV_MIN(r, prev); prev = r; r = LV_MAX(r, mm_least(&items[i])); out[i] = items[i].r ? LV_MAX(items[i].r, mm_least(&items[i])) : r;
     }
 }
-static struct { float x[MM_MAX], y[MM_MAX], r[MM_MAX]; circle_fall fall; words_t head, foot; float eye; bool bare; } lay;   /* bare: it has no bottom arc, as Home; fall: the way the ones inside come down, in radii */
+static struct { float x[MM_MAX], y[MM_MAX], r[MM_MAX]; circle_fall fall; words_t head, foot; float eye, aside; bool bare; } lay;   /* aside: how far right of the glass's middle the switches stand whose names end there, for a long name's sake, in pixels, and the lines under them with them; bare: it has no bottom arc, as Home; fall: the way the ones inside come down, in radii */
 #define SPOTS (29 * 41)
 static float head_top;                                      /* nothing of the block stands higher than this */
 static bool head_mid;                                       /* only on the middle line from top to bottom: his eyes on Home, which are never to one side */
@@ -3902,10 +3902,13 @@ static float map_open(const menu_item *items, int n) { float r[MM_MAX] = { 0 }; 
 static bool map_soon(const menu_item *items, int n, float small) { float r[MM_MAX]; circle_at c[MM_MAX]; int at[MM_MAX]; mm_radii(items, n, r); return circles_soon(c, map_circles(items, n, r, small, c, at)); }   /* a screen that may be opened next */
 /* The signs' places, in the list's own order: rows of three, or a list. The name goes at the top, and the circles have what is left under them. layFor in js/circle.js */
 static float sign_row = STY_SIGNS_ROW;                     /* from one row to the next, less on a page that is full */
+static int middle_wide(const menu_item *it, const lv_font_t *f) { char b[64]; snprintf(b, sizeof b, "%s", it->label ? it->label : ""); if (set_caps) lang_caps(b); return text_w(b, f); }
+static float middle_half(float y) { return rows_half(y - LCD_R, 8, LCD_R) - STY_LINES_TAB / 2.0f; }   /* the room from the middle to the glass */
 static int sign_rows(const menu_item *items, int n, float *low) {
-    int all = 0, k = 0; bool tall = false, list = false; for (int i = 0; i < n; i++) if (is_sign(&items[i])) { all++; tall |= items[i].says != NULL || (items[i].label && strchr(items[i].label, '\n')); list |= items[i].row; } if (!all) return 0;
+    lay.aside = 0; int all = 0, k = 0; bool tall = false, list = false; for (int i = 0; i < n; i++) if (is_sign(&items[i])) { all++; tall |= items[i].says != NULL || (items[i].label && strchr(items[i].label, '\n')); list |= items[i].row; } if (!all) return 0;
     if (list) {                                             /* those that have no row of their own there stand side by side */
         float y = LIST_TOP + (items[0].row == ROW_MIDDLE ? STY_SIGNS_LIST_LOWER : 0), was = y; for (int i = 0; i < n; i++) if (is_sign(&items[i])) { int a = i, b = i; if (!items[i].row) { while (a && is_sign(&items[a - 1]) && !items[a - 1].row) a--; while (b + 1 < n && is_sign(&items[b + 1]) && !items[b + 1].row) b++; } lay.x[i] = LCD_R * (1 + (i - (a + b) / 2.0f) * STY_SIGNS_LIST_BESIDE); lay.y[i] = LCD_R * (1 + y); lay.r[i] = 0; was = y; if (i == b) y += items[i].row ? STY_SIGNS_LIST_ROW : STY_SIGNS_LIST_HIGH; }
+        for (int i = 0; i < n; i++) if (items[i].row == ROW_MIDDLE && is_sign(&items[i])) lay.aside = LV_MAX(lay.aside, middle_wide(&items[i], &lv_font_montserrat_16) + 1 - middle_half(lay.y[i])); lay.aside = LV_MIN(lay.aside, STY_SIGNS_LIST_ASIDE * LCD_R); for (int i = 0; i < n; i++) if (items[i].row == ROW_MIDDLE && is_sign(&items[i])) lay.x[i] += lay.aside;
         *low = was + STY_SIGNS_LIST_UNDER; return all;
     }
     const int rows = (all + STY_SIGNS_ACROSS_N - 1) / STY_SIGNS_ACROSS_N, each = STY_SIGNS_ACROSS_N;   /* what is over stands in the middle of the last row, where no circle climbs */
@@ -4085,7 +4088,9 @@ static void round_ev(lv_event_t *e) {
 static void round_loose(lv_obj_t *b) { lv_obj_remove_event_cb(b, round_ev); for (int i = 0; i < 4; i++) lv_obj_add_event_cb(b, round_ev, pull_when[i], NULL); }
 static const float (*mm_placed)[3];                         /* for the next one: where each of its circles stands, and how big */
 static float sign_room(const menu_item *items, int n, const float *x, const float *y, int i) {   /* as wide as the name under a switch may be: to those beside it, and to the glass */
-    if (items[i].row == ROW_MIDDLE) return rows_half(y[i] - LCD_R, 8, LCD_R) - STY_LINES_TAB / 2.0f;
+    if (items[i].row == ROW_MIDDLE) {                       /* all of them in letters of one size, the largest in which each has room */
+        static const lv_font_t *const F[] = { &lv_font_montserrat_18, &lv_font_montserrat_16, &lv_font_montserrat_14, &lv_font_montserrat_12 }; for (int f = 0; f < 4; f++) { bool all = true; for (int k = 0; k < n; k++) if (items[k].row == ROW_MIDDLE && is_sign(&items[k])) all &= middle_wide(&items[k], F[f]) <= middle_half(y[k]) + x[k] - LCD_R; if (all) return middle_wide(&items[i], F[f]); } return middle_half(y[i]) + x[i] - LCD_R;
+    }
     float room = 2 * (sqrtf(LCD_R * LCD_R - (y[i] + 22 - LCD_R) * (y[i] + 22 - LCD_R)) - 10 - fabsf(x[i] - LCD_R)); for (int k = 0; k < n; k++) if (k != i && is_sign(&items[k]) && !items[k].row && fabsf(y[k] - y[i]) < 20) room = LV_MIN(room, .94f * fabsf(x[k] - x[i])); return room;
 }
 static lv_obj_t *marble_menu(lv_obj_t *s, const char *title, const menu_item *items, int n, const char *foot) {
@@ -6008,7 +6013,7 @@ static float mids_make(lv_obj_t *on, const tab_row *r, int n, const lv_font_t *f
     return y - gap;
 }
 #define FOOT_TABS_Y (LCD_R - 30)                            /* about where the lines under a page's switches begin */
-static void tabs_foot(lv_obj_t *on, const lv_font_t *f, float top, float gap) { lv_obj_t *o[6]; mids_make(on, foot_tabs, foot_tabs_n, f, MUTED, 1, top, 0, gap, o); for (int i = 0; i < foot_tabs_n; i++) lv_obj_add_flag(o[i], FADES); foot_tabs = NULL; }
+static void tabs_foot(lv_obj_t *on, const lv_font_t *f, float top, float gap) { lv_obj_t *o[6]; mids_make(on, foot_tabs, foot_tabs_n, f, MUTED, 1, top, 0, gap, o); for (int i = 0; i < foot_tabs_n; i++) { lv_obj_add_flag(o[i], FADES); lv_obj_set_x(o[i], (int)lrintf(lay.aside)); } foot_tabs = NULL; }
 static const char *foot_columns(const tab_row *r, int n, const char *more, char *b, size_t cap) {   /* before marble_menu: these first under its name, then more, each of whose lines begins with a new line */
     foot_tabs = r; foot_tabs_n = n; size_t at = 0; int w, rows = 0; const lv_font_t *const f = foot_next ? foot_next : &lv_font_montserrat_18; const int lh = lv_font_get_line_height(f); for (int i = 0; i < n; i++) rows += mid_high(&r[i], f, FOOT_TABS_Y + rows * lh, &w) / lh;
     for (int i = 0; i < rows && at + 2 < cap; i++) { if (i) b[at++] = '\n'; b[at++] = ' '; } snprintf(b + at, cap - at, "%s", more + (!at && *more)); return b;
@@ -6128,14 +6133,16 @@ static bool upd_looks(void) { return net_there() && upd_look_on(); }
 static bool upd_autos(void) { return net_there() && upd_auto_on(); }
 static void upd_look_flip(lv_event_t *e) { if (!net_there()) { net_wants = WANTS_LOOK; screen_net_new(NULL); return; } const bool on = !upd_look_on(); upd_both(on, on && upd_auto_on()); }
 static void upd_auto_flip(lv_event_t *e) { if (!net_there()) { net_wants = WANTS_AUTO; screen_net_new(NULL); return; } const bool on = !upd_auto_on(); upd_both(on || upd_look_on(), on); }
+static void upd_free_goes(void) { setting_save_int("upd_no_pin", 1); screen_upd(NULL); }
+static void upd_free_flip(lv_event_t *e) { if (!upd_free_on()) { pin_act(NULL, upd_free_goes, screen_upd); return; } setting_save_int("upd_no_pin", 0); mm_again(); }   /* on only with the PIN, off at once */
 static int upd_off_s(void);
 static void upd_why(char *b, size_t n) {                    /* why no new version comes by itself, when that is so */
     if (!upd_look_on()) snprintf(b, n, "\n%s", W_UPDATE_WHY_NO_LOOK); else if (!net_known(NULL, 0)) snprintf(b, n, "\n%s", W_UPDATE_WHY_NO_WIFI); else if (setting_int("upd_skip", 0) && setting_int("upd_skip", 0) == (int)release_number(newer()->version)) snprintf(b, n, "\n%s", W_UPDATE_WHY_SKIPPED);
-    else if (upd_off_s() > 0) b[0] = 0; else if (upd_would_lose()) snprintf(b, n, "\n%s", W_UPDATE_WHY_NO_COPY); else if (!upd_auto_on()) snprintf(b, n, "\n%s", W_UPDATE_WHY_ASKS); else if (upd_needs_pin()) snprintf(b, n, "\n%s", W_UPDATE_WHY_PIN);
+    else if (upd_off_s() > 0) b[0] = 0; else if (upd_would_lose()) snprintf(b, n, "\n%s", W_UPDATE_WHY_NO_COPY); else if (!upd_auto_on()) snprintf(b, n, "\n%s", W_UPDATE_WHY_ASKS);
 }
 static void news_again(lv_event_t *e);
 static void screen_upd(lv_event_t *e) {
-    wifi_own = false; static const menu_do does[] = { { "upd_look", upd_look_flip, 0, upd_looks }, { "upd_auto", upd_auto_flip, 0, upd_autos }, { "look_now", screen_look, 0 }, { "whats_new", news_again, 0 }, { "from_file", screen_update, 0 } };
+    wifi_own = false; const menu_do does[] = { { "upd_look", upd_look_flip, 0, upd_looks }, { "upd_auto", upd_auto_flip, 0, upd_autos }, { "upd_no_pin", pn.on && !pn.unread ? upd_free_flip : NULL, 0, upd_free_on }, { "look_now", screen_look, 0 }, { "whats_new", news_again, 0 }, { "from_file", screen_update, 0 } };
     static EXT_RAM_BSS_ATTR menu_item it[MM_MAX]; int n = menu_from("update", does, MENU_N(does), it, MM_MAX - 1);
     it[n++] = menu_back(upd_of_about ? screen_about : screen_general);
     lv_obj_t *s = new_screen(); page_is(s, screen_upd); static char say[300]; char why[200] = "", v[40]; const newer_t *w = newer(); const bool there = w->version[0] && release_newer(w->version, PUCK_VERSION); static EXT_RAM_BSS_ATTR tab_row r[4]; int m = 0;

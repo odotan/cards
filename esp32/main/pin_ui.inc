@@ -354,7 +354,7 @@ static void new_typed(void) {
     lv_obj_t *const s = easy_page(easy_yes, again_back); pin_holds(s); show(s);
 }
 static void new_pin(const char *title) { lv_obj_t *s = pd_make(title ? title : MENU_PIN_NEW, PIN_DIGITS, PIN_LEAST, PIN_LEAST, new_typed, " ", NULL); pd.counts = true; pd.most = PIN_NEW_MOST; pd_counts(); add_back(s, new_leave); pin_holds(s); show(s); }
-static void new_starts(void) { np.change = false; new_pin(NULL); }
+static void new_starts(void) { np.change = false; setting_save_int("upd_no_pin", SET_DEF_UPD_NO_PIN); new_pin(NULL); }   /* a first PIN is asked for before an update too, whatever was chosen with the one before it */
 static void pin_for_seed(void) { np.first = false; np.seed = true; new_starts(); }
 static void change_starts(void) { np.change = true; np.first = np.seed = false; new_pin(NULL); }
 static void pin_set(lv_event_t *e) { np.first = np.seed = false; copy_all(new_starts, screen_pin); }
@@ -406,7 +406,8 @@ static void first_ask(void) {                               /* once, at the very
 /* A new version is only written once the PIN was typed for it, if there is one: looking needs none. One that can't be read by this version keeps nobody from a newer one. The memory that a PIN needs is the one a version comes through, so the PIN comes first, and then it
    downloads, is written and starts with nobody asked again */
 static bool upd_yes; static void upd_forget(void) { upd_yes = false; }
-static bool upd_needs_pin(void) { return pn.on && !pn.unread && !upd_yes; }
+static bool upd_free_on(void) { return setting_int("upd_no_pin", SET_DEF_UPD_NO_PIN) != 0; }   /* Update without PIN. Only what is signed and newer comes that way (newer.c); a file from a phone is always asked for */
+static bool upd_needs_pin(void) { return pn.on && !pn.unread && !upd_yes && !upd_free_on(); }
 static void upd_pin(void (*then)(void), lv_event_cb_t back) {   /* then goes on with upd_yes set */
     static char t[48]; snprintf(t, sizeof t, MENU_PIN_INSTALLS, newer()->version); asks.does = NULL; asks.then = then; asks.back = back; asks.title = t; ask_page(NULL);
 }

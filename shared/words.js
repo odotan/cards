@@ -720,7 +720,6 @@ window.TEXT = {
     why_skipped: "You skipped the newest one",
     why_no_copy: "A wallet has no copy yet, so it asks first",
     why_asks: "Auto update is off, so it asks first",
-    why_pin: "An update needs your PIN",
     stay_offline: "Staying offline?",
     stay_offline_steps: "Reset, go online, update, and reset again. Then enter your words from paper.",
     stay_offline_reset: "Reset",

@@ -2,6 +2,15 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.648 (2027-01-01)
+
+Software update has a switch to let updates in without the PIN
+- Settings > General > Software update > Update without PIN, there only while a PIN is set, and off at first. On, a new version goes in as if there were no PIN, and with Auto update by itself again while nobody is there. Turning it on asks for the PIN, turning it off doesn't.
+- Setting a first PIN, or a reset, puts it back to off. Changing the PIN leaves it as it is.
+- What is taken over the Wi-Fi stays the same: only a version with a higher number than the one that runs, signed with our key. A file from a phone still asks for the PIN, whatever the switch says, since a file carries no signature.
+- The switches on that page have letters of one size, and with a long name they stand a little further right, the lines under them too.
+- Spanish: shorter words on that page, so that all of it has room.
+
 ## v1.1.647 (2027-01-01)
 
 Receive a seed phrase by sound in the web app too
