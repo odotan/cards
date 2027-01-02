@@ -2,6 +2,11 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.675 (2027-01-02)
+
+- Install page: what it says before an older version goes on stands on lines of its own, and no longer runs under the two circles
+- The device is unchanged, it stays at 1.1.672
+
 ## v1.1.674 (2027-01-02)
 
 - **Install page: any version can be installed, not only the newest.** Download it from the list, press "From a file", pick it, and it goes onto the device the same way as the newest. Install stays the large circle and still takes the newest

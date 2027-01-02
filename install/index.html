@@ -26,7 +26,7 @@ main { padding: 3vh 0 60px }
 .him g path { transition: transform .3s }
 .less .him { width: 15%; top: 5% }
 .say { position: absolute; left: 12%; right: 12%; top: 46%; transition: top .5s } .less .say { top: 24.5% }
-h1 { font-size: 1.75em; line-height: 1.15; font-weight: 600; margin: 0 0 .35em } .say p { margin: 0 auto; max-width: 25em }
+h1 { font-size: 1.75em; line-height: 1.15; font-weight: 600; margin: 0 0 .35em } .say p { margin: 0 auto; max-width: 25em; white-space: pre-line }
 .draw { height: calc(var(--s) * .2); margin: .6em auto 0; display: block }
 .steps { list-style: none; margin: .5em 0 0; padding: 0; display: flex; justify-content: center; gap: 1.2em } .steps li { width: 9em } .steps svg { height: calc(var(--s) * .13); display: block; margin: 0 auto .4em }
 .round { position: absolute; left: 0; right: 0; bottom: 6%; display: flex; justify-content: center; align-items: center; gap: 4% }
@@ -73,7 +73,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; max-heigh
 </main>
 <div id="ver"></div>
 <script>LANG.page();</script>
-<script>const PAGE_VERSION = 'v1.1.674'; window.UPDATE = { at: 'now.json', busy: () => true };   /* the version is put in from the app's own when it goes online; busy: set below */</script>
+<script>const PAGE_VERSION = 'v1.1.675'; window.UPDATE = { at: 'now.json', busy: () => true };   /* the version is put in from the app's own when it goes online; busy: set below */</script>
 <script src="../shared/menu.js"></script>
 <script src="../js/update.js"></script>
 <script type="module">
@@ -96,7 +96,7 @@ const press = (label, go, second) => ({ label: LANG(label), go, second }), insta
 const STATES = {
   ready: () => want ? ['good', LANG('Install Jonemo'), LANG('For {board}. It takes the place of what is on the board now, and this page can\u2019t save that first. Plug it in, press Install, and pick it in the list.', { board: BOARD[want].name }), [install()]] : ['good', LANG('Install Jonemo'), known() + LANG('Plug it into this computer with its cable, press Install, and pick it in the list.'), [install(), press('From a file', () => $('file').click(), true)]],
   /* A version that somebody downloaded and picked. What an older one makes of what a newer one left: the wallets lie where they always did, but up to 1.1.508 only the first is known, and up to 1.1.536 no PIN, so a wallet behind one doesn't show; a wallet made there meanwhile goes when a newer version finds the PIN again */
-  given: f => ['work', LANG('Install {version}?', { version: v(f) }), signed && !newer(signed.version, v(f)) ? LANG('It is the newest version. Your wallet and settings stay on the device.') : [LANG('Your wallet stays on the device, but some settings may start over.'), newer('1.1.537', v(f)) ? LANG('This version knows no PIN: a wallet behind one stays hidden until you install a newer one. Don\u2019t create another before that.') : '', newer('1.1.509', v(f)) ? LANG('It shows only your first wallet.') : '', LANG('With automatic updates on, the newest version soon comes back.')].filter(Boolean).join(' '), [install(), press('Back', home, true)]],
+  given: f => ['work', LANG('Install {version}?', { version: v(f) }), signed && !newer(signed.version, v(f)) ? LANG('It is the newest version. Your wallet and settings stay on the device.') : [LANG('Your wallet stays on the device. Some settings may start over.'), newer('1.1.537', v(f)) ? LANG('This version has no PIN. A wallet behind one stays hidden until a newer version is on. Don\u2019t create another before that.') : '', newer('1.1.509', v(f)) ? LANG('It shows only your first wallet.') : '', LANG('With automatic updates on, the newest version soon comes back.')].filter(Boolean).join('\n'), [install(), press('Back', home, true)]],
   unknown: () => ['care', LANG('I don\u2019t know this file'), LANG('It isn\u2019t one of the versions in the list below, or it didn\u2019t download whole. Nothing was changed.'), [press('Another file', () => $('file').click()), press('Back', home, true)]],
   tooold: f => ['care', LANG('{version} is too old', { version: f.version }), LANG('It would clear the settings and a wallet kept on the device, so this page doesn\u2019t install it. Nothing was changed.'), [press('Another file', () => $('file').click()), press('Back', home, true)]],
   notfor: f => ['care', LANG('It isn\u2019t for this one'), LANG('The file you picked is for another device. Nothing was changed.') + start(f), [install('Another')]],
@@ -126,7 +126,7 @@ let given = null, home = () => { given = null; show('ready'); }, state = '', awa
 function show(name, f = {}) { shown = Date.now();
   if (f.how === 'self' && ['boot', 'lost', 'inuse', 'net', 'nopick'].includes(name)) name = 'ready';   /* it only tried by itself: no fuss */
   const [mood, title, sub, buttons = [], more = ''] = STATES[name](f), part = name === 'reading' || name === 'loading' || name === 'writing' ? f.part || 0 : null, same = name === state; state = name;
-  $('him').dataset.mood = mood; $('glass').classList.toggle('less', name === 'confirm' || name === 'boot'); $('title').textContent = title; $('sub').textContent = sub; if (!same) $('more').innerHTML = more;
+  $('him').dataset.mood = mood; $('glass').classList.toggle('less', name === 'confirm' || name === 'boot' || name === 'given'); $('title').textContent = title; $('sub').textContent = sub; if (!same) $('more').innerHTML = more;
   $('far').hidden = part === null; if (part !== null) { const p = Math.floor(part * 100); $('far').querySelector('i').style.width = p + '%'; $('far').querySelector('.far').textContent = p + '%'; $('far').firstElementChild.setAttribute('aria-valuenow', p); }
   const to = part === null ? [0, 0] : [(part * 18 - 9) * (LANG.rtl ? -1 : 1), 7]; for (const p of $('him').querySelectorAll('.work g path')) p.style.transform = `translate(${to[0]}px, ${to[1]}px)`;   /* he follows how far it is */
   if (!same || buttons.length) $('round').replaceChildren(...buttons.sort((a, b) => !!b.second - !!a.second).map(b => { const e = document.createElement('button'); e.textContent = b.label; e.onclick = b.go; if (b.second) e.className = 'second'; return e; }));
