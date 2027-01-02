@@ -3,7 +3,7 @@
    "version": "1.1.667",
    "board": "big",
    "file": "jonemo-big-v1.1.667.bin",
-   "sha256": "03aea526750bf219a247da576b960f4fd0b93456defb3180b3179043898930da",
+   "sha256": "86c49afd5129409bd72136d5916891553a1552ff8828fd8f363b86f16b7c181e",
    "date": "2027-01-02",
    "what": "The keys stay on an offline phone: the device hears its watch key, shows the coins and sends what the phone signed"
  },
