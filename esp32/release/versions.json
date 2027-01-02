@@ -1,11 +1,30 @@
 [
  {
+   "version": "1.1.679",
+   "board": "jc3636w518",
+   "file": "jonemo-jc3636w518-1.1.679.bin",
+   "release": "device-1.1.679",
+   "sha256": "3cc3ae624427ab0196ab0f80b6cc7983bea0e14922483b53d2167f4c8ae4a060",
+   "date": "2027-01-02",
+   "what": "Files named after the model, JC3636W518, and update steps that wait for the screen"
+ },
+ {
+   "version": "1.1.679",
+   "board": "big",
+   "file": "jonemo-big-v1.1.679.bin",
+   "release": "device-1.1.679",
+   "sha256": "3cc3ae624427ab0196ab0f80b6cc7983bea0e14922483b53d2167f4c8ae4a060",
+   "date": "2027-01-02",
+   "what": "Files named after the model, JC3636W518, and update steps that wait for the screen"
+ },
+ {
    "version": "1.1.678",
    "board": "big",
    "file": "jonemo-big-v1.1.678.bin",
    "release": "device-1.1.678",
    "sha256": "398de97ee365465a06266ec8fd49763bf619739578f7ddf0789f261ff0edc526",
    "date": "2027-01-02",
+   "signed": "2027-01-02T16:05:32Z",
    "what": "An even second hand, where a copy stays, bouncing first circles"
  },
  {

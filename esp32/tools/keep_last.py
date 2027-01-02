@@ -7,11 +7,11 @@ import glob, hashlib, json, os, re, subprocess, sys
 KEEP = 1
 at = sys.argv[1].rstrip('/') + '/'; commit = sys.argv[2] if len(sys.argv) > 2 else ''
 if commit and not re.fullmatch(r'[0-9a-f]{40}', commit): sys.exit('a commit is 40 hex digits')
-number = lambda f: tuple(map(int, re.search(r'v(\d+)\.(\d+)\.(\d+)', f).groups()))
+number = lambda f: tuple(map(int, re.search(r'-v?(\d+)\.(\d+)\.(\d+)\.bin', f).groups()))
 here = sorted(os.path.basename(f) for f in glob.glob(at + '*.bin'))
-big = sorted((f for f in here if f.startswith('jonemo-big-v')), key=number, reverse=True)
-if os.path.exists(at + 'versions.json'): big = [e['file'] for e in json.load(open(at + 'versions.json')) if e.get('board') == 'big']   # newest first
-stay = set(big[:KEEP]) | {f for f in here if f.startswith('jonemo-cable-')}
+ours = sorted((f for f in here if re.match('jonemo-(jc3636w518-|big-v)', f)), key=number, reverse=True)   # big: what the device was called up to 1.1.678
+if os.path.exists(at + 'versions.json'): ours = [e['file'] for e in json.load(open(at + 'versions.json')) if e.get('board') in ('jc3636w518', 'big')]   # newest first
+stay = set(ours[:KEEP]) | {f for f in here if f.startswith('jonemo-cable-')}
 for note in glob.glob(at + 'latest-*.json') + glob.glob(at + 'next-*.json'): stay.add(json.load(open(note))['file'])
 go = [f for f in here if f not in stay]
 if commit and go:

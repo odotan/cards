@@ -5,7 +5,7 @@
 /* The public half of the key that signs our versions; the same bytes as puck-firmware/core/release_key.h */
 export const KEY = '6c1fe44956b93f4b620fd08ef8a1cffe68342a7cf481d53c2329a6be04952da1';
 export const BOARDS = {
-  big: { chip: 'ESP32-S3', id: 9, flash: 16, settings: 0xC10000, dog: [0x60008098, 0x6000809C, 0x600080B0] },   /* dog: the watchdog's two settings and its lock (rtc_cntl_reg.h); settings: where its software keeps them */
+  jc3636w518: { chip: 'ESP32-S3', id: 9, flash: 16, settings: 0xC10000, dog: [0x60008098, 0x6000809C, 0x600080B0] },   /* dog: the watchdog's two settings and its lock (rtc_cntl_reg.h); settings: where its software keeps them */
   small: { chip: 'ESP32-C3', id: 5, flash: 4, dog: [0x60008090, 0x60008094, 0x600080A8] },
   /* pick: other boards with the same chip as a puck. Nothing on them says which one it is, so they are never taken by themselves: somebody chooses one on the page, and is asked whether it is the one in the picture */
   viewe: { chip: 'ESP32-S3', id: 9, flash: 8, settings: 0x610000, pick: true, dog: [0x60008098, 0x6000809C, 0x600080B0] },
@@ -101,7 +101,7 @@ export function installer(on) {
   }
   async function latest(board) {                             /* the newest for this board, signed by us; null: there is none yet */
     const r = await get('latest-' + board + '.json'); if (!r) return null; let j; try { j = JSON.parse(new TextDecoder().decode(r)); } catch (e) { throw new Stop('file', 'its notes are not readable'); }
-    if (j.board !== board || !/^\d+\.\d+\.\d+$/.test(j.version) || j.file !== 'jonemo-' + board + '-v' + j.version + '.bin' || !/^[0-9a-f]{64}$/.test(j.sha256)) throw new Stop('file', 'its notes are not as they should be');
+    if (j.board !== board || !/^\d+\.\d+\.\d+$/.test(j.version) || !['-', '-v'].some(s => j.file === 'jonemo-' + board + s + j.version + '.bin') || !/^[0-9a-f]{64}$/.test(j.sha256)) throw new Stop('file', 'its notes are not as they should be');
     if (!/^[0-9a-f]{128}$/.test(j.sig || '')) throw new Stop('wait', j.version); let key; try { key = await crypto.subtle.importKey('raw', bytes(KEY), { name: 'Ed25519' }, false, ['verify']); } catch (e) { throw new Stop('browser_old', e.message); }
     const text = 'Jonemo software\n' + board + '\n' + j.version + '\n' + j.sha256 + '\n';
     if (!await crypto.subtle.verify({ name: 'Ed25519' }, key, bytes(j.sig), new TextEncoder().encode(text))) throw new Stop('file', 'its signature is not ours'); on.log(j.version + ' for the ' + board + ' one, signed by us'); return j;

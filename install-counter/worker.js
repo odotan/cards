@@ -1,4 +1,4 @@
-const VERSION = 14;                                          /* of this counter: one more with each change; /version says it */
+const VERSION = 15;                                          /* of this counter: one more with each change; /version says it */
 /* How many times Jonemo's software was installed, all versions on the big and the small puck together. Never who installed it. Two ways lead here:
    by cable, from the install page, once it runs the new version (POST /installed); over Wi-Fi, from the Jonemo itself, right before it restarts into the new version (POST /updated).
    It answers at install.jonemo.com, which is the install page with the count on it: the page and its files are jonemo.com's own (install/ in the web app's folder), passed on as they are, the numbers come
@@ -10,7 +10,7 @@ const VERSION = 14;                                          /* of this counter:
 const SITE = 'https://jonemo.com', HOME = 'https://install.jonemo.com';   /* the install page at either address is the only page that may report; a puck is no page, and says so by naming none */
 const PAGES = [SITE, HOME], SHARED = /^\/(images|lang|js|shared|esp32|css)\//;   /* SHARED: what the install page takes from beside its own folder */
 const RELEASES = SITE + '/esp32/release/versions.json';      /* what is really out, newest first */
-const BOARDS = ['big', 'small'], NEWEST = 5;                 /* only the newest is ever installed; a few more, for one that comes out in the middle of it */
+const DEVICE = 'jc3636w518', BOARDS = [DEVICE, 'small'], NEWEST = 5;   /* only the newest is ever installed; a few more, for one that comes out in the middle of it */
 const WAYS = { '/installed': { table: 'installs', name: 'cable', from: PAGES }, '/updated': { table: 'updates', name: 'Wi-Fi', from: null } };
 const MOST = 300;                                            /* for one version and board in one day: made-up reports stop counting there */
 const LONGEST = 100;                                         /* bytes in a report */
@@ -19,11 +19,14 @@ const KEPT = 50;                                             /* of the last inst
 const now = () => new Date().toISOString().slice(0, 16);     /* 2026-12-26T21:05, in UTC */
 const numbersKey = url => new Request(url.origin + '/counts.json');
 
+/* The device has the maker's own model number for a name. Up to 1.1.678 it was called big: reports, the list and what is kept from then still say so, and mean the same */
+const asNow = board => board === 'big' ? DEVICE : board;
+
 /* A report is exactly { version, board }; anything else is not one */
 export function report(text) {
   let r; try { r = JSON.parse(text); } catch (e) { return null; }
   if (!r || typeof r !== 'object' || Object.keys(r).sort().join() !== 'board,version') return null;
-  return typeof r.version === 'string' && /^\d{1,3}\.\d{1,3}\.\d{1,5}$/.test(r.version) && BOARDS.includes(r.board) ? r : null;
+  r.board = asNow(r.board); return typeof r.version === 'string' && /^\d{1,3}\.\d{1,3}\.\d{1,5}$/.test(r.version) && BOARDS.includes(r.board) ? r : null;
 }
 async function read(request, longest = LONGEST) {                               /* no more than a report can be */
   const parts = []; let n = 0; if (!request.body) return '';
@@ -34,7 +37,7 @@ async function ours(at) {                                    /* a list of our ow
   const r = await fetch(at + '?t=' + Math.floor(Date.now() / 20000), { signal: AbortSignal.timeout(5000) }); if (!r.ok) throw new Error(at + ': ' + r.status); return r.json();
 }
 async function isOut({ version, board }) {                   /* one of our own newest for this board? */
-  return (await ours(RELEASES)).filter(e => e.board === board).slice(0, NEWEST).some(e => e.version === version);
+  return (await ours(RELEASES)).filter((e, i, all) => asNow(e.board) === board && !all.slice(0, i).some(o => o.version === e.version && asNow(o.board) === board)).slice(0, NEWEST).some(e => e.version === version);
 }
 
 const table = name => 'CREATE TABLE IF NOT EXISTS ' + name + ' (day TEXT NOT NULL, version TEXT NOT NULL, board TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, version, board)) WITHOUT ROWID';
@@ -69,7 +72,7 @@ export function crash(text) {
 async function crashed(request, env) {
   const say = status => new Response(null, { status, headers: { 'cache-control': 'no-store' } }); if (request.headers.get('origin') !== null) return say(403); const r = crash(await read(request, CRASH_LONGEST)); if (!r) return say(400);
   try {
-    if (!await isOut({ version: r.version, board: 'big' })) return say(422); const at = now();
+    if (!await isOut({ version: r.version, board: DEVICE })) return say(422); const at = now();
     const done = await env.DB.batch([env.DB.prepare(CRASHES), env.DB.prepare('INSERT INTO crashes (sent, ' + KEYS.map(COLUMN).join(', ') + ') SELECT ?1, ' + KEYS.map((_, i) => '?' + (i + 2)).join(', ') + ' WHERE (SELECT COUNT(*) FROM crashes WHERE substr(sent, 1, 10) = ?' + (KEYS.length + 2) + ') < ' + CRASH_DAY).bind(at, ...KEYS.map(k => r[k]), at.slice(0, 10)), env.DB.prepare('DELETE FROM crashes WHERE id NOT IN (SELECT id FROM crashes ORDER BY id DESC LIMIT ' + CRASH_KEPT + ')')]);
     return say(done[1].meta.changes ? 204 : 429);
   } catch (e) { return say(503); }
@@ -83,7 +86,7 @@ const OPEN = { 'access-control-allow-origin': '*', 'x-content-type-options': 'no
 async function numbers(env, url, ctx) {
   const kept = await caches.default.match(numbersKey(url)); if (kept) return new Response(kept.body, { headers: { ...OPEN, 'content-type': 'application/json' } });
   let sum, latest; try { [sum, latest] = await read_all(env); } catch (e) { return new Response(null, { status: 503, headers: OPEN }); }
-  const text = JSON.stringify({ counter: VERSION, n: sum[0].n, last: sum[0].last, latest: latest.map(e => ({ at: e.at, version: e.version, board: e.board })) });
+  const text = JSON.stringify({ counter: VERSION, n: sum[0].n, last: sum[0].last, latest: latest.map(e => ({ at: e.at, version: e.version, board: asNow(e.board) })) });
   ctx.waitUntil(caches.default.put(numbersKey(url), new Response(text, { headers: { 'cache-control': 'max-age=10' } }))); return new Response(text, { headers: { ...OPEN, 'content-type': 'application/json' } });
 }
 /* install.jonemo.com: the install page and what it loads, as jonemo.com has them. Its own folder is the root here, so what stands beside that folder there stands in the root too */

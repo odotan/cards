@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: f30f7423bd1291a58909b7764f86047157d387a761c5935407b124e7e0bea6ec */
+/* SHA-256 of shared/words.js: 4f1a3e20de0e6a5d02728e6db7f758bcdcb3a21204d422638354f5bb9fcf8ca1 */
 #pragma once
 #include "lang.h"
 #define W_COMMON_BACK LT("Back")
@@ -791,7 +791,7 @@
 #define W_UPDATE_SIGNATURE_NOT_VALID LT("Signature not valid. Nothing was changed.")
 #define W_UPDATE_NEW_VERSION_FAILED_CHECK LT("The new version failed its check.")
 #define W_UPDATE_COPY_NOT_GOOD LT("The copy isn't good. The old version stays.")
-#define W_UPDATE_SWAP_FAILED LT("The swap failed. The old version stays.")
+#define W_UPDATE_SWAP_FAILED LT("The switch failed. The old version stays.")
 #define W_UPDATE_WI_FIS_PASSWORD_HAS_CHANGED LT("Your Wi-Fi's password has changed.")
 #define W_UPDATE_WI_FI_NOT_REACH LT("Your Wi-Fi is not in reach.")
 #define W_UPDATE_WI_FI_DID_NOT_ANSWER LT("Your Wi-Fi did not answer.")
@@ -805,7 +805,7 @@
 #define W_KEEP_ON_PAPER LT("On paper (required)")
 #define W_KEEP_FOR_NOW LT("Temporarily on this device, until it powers off or restarts")
 #define W_KEEP_ON_DEVICE LT("Saved on this device's internal storage")
-#define W_KEEP_ON_CARD LT("Saved on the removable SD card in this device")
+#define W_KEEP_ON_CARD LT("Saved on the removable storage SD card in this device")
 #define W_KEEP_DEVICE_LOCKED LT("Locked with a PIN")
 #define W_KEEP_DEVICE_OPEN LT("Not locked. Anyone who finds it can spend your coins.")
 #define W_KEEP_CARD_LOCKED LT("Locked with its own password or PIN")

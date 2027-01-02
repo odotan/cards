@@ -222,11 +222,17 @@ static const char *app_here(void) { SHA256_CTX c = into.sha; uint8_t sum[32]; sh
 /* One step of its own on the page, and how it came out, each long enough to be read. firm: nothing stops it any more */
 #define CHECKS_MS 1500
 #define VALID_MS 1100
+#define SEEN_MS 3000                                       /* a step's time counts from when the screen says that it shows it, and without that from here on: a screen that hangs holds nothing up */
+static volatile uint8_t seen;
+void newer_seen(newer_step k) { seen = k; }
 static void (*shows)(void); static bool alone;              /* alone: on the screen's own task, which draws nothing by itself meanwhile */
 void newer_shows(void (*f)(void)) { shows = f; }
 static void stays(TickType_t since, int ms, bool firm) { while ((firm || !stop) && xTaskGetTickCount() - since < pdMS_TO_TICKS(ms)) { if (alone && shows) shows(); vTaskDelay(pdMS_TO_TICKS(alone ? 20 : 50)); } }
-static bool step(newer_step now, bool (*does)(void), bool firm) {
-    st.step = now; const TickType_t t = xTaskGetTickCount(); const bool good = does(); stays(t, CHECKS_MS, firm); if (good && (firm || !stop)) { st.step = now + 1; stays(xTaskGetTickCount(), VALID_MS, firm); } return good;
+static TickType_t shown(newer_step k, bool firm) {          /* since when it can be read */
+    const TickType_t t = xTaskGetTickCount(); while ((firm || !stop) && seen != k && xTaskGetTickCount() - t < pdMS_TO_TICKS(SEEN_MS)) { if (alone && shows) shows(); vTaskDelay(pdMS_TO_TICKS(10)); } return xTaskGetTickCount();
+}
+static bool step(newer_step now, bool (*does)(void), bool firm) {   /* each goes on only once the screen has shown it for its time */
+    seen = NEWER_NO_STEP; st.step = now; const TickType_t t = shown(now, firm); const bool good = does(); stays(t, CHECKS_MS, firm); if (good && (firm || !stop)) { st.step = now + 1; stays(shown(now + 1, firm), VALID_MS, firm); } return good;
 }
 static bool app_ours(void) { return release_ours(into.r) && !app_here(); }   /* is the signature ours, and is this the file that it was made for? */
 static const char *app_proves(void) { into.proved = step(NEWER_SIGN_CHECKS, app_ours, false); return !into.proved ? W_UPDATE_SIGNATURE_NOT_VALID : stop ? W_UPDATE_STOPPED : NULL; }
@@ -369,7 +375,7 @@ bool newer_start(newer_how how) {
 }
 /* The swap, tried three times, and then the restart; where there is no memory for a task of its own it is done by whoever asked, who waits for it */
 static void leave(void *arg) {
-    if (step(NEWER_SWAPS, swap, true)) { st.step = NEWER_RESTARTS; const TickType_t t0 = xTaskGetTickCount(); if (line == LINE_KEPT) { line = LINE_TELL; for (int i = 0; i < 60 && line == LINE_TELL; i++) vTaskDelay(pdMS_TO_TICKS(50)); } stays(t0, SAYS_MS, true); esp_restart(); }
+    if (step(NEWER_SWAPS, swap, true)) { st.step = NEWER_RESTARTS; const TickType_t t0 = shown(NEWER_RESTARTS, true); if (line == LINE_KEPT) { line = LINE_TELL; for (int i = 0; i < 60 && line == LINE_TELL; i++) vTaskDelay(pdMS_TO_TICKS(50)); } stays(t0, SAYS_MS, true); esp_restart(); }
     dg_line(); say_why(SWAP_BAD, swap_err); st.state = NEWER_FAILED; if (arg) vTaskDelete(NULL);
 }
 bool newer_switch(void) {

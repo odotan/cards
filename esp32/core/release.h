@@ -2,8 +2,8 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
-/* release.c: what the puck reads about a new version, before it loads any of it (latest-big.json, or the one of its own board), and whether that is really ours.
-   {"board": "big", "version": "1.1.676", "file": "jonemo-big-v1.1.676.bin", "sha256": "64 hex digits", "sig": "128 hex digits", "signed": "2026-12-30T04:05:12Z", "signed_sig": "128 hex digits"}
+/* release.c: what the puck reads about a new version, before it loads any of it (latest-jc3636w518.json, or the one of its own board), and whether that is really ours.
+   {"board": "jc3636w518", "version": "1.1.679", "file": "jonemo-jc3636w518-1.1.679.bin", "sha256": "64 hex digits", "sig": "128 hex digits", "signed": "2026-12-30T04:05:12Z", "signed_sig": "128 hex digits"}
    sig: Ed25519 over release_text(), made with the key whose public half is in core/release_key.h. The file itself is checked against sha256 once it is here.
    signed: when that was, UTC; signed_sig: the same key over the same text and that time, since sig itself has to stay what the versions out there know. */
 #ifdef ESP_PLATFORM
@@ -14,8 +14,8 @@
 #define RELEASE_BOARD "small"                               /* ESP32-2424S012; its files keep the name that those out there look for */
 #endif
 #ifndef RELEASE_BOARD
-#define RELEASE_BOARD "big"                                 /* Guition JC3636W518 (main/board.h) */
-#define RELEASE_FILE "jonemo-" RELEASE_BOARD "-v%s.bin"
+#define RELEASE_BOARD "jc3636w518"                          /* Guition JC3636W518 (main/board.h); up to 1.1.678 it was called big */
+#define RELEASE_FILE "jonemo-" RELEASE_BOARD "-%s.bin"
 #define RELEASE_KEPT "device"
 #else
 #define RELEASE_FILE "jonemo-" RELEASE_BOARD "-v%s.bin"

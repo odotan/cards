@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.679 (2027-01-02)
+
+- **The device's files are named after its model, JC3636W518**, no longer "big". This version is out under both names, so a device with an older one finds it; from the next version on there is only the new name. Its updates, the install page and the install count know both
+- **The update's steps wait for the screen.** The time that a step can be read begins once the screen has drawn it, and only then the next one comes, up to the restart. A screen that hangs is waited for three seconds
+- The update says "Switching to v1.1.679 in", "Switching" and "Switched" in place of "Swapping". Three dots run from one to three, and from one again, beside every step that is under way, also while a per cent shows
+- "Where will you keep a copy?": the fourth place reads "Saved on the removable storage SD card in this device", and the rows fade at the page's edges while it scrolls
+- The web app has nothing new but its number
+
 ## v1.1.678 (2027-01-02)
 
 - **The gliding second hand on the screensaver runs evenly.** It was drawn into the clock's own pictures, which come at their own pace, and so it went by fits and starts. Now it is drawn in every picture of the screen. So far only with Jonemo in front of the clock. Settings > General > About shows how many pictures a second it gets, and the longest wait between two

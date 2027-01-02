@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: f738fbf0b86e566e86a5245caa3ee81826d43f64f01ecc09ea9528ab28ce37fc */
+/* SHA-256 of shared/menu.js: bdab37fb9beb9184be3f253b149de1a2394b8aaa05c19474e763fb2c186b4092 */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -550,10 +550,10 @@ static const uint8_t MENU_REC_TINTS[8] = { 5, 3, 4, 0, 8, 7, 6, 1 };
 #define MENU_UPD_WRITES LT("Writing")
 #define MENU_UPD_BOTH LT("Downloading and writing")
 #define MENU_UPD_COPY LT("Checking written signature")
-#define MENU_UPD_SWAPS LT("Swapping")
-#define MENU_UPD_SWAPPED LT("Swapped")
+#define MENU_UPD_SWAPS LT("Switching")
+#define MENU_UPD_SWAPPED LT("Switched")
 #define MENU_UPD_LOADED LT("Downloaded")
-#define MENU_UPD_INSTALLS LT("Swapping in")
+#define MENU_UPD_INSTALLS LT("Switching to v%s in")
 #define MENU_UPD_TRIES LT("Trying again")
 #define MENU_UPD_RESTARTS LT("Restarting")
 #define MENU_UPD_OF LT("of")
