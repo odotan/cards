@@ -2,6 +2,12 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.669 (2027-01-02)
+
+- Install page: it loaded itself again and again. It still carried the number 1.1.638, so each time it looked it took the newest version for a newer page than itself. It has the real number again, and the script that raises the number sets it on both pages, whatever stood there before
+- Any page of ours that was loaded again for a newer version and still isn't it, as when a server hands out an older copy, now waits a minute before it tries once more
+- The device is unchanged, it stays at 1.1.667
+
 ## v1.1.668 (2027-01-02)
 
 - Install page: in the list of versions, only the last 20 are files on this site. An older one opens from the history on GitHub, out of a commit that still has it. Its SHA-256 in the list is the same as before

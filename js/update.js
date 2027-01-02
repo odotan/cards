@@ -21,6 +21,7 @@ window.LOOKS = function (look) {
   var LATE_MS = 15000;   // no answer by then: a phone that slept or lost its network in the middle of a check may never give one, so the next check goes on without it
   var running = typeof PAGE_VERSION !== 'undefined' ? PAGE_VERSION : null, asked = 0, found = null, said = false;
   // a fresh load after an update arrives as ?v=...; tidy the address bar back to the plain address
+  var came = (/[?&]v=([^&]*)/.exec(location.search) || [])[1], opened = Date.now();   // the version this load came for: when the page still isn't that one, it waits a minute before it loads again, and never goes round and round
   if (/[?&]v=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
   var own = window.UPDATE || null, wait = 0;   // wait: checks to leave out after one that got no answer
   var $ = function (id) { return document.getElementById(id); };
@@ -35,6 +36,7 @@ window.LOOKS = function (look) {
   function reload() { location.replace(location.pathname + '?v=' + encodeURIComponent(found.slice(1)) + location.hash); }
   function offer() { if (!said && window.CIRCLE_UI && window.CIRCLE_UI.newer) { said = true; window.CIRCLE_UI.newer(found, function () { if (!busyNow()) reload(); }); } }
   function go() {
+    if (came && found === 'v' + decodeURIComponent(came) && Date.now() - opened < 55000) return;
     if (busyNow()) return;              // try again on the next check
     if (boxHolds() || (window.CIRCLE_UI && window.CIRCLE_UI.holds && window.CIRCLE_UI.holds())) { offer(); return; }   // words, or a page on which something is being done: it waits until they are gone
     setTimeout(reload, 400);
