@@ -301,6 +301,9 @@ window.SHARED_MENU = {
    "sound_test": "Sound test",
    "verify": "Verify it",
    "recorder": "Voice recorder",
+   "link": "Face to face",
+   "link_on": "Face to face",
+   "link_done": "Face to face",
    "video": "Video",
    "recordings": "Recordings",
    "recording": "Recording",
@@ -1181,6 +1184,7 @@ window.SHARED_MENU = {
    "items": [
     {"id": "swap", "label": "Swap tray", "look": ["Glacier", false], "r": 58, "on": ["web", "puck"], "about": "Sample coins only"},
     {"id": "recorder", "label": "Voice recorder", "look": ["Burgundy", true], "r": 60, "on": ["web", "puck"]},
+    {"id": "link", "label": "Face to face", "look": ["Deep Blue", true], "r": 58, "on": ["web"], "about": "Two phones pass a sample picture by QR codes, screen to screen: screens.link"},
     {"id": "line", "label": "Line stories", "look": ["Deep Blue", false], "r": 56, "on": ["web", "puck"], "about": "The fellow who is one line acts out poems made on the spot"},
     {"id": "simulator", "label": "Simulator", "look": ["Lavender", true], "r": 60, "on": ["web", "puck"], "about": "Every setting of how the circles move and lie, on one screen"},
     {"id": "load_times", "label": "Update times", "look": ["Citrus", true], "r": 52, "on": ["puck"], "about": "How long the last download, a new version or the speech files, took to fetch, to make room for and to write"},
@@ -1266,6 +1270,25 @@ window.SHARED_MENU = {
     "not_here": "Not in a video",
     "not_here_say": "Words, keys and addresses stay out of it",
     "file": "Jonemo.mp4"
+   }
+  },
+  "link": {
+   "title": "Face to face",
+   "about": "Developer > Face to face, on the web only, since it takes a camera. Two phones are held screen to screen, one of them upside down and shifted, so that each front camera looks at the middle of the other screen. One sends a sample picture as QR codes, the other answers with codes of its own. No words, keys or addresses go through it. words: all it says",
+   "items": [
+    {"id": "receive", "label": "Receive", "look": ["Glacier", false], "r": 46, "on": ["web"]},
+    {"id": "send", "label": "Send", "look": ["Deep Blue", false], "r": 58, "on": ["web"]}
+   ],
+   "words": {
+    "how": "Hold two phones screen to screen, one upside down, about 10 cm apart.",
+    "looks": "Each front camera looks at the middle of the other screen.",
+    "camera": "Allow the camera",
+    "sent": "It's across",
+    "got": "It's here",
+    "took": "{n} bytes in {s} seconds",
+    "codes": "{n} codes, up to {most} bytes in one",
+    "eye": "Camera: {fps} pictures a second, {read} of 100 read, {ms} ms each",
+    "again": "Again"
    }
   },
   "recorder": {

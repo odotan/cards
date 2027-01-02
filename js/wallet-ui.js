@@ -695,5 +695,5 @@
     offline: [{ h: TEXT.panel.your_own_copy, p: OFFLINE.intro }, ...OFFLINE.steps.map((p, i) => ({ h: LANG(TEXT.panel.step_n_all, { n: i + 1, all: OFFLINE.steps.length }), p })), { h: TEXT.panel.why_a_server, p: OFFLINE.note }],
   })).map(([id, l]) => [id, inWords(l)]));
   const download = () => { const a = el('a'); a.href = ZIP; a.rel = 'noopener'; document.body.append(a); a.click(); a.remove(); };
-  window.WALLET_UI = { pages, checkVectors, download, liveTyper, soundSize, pay, balances, copyText, icons: ICON, colorTools: { contrast, loadSet, deeper }, camera: { view: (box, onCode, prefer) => cameraView(box, onCode, prefer), joiner: () => W().partJoiner() }, walletWords, passphrase: () => pass.text, hidden: HIDDEN, pass: PASS, forgetWatchKey };
+  window.WALLET_UI = { pages, checkVectors, download, liveTyper, soundSize, pay, balances, copyText, icons: ICON, colorTools: { contrast, loadSet, deeper }, camera: { view: (box, onCode, prefer) => cameraView(box, onCode, prefer), joiner: () => W().partJoiner(), reader: loadZxing }, walletWords, passphrase: () => pass.text, hidden: HIDDEN, pass: PASS, forgetWatchKey };
 })();

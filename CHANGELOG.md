@@ -2,6 +2,13 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.663 (2027-01-02)
+
+- New in the web app, Settings > General > Developer > Face to face: two phones are held screen to screen, one of them upside down, so that each front camera looks at the middle of the other screen, and pass a sample picture by QR codes. One taps Send, the other Receive. Each piece that is across ticks, three ticks in a row say that all is, and the page after it says how long it took and how well the camera read
+- Both show a code all the time: the sender the pieces, the receiver which ones it has. The sender goes on without waiting and shows once more only what is missing. It starts with codes of large squares, puts more into each one as long as they are read, and less again once they are not
+- The front camera can't focus that near, so its picture is made small and read whole, many times a second, in two ways that take turns: one for shade, one for too much light
+- It is a trial of its own: no words, keys, addresses or payments go through it. The device has no camera and is unchanged, it stays at 1.1.662
+
 ## v1.1.662 (2027-01-01)
 
 - Settings > Display > On every page has two check marks now, Eyes and Clock, and both can be on. Eyes: Jonemo's or those of My avatar. Clock: Digital or Analog, a ring with two hands, and its Size, Small, Medium or Large. With both on the time stands right under the eyes, as one piece, in the place the eyes have on each page; on a page with a name that room is small, so both are smaller there. With only the clock on it stands where the eyes would, as before. The page itself has three rows as Screensaver has, and shows each choice at its own top at once

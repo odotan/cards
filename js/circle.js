@@ -519,7 +519,7 @@
     general: () => ({ map: true, title: menuTitle('general'), balls: menuBalls('general', { about: { go: 'about' }, reset: { go: 'reset', pre: () => RS.fresh() }, home_screen: AD.item, language: { go: 'language' }, advanced: { go: 'advanced' }, testing: { go: 'testing' } }) }),
     security: () => ({ map: true, title: menuTitle('security'), balls: menuBalls('security', { add_wallet: MW.several() ? { label: MENU.screens.wallets.title, go: 'wallets' } : { go: 'another' } }) }),
     screen: () => ({ map: true, title: menuTitle('screen'), balls: menuBalls('screen', { face: { go: 'face' }, colors: { go: 'palettes' }, page_face: { go: 'page_face' }, timing: { go: 'timing' } }) }),
-    testing: () => ({ map: true, title: menuTitle('testing'), balls: menuBalls('testing', { swap: { go: 'swaps' }, recorder: { go: 'recorder', pre: VR.load }, ...Object.fromEntries(['game', 'sing', 'ipod', 'line'].map(id => [id, { go: id, pre: () => EX.enter(id) }])), video: { go: 'video' }, simulator: { go: 'sim' }, sound: { go: 'sound_test' } }) }),
+    testing: () => ({ map: true, title: menuTitle('testing'), balls: menuBalls('testing', { swap: { go: 'swaps' }, recorder: { go: 'recorder', pre: VR.load }, link: { go: 'link', into: [BACK_C, NAVY] }, ...Object.fromEntries(['game', 'sing', 'ipod', 'line'].map(id => [id, { go: id, pre: () => EX.enter(id) }])), video: { go: 'video' }, simulator: { go: 'sim' }, sound: { go: 'sound_test' } }) }),
     advanced: () => ({ map: true, title: menuTitle('advanced'), balls: menuBalls('advanced', { tapzoom: { note: '+' + tapStep() + '%', act: nextStep }, view_size: { act: () => go('size'), note: getSet('view_size') + '%' } }) }),
     size: () => ({ zoom: 1.25, title: tr(MENU.screens.advanced.items.find(i => i.id === 'view_size').label), size: true, paint: paintSize, balls: [] }),
     face: () => saverPage(),
@@ -658,6 +658,7 @@
   const CC = window.CIRCLE_COPY({ ...PART, oneBall, sure: RS.sure }); Object.assign(S, CC.screens);   // what was written down, checked
   const VR = window.CIRCLE_RECORDER(PART); Object.assign(S, VR.screens);   // the voice recorder
   const EAR = window.CIRCLE_HEAR({ ...PART, oneBall, clearBox, wave: VR.wave, code: (...a) => window.CODES.paint(...a, atRest()) }); Object.assign(S, EAR.screens);   // a seed phrase that another Jonemo plays
+  const FTF = window.CIRCLE_LINK({ ...PART, oneBall, menuTitle, base: () => [BACK_C, NAVY] }); Object.assign(S, FTF.screens);   // two phones screen to screen
   const FM = window.CIRCLE_FILM(PART), STUDIO = window.FILM_STUDIO; Object.assign(S, FM.screens);   // Make a video (task 33)
   if (STUDIO) STUDIO.pages(S, () => ({ zoom: 1.35, title: tr(MENU.screens.video.words.not_here), sub: tr(MENU.screens.video.words.not_here_say), mood: 'good', balls: [] }));   // this is the Jonemo that is filmed: it has no page with words, keys or addresses on it
 
