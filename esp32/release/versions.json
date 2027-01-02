@@ -4,7 +4,7 @@
    "board": "big",
    "file": "jonemo-big-v1.1.672.bin",
    "release": "device-1.1.672",
-   "sha256": "bc241b5df8f290d24cd3621d24a72f41202788af136e28c84156ae0e4fdd098c",
+   "sha256": "9b7a7424a4bec8484d5e024e9e58b0b183f119df211cf1e01b8428cefb7f2521",
    "date": "2027-01-02",
    "what": "A new version comes from its release on GitHub, where every version stays for good"
  },
@@ -183,6 +183,7 @@
    "version": "1.1.647",
    "board": "big",
    "file": "jonemo-big-v1.1.647.bin",
+   "commit": "9aab436d1e99f8b0c8b5fa169541976d2faebb1a",
    "sha256": "5d82de2a93a0bcfc4e009506799b7fd9ce8735d27d94b7ed8f4edf52d964ef0b",
    "date": "2027-01-01",
    "signed": "2027-01-01T14:48:20Z",
