@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""keep_last.py FOLDER [COMMIT]: of the device files (.bin) in FOLDER, only the last 20 versions for the device stay (by FOLDER's versions.json, or without one by the files themselves), and
+"""keep_last.py FOLDER [COMMIT]: of the device files (.bin) in FOLDER, only the newest KEEP versions for the device stay (by FOLDER's versions.json, or without one by the files themselves), and
 each file that a latest-NAME.json or the cable needs. The others leave the folder, and their sums stay beside where they were.
 With COMMIT, a full commit that still has them all, versions.json in FOLDER first learns for each one that it is in the history there
 (install/index.html links to it). It removes nothing that versions.json or that commit doesn't have."""
 import glob, hashlib, json, os, re, subprocess, sys
-KEEP = 20
+KEEP = 1
 at = sys.argv[1].rstrip('/') + '/'; commit = sys.argv[2] if len(sys.argv) > 2 else ''
 if commit and not re.fullmatch(r'[0-9a-f]{40}', commit): sys.exit('a commit is 40 hex digits')
 number = lambda f: tuple(map(int, re.search(r'v(\d+)\.(\d+)\.(\d+)', f).groups()))

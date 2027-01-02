@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.673 (2027-01-02)
+
+- **Only the newest device file is kept beside the code.** The 19 before it, 1.1.648 to 1.1.667, went from this site and from the branch device-files. They open from the history, like every older one
+- In the list on the install page each link leads to that version's own place for good: from 1.1.672 on its release, before that the history. None leads to the newest file as it lies for installing, so no link changes or breaks when the next version comes out
+- The button that installs goes on taking the newest file from device-files, because a browser doesn't let a page read a release
+- 1.1.672 stays on main for good, as the step for devices up to 1.1.667. The newest files of the other boards stay too
+- The device is unchanged, it stays at 1.1.672
+
 ## v1.1.672 (2027-01-02)
 
 - **A device fetches a new version from its release on GitHub**, where each one stays for good. A device that heard of a version just before the next one came out still gets it, so older files no longer have to be kept anywhere for that. Is a release not to be had, it takes the file from the branch device-files, where it looks for the newest version

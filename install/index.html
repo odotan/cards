@@ -72,7 +72,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; max-heigh
 </main>
 <div id="ver"></div>
 <script>LANG.page();</script>
-<script>const PAGE_VERSION = 'v1.1.672'; window.UPDATE = { at: 'now.json', busy: () => true };   /* the version is put in from the app's own when it goes online; busy: set below */</script>
+<script>const PAGE_VERSION = 'v1.1.673'; window.UPDATE = { at: 'now.json', busy: () => true };   /* the version is put in from the app's own when it goes online; busy: set below */</script>
 <script src="../shared/menu.js"></script>
 <script src="../js/update.js"></script>
 <script type="module">
@@ -163,7 +163,7 @@ if (location.origin === 'https://jonemo.com') fetch(HOME + '/version', { cache: 
 let out_v = [], signed = null, installs = new Map(), open_v = false;
 const short = (t, time = true) => { const d = new Date(t); return !t || isNaN(d) ? '\u2013' : d.toLocaleString(document.documentElement.lang || [], { month: 'short', day: 'numeric', ...(Date.now() - d > 300 * 864e5 ? { year: 'numeric' } : {}), ...(time ? { hour: '2-digit', minute: '2-digit' } : {}) }); };   /* on one line: the year only where the day alone could be this year's too */
 const cell = (says, full) => { const c = document.createElement('td'); c.textContent = says; if (full) c.title = full; return c; };
-const file = e => /^[\w.-]+$/.test(e.release || '') ? 'https://github.com/ODOTAN/cards/releases/download/' + e.release + '/' + e.file : /^[0-9a-f]{40}$/.test(e.commit || '') ? 'https://raw.githubusercontent.com/ODOTAN/cards/' + e.commit + '/esp32/release/' + e.file : LIST + e.file;   /* every version is kept once: from 1.1.668 on as a release on GitHub; before that in the history, out of a commit that still has it, and only the last 20 on this site */
+const file = e => /^[\w.-]+$/.test(e.release || '') ? 'https://github.com/ODOTAN/cards/releases/download/' + e.release + '/' + e.file : /^[0-9a-f]{40}$/.test(e.commit || '') ? 'https://raw.githubusercontent.com/ODOTAN/cards/' + e.commit + '/esp32/release/' + e.file : LIST + e.file;   /* every version is kept once: from 1.1.668 on as a release on GitHub; before that in the history, out of a commit that still has it. No link leads to the newest file as it lies for installing, so each one holds when the next version is out */
 const line = e => { const row = document.createElement('tr'), v = document.createElement('td'), a = document.createElement('a'), at = signed.version === e.version ? signed.signed : e.signed; a.href = file(e); a.textContent = e.version; v.append(a); row.translate = false; row.append(v, at ? cell(short(at), when(at)) : cell(short(e.date + 'T12:00:00Z', false)), cell(short(installs.get(e.version)), when(installs.get(e.version)))); return row; };   /* the oldest ones have only the day */
 const drawn = () => { if (!out_v.length) return; $('first').replaceChildren(line(out_v[0])); $('rest').replaceChildren(...open_v ? out_v.slice(1).map(line) : []); $('rest').hidden = !open_v; $('table').hidden = $('more_v').hidden = false; $('more_v').setAttribute('aria-expanded', open_v); };
 $('more_v').onclick = () => { open_v = !open_v; drawn(); }; $('first').onclick = e => { if (!e.target.closest('a')) $('more_v').onclick(); };
