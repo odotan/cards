@@ -1,8 +1,7 @@
 Texts of the device that have no translation yet and show in English. Made by esp32/tools/lang_data.mjs
 
-Español (es): 144
+Español (es): 142
 "Online, this device shows your amounts by itself. A payment is still made and sent on your phone or computer, and signed here."
-"Updates show how the signature is checked"
 "PIN: the digit you typed shows for a second"
 "How fast?"
 "Medium"
@@ -44,7 +43,6 @@ Español (es): 144
 "Scan this, then go back and\ntap Scan signed transaction"
 "PIN page: swipe up to stay locked"
 "Not an address"
-"Check marks pop in"
 "Another device"
 "That file is no newer than what runs here."
 "Stays dimmed"
@@ -55,6 +53,7 @@ Español (es): 144
 "Clock: Digital or Analog, in three sizes"
 "amount not read"
 "That's less than Bitcoin passes on. The least is 0.00000546."
+"Updates come from where every version is kept"
 "Your coins are here"
 "Make the transaction on the other device. Scan its code here, or tap Listen and let it play."
 "There's no Bitcoin address to paste."
@@ -76,7 +75,6 @@ Español (es): 144
 "Nothing was erased. Get the newest version, or reset the device in Settings, Security."
 "The copy isn't good. The old version stays."
 "Checking written signature"
-"What is Jonemo? A guide in moving pictures"
 "Locks in %s"
 "This device"
 "Erase device memory and SD card?"
@@ -146,9 +144,8 @@ Español (es): 144
 "Receiving and writing\nJonemo %s, %d%%"
 "How much?"
 
-Português (pt): 138
+Português (pt): 136
 "Online, this device shows your amounts by itself. A payment is still made and sent on your phone or computer, and signed here."
-"Updates show how the signature is checked"
 "PIN: the digit you typed shows for a second"
 "How fast?"
 "Medium"
@@ -188,7 +185,6 @@ Português (pt): 138
 "Scan this, then go back and\ntap Scan signed transaction"
 "PIN page: swipe up to stay locked"
 "Not an address"
-"Check marks pop in"
 "Another device"
 "Stays dimmed"
 "Did that device hear it? If not, play it again. It asks once more before it sends."
@@ -198,6 +194,7 @@ Português (pt): 138
 "Clock: Digital or Analog, in three sizes"
 "amount not read"
 "That's less than Bitcoin passes on. The least is 0.00000546."
+"Updates come from where every version is kept"
 "Your coins are here"
 "Make the transaction on the other device. Scan its code here, or tap Listen and let it play."
 "There's no Bitcoin address to paste."
@@ -218,7 +215,6 @@ Português (pt): 138
 "Nothing was erased. Get the newest version, or reset the device in Settings, Security."
 "The copy isn't good. The old version stays."
 "Checking written signature"
-"What is Jonemo? A guide in moving pictures"
 "Locks in %s"
 "This device"
 "Erase device memory and SD card?"
@@ -286,9 +282,8 @@ Português (pt): 138
 "Receiving and writing\nJonemo %s, %d%%"
 "How much?"
 
-Français (fr): 138
+Français (fr): 136
 "Online, this device shows your amounts by itself. A payment is still made and sent on your phone or computer, and signed here."
-"Updates show how the signature is checked"
 "PIN: the digit you typed shows for a second"
 "How fast?"
 "Medium"
@@ -328,7 +323,6 @@ Français (fr): 138
 "Scan this, then go back and\ntap Scan signed transaction"
 "PIN page: swipe up to stay locked"
 "Not an address"
-"Check marks pop in"
 "Another device"
 "Stays dimmed"
 "Did that device hear it? If not, play it again. It asks once more before it sends."
@@ -338,6 +332,7 @@ Français (fr): 138
 "Clock: Digital or Analog, in three sizes"
 "amount not read"
 "That's less than Bitcoin passes on. The least is 0.00000546."
+"Updates come from where every version is kept"
 "Your coins are here"
 "Make the transaction on the other device. Scan its code here, or tap Listen and let it play."
 "There's no Bitcoin address to paste."
@@ -358,7 +353,6 @@ Français (fr): 138
 "Nothing was erased. Get the newest version, or reset the device in Settings, Security."
 "The copy isn't good. The old version stays."
 "Checking written signature"
-"What is Jonemo? A guide in moving pictures"
 "Locks in %s"
 "This device"
 "Erase device memory and SD card?"
@@ -426,9 +420,8 @@ Français (fr): 138
 "Receiving and writing\nJonemo %s, %d%%"
 "How much?"
 
-Deutsch (de): 138
+Deutsch (de): 136
 "Online, this device shows your amounts by itself. A payment is still made and sent on your phone or computer, and signed here."
-"Updates show how the signature is checked"
 "PIN: the digit you typed shows for a second"
 "How fast?"
 "Medium"
@@ -468,7 +461,6 @@ Deutsch (de): 138
 "Scan this, then go back and\ntap Scan signed transaction"
 "PIN page: swipe up to stay locked"
 "Not an address"
-"Check marks pop in"
 "Another device"
 "Stays dimmed"
 "Did that device hear it? If not, play it again. It asks once more before it sends."
@@ -478,6 +470,7 @@ Deutsch (de): 138
 "Clock: Digital or Analog, in three sizes"
 "amount not read"
 "That's less than Bitcoin passes on. The least is 0.00000546."
+"Updates come from where every version is kept"
 "Your coins are here"
 "Make the transaction on the other device. Scan its code here, or tap Listen and let it play."
 "There's no Bitcoin address to paste."
@@ -498,7 +491,6 @@ Deutsch (de): 138
 "Nothing was erased. Get the newest version, or reset the device in Settings, Security."
 "The copy isn't good. The old version stays."
 "Checking written signature"
-"What is Jonemo? A guide in moving pictures"
 "Locks in %s"
 "This device"
 "Erase device memory and SD card?"
@@ -566,9 +558,8 @@ Deutsch (de): 138
 "Receiving and writing\nJonemo %s, %d%%"
 "How much?"
 
-Русский (ru): 138
+Русский (ru): 136
 "Online, this device shows your amounts by itself. A payment is still made and sent on your phone or computer, and signed here."
-"Updates show how the signature is checked"
 "PIN: the digit you typed shows for a second"
 "How fast?"
 "Medium"
@@ -608,7 +599,6 @@ Deutsch (de): 138
 "Scan this, then go back and\ntap Scan signed transaction"
 "PIN page: swipe up to stay locked"
 "Not an address"
-"Check marks pop in"
 "Another device"
 "Stays dimmed"
 "Did that device hear it? If not, play it again. It asks once more before it sends."
@@ -618,6 +608,7 @@ Deutsch (de): 138
 "Clock: Digital or Analog, in three sizes"
 "amount not read"
 "That's less than Bitcoin passes on. The least is 0.00000546."
+"Updates come from where every version is kept"
 "Your coins are here"
 "Make the transaction on the other device. Scan its code here, or tap Listen and let it play."
 "There's no Bitcoin address to paste."
@@ -638,7 +629,6 @@ Deutsch (de): 138
 "Nothing was erased. Get the newest version, or reset the device in Settings, Security."
 "The copy isn't good. The old version stays."
 "Checking written signature"
-"What is Jonemo? A guide in moving pictures"
 "Locks in %s"
 "This device"
 "Erase device memory and SD card?"
@@ -706,9 +696,8 @@ Deutsch (de): 138
 "Receiving and writing\nJonemo %s, %d%%"
 "How much?"
 
-עברית (he): 138
+עברית (he): 136
 "Online, this device shows your amounts by itself. A payment is still made and sent on your phone or computer, and signed here."
-"Updates show how the signature is checked"
 "PIN: the digit you typed shows for a second"
 "How fast?"
 "Medium"
@@ -748,7 +737,6 @@ Deutsch (de): 138
 "Scan this, then go back and\ntap Scan signed transaction"
 "PIN page: swipe up to stay locked"
 "Not an address"
-"Check marks pop in"
 "Another device"
 "Stays dimmed"
 "Did that device hear it? If not, play it again. It asks once more before it sends."
@@ -758,6 +746,7 @@ Deutsch (de): 138
 "Clock: Digital or Analog, in three sizes"
 "amount not read"
 "That's less than Bitcoin passes on. The least is 0.00000546."
+"Updates come from where every version is kept"
 "Your coins are here"
 "Make the transaction on the other device. Scan its code here, or tap Listen and let it play."
 "There's no Bitcoin address to paste."
@@ -778,7 +767,6 @@ Deutsch (de): 138
 "Nothing was erased. Get the newest version, or reset the device in Settings, Security."
 "The copy isn't good. The old version stays."
 "Checking written signature"
-"What is Jonemo? A guide in moving pictures"
 "Locks in %s"
 "This device"
 "Erase device memory and SD card?"
@@ -846,9 +834,8 @@ Deutsch (de): 138
 "Receiving and writing\nJonemo %s, %d%%"
 "How much?"
 
-العربية (ar): 138
+العربية (ar): 136
 "Online, this device shows your amounts by itself. A payment is still made and sent on your phone or computer, and signed here."
-"Updates show how the signature is checked"
 "PIN: the digit you typed shows for a second"
 "How fast?"
 "Medium"
@@ -888,7 +875,6 @@ Deutsch (de): 138
 "Scan this, then go back and\ntap Scan signed transaction"
 "PIN page: swipe up to stay locked"
 "Not an address"
-"Check marks pop in"
 "Another device"
 "Stays dimmed"
 "Did that device hear it? If not, play it again. It asks once more before it sends."
@@ -898,6 +884,7 @@ Deutsch (de): 138
 "Clock: Digital or Analog, in three sizes"
 "amount not read"
 "That's less than Bitcoin passes on. The least is 0.00000546."
+"Updates come from where every version is kept"
 "Your coins are here"
 "Make the transaction on the other device. Scan its code here, or tap Listen and let it play."
 "There's no Bitcoin address to paste."
@@ -918,7 +905,6 @@ Deutsch (de): 138
 "Nothing was erased. Get the newest version, or reset the device in Settings, Security."
 "The copy isn't good. The old version stays."
 "Checking written signature"
-"What is Jonemo? A guide in moving pictures"
 "Locks in %s"
 "This device"
 "Erase device memory and SD card?"

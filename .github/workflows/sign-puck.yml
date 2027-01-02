@@ -1,14 +1,14 @@
 # Signs a new version that waits in esp32/release/next-big.json or next-small.json with the key in this repository's secret PUCK_SIGN_KEY, and only then hands it out. In this order:
-# 1. a release on GitHub, for good: its file and its signature, where the list on the install page leads;
-# 2. the branch device-files, where a device looks over Wi-Fi and the install page too: the newest notes (latest-big.json and the other boards'), the last 20 files, and the speech files. It is always one commit without a past, so old files pile up nowhere;
+# 1. a release on GitHub, for good: its file and its signature. A device fetches a new version from there, and the list on the install page leads there;
+# 2. the branch device-files, where a device looks over Wi-Fi whether there is a newer one: the newest notes (latest-big.json and the other boards'), the speech files, and what tools/keep_last.py keeps of the files, for the install page, which a browser doesn't let read a release. It is always one commit without a past, so old files pile up nowhere;
 # 3. main: the list (versions.json) and the newest signature (newest-big.json), and no file.
-# The file comes from the branch device-next, which goes away afterwards. Is it on main instead, it stays there and latest-big.json with it: a device up to 1.1.667 looks for both on main, so the first version that looks in device-files came that way.
+# The file comes from the branch device-next, which goes away afterwards. Is it on main instead, it stays there and latest-big.json with it: a device up to 1.1.667 looks for both on main, so the first version that looks in device-files came that way, and both stay on main for good: a device that was off for long gets on through them.
 # Only for what is on main, never for a pull request or a fork. It uses no actions of anyone else, and only the step that signs can see the key.
 name: Sign the Jonemo software
 on:
   push:
     branches: [main]
-    paths: ['esp32/release/next-*.json', 'esp32/core/release_key.h', '.github/workflows/sign-puck.yml']
+    paths: ['esp32/release/next-*.json', 'esp32/core/release_key.h', 'esp32/tools/keep_last.py', '.github/workflows/sign-puck.yml']
   workflow_dispatch:
 permissions:
   contents: write

@@ -1,10 +1,20 @@
 [
  {
+   "version": "1.1.672",
+   "board": "big",
+   "file": "jonemo-big-v1.1.672.bin",
+   "release": "device-1.1.672",
+   "sha256": "bc241b5df8f290d24cd3621d24a72f41202788af136e28c84156ae0e4fdd098c",
+   "date": "2027-01-02",
+   "what": "A new version comes from its release on GitHub, where every version stays for good"
+ },
+ {
    "version": "1.1.667",
    "board": "big",
    "file": "jonemo-big-v1.1.667.bin",
    "sha256": "86c49afd5129409bd72136d5916891553a1552ff8828fd8f363b86f16b7c181e",
    "date": "2027-01-02",
+   "signed": "2027-01-02T11:54:29Z",
    "what": "The keys stay on an offline phone: the device hears its watch key, shows the coins and sends what the phone signed"
  },
  {

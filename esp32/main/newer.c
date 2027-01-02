@@ -35,6 +35,7 @@
 #define TAG "newer"
 #ifndef NEWER_AT
 #define NEWER_AT "https://raw.githubusercontent.com/ODOTAN/cards/device-files/"   /* a branch with only the newest files (.github/workflows/sign-puck.yml), not main, where each one would stay in the history for good. Up to 1.1.667 it was main */
+#define KEPT_AT "https://github.com/ODOTAN/cards/releases/download/"   /* every version for good, each as a release of its own: a new one comes from there, so it stays there to be had even when a newer one is out */
 #endif
 #ifndef COUNT_AT
 #define CRASH_AT "https://install.jonemo.com/crashed"
@@ -112,13 +113,21 @@ const char *newer_have(void) { return PUCK_VERSION; }
 void newer_stop(void) { if (st.held) return; next = 0; stop = true; }
 
 static esp_err_t on_http(esp_http_client_event_t *e) { if (e->event_id == HTTP_EVENT_ON_HEADER && !strcasecmp(e->header_key, "Date")) clock_set_http(e->header_value); return ESP_OK; }   /* the right time comes with it */
+static bool far_off(const char *file) { return !strncmp(file, "https://", 8); }   /* a whole address, of a release; else a file where NEWER_AT leads */
 static esp_http_client_handle_t get(const char *file, int from, int to) {   /* to: 0, all of it from from on; else the bytes before to only */
-    char u[128]; snprintf(u, sizeof u, NEWER_AT "%s", file);
-    const esp_http_client_config_t c = { .url = u, .crt_bundle_attach = esp_crt_bundle_attach, .timeout_ms = 10000, .buffer_size = 4096, .user_agent = "Jonemo", .disable_auto_redirect = true, .event_handler = on_http };
+    char u[192]; snprintf(u, sizeof u, "%s%s", far_off(file) ? "" : NEWER_AT, file);
+    const esp_http_client_config_t c = { .url = u, .crt_bundle_attach = esp_crt_bundle_attach, .timeout_ms = 10000, .buffer_size = 4096, .buffer_size_tx = far_off(file) ? 4096 : 0, .user_agent = "Jonemo", .disable_auto_redirect = true, .event_handler = on_http };   /* tx: the address that a release leads on to has about a thousand letters */
     esp_http_client_handle_t h = esp_http_client_init(&c); if (!h) return NULL; if (from || to) { char r[40]; if (to) snprintf(r, sizeof r, "bytes=%d-%d", from, to - 1); else snprintf(r, sizeof r, "bytes=%d-", from); esp_http_client_set_header(h, "Range", r); }
     if (esp_http_client_open(h, 0) != ESP_OK) { esp_http_client_cleanup(h); return NULL; } return h;
 }
 static void end(esp_http_client_handle_t h) { esp_http_client_close(h); esp_http_client_cleanup(h); }
+/* What the server answers: how long the file is. GitHub keeps the file of a release somewhere else and says where; only there is it followed, only over https, and what comes is checked like any other: our signature, and its sum */
+static int64_t answer(esp_http_client_handle_t h, bool far) {
+    int64_t len = esp_http_client_fetch_headers(h);
+    for (int hops = 0; far && hops < 3; hops++) { const int code = esp_http_client_get_status_code(h); if (code != 301 && code != 302 && code != 303 && code != 307 && code != 308) break;
+        if (esp_http_client_set_redirection(h) != ESP_OK || esp_http_client_get_transport_type(h) != HTTP_TRANSPORT_OVER_SSL) return -1; esp_http_client_close(h); if (esp_http_client_open(h, 0) != ESP_OK) return -1; len = esp_http_client_fetch_headers(h); }
+    return len;
+}
 
 /* When a version was signed goes with it and stays here, by its number: the one that runs ("sign_ver", "sign_at") and the one that was loaded last, which may never be put on ("sign_ver2", "sign_at2").
    One that came another way, by cable or as a file, learns its own at the first look over Wi-Fi */
@@ -186,7 +195,7 @@ static const char *pour(const char *file, int size, int from, int to, int most, 
         if (stop) { bad = W_UPDATE_STOPPED; break; } if (all_in && big_room_asked()) { gave_up = true; bad = W_UPDATE_STOPPED; break; } const int full = room.n * room.size; int64_t t0 = esp_timer_get_time();
         if (!h) {                                           /* from the start, or on from where the line broke */
             if (tries++ >= most) { bad = W_UPDATE_CONNECTION_DROPPED_TOO_OFTEN; break; } if (tries > 1) vTaskDelay(pdMS_TO_TICKS(1500)); if (tries > 2 && tries % 3 == 0) { net_off(); net_join(NULL, NULL, 20000); } const int on = at + have, end_ = cut && to ? (to - at < full ? to : at + full) : 0; dg.opens++; if (!(h = get(file, on, end_))) { dg.what = 1; dg.n = errno; dg_line(); newer_spent(NEWER_FETCHING, t0); continue; }
-            const int64_t len = esp_http_client_fetch_headers(h); const int code = esp_http_client_get_status_code(h); dg_line(); if (code != (on || end_ ? 206 : 200) || len <= 0) { dg.what = 2; dg.n = code; end(h); h = NULL; if (code == 404) bad = W_UPDATE_NEW_VERSION_NOT_THERE_YET; newer_spent(NEWER_FETCHING, t0); continue; }
+            const int64_t len = answer(h, far_off(file)); const int code = esp_http_client_get_status_code(h); dg_line(); if (code != (on || end_ ? 206 : 200) || len <= 0) { dg.what = 2; dg.n = code; end(h); h = NULL; if (code == 404) bad = W_UPDATE_NEW_VERSION_NOT_THERE_YET; newer_spent(NEWER_FETCHING, t0); continue; }
             if (end_) { if (len != end_ - on) { bad = W_UPDATE_NEW_VERSION_CHANGED_WAY; break; } } else if (!size) { if (o->sized && (bad = o->sized(len))) break; size = (int)len; } else if (on + len != size) { bad = W_UPDATE_NEW_VERSION_CHANGED_WAY; break; }
             if (!to) { to = size; all_in = room_for(to - from, o->whole); if (!room.n) { bad = W_COMMON_NOT_ENOUGH_MEMORY; break; } cut = !all_in && room.n >= 4; } dg.room_kb = room.n * room.size / 1024; if (all_in) st.whole = true;
         }
@@ -247,7 +256,11 @@ static const char *load(const release_t *r) {
     if (setting_int("upd_ready", 0) == number && esp_ota_get_partition_description(slot, &had) == ESP_OK && !strncmp(had.version, r->version, sizeof had.version)) return NULL;
     const char *bad = slot_ready(); if (bad) return bad;
     pour_t o = { .take = app_take, .sized = app_sized, .seen = app_seen, .here = app_proves, .whole = true };
-    do { times_begin(); memset(&into, 0, sizeof into); into.r = r; sha256_Init(&into.sha); st.got = st.put = 0; st.whole = st.writes = st.turns = false; st.step = NEWER_NO_STEP; bad = pour(r->file, 0, 0, 0, TRIES, &o, &st.got); o.whole = false; } while (gave_up && !stop);
+    char kept[160]; snprintf(kept, sizeof kept, KEPT_AT "%s-%s/%s", strcmp(RELEASE_BOARD, "big") ? RELEASE_BOARD : "device", r->version, r->file); const char *const from[] = { kept, r->file };   /* its release; and is it not to be had there, where its notes came from */
+    for (int i = 0; i < 2; i++) {
+        o.whole = true; do { times_begin(); memset(&into, 0, sizeof into); into.r = r; sha256_Init(&into.sha); st.got = st.put = 0; st.whole = st.writes = st.turns = false; st.step = NEWER_NO_STEP; bad = pour(from[i], 0, 0, 0, TRIES, &o, &st.got); o.whole = false; } while (gave_up && !stop);
+        if (!bad || stop || (strcmp(bad, W_UPDATE_NEW_VERSION_NOT_THERE_YET) && strcmp(bad, W_UPDATE_CONNECTION_DROPPED_TOO_OFTEN))) break;
+    }
     if (into.bad) bad = into.bad; if (!bad) bad = into.proved ? app_here() : app_proves(); if (bad) return bad; if (!step(NEWER_COPY_CHECKS, slot_good, false)) return COPY_BAD; setting_save_int("upd_ready", number); times_keep();
 #if UPDATER
     newer_dirt(false);

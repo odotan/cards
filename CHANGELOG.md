@@ -2,6 +2,13 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.672 (2027-01-02)
+
+- **A device fetches a new version from its release on GitHub**, where each one stays for good. A device that heard of a version just before the next one came out still gets it, so older files no longer have to be kept anywhere for that. Is a release not to be had, it takes the file from the branch device-files, where it looks for the newest version
+- GitHub leads from a release to another address, where the file lies. The device follows that only for this download and only over https. Nothing else changes: our signature and the SHA-256 are checked before anything is written, and the written copy once more
+- This is the last version whose file goes into main. It stays there with its signature for good: a device up to 1.1.667 looks only there, and after this one it finds all later ones, however long it was off
+- Web app: unchanged, but for the number
+
 ## v1.1.671 (2027-01-02)
 
 - Install page: what it puts on a device comes from the branch device-files, the same place where a device looks over Wi-Fi, and no longer from this site. As before, the page takes only what has our signature and the right SHA-256
