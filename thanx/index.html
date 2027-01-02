@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+  <meta charset="utf-8">
+  <!-- thanx, version 1.2: the round screen with four areas, the X, one light over all of it and codes as diamonds. So far the online and offline flow, on two phones.
+       It stands beside version 1.1, which is the first page of this site, and uses the same wallet, camera and libraries: every address below is read from the site's own folder.
+       Version: THANX_VERSION below, the only place it is written; CHANGELOG.md has an entry for each. -->
+  <base href="../">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#15131C">
+  <title>thanx</title>
+  <script>if (location.protocol === 'http:' && /(^|\.)jonemo\.com$/.test(location.hostname)) location.replace('https:' + location.href.slice(5));</script>
+  <script>
+    const THANX_VERSION = 'v1.2.680';
+    const THANX_RELEASED = '2027-01-02T17:27Z';   /* when it was put online, UTC */
+    const ASSET_V = '?v=' + THANX_VERSION.slice(1);
+    function loadOwn(list) {
+      for (const f of list) document.write(f.endsWith('.css') ? '<link rel="stylesheet" href="' + f + ASSET_V + '">'
+        : '<script' + (f.startsWith('module:') ? ' type="module"' : '') + ' src="' + f.replace('module:', '') + ASSET_V + '"><\/script>');
+    }
+    loadOwn(['js/words.js', 'thanx/thanx.css']);
+  </script>
+  <!-- Which file each outside library name comes from, the same list as the first page's. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "@noble/hashes/_assert": "./external/noble-hashes-1.4.0/esm/_assert.js",
+      "@noble/hashes/crypto": "./external/noble-hashes-1.4.0/esm/crypto.js",
+      "@noble/hashes/utils": "./external/noble-hashes-1.4.0/esm/utils.js",
+      "@noble/hashes/hmac": "./external/noble-hashes-1.4.0/esm/hmac.js",
+      "@noble/hashes/pbkdf2": "./external/noble-hashes-1.4.0/esm/pbkdf2.js",
+      "@noble/hashes/sha256": "./external/noble-hashes-1.4.0/esm/sha256.js",
+      "@noble/hashes/sha512": "./external/noble-hashes-1.4.0/esm/sha512.js",
+      "@noble/hashes/ripemd160": "./external/noble-hashes-1.4.0/esm/ripemd160.js",
+      "@noble/hashes/sha3": "./external/noble-hashes-1.4.0/esm/sha3.js",
+      "@noble/curves/secp256k1": "./external/noble-curves-1.4.0/esm/secp256k1.js",
+      "@noble/curves/ed25519": "./external/noble-curves-1.4.0/esm/ed25519.js",
+      "@noble/curves/abstract/modular": "./external/noble-curves-1.4.0/esm/abstract/modular.js",
+      "@scure/base": "./external/scure-base-1.1.7/lib/esm/index.js",
+      "@scure/bip39": "./external/scure-bip39-1.3.0/esm/index.js",
+      "@scure/bip39/wordlists/english": "./external/scure-bip39-1.3.0/esm/wordlists/english.js",
+      "@scure/bip32": "./external/scure-bip32-1.4.0/lib/esm/index.js",
+      "@scure/btc-signer": "./external/scure-btc-signer-1.3.2/lib/esm/index.js",
+      "micro-packed": "./external/micro-packed-0.6.3/lib/esm/index.js",
+      "@paulmillr/qr": "./external/paulmillr-qr-0.3.0/esm/index.js",
+      "@paulmillr/qr/decode.js": "./external/paulmillr-qr-0.3.0/esm/decode.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="tx_glass">
+    <svg id="tx_under" viewBox="-180 -180 360 360" role="img" aria-label="thanx"><defs><clipPath id="tx_clip"><circle r="180"/></clipPath></defs>
+      <circle id="tx_ground" r="180"/><g id="tx_areas" clip-path="url(#tx_clip)"></g><g id="tx_x"></g><g id="tx_code"></g><g id="tx_rimwords"></g><g id="tx_words"></g></svg>
+    <div id="tx_mid"></div>
+    <svg id="tx_over" viewBox="-180 -180 360 360" aria-hidden="true"><g id="tx_dome"></g><circle id="tx_ring" pathLength="1"/></svg>
+  </div>
+  <div id="tx_version"></div>
+  <script>
+    /* The words, the coins' servers, the libraries, the wallet, the camera; then thanx itself: its look, its parts, the round screen, the flow. */
+    loadOwn(['shared/words.js', 'shared/amounts.js', 'module:js/libraries.js', 'module:js/wallet.js', 'js/wallet-ui.js',
+      'thanx/look.js', 'thanx/says.js', 'thanx/areas.js', 'thanx/x.js', 'thanx/dome.js', 'thanx/code.js', 'thanx/glass.js', 'thanx/flow.js']);
+  </script>
+  <script type="module">
+    document.getElementById('tx_version').textContent = 'thanx ' + THANX_VERSION;
+    await window.LETTERS_READY; window.THANX_FLOW.begin();   /* modules run in their order, so the libraries and the wallet are there */
+  </script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+/* thanx, version 1.2: the page around the round screen. Every number of the screen itself is in look.js */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: #15131C; color: #F4F0F8; font-family: Montserrat, -apple-system, system-ui, sans-serif; overflow: hidden; overscroll-behavior: none; }
+body { display: grid; place-items: center; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+body.tx_typing { place-items: start center; }
+#tx_glass { position: relative; width: min(100vw - 12px, var(--high, 100dvh) - 56px, 640px); aspect-ratio: 1; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#tx_glass svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#tx_glass text { font-family: Montserrat, -apple-system, system-ui, sans-serif; font-weight: 500; }
+#tx_over { pointer-events: none; }
+#tx_mid { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; pointer-events: none; }
+#tx_mid > * { pointer-events: auto; }
+.tx_area { animation: tx_in var(--in, 260ms) cubic-bezier(.2, .8, .2, 1) both; }
+.tx_area.tx_still { animation: none; }
+.tx_area.tx_down circle { filter: brightness(.86); }
+@keyframes tx_in { from { transform: translate(var(--from)); } to { transform: none; } }
+#tx_x { opacity: 0; transition: opacity 500ms; }
+#tx_x.tx_on { opacity: 1; }
+#tx_ring { fill: none; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; transform: rotate(-90deg); }
+#tx_in { position: absolute; left: 50%; transform: translate(-50%, -50%); width: 46%; padding: 6px 2px; border: 0; border-bottom: 2px solid #C9C2D6; border-radius: 0; background: none; color: #F4F0F8; font: 500 clamp(18px, 6.4vmin, 34px) Montserrat, -apple-system, system-ui, sans-serif; text-align: center; outline: none; }
+#tx_in[data-kind=address] { width: 50%; font-size: clamp(11px, 3.4vmin, 17px); }
+#tx_in::placeholder { color: #C9C2D680; }
+#tx_in:focus { border-bottom-color: #FF5CAD; }
+/* the camera in its round window: what js/wallet-ui.js puts there, and of it only the picture and the square round a code that is seen */
+#tx_cam { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); border-radius: 50%; overflow: hidden; background: #000; }
+#tx_cam .w_cam { position: relative; width: 100%; height: 100%; }
+#tx_cam .w_cam[hidden] { display: none; }
+#tx_cam .w_cam video { width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 50%; }
+#tx_cam .w_found { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity .15s; }
+#tx_cam .w_found.w_on { opacity: 1; }
+#tx_cam .w_found polygon { fill: #F4F0F833; stroke: #F4F0F8; stroke-width: 3; stroke-linejoin: round; transition: all .08s linear; }
+#tx_cam .w_aim, #tx_cam .w_small, #tx_cam .w_err, #tx_cam .w_cams, #tx_cam .w_flip, #tx_cam .w_steps { display: none !important; }
+#tx_version { position: fixed; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 8px); text-align: center; font-size: 12px; color: #C9C2D699; }
+@media (prefers-reduced-motion: reduce) { .tx_area { animation: none; } #tx_x { transition: none; } }

@@ -2,6 +2,21 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+Version 1.2, thanx, stands beside version 1.1 at /thanx/ until it takes its place. Its number is written in one place as well: THANX_VERSION in thanx/index.html. The two lines share one count after the second dot.
+
+## v1.2.680 (2027-01-02)
+
+The first version of thanx, version 1.2: a new interface, so far for the web app, at its own address, /thanx/ (and /1.2/). Version 1.1 stays as it is on the first page and on the device.
+
+- **Four interaction areas in place of the falling circles.** Circles come in from the left, right, top and bottom of the round screen; only the ones that can be used show. Each is tapped, or swiped inwards, and some are held. Outside circles of 360 on a screen of 360, 280 from the middle, and every page can give its own numbers
+- **The X of the thanx logo** in the middle of the first page, 100 wide and upright. It is a reminder of the four areas and isn't on every page
+- **One light over the whole screen, like a dome**: a shine and a shading at the edge, from the upper left. The areas, the X and the words under it are flat. Over a code the shine is weaker, for the camera that reads it
+- **Codes stand in the exact middle, turned as a diamond**, as large as the circle allows, with their words along the rim. A page with a code has no area: a tap or a swipe anywhere goes on, a swipe up from the bottom goes back
+- **The online and offline flow, on two phones, with Bitcoin.** One phone is offline and keeps the seed phrase: it creates twelve words or takes typed ones, shows its address as a code, checks a payment, is held to sign it and shows the signed payment. The other is online: it reads that code, looks up the coins, takes who gets how much, shows the payment as a code, reads the signed one and sends it. Nothing is kept on either phone, and Close takes the words out of the page
+- Highlighter pink and green on dark violet. The areas at the sides are pink, those at the top and bottom green; each has its words, so the color is never the only thing that tells two apart
+- Every number of the look is in one sheet, thanx/look.js, and each part is one file: areas, X, dome, code, the round screen. The wallet, the camera and the libraries are the ones of version 1.1
+- The device has nothing of it yet
+
 ## v1.1.679 (2027-01-02)
 
 - **The device's files are named after its model, JC3636W518**, no longer "big". This version is out under both names, so a device with an older one finds it; from the next version on there is only the new name. Its updates, the install page and the install count know both
