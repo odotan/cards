@@ -2,6 +2,12 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.668 (2027-01-02)
+
+- Install page: in the list of versions, only the last 20 are files on this site. An older one opens from the history on GitHub, out of a commit that still has it. Its SHA-256 in the list is the same as before
+- esp32/release/versions.json names that commit beside each older file ("commit"). The older files themselves leave the site in the next step
+- The device is unchanged, it stays at 1.1.667
+
 ## v1.1.667 (2027-01-02)
 
 - **The keys stay on a phone without internet, and the device sends.** The device hears that phone's watch key: I have a seed phrase > Receive watch key. From then on it shows those coins and their amounts, and it can't spend them: no key ever comes to it

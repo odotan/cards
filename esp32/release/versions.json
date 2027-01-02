@@ -182,6 +182,7 @@
    "version": "1.1.646",
    "board": "big",
    "file": "jonemo-big-v1.1.646.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "bee04d91b972051775ad06ca4620e62ec40688670a2eacb45b9646ee5198ed84",
    "date": "2027-01-01",
    "signed": "2027-01-01T08:37:49Z",
@@ -191,6 +192,7 @@
    "version": "1.1.645",
    "board": "big",
    "file": "jonemo-big-v1.1.645.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "cc7eeccd0c66541771a6f40882cbc55fb2dedbf9edf7b1e722e01cc46af5a6ad",
    "date": "2027-01-01",
    "signed": "2027-01-01T08:17:37Z",
@@ -200,6 +202,7 @@
    "version": "1.1.644",
    "board": "big",
    "file": "jonemo-big-v1.1.644.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "8755060903f5d822363a8b85a52249a094f0495c929f4f458711d72852317736",
    "date": "2027-01-01",
    "signed": "2027-01-01T07:59:55Z",
@@ -209,6 +212,7 @@
    "version": "1.1.643",
    "board": "big",
    "file": "jonemo-big-v1.1.643.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "7ba64395c55f8e6d93dc51fa5bb8e6c90dd5aa4829636191002af3ef321c3997",
    "date": "2027-01-01",
    "signed": "2027-01-01T07:39:40Z",
@@ -218,6 +222,7 @@
    "version": "1.1.642",
    "board": "big",
    "file": "jonemo-big-v1.1.642.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "e003fe73fb71c81c87dc937d517d017b498c3c9c543fd6920b60c658b0915d33",
    "date": "2027-01-01",
    "signed": "2027-01-01T07:09:27Z",
@@ -227,6 +232,7 @@
    "version": "1.1.641",
    "board": "big",
    "file": "jonemo-big-v1.1.641.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "9d9f892236b0b84ac5c69cdc56d602ba42d113f56cad075316d0763c7182118b",
    "date": "2027-01-01",
    "signed": "2027-01-01T06:50:34Z",
@@ -236,6 +242,7 @@
    "version": "1.1.640",
    "board": "big",
    "file": "jonemo-big-v1.1.640.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "b42b41f4dcd52c0d2be168ea0a242c114e4cdefe10b0c3a88805db6a570c0c68",
    "date": "2027-01-01",
    "signed": "2027-01-01T06:33:46Z",
@@ -245,6 +252,7 @@
    "version": "1.1.639",
    "board": "big",
    "file": "jonemo-big-v1.1.639.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "5bfc32ea5f5ad3024226476180d316399e705345d31cbd606552007eaee6168b",
    "date": "2027-01-01",
    "signed": "2027-01-01T06:24:42Z",
@@ -254,6 +262,7 @@
    "version": "1.1.638",
    "board": "big",
    "file": "jonemo-big-v1.1.638.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "238d2eb8164116e5cc37be680ba8f9b53e69728842c1e66dc169d15d53f0c9b2",
    "date": "2027-01-01",
    "signed": "2027-01-01T06:10:27Z",
@@ -263,6 +272,7 @@
    "version": "1.1.637",
    "board": "big",
    "file": "jonemo-big-v1.1.637.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "bef08a3727373e49b8cb58f7172eeca72048081812f912d6bb93afdfbf21b3ae",
    "date": "2027-01-01",
    "signed": "2027-01-01T05:52:31Z",
@@ -272,6 +282,7 @@
    "version": "1.1.636",
    "board": "big",
    "file": "jonemo-big-v1.1.636.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "06e15819ae542672a3cac70537d92287df3d4fa4b5be1d2889aa055ac763aaf1",
    "date": "2027-01-01",
    "signed": "2027-01-01T05:40:07Z",
@@ -281,6 +292,7 @@
    "version": "1.1.635",
    "board": "big",
    "file": "jonemo-big-v1.1.635.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "161f03b34056c888455f75411ca70bb61160456c4daaabcb446da9b2dc908ce5",
    "date": "2027-01-01",
    "signed": "2027-01-01T05:29:43Z",
@@ -290,6 +302,7 @@
    "version": "1.1.634",
    "board": "big",
    "file": "jonemo-big-v1.1.634.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "9848e1dabc162766cbdadcb1f9f97a3eac00bb631fb87e57519b6f6be9cf27d0",
    "date": "2027-01-01",
    "signed": "2027-01-01T05:16:14Z",
@@ -299,6 +312,7 @@
    "version": "1.1.633",
    "board": "big",
    "file": "jonemo-big-v1.1.633.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "348abaea4a02f4ca7efa0184501001cf5685b7656561463b75e4017a1a7dfb43",
    "date": "2027-01-01",
    "signed": "2027-01-01T04:40:11Z",
@@ -308,6 +322,7 @@
    "version": "1.1.632",
    "board": "big",
    "file": "jonemo-big-v1.1.632.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "43c7c7a5bbc8d7a13d2fb1abb027da9cb58f6118059b830522c69a16f110902c",
    "date": "2027-01-01",
    "signed": "2027-01-01T04:25:13Z",
@@ -317,6 +332,7 @@
    "version": "1.1.631",
    "board": "big",
    "file": "jonemo-big-v1.1.631.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "0dd47d95cabca60e518cfe2684b154bc5b450e8eef9010cc9af9034ecc95b4dd",
    "date": "2027-01-01",
    "signed": "2027-01-01T03:47:59Z",
@@ -326,6 +342,7 @@
    "version": "1.1.630",
    "board": "big",
    "file": "jonemo-big-v1.1.630.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "71150ea545652421e0695954133aa3b4d96d9fd1b94e8ccdcafab67d171e2570",
    "date": "2027-01-01",
    "signed": "2027-01-01T03:38:30Z",
@@ -335,6 +352,7 @@
    "version": "1.1.629",
    "board": "big",
    "file": "jonemo-big-v1.1.629.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "43b5441aad1eab8c5bce360975520362d42477f64c1e99ab63351162739eb0e3",
    "date": "2027-01-01",
    "signed": "2027-01-01T01:58:42Z",
@@ -344,6 +362,7 @@
    "version": "1.1.628",
    "board": "big",
    "file": "jonemo-big-v1.1.628.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "19e28a4e04c0b7c0dd339154a09f608d5bc4953658d2aa8d4884bb7c32687249",
    "date": "2027-01-01",
    "signed": "2027-01-01T01:19:58Z",
@@ -353,6 +372,7 @@
    "version": "1.1.627",
    "board": "big",
    "file": "jonemo-big-v1.1.627.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "f1ddb48a53d2e326ae7dd61bc847c4c71b94441318e18c6f226a8dc90105360e",
    "date": "2027-01-01",
    "signed": "2027-01-01T01:03:27Z",
@@ -362,6 +382,7 @@
    "version": "1.1.626",
    "board": "big",
    "file": "jonemo-big-v1.1.626.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "a56bf39c6e4a90fae937e90b039a0b4a3a7d5bd9a36a95e8a548c6f5e8d64731",
    "date": "2027-01-01",
    "signed": "2027-01-01T00:35:30Z",
@@ -371,6 +392,7 @@
    "version": "1.1.625",
    "board": "big",
    "file": "jonemo-big-v1.1.625.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "6757bf1dabde7f845ae82fdfe8edf22b6fa4808cf9b2c8d79a2934b23fad221c",
    "date": "2027-01-01",
    "signed": "2027-01-01T00:11:04Z",
@@ -380,6 +402,7 @@
    "version": "1.1.624",
    "board": "big",
    "file": "jonemo-big-v1.1.624.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "70176bb41bc0482bb8c3dca259ae2b22e9e1416521862e686b060157321c6af2",
    "date": "2026-12-31",
    "signed": "2026-12-31T23:44:04Z",
@@ -389,6 +412,7 @@
    "version": "1.1.623",
    "board": "big",
    "file": "jonemo-big-v1.1.623.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "b84e11e01e4d79aea674dafc1dd99f203723378b92dfa2c1fb0eaf32f9fbee46",
    "date": "2026-12-31",
    "signed": "2026-12-31T23:23:51Z",
@@ -398,6 +422,7 @@
    "version": "1.1.622",
    "board": "big",
    "file": "jonemo-big-v1.1.622.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "906d85e8cde3a5c47d1ef0394363e8d100b76ac93dbe96487634a2dad117ff52",
    "date": "2026-12-31",
    "signed": "2026-12-31T22:54:48Z",
@@ -407,6 +432,7 @@
    "version": "1.1.621",
    "board": "big",
    "file": "jonemo-big-v1.1.621.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "452428fe45e6b7fd68e54f4b9afd16e016bd5214e57721e2c995280ea2051819",
    "date": "2026-12-31",
    "signed": "2026-12-31T22:40:38Z",
@@ -416,6 +442,7 @@
    "version": "1.1.620",
    "board": "big",
    "file": "jonemo-big-v1.1.620.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "5b8e840e059e7f3939aaee8d46bdbc286d253311f0fff142c7a68ccd4e115740",
    "date": "2026-12-31",
    "signed": "2026-12-31T22:07:17Z",
@@ -425,6 +452,7 @@
    "version": "1.1.619",
    "board": "big",
    "file": "jonemo-big-v1.1.619.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "3d94ebc6ed6365dfd35909fd24d18f1e1d4418b5a88f1bf0cf79e42ddb279d9e",
    "date": "2026-12-31",
    "signed": "2026-12-31T21:52:28Z",
@@ -434,6 +462,7 @@
    "version": "1.1.618",
    "board": "big",
    "file": "jonemo-big-v1.1.618.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "183dbd01d31743f9689328d68375878bf4f0ce4fe7a67d6858bb572966ae653e",
    "date": "2026-12-31",
    "signed": "2026-12-31T21:40:19Z",
@@ -443,6 +472,7 @@
    "version": "1.1.617",
    "board": "big",
    "file": "jonemo-big-v1.1.617.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "63bf268cda1d07ee6c5f295db4aee1c0b825fe0b13504d99aef133aa0e345c09",
    "date": "2026-12-31",
    "signed": "2026-12-31T20:55:14Z",
@@ -452,6 +482,7 @@
    "version": "1.1.616",
    "board": "big",
    "file": "jonemo-big-v1.1.616.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "466a5d85b53fcc36ee56aeec3ed1f934294285476983128aa42dc769ca2fd24b",
    "date": "2026-12-31",
    "signed": "2026-12-31T20:40:24Z",
@@ -461,6 +492,7 @@
    "version": "1.1.615",
    "board": "big",
    "file": "jonemo-big-v1.1.615.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "05ed8f0f6ee140378eab1bdd1e5694980623db9815c31bcc1162a64e04e299c0",
    "date": "2026-12-31",
    "signed": "2026-12-31T20:30:02Z",
@@ -470,6 +502,7 @@
    "version": "1.1.614",
    "board": "big",
    "file": "jonemo-big-v1.1.614.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "0a4e770dbdc437eac3a363edc27151ac00e7f2201cafcc3b971851d36776420f",
    "date": "2026-12-31",
    "signed": "2026-12-31T20:24:08Z",
@@ -479,6 +512,7 @@
    "version": "1.1.613",
    "board": "big",
    "file": "jonemo-big-v1.1.613.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "9c021273dff981a98f513745c5a9706cb08801cd9119ad75169389be30473dc7",
    "date": "2026-12-31",
    "signed": "2026-12-31T20:14:13Z",
@@ -488,6 +522,7 @@
    "version": "1.1.612",
    "board": "big",
    "file": "jonemo-big-v1.1.612.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "ad611e7ced21bc93826f02a952edd60c970d970d5d7099756388e9513cd88c1d",
    "date": "2026-12-31",
    "signed": "2026-12-31T20:01:55Z",
@@ -497,6 +532,7 @@
    "version": "1.1.611",
    "board": "big",
    "file": "jonemo-big-v1.1.611.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "ea3ddeb4fa4d43ee5d9dd5333cc724042a79751b233d41d51f7401d4d9cf9182",
    "date": "2026-12-31",
    "signed": "2026-12-31T18:16:47Z",
@@ -506,6 +542,7 @@
    "version": "1.1.610",
    "board": "big",
    "file": "jonemo-big-v1.1.610.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "ad9222586756cd286b149f7ee70beaef5c7fa1e91200f3a5a62d84e366b60033",
    "date": "2026-12-31",
    "signed": "2026-12-31T18:10:39Z",
@@ -515,6 +552,7 @@
    "version": "1.1.609",
    "board": "big",
    "file": "jonemo-big-v1.1.609.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "a4b7e7fd3483190e7920b29d10e8dfa622e64bcfa278ce0f993c5654a4d77216",
    "date": "2026-12-31",
    "signed": "2026-12-31T18:01:42Z",
@@ -524,6 +562,7 @@
    "version": "1.1.608",
    "board": "big",
    "file": "jonemo-big-v1.1.608.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "6fb6ae793d24433692774ae8941c48a7d012a6a8862cc6fa0f48a4bac68dcde2",
    "date": "2026-12-31",
    "signed": "2026-12-31T17:52:15Z",
@@ -533,6 +572,7 @@
    "version": "1.1.607",
    "board": "big",
    "file": "jonemo-big-v1.1.607.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "033d33e942b926aeb1c272da3899869740efe8d702fb4230fafbd30dbceaf8bc",
    "date": "2026-12-31",
    "signed": "2026-12-31T17:42:12Z",
@@ -542,6 +582,7 @@
    "version": "1.1.606",
    "board": "big",
    "file": "jonemo-big-v1.1.606.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "4db059631ed7a8036e13828c07baab34212ee059712e0c9a2aee9530cb945a27",
    "date": "2026-12-31",
    "signed": "2026-12-31T17:22:12Z",
@@ -551,6 +592,7 @@
    "version": "1.1.605",
    "board": "big",
    "file": "jonemo-big-v1.1.605.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "4f06a526b2b8e29bab22135d31ca3c7682d5169f9085e583e1112547974929c2",
    "date": "2026-12-31",
    "signed": "2026-12-31T17:02:25Z",
@@ -560,6 +602,7 @@
    "version": "1.1.604",
    "board": "big",
    "file": "jonemo-big-v1.1.604.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "c13b88110af267c423ea9ea37ff702009eef55009c259c3ac7f0346cb8981890",
    "date": "2026-12-31",
    "signed": "2026-12-31T16:50:42Z",
@@ -569,6 +612,7 @@
    "version": "1.1.603",
    "board": "big",
    "file": "jonemo-big-v1.1.603.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "3474dbf87648497ffc59d2a72e5d18052a8ed5d9d9fd9f9d34bdd0b6e89210bc",
    "date": "2026-12-31",
    "signed": "2026-12-31T16:41:47Z",
@@ -578,6 +622,7 @@
    "version": "1.1.602",
    "board": "big",
    "file": "jonemo-big-v1.1.602.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "ad554159c950a377e357dc2261a0d9aa3f1ad5fe3d3e2dc24820a1ee101daefa",
    "date": "2026-12-31",
    "signed": "2026-12-31T16:38:46Z",
@@ -587,6 +632,7 @@
    "version": "1.1.601",
    "board": "big",
    "file": "jonemo-big-v1.1.601.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "102c11748a5ff305155de63874879e79c454eea46e37e7f298e075df0091b2a7",
    "date": "2026-12-31",
    "signed": "2026-12-31T16:27:40Z",
@@ -596,6 +642,7 @@
    "version": "1.1.600",
    "board": "big",
    "file": "jonemo-big-v1.1.600.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "56fc96dee4943389f701ad23352803669cd949dd700e00e29ba7ef80ec08c83c",
    "date": "2026-12-31",
    "signed": "2026-12-31T16:14:35Z",
@@ -605,6 +652,7 @@
    "version": "1.1.599",
    "board": "big",
    "file": "jonemo-big-v1.1.599.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "2b18106360ef760c18666bcbbf2cb286564e1713a6f095061e07bbd33e001ee7",
    "date": "2026-12-31",
    "signed": "2026-12-31T16:00:08Z",
@@ -614,6 +662,7 @@
    "version": "1.1.598",
    "board": "big",
    "file": "jonemo-big-v1.1.598.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "08761811bbd70e00800bb091a3c133fe6716275b5b4fb27d408c6421e310a9f8",
    "date": "2026-12-31",
    "signed": "2026-12-31T15:25:20Z",
@@ -623,6 +672,7 @@
    "version": "1.1.597",
    "board": "big",
    "file": "jonemo-big-v1.1.597.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "3d488b7d11def3f4980648d6c10661d890a33bff2354b5f663f1d61f5e85e7c1",
    "date": "2026-12-31",
    "signed": "2026-12-31T15:19:29Z",
@@ -632,6 +682,7 @@
    "version": "1.1.596",
    "board": "big",
    "file": "jonemo-big-v1.1.596.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "0c08643682374905023a51230fa2368aaa14dfdd2ebacad2316ae9485d83d8c6",
    "date": "2026-12-31",
    "signed": "2026-12-31T14:59:06Z",
@@ -641,6 +692,7 @@
    "version": "1.1.595",
    "board": "big",
    "file": "jonemo-big-v1.1.595.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "8b31a85a85fbe9fddca19abcf29b17796294f0fadff121975640481ea4b9038a",
    "date": "2026-12-31",
    "signed": "2026-12-31T14:53:22Z",
@@ -650,6 +702,7 @@
    "version": "1.1.594",
    "board": "big",
    "file": "jonemo-big-v1.1.594.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "8cc7a0ee95269d5cd3527c4b986fba3c11ed59624cad0820f8439ba9478f2e0e",
    "date": "2026-12-31",
    "signed": "2026-12-31T14:44:22Z",
@@ -659,6 +712,7 @@
    "version": "1.1.593",
    "board": "big",
    "file": "jonemo-big-v1.1.593.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "1d29a9e57816b193ec0c9573815806d495c5f76938fb07670631be2c67bff713",
    "date": "2026-12-31",
    "signed": "2026-12-31T14:35:34Z",
@@ -668,6 +722,7 @@
    "version": "1.1.592",
    "board": "big",
    "file": "jonemo-big-v1.1.592.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "36db8c65f0eb34aa0f642c958ca007e783dfa4fcc92595f8e8462c0cb212a26c",
    "date": "2026-12-31",
    "signed": "2026-12-31T14:18:06Z",
@@ -677,6 +732,7 @@
    "version": "1.1.591",
    "board": "big",
    "file": "jonemo-big-v1.1.591.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "c5640c0bb53c1e0f0da7b1d1b0da03b9922c7bff4907f903606ea2ad18099e2a",
    "date": "2026-12-31",
    "signed": "2026-12-31T14:08:20Z",
@@ -686,6 +742,7 @@
    "version": "1.1.590",
    "board": "big",
    "file": "jonemo-big-v1.1.590.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "3a6bc893cf3dac8f0391e5e2bdd0944e671f7e17822a39101cdb7935873af1c5",
    "date": "2026-12-31",
    "signed": "2026-12-31T13:59:34Z",
@@ -695,6 +752,7 @@
    "version": "1.1.589",
    "board": "big",
    "file": "jonemo-big-v1.1.589.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "0522e1dc0a96469e32c12c240c33d8e615c011559dc53a1887a58f70798f50d5",
    "date": "2026-12-31",
    "signed": "2026-12-31T13:55:55Z",
@@ -704,6 +762,7 @@
    "version": "1.1.588",
    "board": "big",
    "file": "jonemo-big-v1.1.588.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "f329514e3f7e830bf704a7c02f225037a796fbc46cc9e60ecff36f76cd82a78a",
    "date": "2026-12-31",
    "signed": "2026-12-31T13:46:45Z",
@@ -713,6 +772,7 @@
    "version": "1.1.587",
    "board": "big",
    "file": "jonemo-big-v1.1.587.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "310d69f70d59a929670fd6cc27766d4dc82ed0c261be6c341252bf6a7010362d",
    "date": "2026-12-31",
    "signed": "2026-12-31T13:26:22Z",
@@ -722,6 +782,7 @@
    "version": "1.1.586",
    "board": "big",
    "file": "jonemo-big-v1.1.586.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "83a1be087c50cca70dd82b2e4b1c5e001f84c01e07e8c958f0eaccb740013f48",
    "date": "2026-12-31",
    "signed": "2026-12-31T12:52:04Z",
@@ -731,6 +792,7 @@
    "version": "1.1.585",
    "board": "big",
    "file": "jonemo-big-v1.1.585.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "2f224190dafaed5652d1d786a5dc00a0e970c9b2ab5e506905a07c1dacefcb06",
    "date": "2026-12-31",
    "signed": "2026-12-31T12:37:56Z",
@@ -740,6 +802,7 @@
    "version": "1.1.584",
    "board": "big",
    "file": "jonemo-big-v1.1.584.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "d8986c49c493e25287a130fec4adccb68a6aacbf0b0d7a08eb66b55c6a3cce64",
    "date": "2026-12-31",
    "signed": "2026-12-31T12:28:49Z",
@@ -749,6 +812,7 @@
    "version": "1.1.583",
    "board": "big",
    "file": "jonemo-big-v1.1.583.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "e9c1cf29f1f4567950db938d6228bb3060da041e0fe3b10ed7dc8985d172577d",
    "date": "2026-12-31",
    "signed": "2026-12-31T12:17:24Z",
@@ -758,6 +822,7 @@
    "version": "1.1.582",
    "board": "big",
    "file": "jonemo-big-v1.1.582.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "0ae2c1e83795bceab662e3190da1f1d7c4c090acfb31a23ea4823715aa4ca689",
    "date": "2026-12-31",
    "signed": "2026-12-31T11:55:30Z",
@@ -767,6 +832,7 @@
    "version": "1.1.581",
    "board": "big",
    "file": "jonemo-big-v1.1.581.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "40567de0aadf343fb5f28b99dea65805aaa31be795c45905109e23cd05433e1f",
    "date": "2026-12-31",
    "signed": "2026-12-31T11:34:26Z",
@@ -776,6 +842,7 @@
    "version": "1.1.580",
    "board": "big",
    "file": "jonemo-big-v1.1.580.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "7e05bf655ae84d6ed5e0149022072f9bccfbc0605b488b3f28ffd0e78b6cbce9",
    "date": "2026-12-31",
    "signed": "2026-12-31T11:25:10Z",
@@ -785,6 +852,7 @@
    "version": "1.1.579",
    "board": "big",
    "file": "jonemo-big-v1.1.579.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "91656a7c7938030278278fd92775a2430631ff4f22cb2e14a473a14abfb3d8f9",
    "date": "2026-12-31",
    "signed": "2026-12-31T11:17:33Z",
@@ -794,6 +862,7 @@
    "version": "1.1.578",
    "board": "big",
    "file": "jonemo-big-v1.1.578.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "6de86d1be505f4c458a4d94f789743d44f47fd1208d94c556ffa8fe4c5ec0159",
    "date": "2026-12-31",
    "signed": "2026-12-31T11:06:10Z",
@@ -803,6 +872,7 @@
    "version": "1.1.577",
    "board": "big",
    "file": "jonemo-big-v1.1.577.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "0eedf1db0d613fe31f61a5c0ac7defc1a836992d8ed483f1dcb27a649f32bef9",
    "date": "2026-12-31",
    "signed": "2026-12-31T10:58:53Z",
@@ -812,6 +882,7 @@
    "version": "1.1.576",
    "board": "big",
    "file": "jonemo-big-v1.1.576.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "1d837aa0dfbb72a6aefe89e8dcf6f1a06adf48fee41d4426a9db1a8ce3a15b98",
    "date": "2026-12-31",
    "signed": "2026-12-31T10:51:18Z",
@@ -821,6 +892,7 @@
    "version": "1.1.575",
    "board": "big",
    "file": "jonemo-big-v1.1.575.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "ba4db2438f847a60249b820d6782e56fcf3a1099f97d7671907c6a53d71400c4",
    "date": "2026-12-31",
    "signed": "2026-12-31T10:39:54Z",
@@ -830,6 +902,7 @@
    "version": "1.1.574",
    "board": "big",
    "file": "jonemo-big-v1.1.574.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "7708eeea4fad64d7ab7b791d9583577c055b3446c60094e4ed27f79798fa4875",
    "date": "2026-12-31",
    "signed": "2026-12-31T10:33:39Z",
@@ -839,6 +912,7 @@
    "version": "1.1.573",
    "board": "big",
    "file": "jonemo-big-v1.1.573.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "ba4e307721935f2437107d9d8d4d3fc42b6e269a95893c8d944a39d78d05d621",
    "date": "2026-12-31",
    "signed": "2026-12-31T10:25:30Z",
@@ -848,6 +922,7 @@
    "version": "1.1.572",
    "board": "big",
    "file": "jonemo-big-v1.1.572.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "00413bb043eee99d2e35ac319ba67b683118504eb8ed0a18e9ff868e08678851",
    "date": "2026-12-31",
    "signed": "2026-12-31T10:08:07Z",
@@ -857,6 +932,7 @@
    "version": "1.1.571",
    "board": "big",
    "file": "jonemo-big-v1.1.571.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "8c24d7c7880e6c8c8704b5190155503e9c148ff7413cba43e155522650817bd7",
    "date": "2026-12-31",
    "signed": "2026-12-31T09:57:05Z",
@@ -866,6 +942,7 @@
    "version": "1.1.570",
    "board": "big",
    "file": "jonemo-big-v1.1.570.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "2da3a48d011624df20feac9d27cae315c855d8bafbb206c14411fb04f7ab54b2",
    "date": "2026-12-31",
    "signed": "2026-12-31T09:35:53Z",
@@ -875,6 +952,7 @@
    "version": "1.1.569",
    "board": "big",
    "file": "jonemo-big-v1.1.569.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "927d40ed7b4b326c82d69d160621eb4e10b6c737fae9bc34b2c99569940d03be",
    "date": "2026-12-31",
    "signed": "2026-12-31T09:28:14Z",
@@ -884,6 +962,7 @@
    "version": "1.1.568",
    "board": "big",
    "file": "jonemo-big-v1.1.568.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "36bed6a5d5fe0fef9c3c29a1939b8da38feec2c38f7fbb796bc0d8596b093415",
    "date": "2026-12-31",
    "signed": "2026-12-31T09:05:50Z",
@@ -893,6 +972,7 @@
    "version": "1.1.567",
    "board": "big",
    "file": "jonemo-big-v1.1.567.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "9d579ce967c86bf069a6cb8a817443f8b0980bc53b3d0345e9552e294f3e67d3",
    "date": "2026-12-31",
    "signed": "2026-12-31T08:42:45Z",
@@ -902,6 +982,7 @@
    "version": "1.1.566",
    "board": "big",
    "file": "jonemo-big-v1.1.566.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "4c4d8ed50f50d7cbf7158556343107abc8c225b4302dd1acbd024f01e59d00ef",
    "date": "2026-12-31",
    "signed": "2026-12-31T08:24:54Z",
@@ -911,6 +992,7 @@
    "version": "1.1.565",
    "board": "big",
    "file": "jonemo-big-v1.1.565.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "4acf1961b0753a42be7bb0bd4f858bc2bea4ceb95c0ea265eb3009d9dd8c75ab",
    "date": "2026-12-31",
    "signed": "2026-12-31T07:54:30Z",
@@ -920,6 +1002,7 @@
    "version": "1.1.564",
    "board": "big",
    "file": "jonemo-big-v1.1.564.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "408bbee2753da02b4bdcf6d93b8ce0b3b441c7758cca23e17b2faaa94a37bd2a",
    "date": "2026-12-31",
    "signed": "2026-12-31T07:25:27Z",
@@ -929,6 +1012,7 @@
    "version": "1.1.563",
    "board": "big",
    "file": "jonemo-big-v1.1.563.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "e4a53e4b854d96dfaf9eee72aed1e5c17964079ce4a89c1079d38899f933f7d2",
    "date": "2026-12-31",
    "signed": "2026-12-31T06:49:23Z",
@@ -938,6 +1022,7 @@
    "version": "1.1.562",
    "board": "big",
    "file": "jonemo-big-v1.1.562.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "2aa59c6f6d5ddceb7c7963757531be864bde582e6822df4bfad139eb391b7e0f",
    "date": "2026-12-31",
    "signed": "2026-12-31T06:30:37Z",
@@ -947,6 +1032,7 @@
    "version": "1.1.561",
    "board": "big",
    "file": "jonemo-big-v1.1.561.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "67ed1a3dd1bcbe7075c7f40ad752335328f1e785f8bfc1fb05ed2305ee43a6bc",
    "date": "2026-12-31",
    "signed": "2026-12-31T06:24:03Z",
@@ -956,6 +1042,7 @@
    "version": "1.1.560",
    "board": "big",
    "file": "jonemo-big-v1.1.560.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "eb904b9762a5c54d893e01a76712a4affe7b044c76eb428042dc9320abb933f7",
    "date": "2026-12-30",
    "signed": "2026-12-30T10:18:49Z",
@@ -965,6 +1052,7 @@
    "version": "1.1.559",
    "board": "big",
    "file": "jonemo-big-v1.1.559.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "4b997fca041822468b63fd1323634fff246b330999f7e20f36d707480b323f31",
    "date": "2026-12-30",
    "signed": "2026-12-30T10:02:17Z",
@@ -974,6 +1062,7 @@
    "version": "1.1.558",
    "board": "big",
    "file": "jonemo-big-v1.1.558.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "3babfe22405e1f30a2c2a9794ab8d43b646a1676a389b20e9938f2e52d9a1687",
    "date": "2026-12-30",
    "signed": "2026-12-30T09:56:02Z",
@@ -983,6 +1072,7 @@
    "version": "1.1.557",
    "board": "big",
    "file": "jonemo-big-v1.1.557.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "82c7d432e234f835f594819343476ee5913af6ba9ae6ae06aa79283f08b7f85b",
    "date": "2026-12-30",
    "signed": "2026-12-30T09:19:55Z",
@@ -992,6 +1082,7 @@
    "version": "1.1.556",
    "board": "big",
    "file": "jonemo-big-v1.1.556.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "04e56224d2bc2c867fa9ecd98cce436db6bf27a48ea728d4434f82bf01dc54ac",
    "date": "2026-12-30",
    "signed": "2026-12-30T08:32:18Z",
@@ -1001,6 +1092,7 @@
    "version": "1.1.555",
    "board": "big",
    "file": "jonemo-big-v1.1.555.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "d9a49537682fe3da1de212405d3cbd1bf25edce0b7358959268c44170083c5d9",
    "date": "2026-12-30",
    "signed": "2026-12-30T07:06:48Z",
@@ -1010,6 +1102,7 @@
    "version": "1.1.554",
    "board": "big",
    "file": "jonemo-big-v1.1.554.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "9c5b8fe5190c2dd0f150c73c9bd9cfac01352d37d04ee24f84e707d91a7e306a",
    "date": "2026-12-30",
    "signed": "2026-12-30T05:45:50Z",
@@ -1019,6 +1112,7 @@
    "version": "1.1.553",
    "board": "big",
    "file": "jonemo-big-v1.1.553.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "8392bbec1cddd649e0f3bea467635809332e43f75b3977fbe73a5cf672cc3983",
    "date": "2026-12-30",
    "signed": "2026-12-30T04:05:41Z",
@@ -1028,6 +1122,7 @@
    "version": "1.1.552",
    "board": "big",
    "file": "jonemo-big-v1.1.552.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "af055a5d25dd00572fbc2a082260cd11dac312eeeb90c85bc935b44d27d1ab05",
    "date": "2026-12-30",
    "signed": "2026-12-30T02:21:58Z",
@@ -1037,6 +1132,7 @@
    "version": "1.1.551",
    "board": "big",
    "file": "jonemo-big-v1.1.551.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "b84c0af9a55dc12f7001aac4939cbe91599562c06a03c387cfc585d3de752e00",
    "date": "2026-12-30",
    "signed": "2026-12-30T02:00:08Z",
@@ -1046,6 +1142,7 @@
    "version": "1.1.550",
    "board": "big",
    "file": "jonemo-big-v1.1.550.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "860da925981f5648cfce72a7c2eb4852af0d60ec9070d975b0733db056b6f19f",
    "date": "2026-12-30",
    "signed": "2026-12-30T01:44:46Z",
@@ -1055,6 +1152,7 @@
    "version": "1.1.549",
    "board": "big",
    "file": "jonemo-big-v1.1.549.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "d6e2f705e60882dd1404faeff79f47e87f18fed12d2dbd9de0aa3adadf11e3a9",
    "date": "2026-12-30",
    "signed": "2026-12-30T01:09:56Z",
@@ -1064,6 +1162,7 @@
    "version": "1.1.548",
    "board": "big",
    "file": "jonemo-big-v1.1.548.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "d7652a334566144671604e7a04a230896c6534336b02bed28bdec572eb79e1d0",
    "date": "2026-12-30",
    "signed": "2026-12-30T00:30:03Z",
@@ -1073,6 +1172,7 @@
    "version": "1.1.547",
    "board": "big",
    "file": "jonemo-big-v1.1.547.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "31f53532d5949c9ab9a7d19a50e35a33d3a0d1808e659997d410f4810776fe37",
    "date": "2026-12-29",
    "signed": "2026-12-29T23:39:55Z",
@@ -1082,6 +1182,7 @@
    "version": "1.1.546",
    "board": "big",
    "file": "jonemo-big-v1.1.546.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "c9f534bd771874feb961c99ad7a20291e59c89793ddfe1740850c57efc83b794",
    "date": "2026-12-29",
    "signed": "2026-12-29T23:22:40Z",
@@ -1091,6 +1192,7 @@
    "version": "1.1.545",
    "board": "big",
    "file": "jonemo-big-v1.1.545.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "5ae1686e85f7f920d109a3abf4a7c457387ed0de651334b3ea9048cd596666cd",
    "date": "2026-12-29",
    "signed": "2026-12-29T23:04:33Z",
@@ -1100,6 +1202,7 @@
    "version": "1.1.544",
    "board": "big",
    "file": "jonemo-big-v1.1.544.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "b837a74a5e2446b9b9c191e148024997b65bcc1e897dbf31e08db156bddb02ba",
    "date": "2026-12-29",
    "signed": "2026-12-29T22:44:44Z",
@@ -1109,6 +1212,7 @@
    "version": "1.1.543",
    "board": "big",
    "file": "jonemo-big-v1.1.543.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "d242d2fdd73266e98f2712607cd0770a8acb6fbf0e690220bf821a54f2c3715b",
    "date": "2026-12-29",
    "signed": "2026-12-29T22:25:52Z",
@@ -1118,6 +1222,7 @@
    "version": "1.1.542",
    "board": "big",
    "file": "jonemo-big-v1.1.542.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "552d40337e4c8f18ca9f8d5b0ae7d6d84d19ee5bd12f05235934ddea6c1573c9",
    "date": "2026-12-29",
    "signed": "2026-12-29T21:45:21Z",
@@ -1127,6 +1232,7 @@
    "version": "1.1.541",
    "board": "big",
    "file": "jonemo-big-v1.1.541.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "94f83126fb20df411de4e1c6925a11be5d1796533b50f9549df3b8f30d7e9b6b",
    "date": "2026-12-29",
    "signed": "2026-12-29T21:30:38Z",
@@ -1136,6 +1242,7 @@
    "version": "1.1.540",
    "board": "big",
    "file": "jonemo-big-v1.1.540.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "c1f571eff92326f224bc15af490edeee7621a62f882d920d4b06c9906af217b0",
    "date": "2026-12-29",
    "signed": "2026-12-29T20:59:22Z",
@@ -1145,6 +1252,7 @@
    "version": "1.1.539",
    "board": "big",
    "file": "jonemo-big-v1.1.539.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "2b3ce9cec3d35c4860997ab395315b5e92d3fa7f17431484d888b90ef864cef6",
    "date": "2026-12-29",
    "signed": "2026-12-29T20:30:50Z",
@@ -1154,6 +1262,7 @@
    "version": "1.1.538",
    "board": "big",
    "file": "jonemo-big-v1.1.538.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "af1d96d65cb94226962ac6cbbc225e5c18487a4df57d96644c60b1aaeecb4915",
    "date": "2026-12-29",
    "signed": "2026-12-29T20:06:43Z",
@@ -1163,6 +1272,7 @@
    "version": "1.1.537",
    "board": "big",
    "file": "jonemo-big-v1.1.537.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "705500a8f288c4d01bc635f6de61754b2d23fb1c89a2196986b4f467fed21446",
    "date": "2026-12-29",
    "signed": "2026-12-29T15:18:21Z",
@@ -1172,6 +1282,7 @@
    "version": "1.1.536",
    "board": "big",
    "file": "jonemo-big-v1.1.536.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "a3db4fe5fd9698ecf6eb6efd1ecceb4a35e257a558332ad12c9f57fc38549689",
    "date": "2026-12-29",
    "signed": "2026-12-29T14:03:24Z",
@@ -1181,6 +1292,7 @@
    "version": "1.1.535",
    "board": "big",
    "file": "jonemo-big-v1.1.535.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "1babc4f401ebed48db3351001797fe7fdec5ed584815f99be25c3bc3a45ab052",
    "date": "2026-12-29",
    "signed": "2026-12-29T13:13:10Z",
@@ -1190,6 +1302,7 @@
    "version": "1.1.534",
    "board": "big",
    "file": "jonemo-big-v1.1.534.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "702adc3e67b35a4aff0bdfef7c8245b132ed9e98fad12472e9211571348b71dd",
    "date": "2026-12-29",
    "signed": "2026-12-29T13:02:22Z",
@@ -1199,6 +1312,7 @@
    "version": "1.1.533",
    "board": "big",
    "file": "jonemo-big-v1.1.533.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "347a823afca54a5bfc9129164ee5e1cc1c1beb2813b4d44d25e00b24ff1a6f26",
    "date": "2026-12-29",
    "signed": "2026-12-29T12:50:41Z",
@@ -1208,6 +1322,7 @@
    "version": "1.1.532",
    "board": "big",
    "file": "jonemo-big-v1.1.532.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "e4f6f03f2a94226d4bb701047c5a65f72ab0a2db39afd8f0f5a981dde23949ff",
    "date": "2026-12-29",
    "signed": "2026-12-29T12:39:49Z",
@@ -1217,6 +1332,7 @@
    "version": "1.1.531",
    "board": "big",
    "file": "jonemo-big-v1.1.531.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "46a8eb642e3c985000a29d7a12886a303efe91def5938a21c07d45015884a0c2",
    "date": "2026-12-29",
    "signed": "2026-12-29T12:14:31Z",
@@ -1226,6 +1342,7 @@
    "version": "1.1.530",
    "board": "big",
    "file": "jonemo-big-v1.1.530.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "bd09029f61d3232924b7f7e61a5a96b26cb7dd6a46a83a6639d1e380f7e24891",
    "date": "2026-12-29",
    "signed": "2026-12-29T11:37:33Z",
@@ -1235,6 +1352,7 @@
    "version": "1.1.529",
    "board": "big",
    "file": "jonemo-big-v1.1.529.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "a438c39baa5defbced621889d092dc4030e21664c4aa5a4f74f5363248c58764",
    "date": "2026-12-29",
    "signed": "2026-12-29T10:50:35Z",
@@ -1252,6 +1370,7 @@
    "version": "1.1.528",
    "board": "big",
    "file": "jonemo-big-v1.1.528.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "ea5c87ab17f7a5b214449285836ab2e84df80598a394a199b0ebe0a75bb9792c",
    "date": "2026-12-29",
    "signed": "2026-12-29T09:52:32Z",
@@ -1261,6 +1380,7 @@
    "version": "1.1.527",
    "board": "small",
    "file": "jonemo-small-v1.1.527.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "0bf8b0eda1c5a8ee86aef1c569b2265e30d15fdd60b9572a5993bcbf701f8c9a",
    "date": "2026-12-29",
    "what": "Dash shows its amount, the coins go round, and no page of words has to be scrolled"
@@ -1269,6 +1389,7 @@
    "version": "1.1.527",
    "board": "big",
    "file": "jonemo-big-v1.1.527.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "2aa9aaba39b501de502ceebbd25308ee00aa9fe6888ea9d937da3169b17725b0",
    "date": "2026-12-29",
    "signed": "2026-12-29T09:13:16Z",
@@ -1278,6 +1399,7 @@
    "version": "1.1.526",
    "board": "small",
    "file": "jonemo-small-v1.1.526.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "84c88f10afa1b9203e5514f6107e73bf55e61311dff95e72f0f3529dec2002b9",
    "date": "2026-12-29",
    "what": "the first screen has nothing at the bottom, and the lights come down as one sheet"
@@ -1286,6 +1408,7 @@
    "version": "1.1.526",
    "board": "big",
    "file": "jonemo-big-v1.1.526.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "560174f0ae1dbc830d487690aa9b976a9a79cd5be5b260a9fdc9acedafba3faf",
    "date": "2026-12-29",
    "signed": "2026-12-29T08:20:28Z",
@@ -1295,6 +1418,7 @@
    "version": "1.1.525",
    "board": "small",
    "file": "jonemo-small-v1.1.525.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "b9cb28cdbf37a3e180b921de0aaab64635e3c59d0cd71d6ad3da8661d7974630",
    "date": "2026-12-29",
    "what": "Listening for a payment has memory of its own, so it always starts"
@@ -1303,6 +1427,7 @@
    "version": "1.1.525",
    "board": "big",
    "file": "jonemo-big-v1.1.525.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "ace598a7513a5c2df0d684b6a5e48aad808d381c2407a4f9fa426294ec5b66aa",
    "date": "2026-12-29",
    "signed": "2026-12-29T07:39:46Z",
@@ -1312,6 +1437,7 @@
    "version": "1.1.524",
    "board": "small",
    "file": "jonemo-small-v1.1.524.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "d1805a75c8b2be2e1c5854ab19e9fbb57dd08b7cfd0b95731a5fee3c99ac4e3e",
    "date": "2026-12-29",
    "what": "The addresses page says what is on an address, beside the coin's logo; the devices look it up over Wi-Fi"
@@ -1320,6 +1446,7 @@
    "version": "1.1.524",
    "board": "big",
    "file": "jonemo-big-v1.1.524.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "270768f1a561d0e8fc0e6fb3604af952fbee0ca39b3eee7d8f83c3e6670f7221",
    "date": "2026-12-29",
    "signed": "2026-12-29T06:02:59Z",
@@ -1329,6 +1456,7 @@
    "version": "1.1.523",
    "board": "small",
    "file": "jonemo-small-v1.1.523.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "3ff00c0fa29e1f3696cccfb320cf84a5b004b8bf29b6f892406ce39384edb487",
    "date": "2026-12-29",
    "what": "Pages come down from the top; Settings hangs over Home with the lights as its lower edge"
@@ -1337,6 +1465,7 @@
    "version": "1.1.523",
    "board": "big",
    "file": "jonemo-big-v1.1.523.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "9b0f91d6f623e3b04379febecf10e15c556c0a2ec2acd4725ccfefa14e9eec1b",
    "date": "2026-12-29",
    "signed": "2026-12-29T05:35:08Z",
@@ -1346,6 +1475,7 @@
    "version": "1.1.522",
    "board": "small",
    "file": "jonemo-small-v1.1.522.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "538f31ac218ff78a4d9344baa461da8c4d8d29d48eb77b519864a533c8bdc319",
    "date": "2026-12-29",
    "what": "A new wallet starts from a silly story of four sentences that hang together; older poems still give their same words"
@@ -1354,6 +1484,7 @@
    "version": "1.1.522",
    "board": "big",
    "file": "jonemo-big-v1.1.522.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "b2f694ba47929eb585701b28e1120568f69bae19700e99d67e8f71adbddd8582",
    "date": "2026-12-29",
    "signed": "2026-12-29T03:26:52Z",
@@ -1363,6 +1494,7 @@
    "version": "1.1.521",
    "board": "small",
    "file": "jonemo-small-v1.1.521.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "3fea71552401c13b5e6f93570f0266016e1cfcb25fbd886dd24a8f23b91d0750",
    "date": "2026-12-29",
    "what": "Addresses at the top, a swipe for the next one or the next coin; wheels that get darker to their edges; and he looks for a new version by himself in the dark, once an hour"
@@ -1371,6 +1503,7 @@
    "version": "1.1.521",
    "board": "big",
    "file": "jonemo-big-v1.1.521.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "bb8891ef419c6d34e792a55d1a3f6878a36c9a3d381c47fba613a75e1a66f371",
    "date": "2026-12-29",
    "signed": "2026-12-29T02:46:45Z",
@@ -1380,6 +1513,7 @@
    "version": "1.1.520",
    "board": "small",
    "file": "jonemo-small-v1.1.520.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "07d11a95ac6f84a8647d1b7bddfa74bbd87a582d3a3eab1eb59745eefed9a8fa",
    "date": "2026-12-29",
    "what": "His hands no longer get stuck, the lights are on an arc at the top of Home and come up when the screen dims, and his eyes have the page's colors"
@@ -1388,6 +1522,7 @@
    "version": "1.1.520",
    "board": "big",
    "file": "jonemo-big-v1.1.520.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "4900b5f57bc22bfe3d318712622c4e68df5acb721d419a4c5215d6d933784adb",
    "date": "2026-12-29",
    "signed": "2026-12-29T01:41:59Z",
@@ -1397,6 +1532,7 @@
    "version": "1.1.518",
    "board": "small",
    "file": "jonemo-small-v1.1.518.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "fb8c2deb71048f9e7b9ec6cd8a0e9c61df31f0336ebd515e885117c67364bb04",
    "date": "2026-12-28",
    "what": "Words keep off the shaded edge of their circle; a coin's name fits inside its coin"
@@ -1405,6 +1541,7 @@
    "version": "1.1.518",
    "board": "big",
    "file": "jonemo-big-v1.1.518.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "9a3712e8e42b40d72d5a117a8779591735c24ebe8f67fddaf882c75ed4c0a572",
    "date": "2026-12-28",
    "signed": "2026-12-28T23:51:27Z",
@@ -1414,6 +1551,7 @@
    "version": "1.1.517",
    "board": "small",
    "file": "jonemo-small-v1.1.517.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "38014359033b6cbe46b459c31443e2ed11e6933430dd8ede4c6cc4fbf4e72e76",
    "date": "2026-12-28",
    "what": "The first screen's two circles fall and lie on the bottom arc, and the logo on his cap is a tiny bit lower"
@@ -1422,6 +1560,7 @@
    "version": "1.1.517",
    "board": "big",
    "file": "jonemo-big-v1.1.517.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "b8ab25023da564a76f4b12045f9b75e4501024af693e859ea0d11f6c2e6f3567",
    "date": "2026-12-28",
    "signed": "2026-12-28T22:55:13Z",
@@ -1431,6 +1570,7 @@
    "version": "1.1.515",
    "board": "small",
    "file": "jonemo-small-v1.1.515.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "6b8b93bfdc73f5cc4d00361a907a4f0dae12a6c3039b0c4f39d3cecd0ffc07c2",
    "date": "2026-12-28",
    "what": "The logo on his cap in the middle over the visor, and his eyebrows whole when he comes close to the glass."
@@ -1439,6 +1579,7 @@
    "version": "1.1.515",
    "board": "big",
    "file": "jonemo-big-v1.1.515.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "58d8d3ba8f3923acd0eaea32669eac3aa613b56019d873f9682b59d435082042",
    "date": "2026-12-28",
    "signed": "2026-12-28T22:15:26Z",
@@ -1448,6 +1589,7 @@
    "version": "1.1.514",
    "board": "small",
    "file": "jonemo-small-v1.1.514.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "0818b9c502176457b8660f5eef58e5b0ab95eea7eea28b3e08ee60effd23c793",
    "date": "2026-12-28",
    "what": "Invert colors swaps the two colors of every pair, a coin's too; the time left of an update in steps of 5 seconds; the guide says that a swipe up from below goes back"
@@ -1456,6 +1598,7 @@
    "version": "1.1.514",
    "board": "big",
    "file": "jonemo-big-v1.1.514.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "f1db17e6bef0d10fd55319834b9eb90d9eb9226472c92044351e2f154d07de64",
    "date": "2026-12-28",
    "signed": "2026-12-28T21:07:54Z",
@@ -1465,6 +1608,7 @@
    "version": "1.1.510",
    "board": "small",
    "file": "jonemo-small-v1.1.510.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "6da8775927eb3500d569f54d96dba3e2c643cb2d52528afc50ce4985c0c2a9ed",
    "date": "2026-12-28",
    "what": "Simulator (Extras > Advanced): every setting of how the circles move and lie, on one screen"
@@ -1473,6 +1617,7 @@
    "version": "1.1.510",
    "board": "big",
    "file": "jonemo-big-v1.1.510.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "5cefbc5c6d6ed3b270f3a77815a25b91f0bf3683aab857463f4160399440d411",
    "date": "2026-12-28",
    "signed": "2026-12-28T16:04:25Z",
@@ -1482,6 +1627,7 @@
    "version": "1.1.509",
    "board": "small",
    "file": "jonemo-small-v1.1.509.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "d57ca7ec7442e7af91764ecbf79e3c3f99d3644a30aa90b93affff473fe7b801",
    "date": "2026-12-28",
    "what": "More than one wallet, up to six, in Settings > Security; the one that was kept is Wallet 1"
@@ -1490,6 +1636,7 @@
    "version": "1.1.509",
    "board": "big",
    "file": "jonemo-big-v1.1.509.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "063be42d6a0e0c0ae5499f91f82960f50e8ee41675e3a45d453d464f9946539d",
    "date": "2026-12-28",
    "signed": "2026-12-28T15:39:00Z",
@@ -1499,6 +1646,7 @@
    "version": "1.1.508",
    "board": "small",
    "file": "jonemo-small-v1.1.508.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "9fbeaf2ba6cee922b7d5b3fad0721f01c32bf1187f248eff52591d745574ef8b",
    "date": "2026-12-28",
    "what": "The swap tray like the web app's: it asks before it spins, people are marbles, slots and clicks turn at its sides"
@@ -1507,6 +1655,7 @@
    "version": "1.1.508",
    "board": "big",
    "file": "jonemo-big-v1.1.508.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "9c7ef8d466e6f9b4eb85bfc3ef9a760b9c85fa26bbaf8711dc7b54ce692ca734",
    "date": "2026-12-28",
    "signed": "2026-12-28T15:26:53Z",
@@ -1516,6 +1665,7 @@
    "version": "1.1.507",
    "board": "small",
    "file": "jonemo-small-v1.1.507.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "3da2262d59d19e6abb7cfeeb7accb631a1c520e058e019c42a26dd985ca483b0",
    "date": "2026-12-28",
    "what": "Level with the web app and the big Jonemo, and from now on new versions come over Wi-Fi. This one goes on over the cable once, at jonemo.com/install; a kept wallet stays."
@@ -1524,6 +1674,7 @@
    "version": "1.1.507",
    "board": "big",
    "file": "jonemo-big-v1.1.507.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "7de94d4c84480765c6aa4314933051eccd35cccee14f0a25d7bf1d749f9aac85",
    "date": "2026-12-28",
    "signed": "2026-12-28T15:04:33Z",
@@ -1533,6 +1684,7 @@
    "version": "1.1.506",
    "board": "big",
    "file": "jonemo-big-v1.1.506.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "f765af64698a7c1e0ae38819b5291953fc03f8c842b5f0a8c7bac065e284529b",
    "date": "2026-12-28",
    "signed": "2026-12-28T14:12:05Z",
@@ -1542,6 +1694,7 @@
    "version": "1.1.505",
    "board": "big",
    "file": "jonemo-big-v1.1.505.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "52eb8f827b43cb5d3c1bee2f1cd0df3afce9d7654ff3be00f789c8f39abcf7c0",
    "date": "2026-12-28",
    "signed": "2026-12-28T13:30:04Z",
@@ -1551,6 +1704,7 @@
    "version": "1.1.504",
    "board": "big",
    "file": "jonemo-big-v1.1.504.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "41ce2ce428ecfda0a3841b59cb98a1720a498629d55d2bde369eba6390530eba",
    "date": "2026-12-28",
    "signed": "2026-12-28T13:11:28Z",
@@ -1560,6 +1714,7 @@
    "version": "1.1.503",
    "board": "big",
    "file": "jonemo-big-v1.1.503.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "77425f4f86177bb8e3cbc233f31f5dd986840b08ec601293286ff5f717670a83",
    "date": "2026-12-28",
    "signed": "2026-12-28T12:57:47Z",
@@ -1569,6 +1724,7 @@
    "version": "1.1.502",
    "board": "big",
    "file": "jonemo-big-v1.1.502.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "80fcd45b9c0d820e1c5527efeb8b47d729055326ea75a21b27f2c3259e601b66",
    "date": "2026-12-28",
    "signed": "2026-12-28T12:39:55Z",
@@ -1578,6 +1734,7 @@
    "version": "1.1.501",
    "board": "big",
    "file": "jonemo-big-v1.1.501.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "01a6370c40de3c86f524056130c15359423ca739bd2c65b91eaca04d15cb440d",
    "date": "2026-12-28",
    "signed": "2026-12-28T12:31:06Z",
@@ -1587,6 +1744,7 @@
    "version": "1.1.500",
    "board": "big",
    "file": "jonemo-big-v1.1.500.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "2eec3917ccd8199a89523eb35a4bb14d7a2c32dc04471c149ada0555c4f7ad60",
    "date": "2026-12-28",
    "signed": "2026-12-28T12:19:01Z",
@@ -1596,6 +1754,7 @@
    "version": "1.1.498",
    "board": "big",
    "file": "jonemo-big-v1.1.498.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "70a383a20e87ce375304e655c9ce2ef0b2d07531b541880998919c4edacded6f",
    "date": "2026-12-28",
    "signed": "2026-12-28T12:02:59Z",
@@ -1605,6 +1764,7 @@
    "version": "1.1.497",
    "board": "big",
    "file": "jonemo-big-v1.1.497.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "5d6aae013b0f6b975c247a9c511521cc6310629355177b9428660465a4b39114",
    "date": "2026-12-28",
    "signed": "2026-12-28T11:56:41Z",
@@ -1614,6 +1774,7 @@
    "version": "1.1.496",
    "board": "big",
    "file": "jonemo-big-v1.1.496.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "4ae6dbe87fccad6da4be4f971ed4813f7d2b729da48ecbe487c5d695132b668a",
    "date": "2026-12-28",
    "signed": "2026-12-28T11:28:49Z",
@@ -1623,6 +1784,7 @@
    "version": "1.1.495",
    "board": "big",
    "file": "jonemo-big-v1.1.495.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "e07634ec25a9bdc30b92bf78faf8cd9f4964ea41f9cd78d3e5a94fff7d689b3f",
    "date": "2026-12-28",
    "signed": "2026-12-28T10:20:26Z",
@@ -1632,6 +1794,7 @@
    "version": "1.1.494",
    "board": "big",
    "file": "jonemo-big-v1.1.494.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "89c7b6ff4703e58f51628682e8171d4dead9d38603b0c83421c74187aef6be17",
    "date": "2026-12-28",
    "signed": "2026-12-28T10:12:50Z",
@@ -1641,6 +1804,7 @@
    "version": "1.1.493",
    "board": "big",
    "file": "jonemo-big-v1.1.493.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "de4c1eeeb0ba14ae97f82273ccc8a1325b011d1aea3df635df332f29e510b7b4",
    "date": "2026-12-28",
    "signed": "2026-12-28T09:58:31Z",
@@ -1650,6 +1814,7 @@
    "version": "1.1.492",
    "board": "big",
    "file": "jonemo-big-v1.1.492.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "f20e7196182628c33005938db38771c04c5d88c1a2ea2f0d573cdbfb218be363",
    "date": "2026-12-28",
    "signed": "2026-12-28T09:34:42Z",
@@ -1659,6 +1824,7 @@
    "version": "1.1.491",
    "board": "big",
    "file": "jonemo-big-v1.1.491.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "9b51f5baa17ad7e7d2a7477be26f0a9e89abec0565e3614cd8210e89d62cf16b",
    "date": "2026-12-28",
    "signed": "2026-12-28T09:21:17Z",
@@ -1668,6 +1834,7 @@
    "version": "1.1.490",
    "board": "big",
    "file": "jonemo-big-v1.1.490.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "787acab97bb2cfe6e92f15198b93f9a7a78a1472f964e710e0df33b36fc49013",
    "date": "2026-12-28",
    "signed": "2026-12-28T09:18:04Z",
@@ -1677,6 +1844,7 @@
    "version": "1.1.488",
    "board": "big",
    "file": "jonemo-big-v1.1.488.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "83ec6219251ff0890af2c2845b60a109af9d5449e98c2ed37ab505cf7b157f56",
    "date": "2026-12-28",
    "signed": "2026-12-28T08:51:01Z",
@@ -1686,6 +1854,7 @@
    "version": "1.1.485",
    "board": "big",
    "file": "jonemo-big-v1.1.485.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "7571041de4b48507d352f859358e71899ec8129f595bb259fd6eb28059ad7cfc",
    "date": "2026-12-28",
    "signed": "2026-12-28T07:59:34Z",
@@ -1695,6 +1864,7 @@
    "version": "1.1.478",
    "board": "big",
    "file": "jonemo-big-v1.1.478.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "e0eb141eee9e88ede4e4ee5dc879644c42c34f2fd6e6a4ad75146550b8dd8d86",
    "date": "2026-12-27",
    "signed": "2026-12-27T01:22:54Z",
@@ -1704,6 +1874,7 @@
    "version": "1.1.478",
    "board": "small",
    "file": "jonemo-small-v1.1.478.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "a05dd219b03842c57bef3e2b5eb80eeae509cd89d28be5cf8872e6c9350b2313",
    "date": "2026-12-27",
    "what": "Home's smile is one small gentle line along the circle. As the guide he points at what to tap. Line stories under Extras. Quicker to redraw."
@@ -1712,6 +1883,7 @@
    "version": "1.1.476",
    "board": "big",
    "file": "jonemo-big-v1.1.476.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "7b2cff1b6da8121c3c6af965c42365f28c6c92a65e9c724e8a686bc2e27f2262",
    "date": "2026-12-27",
    "signed": "2026-12-27T00:51:21Z",
@@ -1721,6 +1893,7 @@
    "version": "1.1.476",
    "board": "small",
    "file": "jonemo-small-v1.1.476.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "4c754c378eba3dafbf3fbe33f1c0519234b470696733e6af3b9c3f0e76cf2f9c",
    "date": "2026-12-27",
    "what": "He smiles at the bottom of Home in place of the word Settings; swipe left or right anywhere over an address's code"
@@ -1729,6 +1902,7 @@
    "version": "1.1.475",
    "board": "big",
    "file": "jonemo-big-v1.1.475.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "d6ea9555070ff0b038f2e5d498b868a909c6940862e438982d873eb7e661a400",
    "date": "2026-12-26",
    "signed": "2026-12-26T20:13:35Z",
@@ -1738,6 +1912,7 @@
    "version": "1.1.475",
    "board": "small",
    "file": "jonemo-small-v1.1.475.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "71d4ae715d319c373cea0365ee4c0db95820277b5c4f05093cc6f26970d0f9f5",
    "date": "2026-12-26",
    "what": "The swap wheel under Extras, with sample coins"
@@ -1746,6 +1921,7 @@
    "version": "1.1.474",
    "board": "big",
    "file": "jonemo-big-v1.1.474.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "19e860812f167162851be5e2c8a6f96d74dfee0d39867372af281d5401cffb14",
    "date": "2026-12-26",
    "signed": "2026-12-26T20:05:38Z",
@@ -1755,6 +1931,7 @@
    "version": "1.1.474",
    "board": "small",
    "file": "jonemo-small-v1.1.474.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "77428795295e8adb182da94a1acb70d93f6195981ea038591c7524b61b798223",
    "date": "2026-12-26",
    "what": "The same as 1.1.473 to use; the number goes with the big Jonemo's"
@@ -1763,6 +1940,7 @@
    "version": "1.1.473",
    "board": "big",
    "file": "jonemo-big-v1.1.473.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "a5456cb562c7392b81f9e9ec4179d8fb8b7a753d6e7b34e332498235f5450bed",
    "date": "2026-12-26",
    "signed": "2026-12-26T19:58:01Z",
@@ -1772,6 +1950,7 @@
    "version": "1.1.473",
    "board": "small",
    "file": "jonemo-small-v1.1.473.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "b643ad7dd78fd21f7045bcf0cd8d028584612e73ac45000a2be2fc3e63381ef5",
    "date": "2026-12-26",
    "what": "Security has Why it is safe and Phrase or seed?, as the web app"
@@ -1780,6 +1959,7 @@
    "version": "1.1.472",
    "board": "big",
    "file": "jonemo-big-v1.1.472.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "ae0ecbf168da6bfb627ea87c387b12e8c407e53a1353a71ea0ec061e84ceb556",
    "date": "2026-12-26",
    "signed": "2026-12-26T19:41:59Z",
@@ -1789,6 +1969,7 @@
    "version": "1.1.472",
    "board": "small",
    "file": "jonemo-small-v1.1.472.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "1fd95ed2e6f7616d14b72bf98e616edb3604c07dd1c2a0c642441d41b9c08e05",
    "date": "2026-12-26",
    "what": "The same as 1.1.471 to use; the number goes with the big Jonemo's"
@@ -1797,6 +1978,7 @@
    "version": "1.1.471",
    "board": "big",
    "file": "jonemo-big-v1.1.471.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "90a960c6aceb182c02f1d79a54ffd9754ff89d586905dd24d3362f0cd9b43e3a",
    "date": "2026-12-26",
    "signed": "2026-12-26T19:33:46Z",
@@ -1806,6 +1988,7 @@
    "version": "1.1.471",
    "board": "small",
    "file": "jonemo-small-v1.1.471.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "0220a4e06111b805ea0c9555d2e5b2f89d9cab3351551c1080e4b3006fa76e21",
    "date": "2026-12-26",
    "what": "Game and iPod in their right colors, arms out when he stretches, screensaver at 20, 30 and 40 seconds"
@@ -1814,6 +1997,7 @@
    "version": "1.1.469",
    "board": "big",
    "file": "jonemo-big-v1.1.469.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "1ba1e8c1f66853c122cda16a54d7e853938347d3e57977799e77632fffb1d998",
    "date": "2026-12-26",
    "signed": "2026-12-26T18:31:43Z",
@@ -1823,6 +2007,7 @@
    "version": "1.1.469",
    "board": "small",
    "file": "jonemo-small-v1.1.469.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "95896208e7e12e495bd3dc6702b8307f856850a2c25a398314c9ab6858f69399",
    "date": "2026-12-26",
    "what": "The same as 1.1.468 to use; the number goes with the big Jonemo's"
@@ -1831,6 +2016,7 @@
    "version": "1.1.468",
    "board": "big",
    "file": "jonemo-big-v1.1.468.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "eb6a9b37edb10d3428f97bfacb1a7a5e818ccb7c98748f314f5835d210cfeed2",
    "date": "2026-12-26",
    "signed": "2026-12-26T18:12:33Z",
@@ -1840,6 +2026,7 @@
    "version": "1.1.468",
    "board": "small",
    "file": "jonemo-small-v1.1.468.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "44135373a902dc60fcf1ef13ca31b53f669ac8991c4b355a2fab2e4908919ee6",
    "date": "2026-12-26",
    "what": "Pick any color from a globe: Settings, Colors, My colors, then the big color."
@@ -1848,6 +2035,7 @@
    "version": "1.1.467",
    "board": "big",
    "file": "jonemo-big-v1.1.467.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "83fc3e1b71313b47bf6f5c5909d299f9edea99f6c2641922ddeade4307324f05",
    "date": "2026-12-26",
    "signed": "2026-12-26T17:42:39Z",
@@ -1857,6 +2045,7 @@
    "version": "1.1.467",
    "board": "small",
    "file": "jonemo-small-v1.1.467.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "015e2420c6a61594307aa4515eb6a19a9bb317a4a6d96f4bdfc71c8f13967889",
    "date": "2026-12-26",
    "what": "The same code as the big one's now. He takes his ear buds out before the headphones go on, balls bounce off what is really there, and the bottom arc says Home."
@@ -1865,6 +2054,7 @@
    "version": "1.1.466",
    "board": "small",
    "file": "jonemo-small-v1.1.466.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "d3eaa3b3f2e7733d7769fe8aeec246404f5f5ef6583affed353964370c162de7",
    "date": "2026-12-26",
    "what": "Rotation: what was 270 is now 0, so it stands the right way up from the start, and the circles fall down on the glass."
@@ -1873,6 +2063,7 @@
    "version": "1.1.460",
    "board": "small",
    "file": "jonemo-small-v1.1.460.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "d2bdd20b7f6e3ad9ec936f3bc4d9c4bc306130f50298247341c021f41c5fd537",
    "date": "2026-12-26",
    "what": "The first one for the small Jonemo: poems, a seed and its addresses with their codes."
@@ -1881,6 +2072,7 @@
    "version": "1.1.458",
    "board": "big",
    "file": "jonemo-big-v1.1.458.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "92d151370178563b786ff2f3df762d84e64ccd5ee7c4ef89a857072353ad9771",
    "date": "2026-12-26",
    "signed": "2026-12-26T16:22:41Z",
@@ -1889,6 +2081,7 @@
  {
    "version": "1.1.452",
    "file": "puck-v1.1.452.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "9ace24b67db6b5c7a15cd6dd17e844f4c6a8d689efcd77e0d22f71bc9b1c85a4",
    "date": "2026-12-26",
    "what": "A pad with four arrows in the bottom arc that grows under a finger, and the poem's circles in the arc's corners."
@@ -1896,6 +2089,7 @@
  {
    "version": "1.1.450",
    "file": "puck-v1.1.450.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "939bb6b004a3f3844bf72e4b19aa54f868d5aece994c2ebe1c38b7eb8bed39c7",
    "date": "2026-12-26",
    "what": "Jonemo's new look, coins in white on their own color with the code in the center, and a turquoise poem."
@@ -1903,6 +2097,7 @@
  {
    "version": "1.1.447",
    "file": "puck-v1.1.447.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "dee70e0a61c7621d0c883025a73615b2528457a264ea53c5b0edf47e0a1ae396",
    "date": "2026-12-26",
    "what": "His eyes in the middle of the first screen, a clock, and words of a poem that change in place."
@@ -1910,6 +2105,7 @@
  {
    "version": "1.1.442",
    "file": "puck-v1.1.442.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "656078248a667411bfb8c795ffa1fc304155ad67fc71da71b9639e51d3729fe6",
    "date": "2026-12-26",
    "what": "He dances on the puck."
@@ -1917,6 +2113,7 @@
  {
    "version": "1.1.427",
    "file": "puck-v1.1.427.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "170212366d04ec046e2fb2ec707a447e65eac45a5e9e58315a91278a43065907",
    "date": "2026-12-26",
    "what": "All screens are one map of circles now, Back is always at the bottom, and his eyes are never flipped."
@@ -1924,6 +2121,7 @@
  {
    "version": "1.1.426",
    "file": "puck-v1.1.426.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "9a53b3003c58873d3d087950c91cf229395f8ec085ce84231f8c490df5dc8e8d",
    "date": "2026-12-26",
    "what": "No more freezing, and smooth again."
@@ -1931,6 +2129,7 @@
  {
    "version": "1.1.425",
    "file": "puck-v1.1.425.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "cbe28aadca0cc3c85facf9b7af7aae71b7798cdf3db4f4ec738be82569cfdd55",
    "date": "2026-12-26",
    "what": "A growing circle has a smooth edge."
@@ -1938,6 +2137,7 @@
  {
    "version": "1.1.424",
    "file": "puck-v1.1.424.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "f9cf002f9c5236b8e43a71777d9892595c1df7cfd7b29fd2676d5abfd36f0156",
    "date": "2026-12-26",
    "what": "The map of connected circles: every screen is a circle, and the ones it leads to stand round it."
@@ -1945,6 +2145,7 @@
  {
    "version": "1.1.423",
    "file": "puck-v1.1.423.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "5a1dcbe8d611cd605a787b01c3967729499fac6a54fcc6f1b36c425f6b4f6738",
    "date": "2026-12-26",
    "what": "The dome: the round screen looks curved round its rim, in each screen's own color, and so do the marbles, the coins and the bottom arc."
@@ -1952,6 +2153,7 @@
  {
    "version": "1.1.422",
    "file": "puck-v1.1.422.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "b7ebb146849e9f1d0c14590abe31ab8355740aa64cde9b8f3c942a264ceda370",
    "date": "2026-12-26",
    "what": "The bottom arc reaches all the way to the edge of the glass: the thin line of the screen's own color under it, there since 1.1.409, is gone on every screen."
@@ -1959,6 +2161,7 @@
  {
    "version": "1.1.421",
    "file": "puck-v1.1.421.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "09e260838491537706dab5784bc62e0f1637481ffa1c1cd3865503ce4271d15d",
    "date": "2026-12-26",
    "what": "No arrows anywhere, and Home is just his eyes and the marbles."
@@ -1966,6 +2169,7 @@
  {
    "version": "1.1.420",
    "file": "puck-v1.1.420.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "f68449779e3d551e14f8a4faa2e9682634d91f43b15f2e16b162f70c9a957263",
    "date": "2026-12-26",
    "what": "The same as 1.1.419 apart from the version number: this release mends four pages of the web app."
@@ -1973,6 +2177,7 @@
  {
    "version": "1.1.419",
    "file": "puck-v1.1.419.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "f83e7fe8a95ef1b338634183020a070ac030ebb85deac14ae1dc79765e67ac97",
    "date": "2026-12-26",
    "what": "In the opening the first ball comes to a full stop on the ring again."
@@ -1980,6 +2185,7 @@
  {
    "version": "1.1.418",
    "file": "puck-v1.1.418.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "c99641baa1b06e8ca5f6ee84daf1f37d96e7fcb6d79694091167c62e91c7f2f3",
    "date": "2026-12-26",
    "what": "He can wear headphones, earphones or earbuds, as in web app 1.1.418, and the opening can be followed ball by ball."
@@ -1987,6 +2193,7 @@
  {
    "version": "1.1.417",
    "file": "puck-v1.1.417.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "69b35a0234cb2edf631cb4ea034155fb5f438e76f703dfdcb98c063643b4bade",
    "date": "2026-12-26",
    "what": "An address stands straight on its coin's color, one below the other, and every coin has its own logo's colors, as in web app 1.1.417."
@@ -1994,6 +2201,7 @@
  {
    "version": "1.1.416",
    "file": "puck-v1.1.416.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "6fbf86cd9c634c07f2d1e4b4c2f76ac2b7bad0ddec564f9bb0835cf425e9bcb1",
    "date": "2026-12-26",
    "what": "He can wear a jacket, a shirt and a tie, and Face is one page of check boxes, as in web app 1.1.416, from the same shared files (boxes in shared/menu.js face, s"
@@ -2001,6 +2209,7 @@
  {
    "version": "1.1.415",
    "file": "puck-v1.1.415.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "cab9f35bf8d0bee99486aed745af4534c85de153ad93b7a35609c15f0470e709",
    "date": "2026-12-25",
    "what": "He makes faces, and he stretches out into a bar to tell something short, as in web app 1.1.415, from the same numbers (shared/styles.js face, moods and bar)."
@@ -2008,6 +2217,7 @@
  {
    "version": "1.1.414",
    "file": "puck-v1.1.414.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "315fec96f4b473ba2d4cbd8d7a4d3da82283c86775151c45d3850f9e39a63933",
    "date": "2026-12-25",
    "what": "The bottom arc says where it leads, and he has eyebrows and eyelashes, as in web app 1.1.414, from the same shared files (names in shared/menu.js, looks in shar"
@@ -2015,6 +2225,7 @@
  {
    "version": "1.1.413",
    "file": "puck-v1.1.413.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "ea1a0f71ca04f9e136003acdc8584a39f5d48a0e948543efc2c267c2b3fe993c",
    "date": "2026-12-25",
    "what": "Addresses are round cards on a carousel that turns both ways, as in web app 1.1.413, from the same shared values (shared/styles.js carousel, turned as its wheel"
@@ -2022,6 +2233,7 @@
  {
    "version": "1.1.412",
    "file": "puck-v1.1.412.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "27e8f1e8eb8b431818c9c212e63f011fb92dc6878476c74befcee9df7137c661",
    "date": "2026-12-25",
    "what": "The eyes close like someone asleep, and the wheels show more of the next number."
@@ -2029,6 +2241,7 @@
  {
    "version": "1.1.411",
    "file": "puck-v1.1.411.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "06eefcfc037d8b1627c0d6d4eca51c37fea1412ccd5b9eccae789bb07cb53595",
    "date": "2026-12-25",
    "what": "Each Screensaver time counts from the last touch, and the first tap only brings back the light."
@@ -2036,6 +2249,7 @@
  {
    "version": "1.1.410",
    "file": "puck-v1.1.410.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "5dcd53bdf708057ed592e199d0177680d111dac3d301f5f515c3cb2eea6880b1",
    "date": "2026-12-25",
    "what": "The bottom arc's whole circle is part of the zoom."
@@ -2043,6 +2257,7 @@
  {
    "version": "1.1.409",
    "file": "puck-v1.1.409.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "b5caa1c5e53d4ec93c061ea61e2fd4be29c0dce5f7d3790eeda94f78ca3775ad",
    "date": "2026-12-25",
    "what": "Marbles settle in 1 to 2 seconds, wheels look round, and Gravity is back."
@@ -2050,6 +2265,7 @@
  {
    "version": "1.1.408",
    "file": "puck-v1.1.408.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "0cfcf691c41931506f73d23eba699466b879780b184c716ab14a52838db082e8",
    "date": "2026-12-25",
    "what": "The same as 1.1.404 on the puck; the web app shows its version in the corner again."
@@ -2057,6 +2273,7 @@
  {
    "version": "1.1.407",
    "file": "puck-v1.1.407.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "0a74d075b6e25e559be3668fc0a9fdddf5f634488272108dfd0e6d933bf980a8",
    "date": "2026-12-25",
    "what": "The same as 1.1.404 on the puck; in the web app, paying with the puck stays in the circle."
@@ -2064,6 +2281,7 @@
  {
    "version": "1.1.406",
    "file": "puck-v1.1.406.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "b345ec7c7b8cd8e25c4b593aa867db73052955a60a21113699744b521ad501cb",
    "date": "2026-12-25",
    "what": "The same as 1.1.404 on the puck; in the web app, everything under Settings now stays in the circle."
@@ -2071,6 +2289,7 @@
  {
    "version": "1.1.405",
    "file": "puck-v1.1.405.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "ffe4b427bbdc234209cc61972371afcd07651a42ef10b64d68db63c5dfd204b9",
    "date": "2026-12-25",
    "what": "The same as 1.1.404 on the puck; the web app got a new way to change a word of the poem, as the puck has it."
@@ -2078,6 +2297,7 @@
  {
    "version": "1.1.404",
    "file": "puck-v1.1.404.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "bcd32b24a7a70be229e4e0c80537be4116c34279e3e8f846aa59d99933e828f9",
    "date": "2026-12-25",
    "what": "Marbles that fall like marbles, and the screensaver is back."
@@ -2085,6 +2305,7 @@
  {
    "version": "1.1.403",
    "file": "puck-v1.1.403.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "7fb14199e8df5e8f2fde12edad5cef76c6ae01a8d95c79ea059b7dc651a93e1e",
    "date": "2026-12-25",
    "what": "Addresses on a carousel, and settings that switch with one tap."
@@ -2092,6 +2313,7 @@
  {
    "version": "1.1.402",
    "file": "puck-v1.1.402.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "41ca4c932cdde19b91d2903b21d5b9dc88f6cce377b15eb5e1ef716e01c6e0b1",
    "date": "2026-12-25",
    "what": "Two eyelids that shut together."
@@ -2099,6 +2321,7 @@
  {
    "version": "1.1.401",
    "file": "puck-v1.1.401.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "9b815eb59d27508df93737f61d3de9055b8e907aa2400d95f0d7bbfb8027d67c",
    "date": "2026-12-25",
    "what": "One bottom arc, coins you drop, and marbles that lie still."
@@ -2106,6 +2329,7 @@
  {
    "version": "1.1.400",
    "file": "puck-v1.1.400.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "db909ffb8c261174842219e26f12e5c85d41c9162f160bb5a1892a110ad0af51",
    "date": "2026-12-25",
    "what": "Smoother motion: what held the picture up is out of its way."
@@ -2113,6 +2337,7 @@
  {
    "version": "1.1.399",
    "file": "puck-v1.1.399.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "e8cc94ab843e3fff08994a49a67a18e60f73b70fc8bddd60ceb94704b12ec082",
    "date": "2026-12-25",
    "what": "A flat look you can switch on, and plain address cards."
@@ -2120,6 +2345,7 @@
  {
    "version": "1.1.398",
    "file": "puck-v1.1.398.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "ce60763ad992fb05b22eeee181f7a9253badc50c4bb2ff9d7a99168217156435",
    "date": "2026-12-25",
    "what": "A Back you can see and use on every screen, steady marbles, and the newest notes."
@@ -2127,6 +2353,7 @@
  {
    "version": "1.1.397",
    "file": "puck-v1.1.397.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "0c46a7cd83a2a1d11cd014944b9ffd83274be8294028062bb526e87e9b12605f",
    "date": "2026-12-25",
    "what": "1.1.343-12 with the newest notes."
@@ -2134,6 +2361,7 @@
  {
    "version": "1.0.343",
    "file": "puck-v1.0.343.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "a32873a4593718689c7a1bb2c330ee1fd3f5a8de5db7bf13d9c93933340e413a",
    "date": "2026-12-25",
    "what": "More inertia, and a setting for it."
@@ -2141,6 +2369,7 @@
  {
    "version": "1.0.342",
    "file": "puck-v1.0.342.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "923c56a0533d73f52a909b3303776ee4f0e08e1fabbf08828c37978e7c1431aa",
    "date": "2026-12-25",
    "what": "Sing, a microphone game in Settings > Extras."
@@ -2148,6 +2377,7 @@
  {
    "version": "1.0.341",
    "file": "puck-v1.0.341.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "2aab4fcaff1e87ddc145df3992d8815a090caffeff305c3558c9c4bc1f8af316",
    "date": "2026-12-25",
    "what": "Marble words are in normal case again, at the bigger size."
@@ -2155,6 +2385,7 @@
  {
    "version": "1.0.339",
    "file": "puck-v1.0.339.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "413da6ea9031f5ad46b04fec071fa89de71152d2607c31e8803cf1cfb664bc5f",
    "date": "2026-12-25",
    "what": "A touch hits the brakes."
@@ -2162,6 +2393,7 @@
  {
    "version": "1.0.338",
    "file": "puck-v1.0.338.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "4a2ab1e96373311726783183e8550e6d04dda4de691a60efa96477ee97cb7cfd",
    "date": "2026-12-25",
    "what": "An update page for the puck: https://odotan.github.io/cards/esp32/flash/ (Chrome or Edge on a computer, puck on its USB-C cable)."
@@ -2169,6 +2401,7 @@
  {
    "version": "1.0.336",
    "file": "puck-v1.0.336.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "b3a973b08d606f47bc71cda09feb9684f4b3b75c9ba6264f115a34edfb5a509e",
    "date": "2026-12-25",
    "what": "The poem is the app's new one (v1.0.334)."
@@ -2176,6 +2409,7 @@
  {
    "version": "1.0.333",
    "file": "puck-v1.0.333.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "5e056205ef6e9f7406d8594bf5cbc93361deec73e034e208bc2ae844e5be3d23",
    "date": "2026-12-25",
    "what": "**The eyes follow a finger.** While a finger is on the screen, dragging a marble or anywhere else, both pupils look at it, looking less far when it is close; wi"
@@ -2183,6 +2417,7 @@
  {
    "version": "1.0.331",
    "file": "puck-v1.0.331.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "5b194b6b87687a1b02bef96192d390f01dce43ecca895264768dd7ada20e08ab",
    "date": "2026-12-25",
    "what": "The animations from the late notes, and the rest of them."
@@ -2190,6 +2425,7 @@
  {
    "version": "1.0.329",
    "file": "puck-v1.0.329.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "030053af99bb46f966f343c91aac2816a14f7217024b07ff1e2c0f8c61ace527",
    "date": "2026-12-24",
    "what": "The puck's part of the newest notes."
@@ -2197,6 +2433,7 @@
  {
    "version": "1.0.326",
    "file": "puck-v1.0.326.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "e9b59130b81a8ae98bd30b8cba26517d7e6b903b52519dd2431c7203bc9fdc4e",
    "date": "2026-12-24",
    "what": "**Microphone picker as the iOS camera's zoom picker.** No dark pill around the two microphones."
@@ -2204,6 +2441,7 @@
  {
    "version": "1.0.325",
    "file": "puck-v1.0.325.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "3f1a263f6dfec8efccbd6d2faa717b1821862373674b222e8f1e0ad8554b5bca",
    "date": "2026-12-24",
    "what": "**Letters on a quarter arc at the left edge.** The full ring of letters is gone from Type my words and from typing your own text."
@@ -2211,6 +2449,7 @@
  {
    "version": "1.0.324",
    "file": "puck-v1.0.324.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "c44d75738f6d4db87e64857f9da821f6143e29ee214b07d33ba340dd9e434dd6",
    "date": "2026-12-24",
    "what": "**Home mark back to option 4 as drawn.** The solid light puck with the small hole near its top, as on the preview picked, not in the middle; the hole sits"
@@ -2218,6 +2457,7 @@
  {
    "version": "1.0.323",
    "file": "puck-v1.0.323.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "a8c71412cf45edb9767e5fb407b3f26d9ab7a8d44c56c1a2f8cf159aa33813cb",
    "date": "2026-12-24",
    "what": "**Change a word of the poem.** \"Tap a word to change it\" sits above the poem."
@@ -2225,6 +2465,7 @@
  {
    "version": "1.0.321",
    "file": "puck-v1.0.321.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "911ab515cb73f1db47f2289c1a37b5f6191465d10723d92f86699245dfe0d616",
    "date": "2026-12-24",
    "what": "**Home mark is option 4**, from the four on the preview page: a solid light puck with the ball as a hole, the start-up ring and ball turned insid"
@@ -2232,6 +2473,7 @@
  {
    "version": "1.0.317",
    "file": "puck-v1.0.317.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "ed256d478cdba1919eeb0e30e5280af62f9d5d65497883ff911c034eb0974cea",
    "date": "2026-12-24",
    "what": "**Watch key points to the app's button.** The app's first screen has a \"Scan watch key\" link since v1.0.315, so the code screen now says \"In the cards app, tap "
@@ -2239,6 +2481,7 @@
  {
    "version": "1.0.316",
    "file": "puck-v1.0.316.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "661019a4bc261509e823799294cf07c9dcf8c1ea1e0f8b4e9a9242cc2d252aef",
    "date": "2026-12-24",
    "what": "Notes from trying v1.0.312 on the board."
@@ -2246,6 +2489,7 @@
  {
    "version": "1.0.314",
    "file": "puck-v1.0.314.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "0160feef0e6dfc77e83ba611615ca0fea28c1cab9ef3afc05da73d6c8cce8d88",
    "date": "2026-12-24",
    "what": "**Update software moved into Settings**."
@@ -2253,6 +2497,7 @@
  {
    "version": "1.0.313",
    "file": "puck-v1.0.313.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "257be1a626d12249f66356207dc265f474a7cfdc1cc5ba134c986c6e7a616d54",
    "date": "2026-12-24",
    "what": "On screens where a code fills most of the display, the buttons are edge domes, the second standard (marbles everywhere else)."
@@ -2260,6 +2505,7 @@
  {
    "version": "1.0.312",
    "file": "puck-v1.0.312.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "5c3bd757dfec5d655bddc4045862a43e313a6bab661bac4104e2540d6c5e9a2e",
    "date": "2026-12-24",
    "what": "The Watch key screen's two round buttons look the same and don't drop in like the marbles."
@@ -2267,6 +2513,7 @@
  {
    "version": "1.0.310",
    "file": "puck-v1.0.310.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "2519c5e8d03b59a2555c30e3bff15d1af074ef31e476dbc4e2c6329cceabc7bc",
    "date": "2026-12-24",
    "what": "The words \"wipes it at the end\" are gone: they sounded as if the seed is written and then wiped."
@@ -2274,6 +2521,7 @@
  {
    "version": "1.0.309",
    "file": "puck-v1.0.309.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "75c513bfcddf0f5e6712ade8a17b2bff862d10ad3c3e52403326d7c3065a1222",
    "date": "2026-12-24",
    "what": "On the poem screens: wider lines, a way back, and say why making the seed is slow."
@@ -2281,6 +2529,7 @@
  {
    "version": "1.0.307",
    "file": "puck-v1.0.307.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "7d25e56b60778a85fa08325d7741ed55f8150727a796e63e6748b6ffbfe00862",
    "date": "2026-12-24",
    "what": "Tapping a palette should put it on and stay on the Palettes screen, so he can try one after another."
@@ -2288,6 +2537,7 @@
  {
    "version": "1.0.306",
    "file": "puck-v1.0.306.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "7da1415a21f6188d5332803125136377f3f2fbe29de5f8e79e8192ab1c7b0b96",
    "date": "2026-12-24",
    "what": "Trying v1.0.303 on the board: move the marbles, spin the wheel from anywhere and as fast as the flick, no old-style buttons anywhere, and American spellin"
@@ -2295,6 +2545,7 @@
  {
    "version": "1.0.305",
    "file": "puck-v1.0.305.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "00ee53e56807609423e5b2de0c265918d92147609a46bbdc67299b541890fd5a",
    "date": "2026-12-24",
    "what": "**The palette matches the app's nine colours.** The app added two pairs in v1.0.293: Silver #E3E4E5 with Space Black #2E2C2E writing, and Sta"
@@ -2302,6 +2553,7 @@
  {
    "version": "1.0.304",
    "file": "puck-v1.0.304.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "ad4ed1bbf59fee3d65279972cbbf8e37d01ffd2269badb761be4836920325014",
    "date": "2026-12-24",
    "what": "New words as one list to scroll, no Keep or Use once question, and keep the seed by default."
@@ -2309,6 +2561,7 @@
  {
    "version": "1.0.303",
    "file": "puck-v1.0.303.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "71c2ef84331d4d4a449913f89b8a7564632c80f78f6085b404782c577d576279",
    "date": "2026-12-24",
    "what": "The buttons should be much bigger, and each one's size should show how much we want it pressed."
@@ -2316,6 +2569,7 @@
  {
    "version": "1.0.302",
    "file": "puck-v1.0.302.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "2db76fb704aa1e14f12a26041738c21f707f414b5d35517a7b728cffb8f94e71",
    "date": "2026-12-24",
    "what": "Trying it on the board: Settings still had the old look, and the microphone screen should feel like the iPhone camera's lens picker."
@@ -2323,6 +2577,7 @@
  {
    "version": "1.0.301",
    "file": "puck-v1.0.301.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "2765236224536b1251e7a2620d0d31c9b8aa475bbddbe1513fc6e5301b292e0f",
    "date": "2026-12-24",
    "what": "The marble game, on the puck, under Settings."
@@ -2330,6 +2585,7 @@
  {
    "version": "1.0.300",
    "file": "puck-v1.0.300.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "e8b4b204b5931c05807cf562b617177fd8aff0d03e674fc2e0749d855f690d89",
    "date": "2026-12-24",
    "what": "The frame-rate count should look like part of the app."
@@ -2337,6 +2593,7 @@
  {
    "version": "1.0.299",
    "file": "puck-v1.0.299.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "213224a212b95e63e40b7d43fb2d0b8dee05bfbefaafaf2668676691f30e8cca",
    "date": "2026-12-24",
    "what": "Notes on the number pickers and on going back to a screen."
@@ -2344,6 +2601,7 @@
  {
    "version": "1.0.298",
    "file": "puck-v1.0.298.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "410f59f3162be2e8d0f7c8e8e37bcd825b8f6f20e2fca00a4fcdd8ba4685c052",
    "date": "2026-12-24",
    "what": "The rotation screen should work like the screensaver's seconds, with nothing else on it."
@@ -2351,6 +2609,7 @@
  {
    "version": "1.0.297",
    "file": "puck-v1.0.297.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "d548dbcdef76f7df63f5ef0019a6d64b018e76be37492128cc907ec8372947f6",
    "date": "2026-12-24",
    "what": "The marbles hover down; make them fall like real ones."
@@ -2358,6 +2617,7 @@
  {
    "version": "1.0.296",
    "file": "puck-v1.0.296.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "079bd2596bfa714f00669093535c536eae3970be537b7b8621b78ac698e510c0",
    "date": "2026-12-24",
    "what": "Bigger marbles, and no \"Tap to wake\" line."
@@ -2365,6 +2625,7 @@
  {
    "version": "1.0.294",
    "file": "puck-v1.0.294.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "6945da308e91a51a266cdb75db15d2827d8f59bfda92ecb45a8009eae9d20655",
    "date": "2026-12-24",
    "what": "Notes on the screensaver, and the app's short Type live parts."
@@ -2372,6 +2633,7 @@
  {
    "version": "1.0.292",
    "file": "puck-v1.0.292.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "52d0fc845e59139c5f5de41d370bbc876bb944efbf7ed5907265423a5827d3cf",
    "date": "2026-12-24",
    "what": "Let people change the palette, add colours, and make one from well-known palettes."
@@ -2379,6 +2641,7 @@
  {
    "version": "1.0.291",
    "file": "puck-v1.0.291.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "1d58b8c72aafbf65250508df53af3492360906557034ab588f644721c5ef175b",
    "date": "2026-12-24",
    "what": "Use the app's colours on the puck."
@@ -2386,6 +2649,7 @@
  {
    "version": "1.0.290",
    "file": "puck-v1.0.290.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "5ed0927e6c596b6babf0f964fa49ff21c9fdca04747269995aa8b2dda117687b",
    "date": "2026-12-24",
    "what": "Pick: the marble buttons are the puck's button style, and the puck starts with Create a wallet or I have a wallet."
@@ -2393,6 +2657,7 @@
  {
    "version": "1.0.286",
    "file": "puck-v1.0.286.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "46556262e026b51d7575315a13f3716249c4424a20c4bdfeca05330047fb67da",
    "date": "2026-12-24",
    "what": "**One version number from now on.** The puck now shares the app's version number (PAGE_VERSION in index.html) instead of counting its own."
@@ -2400,6 +2665,7 @@
  {
    "version": "0.0.39",
    "file": "puck-v0.0.39.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "762898281aceb0ac31b3f43daa94a7f73a24f6670fcf42c66809f5aeceeafb79",
    "date": "2026-12-24",
    "what": "Notes on the word list: it should feel like a window over the words."
@@ -2407,6 +2673,7 @@
  {
    "version": "0.0.38",
    "file": "puck-v0.0.38.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "3385b12252aa59195351f530d022d80e23aad608e8dc231aa4a1b1c423dec921",
    "date": "2026-12-24",
    "what": "Note from typing words on the board."
@@ -2414,6 +2681,7 @@
  {
    "version": "0.0.37",
    "file": "puck-v0.0.37.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "578abe10d6b8508227b2d7d222a51b0ca896750c50e101fbac4cf677de45a1e0",
    "date": "2026-12-24",
    "what": "Notes from swiping the word columns on the board (v0.0.35)."
@@ -2421,6 +2689,7 @@
  {
    "version": "0.0.36",
    "file": "puck-v0.0.36.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "826db1077f670da4cdf223456aaa9a55bec45a158903fc0ed37455ac9338b942",
    "date": "2026-12-24",
    "what": "Notes from trying the screensaver settings on the board."
@@ -2428,6 +2697,7 @@
  {
    "version": "0.0.35",
    "file": "puck-v0.0.35.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "f101c29979bd1b9e7eefd66459ce5f55fc0764e85dc7cbdc94062f56ca685b6d",
    "date": "2026-12-24",
    "what": "Note on the brightness slider beside full-size codes."
@@ -2435,6 +2705,7 @@
  {
    "version": "0.0.34",
    "file": "puck-v0.0.34.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "de904470ad8a9f480caebd479df0dba937c41cd514250c26d0ac53ad7c0313a4",
    "date": "2026-12-24",
    "what": "Notes on the poem screen."
@@ -2442,6 +2713,7 @@
  {
    "version": "0.0.33",
    "file": "puck-v0.0.33.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "1139f043dd1de257294bee50781c8af4898a9d51c0f48322a0364a8065b7ef6a",
    "date": "2026-12-24",
    "what": "Note on the start-up animation."
@@ -2449,6 +2721,7 @@
  {
    "version": "0.0.32",
    "file": "puck-v0.0.32.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "a0926cd67a46181f236fe21befeada0f1c496b76a1cc6309e5335a1e112d4607",
    "date": "2026-12-24",
    "what": "Note on the word list: columns like a spreadsheet."
@@ -2456,6 +2729,7 @@
  {
    "version": "0.0.31",
    "file": "puck-v0.0.31.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "11e2c199e5a9d1a8e953c29525499dd68216fda0e29cdbdd6db973e0ee82b087",
    "date": "2026-12-24",
    "what": "Note on the letter ring."
@@ -2463,6 +2737,7 @@
  {
    "version": "0.0.30",
    "file": "puck-v0.0.30.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "220d3b96cfaa8034c88d0f61c362ea8dd3973b57fac2911348f4283bf52e5e1f",
    "date": "2026-12-24",
    "what": "Notes on typing a word."
@@ -2470,6 +2745,7 @@
  {
    "version": "0.0.29",
    "file": "puck-v0.0.29.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "bb0ce9f6e316181cb87f6b3b8fc688f3fa84c22649c1890a63049ef1e62fa7cb",
    "date": "2026-12-24",
    "what": "Pick for two-choice screens, and the app's soft sheen."
@@ -2477,6 +2753,7 @@
  {
    "version": "0.0.28",
    "file": "puck-v0.0.28.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "246712525b2c487d50d77ab6e6cc3ad27c43737037c240034d4f8f3d8de5dcf9",
    "date": "2026-12-24",
    "what": "Spin a seed made to feel like a real wheel."
@@ -2484,6 +2761,7 @@
  {
    "version": "0.0.27",
    "file": "puck-v0.0.27.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "753f6a7a1743e030860d19495d59601e80a9205717df2f2f8db043384ce1fecd",
    "date": "2026-12-24",
    "what": "Notes on the screensaver seconds and on Spin a seed."
@@ -2491,6 +2769,7 @@
  {
    "version": "0.0.26",
    "file": "puck-v0.0.26.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "b96b1acc84ed428e5669e25b046030b9bb6e1fb0f2c9ea1926b3aa8f34b3213e",
    "date": "2026-12-24",
    "what": "The screensaver settings in three steps, as asked."
@@ -2498,6 +2777,7 @@
  {
    "version": "0.0.25",
    "file": "puck-v0.0.25.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "8aec61e78bf37d432e4b7497259bc6d4b1ffa9e88cda4071f7416ab19209d9bd",
    "date": "2026-12-24",
    "what": "Notes on two-choice screens, the screensaver settings and brightness."
@@ -2505,6 +2785,7 @@
  {
    "version": "0.0.24",
    "file": "puck-v0.0.24.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "68fc409e26c62a8b05b83006f62fefc25f33aa3b6cabeec58e8d81975e000e62",
    "date": "2026-12-24",
    "what": "The big code you get by tapping an address card, made clear."
@@ -2512,6 +2793,7 @@
  {
    "version": "0.0.23",
    "file": "puck-v0.0.23.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "ca61befcb17e5fa8916d729ac8bc35a750193b480284328b54512ea748d6e6fa",
    "date": "2026-12-24",
    "what": "Notes on the address cards."
@@ -2519,6 +2801,7 @@
  {
    "version": "1.2.23",
    "file": "puck-v1.2.23.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "e0a8a62e2507f013ff203c4bd9f974648aa9f1c659f1e0c8dd1f30f957564dd2",
    "date": "2026-12-24",
    "what": "Notes on the address cards."
@@ -2526,6 +2809,7 @@
  {
    "version": "0.0.22",
    "file": "puck-v0.0.22.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "ec23f2b62df29cba7c2a31eca26c5529bf65edd00539a41df435f73f6754e171",
    "date": "2026-12-24",
    "what": "Smoother screens, a spin wheel that spins, and room for the poem."
@@ -2533,6 +2817,7 @@
  {
    "version": "0.0.21",
    "file": "puck-v0.0.21.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "6e3379a5ed8b202d2b40560faaba5e84693c8822d5bb642d375faf9e4fb0060b",
    "date": "2026-12-24",
    "what": "The app's poem on the puck."
@@ -2540,6 +2825,7 @@
  {
    "version": "1.2.21",
    "file": "puck-v1.2.21.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "b435dad78010c93cc1df7b7f9f5423753500d32169bc1fcc4fe2dfadc5be9499",
    "date": "2026-12-24",
    "what": "The app's poem on the puck."
@@ -2547,6 +2833,7 @@
  {
    "version": "0.0.20",
    "file": "puck-v0.0.20.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "f5d484ed7a2e2c114e9abe63f8ce4e92cd8bad0b787063108da1262f21bd5a5a",
    "date": "2026-12-24",
    "what": "Notes on the letter dial, a new way to make a seed, and every seed length."
@@ -2554,6 +2841,7 @@
  {
    "version": "1.2.20",
    "file": "puck-v1.2.20.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "b6b093ca412fe3a45984cb464a79ca475b1e89202f122ff5f60f40324ecf895d",
    "date": "2026-12-24",
    "what": "Notes on the letter dial, a new way to make a seed, and every seed length."
@@ -2561,6 +2849,7 @@
  {
    "version": "0.0.19",
    "file": "puck-v0.0.19.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "55f897e20a6b4411be3b67373a1ed9bdb9126cd7e9562395cd82c791bf035aa1",
    "date": "2026-12-24",
    "what": "Notes after flashing v0.0.18's screens: rotation, the screensaver choices, a chip scan."
@@ -2568,6 +2857,7 @@
  {
    "version": "1.2.19",
    "file": "puck-v1.2.19.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "6e9086bb2a9fd0b5400504f76430a5564aa9403bbaae08e397a3ec6d48df7a11",
    "date": "2026-12-24",
    "what": "Notes after flashing v0.0.18's screens: rotation, the screensaver choices, a chip scan."
@@ -2575,6 +2865,7 @@
  {
    "version": "0.0.18",
    "file": "puck-v0.0.18.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "87c7f8c1394227dab60bc85be4a1221b60142dc9603f28fffa94e5499de9737f",
    "date": "2026-12-24",
    "what": "Where the seed lives, a bouncing start-up and screensaver, and smoother screens."
@@ -2582,6 +2873,7 @@
  {
    "version": "1.2.18",
    "file": "puck-v1.2.18.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "c4892e15a3658b993d1f7b979b86d5f1c4799921d3107c130f81addb4930a82f",
    "date": "2026-12-24",
    "what": "Where the seed lives, a bouncing start-up and screensaver, and smoother screens."
@@ -2589,6 +2881,7 @@
  {
    "version": "0.0.17",
    "file": "puck-v0.0.17.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "c14b5bec950a625d6c9afe08100b46cb2b46bf456cd967bf7b8ba1a5ac6664ad",
    "date": "2026-12-24",
    "what": "The guided flow, and the notes on v0.0.16."
@@ -2596,6 +2889,7 @@
  {
    "version": "1.2.17",
    "file": "puck-v1.2.17.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "18621df8638d202d40aff0987fe458734bc83f2c26adc62ce97277d29278caa8",
    "date": "2026-12-24",
    "what": "The guided flow, and the notes on v0.0.16."
@@ -2603,6 +2897,7 @@
  {
    "version": "0.0.16",
    "file": "puck-v0.0.16.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "070bc47d3da67412d02bc9bd3a2e3ca7fae7d1d09b92cee45d97a4dd87321eae",
    "date": "2026-12-24",
    "what": "From notes on v0.0.14 and v0.0.15."
@@ -2610,6 +2905,7 @@
  {
    "version": "1.2.16",
    "file": "puck-v1.2.16.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "ffdcea7e3ee95d6d3c8fd4715ba2bd0c582d075cbb8e392ca3ee447de0ddc7fc",
    "date": "2026-12-24",
    "what": "From notes on v0.0.14 and v0.0.15."
@@ -2617,6 +2913,7 @@
  {
    "version": "0.0.15",
    "file": "puck-v0.0.15.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "9655b969f5ed521612718a60ed8bbffe486aa5efe25bfd5f2f14b28c050d50fc",
    "date": "2026-12-24",
    "what": "Fixes and changes from trying v0.0.14 on the board."
@@ -2624,6 +2921,7 @@
  {
    "version": "1.2.15",
    "file": "puck-v1.2.15.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "5e452e479175f3f7b5fb4b95a7dda2dc493d93faad367b99e1d7fd93ca0b04a0",
    "date": "2026-12-24",
    "what": "Fixes and changes from trying v0.0.14 on the board."
@@ -2631,6 +2929,7 @@
  {
    "version": "0.0.14",
    "file": "puck-v0.0.14.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "4be1554e365188b0985698a8f0996e1e55c098fe75195163182dab1e0a544469",
    "date": "2026-12-24",
    "what": "**Type your words, with a letter dial.** With no seed on the card, Home has Type your words: pick 12 or 24, then type each word from your paper."
@@ -2638,6 +2937,7 @@
  {
    "version": "1.2.14",
    "file": "puck-v1.2.14.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "97ee9ac4c5cb535380e10a6a6418d9384642d0e79b932e54844fdcc36b9175a7",
    "date": "2026-12-24",
    "what": "**Type your words, with a letter dial.** With no seed on the card, Home has Type your words: pick 12 or 24, then type each word from your paper."
@@ -2645,6 +2945,7 @@
  {
    "version": "0.0.13",
    "file": "puck-v0.0.13.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "aafb5a340e75852e4567baff751fd2c8013f34652da72ed4ca6a201b72ca32b5",
    "date": "2026-12-24",
    "what": "**Addresses.** Home has Addresses: pick a coin and the puck shows its receiving address 1 (the same numbering as the phone's watch key), in groups of four, with"
@@ -2652,6 +2953,7 @@
  {
    "version": "1.2.13",
    "file": "puck-v1.2.13.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "3c47ec8952d62d3be97f9d6efec7fe6a3d8b4132bcbf6a8a24f64f91890b911c",
    "date": "2026-12-24",
    "what": "**Addresses.** Home has Addresses: pick a coin and the puck shows its receiving address 1 (the same numbering as the phone's watch key), in groups of four, with"
@@ -2659,6 +2961,7 @@
  {
    "version": "0.0.12",
    "file": "puck-v0.0.12.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "6cb88d30a0a29cd0c9aeadf8ebdafba8e170fe7ab050f0ed993dc050e419370f",
    "date": "2026-12-24",
    "what": "**The file now says its own version.** The update page and the puck's \"receiving\" line read the version stored in the file's header, and that had stayed at 0.0."
@@ -2666,6 +2969,7 @@
  {
    "version": "0.0.11",
    "file": "puck-v0.0.11.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "3a76a3dc09b6264974a203f05ad2d32c94b43c2e4e4c58ad822ec77ec4fa2045",
    "date": "2026-12-24",
    "what": "**The Sound test keeps listening.** After each message it adds the text to what's on the screen and waits for the next one, until you press Done."
@@ -2673,6 +2977,7 @@
  {
    "version": "0.0.10",
    "file": "puck-v0.0.10.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "edc90a1dd679abfbc5677a1700d0fd69532c8b7dee764ae41bc7a8bd708479dc",
    "date": "2026-12-24",
    "what": "**Nothing is drawn on a QR code any more.** On every screen with a code (the lock, the sound test, the signed payment, the watch key, the Wi-Fi codes) the one l"
@@ -2680,6 +2985,7 @@
  {
    "version": "1.2.10",
    "file": "puck-v1.2.10.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "df9ce1235aa83396337c3a732e1bf9d184f047f4250415faf630981c492b6f69",
    "date": "2026-12-24",
    "what": "**Nothing is drawn on a QR code any more.** On every screen with a code (the lock, the sound test, the signed payment, the watch key, the Wi-Fi codes) the one l"
@@ -2687,6 +2993,7 @@
  {
    "version": "0.0.9",
    "file": "puck-v0.0.9.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "130cad1fb0b98ab12df63400ac3cfa72e86776d079e19d103d1618aece49381e",
    "date": "2026-12-24",
    "what": "**Screen light.** A short arc on the left edge of every screen that shows a QR code (the lock, the signed payment, the watch key, the Wi-Fi codes): slide it up "
@@ -2694,6 +3001,7 @@
  {
    "version": "0.0.8",
    "file": "puck-v0.0.8.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "4a3bd797850486a594de49fc841f4bd0f6917b7fc550db0cd566fcec0550904f",
    "date": "2026-12-24",
    "what": "**The lock QR code is now full size**, 246 pixels across like the payment codes, instead of 150 (about 15 mm, too small for a phone camera to focus on)."
@@ -2701,6 +3009,7 @@
  {
    "version": "1.2.8",
    "file": "puck-v1.2.8.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "5d8a5e994d636f97b001dbfe8da05cb764638f8e4797263fc23afba7bd3aba3e",
    "date": "2026-12-24",
    "what": "**The lock QR code is now full size**, 246 pixels across like the payment codes, instead of 150 (about 15 mm, too small for a phone camera to focus on)."
@@ -2708,6 +3017,7 @@
  {
    "version": "0.0.7",
    "file": "puck-v0.0.7.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "c4a7b10b657d8fa33c436ace3f68597dce2aa11f9178a422a779d3d1396b7093",
    "date": "2026-12-24",
    "what": "**Locked sound now matches the app** (v1.0.260, js/sound.js)."
@@ -2715,6 +3025,7 @@
  {
    "version": "0.0.6",
    "file": "puck-v0.0.6.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "f007e00122f35dccf9554afa99ae061c6cda702568efcfc2f6d16f4ff7371ac1",
    "date": "2026-12-24",
    "what": "**Locked sound.** Each time the puck listens (Sign a payment, Seed by sound, Sound test) it makes a new random key and shows it as a QR code, the lock."
@@ -2722,6 +3033,7 @@
  {
    "version": "1.2.6",
    "file": "puck-v1.2.6.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "5f8f7ad853a3d29e5c66a6d2979c446e8fed3ca876b9772603149958e62261c6",
    "date": "2026-12-24",
    "what": "**Locked sound.** Each time the puck listens (Sign a payment, Seed by sound, Sound test) it makes a new random key and shows it as a QR code, the lock."
@@ -2729,6 +3041,7 @@
  {
    "version": "0.0.5",
    "file": "puck-v0.0.5.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "f1f9baaed39254e32906d3d9ce828c8caea714297fa4b8d4437ad5a24fd95963",
    "date": "2026-12-24",
    "what": "**Hebrew on the puck.** The sound test shows Hebrew letters (they were squares) and lays out Hebrew right to left, mixed with English, by the Unicode rules."
@@ -2736,6 +3049,7 @@
  {
    "version": "0.0.4",
    "file": "puck-v0.0.4.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "02c93b32e14af3b37e7a097cbff90da39c42b03eda72897cb7eebf9bdfb5b369",
    "date": "2026-12-24",
    "what": "The signed payment and the watch key now show as **one QR code** instead of several 140-character parts."
@@ -2743,6 +3057,7 @@
  {
    "version": "0.0.3",
    "file": "puck-v0.0.3.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "5281297ac81bd2c3585f215958f78e4073e744a77ed2d1e44235a9a8b5f1fce3",
    "date": "2026-12-24",
    "what": "**Update software over Wi-Fi**, so new versions no longer need the USB cable."
@@ -2750,6 +3065,7 @@
  {
    "version": "0.0.2",
    "file": "puck-v0.0.2.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "7d063a618beaf2b2bb37cfa18ca32e8d3c26be58442da3572b01fbd030ac45af",
    "date": "2026-12-24",
    "what": "New **Sound test** on Home: the puck listens and shows what it heard, so the sound link can be checked by hand."
@@ -2757,6 +3073,7 @@
  {
    "version": "0.0.1",
    "file": "puck-v0.0.1.bin",
+   "commit": "9fbea7a73630f53af67247fc94d5db736db58ade",
    "sha256": "7305bee71ab93cae18a5f4698cea039b68a52b1b64c6e89985d0954268411e86",
    "date": "2026-12-24",
    "what": "First version: one firmware file for both board versions, `puck-v0.0.1.bin`."
