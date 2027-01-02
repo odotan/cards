@@ -76,6 +76,13 @@ export function md5(u) {                                     /* the board counts
   const r = new DataView(new ArrayBuffer(16)); [a, b, c, d].forEach((x, i) => r.setUint32(i * 4, x, true)); return hex(r.buffer);
 }
 
+/* What a picked file is. list: the versions of the device that are out (esp32/release/versions.json). Only one that the list knows, by its SHA-256, is ever put on: { version, sha256, u }, and when it was signed.
+   Else what is wrong with it: 'old', its settings lie inside the part that is written, as up to 0.0.18, so it would take a kept wallet along; 'unknown', changed, not whole, for another board, or not ours at all */
+export async function picked(u, list) {
+  const sha256 = hex(await crypto.subtle.digest('SHA-256', u)), e = list.find(e => e.sha256 === sha256); if (!e) return { wrong: 'unknown' };
+  const s = settings(table(u.subarray(0x8000, 0x8C00))); return !s.length || s.some(at => at < u.length) ? { wrong: 'old', version: e.version } : { board: 'big', version: e.version, signed: e.signed, sha256, u };
+}
+
 /* on: { at: where our files are, ESPLoader, Transport, fetch, store, show(state, facts), ask(board) -> yes, log(line), installed(board, version): a new version is on it, passed its check, and runs }. facts.part: how far all of it is, 0 to 1; facts.step: what it does now */
 const WAY = { connect: [0, .1], read: [.1, .16], look: [.16, .18], fetch: [.18, .4], write: [.4, .95], check: [.95, .98], start: [.98, 1] };
 export const STEPS = { connect: 'Connecting', read: 'Reading what runs on it', look: 'Looking for the newest version', fetch: 'Fetching it', write: 'Putting it on', check: 'Checking it', start: 'Starting it' };
@@ -99,8 +106,8 @@ export function installer(on) {
     const text = 'Jonemo software\n' + board + '\n' + j.version + '\n' + j.sha256 + '\n';
     if (!await crypto.subtle.verify({ name: 'Ed25519' }, key, bytes(j.sig), new TextEncoder().encode(text))) throw new Stop('file', 'its signature is not ours'); on.log(j.version + ' for the ' + board + ' one, signed by us'); return j;
   }
-  async function file(board, j) {
-    const u = await get(j.file, (got, all) => { now.facts.bytes = got; now.facts.all = all; tell('fetch', all ? got / all : got / (got + 1500000)); }); if (!u) throw new Stop('net', 'GitHub: 404'); const sum = hex(await crypto.subtle.digest('SHA-256', u)); if (sum !== j.sha256) throw new Stop('file', 'it did not arrive whole');
+  async function file(board, j, given) {                    /* given: its bytes, out of a file that somebody picked; looked at just like one that was fetched */
+    const u = given || await get(j.file, (got, all) => { now.facts.bytes = got; now.facts.all = all; tell('fetch', all ? got / all : got / (got + 1500000)); }); if (!u) throw new Stop('net', 'GitHub: 404'); const sum = hex(await crypto.subtle.digest('SHA-256', u)); if (sum !== j.sha256) throw new Stop('file', 'it did not arrive whole');
     const t = table(u.subarray(0x8000, 0x8C00)), main = (t.find(p => p.type === 0 && p.sub === 16) || { at: 0x10000 }).at, d = u.length > main + 0x100 && described(u.subarray(main + 32)), id = at => u[at] === 0xE9 ? u[at + 12] | u[at + 13] << 8 : -1;
     if (!d || !APPS.includes(d.name) || d.version !== j.version || id(0) !== BOARDS[board].id || t.some(p => p.type === 0 && id(p.at) !== BOARDS[board].id && (p.at === main || board === 'small'))) throw new Stop('file', 'it is not ' + j.version + ' for this board'); const s = settings(t); if (!s.length || s.some(at => at < u.length)) throw new Stop('file', 'it would reach the settings');
     on.log('SHA-256 ' + sum); return { u, settings: s };
@@ -128,9 +135,9 @@ export function installer(on) {
   }
   const end = async (c, version) => { if (!c || c.ended) return true; c.ended = true; const ok = await within(9000, 'Restart', restart(c)).catch(() => false); c.runs = !!version && ok && await runs(c.line, version).catch(() => false); await let_go(c); return ok; };
   /* how: 'install' (pressed), 'again' (pressed on a board that has the newest), 'self' (a board that this page may talk to was plugged in) */
-  async function run(port, how, want) {                     /* want: a board that was chosen on the page; without one it is the puck that has this chip */
-    if (busy) return; busy = true; let wrote = false, board = null, c = null; now = { since: Date.now(), facts: { how } }; const gone = () => port.connected === false;
-    const over = async (state, f = {}) => { const starts = await end(c, state === 'done' && f.version); if (state === 'done') { if (c.runs) { on.log('It runs ' + f.version); try { if (on.installed && !BOARDS[board].pick) on.installed(board, f.version); } catch (e) {} } else on.log('Not counted: it didn\u2019t say that it runs ' + f.version); } on.show(state, { board, how, ...f, starts }); };
+  async function run(port, how, want, given) {              /* want: a board that was chosen on the page; without one it is the puck that has this chip. given: a version that somebody picked as a file, { board, version, sha256, u }: older or not, that one goes on and no other */
+    if (busy) return; busy = true; let wrote = false, board = null, c = null; now = { since: Date.now(), facts: { how, given: !!given } }; const gone = () => port.connected === false;
+    const over = async (state, f = {}) => { const starts = await end(c, state === 'done' && f.version); if (state === 'done') { if (c.runs) { on.log('It runs ' + f.version); try { if (on.installed && !BOARDS[board].pick) on.installed(board, f.version); } catch (e) {} } else on.log('Not counted: it didn\u2019t say that it runs ' + f.version); } on.show(state, { board, how, given: !!given, ...f, starts }); };
     try {
       tell('connect', 0, 'reading'); let at;
       for (let go = 1; ; go++) {                            /* what runs on it, with one more try from the start */
@@ -143,10 +150,10 @@ export function installer(on) {
       }
       /* It runs our software, laid out as another board's is: not this one's, whatever the chip says. Somebody has to choose it */
       if (at.app && !want && on.store.get(at.mac) !== board && BOARDS[board].settings && !at.settings.includes(BOARDS[board].settings) && at.fits.some(b => at.settings.includes(BOARDS[b].settings))) return await over('which');
-      now.facts.board = board; now.facts.has = at.app || ''; tell('look'); const j = await latest(board); on.log(at.app ? 'It runs ' + at.app : 'It does not run our software'); if (!j) return await over('none');
-      if (at.app && how !== 'again' && !newer(j.version, at.app) && (!BOARDS[board].pick || on.store.get(at.mac) === board)) { on.store.set(at.mac, board, at.app); return await over('latest', { version: at.app }); }   /* a chosen board: only one that this browser itself put it on is known to have it */
+      now.facts.board = board; now.facts.has = at.app || ''; tell('look'); if (given && given.board !== board) return await over('notfor'); const j = given || await latest(board); on.log(at.app ? 'It runs ' + at.app : 'It does not run our software'); if (!j) return await over('none');
+      if (at.app && !given && how !== 'again' && !newer(j.version, at.app) && (!BOARDS[board].pick || on.store.get(at.mac) === board)) { on.store.set(at.mac, board, at.app); return await over('latest', { version: at.app }); }   /* a chosen board: only one that this browser itself put it on is known to have it */
       if ((!at.app || BOARDS[board].pick) && on.store.get(at.mac) !== board && !await on.ask(board)) return await over('notit');   /* a chosen board is always asked about once: another board's software would leave it dark */
-      now.facts.version = j.version; tell('fetch', 0, 'loading'); const f = await file(board, j); if (at.app && at.settings.some(s => s < f.u.length)) return await over('older', { more: at.app });
+      now.facts.version = j.version; if (!given) tell('fetch', 0, 'loading'); const f = await file(board, j, given && given.u); if (at.app && at.settings.some(s => s < f.u.length)) return await over('older', { more: at.app });
       for (let go = 1; ; go++) {
         try {
           wrote = true; tell('write', 0, 'writing'); let moved = Date.now(), dog; const still = new Promise((_, no) => { dog = setInterval(() => { if (Date.now() - moved > limits.write) no(new Slow('Writing: nothing moved for ' + limits.write / 1000 + ' s')); }, 250); }), work = c.loader.writeFlash({ fileArray: [{ data: f.u, address: 0 }], flashMode: 'keep', flashFreq: 'keep', flashSize: 'keep', eraseAll: false, compress: true, calculateMD5Hash: md5, reportProgress: (i, done, all) => { moved = Date.now(); if (all && done >= all) tell('check'); else tell('write', all ? done / all : 0); } }); work.catch(() => {});

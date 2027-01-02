@@ -2,6 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.674 (2027-01-02)
+
+- **Install page: any version can be installed, not only the newest.** Download it from the list, press "From a file", pick it, and it goes onto the device the same way as the newest. Install stays the large circle and still takes the newest
+- Only a file that the list of versions knows by its SHA-256 is installed. One that is changed, not whole, or for another board is left alone, and the page says so
+- Before an older version goes on, the page says what it does with what is on the device. The wallet stays where it is. Up to 1.1.536 there is no PIN, so a wallet behind one is hidden until a newer version is on, and up to 1.1.508 only the first wallet shows. With automatic updates on, the newest version soon comes back
+- Versions up to 0.0.18 are refused, because they would clear the settings and a kept wallet. All later ones can be installed
+- "Check connected device" goes off with such an install, or the page would put the newest on again at once
+- The newest versions for VIEWE and Waveshare are read from device-files now, where new ones come out
+- The device is unchanged, it stays at 1.1.672
+
 ## v1.1.673 (2027-01-02)
 
 - **Only the newest device file is kept beside the code.** The 19 before it, 1.1.648 to 1.1.667, went from this site and from the branch device-files. They open from the history, like every older one
