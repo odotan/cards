@@ -3,7 +3,7 @@
    "version": "1.1.665",
    "board": "big",
    "file": "jonemo-big-v1.1.665.bin",
-   "sha256": "c3dd994c8f07d98f96920f62735b155064e129589392e3d9e28ee616e5396a0d",
+   "sha256": "09e983ef5ab419487fbcf0b47597b4dfde51c039312c4114a11114a56a0fcba5",
    "date": "2027-01-02",
    "what": "Software update shows every step: both signature checks, the writing and the swap"
  },
