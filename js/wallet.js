@@ -115,6 +115,8 @@ function makeViewKey(master, sol = []) {                     // sol: Solana's ad
   parts.push('TRX.' + toB32(tronOf(master.derive(fullPath('trx', 0, 0)).publicKey)));
   return parts.join(':');
 }
+/* The same watch key for a device that hears it: the fingerprint, then each coin's part in the order above, without their names and in base32 as one, which is shorter to play */
+function watchSound(view) { const p = String(view).split(':'), at = id => fromB32(p.find(q => q.startsWith(id.toUpperCase() + '.')).split('.')[1]); return 'CARDS:WATCH1:' + toB32(joined(hex.decode(p[2].toLowerCase()), ...[...COIN_ORDER, 'sol', 'xrp', 'trx'].map(id => at(id).slice(0, id === 'sol' ? 32 : undefined)))); }
 function parseViewKey(text) {
   const p = String(text).trim().toUpperCase().split(':');
   if (p[0] !== 'CARDS' || p[1] !== 'VIEW1' || !/^[0-9A-F]{8}$/.test(p[2] || '')) throw new Error(TEXT.pay.not_view_only_key_from_cards);
@@ -805,7 +807,7 @@ function partJoiner() {
   };
 }
 
-const WALLET = { COINS, COIN_ORDER, formatAmount, parseAmount, makeViewKey, parseViewKey, accountKeys, addressAt, fullPath,
+const WALLET = { COINS, COIN_ORDER, formatAmount, parseAmount, makeViewKey, watchSound, parseViewKey, accountKeys, addressAt, fullPath,
   addressInfo, scanChain, unspent, rawTx, feeRates, broadcast, checkAddress, buildUtxoPayment, buildEthPayment,
   readPayment, signPayment, readSigned, checkSigned, isOffline, toParts, partJoiner, ethAddress, HDKey,
   buildSolPayment, buildXrpPayment, buildTronPayment, xrpWithTag, solStamp, readStamp, stampText, signSolana, sendSolana, solMessage, solFate, addressesIn, SOL_SHOWN };

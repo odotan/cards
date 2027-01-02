@@ -114,8 +114,17 @@ bool hd_shut(hd_node *m) {
 }
 static bool path_shut(const hd_node *m, const uint32_t *p, size_t n, hd_node *out) {
     if (!watch.on || n < 3 || p[2] != HARD(0) || watch.fp != hd_fingerprint(m)) return false;
-    for (size_t i = 0; i < WATCHED_N; i++) if (p[0] == HARD(WATCHED[i][0]) && p[1] == HARD(WATCHED[i][1])) { hd_node cur = watch.of[i]; for (size_t k = 3; k < n; k++) { hd_node next; if (!child_pub(&cur, p[k], &next)) return false; cur = next; } *out = cur; return true; }
+    for (size_t i = 0; i < WATCHED_N; i++) if (p[0] == HARD(WATCHED[i][0]) && p[1] == HARD(WATCHED[i][1])) { if (!watch.of[i].pub[0]) return false; hd_node cur = watch.of[i]; for (size_t k = 3; k < n; k++) { hd_node next; if (!child_pub(&cur, p[k], &next)) return false; cur = next; } *out = cur; return true; }
     return false;
+}
+
+/* The keys are on another device, and only its watch key came here: of the wallet itself nothing but its number is known, and that stands in the place of its public key, behind a byte that no public key begins with */
+#define ONLY_NUMBER 0xFE
+bool hd_watch_set(hd_node *m, uint32_t fp, const uint8_t (*acct)[65]) {
+    hd_watch_forget(); curve_point q; hd_node to[COIN_KEYED];
+    for (int k = 0; k < COIN_KEYED; k++) { memset(&to[k], 0, sizeof to[k]); memcpy(to[k].pub, acct[k], 33); memcpy(to[k].chain, acct[k] + 33, 32); to[k].depth = 3; to[k].child = HARD(0); if ((acct[k][0] != 2 && acct[k][0] != 3) || !ecdsa_read_pubkey(&secp256k1, acct[k], &q)) return false; }
+    for (int k = 0; k < COIN_KEYED; k++) for (size_t i = 0; i < WATCHED_N; i++) if (COINS[k].account[0] == HARD(WATCHED[i][0]) && COINS[k].account[1] == HARD(WATCHED[i][1])) watch.of[i] = to[k];
+    memzero(m, sizeof *m); m->pub[0] = ONLY_NUMBER; for (int i = 0; i < 4; i++) m->pub[1 + i] = fp >> (24 - 8 * i); watch.fp = fp; return watch.on = true;
 }
 
 bool hd_path(const hd_node *master, const uint32_t *path, size_t n, hd_node *out) {
@@ -134,7 +143,7 @@ bool hd_path(const hd_node *master, const uint32_t *path, size_t n, hd_node *out
 
 uint32_t hd_fingerprint(const hd_node *n) {
     uint8_t h[20];
-    hash160(n->pub, 33, h);
+    if (n->pub[0] == ONLY_NUMBER) memcpy(h, n->pub + 1, 4); else hash160(n->pub, 33, h);
     return ((uint32_t)h[0] << 24) | ((uint32_t)h[1] << 16) | ((uint32_t)h[2] << 8) | h[3];
 }
 

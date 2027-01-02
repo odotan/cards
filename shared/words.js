@@ -561,6 +561,21 @@ window.TEXT = {
     no_server_answered: "No server answered, so it may be sent or not. Tap Send it again: it’s the same payment, so it can’t go out twice.",
     cant_tell_if_sent: "Nobody can tell yet whether it was sent. Look at this address online before you pay again."
   },
+  watch: {
+    play_here: "Play the watch key here",
+    not_one: "Not a watch key",
+    not_one_says: "That sound wasn’t a watch key. Scan the code I show, then play the watch key.",
+    is_here: "Your coins are here",
+    is_here_says: "This device shows them and sends from them. The keys stay on your other device, which signs.",
+    forget_ask: "Forget the watch key?",
+    forget_says: "Your coins go from this screen, not from your wallet. Play the watch key again to see them here.",
+    forget_it: "Forget",
+    play_key: "Play to a device",
+    lock_key: "On that device, tap I have a seed phrase, then Receive watch key. Scan the code it shows.",
+    lock_signed: "That device shows a code while it listens. Scan it.",
+    there_key: "Does that device show your coins? If not, play it again.",
+    there_signed: "Did that device hear it? If not, play it again. It asks once more before it sends."
+  },
   send: {
     who_sends: "Who sends it?",
     from_here: "This device",

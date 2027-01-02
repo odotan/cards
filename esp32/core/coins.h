@@ -36,6 +36,9 @@ void ed_from_seed(ed_node *out, const uint8_t seed[64]);
 #define ED_WATCHED 10
 void ed_shut(ed_node *ed, uint32_t fp);
 void ed_watch_forget(void);
+/* Another device's watch key, CARDS:WATCH1:<base32 of its fingerprint, the accounts of COINS, and the first address of Solana, XRP and Tron>. m and ed are then that wallet with its keys put away, and only its coins have addresses. false: it is none */
+bool app_watch(hd_node *m, ed_node *ed, const char *text);
+void app_watch_forget(void);
 uint32_t app_addresses(int coin, bool shut);         /* how many of its addresses can be shown */
 
 /* Address number i (from 0), as the app shows it. */

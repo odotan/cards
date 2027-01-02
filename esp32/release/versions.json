@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.667",
+   "board": "big",
+   "file": "jonemo-big-v1.1.667.bin",
+   "sha256": "03aea526750bf219a247da576b960f4fd0b93456defb3180b3179043898930da",
+   "date": "2027-01-02",
+   "what": "The keys stay on an offline phone: the device hears its watch key, shows the coins and sends what the phone signed"
+ },
+ {
    "version": "1.1.666",
    "board": "big",
    "file": "jonemo-big-v1.1.666.bin",
    "sha256": "9a437a04c550468518a8b913bdce54bb85ab35c7d2dc013541fb419e9cf35768",
    "date": "2027-01-02",
+   "signed": "2027-01-02T11:36:54Z",
    "what": "A device that is online sends Bitcoin by itself; a phone plays it the address"
  },
  {

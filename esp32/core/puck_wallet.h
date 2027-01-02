@@ -66,6 +66,7 @@ void hd_xpub78(const hd_node *n, uint8_t out[78]);    /* xpub serialisation, wit
 void hd_wipe(hd_node *n);
 /* A wallet with its keys put away: what is public of every account it shows stays in one table here, and the master keeps only its public key. hd_path then goes on from that table, so addresses, the watch key and
    reading a payment work as before, and nothing can be signed: that takes the master itself again. One wallet at a time */
+bool hd_watch_set(hd_node *m, uint32_t fp, const uint8_t (*acct)[65]);   /* another device's accounts, in the order of COINS: a public key and its chain code each. m is then that wallet with its keys put away. false: one of them is no public key */
 bool hd_shut(hd_node *master);                       /* true: the keys are gone from *master, and the table is that wallet's. false: nothing has changed */
 bool hd_is_shut(const hd_node *master);
 void hd_watch_forget(void);

@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: c522bebdf8c404ff77bf02385c5e883f4c85252b1de7ce0071cc0c6c41d9bdf9 */
+/* SHA-256 of shared/styles.js: 8dad45fa157d6fd490a550ae902e17ded14aac8b50af8ec4e4b9b288a94337ba */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -1340,7 +1340,8 @@
 #define STY_SIGN_AT_SEND { 0.6700f, -0.0600f }
 #define STY_SIGN_AT_SEND_TO -0.3350f
 #define STY_SIGN_AT_EYE { -0.7400f, -0.1500f }
-#define STY_SIGN_AT_UNDER_CODE { 0.0000f, 0.6000f }
+#define STY_SIGN_AT_UNDER_CODE { -0.1700f, 0.6000f }
+#define STY_SIGN_AT_BESIDE_CODE { 0.1700f, 0.6000f }
 #define STY_SIGN_AT_RECORD { { 0.0000f, 0.1500f }, { 0.5000f, 0.3600f } }
 /* what acts at once stands in rows under the page's name, with no circle round it: main/signs.c, and sign_rows in main/ui.c */
 #define STY_GLASS 0.92800f   /* a length of the web app's circle on this glass */

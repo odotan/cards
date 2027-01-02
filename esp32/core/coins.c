@@ -140,13 +140,22 @@ void ed_shut(ed_node *ed, uint32_t fp) {
     }
     memzero(ed, sizeof *ed);
 }
-uint32_t app_addresses(int c, bool shut) { token_at(&c); return shut && APP_COINS[c].ed25519 ? ED_WATCHED : 10000; }
+/* A watch key that came by sound. Besides the accounts of the coins that go on from there, one address of each of three others */
+static struct { bool on; uint8_t xrp[20], trx[20]; } seen;
+void app_watch_forget(void) { if (!seen.on) return; memzero(&seen, sizeof seen); hd_watch_forget(); ed_watch_forget(); }
+bool app_watch(hd_node *m, ed_node *ed, const char *text) {
+    enum { HEAD = 13, N = 4 + COIN_KEYED * 65 + 32 + 20 + 20 }; if (strncasecmp(text, "CARDS:WATCH1:", HEAD)) return false; uint8_t *const b = malloc(N + 1); bool ok = b && b32_decode(text + HEAD, strlen(text + HEAD), b, N + 1) == N; const uint32_t fp = ok ? (uint32_t)b[0] << 24 | b[1] << 16 | b[2] << 8 | b[3] : 0;
+    if (ok) { app_watch_forget(); ok = hd_watch_set(m, fp, (const uint8_t (*)[65])(b + 4)); } if (ok) { ed_watch_forget(); ok = (ed_watch = calloc(1, sizeof *ed_watch)) != NULL; } if (!ok) { hd_watch_forget(); free(b); return false; }
+    const uint8_t *const at = b + 4 + COIN_KEYED * 65; memcpy(ed_watch->pub[AC_SOL][0], at, 32); ed_watch->fp = fp; ed_watch->on = true; memcpy(seen.xrp, at + 32, 20); memcpy(seen.trx, at + 52, 20); seen.on = true; memzero(ed, sizeof *ed); free(b); return true;
+}
+static uint32_t seen_of(int c) { for (int k = 0; k < COIN_KEYED; k++) if (c < AC_COUNT && !strcasecmp(COINS[k].tag, APP_COINS[c].id)) return 10000; return network_at(c) ? 10000 : c == AC_SOL || c == AC_XRP || c == AC_TRX; }   /* of how many addresses a watch key knows */
+uint32_t app_addresses(int c, bool shut) { token_at(&c); return seen.on ? seen_of(c) : shut && APP_COINS[c].ed25519 ? ED_WATCHED : 10000; }
 
 static bool key_of(const hd_node *m, const ed_node *ed, int c, uint32_t i, uint8_t key[32], uint8_t pub[33]) {
     uint32_t p[5]; int n = path_of(c, i, p);
     if (APP_COINS[c].ed25519) {
         if (!ed) return false;
-        if (ed_is_shut(ed)) { if (i >= ED_WATCHED || !ed_watch || !ed_watch->on || ed_watch->fp != hd_fingerprint(m)) return false; memzero(key, 32); memcpy(pub, ed_watch->pub[c][i], 32); return true; }
+        if (ed_is_shut(ed)) { if (i >= (seen.on ? c == AC_SOL : ED_WATCHED) || !ed_watch || !ed_watch->on || ed_watch->fp != hd_fingerprint(m)) return false; memzero(key, 32); memcpy(pub, ed_watch->pub[c][i], 32); return true; }
         ed_path(ed, p, n, key);
         ed25519_publickey(key, pub);                          /* 32 bytes */
         return true;
@@ -163,7 +172,9 @@ bool app_key(const hd_node *m, const ed_node *ed, int c, uint32_t i, uint8_t key
 
 bool app_address(const hd_node *m, const ed_node *ed, int c, uint32_t i, char *out, size_t cap) {
     uint8_t key[32], pub[33], b[64], w[80]; size_t wn; bool ok = false;
-    token_at(&c); if (c < 0 || c >= AC_COUNT || cap < 100 || !key_of(m, ed, c, i, key, pub)) return false;
+    token_at(&c); if (c < 0 || c >= AC_COUNT || cap < 100) return false;
+    if (seen.on && (c == AC_XRP || c == AC_TRX)) { if (i) return false; b[0] = c == AC_TRX ? 0x41 : 0; memcpy(b + 1, c == AC_TRX ? seen.trx : seen.xrp, 20); return c == AC_TRX ? b58chk(b, 21, out, cap) : xrp58(b, 21, out, cap); }
+    if (!key_of(m, ed, c, i, key, pub)) return false;
     memzero(key, sizeof key);
     if (network_at(c)) { eth_like(pub, out); memzero(key, sizeof key); return true; }
     switch (c) {

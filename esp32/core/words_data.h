@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: aef36ae97f51da5eb106130cd3ac3c331d1214f9e1a713c37e62739035f50400 */
+/* SHA-256 of shared/words.js: ba57f3b0ff81c93aa266486580dfa179163b86ecf8dc24246e550d5fde12407c */
 #pragma once
 #include "lang.h"
 #define W_COMMON_BACK LT("Back")
@@ -528,6 +528,19 @@
 #define W_PAY_WENT_THROUGH_ALREADY LT("This payment already went through.")
 #define W_PAY_NO_SERVER_ANSWERED LT("No server answered, so it may be sent or not. Tap Send it again: it's the same payment, so it can't go out twice.")
 #define W_PAY_CANT_TELL_IF_SENT LT("Nobody can tell yet whether it was sent. Look at this address online before you pay again.")
+#define W_WATCH_PLAY_HERE LT("Play the watch key here")
+#define W_WATCH_NOT_ONE LT("Not a watch key")
+#define W_WATCH_NOT_ONE_SAYS LT("That sound wasn't a watch key. Scan the code I show, then play the watch key.")
+#define W_WATCH_IS_HERE LT("Your coins are here")
+#define W_WATCH_IS_HERE_SAYS LT("This device shows them and sends from them. The keys stay on your other device, which signs.")
+#define W_WATCH_FORGET_ASK LT("Forget the watch key?")
+#define W_WATCH_FORGET_SAYS LT("Your coins go from this screen, not from your wallet. Play the watch key again to see them here.")
+#define W_WATCH_FORGET_IT LT("Forget")
+#define W_WATCH_PLAY_KEY LT("Play to a device")
+#define W_WATCH_LOCK_KEY LT("On that device, tap I have a seed phrase, then Receive watch key. Scan the code it shows.")
+#define W_WATCH_LOCK_SIGNED LT("That device shows a code while it listens. Scan it.")
+#define W_WATCH_THERE_KEY LT("Does that device show your coins? If not, play it again.")
+#define W_WATCH_THERE_SIGNED LT("Did that device hear it? If not, play it again. It asks once more before it sends.")
 #define W_SEND_WHO_SENDS LT("Who sends it?")
 #define W_SEND_FROM_HERE LT("This device")
 #define W_SEND_FROM_PHONE LT("Another device")

@@ -202,7 +202,7 @@ static bool have_seed;
 static char seed_words[300], seed_pass[260];      /* kept in memory while the seed is loaded, for Export to the SD card */
 static bool seed_once;                           /* Use once: the seed is only in memory, never saved, and wiped at the end */
 static uint32_t fingerprint;
-static enum { LISTEN_PAYMENT, LISTEN_SEED, LISTEN_TEST, LISTEN_GO, LISTEN_TO, LISTEN_SIGNED } listen_mode;
+static enum { LISTEN_PAYMENT, LISTEN_SEED, LISTEN_TEST, LISTEN_GO, LISTEN_TO, LISTEN_SIGNED, LISTEN_WATCH } listen_mode;
 static int64_t test_t0, test_t1;                 /* sound test: time of the first and the last part heard */
 static int test_bad, test_parts;
 static lv_obj_t *test_text, *key_qr, *key_hint, *ring, *listen_status;
@@ -1230,9 +1230,13 @@ static lv_obj_t *address_rows(lv_obj_t *p, const char *a) {
 
 /* ---------------- seed ---------------- */
 
+/* Only another device's watch key is here: its coins, their amounts and payments for that one to sign, and nothing that needs a key. It is kept in the settings until it is forgotten, and steps back while a seed phrase is here */
+static bool watching; static bool seen_take(const char *t) { if (have_seed || !app_watch(&master, &edm, t)) return false; fingerprint = hd_fingerprint(&master); return watching = true; }
+static void seen_aside(void) { if (!watching) return; watching = false; app_watch_forget(); memzero(&master, sizeof master); fingerprint = 0; }
 static bool load_seed(const char *words, const char *pass) {
     uint8_t seed[64];
     const bool ok = seed_from_words(words, pass, seed); seed_forget(); if (!ok) return false;
+    seen_aside();
     hd_from_seed(&master, seed, 64);
     ed_from_seed(&edm, seed);
     memzero(seed, sizeof seed);
@@ -1472,11 +1476,12 @@ static void screen_have(lv_event_t *e);
 static void screen_create_phone(lv_event_t *e);
 static bool listen_from_phone;                              /* Receive by sound began under Create a seed phrase > On my phone */
 static void screen_set_sound(lv_event_t *e);
-static void send_unheard(void), send_heard(char *t), send_held(void), send_back(lv_event_t *e);   /* send_ui.inc */
+static void seen_heard(char *t), send_unheard(void), send_heard(char *t), send_held(void), send_back(lv_event_t *e);   /* send_ui.inc */
 static void cancel_listen(lv_event_t *e) {                 /* Back: one screen back, to where the listening started */
     sound_stop(); sound_partial(false); seal_forget(); test_text = NULL; key_qr = key_hint = NULL; test_clear();
     if (listen_mode == LISTEN_SEED) { if (listen_from_phone) screen_create_phone(NULL); else screen_have(NULL); }   /* back to where it began */
     else if (listen_mode == LISTEN_TEST) screen_set_sound(NULL);
+    else if (listen_mode == LISTEN_WATCH) screen_have(NULL);
     else if (listen_mode == LISTEN_TO || listen_mode == LISTEN_SIGNED) send_unheard();
     else flow_ready(NULL);
 }
@@ -1813,6 +1818,7 @@ static void heard(char *t) {
     if (listen_mode == LISTEN_TEST) { test_add(t, -1); return; }
     if (listen_mode == LISTEN_GO) { go_heard(t); return; }
     if (listen_mode == LISTEN_TO || listen_mode == LISTEN_SIGNED) { send_heard(t); return; }
+    if (listen_mode == LISTEN_WATCH) { seen_heard(t); return; }
     if (listen_mode == LISTEN_PAYMENT) {
         if (strncasecmp(t, "CARDS:SIGN1:", 12)) { drop_text(&t); screen_note(MOOD_HUH, W_SEED_NOT_A_TRANSACTION, W_SEED_SOUND_WASNT_TRANSACTION_SIGN, cancel_listen); return; }
         static pay_summary p; char err[160];
@@ -2057,6 +2063,7 @@ static void spin_page(void) {
 
 static void listen_pay(lv_event_t *e) { screen_listen(false); }
 static void listen_seed(lv_event_t *e) { listen_from_phone = false; screen_listen(true); }
+static void listen_watch(lv_event_t *e) { listen_mode = LISTEN_WATCH; listen_page(W_WATCH_PLAY_HERE, -1); }
 static void listen_seed_phone(lv_event_t *e) { listen_from_phone = true; screen_listen(true); }
 static void watch_key(lv_event_t *e) {
     static EXT_RAM_BSS_ATTR char vk[1200];
@@ -4696,7 +4703,8 @@ static void wipe_key_qr(lv_event_t *e) { if (lv_event_get_target(e) == key_cv) {
    coins puts more there. */
 static uint32_t addr_pick = SET_DEF_COINS;
 static EXT_RAM_BSS_ATTR menu_item addr_items[AC_COUNT + 2];
-static bool coin_shown(int i) { return addr_pick >> i & 1; }
+static bool coin_known(int i) { return !watching || app_addresses(i, false) > 0; }   /* a watch key has only some of the coins */
+static bool coin_shown(int i) { return addr_pick >> i & 1 && coin_known(i); }
 static void key_warning(lv_event_t *e);
 typedef struct { uint16_t *px; int stride, x1, y1, x2, y2; } glass_pic;   /* px: where pixel 0, 0 of the glass is or would be */
 static void mask_on(const glass_pic *q, const uint8_t *a, int w, int h, float x, float y, float s, uint32_t c, float opa) {   /* a mask, its middle at x, y, s times its size, never more than 1: each pixel is the mean of what lies under it */
@@ -4865,7 +4873,8 @@ static void ap_foot(void) {
 static const char *ap_named(int c, int i, int *n) {         /* "USDC on Base", or the coin's name, and the number of the address there */
     static char b[80]; char at[40]; const token *const t = token_at(&c); *n = i + 1; token_place(t, c, at, sizeof at); if (t) snprintf(b, sizeof b, W_WALLET_COIN_ON_NETWORK, t->unit, at); else strlcpy(b, at, sizeof b); return b;
 }
-static bool ap_sends(int c) { return token_at(&c) || network_at(c) || coin_by_tag(APP_COINS[c].id); }   /* it can sign a payment of that coin */
+static bool send_can(int coin);
+static bool ap_sends(int c) { if (watching) return send_can(c); return token_at(&c) || network_at(c) || coin_by_tag(APP_COINS[c].id); }   /* it can sign a payment of that coin */
 static void ap_send_shows(void) { if (mm_n > 0 && mm_scr == ap_scr) { const lv_opa_t o = ap_sends(addr_coin) ? LV_OPA_COVER : (lv_opa_t)(255 * STY_ADR_OFF); if (lv_obj_get_style_opa(mm[0].b, 0) != o) lv_obj_set_style_opa(mm[0].b, o, 0); } }
 static void ap_arc_step(void) { ap_row_step(); ap_foot(); ap_send_shows(); }
 /* What is on the address in front is asked about once it has stood still a moment, while the page is up. The big puck joins the Wi-Fi for that, if it knows one; the small one notes it for its updater */
@@ -4953,10 +4962,10 @@ static void ap_gone(lv_event_t *e) { if (lv_event_get_target(e) != ap_scr) retur
 static void address_back(lv_event_t *e), key_hide(lv_event_t *e);
 static void round_sign_draw(lv_event_t *e) { lv_obj_t *o = lv_event_get_target(e); lv_area_t a; lv_obj_get_coords(o, &a); sign_draw(lv_event_get_layer(e), (sign_icon)(intptr_t)lv_event_get_user_data(e), (a.x1 + a.x2 + 1) / 2.0f, (a.y1 + a.y2 + 1) / 2.0f, lv_area_get_width(&a) / 38.0f, lv_obj_get_style_text_color(lv_obj_get_child(o, 0), 0), lv_obj_get_style_opa(o, 0)); }
 static void round_sign(int i, sign_icon w) { lv_obj_add_flag(lv_obj_get_child(mm[i].b, 0), LV_OBJ_FLAG_HIDDEN); lv_obj_add_event_cb(mm[i].b, round_sign_draw, LV_EVENT_DRAW_MAIN, (void *)(intptr_t)w); lv_obj_set_style_bg_color(mm[i].b, lv_color_hex(mm[i].bg), 0); }   /* a picture in place of its name */
-static bool send_can(int coin); static void send_start(void);
+static void send_start(void);
 static void ap_send(lv_event_t *e) {
     if (send_can(addr_coin)) { send_start(); return; } if (ap_sends(addr_coin)) { from_address = true; flow_ready(NULL); return; }
-    ap_said = lv_tick_get() + 2000; row_put(ap_line, W_WALLET_ONLY_RECEIVING, &lv_font_montserrat_18, STY_ADR_LINE_Y, 1); if (ap_timer) lv_timer_resume(ap_timer);
+    ap_said = lv_tick_get() + 2000; row_put(ap_line, watching && addr_coin == AC_BTC && !money_on() ? W_SPEECH_NEEDS_WI_FI : W_WALLET_ONLY_RECEIVING, &lv_font_montserrat_18, STY_ADR_LINE_Y, 1); if (ap_timer) lv_timer_resume(ap_timer);
 }
 static void address_show(void) {
     const uint32_t bg = coin_adr(addr_coin, 0), ink = coin_adr(addr_coin, 1); scr_bg = bg; scr_ink = ink; from_address = false; ap_said = 0;
@@ -5019,14 +5028,14 @@ static void ab_key(lv_event_t *e);
 static void address_turn(lv_event_t *e) { const came_t c = came_arc(); came_by(&c); address_show(); }   /* the eye there does what Back does */
 static void address_back(lv_event_t *e) {
     const uint32_t bg = coin_inv(addr_coin, 0), ink = coin_inv(addr_coin, 1); scr_bg = bg; scr_ink = ink; char b[64];
-    static EXT_RAM_BSS_ATTR menu_item items[3]; const menu_do does[] = { { "key", address_turn, 0 } }; static const float at[3][3] = { { STY_ADB_EYE_X, STY_ADB_EYE_Y, STY_ADB_EYE_R }, { STY_ADB_SHOW_X, STY_ADB_SHOW_Y, STY_ADB_SHOW_R } }; int n = menu_from("address", does, MENU_N(does), items, 1); items[n++] = (menu_item){ W_COMMON_SHOW_KEY, ab_key, 0, .bg = ink, .ink = bg }; items[n++] = menu_back(address_again);
+    static EXT_RAM_BSS_ATTR menu_item items[3]; const menu_do does[] = { { "key", address_turn, 0 } }; static const float at[3][3] = { { STY_ADB_EYE_X, STY_ADB_EYE_Y, STY_ADB_EYE_R }, { STY_ADB_SHOW_X, STY_ADB_SHOW_Y, STY_ADB_SHOW_R } }, no_key[2][3] = { { STY_ADB_EYE_X, STY_ADB_EYE_Y, STY_ADB_EYE_R } }; int n = menu_from("address", does, MENU_N(does), items, 1); if (!watching) items[n++] = (menu_item){ W_COMMON_SHOW_KEY, ab_key, 0, .bg = ink, .ink = bg }; items[n++] = menu_back(address_again);
     const int k = mm_seen_find(items, n); if (k >= 0) { mm_seen[k].bg = bg; mm_seen[k].ink = ink; }
     lv_obj_t *s = new_screen(), *old = ab_scr; if (old) lv_obj_remove_event_cb(old, ab_gone); ab_scr = s; keep_awake = true; page_is(s, address_back); lv_obj_set_style_bg_color(s, lv_color_hex(bg), 0); lv_obj_set_style_bg_grad_dir(s, LV_GRAD_DIR_NONE, 0); lv_obj_add_event_cb(s, ab_gone, LV_EVENT_DELETE, NULL);
     if (!app_address(&master, &edm, addr_coin, (uint32_t)addr_index, ab.text, sizeof ab.text)) snprintf(ab.text, sizeof ab.text, "?");
-    const int len = (int)strlen(ab.text), rows = (len + STY_ADB_PER * STY_ADB_ROW - 1) / (STY_ADB_PER * STY_ADB_ROW); ab.lng = len >= STY_ADB_LONG; const float end = (ab.lng ? STY_ADB_Y_L + (rows - 1) * STY_ADB_LINE_L + STY_ADB_AFTER_L : STY_ADB_Y + (rows - 1) * STY_ADB_LINE + STY_ADB_AFTER); ab.f = address_groups(ab.text, STY_ADB_PER, ab.lng ? STY_ADB_PX_L : STY_ADB_PX, (ab.lng ? STY_ADB_ONE_L : STY_ADB_ONE) - STY_ADB_FREE); ab.w = (int)lrintf(STY_VEIL_W); ab.y = (int)lrintf(end); ab.h = (int)lrintf(STY_VEIL_LOW) - ab.y; ab_veil();
+    const int len = (int)strlen(ab.text), rows = (len + STY_ADB_PER * STY_ADB_ROW - 1) / (STY_ADB_PER * STY_ADB_ROW); ab.lng = len >= STY_ADB_LONG; const float end = (ab.lng ? STY_ADB_Y_L + (rows - 1) * STY_ADB_LINE_L + STY_ADB_AFTER_L : STY_ADB_Y + (rows - 1) * STY_ADB_LINE + STY_ADB_AFTER); ab.f = address_groups(ab.text, STY_ADB_PER, ab.lng ? STY_ADB_PX_L : STY_ADB_PX, (ab.lng ? STY_ADB_ONE_L : STY_ADB_ONE) - STY_ADB_FREE); ab.w = (int)lrintf(STY_VEIL_W); ab.y = (int)lrintf(end); ab.h = (int)lrintf(STY_VEIL_LOW) - ab.y; if (!watching) ab_veil();
     lv_obj_t *all = lv_obj_create(s); lv_obj_remove_style_all(all); lv_obj_remove_flag(all, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE); lv_obj_set_size(all, 2 * LCD_R, 2 * LCD_R); lv_obj_set_style_text_color(all, lv_color_hex(ink), 0); lv_obj_add_event_cb(all, ab_draw, LV_EVENT_DRAW_MAIN, NULL); hv_drawn(all, ab_drawn);
     int nth; const char *const named = ap_named(addr_coin, addr_index, &nth); snprintf(b, sizeof b, W_WALLET_COIN_ADDRESS_N, named, nth); const lv_font_t *f; const int ny = title_at(b, 0, (int)STY_ADB_NAME_Y, &f); own_row(s, b, f, ny, ink, .98f * LCD_R); app_path_text(addr_coin, (uint32_t)addr_index, b, sizeof b); own_row(s, b, &lv_font_montserrat_18, ny + STY_ADB_PATH_Y - STY_ADB_NAME_Y, ink, .98f * LCD_R);
-    mm_called = PAGE_ADDRESS_BACK; mm_placed = at; marble_menu(s, NULL, items, n, NULL); round_sign(0, SIGN_LOOK);
+    mm_called = PAGE_ADDRESS_BACK; mm_placed = watching ? no_key : at; marble_menu(s, NULL, items, n, NULL); round_sign(0, SIGN_LOOK);
     show(s);
 }
 static void screen_address(lv_event_t *e) {
@@ -5160,7 +5169,7 @@ static void pick_tap(lv_event_t *e) { for (int i = 0; i < mm_n; i++) if (!mm[i].
 static void screen_pick_coins(lv_event_t *e) {
     lv_obj_t *s = new_screen(); page_is(s, screen_pick_coins); int n = 0;
     for (int i = 0; i < AC_COUNT; i++) {
-        if (coin_shown(i)) continue;
+        if (coin_shown(i) || !coin_known(i)) continue;
         pick_items[n++] = (menu_item){ coin_tick(i), pick_tap, i, COIN_LOGO[i], coin_own(i, 0), coin_own(i, 1), .here = true };
     }
     const lv_event_cb_t under = over_back_at(pick_under); pick_items[n++] = (menu_item){ W_COMMON_BACK, under ? under : pick_leave, 0 };   /* it came from the top over My coins: up it goes again */
@@ -6539,6 +6548,7 @@ static void screen_advanced(lv_event_t *e) {
    before it is over, so a power cut until then changes nothing. Words and rows: shared/menu.js reset, numbers: shared/styles.js erase. The web app's is js/circle-reset.js.
    The kept seed is overwritten with the whole of the settings' memory. An SD card moves its blocks about inside, so an old copy may still sit in its chips: for full certainty, keep the card safe or destroy it. */
 static void forget_keys(void) {
+    seen_aside();
     memzero(&master, sizeof master); memzero(&edm, sizeof edm);
     have_seed = false; fingerprint = 0; seed_once = false; him_tell(NULL, 0);   /* no news of a wallet that is gone */
     memzero(seed_words, sizeof seed_words); memzero(seed_pass, sizeof seed_pass);
@@ -6759,7 +6769,7 @@ static void lock_tap(lv_event_t *e) { if (shuts.t || !locks_now() || pn.busy || 
 static void high_again(void) { if (over_n) over_to(over_n - 1); else done_cb(NULL); }
 static void screen_settings(lv_event_t *e) {
     if (!scr_bg) {                                          /* swiped to from Home: the colours of Home's Settings marble, as when it is tapped */
-        const menu_screen *h = menu_find(have_seed ? "home_kept" : "home");
+        const menu_screen *h = menu_find(have_seed ? "home_kept" : watching ? "home_watch" : "home");
         for (int i = 0; h && i < h->n; i++) if (!strcmp(h->items[i].id, "settings")) {
             const uint32_t *c = mm_place(h->items[i].ci); bool v = h->items[i].inv; scr_bg = c[v ^ set_light]; scr_ink = c[!v ^ set_light]; }
     }
@@ -7086,8 +7096,8 @@ static void screen_create_phone(lv_event_t *e) {           /* a code that opens 
 }
 static void screen_have(lv_event_t *e) {                  /* I have a seed phrase: bring its seed */
     wal_next[0] = 0; seed_made_here = false;
-    const menu_do does[] = { { "type_text", screen_free_text, 1 }, { "type_words", type_have }, { "sound", board_has(HAS_MIC) ? listen_seed : NULL }, { "sd", sd_check() && card_copies_any() ? load_from_card : NULL } };   /* type_words: a 12 to 24 word mnemonic phrase */
-    static EXT_RAM_BSS_ATTR menu_item it[5]; int n = menu_from("have", does, MENU_N(does), it, 4); it[n++] = menu_back(wal_adding ? screen_another : go_home);
+    const menu_do does[] = { { "type_text", screen_free_text, 1 }, { "type_words", type_have }, { "sound", board_has(HAS_MIC) ? listen_seed : NULL }, { "hear_watch", board_has(HAS_MIC) && !wal_adding ? listen_watch : NULL }, { "sd", sd_check() && card_copies_any() ? load_from_card : NULL } };   /* type_words: a 12 to 24 word mnemonic phrase */
+    static EXT_RAM_BSS_ATTR menu_item it[6]; int n = menu_from("have", does, MENU_N(does), it, 5); it[n++] = menu_back(wal_adding ? screen_another : go_home);
     lv_obj_t *s = new_screen(); page_is(s, screen_have);
     marble_menu(s, menu_title("have"), it, n, W_MAKING_BRING_SEED_FROM_PAPER);
     guide_here(GD_S_SCREEN_HAVE); show(s);
@@ -7684,7 +7694,14 @@ static void guide_begin(void) {
     for (int i = 0; i < GD_SCREENS; i++) { char k[8]; snprintf(k, sizeof k, "gd%d", i); gd_seen[i] = (uint8_t)LV_CLAMP(0, setting_int(k, 0), GD_FIRST + 1); }
     for (lv_indev_t *in = lv_indev_get_next(NULL); in; in = lv_indev_get_next(in)) { lv_indev_add_event_cb(in, low_ev, LV_EVENT_PRESSED, NULL); lv_indev_add_event_cb(in, gd_press, LV_EVENT_PRESSED, NULL); lv_indev_add_event_cb(in, gd_press, LV_EVENT_SHORT_CLICKED, NULL); }
 }
+static void seen_heard(char *t) {
+    const bool ok = seen_take(t); if (ok) { setting_save_text("watch", t); amounts_forget(); for (int i = 0; i < AC_COUNT; i++) ap_index[i] = 0; addr_index = 0; } drop_text(&t); if (ok) note_ok(MOOD_GOOD, W_WATCH_IS_HERE, W_WATCH_IS_HERE_SAYS, done_cb); else screen_note(MOOD_HUH, W_WATCH_NOT_ONE, W_WATCH_NOT_ONE_SAYS, listen_watch);
+}
+static void seen_here(void) { if (have_seed || watching || pn.locked || wal_count()) return; char *const b = malloc(700); if (b && setting_text("watch", b, 700)) seen_take(b); free(b); }   /* from the settings, with no seed phrase here */
+static void seen_forget(lv_event_t *e) { setting_erase("watch"); seen_aside(); amounts_forget(); screen_home(); }
+static void seen_ask(lv_event_t *e) { lv_obj_t *s = new_screen(), *c = body_with(s, BODY_MAIN, MOOD_CALM); headline(c, W_WATCH_FORGET_ASK, &lv_font_montserrat_24, 240); text(c, W_WATCH_FORGET_SAYS, &lv_font_montserrat_18, 250); round_main(s, W_WATCH_FORGET_IT, seen_forget, LV_EVENT_CLICKED); add_back(s, done_cb); show(s); }
 static void home_menu(void) {                                /* what stands on Home now */
+    seen_here(); if (watching) { const menu_do does[] = { { "addresses", screen_addresses, 0 }, { "forget", seen_ask, 0 }, { "settings", screen_settings, 0 } }; home_n = menu_from("home_watch", does, MENU_N(does), home_items, 7); return; }
     if (have_seed) {                                      /* a seed kept: shared/menu.js home_kept; Wipe only for a seed used once */
         const menu_do does[] = { { "sign", flow_ready, 0 }, { "watch_key", watch_key, 0 }, { "addresses", screen_addresses, 0 },
                                  { "wipe", seed_once ? home_wipe_ask : NULL, 0 }, { "settings", screen_settings, 0 } };
@@ -7717,7 +7734,7 @@ static void screen_home(void) {
     (void)b;                                                /* No question, version, dev or Wi-Fi line; the version is in Settings > General > About */
     no_back(s, "home"); tp.first = false; marble_menu(s, NULL, home_items, home_n, NULL); home_at = lv_tick_get();
     face_logo(s); quick_here(s); tour_line(s);
-    guide_here(have_seed ? GD_S_SCREEN_HOME_A_SEED_IS_KEPT : GD_S_SCREEN_HOME); const bool wakes = wake_first && !fs_t0 && he_rests(); show(s); wake_due = wakes; if (wakes) eye_sleep = eyes_lid = 1; for (int i = 0; i < home_n; i++) if (home_items[i].go == screen_addresses) lv_timer_create(addresses_soon, 400, NULL);
+    if (!watching) guide_here(have_seed ? GD_S_SCREEN_HOME_A_SEED_IS_KEPT : GD_S_SCREEN_HOME); const bool wakes = wake_first && !fs_t0 && he_rests(); show(s); wake_due = wakes; if (wakes) eye_sleep = eyes_lid = 1; for (int i = 0; i < home_n; i++) if (home_items[i].go == screen_addresses) lv_timer_create(addresses_soon, 400, NULL);
 }
 
 #include "pin_ui.inc"
@@ -8658,7 +8675,7 @@ void ui_poll(void) {
 #endif
 /* ---------------- where each Back leads ---------------- */
 static const char *back_count(void) { return count_mode ? PAGE_ON_PUCK : type_from_phone ? PAGE_ON_PHONE : PAGE_HAVE; }
-static const char *back_listen(void) { return listen_mode == LISTEN_TEST ? PAGE_SOUND : listen_mode == LISTEN_SEED ? (listen_from_phone ? PAGE_ON_PHONE : PAGE_HAVE) : PAGE_READY; }
+static const char *back_listen(void) { return listen_mode == LISTEN_TEST ? PAGE_SOUND : listen_mode == LISTEN_SEED ? (listen_from_phone ? PAGE_ON_PHONE : PAGE_HAVE) : listen_mode == LISTEN_WATCH ? PAGE_HAVE : PAGE_READY; }
 static const char *back_story(void) { return story_is_poem ? PAGE_POEM : PAGE_STORY; }
 static const char *back_making(void) { return ft_typed_have ? PAGE_HAVE : story_text[0] ? back_story() : PAGE_ANY; }
 static const char *back_text(void) { return ft_from ? PAGE_HAVE : PAGE_ANY; }

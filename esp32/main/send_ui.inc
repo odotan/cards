@@ -5,7 +5,6 @@ static struct {
     char to[MAX_ADDR], amount[24], txid[65]; uint64_t units; uint32_t index; int speed; send_plan plan[3]; send_result can[3]; char *text, *hex; bool kept;   /* plan, can: for each speed; text: the payment, hex: signed; kept: the amount came with the address */
     lv_obj_t *s, *what, *mark; lv_timer_t *t; uint32_t mark_t, since; int shown;
 } sn;
-static bool watching;                                       /* only a watch key is here */
 static bool send_can(int coin) { return coin == AC_BTC && money_on() && board_has(HAS_MIC); }
 static void sn_drop(void) { free(sn.text); free(sn.hex); sn.text = sn.hex = NULL; sn.txid[0] = 0; }
 static void sn_leave(void) { sender_stop(); sn_drop(); sn.to[0] = sn.amount[0] = 0; }

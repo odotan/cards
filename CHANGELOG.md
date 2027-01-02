@@ -2,6 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.667 (2027-01-02)
+
+- **The keys stay on a phone without internet, and the device sends.** The device hears that phone's watch key: I have a seed phrase > Receive watch key. From then on it shows those coins and their amounts, and it can't spend them: no key ever comes to it
+- **Sending from there**, Bitcoin only so far: the arrow on the address, the address by sound, the amount, the fee and the check, as with the keys on the device. Then the device shows the payment as a code, the phone scans it and signs, and plays the signed one back. The device takes it only when it is the very payment it made, shows it once more, and sends it after a hold
+- The phone's side: Watch key has a sign that plays it to a device, and so has a signed transaction. Both go only to a device whose lock was scanned first, so nobody near can read them
+- The watch key holds the accounts of Bitcoin, Ethereum and its networks, Dogecoin, Litecoin and Dash, and one address each of Solana, XRP and Tron. The device shows only these coins then
+- Home of such a device has My coins, and Forget watch key. A seed phrase that comes in later takes its place; Reset takes it away too
+- On the pages that play something the circles have the base colors, and the one to tap is at the right
+- Web app: after a transaction was signed its page could come back without its circles, since they were still on their way down when the code opened. They come down now
+
 ## v1.1.666 (2027-01-02)
 
 - **A device that is online sends Bitcoin by itself.** The arrow on a Bitcoin address asks who sends it: This device, or Another device, which is the way there was. With This device the whole way is: the address of whoever gets it by sound, the amount on number dials, Slow, Normal or Fast with each one's fee, the check, a hold, the PIN, signing with the Wi-Fi off, sending, and a second server asked whether it knows the payment

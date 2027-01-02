@@ -556,7 +556,7 @@
   };
 
   // v1.1.403: the open wallet's screens, in js/circle-wallet.js: they stay in the circle, not on the old page
-  const CW = window.CIRCLE_WALLET ? window.CIRCLE_WALLET({ turned: q => turned(q), arcBig: () => AW.big, many: () => MW, oneBall: l => oneBall(l),
+  const CW = window.CIRCLE_WALLET ? window.CIRCLE_WALLET({ blend: (...a) => blend(...a), turned: q => turned(q), arcBig: () => AW.big, many: () => MW, oneBall: l => oneBall(l),
     hx: c => hx(c), mix: (a, b, t) => mix(a, b, t), font: (w, p) => font(w, p), k: () => k(), wrap: (t, m) => wrap(t, m), rows: (...a) => rowsAt(...a), txt, pal: () => pal(), getSet, putSet, menuBalls, menuTitle,
     carousel: CAR, gloss: () => GLOSS, ball: (g, bx, by, r, c) => ballFill(g, bx, by, r, c),
     dpr: () => DPR, still: () => atRest(), dt: () => lastDt, theme: () => theme() || { paper: NAVY, ink: BACK_C }, soft: () => { const t = theme(); return t || day ? mix(hx(t ? t.paper : NAVY), hx(t ? t.ink : BACK_C), .7) : '#a3afc9'; }, lightInk: () => turned([BACK_C, NAVY])[0],
@@ -849,7 +849,7 @@
     for (const b of balls) if (!b.back) b.rest = [b.x, b.y, b.r];
   }
   function putDown(restore, less = 1) {
-    const id = stack[stack.length - 1], keep = restore && saved[stack.length - 1] && saved[stack.length - 1].balls, list = cur.balls.filter(b => !b.arc), on = cur.balls.find(b => b.arc), cx = W / 2, R = Dto / 2;
+    const id = stack[stack.length - 1], cx = W / 2, R = Dto / 2, had = restore && saved[stack.length - 1] && saved[stack.length - 1].balls, keep = had && had.filter(q => q.back || Math.hypot(q.x - cx, q.y - H / 2) < R), list = cur.balls.filter(b => !b.arc), on = cur.balls.find(b => b.arc);   // keep: where they lay; one that was still on its way down when its page went has to come down now
     // v1.1.397: every Back is the bottom arc, on every screen but the few shared/menu.js lists (Home alone on the web); a screen may give its Back something to do first
     if (!MENU.bottom_arc.no_back.some(q => q.id === id && q.on.includes('web'))) list.push({ label: MENU.bottom_arc.default.label, back: true, act: cur.backAct || goBack, r: 0 });
     if (on) list.push({ ...on, back: true, pair: cur.eyes ? baseTurned() : lookOf(pal()[on.c % pal().length], on.inv, on.c) });   // what a menu puts in the arc, in its own pair; what his smile opens is in the smile's color
