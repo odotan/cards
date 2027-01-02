@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: 6512aa166c52371599a68de15820439a37807d7bdeae726e3cda3977cba70503 */
+/* SHA-256 of shared/words.js: f30f7423bd1291a58909b7764f86047157d387a761c5935407b124e7e0bea6ec */
 #pragma once
 #include "lang.h"
 #define W_COMMON_BACK LT("Back")
@@ -802,17 +802,14 @@
 #define W_KEEP_WHAT_IS LT("12 to 24 words that give you access to your coins on any device.")
 #define W_KEEP_WHAT_LOSE LT("Anyone who has these words can spend your coins. If you lose your words, your coins are lost too.")
 #define W_KEEP_WHERE LT("Where will you keep a copy?")
-#define W_KEEP_ON_PAPER LT("On paper, always")
-#define W_KEEP_FOR_NOW LT("On this device, temporarily")
-#define W_KEEP_ON_DEVICE LT("Stays on this device")
-#define W_KEEP_ON_CARD LT("Stays on an SD card")
-#define W_KEEP_LOCKED LT("Locked")
-#define W_KEEP_SAYS_NONE LT("The device forgets it as soon as\nyou restart or power it off.")
-#define W_KEEP_SAYS_DEVICE LT("It stays after a restart,\nlocked with a PIN.")
-#define W_KEEP_SAYS_DEVICE_OPEN LT("It stays after a restart. Whoever finds\nthe device can spend your coins.")
-#define W_KEEP_SAYS_CARD LT("A stolen device has nothing on it.\nKeep the card hidden too.")
-#define W_KEEP_SAYS_CARD_OWN LT("The card has its own\npassword or PIN.")
-#define W_KEEP_SAYS_CARD_OPEN LT("Whoever finds the card\ncan spend your coins.")
+#define W_KEEP_ON_PAPER LT("On paper (required)")
+#define W_KEEP_FOR_NOW LT("Temporarily on this device, until it powers off or restarts")
+#define W_KEEP_ON_DEVICE LT("Saved on this device's internal storage")
+#define W_KEEP_ON_CARD LT("Saved on the removable SD card in this device")
+#define W_KEEP_DEVICE_LOCKED LT("Locked with a PIN")
+#define W_KEEP_DEVICE_OPEN LT("Not locked. Anyone who finds it can spend your coins.")
+#define W_KEEP_CARD_LOCKED LT("Locked with its own password or PIN")
+#define W_KEEP_CARD_OPEN LT("Not locked. Anyone who finds it can spend your coins.")
 #define W_KEEP_CARD_COPY LT("Your seed phrase goes on it. No card here? Tap Next, and make the copy later: Settings > Security > Backup.")
 #define W_KEEP_CARD_START LT("Your seed phrase is on it. To enter the words from paper, swipe up.")
 #define W_SETUP_CAN_SEE LT("Can you see this?")
@@ -824,6 +821,7 @@
 #define W_ABOUT_FPS LT("%d fps")
 #define W_ABOUT_AVATAR LT("Avatar")
 #define W_ABOUT_FPS_MS LT("%d fps, %d ms")
+#define W_ABOUT_HAND LT("Second hand: %d fps, longest %d ms")
 #define W_ABOUT_TOOK LT("Script %d, drawing %d, waiting %d, glass %d ms")
 #define W_ABOUT_KIND_FPS_MS_MOST LT("%s %d fps, %d-%d ms")
 #define W_ABOUT_ESP32_2424S012 "Esp32-2424s012"

@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 8dad45fa157d6fd490a550ae902e17ded14aac8b50af8ec4e4b9b288a94337ba */
+/* SHA-256 of shared/styles.js: 92a341df5073401db2831f4a9be9b300d065fabee8de5faf3de95858a7a32e3e */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -957,11 +957,10 @@
 #define STY_CHANGE_SWELL 0.1000f
 #define STY_CHANGE_ANEW 0.9000f
 #define STY_CHANGE_COMES 0.5000f
-#define STY_KEEP_X 20
-#define STY_KEEP_LOCK_X 234
-#define STY_KEEP_Y 119
+#define STY_KEEP_W 300
+#define STY_KEEP_IN 22
 #define STY_KEEP_ROW 31
-#define STY_KEEP_SAYS_Y 242
+#define STY_KEEP_ROW_GAP 5
 #define STY_KEEP_GAP 7
 #define STY_KEEP_MS 280
 #define STY_KEEP_COME_MS 240
@@ -1112,8 +1111,9 @@
 #define STY_TRY_NAME_Y -84
 #define STY_TRY_SAYS_Y -52
 #define STY_TRY_SAYS_W 260
-#define STY_TRY_GAP 4
-#define STY_TRY_LATE_MS 110
+#define STY_TRY_TOP 20
+#define STY_TRY_MUCH 0.3500f
+#define STY_TRY_AT { { -108, 66 }, { -38, 120 }, { 48, 120 }, { 108, 66 } }
 /* circles that bounce across the glass, main/roam.c: px of the 360 glass, seconds, radians */
 #define STY_ROAM_SPEED0 150.0000f
 #define STY_ROAM_SPEED1 260.0000f

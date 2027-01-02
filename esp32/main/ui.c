@@ -6090,6 +6090,7 @@ static bool upd_when(tab_row *r) {                    /* when the device changed
 static int whens(tab_row r[2]) { int n = 0; n += about_when(&r[n]); n += upd_when(&r[n]); return n; }   /* signed then, and here since then: on the page after an update and in About */
 static bool upd_of_about;                                    /* Software update was opened from About */
 static void screen_general(lv_event_t *e);
+static struct { him_pic *p; float from, k; bool on; int64_t last; float every, most; int n; } sh;   /* from: where the line begins now, on its way to where this clock wants it; k: how much of them is there; every, most: ms from one picture to the next, for About */
 #include "about.inc"
 #include "lang_ui.inc"
 static void hand_put(lv_event_t *e, float x, float y, float turn, int side, float U, uint32_t ink, uint32_t page);
@@ -6460,11 +6461,13 @@ static void flip_shakes(void *o, int32_t v) { lv_obj_set_style_translate_x(o, (i
 static void flip_wiggle(lv_obj_t *o) { lv_anim_t a; lv_anim_init(&a); lv_anim_set_var(&a, o); lv_anim_set_exec_cb(&a, flip_shakes); lv_anim_set_values(&a, 0, 1000); lv_anim_set_duration(&a, STY_KEEP_WIGGLE_MS); lv_anim_start(&a); }
 static void flip_comes(void *o, int32_t v) { lv_obj_set_style_opa(o, (lv_opa_t)v, 0); lv_obj_set_style_translate_x(o, -(int32_t)lrintf(STY_KEEP_COME_PX * (1 - v / 255.0f)), 0); lv_obj_update_flag(o, LV_OBJ_FLAG_HIDDEN, !v); }
 static void flip_shows(lv_obj_t *o, bool on) { const int now = lv_obj_has_flag(o, LV_OBJ_FLAG_HIDDEN) ? 0 : lv_obj_get_style_opa(o, 0); lv_obj_update_flag(o, LV_OBJ_FLAG_CLICKABLE, on); lv_anim_t a; lv_anim_init(&a); lv_anim_set_var(&a, o); lv_anim_set_exec_cb(&a, flip_comes); lv_anim_set_values(&a, now, on ? 255 : 0); lv_anim_set_duration(&a, STY_KEEP_COME_MS); lv_anim_set_path_cb(&a, lv_anim_path_ease_out); lv_anim_start(&a); }
-static lv_obj_t *flip_make(lv_obj_t *p, int i, const char *label, bool on, lv_event_cb_t cb, int x, int y, int room) {   /* x, y: its left end and its middle; its words take the tap too. i: which; 0 is always on and looks it: its track half way between the page's colors */
-    const int words = (int)lrintf(STY_SIGNS_SWITCH_W * STY_KEEP_SWITCH * STY_GLASS) + STY_KEEP_GAP; label = LT(label); const lv_font_t *const font = row_font(label, STY_KEEP_FONT, room - words);
-    lv_obj_t *o = lv_obj_create(p); lv_obj_remove_style_all(o); lv_obj_remove_flag(o, LV_OBJ_FLAG_SCROLLABLE); lv_obj_add_flag(o, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_OVERFLOW_VISIBLE); lv_obj_set_size(o, room, STY_KEEP_ROW); lv_obj_set_pos(o, x, y - STY_KEEP_ROW / 2);
+static int flip_words(void) { return (int)lrintf(STY_SIGNS_SWITCH_W * STY_KEEP_SWITCH * STY_GLASS) + STY_KEEP_GAP; }   /* where they start */
+static void flip_fits(lv_obj_t *o) { lv_obj_t *const l = lv_obj_get_child(o, 0); lv_obj_update_layout(l); lv_obj_set_height(o, LV_MAX(STY_KEEP_ROW, lv_obj_get_height(l) + 2)); }   /* as high as its words, which may take two lines and more */
+static lv_obj_t *flip_row(lv_obj_t *p, int i, const char *label, bool on, lv_event_cb_t cb, int in) {   /* a switch with its words, a row of a page that scrolls; they take the tap too. i: which; 0 is always on and looks it: its track half way between the page's colors. in: so much further right than the others */
+    const int words = flip_words(), room = STY_KEEP_W - in;
+    lv_obj_t *o = lv_obj_create(p); lv_obj_remove_style_all(o); lv_obj_remove_flag(o, LV_OBJ_FLAG_SCROLLABLE); lv_obj_add_flag(o, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_OVERFLOW_VISIBLE); lv_obj_set_width(o, room); lv_obj_set_style_margin_left(o, in, 0);
     lv_obj_add_event_cb(o, flip_draw, LV_EVENT_DRAW_MAIN, (void *)(intptr_t)!i); lv_obj_add_event_cb(o, cb, LV_EVENT_CLICKED, (void *)(intptr_t)i);
-    lv_obj_t *l = lv_label_create(o); lv_label_set_text(l, label); lv_obj_set_style_text_font(l, font, 0); lv_obj_set_style_text_color(l, LIGHT, 0); lv_obj_align(l, LV_ALIGN_LEFT_MID, words, 0); flip_goes(o, on ? 256 : 0); return o;
+    lv_obj_t *l = lv_label_create(o); lv_obj_set_width(l, room - words); lv_label_set_text(l, LT(label)); lv_obj_set_style_text_font(l, STY_KEEP_FONT, 0); lv_obj_set_style_text_color(l, LIGHT, 0); lv_obj_align(l, LV_ALIGN_LEFT_MID, words, 0); flip_fits(o); flip_goes(o, on ? 256 : 0); return o;
 }
 static int face_key(const char *key) { int k = 0; while (k < F_N && strcmp(FACE_KEY[k], key)) k++; return k; }
 static void face_keep(void) { for (int i = 0; i < F_N; i++) setting_save_int(FACE_KEY[i], face_set[i]); }   /* all of them, so that what he didn't touch stays as it was then, whatever a new version starts with */
@@ -7894,7 +7897,7 @@ static lv_obj_t *text_leads(lv_obj_t *c, const char *word, const char *t, int wi
 }
 /* Two pages after Date & Time: what a seed phrase is, and where it is kept besides on paper. Not where that was answered before, or where something is kept already. The answer counts from the end of the setup on: the settings forget (not on the device),
    pin_first (a PIN goes on before the first one is kept), keep_card (each one gets a copy on an SD card, and without one here a start asks for the card) and card_open (1: that copy isn't locked, and nothing asks; 0: it is, and only with what is asked; -1: all of it is asked) */
-static struct { bool on, device, card, open[2], of_card; lv_obj_t *says, *lock[2]; } kw;   /* on: they are part of this setup; open: kept there without a lock, on the device and on the card; of_card: the card's row was tapped last */
+static struct { bool on, device, card, open[2]; lv_obj_t *lock[2]; } kw;   /* on: they are part of this setup; open: kept there without a lock, on the device and on the card */
 static void keep_what(lv_event_t *e), keep_where(lv_event_t *e);
 static void keep_said(void) { if (!kw.on) return; setting_save_int("forget", !kw.device); setting_save_int("pin_first", kw.device && !kw.open[0]); setting_save_int("keep_card", kw.card); setting_save_int("card_open", !kw.card ? -1 : kw.open[1]); kw.on = false; }
 static void first_begin(void) { fresh = true; keep_said(); setting_save_int("steps", 1); ui_start(); }   /* steps: its first steps are still to come, also after a restart */
@@ -7903,24 +7906,23 @@ static void keep_what(lv_event_t *e) {
     lv_obj_t *s = new_screen(), *c = body_with(s, LOW_AREA_TOP - 4, MOOD_REST), *h = headline(c, W_KEEP_WHAT, &lv_font_montserrat_20, 310); lv_obj_set_width(c, 320); lv_obj_remove_flag(h, EVEN_ROWS); text(c, W_KEEP_WHAT_IS, &lv_font_montserrat_20, 290); lv_obj_set_style_pad_top(text(c, W_KEEP_WHAT_LOSE, &lv_font_montserrat_20, 290), STY_LINES_GAP, 0);
     low_next(s, W_COMMON_NEXT, keep_where, clock_again); unfolds(s, c, h, READING_SEED_WORDS, MENU_N(READING_SEED_WORDS)); show(s);
 }
-static const char *keep_says(void) {                        /* of the row that was tapped last, or of the other one where that is off */
-    const bool card = kw.card && (kw.of_card || !kw.device); if (!kw.device && !kw.card) return W_KEEP_SAYS_NONE;
-    return !card ? kw.open[0] ? W_KEEP_SAYS_DEVICE_OPEN : W_KEEP_SAYS_DEVICE : kw.open[1] ? W_KEEP_SAYS_CARD_OPEN : kw.device ? W_KEEP_SAYS_CARD_OWN : W_KEEP_SAYS_CARD;
+static const char *keep_lock_says(int k) { return kw.open[k] ? k ? W_KEEP_CARD_OPEN : W_KEEP_DEVICE_OPEN : k ? W_KEEP_CARD_LOCKED : W_KEEP_DEVICE_LOCKED; }
+static void keep_lock(int k) {                              /* the lock of a place, under it, while something stays there; the rows below make room */
+    lv_obj_t *const o = kw.lock[k], *const l = lv_obj_get_child(o, 0); lv_label_set_text(l, keep_lock_says(k)); flip_fits(o); lv_obj_update_flag(o, LV_OBJ_FLAG_HIDDEN, !(k ? kw.card : kw.device));
 }
+static void keep_seen(int k) { lv_obj_t *const c = lv_obj_get_parent(kw.lock[k]); lv_obj_add_flag(c, LV_OBJ_FLAG_SCROLLABLE); lv_obj_update_layout(c); lv_obj_scroll_to_view(kw.lock[k], LV_ANIM_ON); }   /* all of that lock stands on the page */
 static void keep_tap(lv_event_t *e) {                       /* 0: on paper, and on the device until it is off; 1 and 2: a place where it stays, 3 and 4: its lock */
-    lv_obj_t *const o = lv_event_get_target(e); const int i = (int)(intptr_t)lv_event_get_user_data(e); click_play(); if (!i) { flip_wiggle(o); return; } const int k = (i - 1) % 2; kw.of_card = k;
-    if (i > 2) { kw.open[k] = !kw.open[k]; flip_to(o, !kw.open[k]); } else { bool *const is = k ? &kw.card : &kw.device; *is = !*is; flip_to(o, *is); if (*is) { kw.open[k] = false; lv_anim_delete(kw.lock[k], flip_goes); flip_goes(kw.lock[k], 256); } flip_shows(kw.lock[k], *is); }
-    says_change(kw.says, keep_says());
+    lv_obj_t *const o = lv_event_get_target(e); const int i = (int)(intptr_t)lv_event_get_user_data(e); click_play(); if (!i) { flip_wiggle(o); return; } const int k = (i - 1) % 2;
+    if (i > 2) { kw.open[k] = !kw.open[k]; flip_to(o, !kw.open[k]); keep_lock(k); keep_seen(k); return; }
+    bool *const is = k ? &kw.card : &kw.device; *is = !*is; flip_to(o, *is); if (*is) { kw.open[k] = false; lv_anim_delete(kw.lock[k], flip_goes); flip_goes(kw.lock[k], 256); } keep_lock(k);
+    if (*is) { lv_obj_set_style_opa(kw.lock[k], 1, 0); flip_shows(kw.lock[k], true); keep_seen(k); }
 }
 static void keep_on(lv_event_t *e) { net_offer(); }
 static void keep_where(lv_event_t *e) {
-    lv_obj_t *s = new_screen(), *c = body_with(s, STY_KEEP_Y - STY_KEEP_ROW / 2, MOOD_REST), *const h = headline(c, W_KEEP_WHERE, &lv_font_montserrat_20, 320); lv_obj_set_width(c, 320); lv_obj_remove_flag(h, EVEN_ROWS); if (!board_has(HAS_CARD)) kw.card = false;
-    flip_make(s, 0, W_KEEP_ON_PAPER, true, keep_tap, STY_KEEP_X, STY_KEEP_Y, 2 * LCD_R - 2 * STY_KEEP_X); flip_make(s, 0, W_KEEP_FOR_NOW, true, keep_tap, STY_KEEP_X, STY_KEEP_Y + STY_KEEP_ROW, 2 * LCD_R - 2 * STY_KEEP_X); const char *const rows[2] = { W_KEEP_ON_DEVICE, W_KEEP_ON_CARD };
-    for (int k = 0; k < 1 + board_has(HAS_CARD); k++) {
-        const bool on = k ? kw.card : kw.device; const int y = STY_KEEP_Y + (k + 2) * STY_KEEP_ROW; flip_make(s, k + 1, rows[k], on, keep_tap, STY_KEEP_X, y, STY_KEEP_LOCK_X - STY_KEEP_X - STY_KEEP_GAP);
-        lv_obj_t *const l = kw.lock[k] = flip_make(s, k + 3, W_KEEP_LOCKED, !kw.open[k], keep_tap, STY_KEEP_LOCK_X, y, 2 * LCD_R - STY_KEEP_LOCK_X - 16); lv_obj_update_flag(l, LV_OBJ_FLAG_HIDDEN, !on);
-    }
-    lv_obj_t *const t = kw.says = text(s, keep_says(), &lv_font_montserrat_16, 320); lv_obj_remove_flag(t, EVEN_ROWS); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, STY_KEEP_SAYS_Y - lv_font_get_line_height(&lv_font_montserrat_16) / 2); low_next(s, W_COMMON_NEXT, keep_on, keep_what); show(s);
+    lv_obj_t *s = new_screen(), *c = body_with(s, LOW_AREA_TOP - 4, MOOD_REST), *const h = headline(c, W_KEEP_WHERE, &lv_font_montserrat_20, 320); lv_obj_set_width(c, 320); lv_obj_set_style_pad_row(c, STY_KEEP_ROW_GAP, 0); lv_obj_remove_flag(h, EVEN_ROWS); if (!board_has(HAS_CARD)) kw.card = false;
+    flip_row(c, 0, W_KEEP_ON_PAPER, true, keep_tap, 0); flip_row(c, 0, W_KEEP_FOR_NOW, true, keep_tap, 0); const char *const rows[2] = { W_KEEP_ON_DEVICE, W_KEEP_ON_CARD };
+    for (int k = 0; k < 1 + board_has(HAS_CARD); k++) { flip_row(c, k + 1, rows[k], k ? kw.card : kw.device, keep_tap, 0); kw.lock[k] = flip_row(c, k + 3, keep_lock_says(k), !kw.open[k], keep_tap, STY_KEEP_IN); keep_lock(k); }
+    low_next(s, W_COMMON_NEXT, keep_on, keep_what); show(s);
 }
 /* The pages that find out how the screen and the microphone are wired lead on only; from the clock on, each page of the setup leads one back, never out of it */
 static void offer_again(lv_event_t *e) { net_offer(); }
@@ -7944,10 +7946,10 @@ static void screen_mic_setup(void), screen_setup(void);
 
 #define TRY_MS (STY_TRY_SHOW_S * 1000)                       /* a screen setting shows this long, then the other one */
 /* The first page of all. One of the two settings is sharp and the other may be blurred, and nobody knows which, so both show the same page, and its words say when the other setting comes.
-   Four circles with small numbers fall in under the words and come to rest at the foot of the glass, and only tapping them in their order keeps the setting that shows: one has to read them for that. Which has which number and where it lies is another with
-   each setting and after each wrong tap. Once one is gone, those beside it roll into its place. */
+   Four circles with small numbers bounce about under the words, as those do that are held before a reset, and only tapping them in their order keeps the setting that shows: one has to read them for that. Which has which number and where it starts is another with
+   each setting and after each wrong tap. A finger on one holds it. */
 #define TRY_N 4
-static struct { lv_obj_t *says, *btn[TRY_N]; int num[TRY_N], next, shown; uint32_t wrong; } ty;   /* num: what each has, next: the one that is to be tapped, wrong: when a wrong one was */
+static struct { lv_obj_t *says, *btn[TRY_N]; roam_ball b[TRY_N]; int num[TRY_N], next, shown; uint32_t wrong, last; } ty;   /* num: what each has, next: the one that is to be tapped, wrong: when a wrong one was */
 static void screen_mic_next(void) {
     int m = mic_auto();                  /* the puck can hear which input has a microphone */
     if (m) { setting_save_mic(m); clock_ask(keep_first); return; }  /* clear: no question. Then the time of day */
@@ -7958,27 +7960,29 @@ static void try_words(int left) {
     const int n = ty.wrong ? -1 : left; if (n == ty.shown) return; ty.shown = n; if (n < 0) { lv_label_set_text(ty.says, W_SETUP_START_OVER); return; } char b[160]; snprintf(b, sizeof b, W_SETUP_TAP_IN_ORDER, left); lv_label_set_text(ty.says, b);
 }
 static void try_mix(int *v) { for (int i = TRY_N - 1; i > 0; i--) { const int k = (int)(esp_random() % (unsigned)(i + 1)), t = v[i]; v[i] = v[k]; v[k] = t; } }
-static void try_deal(void) {                                 /* from 1 on, with the numbers, the places and who falls first dealt anew */
-    static const uint8_t r[TRY_N] = STY_TRY_R; int place[TRY_N], late[TRY_N]; for (int i = 0; i < TRY_N; i++) { ty.num[i] = i + 1; place[i] = late[i] = i; } try_mix(ty.num); try_mix(place); try_mix(late); ty.next = 1; loose_end(); loose.moved = NULL;
-    float at[TRY_N], all = 0; for (int k = 0; k < TRY_N; k++) { at[k] = all; if (k + 1 == TRY_N) break; const float a = r[place[k]], b = r[place[k + 1]], p = 180 - a, q = 180 - b, c = a + b + STY_TRY_GAP; all += acosf((p * p + q * q - c * c) / (2 * p * q)); }   /* side by side along the edge */
-    for (int k = 0; k < TRY_N; k++) { const int i = place[k]; lv_label_set_text_fmt(lv_obj_get_child(ty.btn[i], 0), "%d", ty.num[i]); lv_obj_remove_flag(ty.btn[i], LV_OBJ_FLAG_HIDDEN); round_falls(ty.btn[i], (180 - r[i]) * sinf(at[k] - all / 2) * GLASS_PX, STY_TRY_LATE_MS * late[i]); }
+static void try_deal(void) {                                 /* from 1 on, with the numbers and the places dealt anew */
+    static const uint8_t r[TRY_N] = STY_TRY_R; static const int8_t at[TRY_N][2] = STY_TRY_AT; int place[TRY_N]; for (int i = 0; i < TRY_N; i++) { ty.num[i] = i + 1; place[i] = i; } try_mix(ty.num); try_mix(place); ty.next = 1;
+    for (int i = 0; i < TRY_N; i++) { lv_label_set_text_fmt(lv_obj_get_child(ty.btn[i], 0), "%d", ty.num[i]); lv_obj_remove_flag(ty.btn[i], LV_OBJ_FLAG_HIDDEN); roam_put(&ty.b[i], at[place[i]][0], at[place[i]][1], r[i], STY_TRY_MUCH); roam_shows(ty.btn[i], &ty.b[i]); }
 }
 static void screen_tick(lv_timer_t *t) {
+    const float dt = LV_MIN(.05f, lv_tick_elaps(ty.last) / 1000.0f); ty.last = lv_tick_get(); roam_step(ty.b, TRY_N, dt, STY_TRY_TOP, LCD_R / GLASS_PX); for (int i = 0; i < TRY_N; i++) if (!ty.b[i].still && !ty.b[i].gone) roam_shows(ty.btn[i], &ty.b[i]);
     if (ty.wrong && lv_tick_elaps(ty.wrong) >= STY_TRY_AGAIN_MS) ty.wrong = 0;
     if (lv_tick_elaps(count_t0) >= TRY_MS) { try_screen = try_screen == 1 ? 2 : 1; display_panel_init(try_screen); count_t0 = lv_tick_get(); ty.wrong = 0; try_deal(); }   /* the other start-up settings */
     const uint32_t gone = LV_MIN(lv_tick_elaps(count_t0), TRY_MS); try_words((int)(TRY_MS - gone + 999) / 1000);
 }
 static void try_press(lv_event_t *e) {
-    const int i = (int)(intptr_t)lv_event_get_user_data(e); if (ty.num[i] != ty.next) { ty.wrong = lv_tick_get() | 1; try_deal(); return; } click_play(); ty.wrong = 0; if (ty.next++ == TRY_N) { screen_chosen(); return; } count_t0 = lv_tick_get(); lv_obj_add_flag(ty.btn[i], LV_OBJ_FLAG_HIDDEN); loose_begin(lv_obj_get_screen(ty.btn[i]));
+    const int i = (int)(intptr_t)lv_event_get_user_data(e); if (ty.num[i] != ty.next) { ty.wrong = lv_tick_get() | 1; try_deal(); return; } click_play(); ty.wrong = 0; if (ty.next++ == TRY_N) { screen_chosen(); return; } count_t0 = lv_tick_get(); lv_obj_add_flag(ty.btn[i], LV_OBJ_FLAG_HIDDEN); ty.b[i].gone = true;
 }
+static void try_finger(lv_event_t *e) { ty.b[(int)(intptr_t)lv_event_get_user_data(e)].still = lv_event_get_code(e) == LV_EVENT_PRESSED; }
 static void screen_setup(void) {
-    static const uint8_t r[TRY_N] = STY_TRY_R; lv_obj_t *s = new_screen(); no_back(s, "screen_setup"); memset(&ty, 0, sizeof ty); ty.shown = -9; count_t0 = lv_tick_get();
+    static const uint8_t r[TRY_N] = STY_TRY_R; lv_obj_t *s = new_screen(); no_back(s, "screen_setup"); memset(&ty, 0, sizeof ty); ty.shown = -9; ty.last = count_t0 = lv_tick_get();
     lv_obj_align(headline(s, W_SETUP_CAN_SEE, &lv_font_montserrat_20, STY_TRY_SAYS_W), LV_ALIGN_TOP_MID, 0, LCD_R + (int)(STY_TRY_NAME_Y * GLASS_PX)); ty.says = text(s, "", &lv_font_montserrat_18, STY_TRY_SAYS_W); lv_obj_remove_flag(ty.says, EVEN_ROWS); lv_obj_align(ty.says, LV_ALIGN_TOP_MID, 0, LCD_R + (int)(STY_TRY_SAYS_Y * GLASS_PX)); try_words(STY_TRY_SHOW_S);
     for (int i = 0; i < TRY_N; i++) {
         lv_obj_t *const b = ty.btn[i] = act_base(s, (int)lrintf(r[i] * GLASS_PX), NULL, LV_EVENT_CLICKED, false); lv_obj_remove_flag(b, LV_OBJ_FLAG_EVENT_BUBBLE); lv_obj_add_event_cb(b, arc_shade, LV_EVENT_DRAW_MAIN, NULL); lv_obj_add_event_cb(b, try_press, LV_EVENT_CLICKED, (void *)(intptr_t)i);
+        static const lv_event_code_t on[] = { LV_EVENT_PRESSED, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }; for (int k = 0; k < 3; k++) lv_obj_add_event_cb(b, try_finger, on[k], (void *)(intptr_t)i); lv_obj_set_ext_click_area(b, (int)(STY_ROAM_BOTH_SLACK * GLASS_PX));
         lv_obj_t *const w = lv_label_create(b); lv_obj_set_style_text_color(w, NAVY, 0); lv_obj_set_style_text_font(w, STY_TRY_FONT, 0); lv_obj_center(w);
     }
-    try_deal(); show(s); screen_tick(NULL); setup_timer = lv_timer_create(screen_tick, 50, NULL);
+    try_deal(); show(s); screen_tick(NULL); setup_timer = lv_timer_create(screen_tick, 16, NULL);
 }
 
 static int mic_string(int16_t *o) { static int n; if (mic_monitor_read(o) >= 0) n++; return n; }
@@ -8443,6 +8447,9 @@ static void show_paint(uint16_t *px, int stride, int x1, int y1, int x2, int y2)
         if (!m) memcpy(o, b, 2 * (size_t)w); else for (int x = 0; x < w; x++) o[x] = mix32(b[x], g[x], m);
         memcpy(row, o, 2 * (size_t)w); show_him(row, w, x1, y, x2, y); dome_over(row, w, o, w, sw.ground + y * FILM_W + x1, x1, y, x2, y); for (int x = 0; x < w; x++) if (row[x] != o[x]) o[x] = mix32(o[x], row[x], m);
     }
+#if ROOMY
+    if (sh.on && m >= 32) him_rows(sh.p, px, stride, x1, y1, x2, y2);
+#endif
     const bool all = m >= 32 || sw.here; if (!all && sw.eyes_too) him_rows(sw.eyes, px, stride, x1, y1, x2, y2);
     show_signs(px, stride, x1, y1, x2, y2);
     for (int i = 0; i < SAYS; i++) if (sw.tip[i].a && sw.tip[i].opa > .02f) film_word_rows(&sw.tip[i], px, stride, x1, y1, x2, y2);
@@ -8456,6 +8463,18 @@ static void show_room(void) {                               /* between the bulb 
     const float k = sw.out > 0 ? sw.u0 > 0 ? sw.u / sw.u0 : 0 : 1, top = mixf(-LCD_R, STY_BULB_ROOM0, wake_much() * k), low = mixf(LCD_R, mixf(STY_WAKE_ROOM, STY_BULB_ROOM1, bulb_lock()), wake_much() * k); sw.small = LV_MIN(1.0f, (low - top) / (2 * LCD_R) / (clock_behind() ? STY_SHOW_BEHIND_SIZE : 1)); sw.low = (low + top) / 2;
 }
 #if ROOMY
+/* Seconds that glide, over a clock that he plays over: drawn in every picture of his show, where they stand at that moment, so they go as evenly as he does. In the clock's own pictures, of which there are fewer and which come when they are done, they went by fits and starts (sh) */
+static void hand_ends(void) { him_free(sh.p); sh.p = NULL; sh.on = false; sh.k = 0; sh.last = 0; }
+static void hand_make(void) {
+    int how; float from, s; sh.on = sw.behind && sw.f >= 1 && jspage_hand(&how, &from, &s) && (sh.p || (sh.p = him_new_short(700))); if (!sh.on) { sh.k = 0; sh.last = 0; return; }
+    const int64_t now = esp_timer_get_time(); float dt = 0; if (sh.last) { const float ms = (now - sh.last) / 1000.0f; dt = ms / 1000; sh.n++; if (sh.n > 30) { sh.every += (ms - sh.every) * .03f; sh.most = LV_MAX(sh.most, ms); } else sh.every = ms; } else { sh.n = 0; sh.most = 0; } sh.last = now;
+    sh.from = sh.k > 0 ? sh.from + (from - sh.from) * LV_MIN(1.0f, dt * 6) : from; sh.k = LV_MIN(1.0f, sh.k + dt * 4 + .01f); const float a = s / 60 * 2 * (float)M_PI, x = sinf(a), y = -cosf(a);
+    him_pic *const p = sh.p; him_begin(p, lv_color_mix(sw.ink, sw.paper, (uint8_t)(255 * STY_SHOW_BEHIND)), sw.paper); him_ground(p, fm.shot[1].px, FILM_W); him_alpha(p, sh.k); him_shift(p, LCD_R, LCD_R);
+    if (how == 1) { him_disc(p, x * 172.5f, y * 172.5f, 9, HIM_PAGE); him_disc(p, x * 172.5f, y * 172.5f, 5.5f, HIM_INK); }
+    else if (how == 2) { const float a0 = s < .8f ? ease_soft(s / .8f) * 2 * (float)M_PI : 0, a1 = s < .8f ? 2 * (float)M_PI : a; float o[121][2]; const int n = LV_CLAMP(2, (int)((a1 - a0) * 19), 120) + 1; for (int i = 0; i < n; i++) { const float q = a0 + (a1 - a0) * i / (n - 1); o[i][0] = 174 * sinf(q); o[i][1] = -174 * cosf(q); } him_line(p, o, n, 6, HIM_INK); }
+    else { const float o[2][2] = { { x * sh.from, y * sh.from }, { x * 168, y * 168 } }; him_line(p, o, 2, 2.6f, HIM_INK); }
+    him_finish(p);
+}
 static void show_page_of(void) { jspage_who w = saver_is(); const float much = clock_behind() ? STY_SHOW_BEHIND : 1; w.behind = clock_behind(); if (w.behind) w.who = -1; w.ground = fm.shot[1].px; w.ink[0] = lv_color_to_u32(lv_color_mix(sw.ink, sw.paper, (uint8_t)(255 * much))) & 0xFFFFFF; w.ink[1] = lv_color_to_u32(lv_color_mix(sw.ink, sw.paper, (uint8_t)(140 * much))) & 0xFFFFFF; sw.pair[0] = sw.paper; sw.pair[1] = sw.ink; jspage_stage(&w); jspage_room(0, 0, 1); }
 static void show_inks(void) {                               /* what stands over it: an avatar's page is light and has the base pair; a clock and Jonemo stand on the page he came over, in its own two colors */
     if (saver_who() <= 0 || clock_way()) { sw.paper = sw.pair[0]; sw.ink = sw.pair[1]; return; }
@@ -8482,7 +8501,7 @@ static void show_picture(void) {                            /* over the screen: 
     show_room(); const float s = sw.small, l = sw.low; sw.bent = false; sw.ground = sw.here ? sw.under : fm.shot[1].px;
     if (sw.av) { him_begin(sw.pic, sw.ink, sw.paper); him_finish(sw.pic); him_begin(sw.eyes, sw.ink, sw.paper); him_finish(sw.eyes); sw.eyes_too = sw.head = false; const bool keeps = clock_way() && !jspage_juggles(); jspage_room(0, keeps ? 0 : l * 180 / LCD_R, keeps ? 1 : s); } else {   /* a clock keeps its size and its place, whatever comes and goes at the edges; but who juggles it stands where the lock comes */
 #if ROOMY
-    sw.bent = !sw.bare && show_bent((X - x * k) * s, (Y - y * k) * s + l, k * s);
+    hand_make(); sw.bent = !sw.bare && show_bent((X - x * k) * s, (Y - y * k) * s + l, k * s);
 #endif
     if (!sw.bent && !sw.bare) { him_begin(sw.pic, sw.ink, sw.paper); him_ground(sw.pic, sw.ground, FILM_W); show_draw(sw.pic, u < 1 || s < 1, (X - x * k) * s, (Y - y * k) * s + l, k * s); him_finish(sw.pic); }
     sw.eyes_too = sw.own && !sw.here && (u < 1 || sw.f < 1);            /* his eyes never fade: they are the same ones all the way. */
@@ -8500,7 +8519,7 @@ static void show_shut(void) {                               /* it is over, and L
     for (int i = 0; i < SAYS; i++) { heap_caps_free(sw.tip[i].a); sw.tip[i].a = NULL; }
     heap_caps_free(sw.box); sw.box = NULL; him_free(sw.pic); sw.pic = NULL; him_new_p = him_new_c = true; if (sleep_stage < 2) lv_display_trigger_activity(NULL);
 #if ROOMY
-    if (sw.av || sw.behind) { sw.av = sw.behind = false; sw.wait = 0; jspage_close(); } own_eyes(); jp_again();
+    hand_ends(); if (sw.av || sw.behind) { sw.av = sw.behind = false; sw.wait = 0; jspage_close(); } own_eyes(); jp_again();
 #endif
 }
 static void show_level(int level) { if (level == sleep_stage && level == display_sleeping()) return; sleep_stage = level; if (level >= 2) clock_keep(true);   /* it goes dark: a good moment to save the time */

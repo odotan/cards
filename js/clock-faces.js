@@ -48,7 +48,9 @@
 
   /* The seconds, one way for all five: 1 a ball, 2 a ring that fills up, 3 a thin line from the middle, which begins at from. glide: they go evenly, or else they jump. s: with its fraction */
   const EDGE = 172.5, BALL = 5.5, ball = (g, a, r) => { if (r > 0) { disc(g, px(a, EDGE), py(a, EDGE), r + 3.5, DARK); disc(g, px(a, EDGE), py(a, EDGE), r, LIGHT); } };
+  let moves = null;   // moves(from): a device that draws gliding seconds itself, anew in each of its own pictures, says yes: then only what stands still of them is here
   function seconds(g, how, glide, s, from) {
+    if (how && glide && moves && moves(from)) { if (how === 2) part(g, .16, () => ring(g, 0, 0, 174, 6, LIGHT)); return; }
     const n = Math.floor(s), f = s - n, a = n / 60 * TAU;
     if (how === 1 && !glide) { if (f < .22) ball(g, a - TAU / 60, BALL * (1 - ease(f / .22))); ball(g, a, BALL * (f < .22 ? ease(f / .22) * 1.15 : mix(1.15, 1, ease((f - .22) / .15)))); }
     if (how === 1 && glide) ball(g, s / 60 * TAU, BALL);
@@ -58,6 +60,7 @@
 
   /* opt: face; seconds(): how, 0 none; glide(); hour(), minute(), second(): the time now, the seconds with their fraction, so that the hand stands right however long a picture takes; half: the hours go to 12; who: { him(g, x, y, k, p): him as he is, k times his size in his show, p: where he looks and more, middle(g, r, x, y): what of him stands in a round place of radius r and looks there }, or null for nobody */
   window.CLOCK_FACE = opt => {
+    moves = opt.moves || null;
     const { who } = opt, hand = (g, H, ink, back) => window.HIS_HAND.draw(g, H, ink, back); let h = opt.hour(), m = opt.minute(), at = opt.second(), turn = 1, old = [0, 0, 0, 0], t = 0, hour = -9; const J = { T: 1.25, fly: .74, X: [-113, -41, 41, 113], Y: [0, -45, -45, 0], up: 74, at: [0, .5, .75, .25] };
     const shown = q => opt.half ? (q % 12 || 12) : q, four = () => { const H = shown(h); return [Math.floor(H / 10), H % 10, Math.floor(m / 10), m % 10]; }, col = four().map(v => ({ n: -1, was: v, v }));
     const dial = () => { const M = m - 1 + ease(turn); return { M: M / 60 * TAU, H: (h % 12 + M / 60) / 12 * TAU }; };

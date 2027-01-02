@@ -17,6 +17,7 @@ typedef struct {                                             /* the page "stage"
 } jspage_who;
 void jspage_stage(const jspage_who *w);                      /* before it opens, and any time after that: it shows the new one from then on */
 void jspage_room(float x, float y, float k);                 /* any time: how far beside and under the middle he stands, in points of 360, and how big */
+bool jspage_hand(int *how, float *from, float *s);           /* behind, with seconds that glide: they are not in the picture, and whoever shows it draws them over it: how as in jspage_who, where the line begins, in points of 360, and the seconds as they are now. false: nothing of that kind */
 bool jspage_juggles(void);                                   /* whoever stands in the clock juggles its digits now: then he stands low */
 int jspage_has(void);                                        /* a bit for each part the avatar he made has at all, as the last "stage" saw it */
 void jspage_finger(int what, float x, float y);              /* 0 down, 1 on its way, 2 up; in points */

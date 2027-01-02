@@ -62,7 +62,7 @@
     function tell() {   // another clock each time; at a full hour he juggles it
       no++; const near = HOUR_NEAR(opt.minute(), opt.second()), face = near && stands ? 4 : Math.min(opt.clock > 5 ? no % 5 : opt.clock - 1, stands ? 4 : 3);   // nobody there, nobody juggles
       juggled = face === 4; if (opt.juggles) opt.juggles(juggled ? 1 : 0); front = opt.who > 0 && !juggled; if (!front && trip) { opt.ride.stop(); trip = 0; }   // who juggles stands in the clock
-      clock = window.CLOCK_FACE({ face, seconds: opt.seconds, glide: opt.glide, half: opt.half, hour: opt.hour, minute: opt.minute, second: opt.second, who: front ? null : stands }); held = 0;
+      clock = window.CLOCK_FACE({ face, seconds: opt.seconds, glide: opt.glide, half: opt.half, hour: opt.hour, minute: opt.minute, second: opt.second, moves: opt.moves, who: front ? null : stands }); held = 0;
     }
     function before(dt) {   // his head in front of the clock: he looks about, and across the glass he goes, as big as he is
       const s = Math.min(1, dt * 12), at = B.look || [0, 0]; if (trip === 2) opt.ride.step(dt); if (trip === 2 && !opt.ride.on()) { trip = 0; left = FRONT.stays_s; }

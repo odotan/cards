@@ -2,6 +2,13 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.678 (2027-01-02)
+
+- **The gliding second hand on the screensaver runs evenly.** It was drawn into the clock's own pictures, which come at their own pace, and so it went by fits and starts. Now it is drawn in every picture of the screen. So far only with Jonemo in front of the clock. Settings > General > About shows how many pictures a second it gets, and the longest wait between two
+- **"Where will you keep a copy?" has plainer words**: on paper, which is required, temporarily on the device until it powers off or restarts, saved on its internal storage, or saved on the removable SD card in it. The lock of a place stands under it and says what it does. The page scrolls
+- **The first page after a reset: the circles 1 to 4 bounce about** like the two that are held for a reset, slowly enough to tap them in their order. A finger on one holds it
+- The web app has nothing new but its number
+
 ## v1.1.677 (2027-01-02)
 
 - **The clock on the screensaver shows between his eyes.** Everything inside an outline round him hid the clock behind him, also where nothing of him was. Now each part hides only what is right behind it, whatever he wears

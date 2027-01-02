@@ -119,8 +119,12 @@ static void ride_bend(uint16_t *p) {                                       /* he
         uint32_t c = between(between(apart(q[0]), apart(q[1]), a), between(apart(q[BOX]), apart(q[BOX + 1]), a), b); if (rim < 1) c = between(apart(flat), c, (uint32_t)(rim * 32)); p[y * side + x] = (uint16_t)(c | c >> 16);
     }
 }
+static inline int64_t us_(void); static volatile float hand_; static volatile int64_t hand_t; static int hands_; static V a_moves(V *, int, const V *a) { if (!st.behind) return N(0); hand_ = (float)num(a[0]); hand_t = us_(); hands_++; return N(1); }
+bool jspage_hand(int *how, float *from, float *s) {
+    if (!st.behind || !st.glide || !st.seconds || !hand_t || us_() - hand_t > 1000000) return false; struct tm t; const float part = clock_now_part(&t); *how = st.seconds; *from = hand_; *s = LV_MIN(t.tm_sec, 59) + part; return true;
+}
 static volatile bool juggles_; static V a_juggles(V *, int, const V *a) { juggles_ = num(a[0]) != 0; return UNDEF; }
-static const struct { const char *name; V (*f)(V *, int, const V *); } ASKED[] = { { "who", a_who }, { "parts", a_parts }, { "clock", a_clock }, { "seconds", a_seconds }, { "glide", a_glide }, { "half", a_half }, { "room_x", a_room_x }, { "room_y", a_room_y }, { "room_k", a_room_k }, { "hour", a_hour }, { "minute", a_minute }, { "second", a_second }, { "juggles", a_juggles }, { "has", a_has }, { "used", a_used }, { "use", a_use }, { "on", a_on }, { "bounce_go", a_bounce_go }, { "bounce_see", a_bounce_see }, { "bounce_seen", a_bounce_seen }, { "bounce_off", a_bounce_off }, { "bounce_step", a_bounce_step }, { "bounce_end", a_bounce_end }, { "bounce_on", a_bounce_on }, { "bounce_x", a_bounce_x }, { "bounce_y", a_bounce_y }, { "bounce_a", a_bounce_a }, { "bounce_k", a_bounce_k }, { "bounce_mid", a_bounce_mid }, { "bounce_u", a_bounce_u }, { "bounce_v", a_bounce_v }, { "bounce_since", a_bounce_since } };
+static const struct { const char *name; V (*f)(V *, int, const V *); } ASKED[] = { { "who", a_who }, { "parts", a_parts }, { "clock", a_clock }, { "seconds", a_seconds }, { "glide", a_glide }, { "half", a_half }, { "room_x", a_room_x }, { "room_y", a_room_y }, { "room_k", a_room_k }, { "hour", a_hour }, { "minute", a_minute }, { "second", a_second }, { "juggles", a_juggles }, { "moves", a_moves }, { "has", a_has }, { "used", a_used }, { "use", a_use }, { "on", a_on }, { "bounce_go", a_bounce_go }, { "bounce_see", a_bounce_see }, { "bounce_seen", a_bounce_seen }, { "bounce_off", a_bounce_off }, { "bounce_step", a_bounce_step }, { "bounce_end", a_bounce_end }, { "bounce_on", a_bounce_on }, { "bounce_x", a_bounce_x }, { "bounce_y", a_bounce_y }, { "bounce_a", a_bounce_a }, { "bounce_k", a_bounce_k }, { "bounce_mid", a_bounce_mid }, { "bounce_u", a_bounce_u }, { "bounce_v", a_bounce_v }, { "bounce_since", a_bounce_since } };
 void jspage_stage(const jspage_who *w) { st = *w; }
 bool jspage_juggles(void) { return juggles_; }
 void jspage_room(float x, float y, float k) { room_x = x; room_y = y; room_k = k; }
@@ -166,13 +170,14 @@ static void draw_task(void *) {                                            /* it
     on_draw = false; vTaskSuspend(NULL);
 }
 static void drawn(void) { xSemaphoreTake(idle, portMAX_DELAY); xSemaphoreGive(idle); }   /* waits until nobody draws any more */
-/* A clock that somebody plays over: from one picture of it to the next. Seconds that glide go on all the time, those that jump only at the start of each second, and in between, or with none, it can wait */
-static int64_t behind_us(void) { if (!st.seconds) return 200000; if (st.glide) return 50000; struct tm t; const int64_t gone = (int64_t)(clock_now_part(&t) * 1e6f); return gone < 450000 ? 45000 : LV_MIN(200000, 1000000 - gone + 5000); }
+/* A clock that somebody plays over: from one picture of it to the next. Seconds that glide are drawn over it by the interface (jspage_hand), those that jump need it only at the start of each second, and in between, or with none, it can wait */
+static int64_t behind_us(void) { struct tm t; const int64_t gone = (int64_t)(clock_now_part(&t) * 1e6f); const bool two = hands_ > 1; hands_ = 0; if (!st.seconds || st.glide) return two || (!t.tm_sec && gone < 700000) ? 45000 : 200000;   /* two: one clock comes in the place of another, and then, as at a new minute, all of it moves */
+    return gone < 450000 ? 45000 : LV_MIN(200000, 1000000 - gone + 5000); }
 static void script_task(void *) {
     bool ok = begin(file_, name_) || again(file_, name_, drawn); int64_t was = esp_timer_get_time(), ended = 0;
     while (ok && !quit) {
         const int64_t now = esp_timer_get_time(); const float dt = (now - was) / 1e6f; was = now; if (ended) smooth_(&pace_.waits, now - ended); crash_busy(CRASH_PAGE, true); const bool all = one_picture(dt > .06f ? .06f : dt); crash_busy(CRASH_PAGE, false); ended = esp_timer_get_time(); if (!all) { ok = again(file_, name_, drawn); continue; }
-        xSemaphoreTake(idle, portMAX_DELAY); ride_now(); job = js_canvas_list(); xSemaphoreGive(work); vTaskDelay(1); if (st.behind && any) while (!quit && esp_timer_get_time() - now < behind_us()) vTaskDelay(pdMS_TO_TICKS(5));
+        xSemaphoreTake(idle, portMAX_DELAY); ride_now(); job = js_canvas_list(); xSemaphoreGive(work); vTaskDelay(1); if (st.behind && any) for (const int64_t wait = behind_us(); !quit && esp_timer_get_time() - now < wait;) vTaskDelay(pdMS_TO_TICKS(5));
     }
     if (ok) { if (!setjmp(js_full)) js(page.v, "leave", 0, NULL); } else gone_ = true; js_full_on = false;
     xSemaphoreTake(idle, portMAX_DELAY); job = NULL; xSemaphoreGive(work); on_script = false; vTaskSuspend(NULL);
