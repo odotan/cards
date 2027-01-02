@@ -4,7 +4,7 @@
 #include <stdint.h>
 /* amounts.c: what is on an address, for the page of an open coin. Looked up at the same sites as the web app does (shared/amounts.js), over the Wi-Fi that Jonemo knows; a coin has up to five,
    which are asked one after the other until one gives an answer. Where none did its place says so, and with no Wi-Fi, and for a coin that nobody can tell of, there is no amount and its place stays empty. What was asked and answered is kept in memory alone, never in the flash, over a restart but not without power.
-   The big puck asks while the page is up. The small one has no Wi-Fi in its main program: that notes what it wants, and the updater asks while the screen is dark (main/newer.h) */
+   The JC3636W518 asks while the page is up. The ESP32-C3 has no Wi-Fi in its main program: that notes what it wants, and the updater asks while the screen is dark (main/newer.h) */
 bool amounts_can(int coin);                                 /* coin: core/coins.h */
 void amounts_want(int coin, const char *address);           /* it is in front: asked about unless that was just done */
 bool amounts_get(int coin, const char *address, char *b, size_t n, bool *fresh);   /* false: not known. fresh: seen in the last AMOUNTS_FRESH_S */

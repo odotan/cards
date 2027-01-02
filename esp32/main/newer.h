@@ -14,7 +14,7 @@ typedef enum { NEWER_IDLE, NEWER_LOOKING, NEWER_LATEST, NEWER_FOUND, NEWER_LOADI
 #define NEWER_AGAINS 15
 /* The steps that the page shows by themselves, in the order they run. Each good one is set only once its step has come out well; the odd ones are being done */
 typedef enum { NEWER_NO_STEP, NEWER_SIGN_CHECKS, NEWER_SIGN_GOOD, NEWER_COPY_CHECKS, NEWER_COPY_GOOD, NEWER_SWAPS, NEWER_SWAPPED, NEWER_RESTARTS } newer_step;
-typedef struct { volatile newer_state state; volatile int got, put, total; char version[24]; char msg[128]; volatile bool held, whole, writes, turns; volatile uint8_t step; } newer_t;   /* step: a newer_step; turns: there isn't room for all of it, so it comes and is written in turns, and its signature is checked after that; whole: all of it comes into the memory first, and then, writes, it goes into the flash, put so far;  held: the program it takes the place of is gone already, so it can't be called off any more (only where there is no room for two) */
+typedef struct { volatile newer_state state; volatile int got, put, total; char version[24]; char msg[128]; volatile bool held, whole, writes, turns; volatile uint8_t step, again; } newer_t;   /* step: a newer_step; again: so often a download has begun anew with nothing of it there yet; turns: there isn't room for all of it, so it comes and is written in turns, and its signature is checked after that; whole: all of it comes into the memory first, and then, writes, it goes into the flash, put so far;  held: the program it takes the place of is gone already, so it can't be called off any more (only where there is no room for two) */
 const newer_t *newer(void);
 typedef enum { NEWER_FETCHING, NEWER_CLEARING, NEWER_WRITING, NEWER_TIMES } newer_time;   /* where the time of the last download went, a new version or the speech files: the settings upd_ms_f, upd_ms_c and upd_ms_w, ms, for upd_kb */
 bool newer_busy(void);                                      /* it is on the network or writing now, for a new version */
@@ -37,6 +37,7 @@ bool newer_left(const char *version);                       /* it was changed ov
 bool newer_start(newer_how how);                            /* on a task of its own */
 void newer_stop(void);                                      /* lets go soon; what was loaded so far is thrown away, and what had come whole is kept */
 void newer_code(char *to, int n, int err);              /* the numbers a failed update shows, as they stand now: signal, least and largest free memory of the chip itself in KB, buffer in KB, lines opened, what stopped it and its number, and err */
+void newer_shows(void (*f)(void));                          /* before newer_switch: draws the step that is on, for when there is no task and the screen would stand still */
 bool newer_switch(void);                                    /* NEWER_READY: checks it and restarts into it by itself, within a few seconds, while the screen goes on. NEWER_FAILED: it could not */
 void newer_started(void);                                   /* this version runs well: it stays. Told once, some seconds after the start */
 bool newer_proven(void);                                    /* it did so before */

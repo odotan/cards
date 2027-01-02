@@ -18,7 +18,7 @@ bool pin_plain(const char *pin);                            /* one that is tried
 
 /* ---- how much work ---- */
 typedef struct { uint8_t log2n, r, p; } pin_work;           /* scrypt's: 128 * r * 2^log2n bytes, gone through p times */
-#define PIN_WORK_MOST (2u << 20)                           /* so much is in one piece at any time on the big one, once the ready pictures have given theirs back (ui_spare) */
+#define PIN_WORK_MOST (2u << 20)                           /* so much is in one piece at any time on a board with outside memory, once the ready pictures have given theirs back (ui_spare) */
 size_t pin_work_bytes(pin_work w);
 bool pin_work_sane(pin_work w);                             /* a record or a card that asks for more than is ever written is turned away */
 /* The most memory that fits, then as many rounds as fill the time. take, give: that memory; ms: a clock. log2n 0: not even the least fits */

@@ -70,6 +70,11 @@ int net_look(net_seen_t *out, int max) {
     }
     free(r); return k;
 }
+static bool other_near(const char *but, char *n, size_t cap, char *p, size_t cap2) {   /* the strongest here of those that are kept, but that one */
+    net_seen_t *const s = heap_caps_calloc(20, sizeof *s, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT); if (!s) return false; bool yes = false;
+    if (start(WIFI_MODE_STA) && esp_wifi_start() == ESP_OK) { const int m = net_look(s, 20); for (int i = 0; i < m && !yes; i++) if (strcmp(s[i].name, but) && net_pass(s[i].name, p, cap2)) { strlcpy(n, s[i].name, cap); yes = true; } }
+    net_off(); free(s); return yes;
+}
 net_result net_join(const char *name, const char *pass, int ms) {
     char n[33] = "", p[65] = "";
     if (name) { strlcpy(n, name, sizeof n); strlcpy(p, pass ? pass : "", sizeof p); }
@@ -78,17 +83,19 @@ net_result net_join(const char *name, const char *pass, int ms) {
    
     wifi_config_t c = { 0 }; memcpy(c.sta.ssid, n, strnlen(n, 32)); memcpy(c.sta.password, p, strnlen(p, 64)); c.sta.threshold.authmode = p[0] ? WIFI_AUTH_WPA_PSK : WIFI_AUTH_OPEN; c.sta.scan_method = WIFI_ALL_CHANNEL_SCAN; c.sta.sort_method = WIFI_CONNECT_AP_BY_SIGNAL; c.sta.pmf_cfg.capable = true;
     memset(p, 0, sizeof p); esp_wifi_disconnect(); xEventGroupClearBits(ev, HAVE_IP | GONE); if (esp_wifi_set_config(WIFI_IF_STA, &c) != ESP_OK || (alone && !net_step(W_WIFI_RADIO, esp_wifi_start()))) { res = NET_NOT_ON; goto out; } esp_wifi_set_ps(WIFI_PS_NONE);   /* it is on only while something is fetched, and napping between two packets made that several times slower */
-    joining = true; if (esp_wifi_connect() != ESP_OK) goto out; const TickType_t t0 = xTaskGetTickCount(); int wrong = 0;
+    joining = true; if (esp_wifi_connect() != ESP_OK) goto out; const TickType_t t0 = xTaskGetTickCount(); int wrong = 0, missing = 0;
     for (;;) {
         const TickType_t gone = xTaskGetTickCount() - t0; if (gone >= pdMS_TO_TICKS(ms)) break; const EventBits_t b = xEventGroupWaitBits(ev, HAVE_IP | GONE, pdTRUE, pdFALSE, pdMS_TO_TICKS(ms) - gone);
         if (b & HAVE_IP) { res = NET_JOINED; fault[0] = 0; break; } if (!(b & GONE)) { if (let_in) res = NET_NO_ADDRESS; break; }
         if (why == WIFI_REASON_NO_AP_FOUND || why == WIFI_REASON_NO_AP_FOUND_IN_AUTHMODE_THRESHOLD || why == WIFI_REASON_NO_AP_FOUND_W_COMPATIBLE_SECURITY) res = NET_NO_SUCH;
         else if (why == WIFI_REASON_AUTH_FAIL || why == WIFI_REASON_4WAY_HANDSHAKE_TIMEOUT || why == WIFI_REASON_HANDSHAKE_TIMEOUT || why == WIFI_REASON_MIC_FAILURE) { res = NET_WRONG_PASSWORD; if (++wrong >= 2) break; }   /* once can be a bad moment */
         else res = NET_NO_ANSWER;
-        vTaskDelay(pdMS_TO_TICKS(400)); esp_wifi_connect();
+        if (!name && alone && res == NET_NO_SUCH && ++missing >= 3) break; vTaskDelay(pdMS_TO_TICKS(400)); esp_wifi_connect();
     }
 out:
-    joining = false; memset(&c, 0, sizeof c); if (res != NET_JOINED) { if (alone) net_off(); else esp_wifi_disconnect(); } ESP_LOGI(TAG, "join: %d (%d)", res, why); return res;
+    joining = false; memset(&c, 0, sizeof c); if (res != NET_JOINED) { if (alone) net_off(); else esp_wifi_disconnect(); } ESP_LOGI(TAG, "join: %d (%d)", res, why);
+    if (!name && alone && res == NET_NO_SUCH) { char q[33], w[65]; if (other_near(n, q, sizeof q, w, sizeof w) && net_join(q, w, ms) == NET_JOINED) { net_save(q, w); res = NET_JOINED; } memset(w, 0, sizeof w); }   /* somewhere else: another that it knows */
+    return res;
 }
 
 /* ---------- asked for by a page ---------- */

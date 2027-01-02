@@ -4,7 +4,7 @@
 /* show.c: his screensaver show, move for move the web app's js/circle-show.js. It knows nothing of the screen: it is told the time, touches and
    the light, and draws him with him.c. Places are pixels of the 360 glass from its middle, down being more; times are seconds. One show at a time. */
 typedef struct { him_has face; bool hand; unsigned wear; } show_parts;   /* what he has in the show: his face and what he wears are his own, on from the first moment (Settings > Display > Screensaver); his hands come in */
-typedef struct { lv_color_t dark, light; bool day; float fall_s; uint16_t marbles[5], deep[5]; float (*random)(void); him_pic *pic; float size; bool solid; } show_look;   /* the page's two colours, dark first; day: he is on the light one; fall_s: Fall time; marbles, deep: Glacier, Burgundy, Lavender, Sage, Citrus and their dark colours; random: 0 to 1 */
+typedef struct { lv_color_t dark, light; bool day; float fall_s; uint16_t marbles[5], deep[5]; float (*random)(void); him_pic *pic; float size; } show_look;   /* the page's two colours, dark first; day: he is on the light one; fall_s: Fall time; marbles, deep: Glacier, Burgundy, Lavender, Sage, Citrus and their dark colours; random: 0 to 1 */
 void show_open(show_parts may, const show_look *look);      /* a new show, not begun: his eyes and what is his own (SHOW() and rest()) */
 void show_begin(void); void show_goto(int stage);           /* from the start; straight to a stage */
 int  show_stage(const char *part);                          /* the number of the stage that brings this part, as "headphones" */

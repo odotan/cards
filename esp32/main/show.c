@@ -723,31 +723,29 @@ static void pose(him_pose *q) {
     q->bl = big(-.4f, q->bl); q->br = big(-.4f, q->br); q->mo = big(0, q->mo); q->pr = big(.2f, q->pr); { const float m = hypotf(q->px, q->py) * STY_FACE_LOOK, room = .88f - q->pr; if (m > room) { q->px *= room / m; q->py *= room / m; } }   /* his pupils stay inside, so the disc round them is never broken */
     const float b = tm > blinkAt && !rides() ? sinf(one((tm - blinkAt) / .22f) * PI) : 0; q->lid = one(big(big(q->lid, b), hit(0))); q->lidR = one(big(big(q->lidR, b), hit(1)));
 }
-static void whole(him_pic *p, bool solid) {                  /* all of him, without his hands and the marbles. solid: nothing that stands behind him shows between his parts */
-    const float e = B.e.x, c = CLOTHES_PX * e / 15, n = neckY(), ey = eyeY(), ox = B.ox.x; const bool flying = B.flap.x >= .05f; if (solid) him_body_open(p);
-    if (on(P_TIE) && !flying) draw_tie(p); him_body_skip(p);   /* his tie is filled itself: round it nothing is hidden */
-    enum { ON_TOP = 1, BESIDE = 2 };
+static void whole(him_pic *p) {                              /* all of him, without his hands and the marbles. Each part hides what is behind it and nothing beside it: a clock behind him shows between them */
+    const float e = B.e.x, c = CLOTHES_PX * e / 15, n = neckY(), ey = eyeY(), ox = B.ox.x; const bool flying = B.flap.x >= .05f;
+    if (on(P_TIE) && !flying) draw_tie(p);
     #define LEAN him_push(p); him_shift(p, ox, pivot()); him_turn(p, B.lean.x); him_shift(p, 0, -pivot())
-    LEAN; if (on(P_HAIR)) { him_dress(p, 0, n, c, HIM_HAIR, ey, e, h(), lift(), B.hair.x); if (hat.is == H_HEAD) him_body_skip(p); else him_body_take(p, ON_TOP); }   /* under the cap it goes no further than the cap */
+    LEAN; if (on(P_HAIR)) him_dress(p, 0, n, c, HIM_HAIR, ey, e, h(), lift(), B.hair.x);
     if (on(P_HAT)) { him_pop(p); under_hat(p, HIM_BESIDE_HAT); LEAN; }
-    if (on(P_EARS)) { him_dress(p, 0, n, c, HIM_EARS, ey, e, h(), 0, 1); him_body_take(p, BESIDE); }
-    if (on(P_PHONES) && phones == PH_ON) him_dress(p, 0, n, c, HIM_PHONES, ey, e, h(), 0, 1); him_body_take(p, BESIDE);
+    if (on(P_EARS)) him_dress(p, 0, n, c, HIM_EARS, ey, e, h(), 0, 1);
+    if (on(P_PHONES) && phones == PH_ON) him_dress(p, 0, n, c, HIM_PHONES, ey, e, h(), 0, 1);
     if (on(P_HAT)) { him_pop(p); under_hat(p, HIM_UNDER_HAT); LEAN; }
     #undef LEAN
-    him_face(p, 0, ey, e, &seen, h(), false); him_body_take(p, ON_TOP | BESIDE); if (phones == PH_HAND && on(P_PHONES)) him_dress(p, 0, n, c, HIM_PHONES, ey + phonesAt() * e, e, h(), 0, 1); him_pop(p);
+    him_face(p, 0, ey, e, &seen, h(), false); if (phones == PH_HAND && on(P_PHONES)) him_dress(p, 0, n, c, HIM_PHONES, ey + phonesAt() * e, e, h(), 0, 1); him_pop(p);
     if (on(P_TIE) && flying) draw_tie(p);
     if (bubble.on) him_disc(p, ox, mouthY() + bubble.r * .6f, bubble.r, tone(bubble.c));
-    him_body_skip(p); if (hat.is != H_GONE) draw_hat(p);
-    if (hat.is == H_HEAD) him_body_take(p, ON_TOP); if (solid) him_body_shut(p);
+    if (hat.is != H_GONE) draw_hat(p);
 }
 static bool outline(float *mid, float *reach) {             /* as he stands there now, upright and at full size */
-    pose(&seen); him_begin(style.pic, style.light, style.dark); him_push(style.pic); him_shift(style.pic, 180, 180); whole(style.pic, false); him_pop(style.pic); return him_reach(style.pic, 180, mid, reach, BOUNCE_N);
+    pose(&seen); him_begin(style.pic, style.light, style.dark); him_push(style.pic); him_shift(style.pic, 180, 180); whole(style.pic); him_pop(style.pic); return him_reach(style.pic, 180, mid, reach, BOUNCE_N);
 }
 static bool measure(void) { float mid = 0, reach[2 * BOUNCE_N]; if (!style.pic) return false; stands(); pass_begin(); return outline(&mid, reach) && bounce_start(reach, mid - 180, style.size, style.random); }   /* and off he goes */
-void show_at(him_pic *p, float x, float y, float k) { const bounce_place *const q = bounce_at(); pose(&seen); him_push(p); him_shift(p, x, y); him_turn(p, q->a); him_scale(p, q->k * k, q->k * k); him_shift(p, 0, -bounce_mid()); whole(p, style.solid); him_pop(p); }
+void show_at(him_pic *p, float x, float y, float k) { const bounce_place *const q = bounce_at(); pose(&seen); him_push(p); him_shift(p, x, y); him_turn(p, q->a); him_scale(p, q->k * k, q->k * k); him_shift(p, 0, -bounce_mid()); whole(p); him_pop(p); }
 void show_draw(him_pic *p, bool placed, float x, float y, float k) {
     if (rides()) { const bounce_place *const q = bounce_at(); if (!placed) { x = y = 0; k = 1; } show_at(p, 180 + x + q->x * k, 180 + y + q->y * k, k); return; }
-    pose(&seen); him_push(p); him_shift(p, 180, 180); if (placed) { him_shift(p, x, y); him_scale(p, k, k); } him_scale(p, style.size, style.size); him_shift(p, B.shake.x, B.shake.x * .6f); whole(p, style.solid);
+    pose(&seen); him_push(p); him_shift(p, 180, 180); if (placed) { him_shift(p, x, y); him_scale(p, k, k); } him_scale(p, style.size, style.size); him_shift(p, B.shake.x, B.shake.x * .6f); whole(p);
     for (int i = 0; i < balls; i++) { const marble *b = &slot[order[i]]; if (b->is != JUGGLED) him_disc(p, b->x, b->y, b->r, tone(b->c)); }
     if (ball.on) him_disc(p, ball.x, ball.y, ball.r, tone(ball.c));
     draw_hand(p, &L); draw_hand(p, &R); if (juggle.J) for (int i = 0; i < juggle.n; i++) him_disc(p, juggle.b[i]->x, juggle.b[i]->y, juggle.b[i]->r, tone(juggle.b[i]->c));   /* what he juggles lies on his palms */

@@ -2,6 +2,18 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.677 (2027-01-02)
+
+- **The clock on the screensaver shows between his eyes.** Everything inside an outline round him hid the clock behind him, also where nothing of him was. Now each part hides only what is right behind it, whatever he wears
+- **The clock on every page keeps its place when its size changes.** It came in from over the edge of the glass at each change, and could stay there when the next one came soon after
+- **A Wi-Fi that let the device in once is joined again without its password.** The last ten are kept. Only if the password is refused it is asked for again, and a new one that works takes its place. Where the last one isn't in reach, the device joins another one that it knows. Forget takes away the one it is on, Reset all of them
+- **Settings > General > Restart.** At once; only with a seed phrase that is kept nowhere it asks first. The page "Wi-Fi did not start" has it too
+- **A new version comes from the nearer of two places first**, and the other one after that. A download that has to begin anew says "Trying again"
+- The update's last steps are always drawn: Swapping, its check mark, Restarting. With little memory the screen stood still meanwhile
+- What the device waits for has three dots until it is done: each check of the signature, Swapping, and a download before its first per cent. The countdown says "Swapping in"
+- Software Update says "You have v1.1.677", and under it until when that was the latest version
+- The web app has nothing new but its number
+
 ## v1.1.676 (2027-01-02)
 
 - **The Wi-Fi of the device starts again every time.** "Your Wi-Fi did not answer" and "GitHub did not answer" came up on a Wi-Fi that was fine: the chip's own memory, which only the radio can use, had become too little. Sending and the number dials, new in 1.1.664 to 1.1.666, had taken 14 KB of it. 53 KB of fixed tables now lie in the outside memory, and 64 KB, twice as much as before, are kept free of the many small things that a page is made of

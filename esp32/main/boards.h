@@ -1,7 +1,7 @@
 /*
  * boards.h - the boards this software runs on, and which one it finds itself on.
  *
- * One source, one file for each family of chips: ESP32-S3 (the big puck) and ESP32-C3 (the small one). boards.c holds the table and is the
+ * One source, one file for each family of chips: ESP32-S3 (the JC3636W518, which is the device) and ESP32-C3 (the ESP32-2424S012, paused). boards.c holds the table and is the
  * only place that looks at the hardware to tell the boards apart. Everything above it asks here, never for a board by its name:
  *   board_has(HAS_CARD)     is there a card slot, a microphone, an earphone jack, outside memory
  *   board_can("sing")       does this entry of a menu (its id in shared/menu.js) make sense here; menu_from() leaves the others out

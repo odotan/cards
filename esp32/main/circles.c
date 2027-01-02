@@ -161,7 +161,7 @@ float circles_open(circle_at *c, int n) {
 #define KEPT (ROOMY ? 24 : 8)
 typedef struct { int n; circle_at *in, *out; circle_fall f; uint32_t used; } kept_t;   /* in: as many as there are, then as many as they came to rest */
 #if !ROOMY
-/* Every menu's circles stand and fall as they do on the big one: that is worked out when the file is made (tests/host/render11/falls_make.py). Only what
+/* Every menu's circles stand and fall as they do on the JC3636W518: that is worked out when the file is made (tests/host/render11/falls_make.py). Only what
    he put together himself, as his own choice of coins, is worked out here. */
 #include "circles_ready.inc"
 static bool ready(circle_at *c, int n, circle_fall *f) {

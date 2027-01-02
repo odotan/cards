@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""speech_pack.py <jonemo-big.bin> <out.bin>: one file for the USB cable, to write at 0x0: Jonemo and its speech files, with nothing left to fetch. It ends right before the settings and a kept seed, so those stay as they are.
+"""speech_pack.py <jonemo-jc3636w518.bin> <out.bin>: one file for the USB cable, to write at 0x0: Jonemo and its speech files, with nothing left to fetch. It ends right before the settings and a kept seed, so those stay as they are.
 What belongs behind them lies packed in the file, and the first start moves it there (main/speech_place.h, speech_unpack in main/speech_get.c)."""
 import hashlib, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); P = open(HERE + '/../main/speech_place.h').read(); FILES = open(HERE + '/../main/speech_files.h').read(); REL = HERE + '/../release/speech/'

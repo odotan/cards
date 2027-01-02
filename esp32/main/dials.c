@@ -12,6 +12,7 @@
 #include "esp_heap_caps.h"
 #define ROOM(n) heap_caps_calloc(1, n, MALLOC_CAP_SPIRAM)
 #else
+#define EXT_RAM_BSS_ATTR
 #define ROOM(n) calloc(1, n)
 #endif
 #define R 180

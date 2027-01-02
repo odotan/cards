@@ -36,7 +36,7 @@
 #define TAG "newer"
 #ifndef NEWER_AT
 #define NEWER_AT "https://raw.githubusercontent.com/ODOTAN/cards/device-files/"   /* a branch with only the newest files (.github/workflows/sign-puck.yml), not main, where each one would stay in the history for good. Up to 1.1.667 it was main */
-#define KEPT_AT "https://github.com/ODOTAN/cards/releases/download/"   /* every version for good, each as a release of its own: a new one comes from there, so it stays there to be had even when a newer one is out */
+#define KEPT_AT "https://github.com/ODOTAN/cards/releases/download/"   /* every version for good, each as a release of its own: so it is to be had there even when a newer one is out */
 #endif
 #ifndef COUNT_AT
 #define CRASH_AT "https://install.jonemo.com/crashed"
@@ -50,7 +50,7 @@
 #define TRIES 24                                            /* the version before is gone by then */
 #else
 #define TRIES 12
-#define APP_AT RELEASE_APP_BIG
+#define APP_AT RELEASE_APP_WHOLE
 #endif
 #if UPDATER                                                 /* there the version before is gone once writing begins */
 #define COPY_BAD W_UPDATE_NEW_VERSION_FAILED_CHECK
@@ -200,14 +200,14 @@ static const char *pour(const char *file, int size, int from, int to, int most, 
     while (!bad && (!to || at < to)) {
         if (stop) { bad = W_UPDATE_STOPPED; break; } if (all_in && big_room_asked()) { gave_up = true; bad = W_UPDATE_STOPPED; break; } const int full = room.n * room.size; int64_t t0 = esp_timer_get_time();
         if (!h) {                                           /* from the start, or on from where the line broke */
-            if (tries++ >= most) { bad = W_UPDATE_CONNECTION_DROPPED_TOO_OFTEN; break; } if (tries > 1) vTaskDelay(pdMS_TO_TICKS(1500)); if (tries > 2 && tries % 3 == 0) { net_off(); net_join(NULL, NULL, 20000); } const int on = at + have, end_ = cut && to ? (to - at < full ? to : at + full) : 0; dg.opens++; if (!(h = get(file, on, end_))) { dg.what = 1; dg.n = errno; dg_line(); newer_spent(NEWER_FETCHING, t0); continue; }
+            if (tries++ >= most) { bad = W_UPDATE_CONNECTION_DROPPED_TOO_OFTEN; break; } if (tries > 1) vTaskDelay(pdMS_TO_TICKS(1500)); if (tries > 2 && tries % 3 == 0) { net_off(); net_join(NULL, NULL, 20000); } const int on = at + have, end_ = cut && to ? (to - at < full ? to : at + full) : 0; dg.opens++; if (!on && tries > 1) st.again = tries - 1; if (!(h = get(file, on, end_))) { dg.what = 1; dg.n = errno; dg_line(); newer_spent(NEWER_FETCHING, t0); continue; }
             const int64_t len = answer(h, far_off(file)); const int code = esp_http_client_get_status_code(h); dg_line(); if (code != (on || end_ ? 206 : 200) || len <= 0) { dg.what = 2; dg.n = code; end(h); h = NULL; if (code == 404) bad = W_UPDATE_NEW_VERSION_NOT_THERE_YET; newer_spent(NEWER_FETCHING, t0); continue; }
             if (end_) { if (len != end_ - on) { bad = W_UPDATE_NEW_VERSION_CHANGED_WAY; break; } } else if (!size) { if (o->sized && (bad = o->sized(len))) break; size = (int)len; } else if (on + len != size) { bad = W_UPDATE_NEW_VERSION_CHANGED_WAY; break; }
             if (!to) { to = size; all_in = room_for(to - from, o->whole); if (!room.n) { bad = W_COMMON_NOT_ENOUGH_MEMORY; break; } cut = !all_in && room.n >= 4; } dg.room_kb = room.n * room.size / 1024; if (all_in) st.whole = true;
         }
         const int most_ = room.n * room.size, all = to - at < most_ ? to - at : most_, in = have % room.size; int left = all - have < room.size - in ? all - have : room.size - in; if (left > 16384) left = 16384;
         uint8_t *const b = room.part[have / room.size] + in; const int k = esp_http_client_read(h, (char *)b, left); if (k <= 0) { dg.what = 3; dg.n = k < 0 ? -k : errno; dg_line(); end(h); h = NULL; newer_spent(NEWER_FETCHING, t0); continue; }
-        if (o->seen) o->seen(b, k); have += k; tries = 1; if (got) *got = base + at - from + have; if (have < all) { newer_spent(NEWER_FETCHING, t0); vTaskDelay(1); continue; }   /* the screen gets its turn */
+        if (o->seen) o->seen(b, k); have += k; tries = 1; st.again = 0; if (got) *got = base + at - from + have; if (have < all) { newer_spent(NEWER_FETCHING, t0); vTaskDelay(1); continue; }   /* the screen gets its turn */
         if (at + have == to || cut) { end(h); h = NULL; tries = 0; } else if (room.size >= BLOCK || (at - from) % BLOCK == 0) vTaskDelay(pdMS_TO_TICKS(QUIET_MS)); newer_spent(NEWER_FETCHING, t0); if (all_in && o->here && (bad = o->here())) break; if (all_in) { st.writes = true; st.step = NEWER_NO_STEP; } else st.turns = true;
         for (int p = 0; p < have && !bad; p += room.size) { const int n = have - p < room.size ? have - p : room.size; if (stop) bad = W_UPDATE_STOPPED; else if (!o->take(room.part[p / room.size], at - from + p, n, o->arg)) bad = W_UPDATE_JONEMO_COULD_NOT_WRITE; written = st.put = base + at - from + p + n; if (all_in) room_part_back(p / room.size); vTaskDelay(1); } at += have; took_kb += have / 1024; have = 0;
     }
@@ -222,7 +222,9 @@ static const char *app_here(void) { SHA256_CTX c = into.sha; uint8_t sum[32]; sh
 /* One step of its own on the page, and how it came out, each long enough to be read. firm: nothing stops it any more */
 #define CHECKS_MS 1500
 #define VALID_MS 1100
-static void stays(TickType_t since, int ms, bool firm) { while ((firm || !stop) && xTaskGetTickCount() - since < pdMS_TO_TICKS(ms)) vTaskDelay(pdMS_TO_TICKS(50)); }
+static void (*shows)(void); static bool alone;              /* alone: on the screen's own task, which draws nothing by itself meanwhile */
+void newer_shows(void (*f)(void)) { shows = f; }
+static void stays(TickType_t since, int ms, bool firm) { while ((firm || !stop) && xTaskGetTickCount() - since < pdMS_TO_TICKS(ms)) { if (alone && shows) shows(); vTaskDelay(pdMS_TO_TICKS(alone ? 20 : 50)); } }
 static bool step(newer_step now, bool (*does)(void), bool firm) {
     st.step = now; const TickType_t t = xTaskGetTickCount(); const bool good = does(); stays(t, CHECKS_MS, firm); if (good && (firm || !stop)) { st.step = now + 1; stays(xTaskGetTickCount(), VALID_MS, firm); } return good;
 }
@@ -262,9 +264,9 @@ static const char *load(const release_t *r) {
     if (setting_int("upd_ready", 0) == number && esp_ota_get_partition_description(slot, &had) == ESP_OK && !strncmp(had.version, r->version, sizeof had.version)) return NULL;
     const char *bad = slot_ready(); if (bad) return bad;
     pour_t o = { .take = app_take, .sized = app_sized, .seen = app_seen, .here = app_proves, .whole = true };
-    char kept[160]; snprintf(kept, sizeof kept, KEPT_AT "%s-%s/%s", strcmp(RELEASE_BOARD, "big") ? RELEASE_BOARD : "device", r->version, r->file); const char *const from[] = { kept, r->file };   /* its release; and is it not to be had there, where its notes came from */
+    char kept[160]; snprintf(kept, sizeof kept, KEPT_AT RELEASE_KEPT "-%s/%s", r->version, r->file); const char *const from[] = { r->file, kept };   /* where its notes came from: one server, no way round; and is it not to be had there any more, or not to be reached, its release */
     for (int i = 0; i < 2; i++) {
-        o.whole = true; do { times_begin(); memset(&into, 0, sizeof into); into.r = r; sha256_Init(&into.sha); st.got = st.put = 0; st.whole = st.writes = st.turns = false; st.step = NEWER_NO_STEP; bad = pour(from[i], 0, 0, 0, TRIES, &o, &st.got); o.whole = false; } while (gave_up && !stop);
+        o.whole = true; do { times_begin(); memset(&into, 0, sizeof into); into.r = r; sha256_Init(&into.sha); st.got = st.put = 0; st.whole = st.writes = st.turns = false; st.step = NEWER_NO_STEP; bad = pour(from[i], 0, 0, 0, i ? TRIES : TRIES / 2, &o, &st.got); o.whole = false; } while (gave_up && !stop);
         if (!bad || stop || (strcmp(bad, W_UPDATE_NEW_VERSION_NOT_THERE_YET) && strcmp(bad, W_UPDATE_CONNECTION_DROPPED_TOO_OFTEN))) break;
     }
     if (into.bad) bad = into.bad; if (!bad) bad = into.proved ? app_here() : app_proves(); if (bad) return bad; if (!step(NEWER_COPY_CHECKS, slot_good, false)) return COPY_BAD; setting_save_int("upd_ready", number); times_keep();
@@ -301,7 +303,7 @@ const char *newer_hand_ends(volatile int *put) {            /* NULL: it is writt
 }
 void newer_hand_over(void) { if (!hand.on) return; room_back(); memset(&hand, 0, sizeof hand); busy = false; }
 void newer_times(bool begin) { if (begin) times_begin(); else times_keep(); }
-/* One more on the count of updates: the version's number and big or small, nothing about this puck or whose it is. Told right before the restart into it, when it is written, checked and next to start,
+/* One more on the count of updates: the version's number and the board's name, nothing about this puck or whose it is. Told right before the restart into it, when it is written, checked and next to start,
    since a puck that holds a wallet may stay off the Wi-Fi afterwards. The update waits 3 s for it at most. Only when the counter surely didn't count it (it may not know a version of a minute ago yet) is it
    told again after the restart, while the Wi-Fi is on anyway to look for a new version, ten times at most. Once for each version: a call that got no answer may have been counted, so it isn't made again */
 static bool told(const char *version, int ms) {             /* false: surely not counted */
@@ -372,5 +374,5 @@ static void leave(void *arg) {
 }
 bool newer_switch(void) {
     if (st.state != NEWER_READY || !slot) { strlcpy(st.msg, W_UPDATE_JONEMO_COULD_NOT_CHANGE_OVER, sizeof st.msg); return false; } tried((int)release_number(st.version)); st.step = NEWER_SWAPS;
-    if (xTaskCreatePinnedToCore(leave, "leave", 8192, (void *)1, 1, NULL, CORE) == pdPASS) return true; dg.what = 9; leave(NULL); return false;
+    if (xTaskCreatePinnedToCore(leave, "leave", 8192, (void *)1, 1, NULL, CORE) == pdPASS) return true; dg.what = 9; alone = true; leave(NULL); alone = false; return false;
 }

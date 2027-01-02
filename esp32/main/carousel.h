@@ -51,6 +51,6 @@ void leaf_let_go(leaf_t *q, bool lost, uint32_t ms);
 bool leaf_step(leaf_t *q, float dt);                         /* true: it has just come to rest */
 void leaf_stop(leaf_t *q);
 int carousel_at(lv_obj_t *o);
-void carousel_rows(lv_obj_t *o, uint16_t ink, float much, uint16_t *px, int stride, int x1, int y1, int x2, int y2);   /* its rows over a picture that LVGL doesn't draw, on the big puck: only reads it */
+void carousel_rows(lv_obj_t *o, uint16_t ink, float much, uint16_t *px, int stride, int x1, int y1, int x2, int y2);   /* its rows over a picture that LVGL doesn't draw, on the ESP32-S3: only reads it */
 void carousel_line(lv_obj_t *o, char *b, size_t size);       /* the line in front */
 void carousel_forget(void);                                  /* nothing of what stood on one stays in memory */

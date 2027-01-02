@@ -779,12 +779,12 @@ static const lv_font_t *row_font(const char *t, const lv_font_t *f, float room) 
 /* A line that waits: its words, and after them three dots that come one by one, go and come again. The words stand still meanwhile. One component for every page that waits for something */
 #define DOT_MS 400                                         /* from one dot to the next */
 static void waits_dots(lv_timer_t *t) {
-    lv_obj_t *const b = lv_timer_get_user_data(t), *const d = lv_obj_get_child(b, 1); static const char *const D[4] = { "", ".", "..", "..." }; const char *const now = D[(strlen(lv_label_get_text(d)) + 1) % 4]; lv_label_set_text(d, now);
+    lv_obj_t *const b = lv_timer_get_user_data(t), *const d = lv_obj_get_child(b, 1); if (lv_obj_get_user_data(b)) return; static const char *const D[4] = { "", ".", "..", "..." }; const char *const now = D[(strlen(lv_label_get_text(d)) + 1) % 4]; lv_label_set_text(d, now);
 }
 static void waits_gone(lv_event_t *e) { if (lv_event_get_target(e) == lv_event_get_current_target(e)) lv_timer_delete(lv_event_get_user_data(e)); }
 static void waits_says(lv_obj_t *b, const char *t, int room) {   /* in the biggest letters it has room for, from its own size down */
     lv_obj_t *const l = lv_obj_get_child(b, 0), *const d = lv_obj_get_child(b, 1); const lv_font_t *f = lv_obj_get_style_text_font(b, 0); for (int k = 0; k < FITS && text_w(t, f) + text_w("...", f) > room; k++) if (lv_font_get_line_height(FIT_FONTS[k]) < lv_font_get_line_height(f)) f = FIT_FONTS[k];
-    const int dots = text_w("...", f), w = LV_MIN(text_w(t, f), room - dots); if (strcmp(lv_label_get_text(l), t)) lv_label_set_text(l, t); lv_obj_set_style_text_font(l, f, 0); lv_obj_set_style_text_font(d, f, 0); lv_obj_set_width(l, w); lv_obj_update_layout(l);
+    const int dots = lv_obj_get_user_data(b) ? 0 : text_w("...", f), w = LV_MIN(text_w(t, f), room - dots); if (!dots) lv_label_set_text(d, ""); if (strcmp(lv_label_get_text(l), t)) lv_label_set_text(l, t); lv_obj_set_style_text_font(l, f, 0); lv_obj_set_style_text_font(d, f, 0); lv_obj_set_width(l, w); lv_obj_update_layout(l);
     const char *last = t; int row = 0; for (const char *q = t; *q; row++) { last = q; const uint32_t n = lv_text_get_next_line(q, f, 0, w, NULL, LV_TEXT_FLAG_NONE); if (!n) break; q += n; }   /* one that is too long even then goes on in a row under it */
     const int end = LV_MIN(text_w(last, f), w), y = lv_font_get_line_height(f) * LV_MAX(0, row - 1); const bool right = lv_bidi_detect_base_dir(t) == LV_BASE_DIR_RTL;   /* the dots are where that row ends: on its left in a language that runs from the right */
     lv_obj_set_size(b, w + dots + 2, lv_obj_get_height(l)); lv_obj_set_width(d, dots); lv_obj_set_style_text_align(d, right ? LV_TEXT_ALIGN_RIGHT : LV_TEXT_ALIGN_LEFT, 0); lv_obj_set_pos(l, right ? dots + 2 : 0, 0); lv_obj_set_pos(d, right ? w + 2 - end : end, y);
@@ -793,6 +793,7 @@ static lv_obj_t *waits_line(lv_obj_t *s, const char *t, const lv_font_t *f, int 
     lv_obj_t *b = lv_obj_create(s); lv_obj_remove_style_all(b); lv_obj_remove_flag(b, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE); lv_obj_set_style_text_font(b, f, 0); for (int i = 0; i < 2; i++) lv_label_set_text(lv_label_create(b), "");
     waits_says(b, t, room); lv_obj_add_event_cb(b, waits_gone, LV_EVENT_DELETE, lv_timer_create(waits_dots, DOT_MS, b)); return b;
 }
+static void waits_over(lv_obj_t *b, bool over) { lv_obj_set_user_data(b, over ? b : NULL); }   /* over: what it says next is done, or says itself how far it is: no dots */
 static void fit_line(lv_obj_t *l, int w) {
     const lv_font_t *own = lv_obj_get_style_text_font(l, 0); const char *t = lv_label_get_text(l);
     int i = 0;
@@ -2125,7 +2126,7 @@ static void upd_home(lv_event_t *e) {
     if (wants) { setting_save_int("upd_look", 1); if (wants == WANTS_AUTO) { setting_save_int("upd_auto", 1); setting_save_int("upd_said", 1); } } if (wifi_own) { if (net_there()) screen_net(NULL); else settings_back(NULL); return; } if (NEWER_ON) screen_upd(NULL); else screen_general(NULL);   /* a menu that isn't in use yet never shows */
 }
 #define UPD_HAVE_ROOM 80
-static const char *upd_have(char b[UPD_HAVE_ROOM], const char *new_) { const char *v = newer_have(); if (!strcmp(v, "0.0.0")) v = ""; snprintf(b, UPD_HAVE_ROOM, "%s%s%s%s%s%s%s", *v ? MENU_UPD_HAVE : "", *v ? " " : "", v, *v && new_ ? "\n" : "", new_ ? MENU_UPD_CAN_GET : "", new_ ? " " : "", new_ ? new_ : ""); return b; }   /* the version that runs, and under it the one there is: said the same way everywhere */
+static const char *upd_have(char b[UPD_HAVE_ROOM], const char *new_) { const char *v = newer_have(); if (!strcmp(v, "0.0.0")) v = ""; snprintf(b, UPD_HAVE_ROOM, "%s%s%s%s%s%s%s", *v ? MENU_UPD_HAVE : "", *v ? NB "v" : "", v, *v && new_ ? "\n" : "", new_ ? MENU_UPD_CAN_GET : "", new_ ? NB "v" : "", new_ ? new_ : ""); return b; }   /* the version that runs, and under it the one there is: said the same way everywhere */
 /* A restart would clear a wallet that isn't kept, so nothing changes over then */
 static bool upd_would_lose(void) { for (int k = 0; k < SEEDS; k++) if (wal[k].on && !wal[k].kept) return true; return have_seed && seed_once; }
 static bool upd_look_on(void) { return setting_int("upd_look", SET_DEF_UPD_LOOK) != 0; }
@@ -2184,7 +2185,7 @@ static const char *upd_step(int k) {                       /* the words of each 
     switch (k) { case NEWER_SIGN_CHECKS: return MENU_UPD_CHECKS; case NEWER_SIGN_GOOD: case NEWER_COPY_GOOD: return MENU_UPD_VALID; case NEWER_COPY_CHECKS: return MENU_UPD_COPY; case NEWER_SWAPS: return MENU_UPD_SWAPS; case NEWER_SWAPPED: return MENU_UPD_SWAPPED; default: return ""; }
 }
 static void upd_tick(lv_timer_t *t) {
-    if (film_runs()) return; const update_status_t *u = update_status(); char b[160], b0[80]; const bool fresh = (int)u->state != upd_shown; if (u->state == UPD_WRITING && newer()->step) { if (newer()->step >= NEWER_SWAPS) lv_indev_enable(NULL, false); upd_says(upd_step(newer()->step), upd_have(b0, NULL), 1); return; }   /* no way back from the swap */ if (!fresh && u->state != UPD_RECEIVING && u->state != UPD_WRITING && u->state != UPD_DONE) return; upd_shown = u->state;
+    if (film_runs()) return; const update_status_t *u = update_status(); char b[160], b0[80]; const bool fresh = (int)u->state != upd_shown, steps = u->state == UPD_WRITING && newer()->step; waits_over(upd_wait, steps && newer()->step % 2 == 0); if (steps) { if (newer()->step >= NEWER_SWAPS) lv_indev_enable(NULL, false); upd_says(upd_step(newer()->step), "", -1); return; }   /* no way back from the swap */ if (!fresh && u->state != UPD_RECEIVING && u->state != UPD_WRITING && u->state != UPD_DONE) return; upd_shown = u->state;
     snprintf(b0, sizeof b0, "WIFI:T:WPA;S:%s;P:%s;;", u->ssid, u->pass);   /* the puck's own network, as a phone's camera joins it */
     switch (u->state) {
     case UPD_WAIT_JOIN: { char f[96]; char pw4[12]; snprintf(pw4, sizeof pw4, "%.4s %.4s", u->pass, u->pass + 4); snprintf(f, sizeof f, W_WIFI_NAME_PASSWORD_WORD, u->ssid, pw4);   /* 4827 1593: type it without the space */
@@ -2248,12 +2249,17 @@ static void nw_to_list(lv_event_t *e) { memzero(nw.pass, sizeof nw.pass); nw_ope
 static void nw_phone(void) { nw_end(); net_ask_stop(); upd_open(true); }
 static void nw_waits(const char *say, lv_event_cb_t back) { lv_obj_t *s = new_screen(); keep_awake = true; nw.wait = waits_line(s, say, &lv_font_montserrat_20, 300); lv_obj_center(nw.wait); add_back(s, back); show(s); }
 static void nw_failed(const char *title, const char *why, lv_event_cb_t back) { nw_end(); screen_note(MOOD_CARE, title, why, back); }
+static void screen_restart(lv_event_t *e);
+static void nw_fault(void) {                                /* the radio itself didn't start: a restart is what helps, so that is right here */
+    nw_end(); lv_obj_t *const s = new_screen(), *const c = body_with(s, BODY_MAIN, MOOD_CARE); headline(c, W_WIFI_WI_FI_DID_NOT_START, &lv_font_montserrat_24, 250); text(c, net_fault() ? net_fault() : W_WIFI_UNPLUG_PUCK_PLUG_AGAIN_TRY, &lv_font_montserrat_18, 250);
+    round_main(s, W_UPDATE_RESTART, screen_restart, LV_EVENT_CLICKED); add_back(s, upd_home); show(s);
+}
 static void nw_named(void) { nw.open = false; nw_type_pass(); }
 static void nw_type_name(void) { show(lv_obj_get_screen(type_page((keyboard){ .title = W_WIFI_YOUR_WI_FI, .hint = W_WIFI_ITS_NAME, .text = nw.name, .room = sizeof nw.name, .least = 1, .done = nw_named }, nw_to_list))); }
 static void nw_type_pass(void) { show(lv_obj_get_screen(type_page((keyboard){ .title = nw.name, .hint = W_WIFI_ENTER_PASSWORD, .text = nw.pass, .room = 64, .least = nw.own ? 0 : 8, .hides = true, .word = W_WIFI_CONNECT, .done = nw_join }, nw_to_list))); }
 static void nw_pick(lv_event_t *e) {
     const int i = nw.list ? carousel_at(nw.list) : -1; if (i < 0) return; nw_end(); memzero(nw.pass, sizeof nw.pass); nw.own = i == nw.n; if (i > nw.n) { nw_phone(); return; } if (nw.own) { nw.name[0] = 0; nw_type_name(); return; }
-    snprintf(nw.name, sizeof nw.name, "%s", nw.seen[i].name); nw.open = nw.seen[i].open; if (nw.open) nw_join(); else nw_type_pass();
+    snprintf(nw.name, sizeof nw.name, "%s", nw.seen[i].name); nw.open = nw.seen[i].open; if (nw.open || net_pass(nw.name, nw.pass, sizeof nw.pass)) nw_join(); else nw_type_pass();   /* one that it was let into before: with that password first */
 }
 static int line_under(lv_obj_t *l, int gap) { lv_obj_update_layout(l); return lv_obj_get_y(l) + lv_obj_get_height(l) + gap; }   /* where the next line of text begins under this one. The gaps are shared/styles.js lines: one place for every page */
 static lv_obj_t *sign_only(lv_obj_t *s, int cx, int cy, int r, lv_event_cb_t tap, lv_event_cb_t draw) {   /* a sign alone: it acts at once, so it has a circle's room for the finger and no circle */
@@ -2280,7 +2286,7 @@ static void nw_tick(lv_timer_t *t) {
     else if (a == NET_ASK_JOINED) { nw_end(); memzero(nw.pass, sizeof nw.pass); net_is_on(); }
     else if (a == NET_ASK_WRONG) { nw_end(); nw_type_pass(); if (type_kb) keyboard_wrong(type_kb, W_WIFI_WRONG_PASSWORD); }   /* as a phone does: back at the password, which is still there, to add what was missing */
     else if (a == NET_ASK_NO_SUCH) nw_failed(nw.name, W_WIFI_NETWORK_NOT_REACH, nw.own ? nw_retype : nw_to_list); else if (a == NET_ASK_NO_ANSWER) nw_failed(nw.name, W_WIFI_NETWORK_DID_NOT_ANSWER, nw.open ? nw_to_list : nw_retype);
-    else if (a == NET_ASK_FAULT) nw_failed(W_WIFI_WI_FI_DID_NOT_START, net_fault() ? net_fault() : W_WIFI_UNPLUG_PUCK_PLUG_AGAIN_TRY, upd_home);
+    else if (a == NET_ASK_FAULT) nw_fault();
 }
 static void nw_join(void) { static char say[64]; nw_end(); snprintf(say, sizeof say, W_WIFI_JOINING_NAME, nw.name); nw_waits(say, nw_leave); net_ask_join(nw.name, nw.open ? "" : nw.pass); nw.t = lv_timer_create(nw_tick, 200, NULL); }
 static void nw_open(void) {
@@ -2308,6 +2314,7 @@ static void nv_open(void); static void nv_no(const char *msg); static void upd_f
 static void nv_gone(lv_event_t *e) { if (lv_event_get_target(e) != nv.s) return; if (nv.t) lv_timer_delete(nv.t); nv.t = NULL; nv.s = nv.ring = nv.title = nv.ver = nv.when = nv.what = nv.num = nv.got = nv.size = nv.time = nv.hint = nv.yes = nv.no = nv.now = nv.auto_ = nv.mark = NULL; }
 static void nv_takes(void) { nv.due = false; if (newer()->state == NEWER_READY || upd_needs_pin()) return; ui_spare(); nv.due = !newer_start(NEWER_TAKE) && newer_busy(); }   /* the pictures kept ready give their memory back first: the file comes through all of it that is free */
 static void nv_says(lv_obj_t *l, const char *t) { if (strcmp(lv_label_get_text(l), t)) lv_label_set_text(l, t); }
+static void nv_does(const char *t, bool waits) { if (!strcmp(lv_label_get_text(lv_obj_get_child(nv.what, 0)), t) && !lv_obj_get_user_data(nv.what) == waits) return; waits_over(nv.what, !waits); waits_says(nv.what, t, 300); lv_obj_align(nv.what, LV_ALIGN_CENTER, 0, (int)lrintf(STY_UPDATE_WHAT_Y * STY_GLASS)); }   /* what goes on: with dots while it does, without them once it is done or a per cent goes with it */
 static int when_says(char *b, size_t n, const struct tm *t);
 static void nv_version(void) { const char *v = newer()->version; char b[40]; if (!*v) v = nv.known; if (*v) { snprintf(b, sizeof b, "%s %s", MENU_UPD_VERSION, v); nv_says(nv.ver, b); } const int64_t at = newer_when(); if (at) { struct tm t; clock_shows(at, &t); when_says(b, sizeof b, &t); nv_says(nv.when, b); } }   /* known: from the look, as the download asks again */
 /* How long it still takes, as a Mac says it of a file it copies: from a slow average, in steps of five seconds, from a minute on in whole minutes, once five seconds or a twentieth of it have gone by. It counts down calmly,
@@ -2350,9 +2357,9 @@ static void nv_rounds(int page) {                          /* its circles fall i
 }
 static bool nv_steps(int k);
 static void nv_at(int page) {
-    if (page == NV_SPEECH) { nv_says(nv.title, ""); nv_says(nv.what, speech_packed() ? "" : MENU_UPD_LOADING); nv_says(nv.hint, speech_packed() ? "" : MENU_UPD_SWIPE); nv_size(0, 0); return; }
+    if (page == NV_SPEECH) { nv_says(nv.title, ""); nv_does(speech_packed() ? "" : MENU_UPD_LOADING, false); nv_says(nv.hint, speech_packed() ? "" : MENU_UPD_SWIPE); nv_size(0, 0); return; }
     nv_size(0, 0); if (page != nv.page) { nv.from_t = 0; nv.pace_n = nv.step = 0; nv.slow = 0; nv.page = page; nv.left = LAST_S; if (page == NV_LOAD) nv_takes(); } nv.shown = -1; nv_steps(0); const bool offer = page == NV_OFFER;
-    nv_says(nv.title, newer()->state == NEWER_READY ? MENU_UPD_LOADED : MENU_UPD_OFFER); nv_says(nv.what, page == NV_LAST ? MENU_UPD_INSTALLS : MENU_UPD_LOADING); nv_says(nv.hint, !offer ? MENU_UPD_SWIPE : upd_would_lose() ? MENU_UPD_CLOSES : ""); nv_held();
+    nv_says(nv.title, newer()->state == NEWER_READY ? MENU_UPD_LOADED : MENU_UPD_OFFER); nv_does(page == NV_LAST ? MENU_UPD_INSTALLS : MENU_UPD_LOADING, false); nv_says(nv.hint, !offer ? MENU_UPD_SWIPE : upd_would_lose() ? MENU_UPD_CLOSES : ""); nv_held();
     lv_obj_t *const both[] = { nv.what, nv.num, nv.ring }; for (int i = 0; i < 3; i++) lv_obj_update_flag(both[i], LV_OBJ_FLAG_HIDDEN, offer); nv_rounds(page);
 }
 static void nv_touched(void) { nv.alone = false; if (nv.full) { nv.full = false; display_backlight(setting_brightness()); } }
@@ -2368,10 +2375,11 @@ static void nv_keep(lv_event_t *e) { nv_open(); }
 static void nv_ask(lv_event_t *e); static lv_obj_t *nv_line(const char *t, const lv_font_t *f, float y);
 static void nv_stays(void) { lv_indev_enable(NULL, true); nv.over = true; nv_no(newer()->msg[0] ? newer()->msg : W_UPDATE_JONEMO_COULD_NOT_CHANGE_OVER); }
 static void upd_mark(const char *v, int64_t at) { setting_save_int("upd_at", (int)at); setting_save_int("upd_at_v", (int)release_number(v)); }   /* when the device changed over to that version */
+static void nv_tick(lv_timer_t *t); static void nv_shows(void) { nv_tick(NULL); lv_refr_now(NULL); }
 static void nv_goes(void) {                                /* the swap, and then Restarting. No way back from here */
     if (upd_needs_pin()) { nv_pin(); return; }
     upd_mark(nv.known, clock_utc()); lv_indev_enable(NULL, false); nv.page = NV_GO; nv.left = 0; nv.starts = false; lv_obj_add_flag(nv.hint, LV_OBJ_FLAG_HIDDEN); nv_off(&nv.now); if (arc.bar && arc.scr == nv.s) lv_obj_add_flag(arc.bar, LV_OBJ_FLAG_HIDDEN);
-    nv_steps(NEWER_SWAPS); lv_refr_now(NULL); if (!newer_switch()) nv_stays();   /* on the glass before it begins */
+    nv_steps(NEWER_SWAPS); lv_refr_now(NULL); newer_shows(nv_shows); if (!newer_switch()) nv_stays();   /* on the glass before it begins */
 }
 static void nv_starts(void) {
     if (nv.starts) return; nv.starts = true; lv_obj_t *const off[] = { nv.what, nv.num, nv.ring, nv.mark, nv.got, nv.size, nv.time }; for (int i = 0; i < 7; i++) lv_obj_add_flag(off[i], LV_OBJ_FLAG_HIDDEN);
@@ -2395,7 +2403,7 @@ static void nv_mark(lv_event_t *e) {
 }
 static bool nv_steps(int k) {                               /* k: a newer_step. Answers whether one is on */
     lv_obj_update_flag(nv.num, LV_OBJ_FLAG_HIDDEN, k); lv_obj_update_flag(nv.mark, LV_OBJ_FLAG_HIDDEN, !k); if (!k) { nv.valid_t = 0; return false; }
-    nv_size(0, 0); lv_arc_set_value(nv.ring, 1000); nv_says(nv.what, upd_step(k)); if (k % 2) { if (nv.valid_t) lv_obj_invalidate(nv.mark); nv.valid_t = 0; } else { if (!nv.valid_t) { nv.valid_t = LV_MAX(lv_tick_get(), 1); click_play(); } if (lv_tick_elaps(nv.valid_t) < STY_CHECK_MS + 200) lv_obj_invalidate(nv.mark); } return true;
+    nv_size(0, 0); lv_arc_set_value(nv.ring, 1000); nv_does(upd_step(k), k % 2); if (k % 2) { if (nv.valid_t) lv_obj_invalidate(nv.mark); nv.valid_t = 0; } else { if (!nv.valid_t) { nv.valid_t = LV_MAX(lv_tick_get(), 1); click_play(); } if (lv_tick_elaps(nv.valid_t) < STY_CHECK_MS + 200) lv_obj_invalidate(nv.mark); } return true;
 }
 static void nv_tick(lv_timer_t *t) {
     const float dt = lv_tick_elaps(nv.last) / 1000.0f; nv.last = lv_tick_get(); if (nv.over || film_runs() || lv_screen_active() != nv.s) return;
@@ -2407,7 +2415,7 @@ static void nv_tick(lv_timer_t *t) {
     if (nv.page == NV_LOAD) {
         const bool busy = newer_busy(); if (nv.due) { if (!busy) nv_takes(); return; } if (n->state == NEWER_READY) { if (upd_yes) { nv_goes(); return; } nv_at(!UPDATER && (!upd_goes() || upd_would_lose()) ? NV_OFFER : NV_LAST); return; }
         if (!busy) { nv.over = true; if (n->state == NEWER_LATEST && !nv.alone) { char h[UPD_HAVE_ROOM + 4], b0[UPD_HAVE_ROOM]; snprintf(h, sizeof h, "%s.", upd_have(b0, NULL)); screen_note(MOOD_GOOD, W_UPDATE_ALL_UP_DATE, h, nv.back); } else nv_no(n->state != NEWER_SOON && n->msg[0] ? n->msg : W_UPDATE_NEW_VERSION_DID_NOT_COME); return; }
-        const bool comes = n->state == NEWER_LOADING, writes = comes && n->writes; if (nv_steps(comes ? n->step : 0)) return; nv_says(nv.what, writes ? MENU_UPD_WRITES : comes && n->turns ? MENU_UPD_BOTH : MENU_UPD_LOADING); nv_part(!comes ? 0 : writes ? n->put : n->got, comes ? n->total : 0); nv_held(); return;   /* two steps, each from nothing to all */
+        const bool comes = n->state == NEWER_LOADING, writes = comes && n->writes; if (nv_steps(comes ? n->step : 0)) return; nv_does(writes ? MENU_UPD_WRITES : n->again && !n->got ? MENU_UPD_TRIES : comes && n->turns ? MENU_UPD_BOTH : MENU_UPD_LOADING, !writes && !n->got); nv_part(!comes ? 0 : writes ? n->put : n->got, comes ? n->total : 0); nv_held(); return;   /* two steps, each from nothing to all */
     }
     if (nv.page == NV_GO) {                                 /* it swaps and restarts by itself: then the dots come one by one, go and come again, until the screen is dark */
         if (n->state == NEWER_FAILED) nv_stays(); else if (n->step == NEWER_RESTARTS) nv_starts(); else nv_steps(n->step); return;
@@ -2421,7 +2429,7 @@ static void nv_open(void) {
     scr_bg = scr_ink = 0; lv_obj_t *s = new_screen(); keep_awake = true; nv.s = s;
     nv.ring = fill_ring(s, LCD_R, LCD_R, LCD_R - 7.5f, 7, 135, 270, QUIET); lv_arc_set_value(nv.ring, nv.page == NV_LAST ? (int)(1000 * nv.left / LAST_S) : 0);
     nv.title = nv_line(MENU_UPD_OFFER, &lv_font_montserrat_20, STY_UPDATE_TITLE_Y); nv.ver = nv_line("", &lv_font_montserrat_28, STY_UPDATE_VERSION_Y); nv.when = nv_line("", &lv_font_montserrat_18, STY_UPDATE_WHEN_Y); char had[UPD_HAVE_ROOM] = ""; if (nv.page != NV_SPEECH) { nv_version(); upd_have(had, NULL); } else snprintf(had, sizeof had, "%s", speech_packed() ? W_SPEECH_GETS_READY : W_SPEECH_GETTING_IT); nv_line(had, &lv_font_montserrat_18, STY_UPDATE_HAVE_Y);
-    nv.what = nv_line("", &lv_font_montserrat_18, STY_UPDATE_WHAT_Y); nv.num = nv_line("0%", &percent_48, STY_UPDATE_PART_Y); hv_place(s, HV_RIGHT, nv.num, "100%"); { lv_obj_t *const m = nv.mark = lv_obj_create(s); lv_obj_remove_style_all(m); const int w = (int)lrintf(STY_UPDATE_MARK * 1.6f * STY_GLASS); lv_obj_set_size(m, w, w); lv_obj_align(m, LV_ALIGN_CENTER, 0, (int)lrintf(STY_UPDATE_MARK_Y * STY_GLASS)); lv_obj_remove_flag(m, LV_OBJ_FLAG_CLICKABLE); lv_obj_add_flag(m, LV_OBJ_FLAG_HIDDEN); lv_obj_add_event_cb(m, nv_mark, LV_EVENT_DRAW_MAIN, NULL); nv.valid_t = 0; } nv.got = nv_line("", &lv_font_montserrat_18, STY_UPDATE_GOT_Y); nv.size = nv_line("", &lv_font_montserrat_18, STY_UPDATE_GOT_Y); nv.time = nv_line("", &lv_font_montserrat_18, STY_UPDATE_LEFT_Y); nv.hint = nv_line("", &lv_font_montserrat_18, STY_UPDATE_SWIPE_Y); lv_obj_set_style_text_color(nv.hint, SOFT, 0); nv_at(nv.page);
+    nv.what = waits_line(s, "", &lv_font_montserrat_18, 300); nv.num = nv_line("0%", &percent_48, STY_UPDATE_PART_Y); hv_place(s, HV_RIGHT, nv.num, "100%"); { lv_obj_t *const m = nv.mark = lv_obj_create(s); lv_obj_remove_style_all(m); const int w = (int)lrintf(STY_UPDATE_MARK * 1.6f * STY_GLASS); lv_obj_set_size(m, w, w); lv_obj_align(m, LV_ALIGN_CENTER, 0, (int)lrintf(STY_UPDATE_MARK_Y * STY_GLASS)); lv_obj_remove_flag(m, LV_OBJ_FLAG_CLICKABLE); lv_obj_add_flag(m, LV_OBJ_FLAG_HIDDEN); lv_obj_add_event_cb(m, nv_mark, LV_EVENT_DRAW_MAIN, NULL); nv.valid_t = 0; } nv.got = nv_line("", &lv_font_montserrat_18, STY_UPDATE_GOT_Y); nv.size = nv_line("", &lv_font_montserrat_18, STY_UPDATE_GOT_Y); nv.time = nv_line("", &lv_font_montserrat_18, STY_UPDATE_LEFT_Y); nv.hint = nv_line("", &lv_font_montserrat_18, STY_UPDATE_SWIPE_Y); lv_obj_set_style_text_color(nv.hint, SOFT, 0); nv_at(nv.page);
     lv_obj_add_event_cb(s, nv_gone, LV_EVENT_DELETE, NULL);
 #if SPEAKS
     if (nv.page == NV_SPEECH) add_back(s, speech_back); else
@@ -2455,7 +2463,7 @@ static void look_tick(lv_timer_t *t) {
         else if (lv_tick_elaps(since) >= NEWER_AGAIN_MS) { upd_shown = -1; newer_start(NEWER_LOOK); }
         return;
     }
-    if (n->state == NEWER_LATEST) { snprintf(b, sizeof b, "%s, %s.", upd_have(b0, NULL), MENU_UPD_NEWEST); screen_note(MOOD_GOOD, W_UPDATE_ALL_UP_DATE, b, screen_upd); }
+    if (n->state == NEWER_LATEST) { snprintf(b, sizeof b, "%s.", upd_have(b0, NULL)); screen_note(MOOD_GOOD, W_UPDATE_ALL_UP_DATE, b, screen_upd); }
     else if (n->state == NEWER_FOUND || n->state == NEWER_READY) upd_offer(screen_upd, upd_goes()); else if (n->state == NEWER_FAILED) screen_note(MOOD_CARE, W_UPDATE_NOT_THIS_TIME, n->msg, screen_upd);
 }
 static void look_stop(lv_event_t *e) { newer_stop(); if (look_first) { look_first = false; first_go(NULL); } else screen_upd(NULL); }
@@ -4877,7 +4885,7 @@ static bool send_can(int coin);
 static bool ap_sends(int c) { if (watching) return send_can(c); return token_at(&c) || network_at(c) || coin_by_tag(APP_COINS[c].id); }   /* it can sign a payment of that coin */
 static void ap_send_shows(void) { if (mm_n > 0 && mm_scr == ap_scr) { const lv_opa_t o = ap_sends(addr_coin) ? LV_OPA_COVER : (lv_opa_t)(255 * STY_ADR_OFF); if (lv_obj_get_style_opa(mm[0].b, 0) != o) lv_obj_set_style_opa(mm[0].b, o, 0); } }
 static void ap_arc_step(void) { ap_row_step(); ap_foot(); ap_send_shows(); }
-/* What is on the address in front is asked about once it has stood still a moment, while the page is up. The big puck joins the Wi-Fi for that, if it knows one; the small one notes it for its updater */
+/* What is on the address in front is asked about once it has stood still a moment, while the page is up. The JC3636W518 joins the Wi-Fi for that, if it knows one; the ESP32-C3 notes it for its updater */
 static lv_timer_t *ap_money; static uint32_t ap_quiet;   /* ap_quiet: since when nothing has moved */
 static bool money_on(void) {
 #if UPD_LINE
@@ -6193,22 +6201,32 @@ static void screen_upd(lv_event_t *e) {
     wifi_own = false; static const menu_do does[] = { { "upd_look", upd_look_flip, 0, upd_looks }, { "upd_auto", upd_auto_flip, 0, upd_autos }, { "look_now", screen_look, 0 }, { "whats_new", news_again, 0 }, { "from_file", screen_update, 0 } };
     static EXT_RAM_BSS_ATTR menu_item it[MM_MAX]; int n = menu_from("update", does, MENU_N(does), it, MM_MAX - 1);
     it[n++] = menu_back(upd_of_about ? screen_about : screen_general);
-    lv_obj_t *s = new_screen(); page_is(s, screen_upd); static char say[300]; char why[200] = "", v[40]; const newer_t *w = newer(); const bool there = w->version[0] && release_newer(w->version, PUCK_VERSION); static EXT_RAM_BSS_ATTR tab_row r[4]; int m = 0;
+    lv_obj_t *s = new_screen(); page_is(s, screen_upd); static char say[400]; char why[400] = "", v[40]; const newer_t *w = newer(); const bool there = w->version[0] && release_newer(w->version, PUCK_VERSION); static EXT_RAM_BSS_ATTR tab_row r[4]; int m = 0;
     const bool newest = !there && (w->state == NEWER_LATEST || setting_int("look_for", 0) == (int)release_number(newer_have())); const char *const have = newer_have();
     const int left = there ? upd_off_s() : 0; if (!there) upd_why(why, sizeof why);   /* three lines are what there is room for: with a version to be had, that one, since when, and then the one that is here or until when it is put off */
-    if (*have && strcmp(have, "0.0.0") && left <= 0) { snprintf(v, sizeof v, "%s%s%s", have, newest ? ", " : "", newest ? MENU_UPD_NEWEST : ""); for (char *q = strchr(v, ' '); q && (q = strchr(q + 1, ' '));) { memmove(q + 2, q + 1, strlen(q)); memcpy(q, NB, 2); } r[m++] = says_row(MENU_UPD_HAVE, v); } if (there) { r[m++] = says_row(MENU_UPD_CAN_GET, w->version); if (left <= 0) m += when_row(&r[m], MENU_UPD_RELEASED, newer_when()); } if (newest) m += when_row(&r[m], MENU_UPD_CHECKED, setting_int("look_at", 0));
-    { if (left > 0) { struct tm t; char at[24]; clock_soon(left, &t); clock_hm(at, sizeof at, &t); r[m++] = says_row(MENU_UPD_PUT_OFF, at); } } foot_next = &lv_font_montserrat_16; foot_columns(r, m, why, say, sizeof say); foot_air = STY_MAP_LINES; marble_menu(s, menu_title("update"), it, n, say); foot_tabs = NULL; show(s);
+    const bool own = *have && strcmp(have, "0.0.0") && left <= 0; if (own && newest) {
+        const int at = setting_int("look_at", 0); struct tm t; char w_[48] = ""; if (at) { clock_shows(at, &t); when_says(w_, sizeof w_, &t); } snprintf(why, sizeof why, "%s" NB "v%s\n%s%s%s", MENU_UPD_HAVE, have, MENU_UPD_NEWEST, at ? "," NB : "", w_);   /* three lines, all that there is room for */
+    } else if (own) { snprintf(v, sizeof v, "v%s", have); r[m++] = says_row(MENU_UPD_HAVE, v); } if (there) { snprintf(v, sizeof v, "v%s", w->version); r[m++] = says_row(MENU_UPD_CAN_GET, v); if (left <= 0) m += when_row(&r[m], MENU_UPD_RELEASED, newer_when()); }
+    { if (left > 0) { struct tm t; char at[24]; clock_soon(left, &t); clock_hm(at, sizeof at, &t); r[m++] = says_row(MENU_UPD_PUT_OFF, at); } } foot_next = &lv_font_montserrat_16; if (m) foot_columns(r, m, why, say, sizeof say); else snprintf(say, sizeof say, "%s", why + (why[0] == '\n')); foot_air = STY_MAP_LINES; marble_menu(s, menu_title("update"), it, n, say); foot_tabs = NULL; show(s);
 }
 #endif
 #endif
 static void reset_open(lv_event_t *e);
+/* Settings > General > Restart: at once; only where a wallet would go with it, which is kept nowhere, it asks first */
+static void restart_clean(void);
+static void restart_due(lv_timer_t *t) { if (!film_runs()) restart_clean(); }
+static void restart_now(lv_event_t *e) { lv_obj_t *const s = new_screen(); keep_awake = true; lv_indev_enable(NULL, false); lv_obj_center(waits_line(s, MENU_UPD_RESTARTS, &lv_font_montserrat_28, 300)); show(s); lv_timer_create(restart_due, 1200, NULL); }
+static void screen_restart(lv_event_t *e) {
+    if (!upd_would_lose()) { restart_now(NULL); return; } lv_obj_t *const s = new_screen(), *const c = body_with(s, BODY_MAIN, MOOD_REST); headline(c, W_UPDATE_RESTART_ASK, &lv_font_montserrat_24, 250); text(c, W_UPDATE_RESTART_LOSES, &lv_font_montserrat_18, 250);
+    round_choice(button(s, W_UPDATE_RESTART_NOT, screen_general, LV_EVENT_CLICKED, true), false, true); round_choice(button(s, W_UPDATE_RESTART, restart_now, LV_EVENT_CLICKED, false), true, false); add_back(s, screen_general); show(s);
+}
 static void screen_general(lv_event_t *e) {
     upd_of_about = false;
     const menu_do does[] = { { "about", screen_about, 0 },
 #if UPDATES
                                     { "update", NEWER_ON ? screen_upd : screen_update, 0 },
 #endif
-                                    { "clock", screen_clock, 0 }, { "language", lang_count() > 1 ? screen_lang : NULL, 0 }, { "advanced", MENU_TESTING ? screen_advanced : NULL, 0 }, { "testing", tests_shown() ? screen_testing : NULL, 0 } };
+                                    { "clock", screen_clock, 0 }, { "language", lang_count() > 1 ? screen_lang : NULL, 0 }, { "advanced", MENU_TESTING ? screen_advanced : NULL, 0 }, { "restart", screen_restart, 0 }, { "testing", tests_shown() ? screen_testing : NULL, 0 } };
     static EXT_RAM_BSS_ATTR menu_item it[MM_MAX]; int n = menu_from("general", does, MENU_N(does), it, MM_MAX - 1); it[n++] = menu_back(settings_back);
     lv_obj_t *s = new_screen(); page_is(s, screen_general); marble_menu(s, menu_title("general"), it, n, NULL); show(s);
 }
@@ -7228,7 +7246,7 @@ static void him_put(int cx, int cy, int r), him_make(lv_obj_t *s, int cx, int cy
 static bool is_home(lv_obj_t *s) { return s == mm_scr && mm_items == home_items_now(); }
 static void him_stays(void) { hg.on = hg.out = false; if (hg.t) { lv_timer_delete(hg.t); hg.t = NULL; } }
 static void glide_step(lv_timer_t *t) {
-    if (!him_o || lv_obj_get_screen(him_o) != hg.to.s || fm.on) { him_stays(); return; }
+    if (!him_o || lv_obj_get_screen(him_o) != hg.to.s) { him_stays(); return; } if (fm.on) { if (hg.out) him_stays(); else him_put((int)lrintf(hg.to.x), (int)lrintf(hg.to.y), (int)lrintf(hg.to.r)); return; }   /* cut short: he is where he belongs, not where he was on the way */
     const float u = LV_MIN(1.0f, lv_tick_elaps(hg.t0) / (float)STY_HOVER_GLIDE_MS), e = ease_soft(u); gl_puts = true; him_put((int)lrintf(mixf(hg.from.x, hg.to.x, e)), (int)lrintf(mixf(hg.from.y, hg.to.y, e)), (int)lrintf(mixf(hg.from.r, hg.to.r, e))); gl_puts = false; if (u < 1) return; if (hg.out) him_off(); else him_stays();
 }
 static void him_glides(eyes_t from) {                       /* he is where he belongs: from there to here, on the page that is up */
@@ -8564,7 +8582,7 @@ static void show_start(int how, bool slept) {               /* slept: he really 
     const bool lit = !sw.waking || !sleep_stage; if (sw.here) show_under(); else if (lit) display_picture(sw.under); sw.later = !sw.here && (sw.waking || mm_timer || arr.timer); sw.t = lit ? 0 : 100; sw.f = sw.u = lit ? 0 : 1; show_page();
     light_init(&sw.light, rests_after(), 0, 0); lights_of(&sw.light); sw.light.sure_s = STY_SHOW_SURE_S; sw.light.stay_s = STY_WAKE_STAY_S; sw.light.idle = sw.waking ? 0 : lv_display_get_inactive_time(NULL) / 1000.0f; if (how == SHOW_BEGIN && sw.light.idle < sw.light.sleep_s + 1) sw.light.idle = sw.light.sleep_s - .01f;   /* he falls asleep now */
     wake_open(); bulb_ends(); sw.on_bulb = sw.locked = false; show_says(SAY_WAKE);
-    show_look look = { .day = lv_color_brightness(sw.paper) > lv_color_brightness(sw.ink), .fall_s = mo_fall(), .random = show_random, .pic = ROOMY && (sw.waking || !saver_who()) ? sw.pic : NULL, .solid = !sw.waking, .size = 1 };
+    show_look look = { .day = lv_color_brightness(sw.paper) > lv_color_brightness(sw.ink), .fall_s = mo_fall(), .random = show_random, .pic = ROOMY && (sw.waking || !saver_who()) ? sw.pic : NULL, .size = 1 };
 #if ROOMY
     if (!sw.waking && clock_behind()) look.size = STY_SHOW_BEHIND_SIZE;
 #endif

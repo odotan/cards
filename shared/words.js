@@ -788,6 +788,10 @@ window.TEXT = {
     connect: "Connect"
   },
   update: {
+    restart: "Restart",
+    restart_ask: "Restart?",
+    restart_loses: "Your seed phrase is only here until a restart. Have your words on paper first.",
+    restart_not: "Not now",
     updated_to: "Updated to {version}",
     updated_from: "From",
     updated_word: "Updated",

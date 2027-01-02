@@ -22,7 +22,7 @@ asks it to.
   the whole NVS partition, erased and written anew: every wallet, setting, palette and the Wi-Fi network. The card is
   formatted first, and if that fails nothing else is touched.
 
-## The PIN code (big puck, from 1.1.537)
+## The PIN code (the device, from 1.1.537)
 
 Off until the user sets one in Settings > Security > PIN code, or at the very first start. Without one nothing about a
 kept seed is any different from before, and an update writes nothing to it.

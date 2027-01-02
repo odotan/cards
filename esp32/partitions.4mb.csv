@@ -1,7 +1,7 @@
 # Name,   Type, SubType, Offset,   Size
 # For the boards with 4 MB (the small puck), too little for two whole versions beside each other. So there is the main program, ota_0, and before it a small one that only updates, ota_1 (updater/, main/newer.h).
 # With nothing in otadata, as after a flash over the cable, the main one starts. A new version over Wi-Fi changes only that one.
-# The settings and a kept seed (nvs) sit after both, as on the big one: a USB flash of the release file ends before them, so it leaves them alone.
+# The settings and a kept seed (nvs) sit after both, as on the JC3636W518: a USB flash of the release file ends before them, so it leaves them alone.
 otadata,  data, ota,     0xd000,   0x2000
 phy_init, data, phy,     0xf000,   0x1000
 ota_1,    app,  ota_1,   0x10000,  0x180000

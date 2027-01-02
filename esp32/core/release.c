@@ -29,7 +29,7 @@ bool release_newer(const char *v, const char *than) { const long a = release_num
 bool release_read(const char *json, release_t *r) {
     memset(r, 0, sizeof *r); char h[130], name[64];
     if (!word_of(json, "version", r->version, sizeof r->version) || !release_number(r->version)) return false;
-    snprintf(name, sizeof name, "jonemo-" RELEASE_BOARD "-v%s.bin", r->version);   /* our files have one form of name, so no name can lead anywhere else */
+    snprintf(name, sizeof name, RELEASE_FILE, r->version);   /* our files have one form of name, so no name can lead anywhere else */
     if (!word_of(json, "file", r->file, sizeof r->file) || strcmp(r->file, name)) return false;
     if (!word_of(json, "sha256", h, sizeof h) || !bytes_of(h, r->sha, 32)) return false;
     const char *q = strstr(json, "\"sig\""); r->no_sig = !q; if (q) { q += 5; while (*q == ' ' || *q == ':') q++; r->no_sig = q[0] == '"' && q[1] == '"'; }

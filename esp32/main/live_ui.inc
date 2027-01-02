@@ -194,7 +194,7 @@ static void screen_face(lv_event_t *e) {
 static bool page_eyes_on(void) { return page_eyes; }
 static bool page_clock_on(void) { return page_clock; }
 static void screen_page_face(lv_event_t *e);
-static void every_again(void) { own_eyes(); him_off(); hv_put(lv_screen_active()); }
+static void every_again(void) { own_eyes(); hv_put(lv_screen_active()); }   /* from where he is, never in from over the edge */
 static void page_eyes_flip(lv_event_t *e) { click_play(); page_eyes = !page_eyes; setting_save_int("page_eyes", page_eyes); rows_change(); every_again(); }
 static void page_clock_flip(lv_event_t *e) { click_play(); page_clock = !page_clock; setting_save_int("page_clock", page_clock); rows_change(); every_again(); }
 static void every_item(void *ctx, int i, char *b, size_t n, const lv_image_dsc_t **pic) {

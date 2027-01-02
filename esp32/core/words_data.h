@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: ba9fa6e9c2f8cd0212189e92404dcb9c20d58faf3bfcf92a029c4beef5db2cda */
+/* SHA-256 of shared/words.js: 6512aa166c52371599a68de15820439a37807d7bdeae726e3cda3977cba70503 */
 #pragma once
 #include "lang.h"
 #define W_COMMON_BACK LT("Back")
@@ -734,6 +734,10 @@
 #define W_WIFI_ENTER_PASSWORD LT("Enter the password")
 #define W_WIFI_CONNECT_TO LT("Connect to Wi-Fi")
 #define W_WIFI_CONNECT LT("Connect")
+#define W_UPDATE_RESTART LT("Restart")
+#define W_UPDATE_RESTART_ASK LT("Restart?")
+#define W_UPDATE_RESTART_LOSES LT("Your seed phrase is only here until a restart. Have your words on paper first.")
+#define W_UPDATE_RESTART_NOT LT("Not now")
 #define W_UPDATE_UPDATED_TO LT("Updated to %s")
 #define W_UPDATE_UPDATED_FROM LT("From")
 #define W_UPDATE_UPDATED_WORD LT("Updated")

@@ -9,8 +9,10 @@ typedef enum { NET_JOINED, NET_NO_SUCH, NET_WRONG_PASSWORD, NET_NO_ANSWER, NET_N
 const char *net_fault(void);                                /* why the last start failed, for the screen and for About; NULL: it did not */
 bool net_step(const char *what, int e);                     /* e: an esp_err_t. True when it is ESP_OK; otherwise it is kept as the fault */
 bool net_known(char *name, size_t cap);                     /* a network was saved; its name, if name isn't NULL */
-bool net_save(const char *name, const char *pass);
-void net_forget(void);
+bool net_save(const char *name, const char *pass);          /* it let us in: that one from now on, and its password is kept with the last ten */
+bool net_kept(int i, char *name, size_t cap, char *pass, size_t cap2);   /* the kept ones, the last one first; false: there is no i-th */
+bool net_pass(const char *name, char *pass, size_t cap);    /* the password kept for it */
+void net_forget(void);                                      /* the one it joins; the others stay */
 
 bool net_own(const char *name, const char *pass);           /* starts the puck's own network, for one phone; it can look round and join another meanwhile */
 bool net_connected(void);                                  /* it has joined a network and has an address there */

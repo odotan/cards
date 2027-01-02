@@ -1,4 +1,4 @@
-/* speech_place.h: where the speech files lie in the 16 MB of the big puck. Nothing of the partition table changes for them: an app slot has 6 MB and Jonemo fills little more than half of one, so they lie in the ends of both slots
+/* speech_place.h: where the speech files lie in the 16 MB of the JC3636W518. Nothing of the partition table changes for them: an app slot has 6 MB and Jonemo fills little more than half of one, so they lie in the ends of both slots
    and in the 3.9 MB after the settings that no partition covers. A new version is written from the start of its slot and stops at its own end, so they stay where they are.
    The model and the language model are one row of pages of 64 KB, which the chip shows as one piece of memory (hear.c). So long as speech is built in, Jonemo's own program may have SPEECH_APP_MOST bytes (CMakeLists.txt checks it) */
 #pragma once
