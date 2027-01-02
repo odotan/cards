@@ -1,0 +1,13 @@
+The two files here are the work of others. Neither was changed. Jonemo's own program that reads them is esp32/components/ears.
+
+oido_v2a.tnm
+  Copyright (C) 2026 Hashing Works, S.L.L. (Lokutor), https://github.com/lokutor-ai/oido, release v2.0.0, models/oido_v2a.tnm
+  License: Creative Commons Attribution-ShareAlike 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+  Made from NVIDIA's "stt_en_conformer_ctc_small" (NVIDIA NeMo, CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/), trained further by Lokutor to 80 ms frames, 16 blocks and 4-bit numbers on:
+  LibriSpeech, Multilingual LibriSpeech English, AMI and VCTK (CC-BY-4.0); Common Voice 17 English and VoxPopuli English (CC0);
+  People's Speech, with transcripts made anew by NVIDIA parakeet-tdt-0.6b-v2 (CC-BY and CC-BY-SA); OpenSLR 70 and 83 (CC-BY-SA-4.0); with noise and music from MUSAN (CC-BY-4.0).
+
+oido_v2.tlm
+  Copyright (C) 2026 Hashing Works, S.L.L. (Lokutor), the same release, models/oido_v2.tlm
+  License: Creative Commons Attribution 4.0, https://creativecommons.org/licenses/by/4.0/
+  Trained on the LibriSpeech language modeling corpus (public domain text, https://www.openslr.org/11/) over the vocabulary of NVIDIA's tokenizer.
