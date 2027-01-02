@@ -43,7 +43,7 @@ const enc = new TextEncoder(), dec = new TextDecoder();
    1. COINS
    ------------------------------------------------------- */
 // kind 'utxo': Bitcoin-style coins that spend unspent outputs. kind 'account': Ethereum. kind 'solana': Solana.
-// script: how an address is made from a public key. api: which block explorer the online phone asks, from shared/amounts.js.
+// script: how an address is made from a public key. sites: the servers that the online phone asks, one after the other, from shared/amounts.js.
 const COINS = {
   btc: { id: 'btc', name: 'Bitcoin', unit: 'BTC', kind: 'utxo', script: 'p2wpkh', account: "m/84'/0'/0'",
     network: btc.NETWORK, txLink: 'https://mempool.space/tx/', addrLink: 'https://mempool.space/address/',
@@ -60,7 +60,7 @@ const COINS = {
   sol: { id: 'sol', name: 'Solana', unit: 'SOL', kind: 'solana', txLink: 'https://explorer.solana.com/tx/', addrLink: 'https://explorer.solana.com/address/' },
 };
 const SITES = (globalThis.window || globalThis).SHARED_AMOUNTS || {};   // shared/amounts.js, the devices' too
-for (const id in SITES) { const q = SITES[id]; if (q.chain) COINS[id] = { ...COINS.eth, id, name: q.name, unit: q.unit, chainId: q.chain, more: !!q.more, txLink: q.site + '/tx/', addrLink: q.site + '/address/' }; if (COINS[id]) Object.assign(COINS[id], { api: q.how, base: q.at, rpc: q.at + (q.how === 'tron' ? '/jsonrpc' : ''), decimals: q.decimals }); }
+for (const id in SITES) { const q = SITES[id]; if (q.chain) COINS[id] = { ...COINS.eth, id, name: q.name, unit: q.unit, chainId: q.chain, more: !!q.more, txLink: q.site + '/tx/', addrLink: q.site + '/address/' }; if (COINS[id]) Object.assign(COINS[id], { decimals: q.decimals, sites: [q, ...(q.spare || [])].map(s => typeof s === 'string' ? { how: q.how, at: s } : { how: s.how || q.how, at: s.at, rpc: s.rpc, ws: s.ws, no: s.no || [] }).map(s => ({ no: [], ...s, rpc: s.rpc || s.at + (s.how === 'tron' ? '/jsonrpc' : '') })) }); }
 const TOKENS = (globalThis.window || globalThis).SHARED_TOKENS || {};   // the dollar coins, one here for each network they are on: 'usdc.base'. home: that network's own coin, which the fee is paid in
 for (const id in TOKENS) for (const net in TOKENS[id].on) { const t = TOKENS[id]; COINS[id + '.' + net] = { ...COINS[net], id: id + '.' + net, unit: t.unit, decimals: t.decimals, token: t.on[net], copy: (t.copies || []).includes(net), home: net }; }
 const homeOf = coin => coin.token ? COINS[coin.home] : coin;
@@ -161,20 +161,39 @@ const fullPath = (id, chain, i) => COINS[id].account + '/' + chain + '/' + i;
 /* -------------------------------------------------------
    5. NETWORK (online phone only)
    ------------------------------------------------------- */
-async function getJSON(url, opts) {
-  const r = await fetch(url, opts);
-  const t = await r.text();
-  if (!r.ok) throw new Error((t || r.statusText).slice(0, 200));
-  try { return JSON.parse(t); } catch (e) { return t; }
+const ASK_MS = 5000, SEND_MS = 15000;                        // so long a server has to answer before the next one is asked; it may take longer over a payment
+async function getJSON(url, opts = {}, ms = ASK_MS) {
+  const stop = new AbortController(), timer = setTimeout(() => stop.abort(), ms);
+  try {
+    const r = await fetch(url, { ...opts, signal: stop.signal }), t = await r.text();
+    if (!r.ok) throw Object.assign(new Error((t || r.statusText || 'HTTP ' + r.status).slice(0, 200)), { status: r.status });
+    try { return JSON.parse(t); } catch (e) { return t; }
+  } catch (e) { throw stop.signal.aborted ? new TypeError('Network request failed: no answer in time') : e; } finally { clearTimeout(timer); }
 }
-async function ethRpc(coin, method, params) {
-  const r = await getJSON(coin.rpc, { method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) });
-  if (r.error) throw new Error(r.error.message || TEXT.pay.ethereum_network_error);
-  return r.result;
+const post = body => ({ method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+/* Asks a coin's servers one after the other until one answers: f(site) asks one, and throws where its answer is none or makes no sense. what: the thing it has to be able to do (shared/amounts.js no).
+   The one that answered last goes first. An answer that would be the same everywhere, sure, ends it */
+const lastGood = new WeakMap(), lineOf = (coin, what) => { const can = coin.sites.filter(s => !s.no.includes(what)), had = lastGood.get(coin.sites); return can.includes(had) ? [had, ...can.filter(s => s !== had)] : can; };
+const offline = () => !!globalThis.navigator && navigator.onLine === false, sure = e => Object.assign(e, { sure: true });
+async function anyOf(coin, what, f) {
+  let why = null;
+  for (const s of lineOf(coin, what)) {
+    try { const r = await f(s); lastGood.set(coin.sites, s); return r; }
+    catch (e) { if (e.sure) throw e; if (!why || isOffline(why)) why = e; if (offline()) break; }
+  }
+  throw why;
 }
+// Ethereum's way of asking, which Solana's and Tron's servers have too. What the chain itself says no to is the same at every server
+const CHAIN_SAYS = /revert|insufficient (funds|balance|lamports)|could not find account|gas required exceeds|simulation failed|custom program/i, NUMBER = /^eth_(getBalance|call|getTransactionCount|estimateGas|maxPriorityFeePerGas)$/;
+async function rpcOn(s, method, params, ms) {
+  const r = await getJSON(s.rpc, post({ jsonrpc: '2.0', id: 1, method, params }), ms);
+  if (r && r.error) { const e = Object.assign(new Error(r.error.message || TEXT.pay.no_good_answer), { answer: true }); throw CHAIN_SAYS.test(e.message) ? sure(e) : e; }
+  const v = r && r.result; if (v === undefined || (v === null && method !== 'eth_getTransactionByHash') || (NUMBER.test(method) && !/^0x[0-9a-f]+$/i.test(v)) || (method === 'getBalance' && !(v.value >= 0)) || (method === 'eth_getBlockByNumber' && !v.baseFeePerGas)) throw new Error(TEXT.pay.no_good_answer);
+  return v;
+}
+const ethRpc = (coin, method, params) => anyOf(coin, 'ask', s => rpcOn(s, method, params));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-// True when a request never reached the explorer at all (no internet, or the page isn't allowed to go online).
+// True when a request never reached the server at all (no internet, or the page isn't allowed to go online).
 /* What went wrong with a coin's name or a number in it: the message stays English, as other code looks at it, and js/words.js says it to the person in their own language */
 function fault(t, more) { const W = globalThis.window && window.WORDS; return W ? W.fault(t, more) : new Error(t.replace(/\{(\w+)\}/g, (all, k) => more[k])); }
 const isOffline = e => e instanceof TypeError || /failed to fetch|load failed|networkerror|network request failed/i.test(String(e && e.message));
@@ -186,27 +205,23 @@ async function tokenBalance(coin, address) {
   if (coin.kind !== 'solana') return BigInt(await ethRpc(coin, 'eth_call', [{ to: coin.token, data: '0x70a08231' + word(address) }, 'latest']));   // balanceOf(address)
   try { return BigInt((await solAsk('getTokenAccountBalance', [solPlace(address, coin.token), { commitment: 'confirmed' }])).value.amount); } catch (e) { if (/could not find account/i.test(e.message)) return 0n; throw e; }
 }
+/* What is on an address, by each way to speak: BigInt() throws where a number is missing, so that an answer that makes no sense counts as none */
+const pairs = async (s, address) => { const a = await getJSON(s.at + '/address/' + address), c = a.chain_stats, m = a.mempool_stats, wait = BigInt(m.funded_txo_sum) - BigInt(m.spent_txo_sum); return { balance: BigInt(c.funded_txo_sum) - BigInt(c.spent_txo_sum) + wait, pending: wait, used: c.tx_count + m.tx_count > 0 }; };
+const AMOUNT = {
+  mempool: pairs, esplora: pairs,
+  async blockcypher(s, address) { const a = await getJSON(s.at + '/addrs/' + address + '/balance'); return { balance: BigInt(a.final_balance), pending: BigInt(a.unconfirmed_balance || 0), used: a.final_n_tx > 0 }; },
+  async insight(s, address) { const a = await getJSON(s.at + '/addr/' + address + '?noTxList=1'), wait = BigInt(a.unconfirmedBalanceSat || 0); return { balance: BigInt(a.balanceSat) + wait, pending: wait, used: a.txAppearances + (a.unconfirmedTxAppearances || 0) > 0 }; },
+  async blockchain(s, address) { const a = (await getJSON(s.at + '/balance?active=' + address + '&cors=true'))[address]; return { balance: BigInt(a.final_balance), pending: 0n, used: a.n_tx > 0 }; },
+  async dogechain(s, address) { const v = (await getJSON(s.at + '/address/' + address)).data.summary.confirmed_balance; if (!/^\d+\.\d{8}$/.test(v)) throw new Error(TEXT.pay.no_good_answer); const b = BigInt(v.replace('.', '')); return { balance: b, pending: 0n, used: b > 0n }; },
+};
 // Balance and use of one address: { balance (BigInt), used (has any transaction) }
 async function addressInfo(id, address) {
   const coin = COINS[id];
   if (coin.token) { const b = await tokenBalance(coin, address); return { balance: b, pending: 0n, used: b > 0n }; }
-  if (coin.api === 'mempool') {
-    const a = await getJSON(coin.base + '/address/' + address);
-    const c = a.chain_stats, m = a.mempool_stats;
-    const bal = BigInt(c.funded_txo_sum - c.spent_txo_sum + m.funded_txo_sum - m.spent_txo_sum);
-    return { balance: bal, pending: BigInt(m.funded_txo_sum - m.spent_txo_sum), used: c.tx_count + m.tx_count > 0 };
-  }
-  if (coin.api === 'blockcypher') {
-    const a = await getJSON(coin.base + '/addrs/' + address + '/balance');
-    return { balance: BigInt(a.final_balance), pending: BigInt(a.unconfirmed_balance || 0), used: a.final_n_tx > 0 };
-  }
-  if (coin.api === 'insight') {
-    const a = await getJSON(coin.base + '/addr/' + address + '?noTxList=1'), wait = BigInt(a.unconfirmedBalanceSat || 0);
-    return { balance: BigInt(a.balanceSat) + wait, pending: wait, used: a.txAppearances + (a.unconfirmedTxAppearances || 0) > 0 };
-  }
-  if (coin.api === 'xrpl') { const a = await xrpAccount(address), b = BigInt(a ? a.Balance : 0); return { balance: b, pending: 0n, used: !!a }; }
-  if (coin.api === 'tron') { const b = BigInt(await ethRpc(coin, 'eth_getBalance', [tronHex(address), 'latest'])); return { balance: b, pending: 0n, used: b > 0n }; }
-  if (coin.api === 'solana') { const b = BigInt((await solAsk('getBalance', [address, { commitment: 'confirmed' }])).value); return { balance: b, pending: 0n, used: b > 0n }; }
+  if (coin.kind === 'utxo') return anyOf(coin, 'amount', s => AMOUNT[s.how](s, address));
+  if (coin.kind === 'xrp') { const a = await xrpAccount(address), b = BigInt(a ? a.Balance : 0); return { balance: b, pending: 0n, used: !!a }; }
+  if (coin.kind === 'tron') { const b = BigInt(await ethRpc(coin, 'eth_getBalance', [tronHex(address), 'latest'])); return { balance: b, pending: 0n, used: b > 0n }; }
+  if (coin.kind === 'solana') { const b = BigInt((await solAsk('getBalance', [address, { commitment: 'confirmed' }])).value); return { balance: b, pending: 0n, used: b > 0n }; }
   // Ethereum
   const [bal, nonce] = await Promise.all([ethRpc(coin, 'eth_getBalance', [address, 'latest']), ethRpc(coin, 'eth_getTransactionCount', [address, 'latest'])]);
   return { balance: BigInt(bal), pending: 0n, used: BigInt(bal) > 0n || BigInt(nonce) > 0n, nonce: Number(BigInt(nonce)) };
@@ -224,49 +239,72 @@ async function scanChain(id, acct, chain, gap, onEach, limit = 100) {
     const row = { chain, index: i, address, ...info };
     found.push(row); if (onEach) onEach(row);
     empty = info.used ? 0 : empty + 1;
-    if (COINS[id].api === 'blockcypher') await sleep(350);   // BlockCypher allows about 3 requests a second without an account
+    if (lineOf(COINS[id], 'amount')[0].how === 'blockcypher') await sleep(350);   // BlockCypher allows about 3 requests a second without an account
   }
   return found;
 }
-async function unspent(id, address) {
-  const coin = COINS[id];
-  if (coin.api === 'mempool') {
-    const list = await getJSON(coin.base + '/address/' + address + '/utxo');
-    return list.map(u => ({ txid: u.txid, vout: u.vout, value: BigInt(u.value), confirmed: !!(u.status && u.status.confirmed) }));
-  }
-  if (coin.api === 'insight') return (await getJSON(coin.base + '/addr/' + address + '/utxo')).map(u => ({ txid: u.txid, vout: u.vout, value: BigInt(u.satoshis), confirmed: u.confirmations > 0 }));
-  const a = await getJSON(coin.base + '/addrs/' + address + '?unspentOnly=true&includeScript=true&limit=200');
-  return [...(a.txrefs || []), ...(a.unconfirmed_txrefs || [])].map(u => ({ txid: u.tx_hash, vout: u.tx_output_n, value: BigInt(u.value), confirmed: u.confirmations > 0 }));
-}
-async function rawTx(id, txid) {
-  const coin = COINS[id];
-  if (coin.api === 'mempool') return hex.decode((await getJSON(coin.base + '/tx/' + txid + '/hex')).trim());
-  if (coin.api === 'insight') return hex.decode((await getJSON(coin.base + '/rawtx/' + txid)).rawtx);
-  return hex.decode((await getJSON(coin.base + '/txs/' + txid + '?includeHex=true&limit=1')).hex);
-}
+const coinsAt = async (s, address) => (await getJSON(s.at + '/address/' + address + '/utxo')).map(u => ({ txid: u.txid, vout: u.vout, value: BigInt(u.value), confirmed: !!(u.status && u.status.confirmed) }));
+const UNSPENT = {
+  mempool: coinsAt, esplora: coinsAt,
+  insight: async (s, address) => (await getJSON(s.at + '/addr/' + address + '/utxo')).map(u => ({ txid: u.txid, vout: u.vout, value: BigInt(u.satoshis), confirmed: u.confirmations > 0 })),
+  async blockcypher(s, address) {
+    const a = await getJSON(s.at + '/addrs/' + address + '?unspentOnly=true&includeScript=true&limit=200'); if (a.address !== address) throw new Error(TEXT.pay.no_good_answer);
+    return [...(a.txrefs || []), ...(a.unconfirmed_txrefs || [])].map(u => ({ txid: u.tx_hash, vout: u.tx_output_n, value: BigInt(u.value), confirmed: u.confirmations > 0 }));
+  },
+  async blockchain(s, address) {
+    let a; try { a = await getJSON(s.at + '/unspent?active=' + address + '&cors=true&limit=200'); } catch (e) { if (/no free outputs/i.test(e.message)) return []; throw e; }
+    return a.unspent_outputs.map(u => ({ txid: u.tx_hash_big_endian, vout: u.tx_output_n, value: BigInt(u.value), confirmed: u.confirmations > 0 }));
+  },
+};
+const unspent = (id, address) => anyOf(COINS[id], 'coins', s => UNSPENT[s.how](s, address));
+// An earlier payment, whole: only the one that was asked for, whoever gives it, as its name is the hash of what is in it
+const hexAt = async (s, txid) => (await getJSON(s.at + '/tx/' + txid + '/hex')).trim();
+const WHOLE = { mempool: hexAt, esplora: hexAt, insight: async (s, txid) => (await getJSON(s.at + '/rawtx/' + txid)).rawtx, blockcypher: async (s, txid) => (await getJSON(s.at + '/txs/' + txid + '?includeHex=true&limit=1')).hex };
+const nameOf = raw => hex.encode(sha256(sha256(btc.RawTx.encode({ ...btc.RawTx.decode(raw), segwitFlag: false, witnesses: undefined }))).reverse());
+const rawTx = (id, txid) => anyOf(COINS[id], 'old', async s => { const raw = hex.decode(await WHOLE[s.how](s, txid)); if (nameOf(raw) !== txid) throw new Error(TEXT.pay.no_good_answer); return raw; });
 // Fee rate in small units per virtual byte: { fast, normal, slow }
-async function feeRates(id) {
-  const coin = COINS[id];
-  if (coin.api === 'mempool') {
-    const f = await getJSON(coin.base + '/v1/fees/recommended');
-    return { fast: BigInt(f.fastestFee), normal: BigInt(f.halfHourFee), slow: BigInt(Math.max(f.hourFee, f.minimumFee || 1)) };
+const least = v => { if (!(v > 0)) throw new Error(TEXT.pay.no_good_answer); return BigInt(Math.max(1, Math.ceil(v))); };
+const FEES = {
+  async mempool(s) { const f = await getJSON(s.at + '/v1/fees/recommended'); return { fast: least(f.fastestFee), normal: least(f.halfHourFee), slow: least(Math.max(f.hourFee, f.minimumFee || 1)) }; },
+  async esplora(s) { const f = await getJSON(s.at + '/fee-estimates'); return { fast: least(f[2]), normal: least(f[3]), slow: least(f[6]) }; },   // by the blocks it may take
+  async blockcypher(s) { const f = await getJSON(s.at); return { fast: least(f.high_fee_per_kb / 1000), normal: least(f.medium_fee_per_kb / 1000), slow: least(f.low_fee_per_kb / 1000) }; },
+};
+const feeRates = async id => id === 'dash' ? { fast: 5n, normal: 2n, slow: 1n } : anyOf(COINS[id], 'fees', s => FEES[s.how](s));   // 1 a byte is the least that Dash passes on, and its blocks have room
+
+/* Sending. What goes out is the signed payment, the same bytes to every server and each time it is tried, and a network takes the same payment only once: asking another server can never pay twice.
+   A server that says it has it already is as good as one that takes it. One that doesn't answer may have taken it all the same, so "no" from the next one is believed only once the payment isn't found either;
+   where nobody can tell, that is what the page says (unsure), never that it wasn't sent */
+const SEND = {
+  async mempool(s, tx) { await getJSON(s.at + '/tx', { method: 'POST', body: tx }, SEND_MS); },
+  async insight(s, tx) { if (!(await getJSON(s.at + '/tx/send', post({ rawtx: tx }), SEND_MS)).txid) throw new TypeError('no answer'); },
+  async blockcypher(s, tx) { if (!(await getJSON(s.at + '/txs/push', post({ tx }), SEND_MS)).tx.hash) throw new TypeError('no answer'); },
+  async rpc(s, tx) { await rpcOn(s, 'eth_sendRawTransaction', [tx], SEND_MS); },
+  async xrpl(s, tx) { const r = await xrpOn(s, 'submit', { tx_blob: tx }, SEND_MS); if (!/^(tesSUCCESS|terQUEUED)$/.test(r.engine_result)) throw Object.assign(new Error(r.engine_result === 'tecDST_TAG_NEEDED' ? TEXT.pay.needs_tag : r.engine_result_message || String(r.engine_result)), { answer: true, code: String(r.engine_result) }); },
+  async tron(s, tx) { const r = await getJSON(s.at + '/wallet/broadcasthex', post({ transaction: tx }), SEND_MS); if (r.result !== true) { if (!r.code && !r.message) throw new TypeError('no answer'); throw Object.assign(new Error(tronSays(r.message) || String(r.code)), { answer: true, code: String(r.code) }); } },
+};
+SEND.esplora = SEND.mempool;
+const HAS_IT = /already (known|imported|exists|in\b|have)|known transaction|txn-already|ALREADY_EXISTS|DUP_TRANSACTION|tefALREADY/i, SPENT = /nonce too low|missing.?or.?spent|missing.?inputs|txn-mempool-conflict|tefPAST_SEQ/i,   // SPENT: what it pays with is used, maybe by itself
+  BUSY = /rate.?limit|too many requests|busy|unavailable|connection|not (available|supported|allowed|whitelisted|found)|forbidden|unauthori|denied|time.?out|internal error|slowDown|noNetwork|noCurrent|\btel[A-Z]/i;   // about the server, not about the payment
+const seenOn = async (s, txid) => { try { const t = await getJSON(s.at + (s.how === 'blockcypher' ? '/txs/' : '/tx/') + txid); return (t.txid || t.hash) === txid; } catch (e) { if (e.status === 404) return false; throw e; } };
+const SEEN = {                                              // is this payment there?
+  mempool: seenOn, esplora: seenOn, insight: seenOn, blockcypher: seenOn, rpc: async (s, txid) => !!await rpcOn(s, 'eth_getTransactionByHash', [txid]), tron: async (s, txid) => (await getJSON(s.at + '/wallet/gettransactionbyid', post({ value: txid }))).txID === txid,
+  async xrpl(s, txid) { try { const r = await xrpOn(s, 'tx', { transaction: txid }); return !r.validated || r.meta.TransactionResult === 'tesSUCCESS'; } catch (e) { if (e.code === 'txnNotFound') return false; throw e; } },
+};
+async function broadcast(id, tx) {
+  const coin = COINS[id], own = readSigned('CARDS:TX1:' + (coin.kind === 'account' ? 'ETH' : id.toUpperCase()) + ':' + toB32(hex.decode(tx.replace(/^0x/, '').toLowerCase()))).txid;
+  const sent = s => { lastGood.set(coin.sites, s); return { txid: own, link: /^(mempool|esplora)$/.test(s.how) ? s.at.replace(/\/api$/, '/tx/') + own : coin.txLink + own }; }, there = s => SEEN[s.how](s, own);
+  if (offline()) throw new TypeError('Network request failed'); let why = null, open = false;   // open: one that gave no answer may have it
+  for (const s of lineOf(coin, 'send')) {
+    try { await SEND[s.how](s, tx); return sent(s); } catch (e) {
+      const says = e.message + ' ' + (e.code || ''); if (HAS_IT.test(says)) return sent(s);
+      if ((e.answer || e.status === 400 || e.status === 409) && !BUSY.test(says)) { if (!open && !SPENT.test(says)) throw e; let is = false; try { is = await there(s); } catch (q) {} if (is) return sent(s); if (!open) throw e; why = e; break; }
+      if (!e.answer && !(e.status < 500)) open = true; if (!why || isOffline(why)) why = e; if (offline()) break;
+    }
   }
-  if (coin.api === 'insight') return { fast: 5n, normal: 2n, slow: 1n };   // it has no answer to this; 1 a byte is the least that Dash passes on, and its blocks have room
-  const f = await getJSON(coin.base);
-  const per = kb => BigInt(Math.max(1, Math.ceil(kb / 1000)));
-  return { fast: per(f.high_fee_per_kb), normal: per(f.medium_fee_per_kb), slow: per(f.low_fee_per_kb) };
+  if (!open) throw why; let s0 = null; try { if (await anyOf(coin, 'send', s => { s0 = s; return there(s); })) return sent(s0); } catch (e) {}
+  throw unsure(new Error(TEXT.pay.no_server_answered));
 }
-async function broadcast(id, txHex) {
-  const coin = COINS[id];
-  let txid;
-  if (coin.kind === 'xrp') { const r = await xrpAsk('submit', { tx_blob: txHex }); if (!/^(tesSUCCESS|terQUEUED)$/.test(r.engine_result)) throw new Error(r.engine_result === 'tecDST_TAG_NEEDED' ? TEXT.pay.needs_tag : r.engine_result_message || r.engine_result); txid = xrpId(hex.decode(txHex)); }
-  else if (coin.kind === 'tron') { const r = await tronAsk('broadcasthex', { transaction: txHex }); if (!r.result && r.code !== 'DUP_TRANSACTION_ERROR') throw new Error(tronSays(r.message) || r.code || TEXT.pay.ethereum_network_error); txid = r.txid || readSigned('CARDS:TX1:TRX:' + toB32(hex.decode(txHex))).txid; }
-  else if (coin.kind === 'account') txid = await ethRpc(coin, 'eth_sendRawTransaction', [txHex]);
-  else if (coin.api === 'mempool') txid = String(await getJSON(coin.base + '/tx', { method: 'POST', body: txHex })).trim();
-  else if (coin.api === 'insight') txid = (await getJSON(coin.base + '/tx/send', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ rawtx: txHex }) })).txid;
-  else txid = (await getJSON(coin.base + '/txs/push', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ tx: txHex }) })).tx.hash;
-  return { txid, link: coin.txLink + txid };
-}
+const unsure = e => Object.assign(e, { unsure: true });
 
 /* -------------------------------------------------------
    6. PAYMENTS
@@ -633,7 +671,7 @@ async function sendSolana(built, signed) {
     await sleep(1000); let was = 'open'; try { was = await solFate(built); } catch (e) { why = e; }
     if (was === 'paid') return { txid: signed.txid, link: COINS.sol.txLink + signed.txid, there: true };
     if (was === 'gone') { built.stamp = null; const e = new Error(TEXT.pay.go_signal_ran_out); e.late = true; throw e; }
-    if (Date.now() - t0 > SOL.wait_ms) throw why && isOffline(why) ? why : new Error(TEXT.pay.cant_tell_if_sent);
+    if (Date.now() - t0 > SOL.wait_ms) throw unsure(new (why && isOffline(why) ? TypeError : Error)(TEXT.pay.cant_tell_if_sent));
   }
 }
 const base64 = b => btoa(String.fromCharCode(...b));
@@ -647,9 +685,17 @@ const base64 = b => btoa(String.fromCharCode(...b));
    ------------------------------------------------------- */
 const XRP_LASTS = 5400;                                       // ledgers, of about 4 seconds: some six hours to sign and send it
 async function xrpAsk(method, params) {
-  const r = (await getJSON(COINS.xrp.rpc, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ method, params: [params] }) })).result;
-  if (!r || r.error) { const e = new Error((r && (r.error_message || r.error)) || TEXT.pay.ethereum_network_error); e.code = r && r.error; throw e; } return r;
+  return anyOf(COINS.xrp, 'ask', s => xrpOn(s, method, params));
 }
+async function xrpOn(s, method, params, ms) {
+  const r = s.ws ? await overSocket(s.ws, { command: method, ...params }, ms) : (await getJSON(s.at + '/', post({ method, params: [params] }), ms)).result;
+  if (!r || typeof r !== 'object' || r.error) { const e = new Error((r && (r.error_message || r.error)) || TEXT.pay.no_good_answer); e.code = r && r.error; throw e.code === 'actNotFound' ? sure(e) : e; } return r;
+}
+// One question over a WebSocket, which is closed after the answer
+const overSocket = (url, ask, ms = ASK_MS) => new Promise((yes, no) => {
+  const w = new WebSocket(url), end = f => v => { clearTimeout(timer); w.onopen = w.onmessage = w.onerror = w.onclose = null; try { w.close(); } catch (e) {} f(v); }, fail = () => end(no)(new TypeError('Network request failed')), timer = setTimeout(fail, ms);
+  w.onopen = () => w.send(JSON.stringify({ id: 1, ...ask })); w.onerror = w.onclose = fail; w.onmessage = m => { let r = null; try { r = JSON.parse(m.data); } catch (e) { fail(); return; } if (r.id === 1) end(yes)(r.status === 'success' ? r.result : r); };
+});
 const xrpAccount = async account => { try { return (await xrpAsk('account_info', { account, ledger_index: 'current' })).account_data; } catch (e) { if (e.code === 'actNotFound') return null; throw e; } };   // null: nothing was ever sent there
 const half = b => sha512(b).slice(0, 32), xrpId = raw => hex.encode(half(joined(hex.decode('54584e00'), raw))).toUpperCase();
 const xrpSum = b => sha256(sha256(b)).slice(0, 4), xrpAddress = h => { const b = joined([0], h); return base58xrp.encode(joined(b, xrpSum(b))); };
@@ -687,7 +733,7 @@ async function buildXrpPayment({ from, to, tag, amount, speed = 'normal' }) {
    What it takes: each account has some bytes a day for free, more cost TRX; the first payment to a new address opens it, for 1.1 TRX; a dollar coin's program takes "energy", and limit is the most of it that the payment may burn.
    ------------------------------------------------------- */
 const TRON_LASTS = 6 * 3600000, TRON_EXTRA = 64;              // ms to sign and send it; bytes that the network counts on top of a transaction's own
-async function tronAsk(what, q) { return getJSON(COINS.trx.base + '/wallet/' + what, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(q) }); }
+async function tronAsk(what, q) { return anyOf(COINS.trx, 'ask', async s => { const r = await getJSON(s.at + '/wallet/' + what, post(q)); if (!r || typeof r !== 'object' || r.Error || r.error || (what === 'triggerconstantcontract' && !r.result)) throw new Error(tronSays(r && (r.Error || r.error)) || TEXT.pay.no_good_answer); return r; }); }
 const tronSays = t => { t = String(t || ''); try { return /^([0-9a-f]{2})+$/i.test(t) ? dec.decode(hex.decode(t.toLowerCase())) : t; } catch (e) { return t; } };
 const tronOf = pub => keccak_256(secp256k1.ProjectivePoint.fromHex(pub).toRawBytes(false).slice(1)).slice(-20), tronAddress = h => b58c.encode(joined([0x41], h)), tronHex = a => '0x' + hex.encode(tronHash(a));
 function tronHash(address) { let b; try { b = b58c.decode(address); } catch (e) {} if (!b || b.length !== 21 || b[0] !== 0x41) throw fault(TEXT.pay.not_coin_address, { coin: COINS.trx.name }); return b.slice(1); }
@@ -708,14 +754,14 @@ const tronSigned = (raw, sig) => joined(field(0x0a, raw), field(0x12, sig)), tro
 async function buildTronPayment({ coin, from, to, amount }) {
   const own = tronHash(from.address), there = tronHash(to), trx = COINS.trx, sum = (v, c) => formatAmount(v, c.decimals, c.decimals) + ' ' + c.unit; if (to === from.address) throw new Error(TEXT.pay.same_address); if (Object.values(COINS).some(c => c.home === 'trx' && c.token === to)) throw new Error(TEXT.pay.not_wallet_address);
   const who = address => ({ address, visible: true }), [me, them, can, par, block, held] = await Promise.all([tronAsk('getaccount', who(from.address)), tronAsk('getaccount', who(to)), tronAsk('getaccountresource', who(from.address)), tronAsk('getchainparameters', {}), tronAsk('getblock', { detail: false }), coin.token ? tokenBalance(coin, from.address) : null]);
-  const price = k => { const q = par.chainParameter.find(p => p.key === k); if (!q) throw new Error(TEXT.pay.ethereum_network_error); return BigInt(q.value || 0); }, left = (a, b) => Math.max(0, (can[a] || 0) - (can[b] || 0)), had = BigInt(me.balance || 0), head = block.block_header.raw_data;
+  const price = k => { const q = par.chainParameter.find(p => p.key === k); if (!q) throw new Error(TEXT.pay.no_good_answer); return BigInt(q.value || 0); }, left = (a, b) => Math.max(0, (can[a] || 0) - (can[b] || 0)), had = BigInt(me.balance || 0), head = block.block_header.raw_data;
   const b = { i: from.index, to, value: '1', fee: '0', ref: (head.number & 0xffff).toString(16).padStart(4, '0'), hash: block.blockID.slice(16, 32), exp: head.timestamp + TRON_LASTS, time: head.timestamp };
   const bytes = () => tronSigned(tronBytes(b, own), new Uint8Array(65)).length + TRON_EXTRA, free = n => left('NetLimit', 'NetUsed') >= n || left('freeNetLimit', 'freeNetUsed') >= n;
   let value = amount, fee;
   if (coin.token) {
     if (amount === 'max') value = held; if (value <= 0n || value > held) throw fault(TEXT.pay.not_enough_coin_have, { coin: coin.unit, had: sum(held, coin) });
     const r = await tronAsk('triggerconstantcontract', { owner_address: from.address, contract_address: coin.token, function_selector: 'transfer(address,uint256)', parameter: word(hex.encode(there)) + word(value), visible: true });
-    if (!r.result || !r.result.result || r.result.message || !r.energy_used || r.transaction && r.transaction.ret && r.transaction.ret.some(q => q.ret === 'FAILED')) throw new Error(tronSays(r.result && r.result.message) || TEXT.pay.ethereum_network_error);
+    if (!r.result || !r.result.result || r.result.message || !r.energy_used || r.transaction && r.transaction.ret && r.transaction.ret.some(q => q.ret === 'FAILED')) throw new Error(tronSays(r.result && r.result.message) || TEXT.pay.no_good_answer);
     const each = price('getEnergyFee'), burns = BigInt(Math.max(0, r.energy_used - left('EnergyLimit', 'EnergyUsed'))) * each, limit = BigInt(r.energy_used) * each * 5n / 4n;   // a quarter more: what the program takes can go up until it is sent, and what isn't needed isn't taken
     Object.assign(b, { value: String(value), token: coin.token, limit: String(limit) }); const n = bytes(), net = free(n) ? 0n : BigInt(n) * price('getTransactionFee'); fee = limit + net; if (had < burns + net) throw fault(TEXT.pay.not_enough_coin_pay_network, { coin: trx.unit });
   } else {

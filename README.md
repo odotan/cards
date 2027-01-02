@@ -30,7 +30,7 @@ There is one page, `index.html`, with one version (PAGE_VERSION in it) and one c
 | `js/circle-hidden.js` | The hidden wallet and the passphrase inside the circle |
 | `js/circle-globe.js` | the color globe behind My colors, and the maths of its colors, which the device's build uses too |
 | `js/circle-swap.js` | the swap tray under Developer: its rules, which the device has in main/swap.c, and its pages. Sample coins only |
-| `js/circle-reset.js` | Settings > General > Reset: the switch, the hold with its ring, and the countdown |
+| `js/circle-reset.js` | Settings > Security > Reset: the switch, the hold with its ring, and the countdown |
 | `js/circle-copy.js` | Check your copy: three questions about the words or the text that were written down |
 | `js/sound-in.js` | hears a seed phrase that another Jonemo plays; keeps and sends nothing |
 | `js/circle-hear.js` | Receive by sound: its lock as a code, the wave, and what was heard |
@@ -39,6 +39,7 @@ There is one page, `index.html`, with one version (PAGE_VERSION in it) and one c
 | `js/circle-add.js` | Add to Home Screen in Settings: the browser's own question, or the steps |
 | `js/circle-extras.js` | General > Developer: Game, Sing and iPod, as on the device |
 | `js/click.js` | The one click: the iPod's wheel, the Game, Sing |
+| `js/number-dials.js` | The dials for a number of many digits, one for each digit, on the shared carousel: the amount on Send |
 | `js/circle-pages.js` | The pages to read inside the circle: Verify it, Offline copy |
 | `js/circle-about.js` | About inside the circle: the version, when it was released, and the row that says why Jonemo is safe |
 | `js/circle-sound.js` | The Sound test inside the circle |

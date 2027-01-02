@@ -1,5 +1,5 @@
 /* styles_defaults.h - made by tools/styles11_data.mjs from the app's shared/styles.js. Do not edit by hand. */
-/* SHA-256 of shared/styles.js: 634f26b40d17fbdf784c4b893643965be5f97889dca4d998f726bc3575213255 */
+/* SHA-256 of shared/styles.js: c522bebdf8c404ff77bf02385c5e883f4c85252b1de7ce0071cc0c6c41d9bdf9 */
 #pragma once
 #define STY_MO_THROW_REAL 6.3000f
 #define STY_MO_THROW_HARD 30.0000f
@@ -920,11 +920,11 @@
 #define STY_CHANGE_SWELL 0.1000f
 #define STY_CHANGE_ANEW 0.9000f
 #define STY_CHANGE_COMES 0.5000f
-#define STY_KEEP_X 32
-#define STY_KEEP_LOCK_X 220
-#define STY_KEEP_Y 130
-#define STY_KEEP_ROW 34
-#define STY_KEEP_SAYS_Y 240
+#define STY_KEEP_X 20
+#define STY_KEEP_LOCK_X 234
+#define STY_KEEP_Y 119
+#define STY_KEEP_ROW 31
+#define STY_KEEP_SAYS_Y 242
 #define STY_KEEP_GAP 7
 #define STY_KEEP_MS 280
 #define STY_KEEP_COME_MS 240
@@ -1012,37 +1012,49 @@
 #define STY_SPIN_PEGS_REACH 4.7000f
 #define STY_SPIN_PEGS_HZ 7.0000f
 #define STY_SPIN_PEGS_DAMP 0.2200f
-#define STY_SPIN_LOOK_IN 110.0000f
-#define STY_SPIN_LOOK_OUT 153.0000f
-#define STY_SPIN_LOOK_LANE 127.0000f
-#define STY_SPIN_LOOK_FONT (&lv_font_montserrat_16)
-#define STY_SPIN_LOOK_SIZE 0.8000f
+#define STY_SPIN_LOOK_IN 128.0000f
+#define STY_SPIN_LOOK_OUT 180.0000f
+#define STY_SPIN_LOOK_LANE 158.0000f
+#define STY_SPIN_LOOK_FONT (&lv_font_montserrat_18)
+#define STY_SPIN_LOOK_PX 20.0f
+#define STY_SPIN_LOOK_FACE 18.0f
+#define STY_SPIN_LOOK_SIZE 0.9500f
+#define STY_SPIN_LOOK_NUMBER_INK 0.6200f
 #define STY_SPIN_LOOK_SHADE0 0.1000f
-#define STY_SPIN_LOOK_SHADE1 0.3600f
-#define STY_SPIN_LOOK_PEG_AT 147.0000f
+#define STY_SPIN_LOOK_SHADE1 0.1000f
+#define STY_SPIN_LOOK_PEG_AT 134.0000f
 #define STY_SPIN_LOOK_PEG_R 2.3000f
 #define STY_SPIN_LOOK_PEG_INK 0.8000f
 #define STY_SPIN_LOOK_RIM 0.5000f
-#define STY_SPIN_LOOK_TIP_AT 170.0000f
-#define STY_SPIN_LOOK_TIP 29.0000f
+#define STY_SPIN_LOOK_TIP_AT 103.0000f
+#define STY_SPIN_LOOK_TIP 37.0000f
 #define STY_SPIN_LOOK_TIP_W 9.5000f
-#define STY_SPIN_ROLL_HIGH 62.0000f
-#define STY_SPIN_ROLL_FADE 20.0000f
-#define STY_SPIN_ROLL_SPEED0 4.0000f
-#define STY_SPIN_ROLL_SPEED1 12.0000f
-#define STY_SPIN_ROLL_SMEAR0 4.0000f
-#define STY_SPIN_ROLL_SMEAR1 34.0000f
-#define STY_SPIN_ROLL_INK 0.8500f
-#define STY_SPIN_SAY_TITLE_Y -72.0000f
+#define STY_SPIN_LOOK_WINDOW_W 37.0000f
+#define STY_SPIN_LOOK_WINDOW_HIGH 25.0000f
+#define STY_SPIN_LOOK_WINDOW_ROUND 8.0000f
+#define STY_SPIN_LOOK_WINDOW_LINE 2.2000f
+#define STY_SPIN_ROLL_W 100.0000f
+#define STY_SPIN_ROLL_HIGH 84.0000f
+#define STY_SPIN_ROLL_FADE 22.0000f
+#define STY_SPIN_SAY_TITLE_Y -94.0000f
 #define STY_SPIN_SAY_TITLE_FONT (&lv_font_montserrat_14)
-#define STY_SPIN_SAY_AT_Y -48.0000f
+#define STY_SPIN_SAY_TITLE_PX 16.0f
+#define STY_SPIN_SAY_TITLE_FACE 14.0f
+#define STY_SPIN_SAY_AT_Y -68.0000f
 #define STY_SPIN_SAY_AT_FONT (&lv_font_montserrat_18)
-#define STY_SPIN_SAY_NUMBER_Y -8.0000f
+#define STY_SPIN_SAY_AT_PX 20.0f
+#define STY_SPIN_SAY_AT_FACE 18.0f
+#define STY_SPIN_SAY_NUMBER_Y 0.0000f
 #define STY_SPIN_SAY_NUMBER_FONT &percent_48
-#define STY_SPIN_SAY_LAST_Y 30.0000f
+#define STY_SPIN_SAY_NUMBER_PX 64.0f
+#define STY_SPIN_SAY_LAST_Y 56.0000f
 #define STY_SPIN_SAY_LAST_FONT (&lv_font_montserrat_14)
-#define STY_SPIN_SAY_HINT_Y 60.0000f
+#define STY_SPIN_SAY_LAST_PX 16.0f
+#define STY_SPIN_SAY_LAST_FACE 14.0f
+#define STY_SPIN_SAY_HINT_Y 86.0000f
 #define STY_SPIN_SAY_HINT_FONT (&lv_font_montserrat_14)
+#define STY_SPIN_SAY_HINT_PX 16.0f
+#define STY_SPIN_SAY_HINT_FACE 14.0f
 #define STY_SPIN_SAY_W 190.0000f
 /* Settings > General > About: parts of the glass from its middle, and px */
 #define STY_ABOUT_TOP -0.5850f
@@ -1088,7 +1100,7 @@
 #define STY_ROAM_OUT_FONT (&lv_font_montserrat_28)
 #define STY_ROAM_BOTH_R { 38, 30 }
 #define STY_ROAM_BOTH_AT { { 62, 84 }, { -66, 96 } }
-/* Settings > General > Reset: seconds, and parts of the glass from its middle */
+/* Settings > Security > Reset: seconds, and parts of the glass from its middle */
 #define STY_ERASE_HOLD_S 5.0000f
 #define STY_ERASE_COUNT_S 10.0000f
 #define STY_ERASE_EMPTY_S 0.3500f
@@ -1289,6 +1301,7 @@
 #define STY_SIGN_AT_LOW { 0.0000f, 0.4500f }
 #define STY_SIGN_AT_PAGE { 0.0000f, 0.4800f }
 #define STY_SIGN_AT_SEND { 0.6700f, -0.0600f }
+#define STY_SIGN_AT_SEND_TO -0.3350f
 #define STY_SIGN_AT_EYE { -0.7400f, -0.1500f }
 #define STY_SIGN_AT_UNDER_CODE { 0.0000f, 0.6000f }
 #define STY_SIGN_AT_RECORD { { 0.0000f, 0.1500f }, { 0.5000f, 0.3600f } }

@@ -711,7 +711,7 @@ LANG.words({   // the device's own texts, and those that have less room there; t
 "USDC and USDT: tap the network's name to change it": "USDC ו-USDT: הקישו על שם הרשת כדי להחליף",
 "Keep it": "להשאיר",
 "Should this device go online?": "שהמכשיר הזה יתחבר לרשת?",
-"It stays after a restart. Whoever\nfinds the device can spend your coins.": "זה נשאר אחרי הפעלה מחדש. מי שימצא\nאת המכשיר יוכל להוציא את המטבעות.",
+"It stays after a restart. Whoever finds\nthe device can spend your coins.": "זה נשאר אחרי הפעלה מחדש. מי שימצא\nאת המכשיר יוכל להוציא את המטבעות.",
 "Simulator: Glass, for circles you can see through": "סימולטור: זכוכית, לעיגולים שקופים",
 "Swipe up and down for that network's addresses": "החליקו למעלה ולמטה לכתובות של אותה רשת",
 "Erase both?": "למחוק את שניהם?",

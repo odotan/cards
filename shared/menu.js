@@ -770,7 +770,7 @@ window.SHARED_MENU = {
    "about": "Four circles, and Wi-Fi on Jonemo. What only one of the two has stands on its own page: on",
    "items": [
     {"id": "general", "label": "General", "look": ["Starlight", false], "r": 58, "on": ["web", "puck"]},
-    {"id": "security", "label": "Security", "look": ["Silver", true], "r": 56, "on": ["web", "puck"], "when": "open", "about": "web: only with a wallet open, since there is nothing on it before"},
+    {"id": "security", "label": "Security", "look": ["Silver", true], "r": 56, "on": ["web", "puck"]},
     {"id": "screen", "label": "Display", "look": ["Glacier", true], "r": 54, "on": ["web", "puck"]},
     {"id": "avatars", "label": "Avatar", "look": ["Burgundy", true], "r": 50, "on": ["web", "puck"]},
     {"id": "wifi", "label": "Wi-Fi", "look": ["Citrus", false], "r": 48, "on": ["puck"], "about": "The network it joins to look for new versions and amounts; the web app has the phone's"}
@@ -784,7 +784,6 @@ window.SHARED_MENU = {
     {"id": "about", "label": "About", "look": ["Glacier", false], "r": 58, "on": ["web", "puck"]},
     {"id": "clock", "label": "Date & Time", "look": ["Lavender", true], "r": 60, "on": ["puck"]},
     {"id": "language", "label": "Language", "look": ["Citrus", false], "r": 54, "on": ["web", "puck"], "about": "Left out as long as there is only one"},
-    {"id": "reset", "label": "Reset", "look": ["Burgundy", true], "r": 56, "on": ["web", "puck"]},
     {"id": "home_screen", "label": "Add to Home Screen", "look": ["Lavender", false], "r": 52, "on": ["web"], "when": "can_add", "about": "Only where it can be done, and not once the app runs from there (js/circle-add.js)"},
     {"id": "advanced", "label": "Advanced", "look": ["Starlight", false], "r": 50, "on": ["web", "puck"], "when": "testing", "about": "All the switches that aren't the user's"},
     {"id": "testing", "label": "Developer", "look": ["Sage", true], "r": 46, "on": ["web", "puck"], "when": "show_tests", "about": "The last and the smallest: experiments that most likely go"}
@@ -838,7 +837,7 @@ window.SHARED_MENU = {
     "no_room": "Not enough memory", "no_room_says": "Wait a moment and try again. If this stays, turn the device off and on.", "no_room_button": "Try again",
     "fault": "Not checked", "fault_says": "Jonemo could not write the try down, so it did not look. This did not count.",
     "gone": "Erased", "gone_says": "That was the tenth wrong PIN. The seed phrase is gone from the device. Only your written words bring it back.",
-    "unread": "The lock can't be read", "unread_says": "Nothing was erased. Get the newest version, or reset the device in Settings, General.",
+    "unread": "The lock can't be read", "unread_says": "Nothing was erased. Get the newest version, or reset the device in Settings, Security.",
     "turn_off": "Turn the PIN off?", "turn_off_says": "The seed phrase then lies on the device unlocked, as before.", "turn_off_button": "Turn off", "turned_off": "The PIN is off",
     "forget_too": "This turns the PIN off too."
    }
@@ -911,13 +910,13 @@ window.SHARED_MENU = {
   },
   "reset": {
    "title": "Reset",
-   "about": "Settings > General > Reset, on the web app and on Jonemo. Switches, all off whenever the page is opened from General, and one button, dim until one is on. Then a page that stands still and says what goes, by the switches that are on (ask, says), with Next. Then the two circles that bounce about (shared/styles.js roam), over the same question and one short line (line; on the device bare_line where there is no seed phrase,): each is to be held, one after the other, and the first is forgotten when the second takes too long. Then a countdown with Press to cancel reset, the ring running back, and what is lost with it: lose, with more than one wallet lose_more, and lose_card where only a backup on the card goes; a page back cancels too, and nothing is erased before 0. How long, and where all of it stands: shared/styles.js erase. {rec}: what the voice recorder keeps, or nothing. A wallet's own Delete, with more than one, is the same page",
+   "about": "Settings > Security > Reset, on the web app and on Jonemo. Switches, all off whenever the page is opened from Security, and one button, dim until one is on. Then a page that stands still and says what goes, by the switches that are on (ask, says), with Next. Then the two circles that bounce about (shared/styles.js roam), over the same question and one short line (line; on the device bare_line where there is no seed phrase,): each is to be held, one after the other, and the first is forgotten when the second takes too long. Then a countdown with Press to cancel reset, the ring running back, and what is lost with it: lose, with more than one wallet lose_more, and lose_card where only a backup on the card goes; a page back cancels too, and nothing is erased before 0. How long, and where all of it stands: shared/styles.js erase. {rec}: what the voice recorder keeps, or nothing. A wallet's own Delete, with more than one, is the same page",
    "rows": [
     { "id": "memory", "label": "The device's memory", "ask": "Erase the memory?", "says": "Your settings and seed phrase will be deleted. Only your paper or a copy on a card brings it back.", "more": "Your settings and every seed phrase will be deleted. Only your paper or copies on a card bring them back.", "bare": "Your settings will be deleted. No seed phrase is on the device.", "line": "Your seed phrase goes too.", "bare_line": "All your settings go.", "on": ["puck"] },
     { "id": "card", "label": "The SD card", "none": "No SD card in", "ask": "Erase the SD card?", "says": "Everything on it will be deleted: recordings{rec} and every copy of a wallet.", "line": "Everything on it goes.", "on": ["puck"] },
     { "id": "app", "label": "The app's memory", "ask": "Erase the app's memory?", "says": "Settings, colors, balances and the watch key will be deleted. Only your paper brings your wallet back.", "line": "Your wallet goes too.", "on": ["web"] }
    ],
-   "both": { "ask": "Erase both?", "says": "Everything on both will be deleted, your seed phrase too. Only your paper brings it back.", "more": "Everything on both will be deleted, every seed phrase too. Only your paper brings them back.", "bare": "Everything on both will be deleted, even a seed phrase on the card.", "line": "Everything on both goes." },
+   "both": { "ask": "Erase device memory and SD card?", "says": "Your seed phrase will be deleted from both. Only your paper brings it back.", "more": "Your seed phrases will be deleted from both. Only your paper brings them back.", "bare": "Everything on both will be deleted, even a seed phrase on the card.", "line": "Everything on both goes." },
    "seed": { "ask": "Delete {name}?", "says": "Its seed phrase will be deleted from the device. Only your paper or a copy on a card brings it back.", "line": "Its seed phrase goes too." },
    "words": { "button": "Reset", "hold": "Hold for {n} sec", "keep": "Hold", "in": "Resetting in", "now": "Resetting", "cancel": "Press to cancel reset", "lose": "You will need your original words, or you will not be able to restore your coins.", "lose_more": "You will need the original words of every wallet, or you will not be able to restore your coins.", "lose_card": "The backup on the card will be deleted too. Without another copy of your words, you will not be able to restore your coins.", "done": "Erased", "restarts": "Restarting", "failed": "Not erased", "failed_card": "The SD card could not be erased. Check it is in properly and try again.", "failed_memory": "The device's memory could not be erased. Try again.", "card_done": "The SD card is empty now." }
   },
@@ -1046,7 +1045,8 @@ window.SHARED_MENU = {
     {"id": "backup", "label": "Backup", "look": ["Glacier", true], "r": 60, "on": ["puck"], "about": "The copies of wallets on the SD card: screens.card_wallets. No copy yet stands under its name while a wallet has none, and then screens.backup comes first"},
     {"id": "forget", "label": "Save seed phrase\nto device memory", "look": ["Citrus", false], "on": ["puck"], "toggle": {"key": "forget", "names": ["Off", "On"], "asks": "The switch shows the setting turned round: on while forget is 0. Off, a seed lives in working memory only and is gone at a restart or when the power goes; turning it off deletes the seed kept on the device, so with one kept it asks first. The first setup asks the same (words.js keep) and sets it"}},
     {"id": "keep_card", "label": "Save seed phrase\nto SD card", "look": ["Citrus", true], "on": ["puck"], "toggle": {"key": "keep_card", "names": ["Off", "On"]}, "about": "On, every seed phrase that is made or entered gets a copy on an SD card, and where none is kept on the device a start asks for the card. The first setup asks the same. Turned on with a wallet open, its copy is made at once"},
-    {"id": "add_wallet", "label": "Add another wallet", "look": ["Lavender", false], "r": 60, "on": ["web", "puck"], "when": "open", "about": "One wallet is the usual way, and only here can there be more: with two or more this circle is Wallets. when: only with a wallet open"}
+    {"id": "add_wallet", "label": "Add another wallet", "look": ["Lavender", false], "r": 60, "on": ["web", "puck"], "when": "open", "about": "One wallet is the usual way, and only here can there be more: with two or more this circle is Wallets. when: only with a wallet open"},
+    {"id": "reset", "label": "Reset", "look": ["Burgundy", true], "r": 56, "on": ["web", "puck"], "about": "Here and not under General, as an iPhone has it: it is about the seed phrase. Somebody who forgot the PIN gets to it from the page that asks for it"}
    ]
   },
   "update": {

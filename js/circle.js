@@ -516,8 +516,8 @@
     scan: () => ({ zoom: 1.35, dense: true, title: LANG(TEXT.pages.scan), foot: tr(camMsg), footLow: true, paint: (g, cx, cy, R) => { if (camPart && !camMsg) says((camWide(R) / 2 + ARC.top * R) / 2, LANG(TEXT.common.part_n_all, { n: camPart[0], all: camPart[1] }), 'work', camPart[0] / camPart[1]); }, balls: [] }),
     // v1.0.327: Settings as on the puck. Colors moved here from the first screen.
     settings: () => ({ map: true, title: menuTitle('settings'), get sub() { return top1.first ? MENU.swipes.on : undefined; }, balls: menuBalls('settings', { general: { go: 'general' }, avatars: { go: 'avatars' }, security: { go: 'security' }, screen: { go: 'screen' } }) }),
-    general: () => ({ map: true, title: menuTitle('general'), balls: menuBalls('general', { about: { go: 'about' }, reset: { go: 'reset', pre: () => RS.fresh() }, home_screen: AD.item, language: { go: 'language' }, advanced: { go: 'advanced' }, testing: { go: 'testing' } }) }),
-    security: () => ({ map: true, title: menuTitle('security'), balls: menuBalls('security', { add_wallet: MW.several() ? { label: MENU.screens.wallets.title, go: 'wallets' } : { go: 'another' } }) }),
+    general: () => ({ map: true, title: menuTitle('general'), balls: menuBalls('general', { about: { go: 'about' }, home_screen: AD.item, language: { go: 'language' }, advanced: { go: 'advanced' }, testing: { go: 'testing' } }) }),
+    security: () => ({ map: true, title: menuTitle('security'), balls: menuBalls('security', { add_wallet: MW.several() ? { label: MENU.screens.wallets.title, go: 'wallets' } : { go: 'another' }, reset: { go: 'reset', pre: () => RS.fresh() } }) }),
     screen: () => ({ map: true, title: menuTitle('screen'), balls: menuBalls('screen', { face: { go: 'face' }, colors: { go: 'palettes' }, page_face: { go: 'page_face' }, timing: { go: 'timing' } }) }),
     testing: () => ({ map: true, title: menuTitle('testing'), balls: menuBalls('testing', { swap: { go: 'swaps' }, recorder: { go: 'recorder', pre: VR.load }, link: { go: 'link', into: [BACK_C, NAVY] }, ...Object.fromEntries(['game', 'sing', 'ipod', 'line'].map(id => [id, { go: id, pre: () => EX.enter(id) }])), video: { go: 'video' }, simulator: { go: 'sim' }, sound: { go: 'sound_test' } }) }),
     advanced: () => ({ map: true, title: menuTitle('advanced'), balls: menuBalls('advanced', { tapzoom: { note: '+' + tapStep() + '%', act: nextStep }, view_size: { act: () => go('size'), note: getSet('view_size') + '%' } }) }),
@@ -792,7 +792,7 @@
   // v1.0.337: a screen opened from a circle is that circle, grown: it takes its color and ink
   let tints = [null], saved = [], age = 0;
   function startAt(name) { const d = name && MENU.screens.home_open.items.find(i => i.id === name); stack = ['home']; tints = [null]; saved = []; if (name) { stack.push(name); const ci = d ? lookIndex(d.look[0]) : 0; tints.push(d ? lookOf(pal()[ci % pal().length], !!d.look[1], ci) : null); } show(); }   // Home, or straight to a page under it
-  function go(name, c) { wentBack = false; peeks.of = null; toRest(); if (c === undefined || c === null) c = lastPress; c = pageTint(name, c); saved[stack.length - 1] = { D, tint: tints[stack.length - 1], balls: balls.map(b => ({ label: b.label, x: b.x, y: b.y, r: b.r, c: b.ci !== undefined ? b.ci : b.c, pair: b.pair || b.shown, back: b.back, go: b.go, arg: b.arg, icon: b.icon, tick: b.tick, inv: b.inv })) }; stack.push(name); tints[stack.length - 1] = c === undefined ? null : c; show(); }
+  function go(name, c) { wentBack = false; peeks.of = null; toRest(); if (c === undefined || c === null) c = lastPress; c = pageTint(name, c); saved[stack.length - 1] = { D, tint: tints[stack.length - 1], balls: balls.map(b => ({ label: b.label, spot: b.spot, x: b.x, y: b.y, r: b.r, c: b.ci !== undefined ? b.ci : b.c, pair: b.pair || b.shown, back: b.back, go: b.go, arg: b.arg, icon: b.icon, tick: b.tick, inv: b.inv })) }; stack.push(name); tints[stack.length - 1] = c === undefined ? null : c; show(); }
   const isDoor = (b, name) => b.leads === name || b.go === name && (b.arg === undefined || !CW || b.arg === CW.door(name));   // the circle a screen came out of; the coins' circles all open the address screen
   let dropped = [], homeAt = -1e9;   // the screens that this Back passes by; when the last Back came to its end
   const tooSoon = b => !!b.back && !!b.go && performance.now() - homeAt < ARC.wait_ms;   // one Back too many opens nothing: Home's arc waits a moment
@@ -813,11 +813,12 @@
   function redraw() { cur = S[stack[stack.length - 1]](); paintHits(); layFields(); mapAgain(); }
   // v1.1.403: a screen whose marbles depend on something that changes while it is open (which coin, whether the wallet is
   // ready) says so with live; the marbles that stay keep their places, new ones drop in
+  const sameBall = (a, b) => a.spot || b.spot ? a.spot === b.spot : a.label === b.label;   // spot: a circle whose word and doing change with what is on the page, and that keeps its place, size and color: the big one and the small one of Send
   let seenLive = null;
   function sync() {
     cur = S[stack[stack.length - 1]](); seenLive = cur.live ? cur.live() : null; const R = D / 2, want = cur.balls;
-    balls = balls.filter(b => b.back || b.eaten > .01 || want.some(q => q.label === b.label));
-    want.forEach((q, i) => { if (q.arc) return; const b = balls.find(o => o.label === q.label); if (b) { b.act = q.act; b.go = q.go; b.pre = q.pre; if (cur.map) { b.note = q.note; b.c = q.c; b.inv = q.inv; } return; }
+    balls = balls.filter(b => b.back || b.eaten > .01 || want.some(q => sameBall(q, b)));
+    want.forEach((q, i) => { if (q.arc) return; const b = balls.find(o => sameBall(o, q)); if (b) { b.act = q.act; b.go = q.go; b.pre = q.pre; if (b.label !== q.label) { b.label = q.label; b.name = undefined; if (b.el) b.el.textContent = hitName(b); } if (cur.map) { b.note = q.note; b.c = q.c; b.inv = q.inv; } return; }
       balls.push({ ...q, r: q.rf ? q.rf * R : Math.min(q.r, MAX_R) * k(), x: W / 2 + (((i * 37) % 7) / 7 - .45) * Math.min(W, D) * .55, y: H / 2 - R - 60 * k(), vx: 0, vy: 0, fresh: true }); });
     settled = 0; for (const b of balls) if (!b.back) b.sleep = false;
     if (cur.map) { const at = b => b.back ? 99 : b.eaten ? 98 : want.findIndex(o => o.label === b.label); balls.sort((a, b) => at(a) - at(b)); }
@@ -854,11 +855,11 @@
     if (on) list.push({ ...on, back: true, pair: cur.eyes ? baseTurned() : lookOf(pal()[on.c % pal().length], on.inv, on.c) });   // what a menu puts in the arc, in its own pair; what his smile opens is in the smile's color
     balls = list.map((b, i) => ({ ...b, r: (b.rf ? b.rf * R : Math.min(b.r, MAX_R) * k()) * less, x: cx + (b.from === undefined ? (((i * 37) % 7) / 7 - .45) * Math.min(W, Dto) * .55 : b.from * R), y: H / 2 - R - (b.rf ? b.rf * R : b.r * k()) - 10 - i * 42 * k(), vx: b.from === undefined ? (((i * 53) % 9) - 4) * 8 : 0, vy: 0 }));   // from: over which side it comes down
     for (const b of balls) if (b.back) { b.rise = 1; arcPlace(b, cx, H / 2, R); } else if (b.fix) { b.x = cx + b.fix[0] * R; b.y = H / 2 + fixY(b) * R; b.vx = b.vy = 0; }
-    if (keep) for (const b of balls) { const o = keep.find(q => q.label === b.label); if (o && !b.back) { b.x = o.x; b.y = o.y; b.vx = b.vy = 0; b.inv = o.inv; } }
+    if (keep) for (const b of balls) { const o = keep.find(q => sameBall(q, b)); if (o && !b.back) { b.x = o.x; b.y = o.y; b.vx = b.vy = 0; b.inv = o.inv; } }
     if (looks && looks.id === id) for (const b of balls) if (b.inv === undefined) b.inv = looks.inv[b.label];
     const alone = cur.map ? [] : balls.filter(b => !b.back && !b.fix && !b.dot && !b.acts); if (alone.length === 1 && !alone[0].own) { const b = alone[0], t = theme() || { paper: NAVY, ink: BACK_C }; b.r = ST.one_button.r * R * less; b.x = cx; if (!b.look && !b.pair) b.pair = [t.ink, t.paper]; }   // the one button of a page: always as big, in the page's two colors the other way round
     settled = 0; if (cur.map) { layPut(); for (const b of balls) if (!b.back) { b.x = b.sx; b.y = b.sy; b.r = b.sr; b.vx = b.vy = 0; } }
-    else if (!keep || balls.some(b => !b.back && !b.fix && !keep.some(q => q.label === b.label))) { const f = film;   // one that wasn't there before comes down among the others
+    else if (!keep || balls.some(b => !b.back && !b.fix && !keep.some(q => sameBall(q, b)))) { const f = film;   // one that wasn't there before comes down among the others
       film = null; hurry = true; for (let i = 0; i < (calm ? 400 : 300); i++) step(1 / 60); hurry = false; film = f; }
     for (const b of balls) if (!b.back) { b.in = b.sleep = true; b.vx = b.vy = 0; }
     tintBalls();

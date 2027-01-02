@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.664",
+   "board": "big",
+   "file": "jonemo-big-v1.1.664.bin",
+   "sha256": "79657b07f4acabe6d53bd7c9f16ff7b9102ae55535f38e2da9be30bbf59c8cf8",
+   "date": "2027-01-02",
+   "what": "Spare servers for the amounts, the seed wheel with its window, Reset under Security"
+ },
+ {
    "version": "1.1.662",
    "board": "big",
    "file": "jonemo-big-v1.1.662.bin",
    "sha256": "352a6516dce7db56f8341af0e0aa260ce515323990288c279b04003bf8ed2340",
    "date": "2027-01-01",
+   "signed": "2027-01-01T21:13:45Z",
    "what": "Settings > Display > On every page has check marks for Eyes and Clock, both can be on, and the clock is Digital or Analog in three sizes"
  },
  {

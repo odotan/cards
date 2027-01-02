@@ -497,7 +497,7 @@ LANG.words({   // the device's own texts, and those that have less room there; t
 "Keep typing": "Печатать дальше",
 "No SD card": "Нет SD-карты",
 "On the other device": "На другом устройстве",
-"It stays after a restart. Whoever\nfinds the device can spend your coins.": "Остаётся после перезапуска. Кто найдёт\nустройство, потратит твои монеты.",
+"It stays after a restart. Whoever finds\nthe device can spend your coins.": "Остаётся после перезапуска. Кто найдёт\nустройство, потратит твои монеты.",
 "Can't read the SD card": "SD-карта не читается",
 "Could not make the key for this transaction.": "Не удалось создать ключ для этой транзакции.",
 "This transaction is for another Ethereum network (chain %d).": "Эта транзакция для другой сети Ethereum (цепь %d).",

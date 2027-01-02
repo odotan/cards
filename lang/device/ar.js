@@ -497,7 +497,7 @@ LANG.words({   // the device's own texts, and those that have less room there; t
 "Keep typing": "متابعة الكتابة",
 "No SD card": "لا بطاقة SD",
 "On the other device": "على الجهاز الآخر",
-"It stays after a restart. Whoever\nfinds the device can spend your coins.": "تبقى بعد إعادة التشغيل. من يجد\nالجهاز يستطيع إنفاق عملاتكم.",
+"It stays after a restart. Whoever finds\nthe device can spend your coins.": "تبقى بعد إعادة التشغيل. من يجد\nالجهاز يستطيع إنفاق عملاتكم.",
 "Can't read the SD card": "تعذرت قراءة بطاقة SD",
 "Could not make the key for this transaction.": "تعذر إنشاء المفتاح لهذه المعاملة.",
 "This transaction is for another Ethereum network (chain %d).": "هذه المعاملة لشبكة إيثريوم أخرى (السلسلة %d).",

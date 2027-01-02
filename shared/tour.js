@@ -53,7 +53,7 @@ window.SHARED_TOUR = {
     {"pic": "wifi", "at": [[0, 107, 84]]},
     {"eyes": 23, "at": [[0, 258, 128]], "look": [[0, -0.9, 0.5], [1.2, -0.9, 0.5], [2.2, -0.7, 0.9], [3.2, 0.3, -0.9], [4, 0.9, -0.5]]},
     {"pic": "key", "at": [[0, 92, 166, 0.9], [1.2, 92, 166, 0.9], [2.2, 176, 178, 0.9], [2.7, 216, 92, 0.9], [3.2, 262, 62, 0.9], [3.9, 330, 20, 0.9, 0]]} ] },
-  { "say": ["You open Jonemo on an", "old phone too, and turn on", "airplane mode there."], "s": 7.5, "art": [
+  { "say": ["You open Jonemo on a", "spare phone too, and turn", "on airplane mode there."], "s": 7.5, "art": [
     {"pic": "phone", "at": [[0, 180, 157]]},
     {"pic": "wifi", "at": [[0, 180, 78], [2.4, 180, 78], [2.7, 180, 78, 0.7, 0]]},
     {"pic": "plane", "at": [[0, 180, 120, 0.9, 0], [2.7, 180, 100, 0.9, 0], [3.2, 180, 76, 0.9, 1]]},
@@ -152,7 +152,7 @@ window.SHARED_TOUR = {
     {"pic": "wifi", "at": [[0, 180, 78]]},
     {"eyes": 14.5, "at": [[0, 180, 142]], "look": [[0, 0.9, -0.3], [1.4, 0.9, -0.3], [1.7, -0.9, 0], [3, -0.9, 0], [3.3, 0, 0.8], [4.4, 0, 0.8], [4.7, 0.9, -0.3]], "loop": 4.7},
     {"pic": "key", "at": [[0, 163, 184, 0.72]]} ] },
-  { "say": ["There's also a dedicated", "offline device, a small round", "puck, which is why", "the app is round."], "s": 9, "move": [0, -22, 0.92], "art": [
+  { "say": ["There's also a dedicated", "offline device. It's small", "and round, which is why", "the app is round."], "s": 9, "move": [0, -22, 0.92], "art": [
     {"pic": "phone", "at": [[0, 101, 157]]},
     {"pic": "wifi", "at": [[0, 101, 78]]},
     {"pic": "app", "at": [[0, 101, 160]]},

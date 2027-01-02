@@ -1,5 +1,5 @@
 /* tour_data.h - made by tools/tour_data.mjs from the app's shared/tour.js. Do not edit by hand. */
-/* SHA-256 of shared/tour.js: 8906c9b49b7d8741f1227781131cadd1075d873439d1bde271a7e3532bd58be6 */
+/* SHA-256 of shared/tour.js: dc72154fa4c63a323a8370c83fb026c1321a2de0f2a338467c68161bab7d9af5 */
 #pragma once
 #include "tour.h"
 #define TOUR_LINE "What is Jonemo?"
@@ -124,7 +124,7 @@ static const tour_item TOUR_ITEM[] = {
 static const tour_scene TOUR_SCENE[] = {
     { { "I'm Jonemo. I look after","the keys to your coins." }, 2, "I'm Jonemo. I look after the keys to your coins.", 6.0f, { 0.0f,0.0f,1.0f }, NULL, -1, 0, 2 },
     { { "Keys on an online phone","can be stolen." }, 2, "Keys on an online phone can be stolen.", 5.5f, { 0.0f,0.0f,1.0f }, NULL, -1, 2, 4 },
-    { { "You open Jonemo on an","old phone too, and turn on","airplane mode there." }, 3, "You open Jonemo on an old phone too, and turn on airplane mode there.", 7.5f, { 0.0f,0.0f,1.0f }, NULL, -1, 6, 5 },
+    { { "You open Jonemo on a","spare phone too, and turn","on airplane mode there." }, 3, "You open Jonemo on a spare phone too, and turn on airplane mode there.", 7.5f, { 0.0f,0.0f,1.0f }, NULL, -1, 6, 5 },
     { { "It makes your words.","You write them on paper","and check them." }, 3, "It makes your words. You write them on paper and check them.", 8.0f, { 0.0f,0.0f,1.0f }, NULL, -1, 11, 16 },
     { { "You scan the \"watch key\"","with your online phone. It","can see your coins, but","not spend them." }, 4, "You scan the \"watch key\" with your online phone. It can see your coins, but not spend them.", 9.0f, { 0.0f,-22.0f,0.92f }, NULL, -1, 27, 8 },
     { { "Now coins can come in","to your address." }, 2, "Now coins can come in to your address.", 6.5f, { 0.0f,0.0f,1.0f }, NULL, -1, 35, 6 },
@@ -134,5 +134,5 @@ static const tour_scene TOUR_SCENE[] = {
     { { "The online device scans it and","shows you the transaction","again. You confirm,","and it's sent." }, 4, "The online device scans it and shows you the transaction again. You confirm, and it's sent.", 9.0f, { 0.0f,-22.0f,0.92f }, NULL, -1, 63, 10 },
     { { "Once the coins are sent, you can","erase the offline device. Your","keys are gone from it, and","your paper can bring them","back at any time." }, 5, "Once the coins are sent, you can erase the offline device. Your keys are gone from it, and your paper can bring them back at any time.", 12.0f, { 0.0f,-46.0f,0.8f }, NULL, -1, 73, 18 },
     { { "For situations where it's","okay to have your keys on","an online device, the app","can do the entire flow. The","app is client-side only, so","your keys never leave","that device." }, 7, "For situations where it's okay to have your keys on an online device, the app can do the entire flow. The app is client-side only, so your keys never leave that device.", 14.0f, { 0.0f,-72.0f,0.6f }, "client-side only", 0, 91, 4 },
-    { { "There's also a dedicated","offline device, a small round","puck, which is why","the app is round." }, 4, "There's also a dedicated offline device, a small round puck, which is why the app is round.", 9.0f, { 0.0f,-22.0f,0.92f }, NULL, -1, 95, 7 } };
+    { { "There's also a dedicated","offline device. It's small","and round, which is why","the app is round." }, 4, "There's also a dedicated offline device. It's small and round, which is why the app is round.", 9.0f, { 0.0f,-22.0f,0.92f }, NULL, -1, 95, 7 } };
 static const struct { const char *title, *text; } TOUR_PAGE[] = { { "Client-side only", "Client-side only means that your keys are made and your payments are signed locally, on your own device. Nobody else ever gets your keys." } };

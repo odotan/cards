@@ -4,7 +4,7 @@
    of its 360, degrees and seconds; words: shared/words.js spin. js/circle.js calls window.CIRCLE_SPIN(api) once; start(count) begins anew, give(words) has the phrase. */
 window.CIRCLE_SPIN = api => {
   'use strict';
-  const P = window.SHARED_STYLES.spin, L = P.look, RO = P.roll, Y = P.say, TEXT = window.TEXT, N = P.n, BITS = Math.log2(N), TAU = Math.PI * 2, mid = (a, b, t) => a + (b - a) * t, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), now = () => performance.now() / 1000;
+  const P = window.SHARED_STYLES.spin, L = P.look, RO = P.roll, Y = P.say, TEXT = window.TEXT, N = P.n, BITS = Math.log2(N), TAU = Math.PI * 2, mid = (a, b, t) => a + (b - a) * t, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), now = () => performance.now() / 1000, AT = 90, PITCH = TAU * L.lane / N;   // AT: where the number counts, degrees from the top: the right. PITCH: from one number to the next, px
   const noise = n => crypto.getRandomValues(new Uint8Array(n)), chance = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
   // ---------- how it turns: main/spin_wheel.h ----------
   const far = v => v / P.drag - P.rub / P.drag ** 2 * Math.log(1 + P.drag * v / P.rub), speedFor = way => { let a = 0, b = P.most; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (far(m) < way) a = m; else b = m; } return b; };   // how far a wheel of that speed still goes, and the speed for so far
@@ -26,14 +26,14 @@ window.CIRCLE_SPIN = api => {
     if (!w.thrown) { w.ang += (w.from - w.ang) * (1 - Math.exp(-dt / P.back_s)); if (Math.abs(w.from - w.ang) > .3) return ''; w = still(w.from); return 'back'; }
     w.ang += w.v * dt; const s = w.v > 0 ? 1 : -1; w.v -= s * (Math.abs(w.v) * P.drag + P.rub) * dt; if (w.v * s > P.rest) return ''; w.v = 0; w.turns = w.thrown = false; return 'stops';
   }
-  const at = () => Math.round(((-w.ang % 360 + 360) % 360) * N / 360) % N;   // the number under the pointer, from 0
+  const at = () => Math.round((((AT - w.ang) % 360 + 360) % 360) * N / 360) % N;   // the number in the window, from 0
   // ---------- how it is seen: slower than it flies, so that one sees it turn; the pegs push the pointer aside; main/spin_wheel.h spin_seen, main/ui.c sp_pegs, sp_paint ----------
-  const eye = { off: 0, ang: 0, step: 0 }, seen = { ang: 0, smear: 0, bend: 0, back: 0, fast: 0, roll: 0, rolls: 0 };
+  const eye = { off: 0, ang: 0, step: 0 }, seen = { ang: 0, smear: 0, bend: 0, back: 0 };
   function sight(dt) {
     const v = w.turns || w.down ? w.v : 0, a = Math.abs(v), most = Math.min(P.seen.fast, P.seen.step / Math.max(dt, .008)), from = .6 * most, go = !(w.down && w.with) && a > from ? from + (most - from) * (1 - Math.exp(-(a - from) / (most - from))) : a; let to = (v < 0 ? -1 : 1) * go * dt; const round = d => d - 360 * Math.round(d / 360); eye.off = round(eye.off + to - v * dt);
     if (a < most) { const soon = w.down || !w.turns; let k = eye.off * (1 - Math.exp(-dt / (soon ? P.seen.soon_s : P.seen.catch_s))); if (!soon) k = cl(k, -.35 * Math.abs(to), .35 * Math.abs(to)); eye.off -= k; to -= k; if (Math.abs(eye.off) < .05) eye.off = 0; } eye.ang = w.ang + eye.off; eye.step = to;
   }
-  const push = ang => { const q = ang * N / 360 + .5, x = (q - Math.floor(q + .5)) * TAU * L.peg_at / N, k = L.tip / (L.tip_at - L.peg_at), by = Math.max(0, P.pegs.reach - Math.abs(x)) * k * k; return x > 0 ? -by : by; };   // how far aside the nearest peg holds the tip
+  const push = ang => { const q = ang * N / 360 + .5, x = (q - Math.floor(q + .5)) * TAU * L.peg_at / N, k = L.tip / (L.peg_at - L.tip_at), by = Math.max(0, P.pegs.reach - Math.abs(x)) * k * k; return x > 0 ? -by : by; };   // how far aside the nearest peg holds the tip
   function pegs(dt, from, to, v, fast) {
     const most = push(180 / N - .01), W = TAU * P.pegs.hz, n = cl(Math.floor(dt * 500), 1, 40), h = dt / n;
     for (let i = 1; i <= n; i++) { const off = push(from + to * i / n), goal = off + ((v > 0 ? most : -most) * .85 - off) * fast; if (goal * v > 0 && Math.abs(goal) > Math.abs(seen.bend) && goal * seen.bend >= 0) { seen.bend = goal; seen.back = 0; continue; } seen.back += (W * W * (goal - seen.bend) - 2 * P.pegs.damp * W * seen.back) * h; seen.bend += seen.back * h; }
@@ -42,10 +42,10 @@ window.CIRCLE_SPIN = api => {
   function look(dt) {
     if (dt > 0) sight(dt); else { eye.ang = w.ang + eye.off; eye.step = 0; } const v = w.turns || w.down ? w.v : 0, to = eye.step, by = Math.abs(to), bl = cl((Math.abs(v) - P.blur[0]) / (P.blur[1] - P.blur[0]));
     seen.ang = eye.ang - to / 2; seen.smear = Math.max(by * .9, 720 / N * cl((by - 2) / 2.5)); pegs(dt, eye.ang - to, to, v, bl);
-    seen.fast = bl; seen.rolls = mid(...RO.speed, cl((Math.abs(v) - P.blur[0]) / (P.full - P.blur[0]))); seen.roll = (seen.roll + (v > 0 ? -1 : 1) * seen.rolls * dt) % ROLLS.length; if (bl >= 1) hint = TEXT.spin.hold_still_stop_each_stop_adds;
+    if (bl >= 1) hint = TEXT.spin.hold_still_stop_each_stop_adds;
   }
   // ---------- drawn: main/spin_ring.c. The ring is one strip, drawn once, each of its rows added up along the way round, so that any smear is one subtraction ----------
-  const ROLLS = [38, 52, 17, 64, 29, 40, 13], TURN = 4096, MOST = 900, ROLL = { w: 72, h: 52 }; let strip = null, cv = null, rollCv = null;
+  const TURN = 4096, MOST = 900; let strip = null, cv = null;
   const pad = (c, W, H) => { c = c || document.createElement('canvas'); c.width = W; c.height = H; return c; };
   function inkOf(W, H, paint) { const c = pad(null, W, H), g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#fff'; paint(g); const d = g.getImageData(0, 0, W, H).data, a = new Uint8Array(W * H); for (let i = 0; i < a.length; i++) a[i] = d[4 * i + 3]; return a; }
   const fontOf = px => '400 ' + px.toFixed(2) + 'px ' + window.LETTERS, size = px => px > 30 ? px : [14, 16, 18, 20].reduce((a, b) => Math.abs(b - px * .928) < Math.abs(a - px * .928) ? b : a);   // size: the letters that the device has for it
@@ -54,47 +54,57 @@ window.CIRCLE_SPIN = api => {
     for (let q = 0; q < ROWS; q++) {
       const r = IN + (q + .5) / s; let sum = 0;
       for (let a = 0; a < TURN; a++) {
-        const on = (a + .5) * N / TURN, i = Math.floor(on + .5), x = (on - i) * TAU / N * r, X = ((L.lane - r) / L.size) * s + half - .5, Z = half - .5 - x / L.size * s; let v = mid(...L.shade, (.5 + .5 * Math.cos(a * TAU / TURN)) ** 2), ink = 0;
-        if (X > 0 && Z > 0 && X < side - 1 && Z < side - 1) { const X0 = X | 0, Y0 = Z | 0, u = X - X0, z = Z - Y0, d = tiles[i % N], o = Y0 * side + X0; ink = ((d[o] * (1 - u) + d[o + 1] * u) * (1 - z) + (d[o + side] * (1 - u) + d[o + side + 1] * u) * z) / 255; }   // each on its side, read from the rim inward
+        const on = (a + .5) * N / TURN, i = Math.floor(on + .5), x = (on - i) * TAU / N * r, X = ((r - L.lane) / L.size) * s + half - .5, Z = half - .5 + x / L.size * s; let v = mid(...L.shade, (.5 + .5 * Math.cos(a * TAU / TURN)) ** 2), ink = 0;
+        if (X > 0 && Z > 0 && X < side - 1 && Z < side - 1) { const X0 = X | 0, Y0 = Z | 0, u = X - X0, z = Z - Y0, d = tiles[i % N], o = Y0 * side + X0; ink = ((d[o] * (1 - u) + d[o + 1] * u) * (1 - z) + (d[o + side] * (1 - u) + d[o + side + 1] * u) * z) / 255 * L.number_ink; }   // each on its side, upright at the right
         const px = (on - Math.floor(on) - .5) * TAU / N * r, peg = cl((L.peg_r + .5 / s - Math.hypot(px, r - L.peg_at)) * s), rim = cl(Math.max(1 - Math.abs(r - IN - 1), 1 - Math.abs(L.out - 1 - r))) * L.rim; v = Math.max(v + (1 - v) * ink, peg * L.peg_ink, rim);
         sum += Math.round(255 * Math.min(1, v)); sums[q * (TURN + 1) + a + 1] = sum;
       }
     }
     const S = Math.ceil(2 * L.out * s) + 2, c = S / 2, which = [], row = [], step = [], edge = []; for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const X = x + .5 - c, Z = y + .5 - c, r = Math.hypot(X, Z) / s, e = cl(Math.min(r - IN, L.out - r) * s + .5); if (!e) continue; which.push(y * S + x); row.push(cl(Math.floor((r - IN) * s), 0, ROWS - 1) * (TURN + 1)); step.push(Math.floor((Math.atan2(X, -Z) / TAU + 1) * TURN) % TURN); edge.push(e); }
-    const rw = Math.round(ROLL.w * s), rh = Math.round(ROLL.h * s), all = rh * ROLLS.length, ink = inkOf(rw, all, g => { g.font = fontOf(Y.number_px * s); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; ROLLS.forEach((n, i) => g.fillText(n, rw / 2, rh * (i + .5) + .355 * Y.number_px * s)); }), down = new Uint32Array(rw * (all + 1)); for (let y = 0; y < all; y++) for (let x = 0; x < rw; x++) down[(y + 1) * rw + x] = down[y * rw + x] + ink[y * rw + x];
-    strip = { s, S, sums, which: Uint32Array.from(which), row: Uint32Array.from(row), step: Uint16Array.from(step), edge: Float32Array.from(edge), rw, rh, all, down };
-    cv = pad(cv, S, S); strip.ring = new ImageData(S, S); rollCv = pad(rollCv, rw, Math.round(RO.high * s)); strip.rolled = new ImageData(rollCv.width, rollCv.height);
+    strip = { s, S, sums, which: Uint32Array.from(which), row: Uint32Array.from(row), step: Uint16Array.from(step), edge: Float32Array.from(edge), win: tape(WIN, s), big: tape(BIG, s) };
+    cv = pad(cv, S, S); strip.ring = new ImageData(S, S);
+  }
+  // all the numbers under one another, as they run through the window: q: its width, its height, its letters and from one number to the next, px. The middle has the same, larger
+  const WIN = { w: L.window.w, high: L.window.high, px: L.px * L.size, each: PITCH, fade: 0 }, BIG = { w: RO.w, high: RO.high, px: Y.number_px, each: PITCH * Y.number_px / (L.px * L.size), fade: RO.fade };
+  function tape(q, s) {
+    const W = Math.round(q.w * s), rh = Math.round(q.each * s), all = rh * N, ink = inkOf(W, all, g => { g.font = fontOf(q.px * s); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; for (let i = -1; i <= N; i++) g.fillText((i + N) % N + 1, W / 2, rh * (i + .5) + .355 * q.px * s); }), down = new Uint32Array(W * (all + 1)); for (let y = 0; y < all; y++) for (let x = 0; x < W; x++) down[(y + 1) * W + x] = down[y * W + x] + ink[y * W + x];
+    const H = Math.round(q.high * s), c = pad(null, W, H); return { q, s, W, H, rh, all, down, c, g: c.getContext('2d'), d: new ImageData(W, H) };
+  }
+  function run(T, ink) {                                      // what runs through it now: the wheel's own numbers, smeared as far as the ring is
+    const { W, H, rh, all, down: D, d: { data: d } } = T; if (T.ink !== ink) { inked(d, [1, 3, 5].map(i => parseInt(ink.slice(i, i + 2), 16))); T.ink = ink; }
+    const smear = Math.max(1, Math.round(seen.smear * N / 360 * rh)), pos = (((AT - seen.ang) * N / 360) % N + N) % N, from = Math.floor((pos + .5) * rh - H / 2 - smear / 2) + 2 * all;
+    for (let y = 0; y < H; y++) { const e = T.q.fade ? cl(Math.min(y + .5, H - y - .5) / (T.q.fade * T.s)) : 1, o = e * e * (3 - 2 * e) / smear, a = (from + y) % all, b = a + smear; for (let x = 0; x < W; x++) { const s = b <= all ? D[b * W + x] - D[a * W + x] : D[all * W + x] - D[a * W + x] + D[(b - all) * W + x]; d[(y * W + x) * 4 + 3] = s * o; } } T.g.putImageData(T.d, 0, 0); return T.c;
   }
   function ready(k) { const s = Math.min(MOST / 360, Math.max(1, k * api.px())); if (!strip || Math.abs(strip.s - s) > .2 && !flying()) make(s); }   // k: the page's own pixels to one of the 360
   function inked(d, c) { for (let i = 0; i < d.length; i += 4) { d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; } }
   function ring(ink) {
-    const q = strip, d = q.ring.data, wide = cl(Math.round(seen.smear * TURN / 360), 1, TURN / 4), from = ((Math.round(-seen.ang * TURN / 360 - wide / 2) % TURN) + TURN) % TURN; if (q.ink !== ink) { const c = [1, 3, 5].map(i => parseInt(ink.slice(i, i + 2), 16)); inked(d, c); inked(q.rolled.data, c); q.ink = ink; }
+    const q = strip, d = q.ring.data, wide = cl(Math.round(seen.smear * TURN / 360), 1, TURN / 4), from = ((Math.round(-seen.ang * TURN / 360 - wide / 2) % TURN) + TURN) % TURN; if (q.ink !== ink) { const c = [1, 3, 5].map(i => parseInt(ink.slice(i, i + 2), 16)); inked(d, c); q.ink = ink; }
     for (let i = 0; i < q.which.length; i++) { const o = q.row[i]; let a = q.step[i] + from; if (a >= TURN) a -= TURN; const b = a + wide, s = b <= TURN ? q.sums[o + b] - q.sums[o + a] : q.sums[o + TURN] - q.sums[o + a] + q.sums[o + b - TURN]; d[q.which[i] * 4 + 3] = s / wide * q.edge[i]; }
     cv.getContext('2d').putImageData(q.ring, 0, 0);
   }
-  function roll(opa) {                                        // the strip of numbers that rolls through the number's place while the wheel is too fast for it to be read, as in a slot machine
-    const q = strip, H = rollCv.height, W = q.rw, d = q.rolled.data, smear = Math.max(1, Math.round(mid(...RO.smear, cl((seen.rolls - RO.speed[0]) / (RO.speed[1] - RO.speed[0]))) * q.s)), where = (seen.roll % ROLLS.length + ROLLS.length) % ROLLS.length, from = Math.floor(where * q.rh + q.rh / 2 - H / 2 - smear / 2) + 2 * q.all;
-    for (let y = 0; y < H; y++) { const e = cl(Math.min(y + .5, H - y - .5) / (RO.fade * q.s)), o = opa * e * e * (3 - 2 * e) / smear, a = (from + y) % q.all, b = a + smear; for (let x = 0; x < W; x++) { const D = q.down, s = b <= q.all ? D[b * W + x] - D[a * W + x] : D[q.all * W + x] - D[a * W + x] + D[(b - q.all) * W + x]; d[(y * W + x) * 4 + 3] = s * o; } } rollCv.getContext('2d').putImageData(q.rolled, 0, 0);
-  }
-  function pointer(x, cx, cy, k, ink) {                       // held at its upper end; the nearer to its tip, the more the pegs bend it
-    const over = seen.bend / L.tip, longer = 1 + over * over * 2 / 3, side = s => { const P0 = []; for (let i = 0; i <= 30; i++) { const v = L.tip * i / 30, soft = v < 3 ? 3 - Math.sqrt(9 - (3 - v) ** 2) : 0; P0.push([cx + (seen.bend * v * v / (L.tip * L.tip) + s * Math.max(.3, L.tip_w * (1 - v / L.tip) - soft)) * k, cy - (L.tip_at - v / longer) * k]); } return P0; };
+  function pointer(x, cx, cy, k, ink) {                       // inside the ring, held at its inner end, pointing out at the window; the nearer to its tip, the more the pegs bend it
+    const over = seen.bend / L.tip, longer = 1 + over * over * 2 / 3, side = s => { const P0 = []; for (let i = 0; i <= 30; i++) { const v = L.tip * i / 30, soft = v < 3 ? 3 - Math.sqrt(9 - (3 - v) ** 2) : 0; P0.push([cx + (L.tip_at + v / longer) * k, cy + (seen.bend * v * v / (L.tip * L.tip) + s * Math.max(.3, L.tip_w * (1 - v / L.tip) - soft)) * k]); } return P0; };
     x.fillStyle = ink; x.beginPath(); for (const [a, b] of [...side(-1), ...side(1).reverse()]) x.lineTo(a, b); x.fill();
+  }
+  function glass(x, cx, cy, k, ink) {                         // the window over the ring, and the middle, which shows the same larger
+    const { paper } = api.theme(), T = strip.win, V = L.window, l = cx + (L.lane - V.w / 2) * k, t = cy - V.high / 2 * k, box = () => { x.beginPath(); x.roundRect(l, t, V.w * k, V.high * k, V.round * k); };
+    box(); x.fillStyle = paper; x.fill(); x.save(); box(); x.clip(); x.drawImage(run(T, ink), l, t, V.w * k, V.high * k); x.restore(); box(); x.strokeStyle = ink; x.lineWidth = V.line * k; x.stroke();
+    const B = strip.big, W = B.q.w * k, H = B.q.high * k; x.drawImage(run(B, ink), cx - W / 2, cy + Y.number_y * k - H / 2, W, H);
   }
   const told = t => { const l = t.replace(/\n/g, ' '), q = LANG(l); return q === l ? t : q; };   // its rows are broken as written, in another language as they fit
   function paint(x, cx, cy, R) {
-    const k = R / 180, { ink } = api.theme(), a0 = x.globalAlpha; ready(k); ring(ink); const u = k / strip.s, W = strip.S * u; x.drawImage(cv, cx - W / 2, cy - W / 2, W, W); pointer(x, cx, cy, k, ink);
-    if (seen.fast > 0) { roll(RO.ink * Math.min(1, 2 * seen.fast)); x.drawImage(rollCv, cx - strip.rw * u / 2, cy + Y.number_y * k - rollCv.height * u / 2, strip.rw * u, rollCv.height * u); }
+    const k = R / 180, { ink } = api.theme(), a0 = x.globalAlpha; ready(k); ring(ink); const u = k / strip.s, W = strip.S * u; x.drawImage(cv, cx - W / 2, cy - W / 2, W, W); pointer(x, cx, cy, k, ink); glass(x, cx, cy, k, ink);
     x.textAlign = 'center'; x.textBaseline = 'middle'; const put = (t, y, px, c, a = 1) => { x.font = fontOf(size(px) * k); x.fillStyle = c; x.globalAlpha = a0 * a; const rows = t.split('\n').flatMap(l => api.wrap(l, Y.w * k)); rows.forEach((l, i) => x.fillText(l, cx, cy + (y + (i - (rows.length - 1) / 2) * 1.2 * size(px)) * k)); };
-    put(LANG(TEXT.spin.spin_a_seed), Y.title_y, Y.title_px, api.soft()); put(LANG(TEXT.spin.spin_n_all, { n: Math.min(done + 1, need()), all: need() }), Y.at_y, Y.at_px, ink); put(String(at() + 1), Y.number_y, Y.number_px, ink, Math.min(1, 2 * (1 - seen.fast))); if (trail.length) put(trail.slice(-LAST).join(' '), Y.last_y, Y.last_px, api.soft()); put(told(hint), Y.hint_y, Y.hint_px, ink); x.globalAlpha = a0;
+    put(LANG(TEXT.spin.spin_a_seed), Y.title_y, Y.title_px, api.soft()); put(LANG(TEXT.spin.spin_n_all, { n: Math.min(done + 1, need()), all: need() }), Y.at_y, Y.at_px, ink); if (trail.length) put(trail.slice(-LAST).join(' '), Y.last_y, Y.last_px, api.soft()); put(told(hint), Y.hint_y, Y.hint_px, ink); x.globalAlpha = a0;
   }
   // ---------- the spins, and the phrase that they make ----------
   const LAST = 7; let hash = null, count = 12, done = 0, trail = [], hint = TEXT.spin.swipe_around_spin, last = 0;   // LAST: how many of the numbers stand there, so a spin shows it counted
   const need = () => Math.ceil(count * 32 / 3 / BITS), feed = (...n) => hash.update(new Uint8Array(Float64Array.of(...n).buffer)), flying = () => w.turns || w.down;
-  const halt = () => { const a = -at() * 360 / N; w = still(a); Object.assign(eye, { off: 0, ang: a, step: 0 }); Object.assign(seen, { ang: a, smear: 0, bend: 0, back: 0, fast: 0 }); hint = done ? TEXT.spin.swipe_again : TEXT.spin.swipe_around_spin; };   // a spin that was under way doesn't count
-  const clear = () => { if (hash) hash.destroy(); hash = null; done = 0; trail = []; w = still(0); halt(); };
+  const halt = () => { const a = AT - at() * 360 / N; w = still(a); Object.assign(eye, { off: 0, ang: a, step: 0 }); Object.assign(seen, { ang: a, smear: 0, bend: 0, back: 0 }); hint = done ? TEXT.spin.swipe_again : TEXT.spin.swipe_around_spin; };   // a spin that was under way doesn't count
+  const clear = () => { if (hash) hash.destroy(); hash = null; done = 0; trail = []; w = still(AT); halt(); };
   function start(n) { clear(); count = n; if (!window.HIU) return; hash = window.HIU.sha256.create(); feed(Date.now(), now()); hash.update(noise(32)); last = now(); ready(api.circle().R / 180); }
   function stopped() {
-    const v = at(), t = now(); w = still(-v * 360 / N); feed(t, v, count, done, w.v); hash.update(noise(8)); done++; trail.push(v + 1); window.CLICK.play(); hint = TEXT.spin.swipe_again; if (done >= need()) { finish(); return; }
+    const v = at(), t = now(); w = still(AT - v * 360 / N); feed(t, v, count, done, w.v); hash.update(noise(8)); done++; trail.push(v + 1); window.CLICK.play(); hint = TEXT.spin.swipe_again; if (done >= need()) { finish(); return; }
     look(0); api.said(LANG(TEXT.spin.spin_n_all, { n: done + 1, all: need() }));
   }
   function finish() { hash.update(noise(32)); const all = hash.digest(), e = all.slice(0, count / 3 * 4), m = window.HIU.entropyToMnemonic(e, window.HIU.wordlist); e.fill(0); all.fill(0); clear(); api.give(m); }

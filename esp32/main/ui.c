@@ -1923,11 +1923,11 @@ static SHA256_CTX sp_hash;
 static int sp_need, sp_done, sp_count;
 static spin_wheel sp; static int64_t sp_last;
 static lv_obj_t *sp_o, *sp_status, *sp_last_l, *sp_hint, *sp_number;
-static spin_sight sp_eye; static struct { float ang, smear, bend, back, fast, roll, rolls; } sp_seen;   /* the wheel as it is drawn: smeared by as far as it turned since the picture before; bend: how far the pegs push the pointer's tip aside, back: how fast it springs; fast: how far the strip stands in for the number, 0 to 1, roll: which of its numbers is there, rolls: how many pass each second */
+static spin_sight sp_eye; static struct { float ang, smear, bend, back; } sp_seen;   /* the wheel as it is drawn: smeared by as far as it turned since the picture before; bend: how far the pegs push the pointer's tip aside, back: how fast it springs */
 static lv_timer_t *sp_timer;
 static char sp_trail[80];
-static int sp_under(void) {                                 /* the number under the pointer at 12 o'clock */
-    float a = fmodf(-sp.ang, 360); if (a < 0) a += 360;
+static int sp_under(void) {                                 /* the number in the window */
+    float a = fmodf(SPIN_AT - sp.ang, 360); if (a < 0) a += 360;
     return (int)lrintf(a / (360.0f / SP_N)) % SP_N;
 }
 static void sp_plain(lv_layer_t *l) {                       /* the wheel without its ready dots, where there is no memory for them: a ring with a light side, a peg between any two numbers, and the pointer */
@@ -1935,11 +1935,10 @@ static void sp_plain(lv_layer_t *l) {                       /* the wheel without
     for (int i = 0; i < 24; i++) { const float at = sp_seen.ang - 90 + i * 15; a.opa = (lv_opa_t)(255 * (STY_SPIN_LOOK_SHADE0 + (STY_SPIN_LOOK_SHADE1 - STY_SPIN_LOOK_SHADE0) * powf(.5f + .5f * cosf(i * (float)M_PI / 12), 2))); a.start_angle = fmodf(at - 7.5f + 1080, 360); a.end_angle = fmodf(at + 7.5f + 1080, 360); lv_draw_arc(l, &a); }
     lv_draw_rect_dsc_t d; lv_draw_rect_dsc_init(&d); d.bg_color = LIGHT; d.radius = LV_RADIUS_CIRCLE;
     for (int i = 0; i < SP_N; i++) { const float at = (sp_seen.ang - 90 + (i + .5f) * 360 / SP_N) * (float)M_PI / 180; const int x = (int)(LCD_R + STY_SPIN_LOOK_PEG_AT * cosf(at)), y = (int)(LCD_R + STY_SPIN_LOOK_PEG_AT * sinf(at)); lv_draw_rect(l, &d, &(lv_area_t){ x - 3, y - 3, x + 3, y + 3 }); }
-    lv_draw_triangle_dsc_t t; lv_draw_triangle_dsc_init(&t); t.bg_color = LIGHT; t.p[0] = (lv_point_precise_t){ LCD_R - STY_SPIN_LOOK_TIP_W, LCD_R - STY_SPIN_LOOK_TIP_AT }; t.p[1] = (lv_point_precise_t){ LCD_R + STY_SPIN_LOOK_TIP_W, LCD_R - STY_SPIN_LOOK_TIP_AT }; t.p[2] = (lv_point_precise_t){ LCD_R + sp_seen.bend, LCD_R - STY_SPIN_LOOK_TIP_AT + STY_SPIN_LOOK_TIP }; lv_draw_triangle(l, &t);
+    lv_draw_triangle_dsc_t t; lv_draw_triangle_dsc_init(&t); t.bg_color = LIGHT; t.p[0] = (lv_point_precise_t){ LCD_R + STY_SPIN_LOOK_TIP_AT, LCD_R - STY_SPIN_LOOK_TIP_W }; t.p[1] = (lv_point_precise_t){ LCD_R + STY_SPIN_LOOK_TIP_AT, LCD_R + STY_SPIN_LOOK_TIP_W }; t.p[2] = (lv_point_precise_t){ LCD_R + STY_SPIN_LOOK_TIP_AT + STY_SPIN_LOOK_TIP, LCD_R + sp_seen.bend }; lv_draw_triangle(l, &t);
 }
 static void sp_draw(lv_event_t *e) {
     if (!spin_ring_there()) { sp_plain(lv_event_get_layer(e)); return; } int stride; lv_area_t c; uint16_t *const px = layer_at(e, &stride, &c); spin_ring_draw(px, stride, &c, sp_seen.ang, sp_seen.smear, sp_seen.bend, LIGHT, NAVY);
-    if (sp_seen.fast > 0) spin_roll_draw(px, stride, &c, LCD_R + (int)STY_SPIN_SAY_NUMBER_Y, sp_seen.roll, mixf(STY_SPIN_ROLL_SMEAR0, STY_SPIN_ROLL_SMEAR1, (sp_seen.rolls - STY_SPIN_ROLL_SPEED0) / (STY_SPIN_ROLL_SPEED1 - STY_SPIN_ROLL_SPEED0)), STY_SPIN_ROLL_INK * LV_MIN(1.0f, 2 * sp_seen.fast), LIGHT);
 }
 static uint32_t sp_asked;
 static void sp_room(bool first) {                           /* the wheel's ready dots. What is only kept to be quick gives way to them, and without room they are asked for again every second */
@@ -1948,7 +1947,7 @@ static void sp_room(bool first) {                           /* the wheel's ready
 static void sp_hints(const char *t) { if (strcmp(lv_label_get_text(sp_hint), t)) lv_label_set_text(sp_hint, t); }
 /* The pegs at the pointer: the one that comes takes its tip along until it has passed the middle, which is where the number changes too; then it springs back and shivers out. Where they come too fast for that, they hold it aside. */
 static float sp_push(float ang) {                            /* how far aside the nearest peg holds the tip */
-    const float at = ang * SP_N / 360 + .5f, x = (at - floorf(at + .5f)) * 6.2831853f * STY_SPIN_LOOK_PEG_AT / SP_N, k = STY_SPIN_LOOK_TIP / (STY_SPIN_LOOK_TIP_AT - STY_SPIN_LOOK_PEG_AT), by = LV_MAX(0.0f, STY_SPIN_PEGS_REACH - fabsf(x)) * k * k; return x > 0 ? -by : by;
+    const float at = ang * SP_N / 360 + .5f, x = (at - floorf(at + .5f)) * 6.2831853f * STY_SPIN_LOOK_PEG_AT / SP_N, k = STY_SPIN_LOOK_TIP / (STY_SPIN_LOOK_PEG_AT - STY_SPIN_LOOK_TIP_AT), by = LV_MAX(0.0f, STY_SPIN_PEGS_REACH - fabsf(x)) * k * k; return x > 0 ? -by : by;
 }
 static void sp_pegs(float dt, float from, float to, float v, float fast) {
     const float most = sp_push(180.0f / SP_N - .01f), w = 6.2831853f * STY_SPIN_PEGS_HZ; const int n = LV_CLAMP(1, (int)(dt * 500), 40); const float h = dt / n;
@@ -1964,7 +1963,7 @@ static void sp_paint(float dt) {
     if (dt > 0) spin_seen(&sp_eye, &sp, dt); else { sp_eye.ang = sp.ang + sp_eye.off; sp_eye.step = 0; } const float v = sp.turns || sp.down ? sp.v : 0, to = sp_eye.step, by = fabsf(to), bl = LV_CLAMP(0.0f, (fabsf(v) - STY_SPIN_BLUR0) / (STY_SPIN_BLUR1 - STY_SPIN_BLUR0), 1.0f);
     sp_seen.ang = sp_eye.ang - to / 2; sp_seen.smear = LV_MAX(by * .9f, 720.0f / SP_N * LV_CLAMP(0.0f, (by - 2) / 2.5f, 1.0f));   /* from where the numbers would seem to go back they run into each other */
     sp_pegs(dt, sp_eye.ang - to, to, v, bl);
-    lv_obj_invalidate(sp_o); lv_label_set_text_fmt(sp_number, "%d", sp_under() + 1); sp_seen.fast = spin_ring_there() ? bl : 0; sp_seen.rolls = mixf(STY_SPIN_ROLL_SPEED0, STY_SPIN_ROLL_SPEED1, LV_CLAMP(0.0f, (fabsf(v) - STY_SPIN_BLUR0) / (STY_SPIN_FULL - STY_SPIN_BLUR0), 1.0f)); sp_seen.roll = fmodf(sp_seen.roll + (v > 0 ? -1 : 1) * sp_seen.rolls * dt, 7); lv_obj_set_style_text_opa(sp_number, (lv_opa_t)(255 * LV_MIN(1.0f, 2 * (1 - sp_seen.fast))), 0);   /* too fast to be read: a strip rolls there, and each passes into the other */ if (bl >= 1) sp_hints(W_SPIN_HOLD_STILL_STOP_EACH_STOP_ADDS);
+    lv_obj_invalidate(sp_o); lv_label_set_text_fmt(sp_number, "%d", sp_under() + 1); const lv_opa_t o = spin_ring_there() ? 0 : 255; if (lv_obj_get_style_text_opa(sp_number, 0) != o) lv_obj_set_style_text_opa(sp_number, o, 0);   /* the wheel draws it itself */ if (bl >= 1) sp_hints(W_SPIN_HOLD_STILL_STOP_EACH_STOP_ADDS);
 }
 static void sp_finish(void) {
     uint8_t hw[32], ent[32];
@@ -1978,7 +1977,7 @@ static void sp_finish(void) {
 }
 static void sp_stopped(void) {
     int v = sp_under();
-    sp.ang = -v * (360.0f / SP_N);                          /* settle exactly on the number */
+    sp.ang = SPIN_AT - v * (360.0f / SP_N);                          /* settle exactly on the number */
     int64_t t = esp_timer_get_time();
     uint8_t rec[16]; memcpy(rec, &t, 8); rec[8] = (uint8_t)v; memcpy(rec + 9, &sp_count, 1);
     uint32_t r = esp_random(); memcpy(rec + 10, &r, 4); rec[14] = (uint8_t)sp_done; rec[15] = 0xA5;
@@ -1994,7 +1993,7 @@ static void sp_stopped(void) {
     sp_paint(0);
 }
 /* The whole screen turns the wheel, like a hand on a real wheel: a swipe throws it the way the swipe goes round the middle (down on the left turns it anticlockwise, down on the right clockwise, and so on), for many whole
-   turns. A finger put on it stops it in the same picture. Each time it comes to rest, the number under the pointer counts; what was no real swipe lets it go back, and nothing counts. */
+   turns. A finger put on it stops it in the same picture. Each time it comes to rest, the number in the window counts; what was no real swipe lets it go back, and nothing counts. */
 static lv_point_t sp_fp;
 static void sp_tick(lv_timer_t *t) {
     const int64_t now = esp_timer_get_time(); const float dt = LV_CLAMP(0.0f, (now - sp_last) / 1e6f, .2f); sp_last = now; if (dt <= 0) return;
@@ -2018,12 +2017,12 @@ static lv_obj_t *sp_s;
 static void sp_gone(lv_event_t *e) { if (lv_event_get_target(e) != sp_s) return; sp_s = NULL; if (sp_timer) { lv_timer_delete(sp_timer); sp_timer = NULL; } spin_ring_shut(); }
 static void sp_drop(lv_event_t *e) { memzero(&sp_hash, sizeof sp_hash); memzero(sp_trail, sizeof sp_trail); memset(&sp, 0, sizeof sp); screen_spin(NULL); }   /* one screen back: how many words */
 static void spin_page(void);
-static void sp_on(lv_event_t *e) { const float ang = -sp_under() * (360.0f / SP_N); memset(&sp, 0, sizeof sp); sp.ang = ang; spin_page(); }   /* every spin that counted is still there; one that was under way isn't */
+static void sp_on(lv_event_t *e) { const float ang = SPIN_AT - sp_under() * (360.0f / SP_N); memset(&sp, 0, sizeof sp); sp.ang = ang; spin_page(); }   /* every spin that counted is still there; one that was under way isn't */
 static void sp_cancel(lv_event_t *e) {
     if (!sp_done) { sp_drop(NULL); return; } static char says[120]; if (sp_done == 1) snprintf(says, sizeof says, W_SPIN_ONE_SPIN_DELETED, sp_need); else snprintf(says, sizeof says, W_SPIN_SPINS_DELETED, sp_done, sp_need); asks_leave(W_TYPING_GO_BACK, says, sp_drop, W_SPIN_KEEP_SPINNING, sp_on);
 }
 static void spin_start(int count) {
-    sp_count = count; sp_need = (count * 32 / 3 + SP_BITS - 1) / SP_BITS; sp_done = 0; memset(&sp, 0, sizeof sp); sp_trail[0] = 0;
+    sp_count = count; sp_need = (count * 32 / 3 + SP_BITS - 1) / SP_BITS; sp_done = 0; memset(&sp, 0, sizeof sp); sp.ang = SPIN_AT; sp_trail[0] = 0;
     sha256_Init(&sp_hash);
     { int64_t t = esp_timer_get_time(); uint32_t r = esp_random(); sha256_Update(&sp_hash, (uint8_t *)&t, sizeof t); sha256_Update(&sp_hash, (uint8_t *)&r, sizeof r); }
     spin_page();
@@ -4830,8 +4829,9 @@ static void area_colors(lv_obj_t *o, lv_color_t c, lv_color_t page) { lv_obj_set
 static lv_obj_t *area_make(lv_obj_t *s, lv_color_t c, lv_color_t page) {
     lv_obj_t *o = lv_obj_create(s); lv_obj_remove_style_all(o); lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE); lv_obj_set_size(o, 2 * LCD_R, top_area_ends(STY_TOP_STOP)); lv_obj_set_pos(o, 0, 0); lv_obj_add_event_cb(o, area_draw, LV_EVENT_DRAW_MAIN, NULL); area_colors(o, c, page); return o;
 }
-/* At the foot: "0.1 Bitcoin", or only the name while the amount isn't known, and the address's number. An amount too wide for one row with the name has a row of its own, with fewer digits after the point where that is
+/* At the foot: "0.1 Bitcoin", or the name, with a row over it that says why while the amount isn't known, and the address's number. An amount too wide for one row with the name has a row of its own, with fewer digits after the point where that is
    still too wide, never rounded up */
+static bool ap_net;                                         /* amounts are looked up: it knows a Wi-Fi */
 static uint32_t ap_said;                                    /* until when the number's place says something else */
 static void row_put(lv_obj_t *l, const char *t, const lv_font_t *f, float y, float ink) {
     if (strcmp(lv_label_get_text(l), t)) lv_label_set_text(l, t); if (lv_obj_get_style_text_font(l, 0) != f) lv_obj_set_style_text_font(l, f, 0); const int at = (int)lrintf(y - LCD_R); if (lv_obj_get_y_aligned(l) != at) lv_obj_align(l, LV_ALIGN_CENTER, 0, at);
@@ -4843,7 +4843,8 @@ static void ap_foot(void) {
     const network *const net = network_at(c); const bool on = tok || (net && net->chain != 1); const char *const unit = tok ? tok->unit : on ? net->unit : ""; if (on && (sum[0] || tok)) { char q[32]; snprintf(q, sizeof q, sum[0] ? "%s %s" : "%s%s", sum, unit); snprintf(b, sizeof b, W_WALLET_COIN_ON_NETWORK, q, name); } else snprintf(b, sizeof b, sum[0] ? "%s %s" : "%s%s", sum, name);
     const lv_font_t *big = &lv_font_montserrat_22; if (tok && text_w(b, big) > STY_ADR_NAME_WIDE) big = &lv_font_montserrat_20;
     if (sum[0] && text_w(b, big) > STY_ADR_NAME_WIDE) { three = true; while (strchr(sum, '.') && text_w(sum, &lv_font_montserrat_18) > STY_ADR_NAME_WIDE) { char *e = sum + strlen(sum) - 1; *e = 0; if (e > sum && e[-1] == '.') e[-1] = 0; } if (on) { strncat(sum, " ", sizeof sum - strlen(sum) - 1); strncat(sum, unit, sizeof sum - strlen(sum) - 1); } }
-    const float old = fresh ? 1 : STY_ADR_OLD; row_put(ap_sum_l, three ? sum : "", &lv_font_montserrat_18, STY_ADR_LINE_Y - 2 * STY_ADR_THREE_GAP, much * old); if (three) strlcpy(b, name, sizeof b); if (tok) strlcat(b, " " LV_SYMBOL_RIGHT, sizeof b);   /* a tap on it changes the network: main/nets_ui.inc */
+    const int miss = !sum[0] && ap_net && p && p->state >= AP_CODED ? amounts_missing(amount_of(c), p->text) : 0; const char *const row = miss == 2 ? W_WALLET_AMOUNT_UNREAD : miss ? W_WALLET_AMOUNT_LOOKING : sum; if (miss) three = true;
+    const float old = fresh ? 1 : STY_ADR_OLD; row_put(ap_sum_l, three ? row : "", miss && text_w(row, &lv_font_montserrat_18) > STY_ADR_NAME_WIDE ? &lv_font_montserrat_16 : &lv_font_montserrat_18, STY_ADR_LINE_Y - 2 * STY_ADR_THREE_GAP, much * old); if (three && !miss) strlcpy(b, name, sizeof b); if (tok) strlcat(b, " " LV_SYMBOL_RIGHT, sizeof b);   /* a tap on it changes the network: main/nets_ui.inc */
     row_put(ap_name, b, three ? &lv_font_montserrat_18 : big, STY_ADR_LINE_Y - (three ? STY_ADR_THREE_GAP : STY_ADR_NAME_GAP), much * (three ? 1 : old));
     if (ap_said && lv_tick_get() < ap_said) return; ap_said = 0; snprintf(b, sizeof b, W_WALLET_ADDRESS_N, n + 1); row_put(ap_line, b, &lv_font_montserrat_18, STY_ADR_LINE_Y, much);
 }
@@ -4854,7 +4855,7 @@ static bool ap_sends(int c) { return token_at(&c) || network_at(c) || coin_by_ta
 static void ap_send_shows(void) { if (mm_n > 0 && mm_scr == ap_scr) { const lv_opa_t o = ap_sends(addr_coin) ? LV_OPA_COVER : (lv_opa_t)(255 * STY_ADR_OFF); if (lv_obj_get_style_opa(mm[0].b, 0) != o) lv_obj_set_style_opa(mm[0].b, o, 0); } }
 static void ap_arc_step(void) { ap_row_step(); ap_foot(); ap_send_shows(); }
 /* What is on the address in front is asked about once it has stood still a moment, while the page is up. The big puck joins the Wi-Fi for that, if it knows one; the small one notes it for its updater */
-static lv_timer_t *ap_money; static bool ap_net; static uint32_t ap_quiet;   /* ap_quiet: since when nothing has moved */
+static lv_timer_t *ap_money; static uint32_t ap_quiet;   /* ap_quiet: since when nothing has moved */
 static bool money_on(void) {
 #if UPD_LINE
     return net_known(NULL, 0);
@@ -5977,7 +5978,7 @@ static void screen_pin(lv_event_t *e), pin_holds(lv_obj_t *s), asks_again(lv_eve
 static bool card_wants(void); static void card_flip(lv_event_t *e);
 static void screen_security_wallets(lv_event_t *e) {}      /* stands for one of the two, see below */
 static void screen_set_seed(lv_event_t *e) {
-    static const menu_do does[] = { { "pin", screen_pin, 0 }, { "backup", screen_export, 0 }, { "forget", forget_flip, 0, seed_saved, forget_asks }, { "keep_card", card_flip, 0, card_wants }, { "add_wallet", screen_security_wallets } };
+    static const menu_do does[] = { { "pin", screen_pin, 0 }, { "backup", screen_export, 0 }, { "forget", forget_flip, 0, seed_saved, forget_asks }, { "keep_card", card_flip, 0, card_wants }, { "add_wallet", screen_security_wallets }, { "reset", reset_open, 0 } };
     static EXT_RAM_BSS_ATTR menu_item it[MM_MAX]; int n = menu_from("security", does, MENU_N(does), it, MM_MAX - 1); it[n++] = menu_back(settings_back); wal_adding = false;
     for (int i = 0; i < n; i++) if (it[i].go == screen_security_wallets) { if (!have_seed) { memmove(&it[i], &it[i + 1], (size_t)(--n - i) * sizeof *it); break; } it[i].go = wal_several() ? screen_wallets : screen_another; if (wal_several()) it[i].label = menu_title("wallets"); }
     lv_obj_t *s = new_screen(); page_is(s, screen_set_seed); marble_menu(s, menu_title("security"), it, n, NULL); for (int i = 0; i < n; i++) if (it[i].go == screen_pin) mm_note(i, pn.on ? MENU_PIN_ON : MENU_PIN_OFF); else if (it[i].go == screen_export && copy_lacking() >= 0) mm_note(i, MENU_COPY_NONE_SHORT); show(s);
@@ -6182,7 +6183,7 @@ static void screen_general(lv_event_t *e) {
 #if UPDATES
                                     { "update", NEWER_ON ? screen_upd : screen_update, 0 },
 #endif
-                                    { "clock", screen_clock, 0 }, { "reset", reset_open, 0 }, { "language", lang_count() > 1 ? screen_lang : NULL, 0 }, { "advanced", MENU_TESTING ? screen_advanced : NULL, 0 }, { "testing", tests_shown() ? screen_testing : NULL, 0 } };
+                                    { "clock", screen_clock, 0 }, { "language", lang_count() > 1 ? screen_lang : NULL, 0 }, { "advanced", MENU_TESTING ? screen_advanced : NULL, 0 }, { "testing", tests_shown() ? screen_testing : NULL, 0 } };
     static EXT_RAM_BSS_ATTR menu_item it[MM_MAX]; int n = menu_from("general", does, MENU_N(does), it, MM_MAX - 1); it[n++] = menu_back(settings_back);
     lv_obj_t *s = new_screen(); page_is(s, screen_general); marble_menu(s, menu_title("general"), it, n, NULL); show(s);
 }
@@ -6517,7 +6518,7 @@ static void screen_advanced(lv_event_t *e) {
         { "upd_no_pin", MENU_TESTING && pn.on && !pn.unread ? upd_free_flip : NULL, 0, upd_free_on },
         { "show_tests", MENU_TESTING ? tests_flip : NULL, 0, tests_shown } }; menu_page("advanced", does, MENU_N(does), screen_advanced, screen_general);
 }
-/* ---------------- Settings > General > Reset, and a wallet's own Delete ----------------
+/* ---------------- Settings > Security > Reset, and a wallet's own Delete ----------------
    Switches for what goes, and one button; then a page that says what that means, with two circles that bounce about, each to be held; then a countdown that can be called off. Nothing is erased
    before it is over, so a power cut until then changes nothing. Words and rows: shared/menu.js reset, numbers: shared/styles.js erase. The web app's is js/circle-reset.js.
    The kept seed is overwritten with the whole of the settings' memory. An SD card moves its blocks about inside, so an old copy may still sit in its chips: for full certainty, keep the card safe or destroy it. */
@@ -6637,9 +6638,9 @@ static void screen_reset(lv_event_t *e) {
         lv_obj_t *l = lv_label_create(o); lv_obj_set_style_text_font(l, STY_ERASE_ROWS_FONT, 0); lv_obj_set_style_text_color(l, LIGHT, 0); lv_obj_align(l, LV_ALIGN_LEFT_MID, 4, 0); rs.seen[i] = rs.what >> i & 1;
     }
     rs_rows(); rs.btn = rs_button(s, STY_ERASE_BUTTON_Y, STY_ERASE_BUTTON_R, MENU_RESET_BUTTON); lv_obj_add_event_cb(rs.btn, rs_pre, LV_EVENT_CLICKED | LV_EVENT_PREPROCESS, NULL); lv_obj_add_event_cb(rs.btn, rs_go, LV_EVENT_CLICKED, NULL); rs.dim = rs.what ? 1 : 0; rs_dim();
-    add_back(s, screen_general); round_falls(rs.btn, 0, 60); rs_page(s, rs_slides); show_here(s, screen_reset); show(s);
+    add_back(s, screen_set_seed); round_falls(rs.btn, 0, 60); rs_page(s, rs_slides); show_here(s, screen_reset); show(s);
 }
-static void reset_open(lv_event_t *e) { rs.what = 0; rs.pin = false; screen_reset(e); }   /* from General: all switches off */
+static void reset_open(lv_event_t *e) { rs.what = 0; rs.pin = false; screen_reset(e); }   /* from Security: all switches off */
 static void rs_back(lv_event_t *e) { if (rs.pin) { rs.pin = false; rs.what = rs.had; asks_again(NULL); } else if (rs.what == RS_SEED) screen_wallets(NULL); else screen_reset(NULL); }   /* the way back calls it off too */
 static void rs_erase(void) {                                /* the countdown is over */
     const int what = rs.what; amounts_forget(); lv_obj_add_flag(rs.lose, LV_OBJ_FLAG_HIDDEN); lv_label_set_text(rs.in, MENU_RESET_NOW); lv_obj_add_flag(rs.btn, LV_OBJ_FLAG_HIDDEN); lv_refr_now(NULL);
@@ -7855,7 +7856,7 @@ static const char *keep_says(void) {                        /* of the row that w
     const bool card = kw.card && (kw.of_card || !kw.device); if (!kw.device && !kw.card) return W_KEEP_SAYS_NONE;
     return !card ? kw.open[0] ? W_KEEP_SAYS_DEVICE_OPEN : W_KEEP_SAYS_DEVICE : kw.open[1] ? W_KEEP_SAYS_CARD_OPEN : kw.device ? W_KEEP_SAYS_CARD_OWN : W_KEEP_SAYS_CARD;
 }
-static void keep_tap(lv_event_t *e) {                       /* 0: on paper, 1 and 2: a place, 3 and 4: its lock */
+static void keep_tap(lv_event_t *e) {                       /* 0: on paper, and on the device until it is off; 1 and 2: a place where it stays, 3 and 4: its lock */
     lv_obj_t *const o = lv_event_get_target(e); const int i = (int)(intptr_t)lv_event_get_user_data(e); click_play(); if (!i) { flip_wiggle(o); return; } const int k = (i - 1) % 2; kw.of_card = k;
     if (i > 2) { kw.open[k] = !kw.open[k]; flip_to(o, !kw.open[k]); } else { bool *const is = k ? &kw.card : &kw.device; *is = !*is; flip_to(o, *is); if (*is) { kw.open[k] = false; lv_anim_delete(kw.lock[k], flip_goes); flip_goes(kw.lock[k], 256); } flip_shows(kw.lock[k], *is); }
     says_change(kw.says, keep_says());
@@ -7863,9 +7864,9 @@ static void keep_tap(lv_event_t *e) {                       /* 0: on paper, 1 an
 static void keep_on(lv_event_t *e) { net_offer(); }
 static void keep_where(lv_event_t *e) {
     lv_obj_t *s = new_screen(), *c = body_with(s, STY_KEEP_Y - STY_KEEP_ROW / 2, MOOD_REST), *const h = headline(c, W_KEEP_WHERE, &lv_font_montserrat_20, 320); lv_obj_set_width(c, 320); lv_obj_remove_flag(h, EVEN_ROWS); if (!board_has(HAS_CARD)) kw.card = false;
-    flip_make(s, 0, W_KEEP_ON_PAPER, true, keep_tap, STY_KEEP_X, STY_KEEP_Y, 2 * LCD_R - 2 * STY_KEEP_X); const char *const rows[2] = { W_KEEP_ON_DEVICE, W_KEEP_ON_CARD };
+    flip_make(s, 0, W_KEEP_ON_PAPER, true, keep_tap, STY_KEEP_X, STY_KEEP_Y, 2 * LCD_R - 2 * STY_KEEP_X); flip_make(s, 0, W_KEEP_FOR_NOW, true, keep_tap, STY_KEEP_X, STY_KEEP_Y + STY_KEEP_ROW, 2 * LCD_R - 2 * STY_KEEP_X); const char *const rows[2] = { W_KEEP_ON_DEVICE, W_KEEP_ON_CARD };
     for (int k = 0; k < 1 + board_has(HAS_CARD); k++) {
-        const bool on = k ? kw.card : kw.device; const int y = STY_KEEP_Y + (k + 1) * STY_KEEP_ROW; flip_make(s, k + 1, rows[k], on, keep_tap, STY_KEEP_X, y, STY_KEEP_LOCK_X - STY_KEEP_X - STY_KEEP_GAP);
+        const bool on = k ? kw.card : kw.device; const int y = STY_KEEP_Y + (k + 2) * STY_KEEP_ROW; flip_make(s, k + 1, rows[k], on, keep_tap, STY_KEEP_X, y, STY_KEEP_LOCK_X - STY_KEEP_X - STY_KEEP_GAP);
         lv_obj_t *const l = kw.lock[k] = flip_make(s, k + 3, W_KEEP_LOCKED, !kw.open[k], keep_tap, STY_KEEP_LOCK_X, y, 2 * LCD_R - STY_KEEP_LOCK_X - 16); lv_obj_update_flag(l, LV_OBJ_FLAG_HIDDEN, !on);
     }
     lv_obj_t *const t = kw.says = text(s, keep_says(), &lv_font_montserrat_16, 320); lv_obj_remove_flag(t, EVEN_ROWS); lv_obj_align(t, LV_ALIGN_TOP_MID, 0, STY_KEEP_SAYS_Y - lv_font_get_line_height(&lv_font_montserrat_16) / 2); low_next(s, W_COMMON_NEXT, keep_on, keep_what); show(s);

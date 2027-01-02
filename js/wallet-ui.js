@@ -324,7 +324,7 @@
     return { msg, cam, stop() { stopped = true; if (stream) stream.getTracks().forEach(x => x.stop()); } };
   }
 
-  const { fault, why, list } = window.WORDS, netError = e => W().isOffline(e) ? LANG(TEXT.panel.cant_reach_network_device) : why(e);
+  const { fault, why, list } = window.WORDS, netError = e => !e.unsure && W().isOffline(e) ? LANG(TEXT.panel.cant_reach_network_device) : why(e);
 
   // Makes the payment, unsigned, from this one address; the change comes back to it. 
   async function buildPayment(info, target, amt, speed, tag) {
@@ -350,6 +350,7 @@
     tagged: id => !!(W() && W().COINS[id] && W().COINS[id].kind === 'xrp'), withTag: t => W().xrpWithTag(t),   // an address that many share needs a number beside it
     token: id => !!(W() && W().COINS[id] && W().COINS[id].token),
     on: (id, sum) => onNetwork(W().COINS[id], sum), place: id => placeOf(W().COINS[id]),
+    digits: id => [(id.includes('.') ? window.SHARED_TOKENS[id.split('.')[0]] : window.SHARED_AMOUNTS[id]).most, W().COINS[id].decimals],   // how many an amount can have before the dot and after it
     speeds: id => W().COINS[id].kind === 'tron' ? [] : W().COINS[id].kind === 'utxo' ? ['slow', 'normal', 'fast'] : ['normal', 'fast'],
     parseUri, error: netError,
     async make(info, to, amount, speed, tag) {   // amount: what was typed, or 'max' for everything

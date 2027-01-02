@@ -4,8 +4,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include "lvgl.h"
+#define SPIN_AT 90                                           /* where the number counts, degrees from the top: the right */
 bool spin_ring_open(int n);                                  /* numbers 1 to n. false: there is no room for it */
 bool spin_ring_there(void);
-void spin_roll_draw(uint16_t *px, int stride, const lv_area_t *c, int y, float at, float smear, float opa, lv_color_t ink);   /* the strip of numbers, its place's middle at y; at: which of them is there, 1 from one to the next; smear: px */
 void spin_ring_shut(void);
-void spin_ring_draw(uint16_t *px, int stride, const lv_area_t *c, float ang, float smear, float bend, lv_color_t ink, lv_color_t page);   /* ang, smear: degrees; bend: how many pixels the pegs push the tip of the pointer at the top aside, to the right over nothing */
+void spin_ring_draw(uint16_t *px, int stride, const lv_area_t *c, float ang, float smear, float bend, lv_color_t ink, lv_color_t page);   /* ang, smear: degrees; bend: how many pixels the pegs push the tip of the pointer aside, down over nothing. The pointer, the window at the right and the large number in the middle are drawn with it: both show the same numbers, which run as the wheel does */

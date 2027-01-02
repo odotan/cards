@@ -4,7 +4,8 @@
 static struct { lv_obj_t *s, *names, *sums; lv_timer_t *t; int n, coded; bool rolls, beside, net; uint32_t turn; char at[NETS_MOST][68]; } nt;
 static void nets_name(void *x, int i, char *b, size_t n, const lv_image_dsc_t **pic) { int c = addr_coin; token_place(token_at(&c), token_net(addr_coin, i), b, n); }
 static bool nets_sum_of(int i, char *b, size_t n) { bool fresh; b[0] = 0; return i < nt.coded && amounts_get(amount_on(addr_coin, i), nt.at[i], b, n, &fresh); }
-static void nets_sum(void *x, int i, char *b, size_t n, const lv_image_dsc_t **pic) { if (!nets_sum_of(i, b, n)) strlcpy(b, " ", n); }
+static bool nets_failed(int i) { return nt.net && i < nt.coded && amounts_missing(amount_on(addr_coin, i), nt.at[i]) == 2; }
+static void nets_sum(void *x, int i, char *b, size_t n, const lv_image_dsc_t **pic) { if (!nets_sum_of(i, b, n)) strlcpy(b, nets_failed(i) ? W_WALLET_AMOUNT_NOT_READ : " ", n); }
 static void nets_rolls(void *x, float at) { if (nt.rolls || !nt.sums) return; nt.rolls = true; carousel_go(x ? nt.names : nt.sums, at); nt.rolls = false; }
 static void nets_gone(lv_event_t *e) {
     if (lv_event_get_target(e) != nt.s) return; nt.s = nt.names = nt.sums = NULL; if (nt.t) { lv_timer_delete(nt.t); nt.t = NULL; }
@@ -12,8 +13,8 @@ static void nets_gone(lv_event_t *e) {
     if (newer_online() && !newer_busy() && !ap_scr) newer_stop();
 #endif
 }
-static void nets_apart(void) {                              /* until an amount is known the names stand in the middle */
-    char b[24]; bool any = false; for (int i = 0; i < nt.n; i++) any |= nets_sum_of(i, b, sizeof b); if (any != nt.beside) { nt.beside = any; lv_obj_align(nt.names, LV_ALIGN_CENTER, any ? (int)lrintf(STY_CAR_NET_NAME_X) : 0, (int)lrintf(STY_CAR_NET_Y)); }
+static void nets_apart(void) {                              /* until there is something to say beside them the names stand in the middle */
+    char b[24]; bool any = false; for (int i = 0; i < nt.n; i++) any |= nets_sum_of(i, b, sizeof b) || nets_failed(i); if (any != nt.beside) { nt.beside = any; lv_obj_align(nt.names, LV_ALIGN_CENTER, any ? (int)lrintf(STY_CAR_NET_NAME_X) : 0, (int)lrintf(STY_CAR_NET_Y)); }
 }
 static void nets_tick(lv_timer_t *t) {                      /* an address a step, as working one out takes long; networks with the same keys have the same */
     if (fm.on) return; if (nt.coded < nt.n) {

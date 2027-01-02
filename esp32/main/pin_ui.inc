@@ -156,7 +156,7 @@ static void lock_waits(void) {                              /* as soon as the pa
     lock_rests = 0; if (show_start_rests()) pd_again(ask_title());
 }
 static void asks_way(lv_obj_t *s) { pn.page = NULL; if (asks.back) add_back(s, asks.back); else { add_back(s, lock_away); show_here(s, lock_go); sheet_none(s); pn.page = s; } }
-static void pin_forgot(lv_event_t *e) { if (pn.busy) return; rs.had = rs.what; rs.what = RS_MEMORY; rs.pin = true; rs_warn(); }   /* the very same page as General > Reset with Erase device memory on, but without the PIN */
+static void pin_forgot(lv_event_t *e) { if (pn.busy) return; rs.had = rs.what; rs.what = RS_MEMORY; rs.pin = true; rs_warn(); }   /* the very same page as Security > Reset with Erase device memory on, but without the PIN */
 /* Over the page that the lock leads to stands the lock itself, and with the right PIN it opens before the page goes */
 static struct { lv_obj_t *o; him_pic *pic; lv_timer_t *t; uint32_t t0; } lk;
 static void lk_gone(lv_event_t *e) { if (lv_event_get_target(e) != lk.o) return; if (lk.t) lv_timer_delete(lk.t); him_free(lk.pic); memset(&lk, 0, sizeof lk); }

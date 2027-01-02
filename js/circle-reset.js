@@ -1,4 +1,4 @@
-/* circle-reset.js: Settings > General > Reset. Switches for what goes, and one button; then a page that says what that means, and one with a short line and two circles that bounce about (js/roam.js), each to be held for a while; then a
+/* circle-reset.js: Settings > Security > Reset. Switches for what goes, and one button; then a page that says what that means, and one with a short line and two circles that bounce about (js/roam.js), each to be held for a while; then a
    countdown that can be called off. Nothing is erased before it is over. Words and rows: shared/menu.js reset, numbers: shared/styles.js erase. Jonemo has the same in main/ui.c.
    js/circle.js calls window.CIRCLE_RESET(api) once; api.erase does the erasing. sure(title, says, then, one): the page with the two circles for anything else that has to be meant, held for less long; then() once both were held.
    one: the word of the only circle there; then() comes as the finger lifts from it, since a browser lets a page copy only at a touch. */

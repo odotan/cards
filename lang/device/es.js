@@ -23,7 +23,7 @@ LANG.words({   // the device's own texts, and those that have less room there; t
 "Yes: online is easier.": "Sí: con conexión es más fácil.",
 "No: offline is safer.": "No: sin conexión es más seguro.",
 "In cold storage, this device never joins a Wi-Fi. Another one, a phone or a computer, goes online for it.": "En almacenamiento en frío, este dispositivo nunca entra en una red Wi-Fi. Otro, un teléfono o un ordenador, se conecta por él.",
-"It stays after a restart. Whoever\nfinds the device can spend your coins.": "Sigue ahí tras reiniciar. Quien lo\nencuentre puede gastar tus monedas.",
+"It stays after a restart. Whoever finds\nthe device can spend your coins.": "Sigue ahí tras reiniciar. Quien lo\nencuentre puede gastar tus monedas.",
 "A stolen device has nothing on it.\nKeep the card hidden too.": "Un dispositivo robado no tiene nada.\nEsconde también la tarjeta.",
 "The card has its own\npassword or PIN.": "La tarjeta tiene su propia\ncontraseña o PIN.",
 "Whoever finds the card\ncan spend your coins.": "Quien encuentre la tarjeta\npuede gastar tus monedas.",

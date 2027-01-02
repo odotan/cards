@@ -11,5 +11,5 @@ bool puck_seed_wipe(int k);
 bool puck_seed_left(int k);                                  /* anything of it at all: a passphrase without its words too, where the power went in between */
 /* Whatever was erased, here or in pinstore.c, is written over with zeros */
 bool puck_seed_scrub(void);
-/* Settings > General > Reset: erases every setting and every seed. */
+/* Settings > Security > Reset: erases every setting and every seed. */
 bool puck_settings_reset(void);
