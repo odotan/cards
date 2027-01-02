@@ -56,5 +56,9 @@ bool payment_keep(const char *text, const hd_node *master, const ed_node *ed, ch
 bool payment_go(const char *stamp, char *out, size_t cap);   /* false: no go signal; the payment is still kept */
 bool payment_kept(void);
 void payment_drop(void);
+/* A Bitcoin payment by its number, the same before and after it is signed, as the signatures don't count in it: of a CARDS:SIGN1 or a CARDS:TX1 text. Two with one number take the same coins to the same places. false: it is neither, or one whose inputs are signed in another way */
+bool payment_name(const char *text, char txid[65]);
+bool payment_earlier(const uint8_t *raw, size_t n, const uint8_t txid[32], uint32_t vout, uint64_t *amount, const uint8_t **script, size_t *slen);   /* what output vout of an earlier transaction pays, and to what; false: it isn't the one of that number */
+bool payment_hex(const char *text, char *out, size_t cap);   /* a CARDS:TX1 text as the servers take it */
 /* "m/84'/0'/0'/0/3" */
 void app_path_text(int coin, uint32_t i, char *out, size_t cap);

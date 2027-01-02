@@ -689,3 +689,20 @@ bool payment_sign(const char *text, const hd_node *master, char *out, size_t cap
     free(d);
     return ok;
 }
+
+/* ---------------- sent from the device itself ---------------- */
+bool payment_name(const char *text, char txid[65]) {
+    const coin_info *c; size_t n; const bool made = !strncasecmp(text, "CARDS:SIGN1:", 12); uint8_t *d = split_text(text, made ? "SIGN1" : "TX1", &c, &n, NULL, 0); if (!d) return false; bool ok = false;
+    if (c->script == SCRIPT_P2WPKH) {
+        const uint8_t *tx = d; size_t l = n; if (made) { rd r = { d, d + n, false }; tx = NULL; if (n > 5 && !memcmp(d, "psbt\xff", 5)) { take(&r, 5); if (rd_var(&r) == 1) { const uint8_t *k = take(&r, 1); l = (size_t)rd_var(&r); tx = k && !*k ? take(&r, l) : NULL; } } }   /* the whole unsigned transaction comes first in it */
+        tx_t *t = malloc(sizeof *t); uint8_t id[32]; uint64_t v; const uint8_t *s; size_t sl; ok = tx && t && tx_parse(tx, l, t, false); for (int i = 0; ok && i < t->nin; i++) ok = !t->in[i].slen; free(t); ok = ok && prev_txid(tx, l, id, 0, &v, &s, &sl);
+        if (ok) for (int i = 0; i < 32; i++) snprintf(txid + 2 * i, 3, "%02x", id[31 - i]);
+    }
+    free(d); return ok;
+}
+bool payment_earlier(const uint8_t *raw, size_t n, const uint8_t txid[32], uint32_t vout, uint64_t *amount, const uint8_t **script, size_t *slen) {
+    uint8_t id[32]; if (!prev_txid(raw, n, id, vout, amount, script, slen)) return false; for (int i = 0; i < 32; i++) if (id[i] != txid[31 - i]) return false; return true;
+}
+bool payment_hex(const char *text, char *out, size_t cap) {
+    const coin_info *c; size_t n; uint8_t *d = split_text(text, "TX1", &c, &n, NULL, 0); if (!d) return false; const bool ok = 2 * n + 1 <= cap; for (size_t i = 0; ok && i < n; i++) snprintf(out + 2 * i, 3, "%02x", d[i]); free(d); return ok;
+}

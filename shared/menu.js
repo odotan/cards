@@ -95,9 +95,9 @@ window.SHARED_MENU = {
   "note": "The default palette, in this order. A look names a colour; with another palette picked in Colors, the colour at the same place in that palette is used. The base pair is the Home screen (dark) and the space around it (light)."
  },
  "app": {
-  "about": "Where the web app is (he bought jonemo.com, and johnemo.com, which forwards to it). The only place that says it: whatever names or links the app takes it from here. create: opens it at Create a seed phrase",
+  "about": "Where the web app is (johnemo.com forwards to it). The only place that says it: whatever names or links the app takes it from here. create: opens it at Create a seed phrase. to: behind it stands the lock of a device that waits for an address to pay, and the page scans one and plays it",
   "address": "jonemo.com",
-  "create": "#create",
+  "create": "#create", "to": "#to:",
   "phone": { "scan": "Scan this code", "bring": "Write it down, then bring it here", "sound": "Receive by sound", "type": "Type the words" }
  },
  "codes": {
@@ -119,11 +119,11 @@ window.SHARED_MENU = {
  },
  "middle": {
   "about": "The screens in the middle of something with a next step: making or bringing a wallet, typing words, paying, signing. The screensaver never moves their circles about, on the puck and in the web app. The light goes down and off as elsewhere. By the ids of bottom_arc.pages",
-  "pages": ["create", "have", "on_puck", "on_phone", "any", "story", "poem", "type", "count", "spin_count", "spin", "spin_drop", "hear", "heard", "hear_note", "words", "mnem", "letters", "paper", "hidden", "hidorder", "hidstory", "hidkeep", "hidleave", "words_drop", "hidtype", "hidopen", "passphrase", "send", "sendcheck", "puckpay", "goqr", "signtx", "signfirst", "puckseed", "ready", "replace", "remove", "keyask", "pin_copy", "card_lock", "pin_new", "reset", "reset_warn", "reset_ask", "tour"]
+  "pages": ["create", "have", "on_puck", "on_phone", "any", "story", "poem", "type", "count", "spin_count", "spin", "spin_drop", "hear", "heard", "hear_note", "words", "mnem", "letters", "paper", "hidden", "hidorder", "hidstory", "hidkeep", "hidleave", "words_drop", "hidtype", "hidopen", "passphrase", "send", "sendcheck", "puckpay", "goqr", "signtx", "signfirst", "puckseed", "playto", "ready", "replace", "remove", "keyask", "pin_copy", "card_lock", "pin_new", "reset", "reset_warn", "reset_ask", "tour"]
  },
  "sheet": {
   "about": "The sheet with Settings comes down from the top edge over every page but these, by the web app's own ids: Settings itself, and where a finger types, turns or plays, the camera looks, something is heard or signed, or a code fills the glass. Jonemo marks its own in main/ui.c, sheet_none",
-  "none": ["settings", "type", "letters", "paper", "hidorder", "hidtype", "hidopen", "passphrase", "send", "scan", "sound_test", "puckseed", "recording", "sendcheck", "puckpay", "payqr", "goqr", "signtx", "signedqr", "watchkey", "key", "calm", "globe", "mycol", "spin", "hear", "lines", "circle", "soft", "swap", "swap_slot", "swap_people", "sim", "keyboard", "size", "carry", "reset_warn", "reset_ask"]
+  "none": ["settings", "type", "letters", "paper", "hidorder", "hidtype", "hidopen", "passphrase", "send", "scan", "sound_test", "puckseed", "playto", "recording", "sendcheck", "puckpay", "payqr", "goqr", "signtx", "signedqr", "watchkey", "key", "calm", "globe", "mycol", "spin", "hear", "lines", "circle", "soft", "swap", "swap_slot", "swap_people", "sim", "keyboard", "size", "carry", "reset_warn", "reset_ask"]
  },
  "swipes": {
   "about": "The first steps, after the first setup of Jonemo, circles, then what comes from the top. Each goes on by what it teaches: a tap on the circle, and Settings pulled down. Over Settings the lesson stays, here and on, in the web app too the first time that Settings is pulled down there: its circles are quiet until the swipe up, the way back, which leads on. The guide says both swipes again where they are used first (shared/guide.js pull, back)",
@@ -328,6 +328,7 @@ window.SHARED_MENU = {
    "sendcheck": "Check it",
    "puckpay": "Sign on the device",
    "puckseed": "Play to my device",
+   "playto": "Play an address",
    "replace": "Start another",
    "on_puck": "On this device",
    "on_phone": "On another device",

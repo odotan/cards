@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.666",
+   "board": "big",
+   "file": "jonemo-big-v1.1.666.bin",
+   "sha256": "f6480ca3ef6145137447743eabc2e3b5989ef729c60917b6a03c777c20ff4bd2",
+   "date": "2027-01-02",
+   "what": "A device that is online sends Bitcoin by itself; a phone plays it the address"
+ },
+ {
    "version": "1.1.665",
    "board": "big",
    "file": "jonemo-big-v1.1.665.bin",
    "sha256": "09e983ef5ab419487fbcf0b47597b4dfde51c039312c4114a11114a56a0fcba5",
    "date": "2027-01-02",
+   "signed": "2027-01-02T11:07:21Z",
    "what": "Software update shows every step: both signature checks, the writing and the swap"
  },
  {

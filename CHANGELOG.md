@@ -2,6 +2,17 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.666 (2027-01-02)
+
+- **A device that is online sends Bitcoin by itself.** The arrow on a Bitcoin address asks who sends it: This device, or Another device, which is the way there was. With This device the whole way is: the address of whoever gets it by sound, the amount on number dials, Slow, Normal or Fast with each one's fee, the check, a hold, the PIN, signing with the Wi-Fi off, sending, and a second server asked whether it knows the payment
+- **The address comes by sound from a phone, and nothing is typed.** The code on the device opens this page on any phone: there the phone scans or pastes an address and plays it, locked with the device's own key. The page works without internet too, once it has been open on that phone. It takes Bitcoin addresses only, and an amount in the code comes along
+- **The whole address is on the device before the hold.** It says what the phone played, so it has to be compared with the address one was given, not with the phone
+- The coins are looked up at the servers the amounts come from. Each coin that would be used is checked against its own earlier payment, so a server can't lie about its amount and with it about the fee
+- "Sent" shows only once a server other than the one that took it knows the payment. Until then the page says it isn't sure, and sends the very same payment again on a tap: it can be paid once only
+- What is left goes back to the address that pays. Up to 24 coins go into one payment
+- The number dials are on the device now, as on the web app's Send page
+- Other coins, and a device that only holds a watch key, send as before through another device
+
 ## v1.1.665 (2027-01-02)
 
 - **Software update shows every step**, in the order they run: Downloading, Checking downloaded signature, Writing, Checking written signature, the countdown, Swapping, Swapped, Restarting. Each good result shows only once its step has come out well. The steps are the same over Wi-Fi, for an update that starts by itself and, without the countdown, for a file from a phone

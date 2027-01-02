@@ -243,6 +243,23 @@ window.CIRCLE_WALLET = function (api) {
     y = lines(x, seedOut.says(), cx, y + 12 * k(), Math.min(2 * cx - 48, R * 1.4), ST.texts.say_px, api.theme().ink, '500'); if (now) { api.says(y + api.meterHigh() / 2 + 6 * k() - cy, now.text, 'work', now.part); return; }
     if (seedOut.step === 'check' && !seedOut.status) { x.font = '600 ' + 30 * k() + 'px ' + window.LETTERS; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = api.theme().ink; x.fillText(seedOut.mark(), cx, y + 26 * k()); }
   }
+  /* An address to pay, for a device that sends by itself and has no camera: scanned here, or pasted, and played to it. Its lock came in with the link of the code that it shows, so nobody near can listen in, and a device takes no address that is locked with another key. The address is the same whoever reads it, so no wallet is needed here */
+  const playTo = { key: null, to: '', amount: '', step: 'scan', status: '', bar: null, pl: null,
+    open(key) { this.stop(); Object.assign(this, { key, to: '', amount: '', step: 'scan', status: '', bar: null }); },
+    stop() { if (this.pl) this.pl.stop(); },
+    take(t) { t = String(t || '').trim(); if (/^[a-z]+:/i.test(t) && !/^bitcoin:/i.test(t)) throw new Error(LANG(TEXT.send.not_bitcoin)); const p = UI().pay.parseUri(t), a = p.address.trim(); window.WALLET.checkAddress('btc', a); let sum = ''; if (p.amount) try { window.WALLET.parseAmount(p.amount, 8); sum = p.amount; } catch (e) {} Object.assign(this, { to: a, amount: sum, step: 'play', status: '', bar: null }); },
+    text() { return 'CARDS:TO1:BTC:' + HIU.base32nopad.encode(new TextEncoder().encode(this.to + (this.amount ? ':' + this.amount : ''))); },
+    async paste() { try { this.take(await navigator.clipboard.readText()); } catch (e) { this.status = LANG(TEXT.send.nothing_to_paste); } api.redraw(true); },
+    player() { return this.pl || (this.pl = api.player({ text: () => this.text(), key: () => this.key, tell: (t, bar) => { this.status = t; this.bar = bar; }, here: () => api.screen() === 'playto',
+      state: q => { if (q === 'played') this.step = 'check'; if (q !== 'playing') { this.bar = null; if (q === 'played') this.status = ''; } api.redraw(true); } })); },
+    on() { return !!(this.pl && this.pl.on()); },
+    play() { if (this.key && this.to) this.player().play(); },
+    says() { return this.status || LANG({ scan: TEXT.send.scan_who_gets, play: TEXT.send.hold_near_play_to, check: TEXT.send.compare_on_device }[this.step]); } };
+  function paintPlayTo(x, cx, cy, R) {
+    const ink = api.theme().ink, wide = Math.min(2 * cx - 48, 1.4 * R); let y = api.headEnd() + 16 * k();
+    if (playTo.to) y = payRows(x, [[TEXT.common.to, playTo.amount ? playTo.amount + ' BTC' : 'Bitcoin'], [TEXT.common.to, playTo.to, true]], cx, y, R) + 4 * k();
+    const now = playTo.on() && playTo.bar; if (now) { api.says(y + api.meterHigh() / 2 + 2 * k() - cy, now.text, 'work', now.part); return; } lines(x, playTo.says(), cx, y, wide, playTo.to ? ST.texts.note_px[1] : ST.texts.say_px, ink, '500');
+  }
   async function sendSigned() {
     if (form.busy || !puck.signed) return; form.busy = true; puck.status = LANG(TEXT.wallet.sending_it);
     try { form.done = await UI().pay.broadcast(puck.signed, form.made); form.made = puck.signed = null; form.busy = false; api.into('sent', TEXT.wallet.send_it); }
@@ -456,6 +473,9 @@ window.CIRCLE_WALLET = function (api) {
     puckseed: () => { const st = seedOut.step, play = label => api.act(label, 'play', ST.sign_at.play, () => seedOut.play());
       return { zoom: 1.6, title: LANG(TEXT.wallet.play_my_puck), paint: paintSeedOut, live: () => seedOut.step, leave: () => { if (seedOut.pl) seedOut.pl.stop(); },
         balls: st === 'lock' ? [{ label: TEXT.wallet.scan_its_lock, r: 60, c: 0, go: 'scan', pre: () => api.scanFor(t => { try { seedOut.lock(t); } catch (e) { seedOut.status = why(e); } }) }] : st === 'play' ? [play(PLAY)] : [play(TEXT.common.play_it_again)] }; },
+    playto: () => { const st = playTo.step, on = playTo.on(), play = { label: on ? TEXT.common.stop : st === 'play' ? PLAY : TEXT.common.play_it_again, r: on ? 42 : 52, c: 0, from: on ? 0 : -.35, act: () => playTo.play() }, scan = (r, c) => ({ label: playTo.to ? TEXT.send.scan_another : TEXT.wallet.scan_address, r, c, from: playTo.to ? .4 : -.35, go: 'scan', pre: () => { playTo.stop(); api.scanFor(t => { try { playTo.take(t); } catch (e) { playTo.status = why(e); } }); } });
+      return { zoom: 1.6, title: LANG(TEXT.send.to_my_device), paint: paintPlayTo, live: () => playTo.step + playTo.on(), leave: () => playTo.stop(),
+        balls: st === 'scan' ? [scan(60, 0), ...(navigator.clipboard && navigator.clipboard.readText ? [{ label: TEXT.send.paste_address, r: 46, c: 4, from: .4, act: () => playTo.paste() }] : [])] : on ? [play] : [play, scan(38, 4)] }; },
     payqr: () => ({ zoom: 1.5, title: LANG(TEXT.wallet.scan_sign), code: true, fills: true, paint: paintPayQr, leave: () => { if (puck.step !== 'send') puck.to(UI().pay.inTwo(form.made || { built: {} }) ? 'go' : 'signed'); }, balls: [] }),
     goqr: () => ({ zoom: 1.5, title: '', code: true, fills: true, no_eyes: true, paint: paintGo, balls: [] }),
     signtx: () => { const st = sg.step, scan = (label, c) => ({ label, r: 60, c, go: 'scan', pre: () => { sg.note = ''; api.scanFor(sgTake); } }), hear = want => ({ label: TEXT.signing.listen, r: 46, c: 4, go: 'hear', pre: () => { sg.note = ''; api.ear().open({ ...want, take: sgTake }); } });
@@ -478,7 +498,7 @@ window.CIRCLE_WALLET = function (api) {
       navigator.share(what).catch(e => { if ((!e || e.name !== 'AbortError') && b) save(); });
     }, 'image/png');
   }
-  return { screens: S, openSign, drawIcon, sign: id => SIGN(id), icon: id => A().icon(id), coinPair, now, seedOut, words: () => A().words().trim().split(/\s+/).join(" "),
+  return { screens: S, openSign, drawIcon, sign: id => SIGN(id), icon: id => A().icon(id), coinPair, now, seedOut, playTo, words: () => A().words().trim().split(/\s+/).join(" "),
     door: name => name === 'address' ? now.coin : undefined,   // which of several marbles this screen came out of
     kind };
 };

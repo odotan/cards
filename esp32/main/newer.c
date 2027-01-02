@@ -30,6 +30,7 @@
 #include "pinwork.h"
 #if CONFIG_IDF_TARGET_ESP32S3
 #include "speech_get.h"
+#include "sender.h"
 #endif
 #define TAG "newer"
 #ifndef NEWER_AT
@@ -330,6 +331,7 @@ static void look_up(newer_how how) {
 static void task(void *arg) {
     newer_how how = (newer_how)(intptr_t)arg; if (how == NEWER_SUMS) { if (net_join(NULL, NULL, 20000) == NET_JOINED) amounts_ask(&stop, SUMS_WAIT_MS); else amounts_drop(); net_off(); }
 #if CONFIG_IDF_TARGET_ESP32S3
+    else if (how == NEWER_SEND) { const net_result j = net_join(NULL, NULL, 20000); sender_line(&stop, j == NET_JOINED ? NULL : j == NET_WRONG_PASSWORD ? W_UPDATE_WI_FIS_PASSWORD_HAS_CHANGED : j == NET_NO_SUCH ? W_UPDATE_WI_FI_NOT_REACH : W_UPDATE_WI_FI_DID_NOT_ANSWER); net_off(); sender_over(); }
     else if (how == NEWER_SPEECH && speech_packed()) speech_unpack(&stop);
     else if (how == NEWER_SPEECH) { if (net_join(NULL, NULL, 20000) == NET_JOINED) speech_line(&stop); else speech_no_line(W_UPDATE_WI_FI_NOT_REACH); net_off(); }
 #endif

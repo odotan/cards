@@ -693,7 +693,7 @@
       if (!r.done) { camMsg = ''; camPart = [r.have, r.total]; redraw(); return; }
       if (/^WIFI:/i.test(String(r.text))) { camJoin = U.camera.joiner(); camMsg = MENU.codes.in_app; camPart = null; redraw(); return; }   // a page can't join a Wi-Fi
       done = true; const to = scanTo; scanTo = null;
-      setTimeout(() => { camStop(); if (to) to(String(r.text).trim()); else if (/^CARDS:SIGN1:/i.test(String(r.text).trim())) { signScanned(String(r.text).trim()); return; } else { pendingScan = txt(); setBox(String(r.text).trim()); } goBack(); }, 500);
+      setTimeout(() => { camStop(); if (to) to(String(r.text).trim()); else if (toLock(r.text)) { CW.playTo.open(toLock(r.text)); goFrom('playto', [NAVY, BACK_C]); PART.dropUnder(1); return; } else if (/^CARDS:SIGN1:/i.test(String(r.text).trim())) { signScanned(String(r.text).trim()); return; } else { pendingScan = txt(); setBox(String(r.text).trim()); } goBack(); }, 500);
     });
   }
   function signScanned(t) { const open = window.APP_WALLET.kind() === 'words'; if (open) CW.openSign(t); const q = theme(); goFrom(open ? 'signtx' : 'signfirst', q ? [q.paper, q.ink] : [NAVY, BACK_C]); PART.dropUnder(1); }   // a payment to sign, scanned where a phrase is: with a wallet open it is checked at once
@@ -819,7 +819,7 @@
     cur = S[stack[stack.length - 1]](); seenLive = cur.live ? cur.live() : null; const R = D / 2, want = cur.balls;
     balls = balls.filter(b => b.back || b.eaten > .01 || want.some(q => sameBall(q, b)));
     want.forEach((q, i) => { if (q.arc) return; const b = balls.find(o => sameBall(o, q)); if (b) { b.act = q.act; b.go = q.go; b.pre = q.pre; if (b.label !== q.label) { b.label = q.label; b.name = undefined; if (b.el) b.el.textContent = hitName(b); } if (cur.map) { b.note = q.note; b.c = q.c; b.inv = q.inv; } return; }
-      balls.push({ ...q, r: q.rf ? q.rf * R : Math.min(q.r, MAX_R) * k(), x: W / 2 + (((i * 37) % 7) / 7 - .45) * Math.min(W, D) * .55, y: H / 2 - R - 60 * k(), vx: 0, vy: 0, fresh: true }); });
+      balls.push({ ...q, r: q.rf ? q.rf * R : Math.min(q.r, MAX_R) * k(), x: W / 2 + (q.from === undefined ? (((i * 37) % 7) / 7 - .45) * Math.min(W, D) * .55 : q.from * R), y: H / 2 - R - 60 * k(), vx: 0, vy: 0, fresh: true }); });
     settled = 0; for (const b of balls) if (!b.back) b.sleep = false;
     if (cur.map) { const at = b => b.back ? 99 : b.eaten ? 98 : want.findIndex(o => o.label === b.label); balls.sort((a, b) => at(a) - at(b)); }
     tintBalls(); mapAgain(); paintHits(); layFields();
@@ -2042,8 +2042,10 @@
     m.balls.forEach((b, i) => { if (b.out && L[i]) one(b, (L[i].pair || L[i].shown)[0]); }); ringDraw(cx, cy, R, m.ring, m.turn); one(m.main, pairOf(tints[0])[1]);
   }
   /* A link with #create opens the app at Create a seed phrase, Home under it (shared/menu.js app.create): the puck's On my phone shows it as a code */
+  const toLock = t => { const at = String(t).indexOf('/' + MENU.app.to); return at < 0 ? null : window.PUCK_SOUND.readKey('CARDS:KEY1:' + String(t).slice(at + 1 + MENU.app.to.length)); };   // the lock in the code of a device that waits for an address
   function byLink() {
-    if (location.hash !== MENU.app.create) return false; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    const to = toLock(location.href), made = location.hash === MENU.app.create; if (!to && !made) return false; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    if (to) { CW.playTo.open(to); intro = 1; stack = ['home', 'playto']; tints = [null, [NAVY, BACK_C]]; saved = []; show(); return true; }
     const d = MENU.screens.home.items.find(i => i.id === 'create'), ci = lookIndex(d.look[0]); intro = 1; stack = ['home', 'create']; tints = [null, lookOf(pal()[ci % pal().length], !!d.look[1], ci)]; saved = []; show(); return true;
   }
   function open(start) {

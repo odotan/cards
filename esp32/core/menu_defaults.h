@@ -1,5 +1,5 @@
 /* menu_defaults.h - made by tools/menu_data.mjs from the app's shared/menu.js. Do not edit by hand. */
-/* SHA-256 of shared/menu.js: fd0ea38c3b459f0c892b6a9a8a574940638b2216ae3ea0044b31e2d31c3f7d29 */
+/* SHA-256 of shared/menu.js: a46975a6510f317bced5402ac323cc67029698c77590fa516508fbe562e9d91b */
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -212,6 +212,7 @@ static const char *const MENU_SIM_NAMES[] = { "Gravity", "Bounce", "Glide", "Att
 #define PAGE_SENDCHECK LT("Check it")
 #define PAGE_PUCKPAY LT("Sign on the device")
 #define PAGE_PUCKSEED LT("Play to my device")
+#define PAGE_PLAYTO LT("Play an address")
 #define PAGE_REPLACE LT("Start another")
 #define PAGE_ON_PUCK LT("On this device")
 #define PAGE_ON_PHONE LT("On another device")
@@ -219,11 +220,12 @@ static const char *const MENU_SIM_NAMES[] = { "Gravity", "Bounce", "Glide", "Att
 #define PAGE_READY LT("Sign a transaction")
 #define PAGE_PAPER LT("Write on paper")
 /* in the middle of something: the screensaver never moves their circles */
-#define MENU_MIDDLE_N 38
-static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a seed phrase", "I have a seed phrase", "On this device", "On another device", "Any text", "Story", "Poem", "Your own text", "How many words?", "How many words?", "Spin a seed phrase", "Receive by sound", "Seed phrase heard", "Your words", "Mnemonic phrase", "Letters", "Write on paper", "Hidden wallet", "Your order", "The story", "The order", "The story", "The order", "Passphrase", "Send", "Check it", "Sign on the device", "Play to my device", "Sign a transaction", "Start another", "Remove", "Private key", "Your copy", "Lock this copy?", "New PIN", "Reset", "Reset", "Reset" };
+#define MENU_MIDDLE_N 39
+static const char *const MENU_MIDDLE[MENU_MIDDLE_N] = { "Create a seed phrase", "I have a seed phrase", "On this device", "On another device", "Any text", "Story", "Poem", "Your own text", "How many words?", "How many words?", "Spin a seed phrase", "Receive by sound", "Seed phrase heard", "Your words", "Mnemonic phrase", "Letters", "Write on paper", "Hidden wallet", "Your order", "The story", "The order", "The story", "The order", "Passphrase", "Send", "Check it", "Sign on the device", "Play to my device", "Play an address", "Sign a transaction", "Start another", "Remove", "Private key", "Your copy", "Lock this copy?", "New PIN", "Reset", "Reset", "Reset" };
 #define MENU_SETTINGS_INSIDE 0.42f
 #define MENU_APP_ADDRESS "jonemo.com"
 #define MENU_APP_CREATE "https://jonemo.com/#create"
+#define MENU_APP_TO LT("https://jonemo.com/#to:")
 #define MENU_PHONE_SCAN LT("Scan this code")
 #define MENU_PHONE_BRING LT("Write it down, then bring it here")
 #define MENU_PHONE_SOUND LT("Receive by sound")

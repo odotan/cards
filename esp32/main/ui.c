@@ -75,6 +75,8 @@
 #include "address.h"
 #include "top_area.h"
 #include "amounts.h"
+#include "sender.h"
+#include "dials.h"
 #include "film.h"
 #include "js/jspage.h"
 #include "him.h"
@@ -200,7 +202,7 @@ static bool have_seed;
 static char seed_words[300], seed_pass[260];      /* kept in memory while the seed is loaded, for Export to the SD card */
 static bool seed_once;                           /* Use once: the seed is only in memory, never saved, and wiped at the end */
 static uint32_t fingerprint;
-static enum { LISTEN_PAYMENT, LISTEN_SEED, LISTEN_TEST, LISTEN_GO } listen_mode;
+static enum { LISTEN_PAYMENT, LISTEN_SEED, LISTEN_TEST, LISTEN_GO, LISTEN_TO, LISTEN_SIGNED } listen_mode;
 static int64_t test_t0, test_t1;                 /* sound test: time of the first and the last part heard */
 static int test_bad, test_parts;
 static lv_obj_t *test_text, *key_qr, *key_hint, *ring, *listen_status;
@@ -1381,12 +1383,12 @@ static code_t qr_code; static void draw_qr(const char *t) { code_says(qr_canvas,
 static code_t key_face;                             /* the whole round screen, like the payment QR codes */
 static lv_obj_t *key_qr, *key_hint;
 static bool heard_locked;
-static lv_obj_t *key_code(lv_obj_t *s, int y) {
-    uint8_t k[32]; char t[80];
+static lv_obj_t *key_code(lv_obj_t *s, const char *link) {   /* link: the code is one of the web app's own, with the lock behind it, so that any phone's camera opens the page that plays what is wanted here */
+    uint8_t k[32]; char t[120], q[80];
     esp_fill_random(k, sizeof k);
     seal_set_key(k); memzero(k, sizeof k);
-    seal_key_text(t, sizeof t);
-    key_qr = code_make(s, &key_face); (void)y;
+    seal_key_text(q, sizeof q); snprintf(t, sizeof t, "%s%s", link ? link : "", q + (link ? 11 : 0)); memzero(q, sizeof q);
+    key_qr = code_make(s, &key_face);
     code_says(key_qr, &key_face, t);
     memzero(t, sizeof t);
     return key_qr;
@@ -1470,10 +1472,12 @@ static void screen_have(lv_event_t *e);
 static void screen_create_phone(lv_event_t *e);
 static bool listen_from_phone;                              /* Receive by sound began under Create a seed phrase > On my phone */
 static void screen_set_sound(lv_event_t *e);
+static void send_unheard(void), send_heard(char *t), send_held(void), send_back(lv_event_t *e);   /* send_ui.inc */
 static void cancel_listen(lv_event_t *e) {                 /* Back: one screen back, to where the listening started */
     sound_stop(); sound_partial(false); seal_forget(); test_text = NULL; key_qr = key_hint = NULL; test_clear();
     if (listen_mode == LISTEN_SEED) { if (listen_from_phone) screen_create_phone(NULL); else screen_have(NULL); }   /* back to where it began */
     else if (listen_mode == LISTEN_TEST) screen_set_sound(NULL);
+    else if (listen_mode == LISTEN_TO || listen_mode == LISTEN_SIGNED) send_unheard();
     else flow_ready(NULL);
 }
 /* ---------------- a wave ----------------
@@ -1565,22 +1569,22 @@ static void listen_on(void) {                              /* listening comes fi
     if (newer_online()) newer_stop(); if (sound_start(sound_q)) return;
     for (int i = 0; i < 300 && newer_online(); i++) vTaskDelay(pdMS_TO_TICKS(10)); if (!sound_start(sound_q)) mic_failed();
 }
-static void screen_listen(bool seed_mode) {
-    listen_mode = seed_mode ? LISTEN_SEED : LISTEN_PAYMENT;
+static void listen_page(const char *low, int guide) {      /* the lock's code fills the glass, and the wave shows that it listens */
     sound_partial(false);
     test_text = NULL;
     code_page();
     lv_obj_t *s = new_screen();
     keep_awake = true;
     ring = NULL;                                           /* he shows it, once something is heard: him_says */
-    key_code(s, 0);
+    key_code(s, listen_mode == LISTEN_TO ? MENU_APP_TO : NULL);
     bright_arc(s);
-    listen_status = low_line(s, seed_mode ? MENU_CODE_LISTEN_SEED : MENU_CODE_LISTEN);   /* nobody speaks the words: a device plays them */
+    listen_status = low_line(s, low);
     listen_wave(s);
     arc_make(s, cancel_listen, true);
-    guide_here(seed_mode ? GD_S_SCREEN_LISTEN_A_SEED : GD_S_SCREEN_LISTEN_A_PAYMENT); show(s); code_page_end();
+    if (guide >= 0) guide_here(guide); show(s); code_page_end();
     listen_on();
 }
+static void screen_listen(bool seed_mode) { listen_mode = seed_mode ? LISTEN_SEED : LISTEN_PAYMENT; listen_page(seed_mode ? MENU_CODE_LISTEN_SEED : MENU_CODE_LISTEN, seed_mode ? GD_S_SCREEN_LISTEN_A_SEED : GD_S_SCREEN_LISTEN_A_PAYMENT); }   /* nobody speaks the words: a device plays them */
 
 
 /* ---------------- sound test: hear anything the phone plays and say how it went ---------------- */
@@ -1649,7 +1653,7 @@ static void sign_cb(lv_event_t *e) { pin_act(act_open, sign_now, dont_sign_cb); 
 
 /* Hold to sign: the bar at the top fills, clear of the finger, and says how much longer; the payment stays in sight. Letting go early empties it, and nothing is signed; it signs when the finger lifts after the end. */
 #define HOLD_MS (int)(STY_ERASE_HOLD_S * 1000)               /* as every hold that confirms something */
-static uint32_t hold_t0; static bool hold_full;
+static uint32_t hold_t0; static bool hold_full, check_sends;   /* check_sends: the payment was made here, and the hold sends it */
 static void hold_tick(lv_timer_t *t) {
     if (hold_full) return; const uint32_t ms = lv_tick_elaps(hold_t0); if ((hold_full = ms >= HOLD_MS)) { click_play(); held_at(1, W_COMMON_LET_GO_NOW); return; }
     char b[60]; snprintf(b, sizeof b, "%s %d", W_COMMON_KEEP_HOLDING, (int)((HOLD_MS - ms + 999) / 1000)); held_at((float)ms / HOLD_MS, b);
@@ -1659,7 +1663,7 @@ static void hold_cb(lv_event_t *e) {
     lv_event_code_t c = lv_event_get_code(e);
     if (c == LV_EVENT_PRESSED && !hold_timer) { hold_t0 = lv_tick_get(); hold_full = false; hold_timer = lv_timer_create(hold_tick, 30, NULL); hold_tick(NULL); }
     if ((c == LV_EVENT_RELEASED || c == LV_EVENT_PRESS_LOST) && hold_timer) {
-        lv_timer_delete(hold_timer); hold_timer = NULL; if (hold_full && c == LV_EVENT_RELEASED) { hold_full = false; held_at(1, W_SIGN_SIGNING); lv_refr_now(NULL); sign_cb(NULL); return; } hold_full = false; held_at(-1, NULL); guide_let_go();
+        lv_timer_delete(hold_timer); hold_timer = NULL; if (hold_full && c == LV_EVENT_RELEASED) { hold_full = false; held_at(1, check_sends ? W_SEND_SENDING : W_SIGN_SIGNING); lv_refr_now(NULL); if (check_sends) send_held(); else sign_cb(NULL); return; } hold_full = false; held_at(-1, NULL); guide_let_go();
     }
 }
 
@@ -1669,12 +1673,12 @@ static void check_sum(lv_obj_t *c, const char *sum, const char *unit, const char
     else { text(c, sum, text_w(sum, &lv_font_montserrat_28) <= WIDE ? &lv_font_montserrat_28 : text_w(sum, &lv_font_montserrat_22) <= WIDE ? &lv_font_montserrat_22 : &lv_font_montserrat_18, 260); snprintf(b, sizeof b, W_WALLET_COIN_ON_NETWORK, unit, net); text(c, b, &lv_font_montserrat_20, 260); }
 }
 enum { FEE_WIDE = 204 }; static bool fee_late(const char *t) { return text_w(t, &lv_font_montserrat_18) > FEE_WIDE; }   /* beside "Don't sign" there is room for so much; a longer one stands under the address */
-static void screen_check(const pay_summary *p) {
+static void check_page(const pay_summary *p, const char *title, const char *hold, const char *dont, lv_event_cb_t back, lv_event_cb_t tap) {   /* tap: nothing is signed or sent yet, so a tap is enough */
     lv_obj_t *s = new_screen(), *c = body_with(s, DOME_TOP - 2, MOOD_CALM); sheet_none(s);   /* the amount and the whole address in sight: Hold to sign is on the arc, not over them */ lv_obj_set_style_pad_row(c, 3, 0);
     char a[64], b[160];
-    held_title(c, W_SIGN_CHECK_BEFORE_SIGN, &lv_font_montserrat_20);
+    held_title(c, title, &lv_font_montserrat_20);
     const coin_info *coin = p->coin; const bool eth = coin->kind == KIND_ACCOUNT;   /* what is wrong with it comes first, and all that decides is in view */
-    if (!heard_locked) text(c, MENU_CHECK_OPEN, &lv_font_montserrat_18, 260);
+    if (!heard_locked && !check_sends) text(c, MENU_CHECK_OPEN, &lv_font_montserrat_18, 260);
     if (!eth && p->warn_odd_fee) text(c, W_PAY_FEE_FAR_TOO_HIGH, &lv_font_montserrat_18, 260);
     if (!eth && p->warn_big_fee) text(c, MENU_CHECK_BIG_FEE, &lv_font_montserrat_18, 260);
     if (!eth && p->warn_all_change) text(c, MENU_CHECK_ALL_BACK, &lv_font_montserrat_18, 260);
@@ -1687,16 +1691,17 @@ static void screen_check(const pay_summary *p) {
         for (int i = 0; i < p->n_sends; i++) {
             char f[160] = ""; bool late = false;
             format_units(p->sends[i].amount, p->token ? p->token->decimals : coin->decimals, a, sizeof a); if (p->token) check_sum(c, a, p->token->unit, coin->name); else { snprintf(b, sizeof b, "%s %s", a, coin->unit); text(c, b, &lv_font_montserrat_28, 260); }
-            if (p->n_sends == 1) { format_units(p->fee, coin->decimals, a, sizeof a); if (p->fee_about || p->fee_most) { char q[72]; snprintf(q, sizeof q, "%s %s", a, coin->unit); snprintf(f, sizeof f, p->fee_most ? W_SIGN_FEE_AT_MOST_FEE : W_SIGN_FEE_ABOUT_FEE, q); } else snprintf(f, sizeof f, W_SIGN_FEE_FEE_UNIT, a, coin->unit); late = fee_late(f); if (!late) text(c, f, &lv_font_montserrat_18, FEE_WIDE); }
+            if (p->n_sends == 1) { format_units(p->fee, coin->decimals, a, sizeof a); if (p->fee_about || p->fee_most) { char q[72]; snprintf(q, sizeof q, "%s %s", a, coin->unit); snprintf(f, sizeof f, p->fee_most ? W_SIGN_FEE_AT_MOST_FEE : W_SIGN_FEE_ABOUT_FEE, q); } else if (check_sends && coin->id == COIN_BTC) { snprintf(a, sizeof a, "%llu", (unsigned long long)p->fee); snprintf(f, sizeof f, W_SEND_FEE_N_SATOSHIS, a); } else snprintf(f, sizeof f, W_SIGN_FEE_FEE_UNIT, a, coin->unit); late = fee_late(f); if (!late) text(c, f, &lv_font_montserrat_18, FEE_WIDE); }
             text(c, W_COMMON_TO, &lv_font_montserrat_18, 220); address_rows(c, p->sends[i].address); if (coin->kind == KIND_XRP) { char q[12]; snprintf(q, sizeof q, "%u", (unsigned)p->tag); if (p->has_tag) snprintf(b, sizeof b, W_SIGN_TAG_N, q); text(c, p->has_tag ? b : W_SIGN_NO_TAG, &lv_font_montserrat_18, 240); } if (late) text(c, f, &lv_font_montserrat_18, 260);
         }
         if (p->n_sends != 1) { format_units(p->fee, coin->decimals, a, sizeof a); snprintf(b, sizeof b, W_SIGN_FEE_FEE_UNIT, a, coin->unit); text(c, b, &lv_font_montserrat_18, 240); }
     }
-    lv_obj_t *h = arc_action(s, W_SIGN_HOLD_TO_SIGN, LIGHT, NAVY, dont_sign_cb); static const lv_event_code_t when[3] = { LV_EVENT_PRESSED, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }; for (int i = 0; i < 3; i++) lv_obj_add_event_cb(h, hold_cb, when[i], NULL);   /* a short tap signs nothing: only holding counts */
+    lv_obj_t *h = arc_action(s, hold, LIGHT, NAVY, back); static const lv_event_code_t when[3] = { LV_EVENT_PRESSED, LV_EVENT_RELEASED, LV_EVENT_PRESS_LOST }; if (tap) lv_obj_add_event_cb(h, tap, LV_EVENT_CLICKED, NULL); else for (int i = 0; i < 3; i++) lv_obj_add_event_cb(h, hold_cb, when[i], NULL);   /* a short tap signs nothing: only holding counts */
     lv_obj_add_flag(h, LV_OBJ_FLAG_PRESS_LOCK); lv_obj_remove_flag(h, LV_OBJ_FLAG_PRESS_LOCK);
-    side_out(s, W_SIGN_DONT_SIGN, dont_sign_cb);                 /* there is always a way to refuse */
+    side_out(s, dont, back);                                     /* there is always a way to refuse */
     guide_here(GD_S_SCREEN_CHECK); show(s);
 }
+static void screen_check(const pay_summary *p) { check_sends = false; check_page(p, W_SIGN_CHECK_BEFORE_SIGN, W_SIGN_HOLD_TO_SIGN, W_SIGN_DONT_SIGN, dont_sign_cb, NULL); }
 
 /* ---------------- seed by sound ---------------- */
 
@@ -1807,6 +1812,7 @@ static void heard(char *t) {
     seal_forget();
     if (listen_mode == LISTEN_TEST) { test_add(t, -1); return; }
     if (listen_mode == LISTEN_GO) { go_heard(t); return; }
+    if (listen_mode == LISTEN_TO || listen_mode == LISTEN_SIGNED) { send_heard(t); return; }
     if (listen_mode == LISTEN_PAYMENT) {
         if (strncasecmp(t, "CARDS:SIGN1:", 12)) { drop_text(&t); screen_note(MOOD_HUH, W_SEED_NOT_A_TRANSACTION, W_SEED_SOUND_WASNT_TRANSACTION_SIGN, cancel_listen); return; }
         static pay_summary p; char err[160];
@@ -4947,8 +4953,9 @@ static void ap_gone(lv_event_t *e) { if (lv_event_get_target(e) != ap_scr) retur
 static void address_back(lv_event_t *e), key_hide(lv_event_t *e);
 static void round_sign_draw(lv_event_t *e) { lv_obj_t *o = lv_event_get_target(e); lv_area_t a; lv_obj_get_coords(o, &a); sign_draw(lv_event_get_layer(e), (sign_icon)(intptr_t)lv_event_get_user_data(e), (a.x1 + a.x2 + 1) / 2.0f, (a.y1 + a.y2 + 1) / 2.0f, lv_area_get_width(&a) / 38.0f, lv_obj_get_style_text_color(lv_obj_get_child(o, 0), 0), lv_obj_get_style_opa(o, 0)); }
 static void round_sign(int i, sign_icon w) { lv_obj_add_flag(lv_obj_get_child(mm[i].b, 0), LV_OBJ_FLAG_HIDDEN); lv_obj_add_event_cb(mm[i].b, round_sign_draw, LV_EVENT_DRAW_MAIN, (void *)(intptr_t)w); lv_obj_set_style_bg_color(mm[i].b, lv_color_hex(mm[i].bg), 0); }   /* a picture in place of its name */
+static bool send_can(int coin); static void send_start(void);
 static void ap_send(lv_event_t *e) {
-    if (ap_sends(addr_coin)) { from_address = true; flow_ready(NULL); return; }
+    if (send_can(addr_coin)) { send_start(); return; } if (ap_sends(addr_coin)) { from_address = true; flow_ready(NULL); return; }
     ap_said = lv_tick_get() + 2000; row_put(ap_line, W_WALLET_ONLY_RECEIVING, &lv_font_montserrat_18, STY_ADR_LINE_Y, 1); if (ap_timer) lv_timer_resume(ap_timer);
 }
 static void address_show(void) {
@@ -4978,6 +4985,7 @@ static void address_show(void) {
 }
 #include "nets_ui.inc"
 static void address_again(lv_event_t *e) { address_show(); }
+#include "send_ui.inc"
 /* Its back: the whole address in groups, and a field where nothing but made-up marks is blurred, and under it the circle that shows the key. The eye turns the page like a coin, and so does a swipe up. The key is worked out only once it may be
    shown, stands alone then, with a ring that runs out, and is wiped. As in js/circle-wallet.js; sizes: shared/styles.js addresses back and key */
 static struct { char text[128]; const lv_font_t *f; uint8_t *veil; int w, h, y; bool lng; } ab;   /* veil: how much ink each dot of the field has */

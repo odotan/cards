@@ -22,7 +22,7 @@ bool newer_online(void);                                    /* or for the addres
 #ifndef NEWER_ON
 #define NEWER_ON 1                                          /* 0: Software update takes a file only, and nothing looks for a new version */
 #endif
-typedef enum { NEWER_LOOK, NEWER_TAKE, NEWER_SUMS, NEWER_SPEECH } newer_how;   /* only look; take it if there is one; or on the same line, with nothing looked for: what is on the wallet's addresses (amounts.h), or the files that speech needs (speech_get.h) */
+typedef enum { NEWER_LOOK, NEWER_TAKE, NEWER_SUMS, NEWER_SPEECH, NEWER_SEND } newer_how;   /* only look; take it if there is one; or on the same line, with nothing looked for: what is on the wallet's addresses (amounts.h), or the files that speech needs (speech_get.h), or a payment made here (sender.h) */
 const char *newer_fetch(const char *file, int size, int from, int to, bool (*take)(const uint8_t *b, int at, int n, void *arg), void *arg, volatile int *got);   /* on that line: bytes from to to of a file of release/ of exactly that size, 64 KB by 64 KB, at counted from from; got goes on while it comes. NULL: all of it came; else why not */
 int64_t newer_spent(newer_time k, int64_t since);           /* for who writes them: how long it took, and the time now, us */
 float newer_done(int got);                                   /* how much of the work is behind it, in bytes of the file: got says only what has come, and what comes is cleared for and written too, each counted by the time it takes */
