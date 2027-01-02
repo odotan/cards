@@ -3,7 +3,7 @@
    "version": "1.1.666",
    "board": "big",
    "file": "jonemo-big-v1.1.666.bin",
-   "sha256": "f6480ca3ef6145137447743eabc2e3b5989ef729c60917b6a03c777c20ff4bd2",
+   "sha256": "9a437a04c550468518a8b913bdce54bb85ab35c7d2dc013541fb419e9cf35768",
    "date": "2027-01-02",
    "what": "A device that is online sends Bitcoin by itself; a phone plays it the address"
  },
