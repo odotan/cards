@@ -4,7 +4,7 @@
    "board": "jc3636w518",
    "file": "jonemo-jc3636w518-1.1.679.bin",
    "release": "device-1.1.679",
-   "sha256": "3cc3ae624427ab0196ab0f80b6cc7983bea0e14922483b53d2167f4c8ae4a060",
+   "sha256": "8957f96da15b2984f2c1e67f65e06ee0cc03d0207ac5b52fe3103a260b8c385c",
    "date": "2027-01-02",
    "what": "Files named after the model, JC3636W518, and update steps that wait for the screen"
  },
@@ -13,7 +13,7 @@
    "board": "big",
    "file": "jonemo-big-v1.1.679.bin",
    "release": "device-1.1.679",
-   "sha256": "3cc3ae624427ab0196ab0f80b6cc7983bea0e14922483b53d2167f4c8ae4a060",
+   "sha256": "42c039b03a3eed602bfa049cd0ab89460555aeec8201b2a83136a4bbd6c6d241",
    "date": "2027-01-02",
    "what": "Files named after the model, JC3636W518, and update steps that wait for the screen"
  },
