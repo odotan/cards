@@ -11,6 +11,12 @@
  * anything the online device says about it. Signatures are RFC 6979 (deterministic, low S), so the
  * puck gives byte-for-byte the same signed payment as the app does (tests/host checks this).
  */
+#ifdef ESP_PLATFORM
+#include "esp_attr.h"
+#define SLOW_MEM EXT_RAM_BSS_ATTR                      /* the outside memory: the Wi-Fi needs the chip's own */
+#else
+#define SLOW_MEM
+#endif
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -423,7 +429,7 @@ fail:
    are not. So what was signed is written down, as two short hashes a payment, the newest SIGNED_N of them, also over a restart. With one coin there is nothing to hide: its own signature would be worthless. */
 #define SIGNED_N 128
 typedef struct { uint8_t tx[8], sums[8]; } signed_t;
-static signed_t signed_[SIGNED_N]; static bool signed_here; static payment_kept_fn signed_load, signed_save;
+static SLOW_MEM signed_t signed_[SIGNED_N]; static bool signed_here; static payment_kept_fn signed_load, signed_save;
 void payment_memory(payment_kept_fn load, payment_kept_fn save) { signed_load = load; signed_save = save; signed_here = false; }
 static void add_num(SHA256_CTX *x, uint64_t v, int n) { uint8_t b[8]; wr w = { b, 0, sizeof b, false }; put_le(&w, v, n); sha256_Update(x, b, w.n); }
 static bool signed_of(const coin_info *c, const psbt_t *p, signed_t *q) {   /* false: one that can hide nothing */

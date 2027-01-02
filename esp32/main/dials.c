@@ -68,7 +68,7 @@ static void FAST_CODE flat(dial *d) {
             for (int x = 0; x < FW; x++) { const float v = ink_of(p, g->w, (x + .5f - FW / 2.0f) * s + g->w / 2.0f - .5f, sy) * dark; if (v > o[x]) o[x] = (uint8_t)v; }
         }
     }
-    if (d->glow > .98f) return; static uint8_t was[FW * FH]; memcpy(was, d->px, sizeof was); const float b = (1 - d->glow) * STY_DIAL_BLUR, one = STY_DIAL_FAINT0 + (STY_DIAL_FAINT1 - STY_DIAL_FAINT0) * d->glow; const int n = (int)lrintf(b);   /* faint and soft: the same five times, a little beside each other */
+    if (d->glow > .98f) return; static EXT_RAM_BSS_ATTR uint8_t was[FW * FH]; memcpy(was, d->px, sizeof was); const float b = (1 - d->glow) * STY_DIAL_BLUR, one = STY_DIAL_FAINT0 + (STY_DIAL_FAINT1 - STY_DIAL_FAINT0) * d->glow; const int n = (int)lrintf(b);   /* faint and soft: the same five times, a little beside each other */
     for (int y = 0; y < FH; y++) for (int x = 0; x < FW; x++) {
         float keep = 1; static const int8_t to[5][2] = { { 0, 0 }, { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 } }; for (int k = 0; k < 5; k++) { const int X = x + to[k][0] * n, Y = y + to[k][1] * n; if (X >= 0 && Y >= 0 && X < FW && Y < FH) keep *= 1 - one * was[Y * FW + X] / 255; } d->px[y * FW + x] = (uint8_t)(255 * (1 - keep));
     }

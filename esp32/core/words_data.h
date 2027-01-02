@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: ba57f3b0ff81c93aa266486580dfa179163b86ecf8dc24246e550d5fde12407c */
+/* SHA-256 of shared/words.js: ba9fa6e9c2f8cd0212189e92404dcb9c20d58faf3bfcf92a029c4beef5db2cda */
 #pragma once
 #include "lang.h"
 #define W_COMMON_BACK LT("Back")
@@ -791,6 +791,7 @@
 #define W_UPDATE_WI_FIS_PASSWORD_HAS_CHANGED LT("Your Wi-Fi's password has changed.")
 #define W_UPDATE_WI_FI_NOT_REACH LT("Your Wi-Fi is not in reach.")
 #define W_UPDATE_WI_FI_DID_NOT_ANSWER LT("Your Wi-Fi did not answer.")
+#define W_UPDATE_WI_FI_GAVE_NO_ADDRESS LT("Your Wi-Fi took the device in, but its router gave it no address.")
 #define W_UPDATE_ALMOST_READY_TRY_AGAIN_MINUTE LT("It is almost ready. Try again in a minute.")
 #define W_UPDATE_NEW_VERSION_NOT_SIGNED_BY_US LT("The new version is not signed by us, so Jonemo left it.")
 #define W_KEEP_WHAT LT("What is a seed phrase?")

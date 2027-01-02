@@ -60,7 +60,7 @@ static void hold(ball *o, float t) {                        /* on its way in it 
 }
 static int settle(circle_at *c, int n, const fixed *s, int ns, bool bar, const float *in, circle_fall *f) {   /* in: NULL, or where each comes in */
     if (!n) return 0;
-    static ball b[CIRCLES_MAX]; ball *on[CIRCLES_MAX]; const float G = 4 / (STY_MAP_FALL_S * STY_MAP_FALL_S), H = 1.0f / STEPS; float left = 0, right = 0;
+    static EXT_RAM_BSS_ATTR ball b[CIRCLES_MAX]; ball *on[CIRCLES_MAX]; const float G = 4 / (STY_MAP_FALL_S * STY_MAP_FALL_S), H = 1.0f / STEPS; float left = 0, right = 0;
     for (int i = 0; i < n; i++) {
         ball *o = &b[i]; memset(o, 0, sizeof *o); o->r = c[i].r; o->d = c[i].d; o->m = c[i].d > 0 ? 1 + c[i].r - c[i].d : edge_most(c[i].r, 1); const float m = c[i].d > 0 ? o->m : 1 - o->r;
         const float al = enter(s, ns, -1, m, o->r), ar = enter(s, ns, 1, m, o->r); float sd = left <= right ? -1 : 1; if ((sd < 0 ? al : ar) > 1.7f && (sd < 0 ? ar : al) < 1.7f) sd = -sd;

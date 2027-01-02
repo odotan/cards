@@ -1,4 +1,5 @@
 #include "sender.h"
+#include "esp_attr.h"
 #include "amounts_data.h"
 #include "coins.h"
 #include "newer.h"
@@ -19,7 +20,7 @@
 #define AGAINS 6                                             /* so often, GAP_MS apart, another server is asked whether it knows the payment: it takes them a moment to tell each other */
 #define GAP_MS 2500
 
-static sender_t st; static sender_state last; static struct { char address[MAX_ADDR], txid[65], *hex; uint64_t units; bool sends; } job;
+static EXT_RAM_BSS_ATTR sender_t st; static sender_state last; static struct { char address[MAX_ADDR], txid[65], *hex; uint64_t units; bool sends; } job;
 typedef struct { int coin, how, decimals; const char *at; } site; static const site SITES[] = AMOUNTS_SITES;
 static const char *site_at(int k) { for (size_t i = 0; i < sizeof SITES / sizeof SITES[0]; i++) if (SITES[i].coin == AC_BTC && SITES[i].how == AMOUNTS_MEMPOOL && !k--) return SITES[i].at; return NULL; }   /* the kind that answers about coins, fees and sending alike */
 const sender_t *sender(void) { return &st; }

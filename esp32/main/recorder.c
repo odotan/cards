@@ -58,7 +58,7 @@ static struct {
     float z1, z2; int skip, n, most; int16_t string[STRING_POINTS]; volatile uint32_t steps;
     uint8_t bin[BINS]; int bins, per, part; uint8_t part_most;   /* the wave so far, whatever its length: per steps make a bin, and two bins become one when there are too many */
     char last[REC_NAME]; bool any; rec_why why; } R;
-static struct { char name[REC_NAME]; int64_t moved; } made[40]; static int made_n;   /* those of an unsure time since the power came on */
+static EXT_RAM_BSS_ATTR struct { char name[REC_NAME]; int64_t moved; } made[40]; static int made_n;   /* those of an unsure time since the power came on */
 static uint8_t tint;
 
 /* A high-pass at 80 Hz (Butterworth, second order): the microphone's own offset, wind and steps. Up to .7 of the most a sample goes in as it is, above that it bends towards 1 and never breaks off */

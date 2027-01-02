@@ -1,5 +1,6 @@
 /* bounce.c: see bounce.h */
 #include <math.h>
+#include "esp_attr.h"
 #include <stddef.h>
 #include "bounce.h"
 #include "edge.h"
@@ -11,7 +12,7 @@ static struct {
     bounce_place p; float (*dice)(void); float reach[BOUNCE_N], at[BOUNCE_N], far, mid, base, size, fx, fy, vx, vy, va, t, since, held, go; int phase; past over[BOUNCE_N]; int n;   /* phase: 0 none, 1 he gets small, 2 on his way, 3 back to the middle */
     struct { bool on; float t, x, y, nx, ny, r, s, along, to, va, vb, out, deep, t1, t2; int i; } hit; struct { bool on; float t, deep, r; int i; } after; struct { float t, s, x, y, k, a, vx, vy, va; } back;
 } q;
-static struct { bounce_place p; float e[T + 2], most, at, wob, turn, r; } d;   /* the dent of this picture: his place in it, how deep in each direction of the glass, the deepest and where, and how he springs back after it */
+static EXT_RAM_BSS_ATTR struct { bounce_place p; float e[T + 2], most, at, wob, turn, r; } d;   /* the dent of this picture: his place in it, how deep in each direction of the glass, the deepest and where, and how he springs back after it */
 
 static float cl(float v, float a, float b) { return v < a ? a : v > b ? b : v; }
 static float mix(float a, float b, float t) { return a + (b - a) * t; }

@@ -91,7 +91,7 @@ bool spin_ring_open(int n) {
 void spin_ring_shut(void) { for (int q = 0; q < ROWS; q++) { heap_caps_free(sums[q]); sums[q] = NULL; } heap_caps_free(where); where = NULL; tape_shut(&small); tape_shut(&big); there = false; }
 bool spin_ring_there(void) { return there; }
 void FAST_CODE spin_ring_draw(uint16_t *px, int stride, const lv_area_t *c, float ang, float smear, float bend, lv_color_t ink, lv_color_t page) {
-    if (!there) return; uint16_t *const all = px; static uint16_t tone[4][256]; static uint32_t had; const uint32_t key = (uint32_t)lv_color_to_u16(ink) << 16 | lv_color_to_u16(page);
+    if (!there) return; uint16_t *const all = px; static EXT_RAM_BSS_ATTR uint16_t tone[4][256]; static uint32_t had; const uint32_t key = (uint32_t)lv_color_to_u16(ink) << 16 | lv_color_to_u16(page);
     if (had != key) { had = key; static const float by[4] = { -.375f, .125f, .375f, -.125f }; const float a[3] = { page.red, page.green, page.blue }, b[3] = { ink.red, ink.green, ink.blue }; for (int d = 0; d < 4; d++) for (int i = 0; i < 256; i++) { int o[3]; for (int k = 0; k < 3; k++) { const int most = k == 1 ? 63 : 31; o[k] = LV_CLAMP(0, (int)((a[k] + (b[k] - a[k]) * i / 255) * most / 255 + .5f + by[d]), most); } tone[d][i] = (uint16_t)(o[0] << 11 | o[1] << 5 | o[2]); } }
     const int wide = LV_CLAMP(1, (int)(smear * TURN / 360 + .5f), 250), from = (int)lrintf(-ang * TURN / 360 - wide / 2.0f) & (TURN - 1); const uint32_t part = 65536 / (uint32_t)wide + 1;
     const float over = bend / STY_SPIN_LOOK_TIP, longer = 1 + over * over * 2 / 3;

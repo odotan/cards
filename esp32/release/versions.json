@@ -1,11 +1,21 @@
 [
  {
+   "version": "1.1.676",
+   "board": "big",
+   "file": "jonemo-big-v1.1.676.bin",
+   "release": "device-1.1.676",
+   "sha256": "31bc0062c4579a5aed1b9154f0c01e6a2493fbf58be3f0d1d428b433111c9668",
+   "date": "2027-01-02",
+   "what": "The device's Wi-Fi starts every time again, and Software Update says what really went wrong"
+ },
+ {
    "version": "1.1.672",
    "board": "big",
    "file": "jonemo-big-v1.1.672.bin",
    "release": "device-1.1.672",
    "sha256": "9b7a7424a4bec8484d5e024e9e58b0b183f119df211cf1e01b8428cefb7f2521",
    "date": "2027-01-02",
+   "signed": "2027-01-02T14:30:56Z",
    "what": "A new version comes from its release on GitHub, where every version stays for good"
  },
  {

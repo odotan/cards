@@ -1336,7 +1336,7 @@ static char (*qr_parts)[256];                      /* scratch for text_to_parts,
 static char (*qr_big)[QR_CAP];                     /* what is shown: one QR code, or a few when one would be too dense */
 static int qr_n, qr_i;
 
-static uint8_t qr_tmp[qrcodegen_BUFFER_LEN_FOR_VERSION(QR_MAXVER)], qr_mod[qrcodegen_BUFFER_LEN_FOR_VERSION(QR_MAXVER)];
+static EXT_RAM_BSS_ATTR uint8_t qr_tmp[qrcodegen_BUFFER_LEN_FOR_VERSION(QR_MAXVER)], qr_mod[qrcodegen_BUFFER_LEN_FOR_VERSION(QR_MAXVER)];
 static void qr_forget(void) { memzero(qr_tmp, sizeof qr_tmp); memzero(qr_mod, sizeof qr_mod); }   /* after a code that nobody else may see */
 static bool qr_fits(const char *t) {
     return qrcodegen_encodeText(t, qr_tmp, qr_mod, qrcodegen_Ecc_LOW, 1, QR_MAXVER, qrcodegen_Mask_AUTO, true);
@@ -1381,10 +1381,10 @@ static void code_says(lv_obj_t *cv, code_t *q, const char *t) {
     }
     lv_obj_invalidate(cv);
 }
-static code_t qr_code; static void draw_qr(const char *t) { code_says(qr_canvas, &qr_code, t); }
+static EXT_RAM_BSS_ATTR code_t qr_code; static void draw_qr(const char *t) { code_says(qr_canvas, &qr_code, t); }
 
 /* Locked sound: a new key for each listen, shown as a QR code for the phone to scan (see core/seal.c). */
-static code_t key_face;                             /* the whole round screen, like the payment QR codes */
+static EXT_RAM_BSS_ATTR code_t key_face;                             /* the whole round screen, like the payment QR codes */
 static lv_obj_t *key_qr, *key_hint;
 static bool heard_locked;
 static lv_obj_t *key_code(lv_obj_t *s, const char *link) {   /* link: the code is one of the web app's own, with the lock behind it, so that any phone's camera opens the page that plays what is wanted here */
@@ -1821,7 +1821,7 @@ static void heard(char *t) {
     if (listen_mode == LISTEN_WATCH) { seen_heard(t); return; }
     if (listen_mode == LISTEN_PAYMENT) {
         if (strncasecmp(t, "CARDS:SIGN1:", 12)) { drop_text(&t); screen_note(MOOD_HUH, W_SEED_NOT_A_TRANSACTION, W_SEED_SOUND_WASNT_TRANSACTION_SIGN, cancel_listen); return; }
-        static pay_summary p; char err[160];
+        static EXT_RAM_BSS_ATTR pay_summary p; char err[160];
         if (!payment_read(t, &master, &edm, &p, err, sizeof err)) { drop_text(&t); screen_note(MOOD_CARE, W_SEED_CANT_SIGN_THIS, err, cancel_listen); return; }
         pending_text = t;
         screen_check(&p);
@@ -2237,7 +2237,7 @@ static void screen_net_new(lv_event_t *e) { upd_open(true); }
 static void upd_file(void) { ui_spare(); upd_open(false); }   /* the pictures kept ready give their memory back: the file comes through all of it that is free */
 static void screen_update(lv_event_t *e) { if (pn.unread || upd_free_on()) upd_file(); else pin_act(NULL, upd_file, upd_home); }
 /* Which Wi-Fi to join: the ones round here in a list, and the password on the keyboard. The phone's page is the last line of the list, for a name that these letters can't write */
-static struct { lv_obj_t *wait, *list; lv_timer_t *t; net_seen_t seen[20]; int n; bool own, open; char name[33], pass[65], shown[20 * 40]; } nw;   /* own: the name was typed too; open: it has no password; shown: the names as the list has them */
+static EXT_RAM_BSS_ATTR struct { lv_obj_t *wait, *list; lv_timer_t *t; net_seen_t seen[20]; int n; bool own, open; char name[33], pass[65], shown[20 * 40]; } nw;   /* own: the name was typed too; open: it has no password; shown: the names as the list has them */
 static void nw_open(void), nw_join(void), nw_type_pass(void);
 static lv_obj_t *type_kb;
 static void nw_end(void) { if (nw.t) lv_timer_delete(nw.t); nw.t = NULL; nw.wait = nw.list = NULL; }
@@ -2924,7 +2924,7 @@ static void menu_go(const menu_item *it, lv_event_t *e) { click_play(); menu_arg
 void lv_inv_area(lv_display_t *disp, const lv_area_t *area_p);   /* LVGL's own: with NULL, nothing waits to be drawn */
 typedef struct { float x, y, r, lx, ly; bool rim; } spot_t; /* a circle at rest; lx, ly: where the fall that brought it there ends */
 typedef struct { lv_obj_t *scr; bool map, arc, own; int n; spot_t at[CIRCLES_MAX]; lv_color_t top, low; const circle_fall *fall; float arc_top; lv_obj_t *arc_o; arc_to to; lv_event_cb_t cb; } scene_t;   /* what is on a screen. map: one of circles; arc, own: it has an arc, one that is not the way back; arc_top, arc_o, to, cb: that one, kept from then, as the next screen has its own by the time of the picture */
-static scene_t left;                                         /* the screen being left, as it stood */
+static EXT_RAM_BSS_ATTR scene_t left;                                         /* the screen being left, as it stood */
 static void scene_of(lv_obj_t *s, scene_t *q); static void mm_rest(lv_obj_t *s); static void look_door(void); static came_t came_ball(int k); static came_t came_arc(void); static void film_tapped(lv_obj_t *s, lv_point_t p);   /* further down */
 typedef struct { lv_obj_t *s; uint16_t *px; int row; bool bare; } shot_t;   /* the picture of a page, drawn a few rows at a time from its foot up, as the way there needs them: row, the last one done; bare: without the circles that are still to fall. A sheet's is without its arc, which is once more below it (ARC_ROWS) */
 #define ARC_ROWS (2 * LCD_R + 1 - (int)((1 + STY_PAD_HELD_TOP) * LCD_R))   /* the tallest one there is, under a finger */
@@ -3252,7 +3252,7 @@ typedef struct { lv_obj_t *b; float x, y, vx, vy, r; int t0; bool in, held, pinn
 /* The splash hands its balls to Home, which carries on with them as its marbles */
 static float eye_sleep;                                  /* 0 awake, 1 with his eyelids down */
 static bool mm_hand;
-static mm_ball mm[MM_MAX]; static int mm_n, mm_frame, mm_still; static lv_timer_t *mm_timer; static lv_obj_t *mm_scr;
+static EXT_RAM_BSS_ATTR mm_ball mm[MM_MAX]; static int mm_n, mm_frame, mm_still; static lv_timer_t *mm_timer; static lv_obj_t *mm_scr;
 /* The marbles always settle soon. The physics follows the real clock (a slow frame takes a bigger step), and
    after 1.6 s without a finger on them they are slowed down until they stop, by 2.6 s at most. */
 static uint32_t mm_t_start, mm_t_last;
@@ -3849,7 +3849,7 @@ static void mm_radii(const menu_item *items, int n, float *out) {   /* the ones 
         r = LV_MIN(r, prev); prev = r; r = LV_MAX(r, mm_least(&items[i])); out[i] = items[i].r ? LV_MAX(items[i].r, mm_least(&items[i])) : r;
     }
 }
-static struct { float x[MM_MAX], y[MM_MAX], r[MM_MAX]; circle_fall fall; words_t head, foot; float eye; bool bare; } lay;   /* bare: it has no bottom arc, as Home; fall: the way the ones inside come down, in radii */
+static EXT_RAM_BSS_ATTR struct { float x[MM_MAX], y[MM_MAX], r[MM_MAX]; circle_fall fall; words_t head, foot; float eye; bool bare; } lay;   /* bare: it has no bottom arc, as Home; fall: the way the ones inside come down, in radii */
 #define SPOTS (29 * 41)
 static float head_top;                                      /* nothing of the block stands higher than this */
 static bool head_mid;                                       /* only on the middle line from top to bottom: his eyes on Home, which are never to one side */
@@ -4255,9 +4255,9 @@ static void screen_story(lv_event_t *e) { screen_any_text(e); }   /* No word cou
 /* The puck makes a story as the app does (core/story.c, out of the app's own shared/story.js), for you to write on
    paper. The story is the backup: the seed comes from it by the app's slow stretch (PBKDF2-SHA256, 200,000
    rounds), so the same story typed into the app gives the same seed. */
-static char story_text[2048];
+static EXT_RAM_BSS_ATTR char story_text[2048];
 /* A poem or a story, one after the other; which one comes first is left to chance. What can be changed in a poem is kept beside its text (core/poem.c), in a story it is read out of the text itself (core/story.c) */
-static poem story_poem; static bool story_is_poem;
+static EXT_RAM_BSS_ATTR poem story_poem; static bool story_is_poem;
 static void story_wiped(void) {
 #if SPEAKS
     alike_wipe();
@@ -4730,7 +4730,7 @@ enum { AP_ASKED = 1, AP_CODED, AP_READY };                  /* asked for; its co
 typedef struct { uint8_t *px; int coin, index; uint32_t used; volatile uint8_t state; char text[128]; address_ends ends; } ap_page;   /* how much ink each pixel has; the one longest unused makes room */
 /* A drawn page is 56 KB. Without outside memory px holds only the code's own squares, 0.4 KB, and they and the letters are drawn each time. */
 #define AP_SMALL qrcodegen_BUFFER_LEN_FOR_VERSION(10)
-static ap_page ap[AP_N]; static uint32_t ap_use; static uint16_t *ap_ink; static lv_timer_t *ap_timer;
+static EXT_RAM_BSS_ATTR ap_page ap[AP_N]; static uint32_t ap_use; static uint16_t *ap_ink; static lv_timer_t *ap_timer;
 static int ap_index[AC_COUNT];                              /* each coin keeps the address it was left on */
 static int ap_coins[AC_COUNT], ap_coins_n;                  /* the coins it turns through: those under Addresses, in their order */
 static lv_obj_t *ap_pad, *ap_wheel, *ap_area, *ap_row, *ap_sum_l, *ap_name, *ap_line;   /* the page itself; the coins, turned on the area at the top, and what draws them; at the foot the amount where it has a row of its own, the coin's name, and the address's number */
@@ -7455,7 +7455,7 @@ static void face_load(void) {                               /* someone who has b
    without what he wears. */
 #define HV_C (MM_MAX + 24)                                   /* more than any page has */
 typedef struct { float x1, y1, x2, y2; } hv_box;
-static struct { hv_box b[72]; int n; struct { float x, y, r; uint32_t bg, ink; bool full; } c[HV_C]; int circles; float rim; } hv;   /* what is in the way: words and things; circles, and which of them have no room on them; how far out the glass is free */
+static EXT_RAM_BSS_ATTR struct { hv_box b[72]; int n; struct { float x, y, r; uint32_t bg, ink; bool full; } c[HV_C]; int circles; float rim; } hv;   /* what is in the way: words and things; circles, and which of them have no room on them; how far out the glass is free */
 static void hv_add(float x1, float y1, float x2, float y2) { if (hv.n < 72 && x2 > x1 && y2 > y1) hv.b[hv.n++] = (hv_box){ x1 - LCD_R, y1 - LCD_R, x2 - LCD_R, y2 - LCD_R }; }
 static uint32_t hv_ask;                                      /* the event an object as large as the glass gets that draws words or things itself: it adds them */
 static void hv_drawn(lv_obj_t *o, lv_event_cb_t adds) { if (!hv_ask) hv_ask = lv_event_register_id(); lv_obj_add_event_cb(o, adds, (lv_event_code_t)hv_ask, NULL); }

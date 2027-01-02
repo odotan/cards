@@ -1,4 +1,5 @@
 #include "newer.h"
+#include "esp_attr.h"
 #include "speech_place.h"
 #include "words_data.h"
 #include "net.h"
@@ -79,7 +80,7 @@ static volatile bool stop, busy, sums; static volatile int next; static portMUX_
 #endif
 static const esp_partition_t *slot;
 /* For whoever has to find out why a version didn't come or wasn't changed over to: under the reason stand the Wi-Fi's strength (dBm, without its minus), the least of the chip's own memory that was ever free and its
-   largest free piece now, KB, the piece of outside memory the file went through, KB, how often the line was opened, what stopped it last (1: it didn't open, 2: another answer, 3: nothing more came, 9: no memory for the task that changes over) with its number,
+   largest free piece now, KB, the piece of outside memory the file went through, KB, how often the line was opened, what stopped it last (1: it didn't open, 2: another answer, 3: nothing more came, 4: the Wi-Fi, with the number of its reason, 9: no memory for the task that changes over) with its number,
    and what the change over answered */
 static struct { int dbm, room_kb, opens, what, n; } dg;
 static void dg_line(void) { wifi_ap_record_t ap; if (esp_wifi_sta_get_ap_info(&ap) == ESP_OK) dg.dbm = -ap.rssi; }
@@ -140,10 +141,15 @@ int64_t newer_signed(void) { const int n = (int)release_number(newer_have()); re
 
 static int64_t st_when; int64_t newer_when(void) { return st.version[0] ? st_when : 0; }
 
+/* Why it isn't on the Wi-Fi, for the screen; NULL: it is. One whose radio didn't start says at which step, and how much memory there was */
+static const char *off_line(net_result j) {
+    static EXT_RAM_BSS_ATTR char b[200]; if (j == NET_JOINED) return NULL; if (j == NET_NOT_ON) { snprintf(b, sizeof b, "%s.\n%s", W_WIFI_WI_FI_DID_NOT_START, net_fault() ? net_fault() : W_WIFI_UNPLUG_PUCK_PLUG_AGAIN_TRY); return b; }
+    dg.what = 4; dg.n = net_why(); return j == NET_WRONG_PASSWORD ? W_UPDATE_WI_FIS_PASSWORD_HAS_CHANGED : j == NET_NO_SUCH ? W_UPDATE_WI_FI_NOT_REACH : j == NET_NO_ADDRESS ? W_UPDATE_WI_FI_GAVE_NO_ADDRESS : W_UPDATE_WI_FI_DID_NOT_ANSWER;
+}
 static const char *look(release_t *r) {                     /* NULL: it is known now; else what went wrong, for the screen */
     char b[1024]; int n = 0, k;
     for (int t = 0; t < 3 && !n && !stop; t++) {            /* a line that doesn't open at once is tried again before anybody is told */
-        if (t) vTaskDelay(pdMS_TO_TICKS(1200)); esp_http_client_handle_t h = get("latest-" RELEASE_BOARD ".json", 0, 0); if (!h) continue; esp_http_client_fetch_headers(h);
+        if (t) vTaskDelay(pdMS_TO_TICKS(1200)); esp_http_client_handle_t h = get("latest-" RELEASE_BOARD ".json", 0, 0); dg.opens++; if (!h) { dg.what = 1; dg.n = errno; dg_line(); continue; } esp_http_client_fetch_headers(h); dg.what = 2; dg.n = esp_http_client_get_status_code(h); dg_line();
         if (esp_http_client_get_status_code(h) == 200) while (n < (int)sizeof b - 1 && (k = esp_http_client_read(h, b + n, sizeof b - 1 - n)) > 0) n += k; end(h);
     }
     b[n] = 0;
@@ -327,8 +333,7 @@ static void keep_line(const char *version) {
 }
 static void look_up(newer_how how) {
     const char *bad = NULL; static release_t r; newer_state to = NEWER_FAILED; memset(&dg, 0, sizeof dg); const net_result j = net_join(NULL, NULL, 20000);
-    if (j != NET_JOINED) bad = j == NET_WRONG_PASSWORD ? W_UPDATE_WI_FIS_PASSWORD_HAS_CHANGED : j == NET_NO_SUCH ? W_UPDATE_WI_FI_NOT_REACH : W_UPDATE_WI_FI_DID_NOT_ANSWER;
-    else if (!(bad = look(&r))) {
+    if (!(bad = off_line(j)) && !(bad = look(&r))) {
         st_when = release_when(&r); strlcpy(st.version, r.version, sizeof st.version);
         if (!strcmp(r.version, newer_have()) && release_ours(&r)) signed_note(&r, true);
         if (release_number(newer_have()) && !release_newer(r.version, newer_have())) { to = NEWER_LATEST; if (clock_known()) { setting_save_int("look_at", (int)time(NULL)); setting_save_int("look_for", (int)release_number(newer_have())); } }   /* 0.0.0: there is none, so any is taken; when it was found to be the newest is kept for the page that says so */
@@ -339,12 +344,12 @@ static void look_up(newer_how how) {
 #if SET_TESTING
     if (j == NET_JOINED && !stop) tell_crash();
 #endif
-    if (!bad && !stop) { count(); if (to == NEWER_READY) keep_line(r.version); } net_off(); if (bad && dg.opens) say_why(bad, 0); else if (bad) strlcpy(st.msg, bad, sizeof st.msg); ESP_LOGI(TAG, "%s %s, %d of %d", st.version, bad ? bad : "ok", st.got, st.total); st.state = stop && to != NEWER_READY ? NEWER_IDLE : to;
+    if (!bad && !stop) { count(); if (to == NEWER_READY) keep_line(r.version); } net_off(); if (bad && dg.what) say_why(bad, 0); else if (bad) strlcpy(st.msg, bad, sizeof st.msg); ESP_LOGI(TAG, "%s %s, %d of %d", st.version, bad ? bad : "ok", st.got, st.total); st.state = stop && to != NEWER_READY ? NEWER_IDLE : to;
 }
 static void task(void *arg) {
     newer_how how = (newer_how)(intptr_t)arg; if (how == NEWER_SUMS) { if (net_join(NULL, NULL, 20000) == NET_JOINED) amounts_ask(&stop, SUMS_WAIT_MS); else amounts_drop(); net_off(); }
 #if CONFIG_IDF_TARGET_ESP32S3
-    else if (how == NEWER_SEND) { const net_result j = net_join(NULL, NULL, 20000); sender_line(&stop, j == NET_JOINED ? NULL : j == NET_WRONG_PASSWORD ? W_UPDATE_WI_FIS_PASSWORD_HAS_CHANGED : j == NET_NO_SUCH ? W_UPDATE_WI_FI_NOT_REACH : W_UPDATE_WI_FI_DID_NOT_ANSWER); net_off(); sender_over(); }
+    else if (how == NEWER_SEND) { const net_result j = net_join(NULL, NULL, 20000); sender_line(&stop, off_line(j)); net_off(); sender_over(); }
     else if (how == NEWER_SPEECH && speech_packed()) speech_unpack(&stop);
     else if (how == NEWER_SPEECH) { if (net_join(NULL, NULL, 20000) == NET_JOINED) speech_line(&stop); else speech_no_line(W_UPDATE_WI_FI_NOT_REACH); net_off(); }
 #endif

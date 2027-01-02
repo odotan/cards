@@ -1,5 +1,6 @@
 /* guide.c: see guide.h. The same steps in the same order as js/circle-guide.js; docs/guide/build/tests/same.cjs runs both and compares them. */
 #include "guide.h"
+#include "esp_attr.h"
 #include "guide_data.h"
 #include <math.h>
 #include <string.h>
@@ -16,7 +17,7 @@ static struct { guide_now now; const guide_api *api; int screen; uint32_t t, wai
 /* What he says now: in English as core/guide_data.h has it, and in another language broken into two rows and timed here, the way js/circle-guide.js does it */
 #define WORDS 24
 #define SYLS 72
-static struct { guide_rows r; char text[200]; guide_word own[WORDS]; gd_syl own_syl[SYLS]; const guide_word *word; const gd_syl *syl; int words, syls; uint32_t end; } now;
+static EXT_RAM_BSS_ATTR struct { guide_rows r; char text[200]; guide_word own[WORDS]; gd_syl own_syl[SYLS]; const guide_word *word; const gd_syl *syl; int words, syls; uint32_t end; } now;
 static int letters(const char *s, const char *to) { int n = 0; for (; s < to; s++) n += (*s & 0xC0) != 0x80; return n; }
 void guide_say(int id, guide_rows *r) {
     const char *const *const en = GD_LINE[id].say; char key[200]; snprintf(key, sizeof key, "%s%s%s", en[0], en[0][0] ? " " : "", en[1]); const char *const t = lang_text(key); r->say[0] = en[0]; r->say[1] = en[1]; if (t == key) return;

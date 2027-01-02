@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.676 (2027-01-02)
+
+- **The Wi-Fi of the device starts again every time.** "Your Wi-Fi did not answer" and "GitHub did not answer" came up on a Wi-Fi that was fine: the chip's own memory, which only the radio can use, had become too little. Sending and the number dials, new in 1.1.664 to 1.1.666, had taken 14 KB of it. 53 KB of fixed tables now lie in the outside memory, and 64 KB, twice as much as before, are kept free of the many small things that a page is made of
+- Does the radio not start at once, it is tried twice more before the page says so
+- **Software Update says what really went wrong**: the Wi-Fi itself didn't start, with how much memory there was; the network took the device in but gave it no address; or GitHub didn't answer. Under it stands a short code with the number of the cause
+- Sending says the same when the Wi-Fi doesn't start
+- The web app has nothing new but its number
+
 ## v1.1.675 (2027-01-02)
 
 - Install page: what it says before an older version goes on stands on lines of its own, and no longer runs under the two circles

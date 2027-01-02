@@ -1,5 +1,6 @@
 /* keyboard.c: see keyboard.h. */
 #include <ctype.h>
+#include "esp_attr.h"
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -217,7 +218,7 @@ static tile tile_at(const key *k) {
 static lv_area_t tile_area(const tile *q) { const float s = STY_TYPING_POP_SOFT + 1, x1 = LV_MIN(q->l, q->stem_l) - s, x2 = LV_MAX(q->r, q->stem_r) + s, y1 = q->top - s, y2 = q->foot + s + STY_TYPING_POP_DROP; return box_at((x1 + x2) / 2, (y1 + y2) / 2, x2 - x1, y2 - y1); }
 static float corner(float r, float in) { return in >= r ? 0 : r - sqrtf(LV_MAX(0.0f, r * r - (r - in) * (r - in))); }   /* how far a round corner takes the side in, in from its end */
 static void tile_draw(lv_layer_t *l, const tile *q, lv_color_t c, lv_opa_t opa) {
-    enum { FINE = 4, MOST = 160 * FINE, PART = 32 }; static int16_t at[MOST][2]; const lv_area_t a = tile_area(q); lv_area_t v; if (l->color_format != LV_COLOR_FORMAT_RGB565 || !lv_area_intersect(&v, &a, &l->_clip_area)) return;
+    enum { FINE = 4, MOST = 160 * FINE, PART = 32 }; static EXT_RAM_BSS_ATTR int16_t at[MOST][2]; const lv_area_t a = tile_area(q); lv_area_t v; if (l->color_format != LV_COLOR_FORMAT_RGB565 || !lv_area_intersect(&v, &a, &l->_clip_area)) return;
     const int top = (int)floorf(LCD_R + PX(q->top)), n = LV_MIN(MOST, ((int)ceilf(LCD_R + PX(q->foot)) - top) * FINE); float t = 0; const float mid = (q->from + q->to) / 2;
     for (int i = 0; i < n; i++) {                            /* its two sides, a quarter of a pixel apart, in 32nds of one; the neck is a curve with both ends upright */
         const float y = (top + (i + .5f) / FINE - LCD_R) / SCALE; at[i][0] = 30000; at[i][1] = -30000; if (y < q->top || y > q->foot) continue;

@@ -845,6 +845,7 @@ window.TEXT = {
     wi_fis_password_has_changed: "Your Wi-Fi’s password has changed.",
     wi_fi_not_reach: "Your Wi-Fi is not in reach.",
     wi_fi_did_not_answer: "Your Wi-Fi did not answer.",
+    wi_fi_gave_no_address: "Your Wi-Fi took the device in, but its router gave it no address.",
     almost_ready_try_again_minute: "It is almost ready. Try again in a minute.",
     new_version_not_signed_by_us: "The new version is not signed by us, so Jonemo left it."
   },

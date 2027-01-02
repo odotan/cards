@@ -2,6 +2,12 @@
  * poem.c - the rhyming poem that a new wallet can be made from in place of a story: the web app's js/poem.js in C. All of the words are in poem_data.h, made from shared/poem.js.
  * It follows one person or animal. Half of those about a person open on the name, with a line that rhymes on it; then come pairs of lines, each pair on a family of rhymes of its own, until there are bits enough.
  */
+#ifdef ESP_PLATFORM
+#include "esp_attr.h"
+#define SLOW_MEM EXT_RAM_BSS_ATTR                      /* the outside memory: the Wi-Fi needs the chip's own */
+#else
+#define SLOW_MEM
+#endif
 #include <string.h>
 #include <strings.h>
 #include <stdio.h>
@@ -63,7 +69,7 @@ static double build(int target, uint32_t (*rnd)(void), char *out, size_t cap, po
     const double bits = m.full ? -1 : m.bits; memzero(&m, sizeof m); return bits;
 }
 double poem_make(int words, uint32_t (*rnd)(void), char *out, size_t cap, poem *p) {   /* of many tries the one that goes least over what is needed */
-    static char t[1400]; static poem q; const int target = words / 3 * 32; double best = -1;
+    static SLOW_MEM char t[1400]; static poem q; const int target = words / 3 * 32; double best = -1;
     for (int i = 0; i < 300 && !(best > 0 && best <= target * 1.03); i++) { const double b = build(target, rnd, t, sizeof t, &q); if (b < 0 || (best > 0 && b >= best) || strlen(t) >= cap) continue; best = b; strcpy(out, t); *p = q; }
     memzero(t, sizeof t); memzero(&q, sizeof q); if (best > 0) capitals(out); return best;
 }

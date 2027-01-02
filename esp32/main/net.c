@@ -20,8 +20,9 @@ static esp_netif_t *own, *home;
 static bool up, once;                                       /* up: the radio's part has its memory; once: what is made a single time for good */
 static EventGroupHandle_t ev;
 static volatile int why;                                    /* the reason of the last GONE */
-static volatile bool joining, online;
+static volatile bool joining, online, let_in;              /* let_in: the network took it, and the address is still to come */
 bool net_connected(void) { return online; }
+int net_why(void) { return why; }
 volatile bool net_phone_here;
 /* Which step of turning Wi-Fi on failed, with its own name for why and the inside memory left then (all of it, and the largest piece) */
 static char fault[96];
@@ -35,9 +36,10 @@ bool net_step(const char *what, esp_err_t e) {
 static void on_wifi(void *arg, esp_event_base_t base, int32_t id, void *data) {
     if (base == IP_EVENT && id == IP_EVENT_STA_GOT_IP) { online = true; xEventGroupSetBits(ev, HAVE_IP); }
     else if (base != WIFI_EVENT) return;
+    else if (id == WIFI_EVENT_STA_CONNECTED) let_in = true;
     else if (id == WIFI_EVENT_AP_STACONNECTED) net_phone_here = true;
     else if (id == WIFI_EVENT_AP_STADISCONNECTED) net_phone_here = false;
-    else if (id == WIFI_EVENT_STA_DISCONNECTED || id == WIFI_EVENT_STA_STOP) { online = false; if (joining && id == WIFI_EVENT_STA_DISCONNECTED) { why = ((wifi_event_sta_disconnected_t *)data)->reason; xEventGroupSetBits(ev, GONE); } }
+    else if (id == WIFI_EVENT_STA_DISCONNECTED || id == WIFI_EVENT_STA_STOP) { online = let_in = false; if (joining && id == WIFI_EVENT_STA_DISCONNECTED) { why = ((wifi_event_sta_disconnected_t *)data)->reason; xEventGroupSetBits(ev, GONE); } }
 }
 static bool start(wifi_mode_t mode) {
     if (!once) {
@@ -72,13 +74,14 @@ net_result net_join(const char *name, const char *pass, int ms) {
     char n[33] = "", p[65] = "";
     if (name) { strlcpy(n, name, sizeof n); strlcpy(p, pass ? pass : "", sizeof p); }
     else { nvs_handle_t h; if (nvs_open("net", NVS_READONLY, &h) == ESP_OK) { size_t a = sizeof n, b = sizeof p; if (nvs_get_str(h, "ssid", n, &a) != ESP_OK) n[0] = 0; if (nvs_get_str(h, "pass", p, &b) != ESP_OK) p[0] = 0; nvs_close(h); } }
-    const bool alone = !up; net_result res = NET_NO_ANSWER; if (!n[0]) return NET_NO_SUCH; if (!start(WIFI_MODE_STA)) { net_off(); return NET_NO_ANSWER; }
+    const bool alone = !up; net_result res = NET_NO_ANSWER; if (!n[0]) return NET_NO_SUCH; why = 0; let_in = false; for (int i = 0; !start(WIFI_MODE_STA); i++) { net_off(); if (i >= 2) return NET_NOT_ON; vTaskDelay(pdMS_TO_TICKS(600)); }   /* whoever has the memory just now may be done with it soon */
+   
     wifi_config_t c = { 0 }; memcpy(c.sta.ssid, n, strnlen(n, 32)); memcpy(c.sta.password, p, strnlen(p, 64)); c.sta.threshold.authmode = p[0] ? WIFI_AUTH_WPA_PSK : WIFI_AUTH_OPEN; c.sta.scan_method = WIFI_ALL_CHANNEL_SCAN; c.sta.sort_method = WIFI_CONNECT_AP_BY_SIGNAL; c.sta.pmf_cfg.capable = true;
-    memset(p, 0, sizeof p); esp_wifi_disconnect(); xEventGroupClearBits(ev, HAVE_IP | GONE); if (esp_wifi_set_config(WIFI_IF_STA, &c) != ESP_OK || (alone && esp_wifi_start() != ESP_OK)) goto out; esp_wifi_set_ps(WIFI_PS_NONE);   /* it is on only while something is fetched, and napping between two packets made that several times slower */
+    memset(p, 0, sizeof p); esp_wifi_disconnect(); xEventGroupClearBits(ev, HAVE_IP | GONE); if (esp_wifi_set_config(WIFI_IF_STA, &c) != ESP_OK || (alone && !net_step(W_WIFI_RADIO, esp_wifi_start()))) { res = NET_NOT_ON; goto out; } esp_wifi_set_ps(WIFI_PS_NONE);   /* it is on only while something is fetched, and napping between two packets made that several times slower */
     joining = true; if (esp_wifi_connect() != ESP_OK) goto out; const TickType_t t0 = xTaskGetTickCount(); int wrong = 0;
     for (;;) {
         const TickType_t gone = xTaskGetTickCount() - t0; if (gone >= pdMS_TO_TICKS(ms)) break; const EventBits_t b = xEventGroupWaitBits(ev, HAVE_IP | GONE, pdTRUE, pdFALSE, pdMS_TO_TICKS(ms) - gone);
-        if (b & HAVE_IP) { res = NET_JOINED; break; } if (!(b & GONE)) break;
+        if (b & HAVE_IP) { res = NET_JOINED; fault[0] = 0; break; } if (!(b & GONE)) { if (let_in) res = NET_NO_ADDRESS; break; }
         if (why == WIFI_REASON_NO_AP_FOUND || why == WIFI_REASON_NO_AP_FOUND_IN_AUTHMODE_THRESHOLD || why == WIFI_REASON_NO_AP_FOUND_W_COMPATIBLE_SECURITY) res = NET_NO_SUCH;
         else if (why == WIFI_REASON_AUTH_FAIL || why == WIFI_REASON_4WAY_HANDSHAKE_TIMEOUT || why == WIFI_REASON_HANDSHAKE_TIMEOUT || why == WIFI_REASON_MIC_FAILURE) { res = NET_WRONG_PASSWORD; if (++wrong >= 2) break; }   /* once can be a bad moment */
         else res = NET_NO_ANSWER;
@@ -96,7 +99,7 @@ static void ask_task(void *arg) {
         ask.again = false; ask.stopped = false; net_ask_state to = NET_ASK_FAULT;
         if (ask.joins) {
             char n[33], p[65]; strlcpy(n, ask.name, sizeof n); strlcpy(p, ask.pass, sizeof p); fault[0] = 0; const net_result j = net_join(n, p, 25000);
-            to = j == NET_JOINED ? (ask.stopped || net_save(n, p) ? NET_ASK_JOINED : NET_ASK_FAULT) : j == NET_WRONG_PASSWORD ? NET_ASK_WRONG : j == NET_NO_SUCH ? NET_ASK_NO_SUCH : fault[0] ? NET_ASK_FAULT : NET_ASK_NO_ANSWER; memset(p, 0, sizeof p);
+            to = j == NET_JOINED ? (ask.stopped || net_save(n, p) ? NET_ASK_JOINED : NET_ASK_FAULT) : j == NET_WRONG_PASSWORD ? NET_ASK_WRONG : j == NET_NO_SUCH ? NET_ASK_NO_SUCH : j == NET_NOT_ON || fault[0] ? NET_ASK_FAULT : NET_ASK_NO_ANSWER; memset(p, 0, sizeof p);
         } else if (start(WIFI_MODE_STA) && net_step(W_WIFI_RADIO, esp_wifi_start())) { fault[0] = 0; if (!ask.seen) ask.seen = heap_caps_calloc(20, sizeof *ask.seen, MALLOC_CAP_SPIRAM); ask.n = ask.seen ? net_look(ask.seen, 20) : 0; to = NET_ASK_SEEN; }
         net_off(); taskENTER_CRITICAL(&ask_lock); if (!(more = ask.again)) { ask.state = ask.stopped ? NET_ASK_NONE : to; ask.works = false; memset(ask.pass, 0, sizeof ask.pass); } taskEXIT_CRITICAL(&ask_lock);
     }

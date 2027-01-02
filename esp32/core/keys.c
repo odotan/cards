@@ -2,6 +2,12 @@
  * keys.c - coins, BIP-32 keys, BIP-39 seed, base32, watch key and addresses.
  * Same coins, paths and texts as the Phrase to seed app (js/wallet.js, js/page.js).
  */
+#ifdef ESP_PLATFORM
+#include "esp_attr.h"
+#define SLOW_MEM EXT_RAM_BSS_ATTR                      /* the outside memory: the Wi-Fi needs the chip's own */
+#else
+#define SLOW_MEM
+#endif
 #include <string.h>
 #include <stdio.h>
 #include <ctype.h>
@@ -92,7 +98,7 @@ bool hd_child(const hd_node *p, uint32_t index, hd_node *out) {
 /* The accounts that core/coins.c and COINS have, three steps down and all of them hardened: from there on a public key is enough (BIP-32, public parent to public child) */
 static const uint32_t WATCHED[][2] = { { 84, 0 }, { 44, 60 }, { 44, 144 }, { 44, 195 }, { 44, 3 }, { 44, 133 }, { 44, 2 }, { 44, 118 }, { 44, 111111 }, { 44, 818 }, { 44, 5 }, { 44, 931 } };
 #define WATCHED_N (sizeof WATCHED / sizeof WATCHED[0])
-static struct { uint32_t fp; bool on; hd_node of[WATCHED_N]; } watch;
+static SLOW_MEM struct { uint32_t fp; bool on; hd_node of[WATCHED_N]; } watch;
 static bool no_key(const uint8_t k[32]) { uint8_t any = 0; for (int i = 0; i < 32; i++) any |= k[i]; return !any; }
 static bool child_pub(const hd_node *p, uint32_t index, hd_node *out) {
     if (index & 0x80000000u) return false;

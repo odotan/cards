@@ -1,7 +1,7 @@
 /* nets_ui.inc, part of ui.c: the network a dollar coin is shown on. A tap on its name, on the coin's page, opens a wheel with all of them, and beside it a second one with what is on each, which turns with it;
    the circle at the bottom goes back to the coin's page on the network in front, where up and down are that network's addresses. js/circle-wallet.js is the web app's; sizes: shared/styles.js carousel network */
 #define NETS_MOST 16
-static struct { lv_obj_t *s, *names, *sums; lv_timer_t *t; int n, coded; bool rolls, beside, net; uint32_t turn; char at[NETS_MOST][68]; } nt;
+static EXT_RAM_BSS_ATTR struct { lv_obj_t *s, *names, *sums; lv_timer_t *t; int n, coded; bool rolls, beside, net; uint32_t turn; char at[NETS_MOST][68]; } nt;
 static void nets_name(void *x, int i, char *b, size_t n, const lv_image_dsc_t **pic) { int c = addr_coin; token_place(token_at(&c), token_net(addr_coin, i), b, n); }
 static bool nets_sum_of(int i, char *b, size_t n) { bool fresh; b[0] = 0; return i < nt.coded && amounts_get(amount_on(addr_coin, i), nt.at[i], b, n, &fresh); }
 static bool nets_failed(int i) { return nt.net && i < nt.coded && amounts_missing(amount_on(addr_coin, i), nt.at[i]) == 2; }

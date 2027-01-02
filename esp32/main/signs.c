@@ -1,5 +1,6 @@
 /* signs.c: see signs.h */
 #include "signs.h"
+#include "esp_attr.h"
 #include "lang.h"
 #include "styles_defaults.h"
 #include <ctype.h>
@@ -42,7 +43,7 @@ void lock_at(bool bow, float open, float *x, float *y) {
 }
 static float lock_open;
 void sign_draw(lv_layer_t *l, sign_icon w, float x, float y, float k, lv_color_t c, lv_opa_t opa) {   /* lines on a square of 24, as the web app's */
-    if (l->color_format != LV_COLOR_FORMAT_RGB565) return; static float s[64][5]; int n = 0; float x1 = 1e4f, y1 = 1e4f, x2 = -1e4f, y2 = -1e4f; const float half = LV_MAX(2.0f, STY_SIGNS_LINE * k) / 2;
+    if (l->color_format != LV_COLOR_FORMAT_RGB565) return; static EXT_RAM_BSS_ATTR float s[64][5]; int n = 0; float x1 = 1e4f, y1 = 1e4f, x2 = -1e4f, y2 = -1e4f; const float half = LV_MAX(2.0f, STY_SIGNS_LINE * k) / 2;
     int part = 0; for (const uint8_t *q = SIGN_AT[w]; *q != 255; q++, part++) for (; q[2] != 255 || (q += 2, false); q += 2) if (n < 64) { float *const t = s[n++]; for (int i = 0; i < 4; i += 2) { float u = q[i] / 10.0f, v = q[i + 1] / 10.0f; lock_at(part > 0, lock_open, &u, &v); t[i] = x + (u - 12) * k; t[i + 1] = y + (v - 12) * k; } const float a = t[2] - t[0], b = t[3] - t[1]; t[4] = a * a + b * b; for (int i = 0; i < 4; i += 2) { x1 = LV_MIN(x1, t[i]); x2 = LV_MAX(x2, t[i]); y1 = LV_MIN(y1, t[i + 1]); y2 = LV_MAX(y2, t[i + 1]); } }
     const lv_area_t *const cl = &l->_clip_area, *const b = &l->buf_area; const int st = l->draw_buf->header.stride / 2; const uint16_t in = lv_color_to_u16(c);
     for (int py = LV_MAX(cl->y1, (int)floorf(y1 - half - 1)), ye = LV_MIN(cl->y2, (int)ceilf(y2 + half + 1)); py <= ye; py++) for (int px = LV_MAX(cl->x1, (int)floorf(x1 - half - 1)), xe = LV_MIN(cl->x2, (int)ceilf(x2 + half + 1)); px <= xe; px++) {
