@@ -1,10 +1,19 @@
 [
  {
+   "version": "1.1.665",
+   "board": "big",
+   "file": "jonemo-big-v1.1.665.bin",
+   "sha256": "c3dd994c8f07d98f96920f62735b155064e129589392e3d9e28ee616e5396a0d",
+   "date": "2027-01-02",
+   "what": "Software update shows every step: both signature checks, the writing and the swap"
+ },
+ {
    "version": "1.1.664",
    "board": "big",
    "file": "jonemo-big-v1.1.664.bin",
    "sha256": "033249c5772813585d01fe25f7f3f345a17d89f20b636863beddd287e4d44b39",
    "date": "2027-01-02",
+   "signed": "2027-01-02T10:37:05Z",
    "what": "Spare servers for the amounts, the seed wheel with its window, Reset under Security"
  },
  {

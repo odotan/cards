@@ -2,6 +2,16 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.665 (2027-01-02)
+
+- **Software update shows every step**, in the order they run: Downloading, Checking downloaded signature, Writing, Checking written signature, the countdown, Swapping, Swapped, Restarting. Each good result shows only once its step has come out well. The steps are the same over Wi-Fi, for an update that starts by itself and, without the countdown, for a file from a phone
+- What was written is checked against the signature now: it is read back out of the flash and its SHA-256 compared with the signed one. Before this only the built-in sum of the program was checked there
+- The swap is the one short note in the flash that says which of the two places starts next. It is made only after both checks, so a device never starts a half written version: until the swap it starts the old one
+- Where the copy isn't good, or the swap fails, the page says which of the two it was and that the old version stays
+- With too little free memory for the whole file, downloading and writing take turns and the signature is checked after that. The page says "Downloading and writing" then, and the signature's steps follow
+- After an update the check mark could stay on the page under the circles where the new version waits for an answer. It goes now
+- The update to this version is still shown by the version before it: the new steps are first seen with the one after it
+
 ## v1.1.664 (2027-01-02)
 
 - Reset is under Settings > Security now, no longer under General, on the web app and on the device. In the web app Security is there without an open wallet too, since Reset has to be

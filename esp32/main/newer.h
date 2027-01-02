@@ -12,7 +12,9 @@ typedef enum { NEWER_IDLE, NEWER_LOOKING, NEWER_LATEST, NEWER_FOUND, NEWER_LOADI
 #define NEWER_AGAIN_MS 60000
 #endif
 #define NEWER_AGAINS 15
-typedef struct { volatile newer_state state; volatile int got, put, total; char version[24]; char msg[128]; volatile bool held, whole, writes; volatile uint8_t checks; } newer_t;   /* checks: 1 while the signature of what came is checked, 2 once it is found valid, and then it is written; whole: all of it comes into the memory first, and then, writes, it goes into the flash, put so far;  held: the program it takes the place of is gone already, so it can't be called off any more (only where there is no room for two) */
+/* The steps that the page shows by themselves, in the order they run. Each good one is set only once its step has come out well; the odd ones are being done */
+typedef enum { NEWER_NO_STEP, NEWER_SIGN_CHECKS, NEWER_SIGN_GOOD, NEWER_COPY_CHECKS, NEWER_COPY_GOOD, NEWER_SWAPS, NEWER_SWAPPED, NEWER_RESTARTS } newer_step;
+typedef struct { volatile newer_state state; volatile int got, put, total; char version[24]; char msg[128]; volatile bool held, whole, writes, turns; volatile uint8_t step; } newer_t;   /* step: a newer_step; turns: there isn't room for all of it, so it comes and is written in turns, and its signature is checked after that; whole: all of it comes into the memory first, and then, writes, it goes into the flash, put so far;  held: the program it takes the place of is gone already, so it can't be called off any more (only where there is no room for two) */
 const newer_t *newer(void);
 typedef enum { NEWER_FETCHING, NEWER_CLEARING, NEWER_WRITING, NEWER_TIMES } newer_time;   /* where the time of the last download went, a new version or the speech files: the settings upd_ms_f, upd_ms_c and upd_ms_w, ms, for upd_kb */
 bool newer_busy(void);                                      /* it is on the network or writing now, for a new version */

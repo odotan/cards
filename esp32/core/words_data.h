@@ -1,5 +1,5 @@
 /* words_data.h - made by tools/words_data.mjs from the app's shared/words.js. Do not edit by hand. */
-/* SHA-256 of shared/words.js: fcf2e30afc5d1617243b4fab63b60b081e4fbd0dd8a4afa006d7b4dd9ec09cde */
+/* SHA-256 of shared/words.js: 8cbe555cd77af02146309c98430592397b2c5a50933aee6edaaa0d219220ae47 */
 #pragma once
 #include "lang.h"
 #define W_COMMON_BACK LT("Back")
@@ -649,6 +649,7 @@
 #define W_WIFI_FORGET LT("Forget")
 #define W_WIFI_CHANGE LT("Change")
 #define W_WIFI_RECEIVING_JONEMO_VERSION_N LT("Receiving Jonemo %s\n%d%%")
+#define W_WIFI_RECEIVING_WRITING_JONEMO_VERSION_N LT("Receiving and writing\nJonemo %s, %d%%")
 #define W_WIFI_WRITING_JONEMO_VERSION_N LT("Writing Jonemo %s\n%d%%")
 #define W_WIFI_FILE_NOT_SIGNED LT("That file isn't signed by us, so the device won't take it.")
 #define W_WIFI_FILE_NOT_NEWER LT("That file is no newer than what runs here.")
@@ -665,7 +666,6 @@
 #define W_WIFI_FILE_WRONG_SIZE LT("The file is the wrong size.")
 #define W_WIFI_CANCELLED_ON_PUCK LT("Cancelled on the device")
 #define W_WIFI_UPLOAD_STOPPED_PART_WAY LT("The upload stopped part way")
-#define W_WIFI_COULD_NOT_SWITCH_NEW_VERSION LT("Could not switch to the new version.")
 #define W_WIFI_PASSWORD_WAS_NOT_RIGHT LT("The password was not right.")
 #define W_WIFI_WRONG_PASSWORD LT("Wrong password")
 #define W_WIFI_NETWORK_NOT_REACH LT("That network is not in reach.")
@@ -732,6 +732,8 @@
 #define W_UPDATE_NEW_VERSION_DID_NOT_ARRIVE LT("The new version did not arrive whole.")
 #define W_UPDATE_SIGNATURE_NOT_VALID LT("Signature not valid. Nothing was changed.")
 #define W_UPDATE_NEW_VERSION_FAILED_CHECK LT("The new version failed its check.")
+#define W_UPDATE_COPY_NOT_GOOD LT("The copy isn't good. The old version stays.")
+#define W_UPDATE_SWAP_FAILED LT("The swap failed. The old version stays.")
 #define W_UPDATE_WI_FIS_PASSWORD_HAS_CHANGED LT("Your Wi-Fi's password has changed.")
 #define W_UPDATE_WI_FI_NOT_REACH LT("Your Wi-Fi is not in reach.")
 #define W_UPDATE_WI_FI_DID_NOT_ANSWER LT("Your Wi-Fi did not answer.")

@@ -49,6 +49,13 @@
 #define TRIES 12
 #define APP_AT RELEASE_APP_BIG
 #endif
+#if UPDATER                                                 /* there the version before is gone once writing begins */
+#define COPY_BAD W_UPDATE_NEW_VERSION_FAILED_CHECK
+#define SWAP_BAD W_UPDATE_JONEMO_COULD_NOT_CHANGE_OVER
+#else
+#define COPY_BAD W_UPDATE_COPY_NOT_GOOD
+#define SWAP_BAD W_UPDATE_SWAP_FAILED
+#endif
 #define CORE (portNUM_PROCESSORS - 1)
 #define BLOCK 0x10000                                       /* what the flash clears in one go, in little more time than a sixteenth of it */
 #define CHUNK 0x80000
@@ -185,22 +192,26 @@ static const char *pour(const char *file, int size, int from, int to, int most, 
         const int most_ = room.n * room.size, all = to - at < most_ ? to - at : most_, in = have % room.size; int left = all - have < room.size - in ? all - have : room.size - in; if (left > 16384) left = 16384;
         uint8_t *const b = room.part[have / room.size] + in; const int k = esp_http_client_read(h, (char *)b, left); if (k <= 0) { dg.what = 3; dg.n = k < 0 ? -k : errno; dg_line(); end(h); h = NULL; newer_spent(NEWER_FETCHING, t0); continue; }
         if (o->seen) o->seen(b, k); have += k; tries = 1; if (got) *got = base + at - from + have; if (have < all) { newer_spent(NEWER_FETCHING, t0); vTaskDelay(1); continue; }   /* the screen gets its turn */
-        if (at + have == to || cut) { end(h); h = NULL; tries = 0; } else if (room.size >= BLOCK || (at - from) % BLOCK == 0) vTaskDelay(pdMS_TO_TICKS(QUIET_MS)); newer_spent(NEWER_FETCHING, t0); if (all_in && o->here && (bad = o->here())) break; if (all_in) st.writes = true;
+        if (at + have == to || cut) { end(h); h = NULL; tries = 0; } else if (room.size >= BLOCK || (at - from) % BLOCK == 0) vTaskDelay(pdMS_TO_TICKS(QUIET_MS)); newer_spent(NEWER_FETCHING, t0); if (all_in && o->here && (bad = o->here())) break; if (all_in) { st.writes = true; st.step = NEWER_NO_STEP; } else st.turns = true;
         for (int p = 0; p < have && !bad; p += room.size) { const int n = have - p < room.size ? have - p : room.size; if (stop) bad = W_UPDATE_STOPPED; else if (!o->take(room.part[p / room.size], at - from + p, n, o->arg)) bad = W_UPDATE_JONEMO_COULD_NOT_WRITE; written = st.put = base + at - from + p + n; if (all_in) room_part_back(p / room.size); vTaskDelay(1); } at += have; took_kb += have / 1024; have = 0;
     }
     if (h) end(h); room_back(); return bad;
 }
 /* A new version of Jonemo, into the slot that isn't running */
-static struct { const release_t *r; SHA256_CTX sha; int clear; const char *bad; } into;
-static void app_seen(const uint8_t *b, int n) { sha256_Update(&into.sha, b, n); }
+static struct { const release_t *r; SHA256_CTX sha, head; int seen, clear; bool proved; const char *bad; } into;
+static void app_seen(const uint8_t *b, int n) {             /* head: the sum up to where the program begins, for what is read back out of the flash later */
+    if (into.seen < APP_AT && into.seen + n >= APP_AT) { const int k = APP_AT - into.seen; sha256_Update(&into.sha, b, k); into.head = into.sha; into.seen += k; b += k; n -= k; } sha256_Update(&into.sha, b, n); into.seen += n;
+}
 static const char *app_here(void) { SHA256_CTX c = into.sha; uint8_t sum[32]; sha256_Final(&c, sum); return memcmp(sum, into.r->sha, 32) ? W_UPDATE_NEW_VERSION_DID_NOT_ARRIVE : NULL; }   /* is it the file that was signed? */
-/* All of it is here, and nothing of it is written yet: is the signature ours, and is this the file that it was made for? The page shows both steps, each long enough to be read */
+/* One step of its own on the page, and how it came out, each long enough to be read. firm: nothing stops it any more */
 #define CHECKS_MS 1500
 #define VALID_MS 1100
-static const char *app_proves(void) {
-    st.checks = 1; const TickType_t t0 = xTaskGetTickCount(); const bool good = release_ours(into.r) && !app_here(); while (!stop && xTaskGetTickCount() - t0 < pdMS_TO_TICKS(CHECKS_MS)) vTaskDelay(pdMS_TO_TICKS(50));
-    if (!good) return W_UPDATE_SIGNATURE_NOT_VALID; if (stop) return W_UPDATE_STOPPED; st.checks = 2; const TickType_t t1 = xTaskGetTickCount(); while (!stop && xTaskGetTickCount() - t1 < pdMS_TO_TICKS(VALID_MS)) vTaskDelay(pdMS_TO_TICKS(50)); return stop ? W_UPDATE_STOPPED : NULL;
+static void stays(TickType_t since, int ms, bool firm) { while ((firm || !stop) && xTaskGetTickCount() - since < pdMS_TO_TICKS(ms)) vTaskDelay(pdMS_TO_TICKS(50)); }
+static bool step(newer_step now, bool (*does)(void), bool firm) {
+    st.step = now; const TickType_t t = xTaskGetTickCount(); const bool good = does(); stays(t, CHECKS_MS, firm); if (good && (firm || !stop)) { st.step = now + 1; stays(xTaskGetTickCount(), VALID_MS, firm); } return good;
 }
+static bool app_ours(void) { return release_ours(into.r) && !app_here(); }   /* is the signature ours, and is this the file that it was made for? */
+static const char *app_proves(void) { into.proved = step(NEWER_SIGN_CHECKS, app_ours, false); return !into.proved ? W_UPDATE_SIGNATURE_NOT_VALID : stop ? W_UPDATE_STOPPED : NULL; }
 static const char *app_sized(int64_t size) { if (size <= APP_AT + 0x1000 || size > APP_AT + (int64_t)APP_MOST(slot->size)) return W_UPDATE_NEW_VERSION_HAS_WRONG_SIZE; st.total = (int)size; return NULL; }
 static bool app_take(const uint8_t *b, int at, int n, void *arg) {
     const int skip = at < APP_AT ? (APP_AT - at < n ? APP_AT - at : n) : 0, to = at + skip - APP_AT; if (n == skip) return true; b += skip; n -= skip;
@@ -213,7 +224,14 @@ static bool app_take(const uint8_t *b, int at, int n, void *arg) {
     int64_t t0 = esp_timer_get_time(); while (into.clear < to + n) { const int m = (int)slot->size - into.clear < BLOCK ? (int)slot->size - into.clear : BLOCK; if (m <= 0 || esp_partition_erase_range(slot, into.clear, m) != ESP_OK) return false; into.clear += m; } t0 = newer_spent(NEWER_CLEARING, t0);
     const bool good = esp_partition_write(slot, to, b, n) == ESP_OK; newer_spent(NEWER_WRITING, t0); return good;
 }
-static bool slot_good(void) { esp_image_metadata_t m; const esp_partition_pos_t p = { slot->address, slot->size }; return esp_image_verify(ESP_IMAGE_VERIFY, &p, &m) == ESP_OK; }
+static bool slot_good(void) {                               /* what was written, read back out of the flash: is it whole, and is it to the last byte what was signed? */
+    esp_image_metadata_t m; const esp_partition_pos_t p = { slot->address, slot->size }; if (esp_image_verify(ESP_IMAGE_VERIFY, &p, &m) != ESP_OK) return false;
+    uint8_t b[1024], sum[32]; SHA256_CTX c = into.head; const int all = into.seen - APP_AT; bool read = true;
+    for (int at = 0; at < all && read; at += sizeof b) { const int n = all - at < (int)sizeof b ? all - at : (int)sizeof b; if ((read = esp_partition_read(slot, at, b, n) == ESP_OK)) sha256_Update(&c, b, n); if (at % BLOCK == 0) vTaskDelay(1); }
+    sha256_Final(&c, sum); return read && !memcmp(sum, into.r->sha, 32);   /* the same sum that app_ours found signed by our key */
+}
+/* The swap: which of the two halves starts next is one short note in the flash, and only this changes it. It looks the new one over once more first. Until it is done the old version is what starts */
+static esp_err_t swap_err; static bool swap(void) { for (int i = 0; i < 3 && (swap_err = esp_ota_set_boot_partition(slot)) != ESP_OK; i++) vTaskDelay(pdMS_TO_TICKS(300)); return swap_err == ESP_OK; }
 static const char *slot_ready(void) {                       /* may the other half be written now? */
     esp_ota_img_states_t now; if (setting_int("upd_ready", 0)) setting_save_int("upd_ready", 0);
     if (esp_ota_get_state_partition(esp_ota_get_running_partition(), &now) == ESP_OK && now == ESP_OTA_IMG_PENDING_VERIFY) return W_UPDATE_JONEMO_COULD_NOT_WRITE;   /* this one hasn't shown yet that it runs: the one before it, in that slot, is still needed */
@@ -228,8 +246,8 @@ static const char *load(const release_t *r) {
     if (setting_int("upd_ready", 0) == number && esp_ota_get_partition_description(slot, &had) == ESP_OK && !strncmp(had.version, r->version, sizeof had.version)) return NULL;
     const char *bad = slot_ready(); if (bad) return bad;
     pour_t o = { .take = app_take, .sized = app_sized, .seen = app_seen, .here = app_proves, .whole = true };
-    do { times_begin(); memset(&into, 0, sizeof into); into.r = r; sha256_Init(&into.sha); st.got = st.put = 0; st.whole = st.writes = false; st.checks = 0; bad = pour(r->file, 0, 0, 0, TRIES, &o, &st.got); o.whole = false; } while (gave_up && !stop);
-    if (into.bad) bad = into.bad; if (!bad) bad = st.checks == 2 ? app_here() : app_proves(); if (bad) return bad; if (!slot_good()) return W_UPDATE_NEW_VERSION_FAILED_CHECK; setting_save_int("upd_ready", number); times_keep();
+    do { times_begin(); memset(&into, 0, sizeof into); into.r = r; sha256_Init(&into.sha); st.got = st.put = 0; st.whole = st.writes = st.turns = false; st.step = NEWER_NO_STEP; bad = pour(r->file, 0, 0, 0, TRIES, &o, &st.got); o.whole = false; } while (gave_up && !stop);
+    if (into.bad) bad = into.bad; if (!bad) bad = into.proved ? app_here() : app_proves(); if (bad) return bad; if (!step(NEWER_COPY_CHECKS, slot_good, false)) return COPY_BAD; setting_save_int("upd_ready", number); times_keep();
 #if UPDATER
     newer_dirt(false);
 #endif
@@ -242,10 +260,11 @@ static struct { release_t r; int size, at, have; bool on, whole; } hand;
 const char *newer_hand(const char *notes, int size) {
     if (busy) return W_WIFI_JONEMO_BUSY_TRY_AGAIN; busy = hand.on = true; stop = false; if (!release_read(notes, &hand.r) || !release_ours(&hand.r)) return W_WIFI_FILE_NOT_SIGNED;
     if (release_number(newer_have()) && !release_newer(hand.r.version, newer_have())) return W_WIFI_FILE_NOT_NEWER; if (!(slot = esp_ota_get_next_update_partition(NULL))) return W_WIFI_PUCK_HAS_NO_SECOND_PLACE;
-    const char *bad = app_sized(size); if (bad || (bad = slot_ready())) return bad; memset(&into, 0, sizeof into); into.r = &hand.r; st.checks = 0; sha256_Init(&into.sha); hand.size = size; hand.at = hand.have = 0; hand.whole = room_for(size, true); return room.n ? NULL : W_COMMON_NOT_ENOUGH_MEMORY;
+    const char *bad = app_sized(size); if (bad || (bad = slot_ready())) return bad; memset(&into, 0, sizeof into); into.r = &hand.r; st.step = NEWER_NO_STEP; st.turns = false; sha256_Init(&into.sha); hand.size = size; hand.at = hand.have = 0; hand.whole = room_for(size, true); return room.n ? NULL : W_COMMON_NOT_ENOUGH_MEMORY;
 }
 const char *newer_hand_version(void) { return hand.r.version; }
 static const char *hand_put(volatile int *put) {
+    if (!hand.whole) st.turns = true;
     for (int p = 0; p < hand.have; p += room.size) { const int n = hand.have - p < room.size ? hand.have - p : room.size; if (stop) return W_UPDATE_STOPPED; if (!app_take(room.part[p / room.size], hand.at + p, n, NULL)) return into.bad ? into.bad : W_UPDATE_JONEMO_COULD_NOT_WRITE; if (put) *put = hand.at + p + n; if (hand.whole) room_part_back(p / room.size); vTaskDelay(1); }
     hand.at += hand.have; hand.have = 0; return NULL;
 }
@@ -254,11 +273,11 @@ const char *newer_hand_take(const uint8_t *b, int n) {
     while (n) { const int in = hand.have % room.size, k = n < room.size - in ? n : room.size - in; memcpy(room.part[hand.have / room.size] + in, b, (size_t)k); hand.have += k; b += k; n -= k; if (!hand.whole && hand.have == room.n * room.size) { const char *const bad = hand_put(NULL); if (bad) return bad; } } return NULL;
 }
 const char *newer_hand_ends(volatile int *put) {            /* NULL: it is written, whole, ours, and the next to start */
-    const char *bad = hand.at + hand.have != hand.size ? W_UPDATE_STOPPED : app_proves(); if (bad || (bad = hand_put(put))) return bad; if (!slot_good()) return W_UPDATE_NEW_VERSION_FAILED_CHECK; if (stop) return W_UPDATE_STOPPED;
+    const char *bad = hand.at + hand.have != hand.size ? W_UPDATE_STOPPED : app_proves(); if (bad) return bad; st.step = NEWER_NO_STEP; if ((bad = hand_put(put))) return bad; if (!step(NEWER_COPY_CHECKS, slot_good, false)) return COPY_BAD; if (stop) return W_UPDATE_STOPPED;
 #if UPDATER
     newer_dirt(false); st.held = false;
 #endif
-    signed_note(&hand.r, false); tried((int)release_number(hand.r.version)); return esp_ota_set_boot_partition(slot) == ESP_OK ? NULL : W_WIFI_COULD_NOT_SWITCH_NEW_VERSION;
+    signed_note(&hand.r, false); tried((int)release_number(hand.r.version)); return step(NEWER_SWAPS, swap, true) ? NULL : SWAP_BAD;
 }
 void newer_hand_over(void) { if (!hand.on) return; room_back(); memset(&hand, 0, sizeof hand); busy = false; }
 void newer_times(bool begin) { if (begin) times_begin(); else times_keep(); }
@@ -326,13 +345,12 @@ bool newer_start(newer_how how) {
     stop = false; busy = true;
     if (xTaskCreatePinnedToCore(task, "newer", 12288, (void *)(intptr_t)how, 1, NULL, CORE) == pdPASS) return true; busy = sums = false; if (how < NEWER_SUMS) st.state = NEWER_IDLE; return false;
 }
-/* The change over checks the new version once more and notes it as the next to start. Tried three times; and where there is no memory for a task of its own it is done by whoever asked, who waits for it */
+/* The swap, tried three times, and then the restart; where there is no memory for a task of its own it is done by whoever asked, who waits for it */
 static void leave(void *arg) {
-    const TickType_t t0 = xTaskGetTickCount(); esp_err_t e = ESP_FAIL; for (int i = 0; i < 3 && (e = esp_ota_set_boot_partition(slot)) != ESP_OK; i++) vTaskDelay(pdMS_TO_TICKS(300));
-    if (e == ESP_OK) { if (line == LINE_KEPT) { line = LINE_TELL; for (int i = 0; i < 60 && line == LINE_TELL; i++) vTaskDelay(pdMS_TO_TICKS(50)); } while (xTaskGetTickCount() - t0 < pdMS_TO_TICKS(SAYS_MS)) vTaskDelay(pdMS_TO_TICKS(50)); esp_restart(); }
-    dg_line(); say_why(W_UPDATE_JONEMO_COULD_NOT_CHANGE_OVER, e); st.state = NEWER_FAILED; if (arg) vTaskDelete(NULL);
+    if (step(NEWER_SWAPS, swap, true)) { st.step = NEWER_RESTARTS; const TickType_t t0 = xTaskGetTickCount(); if (line == LINE_KEPT) { line = LINE_TELL; for (int i = 0; i < 60 && line == LINE_TELL; i++) vTaskDelay(pdMS_TO_TICKS(50)); } stays(t0, SAYS_MS, true); esp_restart(); }
+    dg_line(); say_why(SWAP_BAD, swap_err); st.state = NEWER_FAILED; if (arg) vTaskDelete(NULL);
 }
 bool newer_switch(void) {
-    if (st.state != NEWER_READY || !slot) { strlcpy(st.msg, W_UPDATE_JONEMO_COULD_NOT_CHANGE_OVER, sizeof st.msg); return false; } tried((int)release_number(st.version));
+    if (st.state != NEWER_READY || !slot) { strlcpy(st.msg, W_UPDATE_JONEMO_COULD_NOT_CHANGE_OVER, sizeof st.msg); return false; } tried((int)release_number(st.version)); st.step = NEWER_SWAPS;
     if (xTaskCreatePinnedToCore(leave, "leave", 8192, (void *)1, 1, NULL, CORE) == pdPASS) return true; dg.what = 9; leave(NULL); return false;
 }
