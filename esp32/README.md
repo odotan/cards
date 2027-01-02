@@ -149,7 +149,7 @@ python -m esptool --chip esp32s3 merge_bin -o puck-v0.0.24.bin @build/flash_args
 | `app-proposal/` | the one change the app needs: play the payment as sound |
 | `docs/SOUND.md` | how payments travel by sound |
 | `docs/SELLER-ZIP.md` | what is in the seller's JC3636W518 zip and what the puck uses from it |
-| `release/` | the firmware file for the browser flasher |
+| `release/` | the list of all versions (`versions.json`), their sums and the newest signatures. The files themselves are this repository's releases; the branch `device-files` has the newest ones, where a device and the install page look |
 
 ## Not tried on the real board yet
 

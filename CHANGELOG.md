@@ -2,6 +2,14 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.670 (2027-01-02)
+
+- **The older device files are off the site.** 320 of 344 went, 857 MB. The last 20 versions stay, and the newest file of each other board. Every older version in the list on the install page opens from the history, where nothing was touched
+- **New versions no longer pile up**, from the next one on. Each is kept once, as a release of this repository with its signature beside it. The newest files stand on a branch of their own, device-files, which is always one commit without a past: the newest notes, the last 20 versions and the speech files. Main gets only the list and the signature
+- The device will look in that branch. Up to 1.1.667 it looks on main, so the next version comes both ways, and a device that is behind takes that one first and then finds the newer ones
+- esp32/tools/keep_last.py takes out what falls behind the last 20, at each signing (.github/workflows/sign-puck.yml), and only what the history has byte for byte
+- The device's software is unchanged, it stays at 1.1.667
+
 ## v1.1.669 (2027-01-02)
 
 - Install page: it loaded itself again and again. It still carried the number 1.1.638, so each time it looked it took the newest version for a newer page than itself. It has the real number again, and the script that raises the number sets it on both pages, whatever stood there before

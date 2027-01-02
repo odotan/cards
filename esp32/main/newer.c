@@ -34,7 +34,7 @@
 #endif
 #define TAG "newer"
 #ifndef NEWER_AT
-#define NEWER_AT "https://raw.githubusercontent.com/ODOTAN/cards/main/esp32/release/"   /* straight from main: the signature is there at once, and not only once the site is built again */
+#define NEWER_AT "https://raw.githubusercontent.com/ODOTAN/cards/device-files/"   /* a branch with only the newest files (.github/workflows/sign-puck.yml), not main, where each one would stay in the history for good. Up to 1.1.667 it was main */
 #endif
 #ifndef COUNT_AT
 #define CRASH_AT "https://install.jonemo.com/crashed"
