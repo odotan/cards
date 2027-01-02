@@ -2,6 +2,12 @@
 
 One entry per version. The version is written in one place only: PAGE_VERSION in index.html. Every save gets the next number and its own entry here.
 
+## v1.1.671 (2027-01-02)
+
+- Install page: what it puts on a device comes from the branch device-files, the same place where a device looks over Wi-Fi, and no longer from this site. As before, the page takes only what has our signature and the right SHA-256
+- In the list of versions, one from the next version on leads to its release on GitHub, an older one to the history, and the last 20 to this site
+- The device is unchanged, it stays at 1.1.667
+
 ## v1.1.670 (2027-01-02)
 
 - **The older device files are off the site.** 320 of 344 went, 857 MB. The last 20 versions stay, and the newest file of each other board. Every older version in the list on the install page opens from the history, where nothing was touched
